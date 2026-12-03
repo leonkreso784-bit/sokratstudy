@@ -60,6 +60,14 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
+## 2026-12-03 (OPUS) — 🚀 **Pomorski fakultet Rijeka: Pomorske agencije NA PRODUKCIJI** — `main` = `b53d5534`, token `20261203180524`
+
+Leonov OK 03.12. („deployaj sve"). PR #13 spojen (`3b64a4a` → merge `b53d5534`); CI zelen na grani (gate, oba
+Playwright sharda, authed suite), Vercel produkcija `success`. Provjereno na živom: `/predmet/maritime-agencies-pomfri.html`
+→ 200, `<h1>Pomorske agencije</h1>`, 51/49/24 i 53/51/23 po kolokviju. Katalog 60 predmeta.
+⏳ **Baza:** `migrate-content.js` nije pokrenut (u cloud-okolini nema `SUPABASE_SERVICE_KEY`) → predmet se čita iz
+`data/json/`. Pokrenuti lokalno: `node scripts/migrate-content.js maritime-agencies-pomfri` (dry-run: 3 retka).
+
 ## 2026-11-27 (OPUS) — 🚀 **PFRI: ispravci Kaznenog postupovnog i 6 dopuna NA PRODUKCIJI** — `main` = `a97c25d2`, token `20261127121859`
 
 Leonov OK 27.11. Push `bdad6e9c..a97c25d2` (5 commita; GitHub je ispisao napomenu o pull requestu, push je prošao).
