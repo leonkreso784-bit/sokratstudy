@@ -5,6 +5,13 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **⚓ Treći fakultet: Pomorski fakultet Rijeka — Pomorske agencije (grana `claude/magical-davinci-ydwcgh`, 03.12.,
+  [ADR-044](DECISIONS.md))** — iz Leonove skripte (odgovori na 96 ispitnih pitanja I. i II. kolokvija) izgrađen predmet
+  `maritime-agencies-pomfri`: Nautika i tehnologija pomorskog prometa, 3. godina, zimski semestar (izborni, V. sem. po
+  popisu nositelja 2026./27.). **14 cjelina · 110 kartica · 105 kviz pitanja · 49 dopuna**, svaka cjelina s learnom.
+  Fakultet dobiva id `pomfri` jer `pfri` već nosi Pravni. Katalog 59 → 60 predmeta, SEO 64 → 66 generiranih stranica.
+  ⏳ Nije u bazi i nije prošao Opus činjeničnu recenziju (letvica ADR-042).
+
 - **🔎 Katalog je dobio PRAVE adrese (grana `feat/seo-adrese`, 28.11., [ADR-043](DECISIONS.md))** — tražilica je vidjela
   **5 stranica** dok je katalog nosio **59 predmeta i 171 lekciju**; u posluženom HTML-u nije bilo **nijednog** imena
   predmeta. Odluka parkirana u BACKLOG-u od 24.08. („arhitektonska odluka, ne cigla") i sad izvedena kao **generator**,
