@@ -42,6 +42,18 @@ const SOKRAT_CATALOG = {
       programs: [
         { id: 'law-integrated-hr', name: 'Pravo (integrirani studij)', lang: 'hr' }
       ]
+    },
+    {
+      // ⚠️ id NIJE 'pfri': Pomorski fakultet se sam krati PFRI (pfri.uniri.hr), ali taj id u katalogu
+      // već nosi Pravni fakultet (ADR-042) — živ id se ne preimenuje. Sufiks predmeta: `-pomfri`.
+      id: 'pomfri',
+      name: 'Pomorski fakultet Sveučilišta u Rijeci',
+      // Treći fakultet (2026-12-03): gradivo = studentski odgovori na ispitna pitanja kolokvija;
+      // smještaj kolegija iz službenog popisa nositelja kolegija 2026./27. (prijediplomski studij Nautike).
+      shortName: 'Pomorski RI',
+      programs: [
+        { id: 'nautical-studies-hr', name: 'Nautika i tehnologija pomorskog prometa', lang: 'hr' }
+      ]
     }
   ],
 
@@ -1871,6 +1883,41 @@ const SOKRAT_CATALOG = {
           'first-midterm': 'ep2PfriM1',
           'second-midterm': 'ep2PfriM2',
           'final': 'ep2PfriFinal'
+        },
+        dataFormat: 'json'
+      }
+    },
+
+    // ---- POMFRI — Pomorski fakultet Sveučilišta u Rijeci, prijediplomski studij Nautike (2026-12-03) ----
+    // Izborni kolegij, V. semestar (zimski) prema popisu nositelja kolegija 2026./27.
+    {
+      id: 'maritime-agencies-pomfri',
+      programId: 'nautical-studies-hr',
+      year: 3, semester: 1,
+      name: 'Pomorske agencije',
+      shortName: 'PA',
+      icon: 'fa-ship',
+      color: '#0e7490',
+      iconGradient: ['#0e7490', '#22d3ee'],
+      description: 'Pomorske agencije: FONASBA, ECASBA, BIMCO i UPAH, pravna vrela, upis agencije, lučki agent i prihvat broda, CIMIS, zbirni račun, agent posrednik, ugovor o pomorskoj agenciji, prava, obveze i odgovornost agenta',
+      storageKey: 'maritime-agencies-pomfri-progress',
+      features: { blindMap: false },
+      lessons: [
+        { id: 'first-midterm', name: '1. kolokvij', description: 'Ispitna pitanja I. kolokvija: okvir, pravna vrela, upis i vrste agenata, lučki agent, CIMIS i prijava broda, zbirni račun' },
+        { id: 'second-midterm', name: '2. kolokvij', description: 'Ispitna pitanja II. kolokvija: agent posrednik, ovlasti, ugovor o pomorskoj agenciji, obrasci, prava, obveze i odgovornost agenta' },
+        { id: 'final', name: 'Cijelo gradivo', description: 'Oba kolokvija plus pitanja za ponavljanje kroz cijelo gradivo' }
+      ],
+      content: {
+        // final.js MORA se učitati zadnji (Object.assign paPomfriM1 + paPomfriM2 + examPractice)
+        scripts: [
+          'data/maritime-agencies-pomfri/midterm-1.js',
+          'data/maritime-agencies-pomfri/midterm-2.js',
+          'data/maritime-agencies-pomfri/final.js'
+        ],
+        resolve: {
+          'first-midterm': 'paPomfriM1',
+          'second-midterm': 'paPomfriM2',
+          'final': 'paPomfriFinal'
         },
         dataFormat: 'json'
       }

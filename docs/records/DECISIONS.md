@@ -4,6 +4,31 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-044 — Treći fakultet: Pomorski fakultet Rijeka dobiva id `pomfri`, ne `pfri`
+**Datum:** 2026-12-03 · **Status:** ⏳ PRIJEDLOG (čeka Leonov pregled; isporučeno na grani) ·
+**Vezano:** [ADR-042](#adr-042) (sufiks po fakultetu, model 50 + 50), [ADR-041](#adr-041), ADR-027
+
+**Kontekst.** Leon je dao studentsku skriptu (odgovori na ispitna pitanja I. i II. kolokvija) iz kolegija
+**Pomorske agencije**, studij Nautika, Pomorski fakultet u Rijeci. Taj se fakultet sam krati **PFRI**
+(`pfri.uniri.hr`), a id `pfri` i kratko ime „PFRI" u katalogu već nosi **Pravni** fakultet (ADR-042) — na
+devet živih predmeta, u JSON mapama, bazi, poveznicama i testu `tests/seo.spec.js`.
+
+**Odluka.**
+1. **Fakultet `pomfri`**, kratko ime **„Pomorski RI"**; program `nautical-studies-hr` (*Nautika i tehnologija
+   pomorskog prometa*, `lang: 'hr'`). Id-evi predmeta nose sufiks **`-pomfri`**. Živi `pfri` se ne dira.
+2. **Smještaj kolegija** iz službenog popisa nositelja kolegija **2026./27.** (prijediplomski studij Nautike):
+   izborni kolegij, **V. semestar** → `year: 3, semester: 1`. Popis 2024./25. ga je imao među izbornima VI. semestra,
+   pa se smještaj provjerava kad se kolegij sljedeći put dira.
+3. Lekcije = **1. kolokvij · 2. kolokvij · Cijelo gradivo** (isti `first-midterm`/`second-midterm`/`final` kao 042).
+
+**Posljedice.**
+- ➕ Nijedan živi id ne mijenja ime.
+- ➖ U katalogu „PFRI" i dalje znači Pravni, iako je to službena kratica Pomorskog — zato kratko ime „Pomorski RI".
+- ➖ Letvica ADR-042 (`qa.js` + Opus recenzije u krugovima) **nije** prođena u punom obliku: `qa.js` živi izvan
+  repoa. Prošle su sve brane u repou (shema, `validate:content`, export, verify, SEO); činjenična recenzija čeka.
+
+---
+
 ## ADR-043 — Katalog dobiva PRAVE adrese kroz GENERIRANI statični HTML, ne kroz seobu routera
 **Datum:** 2026-11-28 · **Status:** ✅ ODLUČENO (Leon) · **Vezano:** [ADR-028](#adr-028) (Next.js odbijen),
 [ADR-037](#adr-037) (hreflang se ne uvodi), [ADR-012](#adr-012) (jezik gradiva = program),

@@ -35,7 +35,7 @@ Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-pla
 - Konvencija semestra: `year` = studijska godina; `semester` ∈ {1,2}.
 
 ## Sadržaj (autorstvo)
-- **Stanje svih predmeta (brojevi/izvori/posebnosti): `docs/subjects/README.md`** (broj zna `npm run verify`; ⛔ Intro blokiran; MOR ADR-041, PFRI ADR-042). Sadržajna staza PAUZIRANA (ADR-018); HR je od 2026-09-04 **bez vlasnika**.
+- **Stanje svih predmeta (brojevi/izvori/posebnosti): `docs/subjects/README.md`** (broj zna `npm run verify`; ⛔ Intro blokiran; MOR ADR-041, PFRI ADR-042, Pomorski RI ADR-044). Sadržajna staza PAUZIRANA (ADR-018); HR je od 2026-09-04 **bez vlasnika**.
 - Schema (obavezno): `docs/architecture/CONTENT_SCHEMA.md`. Novi predmet = mapa `data/<subject>/{midterm-1,midterm-2,final}.js`; brzo: `npm run scaffold`. 4 stara sem-2 predmeta ostaju root `data-*.js` (svjesno, ADR-015).
 - PDF materijali: `_materials/` (gitignored); čitaj s `node scripts/pdf-text.js "<pdf>"` (Read ne radi za PDF). Vidi `docs/workflow/CONTENT_INTAKE.md`.
 - **KaTeX** (kvantitativni predmeti): delimiteri **`\( \)` / `\[ \]` / `$$ $$` — NIKAD jedan `$`** (valutni `$NN`); `renderMath()` u `js/math.js`. Konvencija: `docs/architecture/CONTENT_SCHEMA.md` §Matematika.
@@ -91,8 +91,8 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 | `check:csp` | 0 inline `<script>` (iznimka ld+json) i 0 `on*` atributa u `*.html` + enforce header bez `unsafe-inline` za skripte |
 | `check:mcp-rewrite` | routing za `/mcp` se **izvodi** iz `vercel.json`, ne čita: imenovan host → svoj projekt, **nepoznat → ništa**. `--zivo` mjeri pravi poslužitelj (mrežno, izvan preflighta) |
 | `check:budget` | posjetiteljev put: **nijedna editorska datoteka** + **≤ 200 KB prenesenih** skripti (mjeri PRENESENE bajtove, ne disk) |
-| `build:seo` | stranice kataloga su **generirane** iz `data/catalog.js` (64). `-- --check` = drift-brana: nov predmet bez regeneracije pada (ADR-043) |
-| `check:seo` | što tražilica VIDI, nad **svih 69** stranica (korijen + podmape iz `.vercelignore`): sitemap == disk · canonical == vlastita adresa · jedan tekst · `og:image` **1200×630** · JSON-LD parsira · **nijedan `.md` u deployu**. `--write` regenerira sitemap |
+| `build:seo` | stranice kataloga su **generirane** iz `data/catalog.js` (66). `-- --check` = drift-brana: nov predmet bez regeneracije pada (ADR-043) |
+| `check:seo` | što tražilica VIDI, nad **svih 71** stranica (korijen + podmape iz `.vercelignore`): sitemap == disk · canonical == vlastita adresa · jedan tekst · `og:image` **1200×630** · JSON-LD parsira · **nijedan `.md` u deployu**. `--write` regenerira sitemap |
 | `check:contrast` | WCAG **po temi** — 358 provjera kroz sve teme; parsira `css/tokens.css`, ne drži kopiju vrijednosti |
 
 ### Izvan preflighta — traže mrežu ili preglednik
@@ -273,7 +273,8 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 
 > Samo ADR-ovi koji su **živa ograničenja**. Redak je kuka, ne zamjena: prije zahvata u tom području pročitaj ADR.
 
-- **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 64 stranice), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
+- **044** treći fakultet (Pomorski fakultet Rijeka) ima id `pomfri` i sufiks `-pomfri` — `pfri` je već Pravni (ADR-042), živ id se ne preimenuje.
+- **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 66 stranica), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
 - **040** novi smjer (03.10.): glavni projekt je HotelixSim; Sokrat se dovršava po ZAVRSNICI pa održavanje · dijeljenje linkom obara 025 · brane 031 sužene (uži MCP) · 035/036 zamrznuti · novi znak, ime ostaje.
 - **039** materijal od AI-ja ide na policu SAM i cijel (`predaj_nacrt`, jedna transakcija), bez ekrana za pregled · izmjena postojećeg samo na korisnikovu riječ, uz provjeru verzije (sukob = odbij, ne prepiši).
 - **038** MCP: nacrt u `node_drafts`, AI nikad u žive tablice · adresa `www.sokratstudy.com/mcp` · DCR uz popis hostova · **sigurnost u bazi** (token s `client_id` = zabrana po defaultu, nov RPC zatvoren dok se ne otvori), **kvaliteta u poslužitelju**.
