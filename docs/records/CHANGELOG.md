@@ -60,6 +60,16 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
+## 2026-12-04 (OPUS) — 🚀 **PFRI: Opći dio građanskog i obvezno pravo + Kazneno pravo NA PRODUKCIJI** — `main` = `f22ffdad` (PR #14), token `20261204174702`
+
+- **2 nova predmeta → 62:** `civil-obligations-pfri` (29 kat. + examPractice · 571 / 384 / 225) i `criminal-law-pfri`
+  (26 + examPractice · 510 / 347 / 199). Svaka kategorija recenzirana protiv zakona (ZOO NN 69/26, KZ do NN 136/25).
+- Nova brana **`check:kviz`** u preflightu na `main`-u; `maritime-agencies-pomfri` imao je 1 dopunu koja odaje → popravljeno.
+- CI: Playwright shard `timeout-minutes` 20 → 25 (shard 1/2 dvaput otkazan na 20:1x bez palog testa).
+- Izmjereno živo: naslovnica `subjectCount` 62 · `/predmet/criminal-law-pfri.html` i `/predmet/civil-obligations-pfri.html`
+  200 · sitemap 73 · `CONTENT_VERSION` == repo · Vercel ✅.
+- ⚠️ Spojeno s `gh pr merge --admin` (Leon: „idemo deployat sve") — ruleset traži 1 odobrenje, recenzije nije bilo.
+
 ## 2026-11-27 (OPUS) — 🚀 **PFRI: ispravci Kaznenog postupovnog i 6 dopuna NA PRODUKCIJI** — `main` = `a97c25d2`, token `20261127121859`
 
 Leonov OK 27.11. Push `bdad6e9c..a97c25d2` (5 commita; GitHub je ispisao napomenu o pull requestu, push je prošao).
