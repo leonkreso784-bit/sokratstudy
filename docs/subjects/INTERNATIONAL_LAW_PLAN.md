@@ -1,6 +1,6 @@
 # Međunarodno pravo (`international-law-pfri`) — plan gradnje
 
-> **Status: 📝 plan čeka Leonovu potvrdu (2026-12-04).** Ništa se ne gradi prije potvrde.
+> **Status: ✅ izgrađeno 2026-12-04** (potvrđen istog dana: službeni tekstovi za rupe 1–3, 13 + 15 kategorija) — 28/28 + `examPractice` (618 kartica · 382 pitanja · 217 dopuna); obje polovice recenzirane protiv izvora.
 > Predmet: PFRI, integrirani pravni studij (`law-integrated-hr`), **2. godina, semestar 1** (izvedbeni plan: semestar III.), 8 ECTS.
 
 ---
@@ -101,7 +101,7 @@ koji je M1 ⊕ M2.
 
 - Datoteke: `data/international-law-pfri/{midterm-1,midterm-2,final}.js` · varijable `mpPfriM1` · `mpPfriM2` · `mpPfriFinal`
   (provjereno: prefiks `mpPfri` ne postoji) · `dataFormat: 'json'` · `final.js` zadnji.
-- Katalog: 2. godina, semestar 1; broj predmeta 62 → **63** (fallback u `index.html`), pa `build:seo` + `check-seo --write`.
+- Katalog: 2. godina, semestar 1; boja `#0e7490` (indigo `#1e40af` pao je `check:contrast` — preblizu znaku); broj predmeta 62 → **63** (fallback u `index.html`), pa `build:seo` + `check-seo --write`.
 - Gradnja: brief + samoprovjera + Sonnet-agenti po 2–3 kategorije + recenzent protiv izvora (i službenih tekstova ako se
   potvrdi §6) — obrazac iz PROGRESS 04.12. (Kazneno pravo).
 - Poslije: `validate:content` · `export:json` · `validate:schema` · `verify` · `check:kviz -- --update` · `check:names`.

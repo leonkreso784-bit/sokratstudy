@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **⚖️ PFRI: Međunarodno pravo (grana `feat/pravri`, 04.12.)** — `international-law-pfri`, 2. godina, semestar 1:
+  28 kategorija (13 međuispit + 15 završni) + examPractice · **618 kartica · 382 pitanja · 217 dopuna**. Izvori: dvije studentske
+  skripte + službeni tekstovi konvencija (pravo ugovora, Povelja, Statut MS, UNCLOS, diplomatski i konzularni odnosi). Katalog 62 → 63.
+
 - **⚓ Treći fakultet: Pomorski fakultet Rijeka — Pomorske agencije (grana `claude/magical-davinci-ydwcgh`, 03.12.,
   [ADR-044](DECISIONS.md))** — iz Leonove skripte (odgovori na 96 ispitnih pitanja I. i II. kolokvija) izgrađen predmet
   `maritime-agencies-pomfri`: Nautika i tehnologija pomorskog prometa, 3. godina, zimski semestar (izborni, V. sem. po

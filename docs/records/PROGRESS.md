@@ -5,6 +5,20 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-04 (OPUS, stablo `sokratstudy.pravri`) — `international-law-pfri` IZGRAĐEN (28/28), 63. predmet
+
+- **Plan prvo** ([INTERNATIONAL_LAW_PLAN.md](../subjects/INTERNATIONAL_LAW_PLAN.md)), potvrđen od Leona. Granica doslovno iz
+  izvedbenog plana: međuispit = cjeline 1–5, završni = 6–10; izvedbeni plan izrijekom isključuje §37 (zavisni teritoriji) i još 9 paragrafa.
+- **Tri rupe u skriptama** (provjereno grepom): pravo ugovora, NATO/VE/OESS, rat na moru i neutralci. Leon je odobrio **službene
+  tekstove** (UN/NATO, engleski) u `_materials/pravri/international-law/sluzbeno/` — pravo ugovora je građeno samo iz Bečke konvencije.
+- **Obrazac Kaznenog, u jednom valu:** 11 Sonnet-graditelja (brief + `selfcheck.js`) → 2 recenzenta po polovici + 1 za `examPractice`.
+  Recenzija je opet nužna: skripta je griješila u Povelji (119 članaka; izbor glavnog tajnika; čl. 2. st. 3./4.), Ustavu (čl. 140 → 141),
+  roku ESLJP-a (6 → 4 mj.), a jedno kviz pitanje imalo je **krivi `correct`** (personalna unija → konfederacija) uz zeleni selfcheck.
+- **Dvije brane su pale tek u repou:** `check:names` na glagolu od „demarkacija“ (počinje kao prezime s popisa — preformulirano) i `check:contrast`
+  na boji predmeta (indigo 13° od znaka; traži se ≥ 25° → `#0e7490`). Selfcheck to ne vidi — vrtjeti ih odmah po slaganju.
+- Brojke: 618 kartica · 382 pitanja · 217 dopuna; `check:kviz` 0/382 najdulja, 0 odaje; preflight zelen.
+- **Sljedeće:** Obiteljsko pravo — plan [FAMILY_LAW_PLAN.md](../subjects/FAMILY_LAW_PLAN.md) čeka potvrdu.
+
 ## 2026-12-04 (OPUS, stablo `sokratstudy.pravri`) — `criminal-law-pfri` IZGRAĐEN (26/26), 62. predmet
 
 - **Plan prvo** ([CRIMINAL_LAW_PLAN.md](../subjects/CRIMINAL_LAW_PLAN.md)), potvrđen od Leona, granica **doslovno** iz
