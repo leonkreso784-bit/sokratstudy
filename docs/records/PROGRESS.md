@@ -5,6 +5,54 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-04 (OPUS) — korisnička prijava (jezik gradiva) + stanje prije nastavka PFRI-ja
+
+- **Korisnička prijava:** studentica FMTU-a nije znala da je „Hospitality Management" engleski blizanac njezina
+  hrvatskog programa. Dijagnoza i cigla: `BACKLOG.md` (vrh, 04.12.) — **odgovor joj je obećao oznaku jezika**.
+- **Mail je poslan sa `sokrat@sokratstudy.com` kroz Resend SMTP** (`smtp.resend.com:587`, korisnik doslovno `resend`,
+  lozinka = API ključ iz `.env`), s `In-Reply-To`/`References` pa se niže u istu nit. Zašto ne drugim putem:
+  Gmail MCP nema polje `from`; Gmail alias nije postavljen; Porkbun `fwd1` samo **prima**; `send-notification` je
+  **masovna obavijest s filtrom privole** (ne odgovara jednoj adresi). Resend račun je prijavljen **preko GitHuba**.
+- **`main` se pomaknuo bez ove grane:** PR #13 (03.12., cloud-sesija) — treći fakultet `pomfri`, ADR-044; produkcija
+  izmjerena: token `20261203180524`, `/predmet/maritime-agencies-pomfri.html` 200, sitemap 71.
+- ⚠️ **Ova grana i `main` su NEZAVISNO dodale 60. predmet** (`civil-obligations-pfri` ↔ `maritime-agencies-pomfri`).
+  Spajanje `origin/main` daje **15 sukoba** (većinom `?v=` tokeni → uzmi `main` pa `npm run bump`); stvarni su
+  `CLAUDE.md` · `PROGRESS.md` (main je rotirao studeni u `PROGRESS-2026-11.md`) · `package.json` · `scripts/check-docs.js`
+  · `index.html` — **fallback ondje mora biti 61, ne 60** koje pišu obje strane (`npm run verify` to hvata).
+  Spajanje nije izvedeno ovu sesiju (štednja); prvi je korak sljedeće.
+
+## 2026-11-27 (OPUS, stablo `sokratstudy.pravri`) — `civil-obligations-pfri`: plan ZAPISAN, temelj i prva kategorija
+
+- **Zašto je prvi korak bio pisanje plana, a ne gradiva.** Plan je bio potvrđen ranije istog dana, ali je u ovom
+  dnevniku preživjela samo **brojka** („16 kategorija međuispita + 13 završnog, potvrđen") — imena kategorija
+  ostala su u razgovoru i izgubila se. Sesija ih je morala **rekonstruirati iz ZOO-a** prije nego je smjela
+  napisati prvi redak. Zato sada postoji [CIVIL_OBLIGATIONS_PLAN.md](../subjects/CIVIL_OBLIGATIONS_PLAN.md) s
+  kategorijama, izvorima i granicom. **Pouka: potvrđena odluka koja nije zapisana nije potvrđena.**
+- **Rekonstrukcija se poklopila sama od sebe na 16 i 13**, što je najjači znak da pogađa original: granica iz
+  izvedbenog plana (Klarić/Vedriš 3–182, 377–491, 557–566 + Slakoper 218–240) odgovara strukturi ZOO-a —
+  **Glava I–VII = međuispit**, **Glava VIII–IX = završni**. Provjereno i da su **čl. 1130–1162 = vrijednosni
+  papiri** (Odjeljak 5), kako izvedbeni plan navodi.
+- **Katalog:** 2. godina, semestar 2. Kod `2/4` iz `pravri:izvori` dekodiran preko Kaznenog postupovnog (isti kod,
+  u katalogu `year: 2, semester: 2`). Katalog sada ima **60** predmeta (statični fallback u `index.html` usklađen).
+- **⚠️ Mapirana je SAMO lekcija koja ima gradivo.** Neizgrađene su „uskoro" (data-driven): mapirati ih prazne
+  znači obećati gradivo pa otvoriti prazan ekran, a prazan dokument pada i na `validate:schema` (`minProperties: 1`).
+  Unosi za `second-midterm` i `final` dodaju se ČIM sadržaj postoji.
+- **Prva kategorija autorirana RUČNO kao mjerilo** za agente koji grade ostale: „Osnovna načela obveznog prava"
+  (ZOO čl. 1–15) — 14 kartica, 9 pitanja, 5 dopuna, learn s brojevima članaka.
+- **Dvije brane uhvatile su vlastiti novi sadržaj i obje su bile u pravu:**
+  - `check:kviz` — **4/9** pitanja imalo je točan odgovor kao JEDINI najdulji (BUG-054). Osnovica **nije** spuštena;
+    prepisani su distraktori na usporedivu duljinu uz zadržanu uvjerljivost → **0/9** (prosjek projekta je 32,2 %).
+  - glif na pločici — boja `#4338ca` bila je **6°** od indiga ZNAKA (traži se ≥ 25°) → `#4d7c0f`. Unutar PFRI
+    obitelji jedinstvena; dijeli je `natural-geospace-mor`, što je isti obrazac kao postojeći `#15803d` i `#0369a1`.
+- **Zamka izbjegnuta:** `sed` zamjena boje mogla je pogoditi gradijente drugih predmeta — `git diff` je pokazao
+  **35 umetanja, 0 brisanja**, pa je bila lažna uzbuna. Provjereno prije nastavka, ne poslije.
+- **Brane:** `verify` ✓ · `validate:content` 0/0 (sve kartice ≤ 200 znak.) · `validate:schema` ✓ ·
+  `export:json` round-trip ✓ · **`preflight` izlaz 0** (uz `IMENA_ZABRANA`, v. niže).
+- **Slijedi:** 15 preostalih kategorija međuispita, pa 13 završnog; `content-review` nad rezultatom. Zatim
+  Kazneno → Međunarodno → Obiteljsko.
+- ⚠️ **U OVOM stablu `check:names` još traži `IMENA_ZABRANA=…`**: popravak (popis u glavnom stablu + fallback
+  preko `git rev-parse --git-common-dir`) živi na grani `fix/kategorija-quick-start` i stiže tek s `main`-om.
+
 ## 2026-11-27 (OPUS, stablo `sokratstudy.pravri`) — PFRI 1. godina izmjerena protiv službenog silabusa; lokalno stanje izvan gita obnovljeno
 
 **Povod (Leon):** nastavak PFRI-ja, pa „ja bi završio cijelu prvu godinu" i „pretražiti po cijelom internetu
@@ -63,7 +111,8 @@ u dijeljenoj mapi 3. i 4. godina ne postoje). Skripta je u `scripts/`, podaci u 
 („opći dio" ne doseže propisanih 218–240; „Posebni dio I" pokriva praktički samo kupoprodaju). Leonova odluka: graditi
 iz **ZOO-a sa zakon.hr** (pročišćen do NN 69/26, na snazi 7.7.2026., skinut cijel: 644 k znakova, 1 186 članaka) +
 korekturni primjerci + **90 ispitnih kartica** (334 k znakova) i tri kolokvija. Plan: 16 kategorija međuispita + 13
-završnog, potvrđen. **Gradnja NIJE započeta.**
+završnog, potvrđen. ~~**Gradnja NIJE započeta.**~~ → **nadiđeno istog dana** (v. unos na vrhu): plan je zapisan u
+`docs/subjects/CIVIL_OBLIGATIONS_PLAN.md`, predmet je u katalogu i prva kategorija je gotova.
 **Pouka o imenima:** brana `check:names` uhvatila je **moj vlastiti zapis** — u PROGRESS sam naveo primjer ispravka
 s punim prezimenom. Primjer je prepisan bez imena.
 
