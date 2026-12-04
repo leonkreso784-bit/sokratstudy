@@ -106,9 +106,11 @@ jobs:
     name: Playwright shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
     needs: build
     runs-on: ubuntu-24.04  # pin: ubuntu-latest = 26.04 od 19.10.2026, a Playwright na njemu ne instalira Chromium
-    # Pola suite (~10 min s pripremom) uz dvostruku maržu — zaštita od visećeg procesa,
-    # ne budžet izvedbe (vidi komentar na `build`).
-    timeout-minutes: 20
+    # Zaštita od visećeg procesa, ne budžet izvedbe (vidi komentar na `build`). Bilo je 20 uz
+    # „pola suite ~10 min"; 04.12.2026. shard traje 17–18 min (62 predmeta, testovi koji idu po
+    # katalogu), pa je 1/2 dvaput istekao na 20:1x bez ijednog palog testa → 25 (Leonov OK).
+    # ⚠️ Ako shard opet dotakne granicu, rješenje je treći shard, ne veći broj ovdje.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
