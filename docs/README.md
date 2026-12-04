@@ -88,6 +88,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 |---|---|
 | [MCP_TESTING.md](./workflow/MCP_TESTING.md) | Kako se testira MCP: staging računi, brane `mcp:*`, zamke suđenja, scenariji s pravim AI-jem |
 | [TESTING.md](./workflow/TESTING.md) | QA checklista + automatske provjere (verify, validatori, unit, Playwright, authed, CI) |
+| [SEARCH_CONSOLE.md](./workflow/SEARCH_CONSOLE.md) | Prijava stranice Googleu (Leonov račun): potvrda vlasništva, sitemap, i što se gleda nakon 4–6 tjedana prije odluke o stranicama po lekciji |
 | [CONTENT_GUIDE.md](./workflow/CONTENT_GUIDE.md) | Kako dodati predmet/lekciju (playbook) |
 | [CONTENT_INTAKE.md](./workflow/CONTENT_INTAKE.md) | Kako slagati profesorske materijale (PDF/JPG) za točnu ekstrakciju |
 | [CONTENT_GENERATOR.md](./workflow/CONTENT_GENERATOR.md) | Generator predmeta (PDF→Sonnet→data), ADR-010 |
@@ -112,7 +113,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 
 | mjesec | Dnevnik rada (PROGRESS) | Isporuke (CHANGELOG) |
 |---|---|---|
-| 2026-11 | — | [CHANGELOG-2026-11.md](./records/CHANGELOG-2026-11.md) |
+| 2026-11 | [PROGRESS-2026-11.md](./records/PROGRESS-2026-11.md) | [CHANGELOG-2026-11.md](./records/CHANGELOG-2026-11.md) |
 | 2026-10 | [PROGRESS-2026-10.md](./records/PROGRESS-2026-10.md) | — |
 | 2026-09 | [PROGRESS-2026-09.md](./records/PROGRESS-2026-09.md) | [CHANGELOG-2026-09.md](./records/CHANGELOG-2026-09.md) |
 | 2026-08 | [PROGRESS-2026-08.md](./records/PROGRESS-2026-08.md) | [CHANGELOG-2026-08.md](./records/CHANGELOG-2026-08.md) |

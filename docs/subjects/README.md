@@ -173,6 +173,16 @@ predmete je lažno zelena, pa uz nju ide kontrola na tuđem predmetu (vlastiti 0
 
 **Na produkciji od 2026-11-17**: 1. godina (`0d4c4ce`), Europsko pravo I, Kazneno postupovno i Europsko pravo II (`72c2ebc`); svih 9 predmeta i u bazi (`migrate-content.js`).
 
+## Pomorski fakultet Rijeka (`pomfri`) — Nautika i tehnologija pomorskog prometa — od 2026-12-03, grana `claude/magical-davinci-ydwcgh`
+
+> **Treći fakultet.** Id `pomfri`, ne `pfri` (to je Pravni) — [ADR-044](../records/DECISIONS.md). Izvor: studentski
+> odgovori na ispitna pitanja I. (45) i II. (51) kolokvija; smještaj iz službenog popisa nositelja kolegija 2026./27.
+> Lekcije: **1. kolokvij · 2. kolokvij · Cijelo gradivo**. Brojke = **final** kat / fc / quiz / fill.
+
+| Predmet | ID | God/sem | Brojke | Napomene |
+|---|---|---|---|---|
+| Pomorske agencije | `maritime-agencies-pomfri` | 3/1 (izborni, V. sem.) | 14 / 110 / 105 / 49 | svih 96 ispitnih pitanja pokriveno; ispravljeno u odnosu na izvor: puni naziv ECASBA-e, krnji odgovor o vrstama agenata, odgovor o ispravi primatelju tereta dopunjen (označeno u learnu). Kviz izravnan po duljini (BUG-054). ⏳ Opus činjenična recenzija (letvica ADR-042) nije prođena; nije u bazi (`migrate-content.js`) |
+
 ## Detaljni planovi (u ovoj mapi)
 - [ACCOUNTING_PLAN.md](./ACCOUNTING_PLAN.md) — analiza izvora + katalog vježbi (✅ done)
 - [STATISTICS_PLAN.md](./STATISTICS_PLAN.md) — Learn Track A + vježbe Track B (✅ done)
