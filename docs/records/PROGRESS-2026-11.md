@@ -113,6 +113,38 @@ BRANI. Popravljeno; brana se po dizajnu ne može vrtjeti u CI-ju jer je popis iz
 - **Slijedi:** **ništa od ovoga nije na produkciji.** Grana čeka Leonov izričit OK za `main`.
   **Bez pusha na `main` do tog OK-a.**
 
+## 2026-11-27 (OPUS, stablo `sokratstudy.pravri`) — `civil-obligations-pfri`: plan ZAPISAN, temelj i prva kategorija
+
+- **Zašto je prvi korak bio pisanje plana, a ne gradiva.** Plan je bio potvrđen ranije istog dana, ali je u ovom
+  dnevniku preživjela samo **brojka** („16 kategorija međuispita + 13 završnog, potvrđen") — imena kategorija
+  ostala su u razgovoru i izgubila se. Sesija ih je morala **rekonstruirati iz ZOO-a** prije nego je smjela
+  napisati prvi redak. Zato sada postoji [CIVIL_OBLIGATIONS_PLAN.md](../subjects/CIVIL_OBLIGATIONS_PLAN.md) s
+  kategorijama, izvorima i granicom. **Pouka: potvrđena odluka koja nije zapisana nije potvrđena.**
+- **Rekonstrukcija se poklopila sama od sebe na 16 i 13**, što je najjači znak da pogađa original: granica iz
+  izvedbenog plana (Klarić/Vedriš 3–182, 377–491, 557–566 + Slakoper 218–240) odgovara strukturi ZOO-a —
+  **Glava I–VII = međuispit**, **Glava VIII–IX = završni**. Provjereno i da su **čl. 1130–1162 = vrijednosni
+  papiri** (Odjeljak 5), kako izvedbeni plan navodi.
+- **Katalog:** 2. godina, semestar 2. Kod `2/4` iz `pravri:izvori` dekodiran preko Kaznenog postupovnog (isti kod,
+  u katalogu `year: 2, semester: 2`). Katalog sada ima **60** predmeta (statični fallback u `index.html` usklađen).
+- **⚠️ Mapirana je SAMO lekcija koja ima gradivo.** Neizgrađene su „uskoro" (data-driven): mapirati ih prazne
+  znači obećati gradivo pa otvoriti prazan ekran, a prazan dokument pada i na `validate:schema` (`minProperties: 1`).
+  Unosi za `second-midterm` i `final` dodaju se ČIM sadržaj postoji.
+- **Prva kategorija autorirana RUČNO kao mjerilo** za agente koji grade ostale: „Osnovna načela obveznog prava"
+  (ZOO čl. 1–15) — 14 kartica, 9 pitanja, 5 dopuna, learn s brojevima članaka.
+- **Dvije brane uhvatile su vlastiti novi sadržaj i obje su bile u pravu:**
+  - `check:kviz` — **4/9** pitanja imalo je točan odgovor kao JEDINI najdulji (BUG-054). Osnovica **nije** spuštena;
+    prepisani su distraktori na usporedivu duljinu uz zadržanu uvjerljivost → **0/9** (prosjek projekta je 32,2 %).
+  - glif na pločici — boja `#4338ca` bila je **6°** od indiga ZNAKA (traži se ≥ 25°) → `#4d7c0f`. Unutar PFRI
+    obitelji jedinstvena; dijeli je `natural-geospace-mor`, što je isti obrazac kao postojeći `#15803d` i `#0369a1`.
+- **Zamka izbjegnuta:** `sed` zamjena boje mogla je pogoditi gradijente drugih predmeta — `git diff` je pokazao
+  **35 umetanja, 0 brisanja**, pa je bila lažna uzbuna. Provjereno prije nastavka, ne poslije.
+- **Brane:** `verify` ✓ · `validate:content` 0/0 (sve kartice ≤ 200 znak.) · `validate:schema` ✓ ·
+  `export:json` round-trip ✓ · **`preflight` izlaz 0** (uz `IMENA_ZABRANA`, v. niže).
+- **Slijedi:** 15 preostalih kategorija međuispita, pa 13 završnog; `content-review` nad rezultatom. Zatim
+  Kazneno → Međunarodno → Obiteljsko.
+- ⚠️ **U OVOM stablu `check:names` još traži `IMENA_ZABRANA=…`**: popravak (popis u glavnom stablu + fallback
+  preko `git rev-parse --git-common-dir`) živi na grani `fix/kategorija-quick-start` i stiže tek s `main`-om.
+
 ## 2026-11-27 (OPUS, stablo `sokratstudy.pravri`) — PFRI 1. godina izmjerena protiv službenog silabusa; lokalno stanje izvan gita obnovljeno
 
 **Povod (Leon):** nastavak PFRI-ja, pa „ja bi završio cijelu prvu godinu" i „pretražiti po cijelom internetu

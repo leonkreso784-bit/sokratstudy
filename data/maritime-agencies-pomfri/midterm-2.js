@@ -184,7 +184,7 @@ const paPomfriM2 = {
       {
         "sentence": "Ugovaranje prostora u linijskoj plovidbi zove se _______",
         "answer": "booking",
-        "hint": "agent izdaje cargo booking note",
+        "hint": "engleski izraz; po njemu se zove isprava na temelju koje se izdaje teretnica",
         "id": "fa5bwd"
       },
       {

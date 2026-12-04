@@ -127,6 +127,8 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 |---|---|
 | [subjects/README.md](./subjects/README.md) | **Autoritativna tablica svih predmeta** (status/brojevi/vježbe) |
 | [ACCOUNTING_PLAN.md](./subjects/ACCOUNTING_PLAN.md) · [STATISTICS_PLAN.md](./subjects/STATISTICS_PLAN.md) · [TRAFFIC_PLAN.md](./subjects/TRAFFIC_PLAN.md) · [MATH_PLAN.md](./subjects/MATH_PLAN.md) | Planovi pojedinih predmeta (✅ gotovi) |
+| [CIVIL_OBLIGATIONS_PLAN.md](./subjects/CIVIL_OBLIGATIONS_PLAN.md) | Plan `civil-obligations-pfri` (✅ izgrađen 04.12.) — 16 kategorija međuispita + 13 završnog, izvori i granica |
+| [CRIMINAL_LAW_PLAN.md](./subjects/CRIMINAL_LAW_PLAN.md) | Plan `criminal-law-pfri` (✅ izgrađen 04.12.) — 10 kategorija međuispita + 16 završnog (9 opći + 7 posebni dio), izvori i granica iz izvedbenog plana |
 
 ## `ideas/` — ideje koje nisu projekt
 

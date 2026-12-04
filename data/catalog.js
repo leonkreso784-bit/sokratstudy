@@ -1824,6 +1824,38 @@ const SOKRAT_CATALOG = {
       }
     },
     {
+      id: 'criminal-law-pfri',
+      programId: 'law-integrated-hr',
+      year: 2, semester: 1,
+      name: 'Kazneno pravo',
+      shortName: 'KP',
+      icon: 'fa-scale-unbalanced',
+      color: '#9f1239',
+      iconGradient: ['#9f1239', '#fb7185'],
+      description: 'Kazneno pravo (PFRI): pojam, povijest i izvori, primjena kaznenog zakona, kazneno djelo i krivnja, sankcije te posebni dio Kaznenog zakona',
+      storageKey: 'criminal-law-pfri-progress',
+      features: { blindMap: false },
+      lessons: [
+        { id: 'first-midterm', name: 'Međuispit', description: 'Gradivo međuispita' },
+        { id: 'second-midterm', name: 'Gradivo završnog ispita', description: 'Gradivo koje se polaže na završnom ispitu nakon položenog međuispita' },
+        { id: 'final', name: 'Cijelo gradivo', description: 'Sve teme kolegija plus pitanja za ponavljanje kroz cijelo gradivo' }
+      ],
+      content: {
+        // final.js MORA se učitati zadnji (Object.assign kpPfriM1 + kpPfriM2 + examPractice)
+        scripts: [
+          'data/criminal-law-pfri/midterm-1.js',
+          'data/criminal-law-pfri/midterm-2.js',
+          'data/criminal-law-pfri/final.js'
+        ],
+        resolve: {
+          'first-midterm': 'kpPfriM1',
+          'second-midterm': 'kpPfriM2',
+          'final': 'kpPfriFinal'
+        },
+        dataFormat: 'json'
+      }
+    },
+    {
       id: 'criminal-procedure-pfri',
       programId: 'law-integrated-hr',
       year: 2, semester: 2,
@@ -1851,6 +1883,38 @@ const SOKRAT_CATALOG = {
           'first-midterm': 'kppPfriM1',
           'second-midterm': 'kppPfriM2',
           'final': 'kppPfriFinal'
+        },
+        dataFormat: 'json'
+      }
+    },
+    {
+      id: 'civil-obligations-pfri',
+      programId: 'law-integrated-hr',
+      year: 2, semester: 2,
+      name: 'Opći dio građanskog prava i obvezno pravo',
+      shortName: 'OGP',
+      icon: 'fa-file-contract',
+      color: '#4d7c0f',
+      iconGradient: ['#4d7c0f', '#a3e635'],
+      description: 'Opći dio građanskog prava (subjekti, objekti, pravni posao, zastupanje) i obvezno pravo — nastanak, vrste, učinci, promjene i prestanak obveza, zastara, pojedini ugovori i izvanugovorne obveze',
+      storageKey: 'civil-obligations-pfri-progress',
+      features: { blindMap: false },
+      lessons: [
+        { id: 'first-midterm', name: 'Međuispit', description: 'Gradivo međuispita' },
+        { id: 'second-midterm', name: 'Gradivo završnog ispita', description: 'Gradivo koje se polaže na završnom ispitu nakon položenog međuispita' },
+        { id: 'final', name: 'Cijelo gradivo', description: 'Sve teme kolegija plus pitanja za ponavljanje kroz cijelo gradivo' }
+      ],
+      content: {
+        // final.js MORA se učitati zadnji (Object.assign ogpPfriM1 + ogpPfriM2 + examPractice)
+        scripts: [
+          'data/civil-obligations-pfri/midterm-1.js',
+          'data/civil-obligations-pfri/midterm-2.js',
+          'data/civil-obligations-pfri/final.js'
+        ],
+        resolve: {
+          'first-midterm': 'ogpPfriM1',
+          'second-midterm': 'ogpPfriM2',
+          'final': 'ogpPfriFinal'
         },
         dataFormat: 'json'
       }

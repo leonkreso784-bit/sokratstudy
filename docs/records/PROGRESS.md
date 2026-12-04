@@ -5,6 +5,54 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-04 (OPUS, stablo `sokratstudy.pravri`) — `criminal-law-pfri` IZGRAĐEN (26/26), 62. predmet
+
+- **Plan prvo** ([CRIMINAL_LAW_PLAN.md](../subjects/CRIMINAL_LAW_PLAN.md)), potvrđen od Leona, granica **doslovno** iz
+  izvedbenog plana (međuispit = I + II + III.1–4). Katalog: 2. godina, semestar 1; fallback **62**.
+- **Isti obrazac kao civil-obligations, u jednom valu:** 10 graditelja (26 kategorija) + 2 recenzenta + 1 za `examPractice`.
+  **Obrazac (za Međunarodno/Obiteljsko):** ① brief s mjerilom, izvorima, tvrdim branama i id-prefiksom po agentu;
+  ② `selfcheck.js` (zrcali `check:kviz` + kartica < 200 + id-ovi + ćirilica/`$`) koji agent mora proći prije predaje;
+  ③ dijelovi kao `module.exports = { kljuc: {...} }` → skripta ih slaže u `midterm-*.js` (learn kao template literal);
+  ④ recenzent po polovici predmeta, s popisom SUMNJIVIH tvrdnji iz izvješća graditelja. Skripte su bile u scratchpadu —
+  napisati ih iznova traje ~10 min; ovaj opis je dovoljan.
+- **Recenzija je opet bila nužna:** brane su prolazile, ali povijest je imala krive pripise i datume (Garofalo 1885., ne 1875.;
+  „Marc Angel"), oduzimanje predmeta je bilo „fakultativno" (čl. 79. kaže obvezno), dopune su odavale odgovor **prijevodom**
+  („inter partes", „praetor"). **Skripte su zastarjele** (prije NN 36/24 i 136/25) — graditelji su to uhvatili jer je KZ bio izvor.
+- Brojke: 510 kartica · 347 pitanja · 199 dopuna; `check:kviz` 0/347, 0 odaje; `check:names` 0.
+- **Sljedeće:** Međunarodno → Obiteljsko (materijali i zakoni već lokalno; Međunarodno nema jednog zakona — skripta + pitanja).
+
+## 2026-12-04 (OPUS, stablo `sokratstudy.pravri`) — `civil-obligations-pfri` IZGRAĐEN (29/29) + materijali za 3 nova PFRI predmeta
+
+- **Način:** 10 Sonnet-agenata gradilo je po 2–3 kategorije prema zajedničkom briefu i mjerilu („Osnovna načela"), svaki uz
+  **samoprovjeru** koja preslikava `check:kviz` (najdulja točna opcija · dopuna koja odaje · točka) + duljinu kartice, id-ove,
+  ćirilicu, `$`. Zatim su **4 recenzenta** (po pola međuispita / završnog) provjerila svaki članak i rok grepom u ZOO-u.
+  Recenzija nije našla pravnu pogrešku u člancima/rokovima, ali je uhvatila ono što brane ne vide: pitanje s **dva točna
+  odgovora** („mjesec dana" / „trideset dana"), pomoć koja odaje **smisleno**, ne doslovno („Pola kalendarske godine" uz
+  „šest mjeseci"), citat članka **samo uz točnu opciju**. ⚠️ **`check:kviz` mjeri doslovan niz — semantičko odavanje ne vidi.**
+- **Dvije netočnosti u planu** (oba puta je ZOO presudio): granica nije „Glava I–VII / VIII–IX" — Glava III ima samo čl. 20.,
+  a opći dio o ugovorima (čl. 247.–375.) je u Glavi VIII/Odjeljku 1 i pripada međuispitu; čl. 1130.–1134. su javno obećanje
+  nagrade, vrijednosni papiri tek 1135.–1162.
+- **Katalog:** mapirane `second-midterm` i `final`; `examPractice` = usporedne tablice i slučajevi kroz cijelo gradivo.
+- **Materijali (gitignored, `_materials/pravri/`):** tekst ispitnih materijala s Drivea za Kazneno (4 PDF-a), Međunarodno (4 docx)
+  i Obiteljsko (7) — kroz `read_file_content` (base64 bi bio ~10× skuplji); sa zakon.hr **Kazneni zakon** (do NN 136/25),
+  **Obiteljski zakon** (do NN 156/23), **Zakon o MPO**. Propisanih udžbenika za ta tri predmeta nema.
+
+## 2026-12-04 (OPUS) — korisnička prijava (jezik gradiva) + stanje prije nastavka PFRI-ja
+
+- **Korisnička prijava:** studentica FMTU-a nije znala da je „Hospitality Management" engleski blizanac njezina
+  hrvatskog programa. Dijagnoza i cigla: `BACKLOG.md` (vrh, 04.12.) — **odgovor joj je obećao oznaku jezika**.
+- **Mail je poslan sa `sokrat@sokratstudy.com` kroz Resend SMTP** (`smtp.resend.com:587`, korisnik doslovno `resend`,
+  lozinka = API ključ iz `.env`), s `In-Reply-To`/`References` pa se niže u istu nit. Zašto ne drugim putem:
+  Gmail MCP nema polje `from`; Gmail alias nije postavljen; Porkbun `fwd1` samo **prima**; `send-notification` je
+  **masovna obavijest s filtrom privole** (ne odgovara jednoj adresi). Resend račun je prijavljen **preko GitHuba**.
+- **`main` se pomaknuo bez ove grane:** PR #13 (03.12., cloud-sesija) — treći fakultet `pomfri`, ADR-044; produkcija
+  izmjerena: token `20261203180524`, `/predmet/maritime-agencies-pomfri.html` 200, sitemap 71.
+- ⚠️ **Ova grana i `main` su NEZAVISNO dodale 60. predmet** (`civil-obligations-pfri` ↔ `maritime-agencies-pomfri`).
+  **Spajanje `origin/main` izvedeno istog dana:** 15 sukoba — 10 samo `?v=` tokeni (uzet `main`, pa `npm run bump`);
+  `index.html` uzet s `main`-a uz fallback **61**; preflight = unija (`check:kviz` s grane + `build:seo --check` s
+  `main`-a, isto u tablici `CLAUDE.md`); `CLAUDE_BUDGET` 33 250 → 33 450 (redak `check:kviz`); unos 27.11. o
+  civil-obligations preseljen u `PROGRESS-2026-11.md` (`main` je studeni već rotirao). SEO regeneriran (+1 predmet).
+
 ## 2026-12-03 (OPUS, grana `claude/magical-davinci-ydwcgh`) — Pomorske agencije: treći fakultet u katalogu
 
 **Povod (Leon):** skripta `Agencije_1.kol2.kol` (Word), *„s pomorskog u Rijeci, nautičar — pretraži s koje je godine i

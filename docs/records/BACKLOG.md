@@ -3,6 +3,21 @@
 > Ovdje skupljamo ideje da se ne izgube. Nije obaveza — kad ideja sazri, seli se u
 > [ROADMAP.md](../plan/ROADMAP.md) kao milestone/korak. Prioritet: 🔥 visok · ➖ srednji · 💤 nekad.
 
+> ### 🔥 2026-12-04 — OZNAKA JEZIKA GRADIVA na karticama programa i predmeta — **OBEĆANO KORISNIKU**
+> **Povod:** studentica FMTU-a javila se preko kontakt-obrasca: otvorila je „Hospitality Management" i dobila gradivo
+> na engleskom, a njezin se program predaje na hrvatskom. **Nije bug ni njezina greška:** isti stvarni program postoji
+> u katalogu dvaput — EN (19 predmeta) i HR „Menadžment u hotelijerstvu" (17), 17 parova — i **ništa ne kaže na kojem
+> je jeziku gradivo**; „Hospitality Management" je i službeni naziv njezina hrvatskog programa. 🇭🇷 prekidač prevodi
+> samo sučelje (ADR-033) i time pojačava krivo očekivanje. Odgovor joj je poslan 04.12. sa `sokrat@sokratstudy.com`
+> i **obećava**: *„na karticama smjerova i predmeta stajat će oznaka jezika gradiva"*.
+> **Cigla:** oznaka izvedena iz `programs[].lang` na `renderProgramCards` · `renderFacultyCards`/`subjectBrowseCard`
+> · `landingSubjectCard` (`js/navigation.js`) — sve kroz `js/i18n.js`, bez broja rukom. Uz to: **obrnuti nagovještaj**
+> (`suggestLangForSubject` u `js/i18n.js` radi samo EN→HR sučelja) i **par blizanaca kao eksplicitno polje kataloga**,
+> ne `-hr` rezanje stringa (`public-finance` i `quality-management` nemaju blizanca). Napredak se između blizanaca
+> **ne prenosi** (zaseban `storageKey`) — zato je oznaka važna PRIJE izbora, ne poslije.
+> **Usput nađeno:** bočna traka (`renderSubjectsSidebar`, `PRIMARY_PROGRAM` = samo EN) nema nijedan UI okidač —
+> `openSidebar()` zove samo `tests/sidebar.spec.js`; mrtvi krom koji se crta na svakom bootu (`js/init.js`).
+
 > ### 📌 2026-08-31 — SEDAM STAVKI ODAVDE JE PREUZEO SPEC, NE PLANIRATI IH IZNOVA
 > Faza **MREŽA** ([RJESAVANJE-PROBLEMA-9MJ.md](../archive/RJESAVANJE-PROBLEMA-9MJ.md)) nosi ih s
 > ciglom i izlaznim uvjetom: **CSP** (D1–D3) · **RLS `auth.uid()` po retku** (A1) ·
