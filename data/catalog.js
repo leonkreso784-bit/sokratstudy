@@ -1824,6 +1824,38 @@ const SOKRAT_CATALOG = {
       }
     },
     {
+      id: 'criminal-law-pfri',
+      programId: 'law-integrated-hr',
+      year: 2, semester: 1,
+      name: 'Kazneno pravo',
+      shortName: 'KP',
+      icon: 'fa-scale-unbalanced',
+      color: '#9f1239',
+      iconGradient: ['#9f1239', '#fb7185'],
+      description: 'Kazneno pravo (PFRI): pojam, povijest i izvori, primjena kaznenog zakona, kazneno djelo i krivnja, sankcije te posebni dio Kaznenog zakona',
+      storageKey: 'criminal-law-pfri-progress',
+      features: { blindMap: false },
+      lessons: [
+        { id: 'first-midterm', name: 'Međuispit', description: 'Gradivo međuispita' },
+        { id: 'second-midterm', name: 'Gradivo završnog ispita', description: 'Gradivo koje se polaže na završnom ispitu nakon položenog međuispita' },
+        { id: 'final', name: 'Cijelo gradivo', description: 'Sve teme kolegija plus pitanja za ponavljanje kroz cijelo gradivo' }
+      ],
+      content: {
+        // final.js MORA se učitati zadnji (Object.assign kpPfriM1 + kpPfriM2 + examPractice)
+        scripts: [
+          'data/criminal-law-pfri/midterm-1.js',
+          'data/criminal-law-pfri/midterm-2.js',
+          'data/criminal-law-pfri/final.js'
+        ],
+        resolve: {
+          'first-midterm': 'kpPfriM1',
+          'second-midterm': 'kpPfriM2',
+          'final': 'kpPfriFinal'
+        },
+        dataFormat: 'json'
+      }
+    },
+    {
       id: 'criminal-procedure-pfri',
       programId: 'law-integrated-hr',
       year: 2, semester: 2,

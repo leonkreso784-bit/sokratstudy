@@ -5,6 +5,22 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-04 (OPUS, stablo `sokratstudy.pravri`) — `criminal-law-pfri` IZGRAĐEN (26/26), 62. predmet
+
+- **Plan prvo** ([CRIMINAL_LAW_PLAN.md](../subjects/CRIMINAL_LAW_PLAN.md)), potvrđen od Leona, granica **doslovno** iz
+  izvedbenog plana (međuispit = I + II + III.1–4). Katalog: 2. godina, semestar 1; fallback **62**.
+- **Isti obrazac kao civil-obligations, u jednom valu:** 10 graditelja (26 kategorija) + 2 recenzenta + 1 za `examPractice`.
+  **Obrazac (za Međunarodno/Obiteljsko):** ① brief s mjerilom, izvorima, tvrdim branama i id-prefiksom po agentu;
+  ② `selfcheck.js` (zrcali `check:kviz` + kartica < 200 + id-ovi + ćirilica/`$`) koji agent mora proći prije predaje;
+  ③ dijelovi kao `module.exports = { kljuc: {...} }` → skripta ih slaže u `midterm-*.js` (learn kao template literal);
+  ④ recenzent po polovici predmeta, s popisom SUMNJIVIH tvrdnji iz izvješća graditelja. Skripte su bile u scratchpadu —
+  napisati ih iznova traje ~10 min; ovaj opis je dovoljan.
+- **Recenzija je opet bila nužna:** brane su prolazile, ali povijest je imala krive pripise i datume (Garofalo 1885., ne 1875.;
+  „Marc Angel"), oduzimanje predmeta je bilo „fakultativno" (čl. 79. kaže obvezno), dopune su odavale odgovor **prijevodom**
+  („inter partes", „praetor"). **Skripte su zastarjele** (prije NN 36/24 i 136/25) — graditelji su to uhvatili jer je KZ bio izvor.
+- Brojke: 510 kartica · 347 pitanja · 199 dopuna; `check:kviz` 0/347, 0 odaje; `check:names` 0.
+- **Sljedeće:** Međunarodno → Obiteljsko (materijali i zakoni već lokalno; Međunarodno nema jednog zakona — skripta + pitanja).
+
 ## 2026-12-04 (OPUS, stablo `sokratstudy.pravri`) — `civil-obligations-pfri` IZGRAĐEN (29/29) + materijali za 3 nova PFRI predmeta
 
 - **Način:** 10 Sonnet-agenata gradilo je po 2–3 kategorije prema zajedničkom briefu i mjerilu („Osnovna načela"), svaki uz
