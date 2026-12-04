@@ -1,6 +1,6 @@
 # Opći dio građanskog prava i obvezno pravo (`civil-obligations-pfri`) — plan gradnje
 
-> **Status: 🟡 potvrđen, gradnja u tijeku (od 2026-11-27).**
+> **Status: ✅ izgrađeno 2026-12-04** — 29/29 kategorija + `examPractice` (571 kartica · 384 pitanja · 225 dopuna); svaka kategorija recenzirana protiv ZOO-a.
 > Predmet: PFRI, integrirani pravni studij (`law-integrated-hr`), **2. godina, semestar 2** (izvedbeni plan: `2/4`).
 > Službeni naziv kolegija: **„Opći dio građanskog prava i obvezno pravo"**.
 
@@ -36,7 +36,7 @@ Sve u `_materials/pravri/civil-obligations/` (gitignored, **po klonu** — v. me
 - **Međuispit:** Klarić/Vedriš **3–182** (opći dio građanskog) + **377–491** (obvezno, opći dio) + **557–566**,
   te Slakoper **218–240** (zastara).
 - **Završni:** pojedini ugovori + izvanugovorne obveze + **čl. 1130.–1162.**
-  ✅ Provjereno u ZOO-u: čl. 1130–1162 su **Odjeljak 5. VRIJEDNOSNI PAPIRI**.
+  ⚠️ Ispravljeno 04.12.: čl. 1130.–1134. su **Odjeljak 4. JAVNO OBEĆANJE NAGRADE**, a tek čl. 1135.–1162. **Odjeljak 5. VRIJEDNOSNI PAPIRI** (ranija tvrdnja „1130–1162 = vrijednosni papiri" bila je netočna). Oba su u kategoriji završnog #13.
 
 Granica u ZOO-u (⚠️ **ispravljeno 04.12.** — ovdje je pisalo „Glava I–VII = međuispit, VIII–IX = završni", što
 je netočno): **međuispit = Dio prvi (Glava I–VII) + Glava VIII, Odjeljak 1. OPĆE ODREDBE** (sklapanje, zastupanje,

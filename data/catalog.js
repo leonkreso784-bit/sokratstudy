@@ -1879,13 +1879,10 @@ const SOKRAT_CATALOG = {
           'data/civil-obligations-pfri/midterm-2.js',
           'data/civil-obligations-pfri/final.js'
         ],
-        // 🚧 GRADNJA U TIJEKU: mapirana je SAMO lekcija koja stvarno ima gradivo. Lekcija bez
-        // unosa ovdje je „uskoro" (`isLessonComingSoon` je data-driven) — a to je istina koju
-        // student treba vidjeti. Mapirati ih prazne značilo bi obećati gradivo pa otvoriti
-        // prazan ekran; prazan dokument uz to pada na `validate:schema` (`minProperties: 1`).
-        // Unosi za `second-midterm` i `final` dodaju se ČIM njihov sadržaj postoji.
         resolve: {
-          'first-midterm': 'ogpPfriM1'
+          'first-midterm': 'ogpPfriM1',
+          'second-midterm': 'ogpPfriM2',
+          'final': 'ogpPfriFinal'
         },
         dataFormat: 'json'
       }

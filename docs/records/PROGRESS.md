@@ -5,6 +5,22 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-04 (OPUS, stablo `sokratstudy.pravri`) — `civil-obligations-pfri` IZGRAĐEN (29/29) + materijali za 3 nova PFRI predmeta
+
+- **Način:** 10 Sonnet-agenata gradilo je po 2–3 kategorije prema zajedničkom briefu i mjerilu („Osnovna načela"), svaki uz
+  **samoprovjeru** koja preslikava `check:kviz` (najdulja točna opcija · dopuna koja odaje · točka) + duljinu kartice, id-ove,
+  ćirilicu, `$`. Zatim su **4 recenzenta** (po pola međuispita / završnog) provjerila svaki članak i rok grepom u ZOO-u.
+  Recenzija nije našla pravnu pogrešku u člancima/rokovima, ali je uhvatila ono što brane ne vide: pitanje s **dva točna
+  odgovora** („mjesec dana" / „trideset dana"), pomoć koja odaje **smisleno**, ne doslovno („Pola kalendarske godine" uz
+  „šest mjeseci"), citat članka **samo uz točnu opciju**. ⚠️ **`check:kviz` mjeri doslovan niz — semantičko odavanje ne vidi.**
+- **Dvije netočnosti u planu** (oba puta je ZOO presudio): granica nije „Glava I–VII / VIII–IX" — Glava III ima samo čl. 20.,
+  a opći dio o ugovorima (čl. 247.–375.) je u Glavi VIII/Odjeljku 1 i pripada međuispitu; čl. 1130.–1134. su javno obećanje
+  nagrade, vrijednosni papiri tek 1135.–1162.
+- **Katalog:** mapirane `second-midterm` i `final`; `examPractice` = usporedne tablice i slučajevi kroz cijelo gradivo.
+- **Materijali (gitignored, `_materials/pravri/`):** tekst ispitnih materijala s Drivea za Kazneno (4 PDF-a), Međunarodno (4 docx)
+  i Obiteljsko (7) — kroz `read_file_content` (base64 bi bio ~10× skuplji); sa zakon.hr **Kazneni zakon** (do NN 136/25),
+  **Obiteljski zakon** (do NN 156/23), **Zakon o MPO**. Propisanih udžbenika za ta tri predmeta nema.
+
 ## 2026-12-04 (OPUS) — korisnička prijava (jezik gradiva) + stanje prije nastavka PFRI-ja
 
 - **Korisnička prijava:** studentica FMTU-a nije znala da je „Hospitality Management" engleski blizanac njezina
