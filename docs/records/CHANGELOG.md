@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **👪 PFRI: Obiteljsko pravo (grana `feat/pravri`, 05.12.)** — `family-law-pfri`, 2. godina, semestar 1: 19 kategorija
+  (11 međuispit + 8 završni) + examPractice · **435 kartica · 268 pitanja · 158 dopuna**, građeno protiv Obiteljskog zakona,
+  Zakona o MPO, Zakona o životnom partnerstvu i Zakona o privremenom uzdržavanju (NN 145/24). Katalog 63 → 64.
+
 - **⚖️ PFRI: Međunarodno pravo (grana `feat/pravri`, 04.12.)** — `international-law-pfri`, 2. godina, semestar 1:
   28 kategorija (13 međuispit + 15 završni) + examPractice · **618 kartica · 382 pitanja · 217 dopuna**. Izvori: dvije studentske
   skripte + službeni tekstovi konvencija (pravo ugovora, Povelja, Statut MS, UNCLOS, diplomatski i konzularni odnosi). Katalog 62 → 63.

@@ -130,7 +130,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | [CIVIL_OBLIGATIONS_PLAN.md](./subjects/CIVIL_OBLIGATIONS_PLAN.md) | Plan `civil-obligations-pfri` (✅ izgrađen 04.12.) — 16 kategorija međuispita + 13 završnog, izvori i granica |
 | [CRIMINAL_LAW_PLAN.md](./subjects/CRIMINAL_LAW_PLAN.md) | Plan `criminal-law-pfri` (✅ izgrađen 04.12.) — 10 kategorija međuispita + 16 završnog (9 opći + 7 posebni dio), izvori i granica iz izvedbenog plana |
 | [INTERNATIONAL_LAW_PLAN.md](./subjects/INTERNATIONAL_LAW_PLAN.md) | Plan `international-law-pfri` (✅ izgrađen 04.12.) — 13 kategorija međuispita + 15 završnog, granica iz izvedbenog plana, tri rupe u izvorima |
-| [FAMILY_LAW_PLAN.md](./subjects/FAMILY_LAW_PLAN.md) | Plan `family-law-pfri` (📝 čeka potvrdu) — 11 kategorija međuispita + 8 završnog, ObZ + Zakon o MPO + ZŽPOIS kao primarni izvori |
+| [FAMILY_LAW_PLAN.md](./subjects/FAMILY_LAW_PLAN.md) | Plan `family-law-pfri` (✅ izgrađen 05.12.) — 11 kategorija međuispita + 8 završnog, ObZ + Zakon o MPO + ZŽPOIS kao primarni izvori |
 
 ## `ideas/` — ideje koje nisu projekt
 

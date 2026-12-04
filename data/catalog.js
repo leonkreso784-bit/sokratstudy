@@ -1888,6 +1888,38 @@ const SOKRAT_CATALOG = {
       }
     },
     {
+      id: 'family-law-pfri',
+      programId: 'law-integrated-hr',
+      year: 2, semester: 1,
+      name: 'Obiteljsko pravo',
+      shortName: 'OBP',
+      icon: 'fa-people-roof',
+      color: '#be185d',
+      iconGradient: ['#be185d', '#f472b6'],
+      description: 'Obiteljsko pravo (PFRI): brak i razvod, izvanbračna zajednica i životno partnerstvo, imovinski odnosi, podrijetlo djeteta, roditeljska skrb, posvojenje, skrbništvo i uzdržavanje',
+      storageKey: 'family-law-pfri-progress',
+      features: { blindMap: false },
+      lessons: [
+        { id: 'first-midterm', name: 'Međuispit', description: 'Gradivo međuispita' },
+        { id: 'second-midterm', name: 'Gradivo završnog ispita', description: 'Gradivo koje se polaže na završnom ispitu nakon položenog međuispita' },
+        { id: 'final', name: 'Cijelo gradivo', description: 'Sve teme kolegija plus pitanja za ponavljanje kroz cijelo gradivo' }
+      ],
+      content: {
+        // final.js MORA se učitati zadnji (Object.assign obzPfriM1 + obzPfriM2 + examPractice)
+        scripts: [
+          'data/family-law-pfri/midterm-1.js',
+          'data/family-law-pfri/midterm-2.js',
+          'data/family-law-pfri/final.js'
+        ],
+        resolve: {
+          'first-midterm': 'obzPfriM1',
+          'second-midterm': 'obzPfriM2',
+          'final': 'obzPfriFinal'
+        },
+        dataFormat: 'json'
+      }
+    },
+    {
       id: 'criminal-procedure-pfri',
       programId: 'law-integrated-hr',
       year: 2, semester: 2,

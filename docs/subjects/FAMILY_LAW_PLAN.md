@@ -1,6 +1,6 @@
 # Obiteljsko pravo (`family-law-pfri`) — plan gradnje
 
-> **Status: 📝 plan čeka Leonovu potvrdu (2026-12-04).** Ništa se ne gradi prije potvrde.
+> **Status: ✅ izgrađeno 2026-12-05** (potvrđen 04.12., Leon: „imaš moj OK za sve“) — 19/19 + `examPractice` (435 kartica · 268 pitanja · 158 dopuna); obje polovice recenzirane protiv ObZ-a. Zakon o privremenom uzdržavanju skinut je kao važeći **NN 145/24**.
 > Predmet: PFRI, integrirani pravni studij (`law-integrated-hr`), **2. godina, semestar 1** (izvedbeni plan: semestar III.).
 
 ---
