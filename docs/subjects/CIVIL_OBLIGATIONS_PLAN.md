@@ -38,7 +38,11 @@ Sve u `_materials/pravri/civil-obligations/` (gitignored, **po klonu** — v. me
 - **Završni:** pojedini ugovori + izvanugovorne obveze + **čl. 1130.–1162.**
   ✅ Provjereno u ZOO-u: čl. 1130–1162 su **Odjeljak 5. VRIJEDNOSNI PAPIRI**.
 
-Granica se poklapa sa strukturom ZOO-a: **Glava I–VII = međuispit**, **Glava VIII–IX = završni**.
+Granica u ZOO-u (⚠️ **ispravljeno 04.12.** — ovdje je pisalo „Glava I–VII = međuispit, VIII–IX = završni", što
+je netočno): **međuispit = Dio prvi (Glava I–VII) + Glava VIII, Odjeljak 1. OPĆE ODREDBE** (sklapanje, zastupanje,
+tumačenje, nevaljanost i učinci ugovora, čl. 247.–375.) · **završni = Glava VIII, Odjeljak 2. UGOVORI + Glava IX**.
+Glava III sadrži samo čl. 20., pa kategorija #12 živi u Glavi VIII/Odjeljku 1; isto vrijedi za #7–#9 i povredu
+ugovora u #14. Klarić/Vedriš 377–491 (obvezno, opći dio) taj opći dio o ugovorima i pokriva.
 
 ---
 
