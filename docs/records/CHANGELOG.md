@@ -5,6 +5,14 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **👪 PFRI: Obiteljsko pravo (grana `feat/pravri`, 05.12.)** — `family-law-pfri`, 2. godina, semestar 1: 19 kategorija
+  (11 međuispit + 8 završni) + examPractice · **435 kartica · 268 pitanja · 158 dopuna**, građeno protiv Obiteljskog zakona,
+  Zakona o MPO, Zakona o životnom partnerstvu i Zakona o privremenom uzdržavanju (NN 145/24). Katalog 63 → 64.
+
+- **⚖️ PFRI: Međunarodno pravo (grana `feat/pravri`, 04.12.)** — `international-law-pfri`, 2. godina, semestar 1:
+  28 kategorija (13 međuispit + 15 završni) + examPractice · **618 kartica · 382 pitanja · 217 dopuna**. Izvori: dvije studentske
+  skripte + službeni tekstovi konvencija (pravo ugovora, Povelja, Statut MS, UNCLOS, diplomatski i konzularni odnosi). Katalog 62 → 63.
+
 - **⚓ Treći fakultet: Pomorski fakultet Rijeka — Pomorske agencije (grana `claude/magical-davinci-ydwcgh`, 03.12.,
   [ADR-044](DECISIONS.md))** — iz Leonove skripte (odgovori na 96 ispitnih pitanja I. i II. kolokvija) izgrađen predmet
   `maritime-agencies-pomfri`: Nautika i tehnologija pomorskog prometa, 3. godina, zimski semestar (izborni, V. sem. po
@@ -60,18 +68,12 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
-## 2026-11-27 (OPUS) — 🚀 **PFRI: ispravci Kaznenog postupovnog i 6 dopuna NA PRODUKCIJI** — `main` = `a97c25d2`, token `20261127121859`
+## 2026-12-04 (OPUS) — 🚀 **PFRI: Opći dio građanskog i obvezno pravo + Kazneno pravo NA PRODUKCIJI** — `main` = `f22ffdad` (PR #14), token `20261204174702`
 
-Leonov OK 27.11. Push `bdad6e9c..a97c25d2` (5 commita; GitHub je ispisao napomenu o pull requestu, push je prošao).
-Sadržaj: tri najveće cjeline međuispita Kaznenog postupovnog razdvojene (24 kategorije), 6 dopuna kojima se odgovor
-vidio u rečenici ili je imao završnu točku (Ustavno, Povijest prava, Politička ekonomija, Rimsko).
-**Provjereno:** preflight zelen (izlaz 0) · CI na grani zelen, svih 5 jobova uklj. `Gate` i `Authed admin suite` ·
-živi `SW_VERSION` = repo · `diff:db` prije: 483 razlike u **točno 5 predmeta** koje su commiti i mijenjali →
-`migrate-content.js` (15 redova) → `diff:db` **0 razlika** · `check:final` ✓ za svih 9 PFRI · u bazi koju produkcija
-čita potvrđene sve tri nove kategorije KPP-a.
-**Usput (ne sadržaj):** obnovljeno lokalno stanje izvan gita koje je blokiralo push — `.imena-zabrana.txt` sastavljen
-iz službenog izvedbenog plana PFRI-ja (119 stavki; brana odmah uhvatila 4 lažna sudara: „Hercegovina", ekonomist
-Menger, citirani autori Babić i Škorić → upisani s kontekstom) i prag za `windows-git-bash-zamke.md` izbačen iz
-tablice veličina (memorija je po stroju). Opseg 1. godine PFRI izmjeren protiv plana 2026./2027.: 374/388 teza.
-**Ostaje otvoreno:** `check:final` osnovica (13 ne-PFRI predmeta izvan nje, od 17.11. čeka odluku) · praznina u
-Sociologiji (političke stranke i glasovanje).
+- **2 nova predmeta → 62:** `civil-obligations-pfri` (29 kat. + examPractice · 571 / 384 / 225) i `criminal-law-pfri`
+  (26 + examPractice · 510 / 347 / 199). Svaka kategorija recenzirana protiv zakona (ZOO NN 69/26, KZ do NN 136/25).
+- Nova brana **`check:kviz`** u preflightu na `main`-u; `maritime-agencies-pomfri` imao je 1 dopunu koja odaje → popravljeno.
+- CI: Playwright shard `timeout-minutes` 20 → 25 (shard 1/2 dvaput otkazan na 20:1x bez palog testa).
+- Izmjereno živo: naslovnica `subjectCount` 62 · `/predmet/criminal-law-pfri.html` i `/predmet/civil-obligations-pfri.html`
+  200 · sitemap 73 · `CONTENT_VERSION` == repo · Vercel ✅.
+- ⚠️ Spojeno s `gh pr merge --admin` (Leon: „idemo deployat sve") — ruleset traži 1 odobrenje, recenzije nije bilo.

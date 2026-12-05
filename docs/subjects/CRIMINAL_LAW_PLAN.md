@@ -17,7 +17,7 @@
 | `KP - 3. DIO.pdf.txt` | 51 k | završni: odmjeravanje, sigurnosne mjere, posebne mjere, pravne osobe |
 | izvedbeni plan 2026./27. | `_materials/pravri/sluzbeno/IPK_2026_pravo.txt` | **granica** i popis kaznenih djela posebnog dijela |
 
-⚠️ **Udžbenika NEMA** (Grozdanić/Škorić/Martinović, opći dio; Derenčinović/Cvitanović, posebni dio). Skripte su studentske i
+⚠️ **Udžbenika NEMA** (ni za opći ni za posebni dio). Skripte su studentske i
 djelomično bez dijakritika (PDF ekstrakcija) → **svaka tvrdnja o članku, roku ili kazni provjerava se u KZ-u; KZ ima prednost.**
 ⚠️ **Posebni dio nema studentske skripte** → gradi se **iz samog KZ-a** (biće, kvalificirani/privilegirani oblici, propisana kazna).
 ⚠️ Teorijske podjele bez uporišta u KZ-u (škole, teorije uzročnosti, tumačenje) oslanjaju se na skripte — povijesni mislioci
