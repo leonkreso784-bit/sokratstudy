@@ -68,6 +68,15 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
+## 2026-12-05 (OPUS) — 🚀 **PFRI: Međunarodno pravo + Obiteljsko pravo NA PRODUKCIJI** — `main` = `18c05899` (PR #15), token `20261205000042`
+
+- **2 nova predmeta → 64:** `international-law-pfri` (28 kat. + examPractice · 618 / 382 / 217) i `family-law-pfri`
+  (19 kat. + examPractice · 435 / 268 / 158).
+- Izmjereno živo: naslovnica `subjectCount` 64, token `20261205000042`; `/predmet/international-law-pfri.html` i
+  `/predmet/family-law-pfri.html` → 200.
+- ⚠️ Spajanje je zapelo na rulesetu `Team.rules` (**1 obavezan approving review** — iz vremena content-suradnika; autor ne
+  može odobriti svoj PR). Leon je spojio uz bypass. Svi checkovi su bili zeleni.
+
 ## 2026-12-04 (OPUS) — 🚀 **PFRI: Opći dio građanskog i obvezno pravo + Kazneno pravo NA PRODUKCIJI** — `main` = `f22ffdad` (PR #14), token `20261204174702`
 
 - **2 nova predmeta → 62:** `civil-obligations-pfri` (29 kat. + examPractice · 571 / 384 / 225) i `criminal-law-pfri`
