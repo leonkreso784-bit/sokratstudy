@@ -963,6 +963,69 @@
     "name": "Bilanca",
     "icon": "fa-scale-balanced",
     "color": "#22c55e",
+    "shorts": [
+      {
+        "id": "bilancna-jednadzba",
+        "title": "Bilanca u 40 sekundi: aktiva, pasiva i jednadžba",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Bilanca",
+            "subtitle": "Financijski položaj poduzeća na određeni dan.",
+            "narration": "Danas učimo bilancu: što poduzeće ima i odakle je to došlo."
+          },
+          {
+            "t": "pojam",
+            "term": "Bilanca",
+            "def": "Temeljni financijski izvještaj koji prikazuje stanje i odnos imovine, obveza i kapitala na određeni dan.",
+            "narration": "Bilanca je fotografija stanja na jedan dan, a ne film cijele godine."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "AKTIVA",
+              "title": "Imovina",
+              "text": "Lijeva strana: imovina po pojavnom obliku i funkciji, stalna i tekuća."
+            },
+            "right": {
+              "label": "PASIVA",
+              "title": "Izvori imovine",
+              "text": "Desna strana: vlastiti izvor (kapital) i tuđi (dugoročne i kratkoročne obveze)."
+            },
+            "narration": "Lijevo je aktiva, ono što poduzeće ima. Desno je pasiva, odakle je to došlo."
+          },
+          {
+            "t": "formula",
+            "label": "Temeljna računovodstvena jednadžba",
+            "latex": "\\text{Imovina} = \\text{Obveze} + \\text{Kapital}",
+            "example": "480.000 = 190.000 + 290.000",
+            "narration": "Zato vrijedi: imovina je uvijek jednaka obvezama plus kapitalu."
+          },
+          {
+            "t": "pitanje",
+            "question": "Izdana mjenica od 7.000 € u bilanci je…",
+            "options": [
+              "Imovina",
+              "Obveza",
+              "Kapital"
+            ],
+            "correct": 1,
+            "explain": "„Izdani“ vrijednosni papiri (mjenica, ček, obveznice) su obveze; primljeni su imovina.",
+            "narration": "Sad ti: gdje ide izdana mjenica?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Zapamti",
+            "items": [
+              "Bilanca je stanje na jedan dan.",
+              "Aktiva je imovina, pasiva su izvori imovine.",
+              "Imovina = obveze + kapital, uvijek."
+            ],
+            "narration": "Zapamti ove tri stvari, pa idemo na kartice."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "question": "Što je BILANCA?",
