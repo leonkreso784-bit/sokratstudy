@@ -142,13 +142,20 @@ test.describe('F2 — Moji materijali', () => {
       await page.fill('#myMaterials [data-mm-input]', 'F2 Gradivo');
       await page.press('#myMaterials [data-mm-input]', 'Enter');
 
-      const created = page.locator('#myMaterials .mm-row--study', { hasText: 'F2 Gradivo' });
+      // VIDEO S/1 (ADR-045): novi materijal ide RAVNO u editor — na starom kodu ostajao je redak
+      // u popisu i ništa se nije događalo (svih 7 materijala ne-admina na produkciji 06.12. prazno).
+      await page.waitForURL(/editor\.html\?node=/, { timeout: 20000 });
+      const sid = new URL(page.url()).searchParams.get('node');
+      expect(sid, 'editor nije dobio id novog materijala').toBeTruthy();
+      await openMaterials(page);
+
+      const created = page.locator('#myMaterials .mm-row[data-mm-id="' + sid + '"]');
       await expect(created).toHaveCount(1, { timeout: 20000 });
+      await expect(created).toContainText('F2 Gradivo');
       await expect(created).toHaveAttribute('style', /--mm-depth:1/);
 
-      // Uhvati ID i dalje ciljaj NJEGA — naziv se mijenja, a `.mm-row--study` bi uhvatio i
+      // Dalje se cilja po ID-u — naziv se mijenja, a `.mm-row--study` bi uhvatio i
       // tuđe/postojeće čvorove na računu (strict-mode sudar).
-      const sid = await created.getAttribute('data-mm-id');
       const study = page.locator('#myMaterials .mm-row[data-mm-id="' + sid + '"]');
       const studyName = study.locator('.mm-name');
 
@@ -401,6 +408,24 @@ test.describe('F2 — Moji materijali', () => {
     await expect(inputs).toHaveCount(1);
     await expect(inputs).toHaveValue('');   // stari tekst se NE prenosi
     await page.keyboard.press('Escape');
+  });
+
+  test('klik na PRAZAN materijal otvara editor, ne prikaz za učenje (VIDEO S/2)', async ({ page }) => {
+    // Na starom kodu prazan materijal otvarao je „Dobrodošli" s „Brzi kviz (10 pitanja)" nad
+    // nula pitanja, a editor je bio samo u „⋯" (ADR-045, mjerenje 06.12.).
+    await openMaterials(page);
+    const sid = await mkNode(page, null, 'study', 'S2 Prazno');
+    try {
+      await page.evaluate(() => window.SokratMaterials.refresh());
+      const row = page.locator('#myMaterials .mm-row[data-mm-id="' + sid + '"]');
+      await expect(row).toHaveCount(1, { timeout: 20000 });
+      await row.locator('[data-mm-main]').click();
+      await page.waitForURL(/editor\.html\?node=/, { timeout: 20000 });
+      expect(new URL(page.url()).searchParams.get('node')).toBe(sid);
+    } finally {
+      await openMaterials(page);
+      await rmNode(page, sid);
+    }
   });
 
   test('odustajanje od potvrde NE briše', async ({ page }) => {

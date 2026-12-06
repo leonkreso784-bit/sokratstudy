@@ -39,9 +39,9 @@ nikamo; klik na redak (`learnNode`) uvijek otvara prikaz za učenje, i kad je pa
 
 | cigla | posao | crveno na starom kodu |
 |---|---|---|
-| **S/1** | novi materijal (`study`) → odmah `editor.html?node=<id>` | authed: poslije Entera URL je editor |
-| **S/2** | klik na **prazan** materijal → editor, ne prikaz za učenje | authed: prazan red → editor |
-| **S/3** | `js/learn.js` zakucani engleski tekst kroz i18n (`learn.noCategories`, `learn.noContent`) | `check:i18n` osnovica pada |
+| **S/1** ✅ (06.12., staging) | novi materijal (`study`) → odmah `editor.html?node=<id>` | authed: poslije Entera URL je editor |
+| **S/2** ✅ (06.12., staging) | klik na **prazan** materijal → editor, ne prikaz za učenje | authed: prazan red → editor |
+| **S/3** ✅ (06.12.) | `js/learn.js` zakucani engleski tekst kroz i18n (`learn.noCategories`, `learn.noContent`) | `check:i18n` osnovica pada |
 
 ### 1 · TEMELJ VIDEA
 

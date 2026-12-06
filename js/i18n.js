@@ -168,6 +168,8 @@
     // F3/2 cigla 4b: ime slike u gradivu (čitač ekrana) i opis slike koja ga nema (natpis preglednika).
     'learn.openImage': { en: 'Open image: {alt}', hr: 'Otvori sliku: {alt}' },
     'learn.image': { en: 'Learn image', hr: 'Slika' },
+    'learn.noContent': { en: 'No content available. Please select a lesson.', hr: 'Nema sadržaja. Odaberi lekciju.' },
+    'learn.noCategories': { en: 'No categories found in this lesson.', hr: 'U ovoj lekciji još nema sadržaja.' },
 
     // Flashcards
     'fc.title': { en: 'Flashcards', hr: 'Kartice' },

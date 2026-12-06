@@ -1488,6 +1488,13 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     const subjectLessonMap = lessonCategoryMap[subjectId];
     AppState.nav.data = getStudyData(fullData, subjectLessonMap && subjectLessonMap[lessonId]);
 
+    // VIDEO S/2 (ADR-045): PRAZAN osobni materijal nema što učiti — prikaz za učenje mu je nudio
+    // „Brzi kviz (10 pitanja)" nad nula pitanja. Ide u editor, gdje se sadržaj i piše.
+    if (subject._node && !Object.keys(AppState.nav.data || {}).length) {
+        location.replace('editor.html?node=' + encodeURIComponent(subject._nodeId));
+        return;
+    }
+
     // K2b: `#studyBreadcrumb` je obrisan — pisao je „Predmet > Lekcije" dok je globalni
     // drugi red već crtao `Predmeti › Predmet › Lekcija`, i to kao NAVIGACIJU, a ovaj je
     // bio samo tekst. Naslov lekcije ostaje: to je naslov STRANICE, ne putanja.

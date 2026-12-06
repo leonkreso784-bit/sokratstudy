@@ -22,7 +22,7 @@ function renderLearnContent() {
     const content = AppState.nav.data;
     if (!content) {
         console.error('No current data for learn content');
-        container.innerHTML = '<div class="learn-card"><div class="learn-card-content"><p>No content available. Please select a lesson.</p></div></div>';
+        container.innerHTML = '<div class="learn-card"><div class="learn-card-content"><p>' + lEsc(window.t ? t('learn.noContent') : 'No content available. Please select a lesson.') + '</p></div></div>';
         return;
     }
 
@@ -30,7 +30,7 @@ function renderLearnContent() {
 
     const categories = getCategories(content);
     if (categories.length === 0) {
-        container.innerHTML = '<div class="learn-card"><div class="learn-card-content"><p>No categories found in this lesson.</p></div></div>';
+        container.innerHTML = '<div class="learn-card"><div class="learn-card-content"><p>' + lEsc(window.t ? t('learn.noCategories') : 'No categories found in this lesson.') + '</p></div></div>';
         return;
     }
 
