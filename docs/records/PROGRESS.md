@@ -14,7 +14,11 @@ testirano, što slijedi.
   videa, MCP tok, editor, kartice, video feed. Logo: Leon odbio sve smjerove (ne crta se dalje).
 - **Odluke (Leon):** Sokrat usporedo s HotelixSimom · ZAVRŠNICA ⏸️ · pilot Računovodstvo → **ADR-045**, plan
   **`docs/plan/VIDEO.md`**. Lažni korisnički profili odbijeni (urednički sadržaj nosi oznaku Sokrata).
-- Sljedeće: faza 0 SLIJEPA ULICA (S/1–S/3).
+- **Faza 0 ✅** S/1–S/3 (novi i prazan materijal → editor; i18n u `learn.js`), authed brane crvene na starom kodu.
+- **Faza 1 ✅** V/1 shema `shorts` (7 predložaka, `video-shema.test.js`) + ogledni video Bilance (`accounting-hr`, dijeli
+  `-mor`) · V/2 `js/video-player.js` (paket `video`, `css/video.css`) · V/3 tab „Video" po podacima (`tests/video.spec.js`).
+  ⚠️ Baza još nema `shorts` → na preview/produkciji tab se ne vidi dok `migrate-content.js` ne prođe (deploy, Leonov OK).
+- Sljedeće: faza 2 PILOT (scenariji za ~45 kratkih Računovodstva).
 
 ## 2026-12-05 (OPUS, stablo `sokratstudy.pravri`) — `family-law-pfri` IZGRAĐEN (19/19), 64. predmet
 

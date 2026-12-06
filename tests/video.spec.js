@@ -1,0 +1,66 @@
+// VIDEO V/2–V/3 (ADR-045) — kratki video lekcije: tab se pojavi samo kad lekcija ima `shorts`,
+// player crta scene iz PODATAKA, pitanje čeka odgovor, a tekst iz podataka ne prolazi kao HTML.
+//
+// ⚠️ Baza se čita PRVA (`content-loader.js`), a pilot je u bazi tek poslije `migrate-content.js`.
+// Zato test presreće `subject_content` i vraća prazno → loader pada na datoteke, gdje video JEST.
+// Mjeri se ono što ova grana mijenja (datoteke + player), ne stanje tuđe baze.
+const { test, expect } = require('@playwright/test');
+
+const PILOT = { id: 'accounting-hr', lesson: 'first-midterm' };
+
+async function otvoriLekciju(page, t) {
+  await page.route('**/rest/v1/subject_content*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await page.goto('/');
+  await page.waitForFunction(() => window.SOKRAT_CATALOG && window.navigateTo && window.switchSection);
+  await page.evaluate((x) => window.navigateTo('study', { subject: x.id, lesson: x.lesson }), t);
+  await page.waitForFunction((id) => window.isSubjectContentLoaded && window.isSubjectContentLoaded(id), t.id, { timeout: 15000 });
+}
+
+test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', async ({ page }) => {
+  await otvoriLekciju(page, PILOT);
+  const tab = page.locator('#videoNavBtn:visible, #videoMobileBtn:visible').first();
+  await expect(tab, 'tab Video za lekciju koja ima shorts').toBeVisible({ timeout: 10000 });
+  await page.evaluate(() => window.switchSection('video'));
+
+  const player = page.locator('#videoContent .sv');
+  await expect(player).toBeVisible({ timeout: 15000 });
+  await expect(player.locator('.sv-bar')).toHaveCount(6);
+  await expect(player.locator('.sv-scene--naslov .sv-big')).toHaveText('Bilanca');
+  await expect(player).toHaveAttribute('data-ink', /^(dark|light)$/);
+
+  // „Dalje" do pitanja (5. scena) — tamo se video NE smije sam pomaknuti dok nema odgovora.
+  const dalje = player.locator('[data-sv="next"]');
+  for (let i = 0; i < 4; i++) await dalje.click();
+  await expect(player.locator('.sv-scene--pitanje')).toBeVisible();
+  await expect(player).toHaveClass(/is-paused/);
+  await player.locator('[data-sv-opt="0"]').click();
+  await expect(player.locator('[data-sv-opt="1"]')).toHaveClass(/is-ok/);
+  await expect(player.locator('[data-sv-opt="0"]')).toHaveClass(/is-bad/);
+  await expect(player.locator('.sv-explain')).toBeVisible();
+});
+
+test('lekcija BEZ kratkih videa nema tab „Video"', async ({ page }) => {
+  await otvoriLekciju(page, { id: PILOT.id, lesson: 'second-midterm' });
+  await expect(page.locator('#videoNavBtn')).toBeHidden();
+  await expect(page.locator('#videoMobileBtn')).toBeHidden();
+});
+
+test('tekst iz podataka se crta kao TEKST, ne kao HTML (BUG-024/025)', async ({ page }) => {
+  await otvoriLekciju(page, PILOT);
+  await page.evaluate(() => window.SokratLoad.paket('video'));
+  const html = await page.evaluate(() => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    window.SokratVideo.mount(host, {
+      color: '#22c55e', kategorija: '<b>x</b>',
+      short: { id: 'x', title: 'x', scenes: [
+        { t: 'naslov', title: '<img src=x onerror="window.__xss=1">' },
+        { t: 'pojam', term: 'a', def: 'b' },
+        { t: 'sazetak', items: ['c', 'd'] }
+      ] }
+    });
+    return host.innerHTML;
+  });
+  expect(html).toContain('&lt;img');
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+});

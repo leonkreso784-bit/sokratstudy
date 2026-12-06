@@ -48,8 +48,8 @@ nikamo; klik na redak (`learnNode`) uvijek otvara prikaz za učenje, i kad je pa
 | cigla | posao | gotovo kad |
 |---|---|---|
 | **V/1** ✅ (06.12.) | shema scenarija (JSON Schema, ajv kao `validate:schema`): 7 predložaka — naslov · pojam · nabrajanje · usporedba · formula · pitanje · sažetak; granice duljine; nijedan HTML | validator odbija nepoznat predložak i HTML |
-| **V/2** | player: nov paket `video` u `SokratLoad`, vanilla JS + CSS, svaki tekst kroz `SokratBlocks.esc`, KaTeX za formulu | unit + `phone.spec` na 320–430 px |
-| **V/3** | prikaz u lekciji (kartica „Video" uz Učenje/Kartice/Kviz/Dopune), pauza na pitanju | ručni pregled + authed spec |
+| **V/2** ✅ (06.12.) | player: nov paket `video` u `SokratLoad`, vanilla JS + CSS, svaki tekst kroz `SokratBlocks.esc`, KaTeX za formulu | unit + `phone.spec` na 320–430 px |
+| **V/3** ✅ (06.12., iz datoteka; baza čeka sync) | prikaz u lekciji (kartica „Video" uz Učenje/Kartice/Kviz/Dopune), pauza na pitanju | ručni pregled + authed spec |
 
 ⚠️ **Baza se čita PRVA** (`content-loader.js`): `shorts` je u bazi tek poslije `migrate-content.js` za `accounting-hr` i
 `accounting-mor` — na stagingu za testove, na produkciji kao dio deploya (Leonov OK; `diff:db` prije).

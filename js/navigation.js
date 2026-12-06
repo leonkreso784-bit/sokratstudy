@@ -1495,6 +1495,14 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
         return;
     }
 
+    // VIDEO V/3 (ADR-045): tab „Video" postoji samo kad lekcija ima kratke videe — odlučuju PODACI,
+    // ne katalog-flag (videi stižu kategoriju po kategoriju, pilot je jedan predmet).
+    const imaVideo = Object.keys(AppState.nav.data || {}).some((k) => {
+        const kat = AppState.nav.data[k];
+        return kat && Array.isArray(kat.shorts) && kat.shorts.length > 0;
+    });
+    setNavButtonVisible('videoNavBtn', 'videoMobileBtn', imaVideo);
+
     // K2b: `#studyBreadcrumb` je obrisan — pisao je „Predmet > Lekcije" dok je globalni
     // drugi red već crtao `Predmeti › Predmet › Lekcija`, i to kao NAVIGACIJU, a ovaj je
     // bio samo tekst. Naslov lekcije ostaje: to je naslov STRANICE, ne putanja.
@@ -1644,6 +1652,8 @@ function switchSection(section) {
         // razriješi ODMAH — a tada skripta koja ga definira još nije stigla, pa je to
         // ReferenceError, ne odgođeni poziv. (Uhvaćeno dim-testom pri samoj selidbi.)
         SokratLoad.paket('blind-map').then(function () { initBlindMap(); }).catch(pakerPao);
+    } else if (section === 'video') {
+        SokratLoad.paket('video').then(function () { initVideo(); }).catch(pakerPao);
     } else if (section === 'exercises') {
         SokratLoad.paket('exercises')
             .then(function () { if (typeof initExercises === 'function') initExercises(); })

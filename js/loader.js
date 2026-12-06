@@ -80,6 +80,8 @@
             'js/progress.js'
         ],
         'blind-map': ['js/blind-map.js'],
+        // VIDEO (ADR-045): kratki videi lekcije — tab se vidi samo kad lekcija ima `shorts`.
+        video: ['js/video-player.js'],
         // `exercises.js` traži jezgru i `acc-kernel` prije sebe — isti redoslijed koji je do
         // sada držao `index.html`.
         exercises: ['js/exercises-core.js', 'js/acc-kernel.js', 'js/exercises.js'],
