@@ -19,35 +19,82 @@
     var MAX_MS = 9000;
 
     // ── GLAS ZA PROBU (Leon 06.12.) ─────────────────────────────────────────────
-    // Naraciju čita GLAS PREGLEDNIKA (Web Speech API) — besplatno, bez mreže, ali zvuči strojno i
-    // ovisi o uređaju (macOS/iOS imaju hrvatski glas, neki Android nema). Pravi glas iz tablice
-    // `glasovi` je faza ZVUK (VIDEO.md §6); ovo je samo da se video čuje dok se ne izmjeri.
-    // Zadano ISKLJUČENO: preglednik ionako ne pušta govor bez korisnikova dodira.
+    // 1) NEURALNI GLAS: mp3 iz `assets/video-audio/<glas>/<sha1>.mp3`, koje JEDNOM napravi
+    //    `scripts/video-glas.js` (Azure). Ime = SHA-1 teksta → izmijenjena naracija nema mp3.
+    // 2) REZERVA: glas preglednika (Web Speech) — strojan i loš na hrvatskom, ali bolje od tišine.
+    // Pravi glas iz tablice `glasovi` je faza ZVUK (VIDEO.md §6). Zadano ISKLJUČENO: preglednik
+    // ionako ne pušta zvuk bez korisnikova dodira.
     var ZVUK_KEY = 'sokrat-video-zvuk';
-    function imaGovor() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function'; }
+    var AUDIO_DIR = 'assets/video-audio/';
+    var _indeks = null;   // Promise<{glas, skup:Set}>
+    var _red = 0;         // svaki izgovor/utišavanje dobiva broj; zakašnjeli odgovor starog se odbacuje
+    var _audio = null;    // JEDAN element: iOS otključava element dodirom, novi bi opet bio zaključan
+    function imaSintezu() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function'; }
+    function imaGovor() { return typeof window.Audio === 'function' || imaSintezu(); }
+    function indeks() {
+        if (!_indeks) {
+            _indeks = fetch(AUDIO_DIR + 'index.json', { cache: 'no-cache' })
+                .then(function (r) { return r.ok ? r.json() : {}; })
+                .then(function (j) { return { glas: String(j.glas || ''), skup: new Set(Array.isArray(j.datoteke) ? j.datoteke : []) }; })
+                .catch(function () { return { glas: '', skup: new Set() }; });
+        }
+        return _indeks;
+    }
+    function sha1(tekst) {
+        if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve('');
+        return crypto.subtle.digest('SHA-1', new TextEncoder().encode(String(tekst))).then(function (buf) {
+            return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 20);
+        }).catch(function () { return ''; });
+    }
     function zvukUkljucen() { try { return imaGovor() && localStorage.getItem(ZVUK_KEY) === '1'; } catch (e) { return false; } }
     function postaviZvuk(on) { try { localStorage.setItem(ZVUK_KEY, on ? '1' : '0'); } catch (e) { /* privatni mod */ } }
     function glas() {
-        var g = imaGovor() ? window.speechSynthesis.getVoices() : [];
+        var g = imaSintezu() ? window.speechSynthesis.getVoices() : [];
         var jezik = (document.documentElement.lang || 'hr').slice(0, 2);
         var po = function (pref) { return g.filter(function (v) { return String(v.lang).toLowerCase().indexOf(pref) === 0; })[0]; };
         return po(jezik) || (jezik === 'hr' ? (po('bs') || po('sr')) : null) || null;
     }
     /** Izgovori tekst; `gotovo` se zove kad govor završi (ili odmah ako nema glasa/teksta). */
     function izgovori(tekst, gotovo) {
-        if (!imaGovor()) { gotovo(); return; }
-        window.speechSynthesis.cancel();
+        utisaj();
+        var moj = _red;
         if (!tekst) { gotovo(); return; }
+        var jednom = false;
+        var kraj = function () { if (!jednom) { jednom = true; gotovo(); } };
+        // `_audio` se otključava ODMAH, još u dodiru (prije await-a) — iOS inače odbije play().
+        if (typeof window.Audio === 'function' && !_audio) _audio = new window.Audio();
+        Promise.all([indeks(), sha1(tekst)]).then(function (r) {
+            var ix = r[0], h = r[1];
+            if (jednom || moj !== _red) return;
+            // Pauza usred play() javlja AbortError — tada se NE prelazi na rezervu.
+            var rezerva = function () { if (moj === _red) sintetiziraj(tekst, kraj); };
+            if (_audio && ix.glas && h && ix.skup.has(h)) {
+                _audio.onended = kraj;
+                _audio.onerror = rezerva;
+                _audio.src = AUDIO_DIR + encodeURIComponent(ix.glas) + '/' + h + '.mp3';
+                var p = _audio.play();
+                if (p && p.catch) p.catch(rezerva);
+            } else {
+                sintetiziraj(tekst, kraj);
+            }
+        });
+    }
+    /** REZERVA: glas preglednika. */
+    function sintetiziraj(tekst, kraj) {
+        if (!imaSintezu()) { kraj(); return; }
+        window.speechSynthesis.cancel();
         var u = new window.SpeechSynthesisUtterance(String(tekst));
         var v = glas();
         if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'hr-HR';
         u.rate = 1.02;
-        var jednom = false;
-        var kraj = function () { if (!jednom) { jednom = true; gotovo(); } };
         u.onend = kraj; u.onerror = kraj;
         window.speechSynthesis.speak(u);
     }
-    function utisaj() { if (imaGovor()) window.speechSynthesis.cancel(); }
+    function utisaj() {
+        _red++;
+        if (_audio) { _audio.onended = null; _audio.onerror = null; try { _audio.pause(); } catch (e) { /* ništa */ } }
+        if (imaSintezu()) window.speechSynthesis.cancel();
+    }
 
     function esc(s) {
         return (window.SokratBlocks && typeof SokratBlocks.esc === 'function') ? SokratBlocks.esc(s) : '';

@@ -20,6 +20,8 @@ testirano, što slijedi.
   ⚠️ Baza još nema `shorts` → na preview/produkciji tab se ne vidi dok `migrate-content.js` ne prođe (deploy, Leonov OK).
 - **Glas za probu** (Leon): gumb 🔊 u playeru, naraciju čita glas preglednika (Web Speech; hrvatski glas gdje ga uređaj ima),
   scena čeka kraj govora; zadano isključen, izbor pamti `sokrat-video-zvuk`. Pravi glas ostaje faza 6.
+  Leon: strojni glas je na HR neupotrebljiv → **Azure Neural** (`hr-HR-GabrijelaNeural`/`SreckoNeural`): `scripts/video-glas.js`
+  jednom sintetizira mp3 po SHA-1 teksta + `assets/video-audio/index.json`; glas preglednika ostaje rezerva. Čeka ključ u `.env`.
 - Sljedeće: faza 2 PILOT (scenariji za ~45 kratkih Računovodstva).
 
 ## 2026-12-05 (OPUS, stablo `sokratstudy.pravri`) — `family-law-pfri` IZGRAĐEN (19/19), 64. predmet
