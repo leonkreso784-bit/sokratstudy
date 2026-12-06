@@ -1,6 +1,6 @@
 # ZAVRŠNICA — Sokrat se dovršava, pa ide u održavanje
 
-**Status:** 🟩 AKTIVAN · **Otvoren:** 2026-10-03 (Leon, sesija planiranja: *„mijenjamo smjer"*) ·
+**Status:** ⏸️ PAUZIRAN (2026-12-06, [ADR-045](../records/DECISIONS.md#adr-045); aktivan je [VIDEO.md](./VIDEO.md)) · **Otvoren:** 2026-10-03 (Leon, sesija planiranja: *„mijenjamo smjer"*) ·
 **Zašto:** [ADR-040](../records/DECISIONS.md#adr-040) · **Zamjenjuje:** [archive/RASPORED.md](../archive/RASPORED.md)
 i [archive/MCP.md](../archive/MCP.md) (oba ⛔ zamijenjena ovim planom; ondje ostaju povijest, odluke anketa i mjerenja).
 

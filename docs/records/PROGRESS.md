@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-06 (OPUS, grana `feat/video`) — smjer VIDEO (ADR-045), ZAVRŠNICA pauzirana
+
+- **Mjerenje produkcije** (read-only, Supabase): 22 računa, 15/21 uči samo iz kataloga, **svih 7 materijala ne-admina
+  prazno** (`{}`), MCP koristi samo admin. Prolaz kroz tok u pregledniku: poslije „Napravljeno" ništa; prazan materijal
+  otvara prikaz za učenje; „Uredi" samo u „⋯".
+- **Mockup novog izgleda** (Claude artefakt): Airbnb + staklo, naslovnice po kategoriji, desktop + mobitel, player
+  videa, MCP tok, editor, kartice, video feed. Logo: Leon odbio sve smjerove (ne crta se dalje).
+- **Odluke (Leon):** Sokrat usporedo s HotelixSimom · ZAVRŠNICA ⏸️ · pilot Računovodstvo → **ADR-045**, plan
+  **`docs/plan/VIDEO.md`**. Lažni korisnički profili odbijeni (urednički sadržaj nosi oznaku Sokrata).
+- Sljedeće: faza 0 SLIJEPA ULICA (S/1–S/3).
+
 ## 2026-12-05 (OPUS, stablo `sokratstudy.pravri`) — `family-law-pfri` IZGRAĐEN (19/19), 64. predmet
 
 - **Plan** ([FAMILY_LAW_PLAN.md](../subjects/FAMILY_LAW_PLAN.md)) potvrđen 04.12. Granica iz izvedbenog plana: međuispit = cjeline 1–5

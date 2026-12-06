@@ -1,0 +1,60 @@
+# VIDEO — kratki edukativni videi iz gradiva, u feedu
+
+**Status:** 🟩 AKTIVAN · **Otvoren:** 2026-12-06 (Leon: *„usporedo s HotelixSimom, zamrzni završnicu, pilot
+računovodstvo"*) · **Zašto:** [ADR-045](../records/DECISIONS.md#adr-045) · **Pauzira:** [ZAVRSNICA.md](./ZAVRSNICA.md)
+· **Mockup:** Claude artefakt „Sokrat Study — novi izgled (mockup)" (feed, player, scene, naslovnice)
+
+> **U jednoj rečenici.** Ljudi danas troše gradivo, ne stvaraju ga (mjerenje 06.12. u ADR-045) — zato Sokrat
+> dobiva feed kratkih videa (30–60 s, jedan pojam) koji nastaju iz postojećeg Learn teksta. Video je **podatak**
+> (scenarij), crta ga naš player.
+
+## 0 · Pravila vožnje
+
+- Jedna cigla = jedan commit, gate na svakoj; zastanak na kraju faze; **push na `main` i deploy = Leonov OK**.
+- **Funkcija prije vizuala.** Novi izgled ulazi samo na ekrane koje feed dira; ostalo čeka.
+- **Pilot prije širenja:** nijedan scenarij izvan Računovodstva prije faze 4 (odluka po mjerenju).
+
+## 1 · Faze
+
+| # | faza | gotovo kad korisnik može… |
+|---|---|---|
+| 0 | **SLIJEPA ULICA** — prazan materijal | …napraviti materijal i odmah završiti u editoru, a ne na praznom ekranu za učenje |
+| 1 | **TEMELJ VIDEA** — shema scenarija + player | …pogledati jedan video lekcije koji je podatak, s titlovima, i na telefonu |
+| 2 | **PILOT SADRŽAJA** — Računovodstvo (MUH) | …kroz cijeli predmet učiti i iz kratkih videa |
+| 3 | **FEED** — ruta „Videi" | …otvoriti Sokrat i skrolati kratke videe svojih predmeta, pa iz videa skočiti u kartice |
+| 4 | **ODLUKA PO MJERENJU** (2–4 tjedna) | — gledaju li do kraja (≥ 60 % dovršenih) i prelaze li u kartice? da → 5; ne → video ostaje dodatak |
+| 5 | **SVI PREDMETI** | …imati videe za svaki predmet u katalogu |
+| 6 | **ZVUK** — naracija, glas, glazba | …slušati video; glas i glazba su imena iz Sokratovih tablica, sinteza jednom pri objavi |
+| 7 | **IZGLED** — Airbnb + staklo, naslovnice | …vidjeti novi izgled na svim ekranima |
+| 8 | **MCP `dodaj_video`** | …iz vlastitog PDF-a dobiti i video |
+
+Odgođeno do mjerenja (ADR-045 t.6): društveni sloj, paywall, skripte za vozačku/brodicu/ZNR.
+
+## 2 · Faze u detalje
+
+### 0 · SLIJEPA ULICA
+
+Uzrok (06.12., pregled koda): `commitEdit` u `js/my-materials.js` nakon `createNode` za `study` ne navigira
+nikamo; klik na redak (`learnNode`) uvijek otvara prikaz za učenje, i kad je payload `{}`; editor je samo u „⋯".
+
+| cigla | posao | crveno na starom kodu |
+|---|---|---|
+| **S/1** | novi materijal (`study`) → odmah `editor.html?node=<id>` | authed: poslije Entera URL je editor |
+| **S/2** | klik na **prazan** materijal → editor, ne prikaz za učenje | authed: prazan red → editor |
+| **S/3** | `js/learn.js` zakucani engleski tekst kroz i18n (`learn.noCategories`, `learn.noContent`) | `check:i18n` osnovica pada |
+
+### 1 · TEMELJ VIDEA
+
+| cigla | posao | gotovo kad |
+|---|---|---|
+| **V/1** | shema scenarija (JSON Schema, ajv kao `validate:schema`): 7 predložaka — naslov · pojam · nabrajanje · usporedba · formula · pitanje · sažetak; granice duljine; nijedan HTML | validator odbija nepoznat predložak i HTML |
+| **V/2** | player: nov paket `video` u `SokratLoad`, vanilla JS + CSS, svaki tekst kroz `SokratBlocks.esc`, KaTeX za formulu | unit + `phone.spec` na 320–430 px |
+| **V/3** | prikaz u lekciji (kartica „Video" uz Učenje/Kartice/Kviz/Dopune), pauza na pitanju | ručni pregled + authed spec |
+
+### 2 · PILOT · 3 · FEED · 4–8
+
+Detalji se pišu kad faza 1 bude gotova (ADR-027: plan ne nagađa unaprijed). Polazište za 2: pilot je **`accounting-hr`**
+(`accounting-mor` čita iste `data/accounting-hr/*.js`, pa videi vrijede za oba programa); inventura 06.12. = 18 kategorija
+(M1: 8, M2: 10), **~45 kratkih** (2–4 po kategoriji); početi s M1 Pojam · Bilanca · Imovina/obveze/kapital · Konta.
+Video se generira iz `data/json/accounting-hr/*.json`; Learn je HTML s tablicama (2–11 po kategoriji) i KaTeX-om, bez slika.
+Za 3 polazište je mockup feeda; za 6 ADR-045 t.5.
