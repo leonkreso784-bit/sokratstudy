@@ -24,7 +24,7 @@ računovodstvo"*) · **Zašto:** [ADR-045](../records/DECISIONS.md#adr-045) · *
 | 3 | **FEED** — ruta „Videi" | …otvoriti Sokrat i skrolati kratke videe svojih predmeta, pa iz videa skočiti u kartice |
 | 4 | **ODLUKA PO MJERENJU** (2–4 tjedna) | — gledaju li do kraja (≥ 60 % dovršenih) i prelaze li u kartice? da → 5; ne → video ostaje dodatak |
 | 5 | **SVI PREDMETI** | …imati videe za svaki predmet u katalogu |
-| 6 | **ZVUK** — naracija, glas, glazba | …slušati video; glas i glazba su imena iz Sokratovih tablica, sinteza jednom pri objavi |
+| 6 | **ZVUK** — naracija, glas, glazba | …slušati video; glas i glazba su imena iz Sokratovih tablica, sinteza jednom pri objavi <br>⚡ **Proba (06.12., Leon):** gumb 🔊 u playeru čita naraciju **glasom preglednika** (Web Speech, zadano isključen) — privremeno, ne zamjenjuje ovu fazu |
 | 7 | **IZGLED** — Airbnb + staklo, naslovnice | …vidjeti novi izgled na svim ekranima |
 | 8 | **MCP `dodaj_video`** | …iz vlastitog PDF-a dobiti i video |
 

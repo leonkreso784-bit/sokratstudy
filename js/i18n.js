@@ -40,6 +40,8 @@
     'video.remember': { en: 'Remember', hr: 'Zapamti' },
     'video.correct': { en: 'Correct!', hr: 'Točno!' },
     'video.wrong': { en: 'Not quite.', hr: 'Nije točno.' },
+    'video.soundOn': { en: 'Turn on voice', hr: 'Uključi glas' },
+    'video.soundOff': { en: 'Turn off voice', hr: 'Isključi glas' },
     'nav.exercises': { en: 'Exercises', hr: 'Vježbe' },
 
     // a11y imena skrolabilnih regija (MREŽA B3c) — čita ih čitač ekrana, ne ekran

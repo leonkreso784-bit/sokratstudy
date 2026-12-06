@@ -18,6 +18,37 @@
     var MIN_MS = 3500;
     var MAX_MS = 9000;
 
+    // ── GLAS ZA PROBU (Leon 06.12.) ─────────────────────────────────────────────
+    // Naraciju čita GLAS PREGLEDNIKA (Web Speech API) — besplatno, bez mreže, ali zvuči strojno i
+    // ovisi o uređaju (macOS/iOS imaju hrvatski glas, neki Android nema). Pravi glas iz tablice
+    // `glasovi` je faza ZVUK (VIDEO.md §6); ovo je samo da se video čuje dok se ne izmjeri.
+    // Zadano ISKLJUČENO: preglednik ionako ne pušta govor bez korisnikova dodira.
+    var ZVUK_KEY = 'sokrat-video-zvuk';
+    function imaGovor() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function'; }
+    function zvukUkljucen() { try { return imaGovor() && localStorage.getItem(ZVUK_KEY) === '1'; } catch (e) { return false; } }
+    function postaviZvuk(on) { try { localStorage.setItem(ZVUK_KEY, on ? '1' : '0'); } catch (e) { /* privatni mod */ } }
+    function glas() {
+        var g = imaGovor() ? window.speechSynthesis.getVoices() : [];
+        var jezik = (document.documentElement.lang || 'hr').slice(0, 2);
+        var po = function (pref) { return g.filter(function (v) { return String(v.lang).toLowerCase().indexOf(pref) === 0; })[0]; };
+        return po(jezik) || (jezik === 'hr' ? (po('bs') || po('sr')) : null) || null;
+    }
+    /** Izgovori tekst; `gotovo` se zove kad govor završi (ili odmah ako nema glasa/teksta). */
+    function izgovori(tekst, gotovo) {
+        if (!imaGovor()) { gotovo(); return; }
+        window.speechSynthesis.cancel();
+        if (!tekst) { gotovo(); return; }
+        var u = new window.SpeechSynthesisUtterance(String(tekst));
+        var v = glas();
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'hr-HR';
+        u.rate = 1.02;
+        var jednom = false;
+        var kraj = function () { if (!jednom) { jednom = true; gotovo(); } };
+        u.onend = kraj; u.onerror = kraj;
+        window.speechSynthesis.speak(u);
+    }
+    function utisaj() { if (imaGovor()) window.speechSynthesis.cancel(); }
+
     function esc(s) {
         return (window.SokratBlocks && typeof SokratBlocks.esc === 'function') ? SokratBlocks.esc(s) : '';
     }
@@ -101,7 +132,7 @@
      */
     function mount(host, item) {
         var scenes = (item.short && Array.isArray(item.short.scenes)) ? item.short.scenes : [];
-        var st = { i: 0, playing: true, timer: null, start: 0, left: 0, answered: false };
+        var st = { i: 0, playing: true, timer: null, start: 0, left: 0, answered: false, zvuk: zvukUkljucen(), govori: false, istekao: false, gen: 0 };
         var acc = boja(item.color);
 
         host.innerHTML =
@@ -114,6 +145,7 @@
                 '<button type="button" class="sv-btn sv-btn--main" data-sv="play"></button>' +
                 '<button type="button" class="sv-btn" data-sv="next" aria-label="' + esc(tr('video.next', 'Next scene')) + '"><i class="fas fa-forward-step" aria-hidden="true"></i></button>' +
                 '<span class="sv-count"></span>' +
+                (imaGovor() ? '<button type="button" class="sv-btn" data-sv="sound"></button>' : '') +
               '</div>' +
             '</div>';
 
@@ -122,10 +154,27 @@
         var caption = root.querySelector('.sv-caption');
         var playBtn = root.querySelector('[data-sv="play"]');
         var count = root.querySelector('.sv-count');
+        var soundBtn = root.querySelector('[data-sv="sound"]');
         var bars = root.querySelectorAll('.sv-bar');
 
         function vidljiv() { return root.isConnected && root.offsetParent !== null; }
         function stop() { if (st.timer) { clearTimeout(st.timer); st.timer = null; } }
+        /** Tekst koji se SAD čita: naracija scene, a na odgovorenom pitanju objašnjenje. */
+        function zaGovor() {
+            var sc = scenes[st.i] || {};
+            return (sc.t === 'pitanje' && st.answered) ? sc.explain : sc.narration;
+        }
+        function govori() {
+            if (!st.zvuk || !st.playing) return;
+            var moj = ++st.gen;
+            st.govori = true;
+            izgovori(zaGovor(), function () {
+                // `cancel()` javlja kraj i STAROM izgovoru — broji se samo zadnji pokrenuti.
+                if (moj !== st.gen || !st.playing || !st.zvuk) return;
+                st.govori = false;
+                if (st.istekao) dalje();
+            });
+        }
         function jePitanje() { var sc = scenes[st.i]; return !!sc && sc.t === 'pitanje'; }
         function kraj() { return st.i >= scenes.length - 1; }
 
@@ -137,6 +186,11 @@
             playBtn.setAttribute('aria-label', oznaka);
             count.textContent = tr('video.count', '{n} / {total}', { n: st.i + 1, total: scenes.length });
             root.classList.toggle('is-paused', !st.playing || (jePitanje() && !st.answered));
+            if (soundBtn) {
+                soundBtn.innerHTML = '<i class="fas ' + (st.zvuk ? 'fa-volume-high' : 'fa-volume-xmark') + '" aria-hidden="true"></i>';
+                soundBtn.setAttribute('aria-label', st.zvuk ? tr('video.soundOff', 'Turn off voice') : tr('video.soundOn', 'Turn on voice'));
+                soundBtn.setAttribute('aria-pressed', st.zvuk ? 'true' : 'false');
+            }
         }
 
         function crtajTrake() {
@@ -151,14 +205,22 @@
             });
         }
 
+        function dalje() {
+            if (!vidljiv()) { st.playing = false; utisaj(); crtajKontrole(); return; }   // tab napušten
+            if (kraj()) { st.playing = false; st.done = true; crtajKontrole(); return; }
+            idi(st.i + 1);
+        }
+        // Scena ide dalje kad istekne vrijeme ZA ČITANJE i (uz uključen glas) kad glas završi.
         function zakaziDalje(ms) {
             stop();
+            st.istekao = false;
             if (!st.playing || (jePitanje() && !st.answered)) return;
             st.start = Date.now(); st.left = ms;
             st.timer = setTimeout(function () {
-                if (!vidljiv()) { st.playing = false; crtajKontrole(); return; }   // tab napušten
-                if (kraj()) { st.playing = false; st.done = true; crtajKontrole(); return; }
-                idi(st.i + 1);
+                st.timer = null;
+                st.istekao = true;
+                if (st.zvuk && st.govori) return;   // čeka kraj govora → govori() zove dalje()
+                dalje();
             }, ms);
         }
 
@@ -174,7 +236,9 @@
             caption.hidden = !caption.textContent;
             crtajTrake();
             crtajKontrole();
+            st.govori = false;
             zakaziDalje(trajanje(sc));
+            if (st.zvuk && st.playing) govori(); else utisaj();
         }
 
         function odgovori(btn) {
@@ -194,7 +258,9 @@
                 ex.insertAdjacentHTML('afterbegin', '<strong>' + esc(izbor === sc.correct ? tr('video.correct', 'Correct!') : tr('video.wrong', 'Not quite.')) + '</strong> ');
             }
             crtajKontrole();
+            st.govori = false;
             zakaziDalje(trajanje({ narration: sc.explain }));
+            if (st.zvuk && st.playing) govori();
         }
 
         function onClick(e) {
@@ -205,11 +271,24 @@
             var a = b.getAttribute('data-sv');
             if (a === 'prev') { st.playing = true; idi(st.i - 1); }
             else if (a === 'next') { st.playing = true; idi(st.i + 1); }
+            else if (a === 'sound') {
+                st.zvuk = !st.zvuk;
+                postaviZvuk(st.zvuk);
+                if (st.zvuk) govori();
+                else { utisaj(); st.govori = false; if (st.istekao) dalje(); }
+                crtajKontrole();
+            }
             else if (a === 'play') {
                 if (st.done) { st.playing = true; idi(0); return; }
                 st.playing = !st.playing;
-                if (st.playing) zakaziDalje(Math.max(800, st.left || trajanje(scenes[st.i])));
-                else if (st.timer) { st.left = Math.max(800, st.left - (Date.now() - st.start)); stop(); }
+                if (st.playing) {
+                    // Nastavak: govor se ponavlja od početka scene (Web Speech pauza je nepouzdana).
+                    zakaziDalje(Math.max(800, st.left || trajanje(scenes[st.i])));
+                    govori();
+                } else {
+                    if (st.timer) { st.left = Math.max(800, st.left - (Date.now() - st.start)); stop(); }
+                    utisaj(); st.govori = false;
+                }
                 crtajKontrole();
             }
         }
@@ -217,7 +296,7 @@
         root.addEventListener('click', onClick);
         idi(0);
         return {
-            destroy: function () { stop(); root.removeEventListener('click', onClick); host.innerHTML = ''; }
+            destroy: function () { stop(); utisaj(); root.removeEventListener('click', onClick); host.innerHTML = ''; }
         };
     }
 

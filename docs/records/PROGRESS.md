@@ -18,6 +18,8 @@ testirano, što slijedi.
 - **Faza 1 ✅** V/1 shema `shorts` (7 predložaka, `video-shema.test.js`) + ogledni video Bilance (`accounting-hr`, dijeli
   `-mor`) · V/2 `js/video-player.js` (paket `video`, `css/video.css`) · V/3 tab „Video" po podacima (`tests/video.spec.js`).
   ⚠️ Baza još nema `shorts` → na preview/produkciji tab se ne vidi dok `migrate-content.js` ne prođe (deploy, Leonov OK).
+- **Glas za probu** (Leon): gumb 🔊 u playeru, naraciju čita glas preglednika (Web Speech; hrvatski glas gdje ga uređaj ima),
+  scena čeka kraj govora; zadano isključen, izbor pamti `sokrat-video-zvuk`. Pravi glas ostaje faza 6.
 - Sljedeće: faza 2 PILOT (scenariji za ~45 kratkih Računovodstva).
 
 ## 2026-12-05 (OPUS, stablo `sokratstudy.pravri`) — `family-law-pfri` IZGRAĐEN (19/19), 64. predmet
