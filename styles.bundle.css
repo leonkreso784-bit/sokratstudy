@@ -4153,6 +4153,194 @@ sokrat-modal.sokrat-confirm-modal > * {
     width: 100%;
   }
 }
+.sv-scene--prizor {
+  height: 100%;
+}
+.svp {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-e1);
+}
+.svp--bez {
+  background: color-mix(in srgb, #fff 16%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, var(--color-white) 16%, transparent);
+  }
+  box-shadow: none;
+}
+.svp > .svl-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.svp-lik {
+  position: absolute;
+  bottom: 5%;
+  height: 84%;
+  aspect-ratio: 1 / 2;
+  animation: svp-ulaz-l 0.7s cubic-bezier(.2, .8, .2, 1) both;
+}
+.svp-lik > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.svp-lik--l {
+  left: 5%;
+}
+.svp-lik--r {
+  right: 5%;
+  animation-name: svp-ulaz-r;
+}
+.svp-lik--r > svg {
+  transform: scaleX(-1);
+}
+.svp--l1 .svp-lik--l {
+  left: 8%;
+}
+.svp-predmeti {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: 7%;
+  height: 58%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4%;
+}
+.svp--l0 .svp-predmeti {
+  left: 8%;
+  right: 8%;
+  height: 62%;
+}
+.svp--l1 .svp-predmeti {
+  left: 34%;
+  right: 6%;
+  height: 58%;
+}
+.svp-p {
+  flex: 1 1 0;
+  max-width: 48%;
+  height: 100%;
+  animation: svp-pop 0.55s cubic-bezier(.3, 1.4, .5, 1) both;
+  animation-delay: calc(var(--svl-i, 0) * 0.3s + 0.4s);
+}
+.svp-p > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.svp .ch-head {
+  animation: svp-glava 3.4s ease-in-out infinite;
+}
+.svp [data-pose="wave"] .ch-foreR {
+  animation: svp-mah 0.9s ease-in-out infinite alternate;
+}
+.svp [data-pose="walk"] .ch-legL {
+  animation: svp-korak 0.55s ease-in-out infinite alternate;
+}
+.svp [data-pose="walk"] .ch-legR {
+  animation: svp-korak 0.55s ease-in-out infinite alternate-reverse;
+}
+.svp .svl-greda {
+  animation: svp-vaga 1.6s cubic-bezier(.3, 1.6, .5, 1) 0.6s both;
+}
+.svp .svl-stup {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: svp-stup 0.6s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: calc(var(--svl-i, 0) * 0.15s + 0.7s);
+}
+.svp .svl-zupcanik {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: svp-vrtnja 6s linear infinite;
+}
+@keyframes svp-ulaz-l {
+  from {
+    opacity: 0;
+    transform: translateX(-40%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes svp-ulaz-r {
+  from {
+    opacity: 0;
+    transform: translateX(40%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes svp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12%) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes svp-glava {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-2.5deg);
+  }
+}
+@keyframes svp-mah {
+  from {
+    transform: rotate(-18deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes svp-korak {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes svp-vaga {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes svp-stup {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes svp-vrtnja {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svp-lik, .svp-p, .svp .ch-head, .svp .ch-foreR, .svp .ch-legL, .svp .ch-legR, .svp .svl-greda, .svp .svl-stup, .svp .svl-zupcanik {
+    animation: none;
+  }
+}
 .ex-container {
   padding: 1rem;
 }

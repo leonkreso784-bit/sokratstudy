@@ -5,6 +5,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-07 (OPUS, grana `feat/video`) — glas za probu, knjižnica likova i predmeta
+
+- **Glas:** strojni glas preglednika na HR je neupotrebljiv (Leon). Usporedba besplatnih otvorenih modela: jedini HR + slobodna
+  licenca je SpeechT5-hr (MIT) — mp3 za probu u `assets/video-audio/speecht5-hr-{slt,bdl}/` (model ne zna č/ć/š/ž/đ →
+  transliteracija); edge-tts odbijen za produkciju (neslužben servis, bez licence). Preporuka ostaje **Azure Neural** (čeka ključ).
+- **Knjižnica likova i predmeta** (Leon: *„claude već ima nacrtane likove i predmete"*, po uzoru na njegov Best Stay video):
+  `js/video-likovi.js` — crtež lika prenesen iz Best Stay knjižnice, Sokratovi likovi/predmeti/pozadine novi; novi predložak
+  scene **`prizor`** (shema enumi == knjižnica, brana u `video-shema.test.js`); animacije u `css/video.css`. Video Bilance:
+  scene 2–3 su sad prizori (ured; učionica s vagom AKTIVA|PASIVA). Galerija: `design/video-likovi.html`.
+
 ## 2026-12-06 (OPUS, grana `feat/video`) — smjer VIDEO (ADR-045), ZAVRŠNICA pauzirana
 
 - **Mjerenje produkcije** (read-only, Supabase): 22 računa, 15/21 uči samo iz kataloga, **svih 7 materijala ne-admina

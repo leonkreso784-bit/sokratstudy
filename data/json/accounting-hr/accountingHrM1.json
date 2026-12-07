@@ -975,23 +975,51 @@
             "narration": "Danas učimo bilancu: što poduzeće ima i odakle je to došlo."
           },
           {
-            "t": "pojam",
-            "term": "Bilanca",
-            "def": "Temeljni financijski izvještaj koji prikazuje stanje i odnos imovine, obveza i kapitala na određeni dan.",
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Fotografija na jedan dan",
+            "tekst": "Bilanca prikazuje stanje imovine, obveza i kapitala na određeni dan.",
+            "likovi": [
+              {
+                "lik": "racunovodja",
+                "poza": "drzi",
+                "raspolozenje": "sretan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "zgrada",
+                "natpis": "d.o.o."
+              },
+              {
+                "p": "registrator"
+              }
+            ],
             "narration": "Bilanca je fotografija stanja na jedan dan, a ne film cijele godine."
           },
           {
-            "t": "usporedba",
-            "left": {
-              "label": "AKTIVA",
-              "title": "Imovina",
-              "text": "Lijeva strana: imovina po pojavnom obliku i funkciji, stalna i tekuća."
-            },
-            "right": {
-              "label": "PASIVA",
-              "title": "Izvori imovine",
-              "text": "Desna strana: vlastiti izvor (kapital) i tuđi (dugoročne i kratkoročne obveze)."
-            },
+            "t": "prizor",
+            "pozadina": "ucionica",
+            "naslov": "Aktiva i pasiva",
+            "tekst": "Lijevo: imovina. Desno: izvori imovine, kapital i obveze.",
+            "likovi": [
+              {
+                "lik": "profesorica",
+                "poza": "pokazuje",
+                "raspolozenje": "sretan"
+              },
+              {
+                "lik": "student",
+                "poza": "stoji",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "vaga",
+                "natpis": "AKTIVA|PASIVA"
+              }
+            ],
             "narration": "Lijevo je aktiva, ono što poduzeće ima. Desno je pasiva, odakle je to došlo."
           },
           {

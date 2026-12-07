@@ -109,7 +109,7 @@
         return (window.SokratBlocks && typeof SokratBlocks.accentFrom === 'function') ? SokratBlocks.accentFrom([c]) : '';
     }
     function tekstScene(sc) {
-        return [sc.narration, sc.title, sc.subtitle, sc.term, sc.def, sc.heading, sc.question]
+        return [sc.narration, sc.title, sc.subtitle, sc.term, sc.def, sc.heading, sc.question, sc.naslov, sc.tekst]
             .concat(sc.items || []).filter(Boolean).join(' ');
     }
     /** Koliko scena traje: dovoljno za pročitati (≈ 55 ms po znaku), u granicama. */
@@ -161,6 +161,31 @@
                     return '<button type="button" class="sv-opt" data-sv-opt="' + i + '">' + esc(o) + '</button>';
                 }).join('') + '</div>' +
                 '<p class="sv-t sv-explain" hidden>' + esc(sc.explain) + '</p>';
+        },
+        // Prizor: likovi, predmeti i pozadina iz KNJIŽNICE (`js/video-likovi.js`) — scenarij
+        // ih samo IMENUJE; nepoznato ime knjižnica vraća kao prazno, nikad kao HTML.
+        prizor: function (sc) {
+            var L = window.SokratLikovi;
+            var likovi = (Array.isArray(sc.likovi) ? sc.likovi : []).slice(0, 2);
+            var predmeti = (Array.isArray(sc.predmeti) ? sc.predmeti : []).slice(0, 3);
+            var crtez = '';
+            if (L) {
+                var bg = L.pozadina(sc.pozadina);
+                // Klase doslovno (ne spojene): brana `check:orphan-css` mora ih vidjeti u kodu.
+                var lik = function (l, klasa) {
+                    var svg = l ? L.lik(l.lik, { poza: l.poza, raspolozenje: l.raspolozenje }) : '';
+                    return svg ? '<div class="svp-lik ' + klasa + '">' + svg + '</div>' : '';
+                };
+                var raspored = ['svp--l0', 'svp--l1', 'svp--l2'][likovi.length];
+                var p = predmeti.map(function (x, i) {
+                    var svg = x ? L.predmet(x.p, { natpis: x.natpis }) : '';
+                    return svg ? '<div class="svp-p" style="--svl-i:' + i + '">' + svg + '</div>' : '';
+                }).join('');
+                crtez = '<div class="svp ' + raspored + (bg ? '' : ' svp--bez') + '">' + bg +
+                    lik(likovi[0], 'svp-lik--l') + (p ? '<div class="svp-predmeti">' + p + '</div>' : '') + lik(likovi[1], 'svp-lik--r') + '</div>';
+            }
+            return (sc.naslov ? '<h3 class="sv-h">' + esc(sc.naslov) + '</h3>' : '') +
+                (sc.tekst ? '<p class="sv-t">' + esc(sc.tekst) + '</p>' : '') + crtez;
         },
         sazetak: function (sc) {
             return '<h3 class="sv-h">' + esc(sc.heading || tr('video.remember', 'Remember')) + '</h3><ul class="sv-items">' +

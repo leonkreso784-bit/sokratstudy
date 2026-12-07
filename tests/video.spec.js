@@ -28,9 +28,19 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
   await expect(player.locator('.sv-scene--naslov .sv-big')).toHaveText('Bilanca');
   await expect(player).toHaveAttribute('data-ink', /^(dark|light)$/);
 
-  // „Dalje" do pitanja (5. scena) — tamo se video NE smije sam pomaknuti dok nema odgovora.
+  // 2. scena je PRIZOR: pozadina + lik + predmeti iz knjižnice, nacrtani kao SVG.
   const dalje = player.locator('[data-sv="next"]');
-  for (let i = 0; i < 4; i++) await dalje.click();
+  await dalje.click();
+  const svp = player.locator('.sv-scene--prizor .svp');
+  await expect(svp).toBeVisible();
+  await expect(svp.locator('svg.svl-bg--ured')).toHaveCount(1);
+  await expect(svp.locator('.svp-lik svg.svl-lik--racunovodja')).toHaveCount(1);
+  await expect(svp.locator('.svp-p svg')).toHaveCount(2);
+  const vis = await svp.evaluate((el) => el.getBoundingClientRect().height);
+  expect(vis, 'prizor ima visinu (nije spljošten u fleksu)').toBeGreaterThan(150);
+
+  // „Dalje" do pitanja (5. scena) — tamo se video NE smije sam pomaknuti dok nema odgovora.
+  for (let i = 0; i < 3; i++) await dalje.click();
   await expect(player.locator('.sv-scene--pitanje')).toBeVisible();
   await expect(player).toHaveClass(/is-paused/);
   await player.locator('[data-sv-opt="0"]').click();
@@ -59,8 +69,19 @@ test('tekst iz podataka se crta kao TEKST, ne kao HTML (BUG-024/025)', async ({ 
         { t: 'sazetak', items: ['c', 'd'] }
       ] }
     });
-    return host.innerHTML;
+    const prvi = host.innerHTML;
+    // Prizor: natpis predmeta ide u SVG <text> — mora biti escapan; nepoznat lik crta ništa.
+    window.SokratVideo.mount(host, {
+      color: '#22c55e', kategorija: 'x',
+      short: { id: 'y', title: 'y', scenes: [
+        { t: 'prizor', likovi: [{ lik: '"><img src=x onerror="window.__xss=2">' }], predmeti: [{ p: 'racun', natpis: '<img src=x onerror="window.__xss=3">' }] },
+        { t: 'pojam', term: 'a', def: 'b' },
+        { t: 'sazetak', items: ['c', 'd'] }
+      ] }
+    });
+    return prvi + host.innerHTML;
   });
   expect(html).toContain('&lt;img');
+  expect(html).not.toContain('<img');
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
 });

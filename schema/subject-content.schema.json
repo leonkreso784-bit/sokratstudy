@@ -297,8 +297,39 @@
             "t": { "const": "sazetak" },
             "heading": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" },
             "items": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^<>]*$" } },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } },
+        { "type": "object", "required": ["t"], "additionalProperties": false,
+          "anyOf": [ { "required": ["likovi"] }, { "required": ["predmeti"] } ],
+          "properties": {
+            "t": { "const": "prizor" },
+            "pozadina": { "$ref": "#/definitions/prizorPozadina" },
+            "naslov": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" },
+            "tekst": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^<>]*$" },
+            "likovi": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/definitions/prizorLik" } },
+            "predmeti": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/definitions/prizorPredmet" } },
             "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } }
       ]
+    },
+    "prizorLik": {
+      "description": "Lik iz knjižnice js/video-likovi.js — imena MORAJU biti jednaka SokratLikovi.LIKOVI/POZE/RASPOLOZENJA (brana: tests/unit/video-shema.test.js).",
+      "type": "object", "required": ["lik"], "additionalProperties": false,
+      "properties": {
+        "lik": { "enum": ["student", "studentica", "profesor", "profesorica", "poduzetnik", "racunovodja", "kupac", "radnik"] },
+        "poza": { "enum": ["stoji", "hoda", "mase", "sjedi", "radi", "drzi", "pokazuje"] },
+        "raspolozenje": { "enum": ["smiren", "sretan", "tuzan", "razmislja"] }
+      }
+    },
+    "prizorPredmet": {
+      "description": "Predmet iz knjižnice js/video-likovi.js (SokratLikovi.PREDMETI). `natpis` je kratak tekst NA predmetu; kod vage „lijevo|desno\".",
+      "type": "object", "required": ["p"], "additionalProperties": false,
+      "properties": {
+        "p": { "enum": ["vaga", "novac", "kovanice", "racun", "mjenica", "ugovor", "kalkulator", "laptop", "kasa", "kutije", "zgrada", "banka", "stroj", "graf", "registrator", "kamion"] },
+        "natpis": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^[^<>]*$" }
+      }
+    },
+    "prizorPozadina": {
+      "description": "Pozadina iz knjižnice js/video-likovi.js (SokratLikovi.POZADINE).",
+      "enum": ["ured", "ucionica", "trgovina", "skladiste", "grad"]
     }
   }
 }

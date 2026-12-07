@@ -171,9 +171,11 @@ Opcionalno polje kategorije: `shorts: Short[]` (1–8). Video je **podatak**, ne
 | `formula` | `latex` (KaTeX, bez delimitera) | `label`, `example` |
 | `pitanje` | `question`, `options` (2–4), `correct`, `explain` | — |
 | `sazetak` | `items` (2–4) | `heading` |
+| `prizor` | `likovi` (1–2) **ili** `predmeti` (1–3) | `pozadina`, `naslov`, `tekst` |
 
 - Svaka scena smije imati `narration` (≤ 240 znakova): titl danas, glas u fazi ZVUK.
 - `Short` = `{ id, title, scenes (3–12) }`; `id` je slug (`a-z0-9-`). Nijedan tekst ne smije sadržavati `<` ni `>`.
+- **`prizor`** imenuje lik/predmet/pozadinu iz knjižnice `js/video-likovi.js` (pravila u zaglavlju; galerija `design/`).
 - `final` ih dobiva kopijom kao i ostatak kategorije; nakon izmjene `.js` → `export:json` (i za `-mor` kopije).
 
 ## Strojno-čitljiv ugovor + JSON format pohrane (F2 2A, ✅ LIVE 2026-07-02)
