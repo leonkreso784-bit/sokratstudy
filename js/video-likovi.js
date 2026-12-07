@@ -263,6 +263,9 @@
   };
   var POZE = { stoji: 'stand', hoda: 'walk', mase: 'wave', sjedi: 'sit', radi: 'work', drzi: 'hold', pokazuje: 'point' };
   var RASPOLOZENJA = { smiren: 'calm', sretan: 'happy', tuzan: 'sad', razmislja: 'think' };
+  // Kretanje lika u prizoru — crta ga player/CSS (`svp-lik--<ime>`), knjižnica samo drži SKUP imena.
+  // ulazi = dohoda s ruba · prilazi = dođe nekoliko koraka · skace = skok od veselja · kima · miruje.
+  var KRETANJA = ['ulazi', 'prilazi', 'skace', 'kima', 'miruje'];
 
   function lik(ime, o) {
     o = o || {};
@@ -522,6 +525,7 @@
     LIKOVI: Object.keys(LIKOVI),
     POZE: Object.keys(POZE),
     RASPOLOZENJA: Object.keys(RASPOLOZENJA),
+    KRETANJA: KRETANJA.slice(),
     PREDMETI: Object.keys(PREDMETI),
     POZADINE: Object.keys(POZADINE)
   };

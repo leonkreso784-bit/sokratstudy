@@ -104,6 +104,7 @@ test('shema == knjižnica: likovi, poze, raspoloženja', () => {
   isti(D.prizorLik.properties.lik.enum, KNJ.LIKOVI);
   isti(D.prizorLik.properties.poza.enum, KNJ.POZE);
   isti(D.prizorLik.properties.raspolozenje.enum, KNJ.RASPOLOZENJA);
+  isti(D.prizorLik.properties.kretanje.enum, KNJ.KRETANJA);
 });
 test('shema == knjižnica: predmeti i pozadine', () => {
   isti(D.prizorPredmet.properties.p.enum, KNJ.PREDMETI);

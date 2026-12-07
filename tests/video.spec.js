@@ -34,7 +34,9 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
   const svp = player.locator('.sv-scene--prizor .svp');
   await expect(svp).toBeVisible();
   await expect(svp.locator('svg.svl-bg--ured')).toHaveCount(1);
-  await expect(svp.locator('.svp-lik svg.svl-lik--racunovodja')).toHaveCount(1);
+  await expect(svp.locator('.svp-lik .svp-faza:not(.svp-faza--hod) svg.svl-lik--racunovodja')).toHaveCount(1);
+  // Kretanje (zadano `ulazi`): lik dohoda — faza u hodu postoji i nosi pozu `walk`.
+  await expect(svp.locator('.svp-lik--ulazi .svp-faza--hod svg[data-pose="walk"]')).toHaveCount(1);
   await expect(svp.locator('.svp-p svg')).toHaveCount(2);
   const vis = await svp.evaluate((el) => el.getBoundingClientRect().height);
   expect(vis, 'prizor ima visinu (nije spljošten u fleksu)').toBeGreaterThan(150);

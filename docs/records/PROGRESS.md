@@ -28,6 +28,13 @@ testirano, što slijedi.
   pozicije** (sinkronizirane s računom) → aplikacija je sama skakala u editor usred profila/radionice. Sad samo na DODIR
   (`sessionStorage` oznaka `sokrat-dodir-materijala`, jednokratno); radionica ① i profile-shelf ① usklađeni (prazan → editor). ⚠️ Na čistom
   `main`-u lokalno također padaju `profile-jezik ③`, `profile-shelf ⑤` i ~12 % `profile-wall` → staging, ne ova grana.
+- **Ta dva pada = zaostala slika na staging adminu:** otkazani CI run prekinuo je test slika prije `finally`, a testovi
+  vraćaju ZATEČENO → slika je ostala. Uz sliku profil crta DVAPUT (`loadIdentity`: red iz baze ≠ JWT) → 4 čitanja umjesto 2
+  i obrisana poruka o lozinki. Slika maknuta sa staginga → CI zelen (gate ✅). ⚠️ Svaki otkazani authed run može je vratiti.
+- **Kretanje likova** (Leon: *„dodaj kretanje likova"*): `likovi[].kretanje` ∈ `ulazi · prilazi · skace · kima · miruje`
+  (zatvoren skup `SokratLikovi.KRETANJA` == shema, brana u `video-shema.test.js`). Zadano: lik **dohoda s ruba** (sjedeći se
+  samo pojavi) — crta se dvaput, u hodu pa u krajnjoj pozi; svima disanje i treptanje. Svih ~250 postojećih prizora dobilo je
+  kretanje bez izmjene podataka. Pregled na mobitelu: Vercel **preview** iz lokalne kopije (glas + čitanje iz datoteka), produkcija netaknuta.
 - **Vlastiti HR glas** (Leon snima prijateljevim studijskim mikrofonom): `Desktop/SokratGlas` — tekst za kloniranje, 1 300 rečenica
   iz 34 HR predmeta, snimač u pregledniku (wav po rečenici). Put: ElevenLabs klon odmah, Piper model kasnije.
 - **+13 likova** (21 ukupno): turizam (recepcionar, konobar, kuhar, sobarica, turist/turistkinja), more (kapetan, mornar),

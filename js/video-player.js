@@ -174,9 +174,17 @@
             if (L) {
                 var bg = L.pozadina(sc.pozadina);
                 // Klase doslovno (ne spojene): brana `check:orphan-css` mora ih vidjeti u kodu.
+                // Kretanje: zadano je da lik DOHODA s ruba (sjedeći se samo pojavi). `ulazi`/`prilazi`
+                // crtaju lik i u hodu — ta faza putuje pa izblijedi u krajnju pozu (css/video.css).
+                var KLASA = { ulazi: 'svp-lik--ulazi', prilazi: 'svp-lik--prilazi', skace: 'svp-lik--skace', kima: 'svp-lik--kima', miruje: 'svp-lik--miruje' };
                 var lik = function (l, klasa) {
                     var svg = l ? L.lik(l.lik, { poza: l.poza, raspolozenje: l.raspolozenje }) : '';
-                    return svg ? '<div class="svp-lik ' + klasa + '">' + svg + '</div>' : '';
+                    if (!svg) return '';
+                    var k = Object.prototype.hasOwnProperty.call(KLASA, l.kretanje) ? l.kretanje : (l.poza === 'sjedi' ? 'miruje' : 'ulazi');
+                    var hod = (k === 'ulazi' || k === 'prilazi') && l.poza !== 'hoda' ? L.lik(l.lik, { poza: 'hoda', raspolozenje: l.raspolozenje }) : '';
+                    return '<div class="svp-lik ' + klasa + ' ' + KLASA[k] + '">' +
+                        (hod ? '<div class="svp-faza svp-faza--hod">' + hod + '</div>' : '') +
+                        '<div class="svp-faza' + (hod ? ' svp-faza--poslije' : '') + '">' + svg + '</div></div>';
                 };
                 var raspored = ['svp--l0', 'svp--l1', 'svp--l2'][likovi.length];
                 var p = predmeti.map(function (x, i) {

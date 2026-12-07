@@ -4182,9 +4182,12 @@ sokrat-modal.sokrat-confirm-modal > * {
   bottom: 5%;
   height: 84%;
   aspect-ratio: 1 / 2;
-  animation: svp-ulaz-l 0.7s cubic-bezier(.2, .8, .2, 1) both;
 }
-.svp-lik > svg {
+.svp-faza {
+  position: absolute;
+  inset: 0;
+}
+.svp-faza > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -4194,9 +4197,9 @@ sokrat-modal.sokrat-confirm-modal > * {
 }
 .svp-lik--r {
   right: 5%;
-  animation-name: svp-ulaz-r;
+  --svp-d: 0.35s;
 }
-.svp-lik--r > svg {
+.svp-lik--r svg.ch {
   transform: scaleX(-1);
 }
 .svp--l1 .svp-lik--l {
@@ -4260,6 +4263,139 @@ sokrat-modal.sokrat-confirm-modal > * {
   transform-box: fill-box;
   transform-origin: 50% 50%;
   animation: svp-vrtnja 6s linear infinite;
+}
+.svp-lik--miruje, .svp-lik--skace, .svp-lik--kima {
+  animation: svp-ulaz-l 0.7s cubic-bezier(.2, .8, .2, 1) var(--svp-d, 0s) both;
+}
+.svp-lik--r.svp-lik--miruje, .svp-lik--r.svp-lik--skace, .svp-lik--r.svp-lik--kima {
+  animation-name: svp-ulaz-r;
+}
+.svp-lik--ulazi {
+  animation: svp-hod-l 1.9s cubic-bezier(.35, .1, .45, 1) var(--svp-d, 0s) both;
+}
+.svp-lik--r.svp-lik--ulazi {
+  animation-name: svp-hod-r;
+}
+.svp-lik--prilazi {
+  animation: svp-pri-l 1.3s cubic-bezier(.35, .1, .45, 1) var(--svp-d, 0s) both;
+}
+.svp-lik--r.svp-lik--prilazi {
+  animation-name: svp-pri-r;
+}
+.svp-lik--ulazi .svp-faza--hod {
+  animation: svp-van 0.25s linear calc(var(--svp-d, 0s) + 1.75s) both;
+}
+.svp-lik--ulazi .svp-faza--poslije {
+  animation: svp-unutra 0.25s linear calc(var(--svp-d, 0s) + 1.75s) both;
+}
+.svp-lik--prilazi .svp-faza--hod {
+  animation: svp-van 0.25s linear calc(var(--svp-d, 0s) + 1.15s) both;
+}
+.svp-lik--prilazi .svp-faza--poslije {
+  animation: svp-unutra 0.25s linear calc(var(--svp-d, 0s) + 1.15s) both;
+}
+.svp-lik--skace .svp-faza {
+  animation: svp-skok 0.5s cubic-bezier(.3, 0, .5, 1) calc(var(--svp-d, 0s) + 0.8s) 3 both;
+}
+.svp .ch-body {
+  animation: svp-dah 3.2s ease-in-out infinite;
+}
+.svp .ch-eyes {
+  animation: svp-trep 4.6s linear infinite;
+}
+.svp-lik--r .ch-eyes {
+  animation-delay: -2.2s;
+}
+.svp-faza--hod .ch-body {
+  animation: svp-bob 0.275s ease-in-out infinite alternate;
+}
+.svp-lik--kima .ch-head {
+  animation: svp-kim 0.6s ease-in-out calc(var(--svp-d, 0s) + 0.8s) 3;
+}
+@keyframes svp-hod-l {
+  from {
+    transform: translateX(-170%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes svp-hod-r {
+  from {
+    transform: translateX(170%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes svp-pri-l {
+  from {
+    transform: translateX(-55%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes svp-pri-r {
+  from {
+    transform: translateX(55%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes svp-van {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes svp-unutra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes svp-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.6%);
+  }
+}
+@keyframes svp-skok {
+  0%, 100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-14%);
+  }
+}
+@keyframes svp-kim {
+  0%, 100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(2.5%) rotate(5deg);
+  }
+}
+@keyframes svp-dah {
+  0%, 100% {
+    transform: none;
+  }
+  50% {
+    transform: scaleY(1.012);
+  }
+}
+@keyframes svp-trep {
+  0%, 94%, 100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
 }
 @keyframes svp-ulaz-l {
   from {
@@ -4337,7 +4473,10 @@ sokrat-modal.sokrat-confirm-modal > * {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .svp-lik, .svp-p, .svp .ch-head, .svp .ch-foreR, .svp .ch-legL, .svp .ch-legR, .svp .svl-greda, .svp .svl-stup, .svp .svl-zupcanik {
+  .svp-faza--hod {
+    display: none;
+  }
+  .svp-lik, .svp-faza, .svp .ch-body, .svp .ch-eyes, .svp-p, .svp .ch-head, .svp .ch-foreR, .svp .ch-legL, .svp .ch-legR, .svp .svl-greda, .svp .svl-stup, .svp .svl-zupcanik {
     animation: none;
   }
 }
