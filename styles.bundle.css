@@ -4480,6 +4480,51 @@ sokrat-modal.sokrat-confirm-modal > * {
     animation: none;
   }
 }
+@media (max-width: 767px) {
+  .sv-title {
+    display: none;
+  }
+  .sv-player .sv {
+    height: var(--sv-h, auto);
+    min-height: 0;
+  }
+  .sv-stage {
+    overflow: hidden;
+  }
+  .svp {
+    min-height: 160px;
+  }
+  .sv-caption {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+@media (max-width: 767px) and (max-height: 700px) {
+  .sv {
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem 0.6rem;
+  }
+  .sv-big {
+    font-size: var(--text-4xl);
+  }
+  .sv-h {
+    font-size: var(--text-xl);
+  }
+  .sv-t, .sv-items > li, .sv-opt {
+    font-size: var(--text-base);
+  }
+  .sv-caption {
+    font-size: var(--text-sm);
+  }
+  .sv-card {
+    padding: 0.7rem 0.9rem;
+  }
+  .svp {
+    min-height: 140px;
+  }
+}
 .ex-container {
   padding: 1rem;
 }

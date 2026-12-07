@@ -222,9 +222,10 @@
      * Montiraj jedan kratki video u `host`.
      * @param {HTMLElement} host
      * @param {{short:object, color:string, kategorija:string}} item
+     * @param {{naKraju?:Function}} [opts]  naKraju — video je odigran do kraja (feed kreće sljedeći)
      * @returns {{destroy:Function}}
      */
-    function mount(host, item) {
+    function mount(host, item, opts) {
         var scenes = (item.short && Array.isArray(item.short.scenes)) ? item.short.scenes : [];
         var st = { i: 0, playing: true, timer: null, start: 0, left: 0, answered: false, zvuk: zvukUkljucen(), govori: false, istekao: false, gen: 0 };
         var acc = boja(item.color);
@@ -302,7 +303,7 @@
 
         function dalje() {
             if (!vidljiv()) { st.playing = false; utisaj(); crtajKontrole(); return; }   // tab napušten
-            if (kraj()) { st.playing = false; st.done = true; crtajKontrole(); return; }
+            if (kraj()) { st.playing = false; st.done = true; crtajKontrole(); if (opts && typeof opts.naKraju === 'function') opts.naKraju(); return; }
             idi(st.i + 1);
         }
         // Scena ide dalje kad istekne vrijeme ZA ČITANJE i (uz uključen glas) kad glas završi.
@@ -362,6 +363,12 @@
             var opt = e.target.closest('[data-sv-opt]');
             if (opt && root.contains(opt)) { odgovori(opt); return; }
             var b = e.target.closest('[data-sv]');
+            // Dodir kao u „stories": lijeva trećina pozornice = prethodna scena, desna = sljedeća (samo dodirni ekran).
+            if (!b && stage.contains(e.target) && window.matchMedia && window.matchMedia('(hover: none)').matches) {
+                var rc = stage.getBoundingClientRect(), x = (e.clientX - rc.left) / (rc.width || 1);
+                if (x < 0.3) { st.playing = true; idi(st.i - 1); } else if (x > 0.7) { st.playing = true; idi(st.i + 1); }
+                return;
+            }
             if (!b || !root.contains(b)) return;
             var a = b.getAttribute('data-sv');
             if (a === 'prev') { st.playing = true; idi(st.i - 1); }
@@ -399,6 +406,8 @@
 
     // ── TAB „VIDEO" U LEKCIJI (V/3) ─────────────────────────────────────────────
     var _aktivan = null;
+    var velicina = function () {};
+    var _slusaVelicinu = false;
 
     /** Svi kratki videi lekcije, redom kategorija. */
     function shortsOf(data) {
@@ -432,9 +441,35 @@
                     '</button></li>';
             }).join('') + '</ul>';
         var playerHost = host.querySelector('.sv-player');
+        // TELEFON: player je točno visok koliko ima mjesta između gornjeg kroma i donjeg izbornika —
+        // bez toga je na iPhoneu SE/13 bio viši od ekrana, pa se vrh videa (trake, naslov) odrezao.
+        velicina = function () {
+            if (!playerHost.isConnected) return;
+            if (!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches)) { playerHost.style.removeProperty('--sv-h'); return; }
+            // Dno = GORNJI RUB donjeg izbornika (fiksan je), ne visina koju je imao dok se još crtao.
+            var nav = document.querySelector('.study-mobile-nav');
+            var nr = nav ? nav.getBoundingClientRect() : null;   // fiksan element: `offsetParent` mu je UVIJEK null
+            var dno = (nr && nr.height > 0 && nr.top < window.innerHeight) ? nr.top : window.innerHeight;
+            var vrh = playerHost.getBoundingClientRect().top;
+            playerHost.style.setProperty('--sv-h', Math.max(360, Math.round(dno - vrh - 12)) + 'px');
+        };
+        if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) window.scrollTo(0, 0);
+        velicina();
+        // Izbornik i fontovi se dovrše tek poslije prvog crtanja — izmjeri ponovno kad se smire.
+        setTimeout(velicina, 400);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { velicina(); });
+        if (!_slusaVelicinu) { _slusaVelicinu = true; window.addEventListener('resize', function () { velicina(); }); }
+        var trenutni = -1;
         var otvori = function (i) {
             if (_aktivan) _aktivan.destroy();
-            _aktivan = mount(playerHost, popis[i]);
+            trenutni = i;
+            _aktivan = mount(playerHost, popis[i], {
+                // Feed: kad video završi, za trenutak kreće sljedeći (ako ga korisnik nije sam promijenio).
+                naKraju: function () {
+                    if (i + 1 >= popis.length) return;
+                    setTimeout(function () { if (trenutni === i && playerHost.isConnected) otvori(i + 1); }, 1500);
+                }
+            });
             host.querySelectorAll('[data-sv-pick]').forEach(function (b) {
                 b.classList.toggle('is-on', Number(b.getAttribute('data-sv-pick')) === i);
             });

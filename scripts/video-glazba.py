@@ -6,11 +6,12 @@
 # ZAŠTO tako tiho (RMS ≈ -30 dBFS): glas je ≈ -20, a iOS ne dopušta mijenjati glasnoću <audio> iz JS-a —
 # omjer glas/glazba mora biti zapečen u datoteci. Petlja je bez šava (rep reverba vraćen na početak).
 import numpy as np, soundfile as sf, sys
-SR = 44100; BPM = 82; BEAT = 60 / BPM; BAR = 4 * BEAT
+SR = 44100; BPM = 98; BEAT = 60 / BPM; BAR = 4 * BEAT
 rng = np.random.default_rng(7)
 def hz(m): return 440 * 2 ** ((m - 69) / 12)
-# Fmaj7 – Em7 – Dm7 – Cmaj7 (silazno, mirno), svaki 2 takta; 2 prolaza = 16 taktova
-AK = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]]
+# VEDRO (Leon 08.12.: prva verzija „malo depresivna"): C – G – Am – F (I–V–vi–IV), dur s dodanom nonom,
+# brži tempo, svjetliji filter, poskočni ritam. Svaki akord 2 takta; 2 prolaza = 16 taktova.
+AK = [[48, 55, 62, 64], [43, 55, 59, 62], [45, 57, 60, 64], [41, 57, 60, 65]]
 TAKTOVA = 16; L = TAKTOVA * BAR; N = int(L * SR); REP = int(3.0 * SR)
 out = np.zeros(N + REP)
 def dodaj(sig, t0):
@@ -30,22 +31,33 @@ for b in range(TAKTOVA // 2):
         for det in (-0.12, 0.12):
             f = hz(m) * 2 ** (det / 12); ph = (f * t) % 1
             pad += (2 * np.abs(2 * ph - 1) - 1) * 0.5
-    pad = lp(pad, 900) * env(n, 0.9, 1.4) * 0.045
+    pad = lp(pad, 1700) * env(n, 0.5, 1.2) * 0.035
     dodaj(pad, t0)
     # BAS: korijen na 1 i 3
     for kor in range(4):
         tb = t0 + kor * 2 * BEAT; nb = int(1.6 * BEAT * SR); tt = np.arange(nb) / SR
         bas = np.sin(2 * np.pi * hz(akord[0] - 12) * tt) * np.exp(-tt * 1.6) * env(nb, 0.02, 0.2)
         dodaj(bas * 0.16, tb)
-    # RHODES-arpeggio: osmine po tonovima akorda, oktavu više, s malo ljudskog odstupanja
-    uzorak = [0, 2, 1, 3, 2, 1, 3, 2]
+    # ZVONKI arpeggio (marimba/rhodes): poskočni uzorak s pauzama, dvije oktave više od pada
+    uzorak = [3, None, 1, 2, None, 3, 2, 1]
     for k in range(16):
-        if k % 8 == 7 and b % 2: continue
-        m = akord[uzorak[k % 8]] + 12; tn = t0 + k * BEAT / 2 + rng.normal(0, 0.008)
+        if uzorak[k % 8] is None: continue
+        m = akord[uzorak[k % 8]] + 24 - (12 if akord[uzorak[k % 8]] > 60 else 0); tn = t0 + k * BEAT / 2 + rng.normal(0, 0.008)
         nn = int(1.4 * SR); tt = np.arange(nn) / SR; f = hz(m)
-        ton = (np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(4 * np.pi * f * tt) * np.exp(-tt * 6)) * np.exp(-tt * 2.4)
+        ton = (np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(4 * np.pi * f * tt) * np.exp(-tt * 9) + 0.12 * np.sin(6 * np.pi * f * tt) * np.exp(-tt * 14)) * np.exp(-tt * 3.2)
         ton *= 1 + 0.08 * np.sin(2 * np.pi * 5.2 * tt)
         dodaj(ton * env(nn, 0.004, 0.3) * (0.05 + rng.uniform(-0.012, 0.012)), tn)
+    # mekani bubanj: kick na 1 i 3, „pucketanje prstima" na 2 i 4 — daje korak, ne buku
+    for kor in range(8):
+        tk = t0 + kor * BEAT
+        if kor % 2 == 0:
+            nk = int(0.25 * SR); tt = np.arange(nk) / SR
+            kick = np.sin(2 * np.pi * (52 + 70 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 14)
+            dodaj(kick * 0.20, tk)
+        else:
+            ns = int(0.12 * SR); tt = np.arange(ns) / SR
+            snap = (lp(rng.normal(0, 1, ns), 5000) - lp(rng.normal(0, 1, ns), 1200)) * np.exp(-tt * 38)
+            dodaj(snap * 0.06, tk + rng.normal(0, 0.004))
     # mekani shaker na neparne osmine
     for k in range(1, 16, 2):
         ns = int(0.09 * SR); sh = lp(rng.normal(0, 1, ns), 6000) - lp(rng.normal(0, 1, ns), 1500)
@@ -53,7 +65,7 @@ for b in range(TAKTOVA // 2):
 # REVERB: konvolucija s eksponencijalno gasnućim šumom
 nr = int(1.8 * SR); ir = rng.normal(0, 1, nr) * np.exp(-np.arange(nr) / SR * 3.2); ir /= np.sqrt(np.sum(ir ** 2))
 mokro = np.convolve(out, ir)[: len(out)]
-mix = out + 0.35 * mokro
+mix = out + 0.22 * mokro
 # petlja bez šava: rep preko kraja vrati na početak
 petlja = mix[:N].copy(); petlja[:REP] += mix[N:N + REP]
 # blagi zvučni „vinil" šum za toplinu

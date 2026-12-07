@@ -36,8 +36,13 @@ testirano, što slijedi.
   samo pojavi) — crta se dvaput, u hodu pa u krajnjoj pozi; svima disanje i treptanje. Svih ~250 postojećih prizora dobilo je
   kretanje bez izmjene podataka. Pregled na mobitelu: Vercel **preview** iz lokalne kopije (glas + čitanje iz datoteka), produkcija netaknuta.
 - **Glazbena podloga** (Leon: *„glazba u pozadinu"*): NAŠA, sintetizirana (`scripts/video-glazba.py` → `assets/video-glazba/podloga.mp3`,
-  46,8 s petlja bez šava, 470 KB) — bez tuđih uzoraka, pa bez licence. Omjer glas/glazba (≈ 10 dB) zapečen u datoteci jer iOS ne
+  39 s petlja bez šava, 390 KB; druga verzija vedrija — dur, 98 BPM) — bez tuđih uzoraka, pa bez licence. Omjer glas/glazba (≈ 10 dB) zapečen u datoteci jer iOS ne
   dopušta JS-glasnoću. Svira samo uz uključen zvuk dok video ide; stane kad se ode s taba (brana u `tests/video.spec.js`).
+- **Video na mobitelu** (Leon: *„pripremiti za mobitel"*): player je bio viši od ekrana na iPhoneu SE/13 (vrh videa odrezan).
+  Sad ga `initVideo` mjeri između gornjeg kroma i GORNJEG RUBA donjeg izbornika (`--sv-h`; fiksnom elementu je `offsetParent`
+  uvijek null — prva mjera je zato vraćala cijeli ekran), naslov sekcije se skriva, nizak ekran dobiva sitnija slova. Dodir
+  kao u „stories" (lijeva/desna trećina = scena natrag/naprijed) i feed: na kraju videa sam kreće sljedeći. Položen telefon
+  (≤ 500 px visine) svjesno ostaje 16:9 sa skrolom — prilagodba na ~300 px prelijevala je scenu preko titla.
 - **Snimač vlastitog glasa** (izvan repozitorija, `Desktop/SokratGlas`): novih 1 300 rečenica iz HR gradiva (samo cijele rečenice,
   bez brojki/kratica/naslova, izbor po pokrivenosti glasova); snimač sam završava na tišinu, reže tišinu, provjerava snimku, piše `metadata.csv`.
 - **Vlastiti HR glas** (Leon snima prijateljevim studijskim mikrofonom): `Desktop/SokratGlas` — tekst za kloniranje, 1 300 rečenica

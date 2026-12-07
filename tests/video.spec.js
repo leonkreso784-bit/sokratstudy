@@ -9,6 +9,8 @@ const { test, expect } = require('@playwright/test');
 const PILOT = { id: 'accounting-hr', lesson: 'first-midterm' };
 
 async function otvoriLekciju(page, t) {
+  // Natpis o kolačićima na položenom telefonu prekrije kontrole — klik tada čeka, a video za to vrijeme sam odmakne.
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) { /* privatni mod */ } });
   await page.route('**/rest/v1/subject_content*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.goto('/');
   await page.waitForFunction(() => window.SOKRAT_CATALOG && window.navigateTo && window.switchSection);

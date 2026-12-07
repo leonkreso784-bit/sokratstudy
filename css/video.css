@@ -211,3 +211,24 @@
     .svp-faza--hod { display: none; }
     .svp-lik, .svp-faza, .svp .ch-body, .svp .ch-eyes, .svp-p, .svp .ch-head, .svp .ch-foreR, .svp .ch-legL, .svp .ch-legR, .svp .svl-greda, .svp .svl-stup, .svp .svl-zupcanik { animation: none; }
 }
+
+
+/* TELEFON: visinu playera mjeri `initVideo` (`--sv-h` = ekran − gornji krom − donji izbornik), pa cijeli
+   video stoji na ekranu kao „reel". Naslov sekcije se skriva — kartica „Video" u izborniku već kaže gdje si. */
+@media (max-width: 767px) {
+    .sv-title { display: none; }
+    .sv-player .sv { height: var(--sv-h, auto); min-height: 0; }
+    .sv-stage { overflow: hidden; }
+    .svp { min-height: 160px; }
+    .sv-caption { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+/* Nizak telefon (iPhone SE i sl.): sitnija slova i razmaci da scena stane bez rezanja. */
+@media (max-width: 767px) and (max-height: 700px) {
+    .sv { gap: 0.5rem; padding: 0.75rem 0.75rem 0.6rem; }
+    .sv-big { font-size: var(--text-4xl); }
+    .sv-h { font-size: var(--text-xl); }
+    .sv-t, .sv-items > li, .sv-opt { font-size: var(--text-base); }
+    .sv-caption { font-size: var(--text-sm); }
+    .sv-card { padding: 0.7rem 0.9rem; }
+    .svp { min-height: 140px; }
+}
