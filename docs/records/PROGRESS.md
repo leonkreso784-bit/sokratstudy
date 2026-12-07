@@ -26,7 +26,7 @@ testirano, što slijedi.
   glas za 1 238 tekstova (Kokoro). **Ukupno EN: 168 kratkih videa** (Accounting 55 · Statistics 38 · Math 37 · Micro 38).
 - **CI crven (authed) — uzrok naš:** S/2 preusmjeravanje praznog materijala u editor okidalo je i na **vraćanju zadnje
   pozicije** (sinkronizirane s računom) → aplikacija je sama skakala u editor usred profila/radionice. Sad samo na DODIR
-  (`AppState.nav.prazanUEditor`, jednokratno); radionica ① i profile-shelf ① usklađeni (prazan → editor). ⚠️ Na čistom
+  (`sessionStorage` oznaka `sokrat-dodir-materijala`, jednokratno); radionica ① i profile-shelf ① usklađeni (prazan → editor). ⚠️ Na čistom
   `main`-u lokalno također padaju `profile-jezik ③`, `profile-shelf ⑤` i ~12 % `profile-wall` → staging, ne ova grana.
 - **Vlastiti HR glas** (Leon snima prijateljevim studijskim mikrofonom): `Desktop/SokratGlas` — tekst za kloniranje, 1 300 rečenica
   iz 34 HR predmeta, snimač u pregledniku (wav po rečenici). Put: ElevenLabs klon odmah, Piper model kasnije.

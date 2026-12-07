@@ -1493,8 +1493,8 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     // kad ga je korisnik upravo dodirnuo (`learnNode`). Vraćanje zadnje pozicije (sinkronizirano
     // s računom) ostaje na „Nema sadržaja": aplikacija koja sama odvede u editor usred druge
     // stranice srušila je profil i radionicu u authed brani (CI, 07.12.).
-    const naDodir = AppState.nav.prazanUEditor === true;
-    AppState.nav.prazanUEditor = false;
+    let naDodir = false;
+    try { naDodir = sessionStorage.getItem('sokrat-dodir-materijala') === '1'; sessionStorage.removeItem('sokrat-dodir-materijala'); } catch (e) { /* privatni mod */ }
     if (naDodir && subject._node && !Object.keys(AppState.nav.data || {}).length) {
         location.replace('editor.html?node=' + encodeURIComponent(subject._nodeId));
         return;

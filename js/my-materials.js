@@ -609,7 +609,8 @@
       toast(mt('materials.errLearn', 'This material cannot be opened for studying.'));
       return;
     }
-    if (window.AppState && AppState.nav) AppState.nav.prazanUEditor = true;   // VIDEO S/2: samo na dodir
+    // VIDEO S/2: jednokratna oznaka „korisnik je SAM dodirnuo materijal" — prazan tada ide u editor.
+    try { sessionStorage.setItem('sokrat-dodir-materijala', '1'); } catch (e) { /* privatni mod */ }
     navigateTo('study', { subject: key, lesson: LESSON_ID });
   }
 

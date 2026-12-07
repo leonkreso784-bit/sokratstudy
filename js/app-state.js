@@ -82,10 +82,7 @@
             lesson: null,
             data: null,
             section: 'home',
-            category: 'all',
-            // VIDEO S/2: jednokratna oznaka „korisnik je SAM dodirnuo prazan materijal" → editor.
-            // Vraćanje zadnje pozicije je ne postavlja, pa aplikacija nikad sama ne skače u editor.
-            prazanUEditor: false
+            category: 'all'
         },
         cards: {
             deck: [],
