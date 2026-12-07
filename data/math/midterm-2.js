@@ -20,6 +20,362 @@ const mathM2 = {
     name: "Integral & Elasticity of Demand",
     icon: "fa-chart-area",
     color: "#8b5cf6",
+    shorts: [
+        {
+            "id": "ie-power-rule",
+            "title": "Integration and the power rule in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Integration in 60 seconds",
+                    "subtitle": "Undo the derivative with the power rule",
+                    "narration": "Integration runs differentiation backwards. Let us see how to do it with one simple rule."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Primitive function",
+                    "def": "F is a primitive of f when its derivative gives f back. All primitives together form the indefinite integral, plus a constant C.",
+                    "narration": "A primitive is a function whose derivative gives back the original. Because the derivative of a constant is zero, we always add a constant C."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\int x^n\\,dx=\\frac{x^{n+1}}{n+1}+C\\quad(n\\neq -1)",
+                    "label": "Power rule for integrals",
+                    "example": "Integral of x squared: x cubed over 3, plus C",
+                    "narration": "The power rule: raise the power by one and divide by the new power. This works for every n except minus one."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Integrate term by term",
+                    "items": [
+                        "Split the sum into separate terms",
+                        "Pull constant factors out in front",
+                        "Raise each power by one, divide by it",
+                        "Integral of 1 is x; add C at the end"
+                    ],
+                    "narration": "Integration is linear, so a polynomial is integrated one term at a time. Pull out constants, raise each power, and finish with the constant C."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\int (6x^2+4x+1)\\,dx = 2x^3+2x^2+x+C",
+                    "label": "Worked example",
+                    "example": "6x squared gives 2x cubed, 4x gives 2x squared, 1 gives x",
+                    "narration": "Here six x squared becomes two x cubed, four x becomes two x squared, and the number one becomes x. Then we add C."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ucionica",
+                    "naslov": "Always check your answer",
+                    "tekst": "Differentiate the result. You must get the original function back.",
+                    "likovi": [
+                        {
+                            "lik": "profesorica",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "d/dx gives 6x^2"
+                        }
+                    ],
+                    "narration": "A good habit: differentiate your answer. If you get the original function back, the integral is correct."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "What is the integral of 3x squared dx?",
+                    "options": [
+                        "x cubed plus C",
+                        "3x cubed plus C",
+                        "x squared over 3 plus C",
+                        "6x plus C"
+                    ],
+                    "correct": 0,
+                    "explain": "Raise the power to 3 and divide by 3. Three divided by three is one, so the answer is x cubed plus C.",
+                    "narration": "Try it yourself. What is the integral of three x squared?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Integration in short",
+                    "items": [
+                        "Integration is the reverse of differentiation",
+                        "Raise the power by one, divide by the new power",
+                        "Integrate term by term and add C"
+                    ],
+                    "narration": "To sum up: integration undoes the derivative. Raise the power, divide by it, go term by term, and never forget the constant C."
+                }
+            ]
+        },
+        {
+            "id": "ie-marginal-to-total",
+            "title": "From marginal cost to total cost",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Marginal to total cost",
+                    "subtitle": "Integration recovers the total from the rate",
+                    "narration": "A manager knows the cost of each extra unit. How do we get the total cost? With integration."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Marginal cost",
+                    "def": "The derivative of total cost: M of Q equals T prime of Q. It is the cost of producing one extra unit.",
+                    "narration": "Marginal cost is the derivative of the total cost. It tells us how fast the cost grows with each extra unit."
+                },
+                {
+                    "t": "formula",
+                    "latex": "T(Q)=\\int M(Q)\\,dQ",
+                    "label": "Total cost from marginal cost",
+                    "example": "M = 3Q + 100 gives T = 1.5Q^2 + 100Q + C",
+                    "narration": "To go back from marginal to total cost, integrate. For M equal to three Q plus one hundred, the total cost is one point five Q squared plus one hundred Q plus C."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "A kitchen cost question",
+                    "tekst": "The manager knows what each extra breakfast costs and wants the total cost.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "radi",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "COST"
+                        },
+                        {
+                            "p": "kalkulator",
+                            "natpis": "M = 3Q + 100"
+                        }
+                    ],
+                    "narration": "Imagine a hotel manager who knows the marginal cost of each extra breakfast. Integration gives the total cost."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Constant C = fixed cost",
+                    "def": "Marginal cost says nothing about the cost at zero output. The constant of integration is the fixed cost, and it must be given.",
+                    "narration": "The constant C is not red tape. It is the fixed cost, and the marginal cost alone cannot tell it to us."
+                },
+                {
+                    "t": "formula",
+                    "latex": "T(Q)=\\tfrac32Q^2+100Q+200",
+                    "label": "Fixed cost 200",
+                    "example": "T of 0 equals 200, which is the fixed cost",
+                    "narration": "With a fixed cost of two hundred, the total cost is one point five Q squared plus one hundred Q plus two hundred. At zero output the cost is exactly two hundred."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "M(Q) = 4Q + 50 and the fixed cost is 100. What is T(Q)?",
+                    "options": [
+                        "2Q^2 + 50Q + 100",
+                        "4Q^2 + 50Q + 100",
+                        "2Q^2 + 50Q",
+                        "4Q + 50 + 100"
+                    ],
+                    "correct": 0,
+                    "explain": "Integrate four Q to get two Q squared, and fifty to get fifty Q. The constant is the fixed cost, 100.",
+                    "narration": "Your turn. The marginal cost is four Q plus fifty, and the fixed cost is one hundred. What is the total cost?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Total cost is the integral of marginal cost",
+                        "The constant C is the fixed cost",
+                        "T of 0 equals the fixed cost"
+                    ],
+                    "narration": "So: total cost is the integral of marginal cost, and the constant is the fixed cost."
+                }
+            ]
+        },
+        {
+            "id": "ie-elasticity-formula",
+            "title": "Elasticity of demand in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Elasticity of demand",
+                    "subtitle": "How sensitive is demand to price?",
+                    "narration": "How strongly does demand react when the price changes? Elasticity gives one clean number."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Elasticity",
+                    "def": "The approximate per cent change in demand when the price rises by 1 per cent. It is a pure number, free of units.",
+                    "narration": "Elasticity is the approximate per cent change in demand when the price rises by one per cent. It has no units, so products can be compared."
+                },
+                {
+                    "t": "formula",
+                    "latex": "E_{q,p}=\\frac{p}{q}\\cdot\\frac{dq}{dp}",
+                    "label": "Elasticity of demand",
+                    "example": "Slope of demand, scaled by price over quantity",
+                    "narration": "E equals p over q, times the derivative of q with respect to p. It is the slope, rescaled by price over quantity."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "A hotel demand curve",
+                    "tekst": "Rooms sold q depend on price p: q equals minus 25 p plus 1200.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "ROOMS"
+                        },
+                        {
+                            "p": "kalkulator",
+                            "natpis": "p = 24"
+                        }
+                    ],
+                    "narration": "A hotel sells rooms with the demand q equal to minus twenty five p plus twelve hundred. What is the elasticity at a price of twenty four?"
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Elasticity step by step",
+                    "items": [
+                        "Differentiate: dq/dp equals minus 25",
+                        "Demand at p = 24: q = 600",
+                        "Multiply the slope by p over q",
+                        "24 over 600 times minus 25 gives minus 1"
+                    ],
+                    "narration": "Step one: the slope is minus twenty five. Step two: at price twenty four, demand is six hundred. Step three: multiply by p over q. The result is minus one."
+                },
+                {
+                    "t": "formula",
+                    "latex": "E=\\frac{24}{600}\\cdot(-25)=-1",
+                    "label": "Unit elasticity at p = 24",
+                    "example": "q = -25p + 1200 gives q = 600 at p = 24",
+                    "narration": "Elasticity is exactly minus one at a price of twenty four. This is called unit elasticity."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "For q = -25p + 1200, what is E at p = 16?",
+                    "options": [
+                        "-0.5",
+                        "-1",
+                        "-2",
+                        "-25"
+                    ],
+                    "correct": 0,
+                    "explain": "At p equal 16, demand is 800. So E equals 16 over 800 times minus 25, which is minus 0.5.",
+                    "narration": "What about a price of sixteen? First find the demand, then multiply."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "E equals p over q times dq over dp",
+                        "E is a unit-free percentage reaction",
+                        "Always compute q first, then multiply"
+                    ],
+                    "narration": "In short: elasticity is p over q times the slope. Find the demand first, then multiply."
+                }
+            ]
+        },
+        {
+            "id": "ie-reading-elasticity",
+            "title": "Reading the elasticity number",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Reading elasticity",
+                    "subtitle": "Elastic, inelastic or unit?",
+                    "narration": "You have computed E. Now what does the number tell you? Let us read it."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Size of the absolute value of E",
+                    "items": [
+                        "Greater than 1: elastic, strong reaction",
+                        "Less than 1: inelastic, weak reaction",
+                        "Equal to 1: unit elasticity",
+                        "E equals 0: perfectly inelastic"
+                    ],
+                    "narration": "Compare the absolute value of E with one. Above one is elastic, below one is inelastic, exactly one is unit elasticity, and zero means demand does not react at all."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Elastic",
+                        "title": "|E| greater than 1",
+                        "text": "Luxuries and goods with easy substitutes. A price rise cuts demand more than proportionally."
+                    },
+                    "right": {
+                        "label": "Inelastic",
+                        "title": "|E| less than 1",
+                        "text": "Necessities with few substitutes. Demand reacts less than proportionally to price."
+                    },
+                    "narration": "Elastic demand reacts strongly, typical for luxuries. Inelastic demand reacts weakly, typical for necessities."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Sign of E",
+                    "def": "For ordinary demand the slope is negative, so E is negative. The minus sign is the direction, the size of E is the strength.",
+                    "narration": "The minus sign only gives the direction: a higher price lowers demand. The strength is the absolute value."
+                },
+                {
+                    "t": "formula",
+                    "latex": "E=-\\frac{4}{3}\\approx -1.33",
+                    "label": "Price up 1 per cent",
+                    "example": "Demand falls by about 1.33 per cent",
+                    "narration": "If E is minus four thirds, a one per cent price rise lowers demand by about one point three three per cent."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Demand at a higher price",
+                    "tekst": "At p = 40 the demand q = -25p + 1200 gives q = 200 and E = -5: elastic.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "radi",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "E = -5"
+                        }
+                    ],
+                    "narration": "At a price of forty, demand is two hundred and E is minus five. Its absolute value is above one, so demand is elastic."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "E equals minus 0.5. How is demand classified?",
+                    "options": [
+                        "Inelastic: absolute value below 1",
+                        "Elastic: E is below 1",
+                        "Elastic: demand falls",
+                        "Unit elasticity"
+                    ],
+                    "correct": 0,
+                    "explain": "Compare the absolute value of E, which is 0.5, with 1. It is below 1, so demand is inelastic. Never compare E itself.",
+                    "narration": "E equals minus zero point five. Is demand elastic or inelastic?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Exam slips to avoid",
+                    "items": [
+                        "Do not drop the minus sign",
+                        "Compare the absolute value of E with 1",
+                        "Minus sign: direction. Size: strength"
+                    ],
+                    "narration": "Two common slips: dropping the minus sign, and comparing E itself with one instead of its absolute value."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -174,6 +530,358 @@ const mathM2 = {
     name: "Annuities (Rents)",
     icon: "fa-piggy-bank",
     color: "#8b5cf6",
+    shorts: [
+        {
+            "id": "ann-time-value",
+            "title": "Annuities and the time value of money",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Money has a time value",
+                    "subtitle": "Annuities and the interest factor",
+                    "narration": "The same amount of money is worth different amounts at different times. Annuities build on this idea."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Annuity",
+                    "def": "A series of equal payments R at equal intervals over n periods, each earning the same interest rate i.",
+                    "narration": "An annuity, or rent, is a series of equal payments made at equal intervals, all earning the same interest rate."
+                },
+                {
+                    "t": "formula",
+                    "latex": "C_n=C_0\\,r^n,\\quad r=1+i",
+                    "label": "Interest factor",
+                    "example": "8 per cent: i = 0.08, so r = 1.08",
+                    "narration": "The interest factor r equals one plus i. A sum grows from C zero to C zero times r to the n over n periods."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "1000 today beats 1000 later",
+                    "tekst": "Today a euro can earn interest, so 1000 euros now is worth more than in five years.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "novac",
+                            "natpis": "1000 TODAY"
+                        },
+                        {
+                            "p": "banka",
+                            "natpis": "8%"
+                        }
+                    ],
+                    "narration": "One thousand euros today can be invested and earn interest. That is why it is worth more than the same amount in five years."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Standing assumptions",
+                    "items": [
+                        "Compound: interest earns interest",
+                        "Decursive: interest added at period end",
+                        "Annual: the period is one year",
+                        "Times r: forward. Divide by r: back"
+                    ],
+                    "narration": "We assume compound, decursive and annual capitalization. Multiplying by r moves money forward one period, dividing by r moves it back."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "The interest rate is 8 per cent. What is the interest factor r?",
+                    "options": [
+                        "1.08",
+                        "0.08",
+                        "1.8",
+                        "0.92"
+                    ],
+                    "correct": 0,
+                    "explain": "The interest factor is one plus i. With i equal to 0.08, r equals 1.08.",
+                    "narration": "The interest rate is eight per cent. What is r?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "An annuity is a series of equal payments",
+                        "r equals 1 plus i",
+                        "Multiply by r to move money forward"
+                    ],
+                    "narration": "In short: an annuity is a stream of equal payments, and r equals one plus i moves money through time."
+                }
+            ]
+        },
+        {
+            "id": "ann-pre-vs-post",
+            "title": "Prenumerando vs postnumerando",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Pre or post?",
+                    "subtitle": "When in the period do you pay?",
+                    "narration": "Everything in annuities hinges on one question: do you pay at the start or at the end of each period?"
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Prenumerando",
+                        "title": "Paid at the start",
+                        "text": "Each payment sits one extra period and earns interest once more."
+                    },
+                    "right": {
+                        "label": "Postnumerando",
+                        "title": "Paid at the end",
+                        "text": "Each payment arrives at the period end, with one period less of interest."
+                    },
+                    "narration": "Prenumerando means paying at the beginning of each period. Postnumerando means paying at the end."
+                },
+                {
+                    "t": "formula",
+                    "latex": "S_n=r\\cdot S'_n",
+                    "label": "Pre equals r times post",
+                    "example": "Prenumerando value is the postnumerando value times r",
+                    "narration": "Every prenumerando value equals the matching postnumerando value multiplied by r."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Savings at the start of the year",
+                    "tekst": "Money deposited on the first day of the year earns a full year of interest.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "drzi",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "novac",
+                            "natpis": "START OF YEAR"
+                        },
+                        {
+                            "p": "banka",
+                            "natpis": "8%"
+                        }
+                    ],
+                    "narration": "A hotel owner deposits money on the first day of each year. That payment earns one extra period of interest."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Example: 1000 a year, 3 years, 8%",
+                    "items": [
+                        "r = 1.08",
+                        "Postnumerando: 3246.40 euros",
+                        "Prenumerando: 3246.40 times 1.08 = 3506.11",
+                        "Paying at the start earns 259.71 more"
+                    ],
+                    "narration": "With one thousand euros a year for three years at eight per cent, paying at the end gives three thousand two hundred forty six euros and forty cents. Paying at the start multiplies this by one point oh eight."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Money is invested at the beginning of each year. Which type is this?",
+                    "options": [
+                        "Prenumerando",
+                        "Postnumerando",
+                        "Decursive only",
+                        "Simple interest"
+                    ],
+                    "correct": 0,
+                    "explain": "Payments at the beginning of the period are prenumerando. Payments at the end are postnumerando.",
+                    "narration": "A word problem says invested at the beginning of each year. Which type of annuity is this?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Pre: start of period. Post: end of period",
+                        "Pre value equals post value times r",
+                        "Spot the timing first"
+                    ],
+                    "narration": "So: pre means start, post means end, and the pre value is the post value times r."
+                }
+            ]
+        },
+        {
+            "id": "ann-future-value",
+            "title": "Future value of an annuity",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Future value",
+                    "subtitle": "How much will you HAVE?",
+                    "narration": "How much will you have at the end of the term? That is the future value of an annuity."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Future value",
+                    "def": "The accumulated worth of all payments at the end of the term: how much you will have.",
+                    "narration": "The future value adds up every payment, compounded forward to the end of the term."
+                },
+                {
+                    "t": "formula",
+                    "latex": "S'_n=R\\cdot\\frac{r^n-1}{r-1}",
+                    "label": "Postnumerando future value",
+                    "example": "Payments at the end of each period",
+                    "narration": "For payments at the end of each period, the future value is R times r to the n minus one, over r minus one."
+                },
+                {
+                    "t": "formula",
+                    "latex": "S_n=R\\cdot r\\cdot\\frac{r^n-1}{r-1}",
+                    "label": "Prenumerando future value",
+                    "example": "Payments at the start earn one more period",
+                    "narration": "For payments at the start of each period, multiply the same expression by r once more."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "A hotel savings plan",
+                    "tekst": "The owner invests 1000 euros at the start of each year for 10 years at 8 per cent.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "10 YEARS"
+                        },
+                        {
+                            "p": "novac",
+                            "natpis": "1000 / YEAR"
+                        }
+                    ],
+                    "narration": "A hotel owner invests one thousand euros at the start of each year for ten years at eight per cent."
+                },
+                {
+                    "t": "formula",
+                    "latex": "S_{10}=1000\\cdot1.08\\cdot\\frac{2.1589-1}{0.08}\\approx15645.49",
+                    "label": "1000 at start of each year, 8%, 10 years",
+                    "example": "Result: about 15645.49 euros",
+                    "narration": "Using r to the ten, about two point one five eight nine, the result is about fifteen thousand six hundred forty five euros and forty nine cents."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "1000 euros at the END of each year, 3 years, 8%. What do you have after 3 years?",
+                    "options": [
+                        "3246.40",
+                        "3506.11",
+                        "3000.00",
+                        "2577.10"
+                    ],
+                    "correct": 0,
+                    "explain": "Postnumerando: 1000 times (1.08 cubed minus 1) over 0.08 equals 3246.40. The 3506.11 is the prenumerando value.",
+                    "narration": "You invest one thousand euros at the end of each year for three years at eight per cent. What do you have?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Future value: what you will have",
+                        "Post: R times (r^n - 1) over (r - 1)",
+                        "Pre: the same, times r"
+                    ],
+                    "narration": "Future value is what you will have. Post uses the geometric sum, and pre multiplies it by r."
+                }
+            ]
+        },
+        {
+            "id": "ann-present-value-payment",
+            "title": "Present value and finding the payment R",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Present value and R",
+                    "subtitle": "What to invest TODAY",
+                    "narration": "How much must you invest today to fund a stream of payments? And how do we find the payment R?"
+                },
+                {
+                    "t": "pojam",
+                    "term": "Present value",
+                    "def": "Today's worth of future payments, found by discounting. It tells you how much to invest today.",
+                    "narration": "The present value is what all future payments are worth today. We find it by discounting, which means dividing by powers of r."
+                },
+                {
+                    "t": "formula",
+                    "latex": "A_n=\\frac{R}{r^n}\\cdot\\frac{r^n-1}{r-1}",
+                    "label": "Postnumerando present value",
+                    "example": "Five payments of 30000 at 5 per cent: about 129884.30",
+                    "narration": "For payments at the end of each period, the present value is R over r to the n, times r to the n minus one, over r minus one."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Funding five payments",
+                    "tekst": "Depositing 129884.30 euros today at 5 per cent funds five yearly payments of 30000.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "drzi",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "ugovor",
+                            "natpis": "5 x 30000"
+                        },
+                        {
+                            "p": "banka",
+                            "natpis": "5%"
+                        }
+                    ],
+                    "narration": "With one deposit today at five per cent, the owner can fund five yearly payments of thirty thousand euros."
+                },
+                {
+                    "t": "formula",
+                    "latex": "R=S_n\\cdot\\frac{r-1}{r\\,(r^n-1)}",
+                    "label": "Payment from prenumerando future value",
+                    "example": "S = 540000, 12 years, r = 1.09: R = 24597.57",
+                    "narration": "To find the payment, invert the matching formula. With a future value of five hundred forty thousand, r equal one point oh nine and twelve years, R is about twenty four thousand five hundred ninety eight."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "How to read the problem",
+                    "items": [
+                        "How much at the end? Future value S",
+                        "How much today? Present value A",
+                        "Start of period: prenumerando, times r",
+                        "Payment asked: invert the formula"
+                    ],
+                    "narration": "Ask yourself: how much will I have at the end, or how much must I invest today? Then check start or end of period."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Why is the present value of 5 payments of 30000 less than 150000?",
+                    "options": [
+                        "Later payments are discounted",
+                        "Payments are taxed",
+                        "Interest is simple",
+                        "The factor r is below 1"
+                    ],
+                    "correct": 0,
+                    "explain": "Each later payment is divided by a power of r, so it is worth less today. That is why the sum is below 150000.",
+                    "narration": "Five payments of thirty thousand add up to one hundred fifty thousand. Why is the present value smaller?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Present value: what to invest today",
+                        "Discount by dividing by powers of r",
+                        "Payment R: invert the matching formula"
+                    ],
+                    "narration": "To sum up: present value discounts the payments, and the payment R comes from inverting the right formula."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -316,6 +1024,357 @@ const mathM2 = {
     name: "Cash Loans",
     icon: "fa-money-bill-wave",
     color: "#8b5cf6",
+    shorts: [
+        {
+            "id": "loan-annuity-split",
+            "title": "How a loan annuity is split",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Loan annuity",
+                    "subtitle": "Part interest, part repayment",
+                    "narration": "Every loan payment does two jobs at once. Let us see which ones."
+                },
+                {
+                    "t": "formula",
+                    "latex": "A_k=R_k+I_k,\\quad I_k=\\frac{C_{k-1}\\,p}{100}",
+                    "label": "Annuity = quota + interest",
+                    "example": "Interest is charged on the debt left from the previous period",
+                    "narration": "Each annuity is the repayment quota plus the interest. The interest is charged on the remaining debt, not on the original loan."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "The repayment plan columns",
+                    "items": [
+                        "Annuity: the payment each period",
+                        "Interest: charged on the remaining debt",
+                        "Quota: the part that shrinks the debt",
+                        "Remaining debt: what is still owed"
+                    ],
+                    "narration": "A repayment plan is a table with four columns: annuity, interest, quota and remaining debt."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "A hotel takes a loan",
+                    "tekst": "The bank hands the owner the money today. The owner repays it in annuities.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "banka",
+                            "natpis": "LOAN"
+                        },
+                        {
+                            "p": "ugovor",
+                            "natpis": "REPAYMENT PLAN"
+                        }
+                    ],
+                    "narration": "A hotel owner gets a loan from the bank today and repays it through a series of annuities."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Three controls of the plan",
+                    "items": [
+                        "Sum of all quotas equals the loan",
+                        "Quotas plus interest equal all annuities",
+                        "Last quota equals the previous debt"
+                    ],
+                    "narration": "To check the table, the quotas must add up to the loan, the quotas plus interest must equal all annuities, and the last quota must equal the previous remaining debt."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "On which amount is the interest charged each period?",
+                    "options": [
+                        "The debt left after the previous period",
+                        "The original loan",
+                        "The last annuity",
+                        "The repayment quota"
+                    ],
+                    "correct": 0,
+                    "explain": "Interest is charged on the remaining debt from the previous period, so it falls as the debt shrinks.",
+                    "narration": "On which amount is the interest charged each period?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Annuity equals quota plus interest",
+                        "Interest is charged on the remaining debt",
+                        "Check: quotas add up to the loan"
+                    ],
+                    "narration": "In short: annuity equals quota plus interest, and the quotas must rebuild the loan."
+                }
+            ]
+        },
+        {
+            "id": "loan-equal-annuities",
+            "title": "Equal annuities: the usual home loan",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Equal annuities",
+                    "subtitle": "The same payment every period",
+                    "narration": "This is the usual home loan: the same payment every period."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Loan as present value",
+                    "def": "The bank hands you C today, so the loan is the present value of your equal end-of-period payments.",
+                    "narration": "The loan is the present value of your equal payments. That is why the annuity formula returns."
+                },
+                {
+                    "t": "formula",
+                    "latex": "a=C\\cdot\\frac{r^n(r-1)}{r^n-1},\\quad r=1+\\frac{p}{100}",
+                    "label": "Equal annuity",
+                    "example": "130000 euros, 6 years, 10%: a is about 29848.96",
+                    "narration": "The annuity a equals C times r to the n, times r minus one, over r to the n minus one."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "10000 euros, 3 years, 10 per cent",
+                    "items": [
+                        "r = 1.1, a = 4021.15 euros a year",
+                        "Year 1: interest 1000.00, quota 3021.15",
+                        "Year 2: interest 697.89, quota 3323.26",
+                        "Year 3: interest 365.56, quota 3655.59"
+                    ],
+                    "narration": "The annuity is four thousand twenty one euros and fifteen cents. Notice how the interest falls and the quota rises each year."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Early payments are mostly interest",
+                    "tekst": "As the debt shrinks, the interest falls and the quota grows. Late payments are mostly principal.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "radi",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "a = 4021.15"
+                        }
+                    ],
+                    "narration": "The payment stays the same, but its split shifts. Early on there is more interest, later it is mostly principal."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "In the equal annuity model, what happens to the quota over time?",
+                    "options": [
+                        "It grows each period",
+                        "It stays constant",
+                        "It falls each period",
+                        "It equals the interest"
+                    ],
+                    "correct": 0,
+                    "explain": "The annuity is constant and interest falls, so the quota grows. It grows geometrically: R k equals R one times r to the k minus one.",
+                    "narration": "The annuity is constant. What happens to the repayment quota?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Loan equals present value of equal payments",
+                        "a is constant, interest falls, quota grows",
+                        "Early payments are mostly interest"
+                    ],
+                    "narration": "To sum up: with equal annuities the payment is constant, interest falls, and the quota grows."
+                }
+            ]
+        },
+        {
+            "id": "loan-equal-quotas",
+            "title": "Equal repayment quotas",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Equal quotas",
+                    "subtitle": "Repay the same slice of principal",
+                    "narration": "Here you repay the same slice of principal every period. The annuity will change."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Equal repayment quotas",
+                    "def": "Each period you repay the same slice of principal: R equals C over n. The annuity itself changes.",
+                    "narration": "The quota is fixed, R equals C over n. The annuity is the quota plus the interest, so it changes."
+                },
+                {
+                    "t": "formula",
+                    "latex": "R=\\frac{C}{n},\\quad a_i=R+I_i,\\quad C_i=C\\left(1-\\frac{i}{n}\\right)",
+                    "label": "Equal quotas model",
+                    "example": "Quota fixed; interest falls with the debt",
+                    "narration": "The quota is C over n. The annuity is the quota plus interest, and the debt after i periods is C times one minus i over n."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "120000 euros, 4 years, 10 per cent",
+                    "items": [
+                        "Quota R = 120000 / 4 = 30000 every year",
+                        "Year 1: interest 12000, annuity 42000",
+                        "Year 2: interest 9000, annuity 39000",
+                        "Year 4: interest 3000, annuity 33000"
+                    ],
+                    "narration": "The quota is thirty thousand each year. The interest falls from twelve thousand to three thousand, so the annuity falls from forty two thousand to thirty three thousand."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Equal annuities",
+                        "title": "Annuity constant",
+                        "text": "The quota grows while the interest falls."
+                    },
+                    "right": {
+                        "label": "Equal quotas",
+                        "title": "Quota constant",
+                        "text": "The annuity falls: higher at the start, but less total interest."
+                    },
+                    "narration": "The two models differ in what stays constant. With equal quotas you pay more at the start, but less interest overall."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "A falling payment",
+                    "tekst": "The owner repays 30000 of principal every year; the interest shrinks with the debt.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "R = 30000"
+                        },
+                        {
+                            "p": "ugovor",
+                            "natpis": "4 YEARS"
+                        }
+                    ],
+                    "narration": "The hotel owner repays thirty thousand of principal every year. The interest, and so the payment, gets smaller."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "In the equal quotas model, which quantity stays constant?",
+                    "options": [
+                        "The repayment quota",
+                        "The annuity",
+                        "The interest",
+                        "The remaining debt"
+                    ],
+                    "correct": 0,
+                    "explain": "The quota is C over n every period. The interest and annuity fall as the debt shrinks.",
+                    "narration": "In the equal quotas model, which quantity stays constant?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Quota R equals C over n",
+                        "Interest and annuity fall each period",
+                        "Higher start, less total interest"
+                    ],
+                    "narration": "In short: equal quotas means a constant quota, a falling annuity and less total interest."
+                }
+            ]
+        },
+        {
+            "id": "loan-total-cost",
+            "title": "What does a loan really cost?",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "The cost of a loan",
+                    "subtitle": "Total interest in one line",
+                    "narration": "How expensive is a loan really? One number answers it."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Total interest",
+                    "def": "The price of having the money today, whichever repayment model you use.",
+                    "narration": "Total interest is the price you pay for having the money today. It works for any repayment model."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\sum I_k=\\sum A_k-C_0",
+                    "label": "Total interest",
+                    "example": "Everything you pay back minus what you borrowed",
+                    "narration": "Total interest equals the sum of all annuities minus the loan amount."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Equal annuities",
+                        "title": "10000, 3 years, 10%",
+                        "text": "Annuities add up to about 12063.45, so total interest is about 2063."
+                    },
+                    "right": {
+                        "label": "Equal quotas",
+                        "title": "10000, 3 years, 10%",
+                        "text": "Annuities add up to 12000, so total interest is 2000."
+                    },
+                    "narration": "Take a loan of ten thousand over three years at ten per cent. Equal annuities cost about two thousand sixty three in interest, equal quotas cost exactly two thousand."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Pay back minus borrow",
+                    "tekst": "Add up every payment, then subtract the amount the bank handed you.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "radi",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "SUM A - C0"
+                        },
+                        {
+                            "p": "banka",
+                            "natpis": "LOAN"
+                        }
+                    ],
+                    "narration": "To find the cost of a loan, add up every payment and subtract what you borrowed."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "A loan of 5000 is repaid with annuities totalling 5600. What is the total interest?",
+                    "options": [
+                        "600",
+                        "5600",
+                        "10600",
+                        "100"
+                    ],
+                    "correct": 0,
+                    "explain": "Total interest is the sum of annuities minus the loan: 5600 minus 5000 equals 600.",
+                    "narration": "A loan of five thousand is repaid with payments totalling fifty six hundred. What is the total interest?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Total interest: sum of annuities minus loan",
+                        "It measures the real cost of a loan",
+                        "Equal quotas give less total interest"
+                    ],
+                    "narration": "To sum up: total interest is everything you pay back minus what you borrowed."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -444,6 +1503,423 @@ const mathM2 = {
     name: "Gauss & Gauss-Jordan Method",
     icon: "fa-table-cells",
     color: "#8b5cf6",
+    shorts: [
+        {
+            "id": "gj-augmented-goal",
+            "title": "Gauss-Jordan: the goal",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Gauss-Jordan method",
+                    "subtitle": "Solving systems by bookkeeping",
+                    "narration": "Solving a system by substitution gets messy fast. Gauss-Jordan turns it into mechanical bookkeeping."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Augmented matrix",
+                    "def": "Coefficients on the left, right-hand sides after the bar. Drop the letters, keep only the numbers.",
+                    "narration": "First write the system as an augmented matrix: coefficients on the left, right-hand sides after the bar."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\left[\\begin{array}{cc|c}1&1&10\\\\2&3&26\\end{array}\\right]",
+                    "label": "x + y = 10 and 2x + 3y = 26",
+                    "example": "Each row is one equation",
+                    "narration": "Here the system x plus y equals ten and two x plus three y equals twenty six becomes a grid of numbers. Each row is one equation."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "The goal",
+                    "items": [
+                        "Reshape the left block into the identity",
+                        "Ones on the diagonal, zeros elsewhere",
+                        "Then each row reads x equals a number",
+                        "The last column is the solution"
+                    ],
+                    "narration": "The goal is to turn the left block into the identity matrix. Then every row reads x equals a number, and the last column is the answer."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ucionica",
+                    "naslov": "Bookkeeping with numbers",
+                    "tekst": "Tidy the grid by fixed rules until the answer sits in the last column.",
+                    "likovi": [
+                        {
+                            "lik": "profesorica",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "laptop",
+                            "natpis": "[A | b]"
+                        }
+                    ],
+                    "narration": "Think of it as bookkeeping. You tidy the grid by fixed rules until the answer sits in the last column."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which matrix should the left block become?",
+                    "options": [
+                        "The identity matrix",
+                        "A matrix of zeros",
+                        "The transpose",
+                        "A diagonal of twos"
+                    ],
+                    "correct": 0,
+                    "explain": "Ones on the diagonal and zeros elsewhere: the identity. Then the last column holds the solution.",
+                    "narration": "Which matrix should the left block become?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Write the system as an augmented matrix",
+                        "Reduce the left block to the identity",
+                        "Read the solution in the last column"
+                    ],
+                    "narration": "In short: write the augmented matrix, reduce the left block to the identity, and read the solution."
+                }
+            ]
+        },
+        {
+            "id": "gj-row-operations",
+            "title": "The three legal row operations",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Row operations",
+                    "subtitle": "The only three moves you may make",
+                    "narration": "Gauss-Jordan allows exactly three moves. None of them changes the solution."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Three legal row operations",
+                    "items": [
+                        "Swap two rows",
+                        "Multiply a row by a non-zero number",
+                        "Add a multiple of one row to another",
+                        "None of them changes the solutions"
+                    ],
+                    "narration": "You may swap two rows, multiply a row by a non-zero number, or add a multiple of one row to another. None changes the solution."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Pivot",
+                    "def": "The leading 1 of a row. Get it by swapping or scaling, then use it to clear the rest of its column.",
+                    "narration": "A pivot is the leading one in a row. Work pivot by pivot: create a one, then clear the rest of that column to zero."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Rows: allowed",
+                        "title": "One row, one equation",
+                        "text": "Swapping, scaling or adding rows keeps the system equivalent."
+                    },
+                    "right": {
+                        "label": "Columns: forbidden",
+                        "title": "Mixes equations",
+                        "text": "A column holds one unknown across equations. Touching it changes the problem."
+                    },
+                    "narration": "Operate on rows only. A column holds the coefficient of one unknown across all equations, so changing it would change the problem."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ucionica",
+                    "naslov": "Rows only",
+                    "tekst": "Each row is one equation. Reorder, scale or combine rows, never columns.",
+                    "likovi": [
+                        {
+                            "lik": "profesor",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "laptop",
+                            "natpis": "ROWS ONLY"
+                        }
+                    ],
+                    "narration": "Remember the rule: rows only. Never columns."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which move is NOT allowed?",
+                    "options": [
+                        "Multiply a row by zero",
+                        "Swap two rows",
+                        "Add twice row 1 to row 2",
+                        "Multiply a row by minus 3"
+                    ],
+                    "correct": 0,
+                    "explain": "Multiplying by zero would erase an equation. Any non-zero factor, including minus three, is fine.",
+                    "narration": "Which of these moves is not allowed?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Swap, scale by non-zero, add a multiple",
+                        "Rows only, never columns",
+                        "Work pivot by pivot"
+                    ],
+                    "narration": "To sum up: three moves, rows only, pivot by pivot."
+                }
+            ]
+        },
+        {
+            "id": "gj-worked-example",
+            "title": "Gauss-Jordan worked example",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Worked example",
+                    "subtitle": "Two unknowns, two row operations",
+                    "narration": "Let us solve a small system step by step."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Rooms and guests",
+                    "tekst": "10 rooms hold 26 guests. Standard rooms sleep 2, deluxe rooms sleep 3. How many of each?",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "zgrada",
+                            "natpis": "10 ROOMS"
+                        },
+                        {
+                            "p": "laptop",
+                            "natpis": "26 GUESTS"
+                        }
+                    ],
+                    "narration": "A hotel has ten rooms. Standard rooms sleep two guests, deluxe rooms sleep three, and the rooms hold twenty six guests in total."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\left[\\begin{array}{cc|c}1&1&10\\\\2&3&26\\end{array}\\right]",
+                    "label": "x + y = 10, 2x + 3y = 26",
+                    "example": "x standard rooms, y deluxe rooms",
+                    "narration": "Write the augmented matrix. The first row says x plus y equals ten. The second row says two x plus three y equals twenty six."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\left[\\begin{array}{cc|c}1&1&10\\\\0&1&6\\end{array}\\right]",
+                    "label": "Row 2 minus 2 times row 1",
+                    "example": "The second row now says y = 6",
+                    "narration": "Subtract two times row one from row two. The second row now reads zero, one, six, so y equals six."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\left[\\begin{array}{cc|c}1&0&4\\\\0&1&6\\end{array}\\right]",
+                    "label": "Row 1 minus row 2",
+                    "example": "x = 4 standard rooms, y = 6 deluxe rooms",
+                    "narration": "Now subtract row two from row one. We reach the identity, so x equals four and y equals six."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "The final matrix has rows 1 0 | 4 and 0 1 | 6. What is the solution?",
+                    "options": [
+                        "x = 4, y = 6",
+                        "x = 6, y = 4",
+                        "x = 10, y = 26",
+                        "No solution"
+                    ],
+                    "correct": 0,
+                    "explain": "Each row reads directly: x equals 4 and y equals 6. Check: 4 plus 6 is 10, and 2 times 4 plus 3 times 6 is 26.",
+                    "narration": "The final matrix has the rows one, zero, four and zero, one, six. What is the solution?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Write the augmented matrix",
+                        "Clear each pivot column with row operations",
+                        "Read x and y from the last column"
+                    ],
+                    "narration": "In short: write the matrix, clear each column with row operations, and read the answer."
+                }
+            ]
+        },
+        {
+            "id": "gj-three-outcomes",
+            "title": "Unique, infinite or no solution",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Three outcomes",
+                    "subtitle": "What can the reduced matrix tell you?",
+                    "narration": "A linear system does not always have one neat answer. The reduced matrix tells you which case you are in."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Three possible outcomes",
+                    "items": [
+                        "Unique: the left block becomes the identity",
+                        "Infinitely many: a row 0 0 0 | 0 appears",
+                        "None: a row 0 0 0 | k with k not zero",
+                        "The last column shows which case it is"
+                    ],
+                    "narration": "Either the left block becomes the identity, giving a unique solution, or a zero row appears. What matters is the number after the bar."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Infinitely many",
+                        "title": "Row 0 0 0 | 0",
+                        "text": "It says 0 equals 0, always true. One unknown is free: set it to a parameter t."
+                    },
+                    "right": {
+                        "label": "No solution",
+                        "title": "Row 0 0 0 | k, k not 0",
+                        "text": "It says 0 equals k, a contradiction. The system is inconsistent."
+                    },
+                    "narration": "A zero on both sides means freedom. A zero only on the left means impossibility."
+                },
+                {
+                    "t": "formula",
+                    "latex": "x_1=2t-3,\\ x_2=2t-5,\\ x_3=t,\\ t\\in\\mathbb{R}",
+                    "label": "Free parameter t",
+                    "example": "t = 0 gives x1 = -3, x2 = -5, x3 = 0",
+                    "narration": "When one unknown is free, set it to t and write the others in terms of t. Every value of t gives a solution."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ucionica",
+                    "naslov": "The most common exam question",
+                    "tekst": "Telling the two zero rows apart is the classic exam question.",
+                    "likovi": [
+                        {
+                            "lik": "studentica",
+                            "poza": "sjedi",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "laptop",
+                            "natpis": "0 0 0 | 0 or k?"
+                        }
+                    ],
+                    "narration": "Telling the two zero rows apart is the most common exam question on this topic."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "A row 0 0 0 | -2 appears. What does it mean?",
+                    "options": [
+                        "No solution",
+                        "Infinitely many solutions",
+                        "A unique solution",
+                        "x3 equals minus 2"
+                    ],
+                    "correct": 0,
+                    "explain": "The row says 0 equals minus 2, a contradiction, so the system is inconsistent.",
+                    "narration": "A row of zeros followed by minus two appears. What does it mean?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Identity: one solution",
+                        "Row 0 0 0 | 0: infinitely many",
+                        "Row 0 0 0 | k, k not 0: none"
+                    ],
+                    "narration": "To sum up: the identity gives one solution, a pure zero row gives many, and a contradiction row gives none."
+                }
+            ]
+        },
+        {
+            "id": "gj-gauss-vs-jordan",
+            "title": "Gauss vs Gauss-Jordan",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Gauss vs Gauss-Jordan",
+                    "subtitle": "Same moves, different stopping point",
+                    "narration": "Two methods use exactly the same row operations. They differ only in where they stop."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Gauss",
+                        "title": "Upper triangle",
+                        "text": "Zeros below the diagonal, then back-substitution from the bottom row."
+                    },
+                    "right": {
+                        "label": "Gauss-Jordan",
+                        "title": "Full identity",
+                        "text": "Zeros above and below the diagonal. Read the solution directly."
+                    },
+                    "narration": "Gauss stops at a triangle and finishes by back-substitution. Gauss-Jordan continues to the full identity."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\left[\\begin{array}{ccc|c}1&*&*&*\\\\0&1&*&*\\\\0&0&1&*\\end{array}\\right]",
+                    "label": "Gauss stops at the triangle",
+                    "example": "Finish with back-substitution upward",
+                    "narration": "In Gauss elimination the matrix is upper triangular. The bottom row gives the last unknown, and you substitute upward."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\left[\\begin{array}{ccc|c}1&0&0&a\\\\0&1&0&b\\\\0&0&1&c\\end{array}\\right]",
+                    "label": "Gauss-Jordan reaches the identity",
+                    "example": "Read x1 = a, x2 = b, x3 = c directly",
+                    "narration": "Gauss-Jordan keeps going and clears the entries above the diagonal too. No back-substitution is needed."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ucionica",
+                    "naslov": "Extra work up front",
+                    "tekst": "Gauss-Jordan does more work first, so the reading is trivial at the end.",
+                    "likovi": [
+                        {
+                            "lik": "profesorica",
+                            "poza": "pokazuje",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "laptop",
+                            "natpis": "IDENTITY"
+                        }
+                    ],
+                    "narration": "Same legal moves, same answer. Gauss-Jordan just does the extra work up front."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "What is the difference between Gauss and Gauss-Jordan?",
+                    "options": [
+                        "Where they stop reducing",
+                        "Gauss uses columns",
+                        "They use different row operations",
+                        "Gauss solves only two unknowns"
+                    ],
+                    "correct": 0,
+                    "explain": "Both use the same row operations. Gauss stops at the triangle, Gauss-Jordan goes on to the identity.",
+                    "narration": "What is the difference between the Gauss and the Gauss-Jordan method?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Gauss: triangle plus back-substitution",
+                        "Gauss-Jordan: full identity, read directly",
+                        "Same row operations"
+                    ],
+                    "narration": "In short: Gauss stops at the triangle, Gauss-Jordan reaches the identity, and the operations are the same."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
