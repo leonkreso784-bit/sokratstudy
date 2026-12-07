@@ -35,6 +35,11 @@ testirano, što slijedi.
   (zatvoren skup `SokratLikovi.KRETANJA` == shema, brana u `video-shema.test.js`). Zadano: lik **dohoda s ruba** (sjedeći se
   samo pojavi) — crta se dvaput, u hodu pa u krajnjoj pozi; svima disanje i treptanje. Svih ~250 postojećih prizora dobilo je
   kretanje bez izmjene podataka. Pregled na mobitelu: Vercel **preview** iz lokalne kopije (glas + čitanje iz datoteka), produkcija netaknuta.
+- **Glazbena podloga** (Leon: *„glazba u pozadinu"*): NAŠA, sintetizirana (`scripts/video-glazba.py` → `assets/video-glazba/podloga.mp3`,
+  46,8 s petlja bez šava, 470 KB) — bez tuđih uzoraka, pa bez licence. Omjer glas/glazba (≈ 10 dB) zapečen u datoteci jer iOS ne
+  dopušta JS-glasnoću. Svira samo uz uključen zvuk dok video ide; stane kad se ode s taba (brana u `tests/video.spec.js`).
+- **Snimač vlastitog glasa** (izvan repozitorija, `Desktop/SokratGlas`): novih 1 300 rečenica iz HR gradiva (samo cijele rečenice,
+  bez brojki/kratica/naslova, izbor po pokrivenosti glasova); snimač sam završava na tišinu, reže tišinu, provjerava snimku, piše `metadata.csv`.
 - **Vlastiti HR glas** (Leon snima prijateljevim studijskim mikrofonom): `Desktop/SokratGlas` — tekst za kloniranje, 1 300 rečenica
   iz 34 HR predmeta, snimač u pregledniku (wav po rečenici). Put: ElevenLabs klon odmah, Piper model kasnije.
 - **+13 likova** (21 ukupno): turizam (recepcionar, konobar, kuhar, sobarica, turist/turistkinja), more (kapetan, mornar),

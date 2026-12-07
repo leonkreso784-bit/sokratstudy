@@ -87,3 +87,23 @@ test('tekst iz podataka se crta kao TEKST, ne kao HTML (BUG-024/025)', async ({ 
   expect(html).not.toContain('<img');
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
 });
+
+// Glazbena podloga svira SAMO uz uključen zvuk dok video ide, a stane čim korisnik ode s taba.
+test('glazba svira uz zvuk i stane kad se ode s taba Video', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('sokrat-video-zvuk', '1');
+    window.__glazba = [];
+    const play = HTMLMediaElement.prototype.play, pause = HTMLMediaElement.prototype.pause;
+    HTMLMediaElement.prototype.play = function () { if (/video-glazba/.test(this.src)) window.__glazba.push('play'); return play.apply(this, arguments); };
+    HTMLMediaElement.prototype.pause = function () { if (/video-glazba/.test(this.src)) window.__glazba.push('pause'); return pause.apply(this, arguments); };
+  });
+  await otvoriLekciju(page, PILOT);
+  await page.evaluate(() => window.switchSection('video'));
+  await expect(page.locator('#videoContent .sv')).toBeVisible({ timeout: 15000 });
+  await expect.poll(() => page.evaluate(() => window.__glazba[0])).toBe('play');
+  const datoteka = await page.request.get('/assets/video-glazba/podloga.mp3');
+  expect(datoteka.status(), 'datoteka glazbe postoji').toBe(200);
+
+  await page.evaluate(() => window.switchSection('learn'));
+  await expect.poll(() => page.evaluate(() => window.__glazba[window.__glazba.length - 1]), { timeout: 4000 }).toBe('pause');
+});

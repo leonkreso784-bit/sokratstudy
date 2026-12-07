@@ -29,6 +29,18 @@
     var _indeks = null;   // Promise<{ <sha1>: <mapa> }>
     var _red = 0;         // svaki izgovor/utišavanje dobiva broj; zakašnjeli odgovor starog se odbacuje
     var _audio = null;    // JEDAN element: iOS otključava element dodirom, novi bi opet bio zaključan
+    // Glazbena podloga: NAŠA, sintetizirana (`scripts/video-glazba.py`) — bez tuđih uzoraka, pa bez licence.
+    // Tiho je miksana već u datoteci (≈ 10 dB ispod glasa), jer iOS ne dopušta mijenjati glasnoću <audio>.
+    // JEDAN element za sve videe: prelazak na drugi video ne vraća glazbu na početak.
+    var GLAZBA = 'assets/video-glazba/podloga.mp3';
+    var _glazba = null;
+    function glazba(svira) {
+        if (typeof window.Audio !== 'function') return;
+        if (svira) {
+            if (!_glazba) { _glazba = new window.Audio(GLAZBA); _glazba.loop = true; _glazba.preload = 'auto'; }
+            if (_glazba.paused) { var p = _glazba.play(); if (p && p.catch) p.catch(function () { /* iOS bez dodira — prvi dodir je pokreće */ }); }
+        } else if (_glazba && !_glazba.paused) _glazba.pause();
+    }
     function imaSintezu() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function'; }
     function imaGovor() { return typeof window.Audio === 'function' || imaSintezu(); }
     function indeks() {
@@ -273,6 +285,7 @@
                 soundBtn.setAttribute('aria-label', st.zvuk ? tr('video.soundOff', 'Turn off voice') : tr('video.soundOn', 'Turn on voice'));
                 soundBtn.setAttribute('aria-pressed', st.zvuk ? 'true' : 'false');
             }
+            glazba(st.zvuk && st.playing && !st.done && vidljiv());
         }
 
         function crtajTrake() {
@@ -376,9 +389,11 @@
         }
 
         root.addEventListener('click', onClick);
+        // Korisnik ode s taba usred pitanja (nema tajmera koji bi to primijetio) → glazba ne smije svirati dalje.
+        var straza = setInterval(function () { if (!vidljiv() || document.hidden) glazba(false); else if (st.zvuk && st.playing && !st.done) glazba(true); }, 1000);
         idi(0);
         return {
-            destroy: function () { stop(); utisaj(); root.removeEventListener('click', onClick); host.innerHTML = ''; }
+            destroy: function () { stop(); utisaj(); clearInterval(straza); glazba(false); root.removeEventListener('click', onClick); host.innerHTML = ''; }
         };
     }
 
