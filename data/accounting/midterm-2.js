@@ -25,6 +25,227 @@ const accountingM2 = (function () {
             name: "Restaurant Accounting",
             icon: "fa-utensils",
             color: "#ef4444",
+            shorts: [
+                {
+                    "id": "ra-ratios",
+                    "title": "Restaurant ratios: average check and seat turnover",
+                    "scenes": [
+                        {
+                            "t": "naslov",
+                            "title": "Restaurant operating ratios",
+                            "subtitle": "Average check and seat turnover",
+                            "narration": "Restaurants are judged by a handful of ratios."
+                        },
+                        {
+                            "t": "prizor",
+                            "pozadina": "trgovina",
+                            "naslov": "Covers",
+                            "tekst": "Covers means guests served. Food and beverage revenues are tracked separately.",
+                            "likovi": [
+                                {
+                                    "lik": "konobar",
+                                    "poza": "mase",
+                                    "raspolozenje": "sretan"
+                                },
+                                {
+                                    "lik": "kupac",
+                                    "poza": "sjedi",
+                                    "raspolozenje": "sretan"
+                                }
+                            ],
+                            "predmeti": [
+                                {
+                                    "p": "kasa",
+                                    "natpis": "COVERS"
+                                }
+                            ],
+                            "narration": "Covers are the guests served. Food and beverage revenues are tracked separately because their margins differ."
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\text{Average Check} = \\frac{\\text{Total Sales}}{\\text{Covers}}",
+                            "narration": "Average check equals total sales divided by covers. With sales of five hundred thirteen thousand and thirty four thousand two hundred covers, the average check is fifteen dollars.",
+                            "label": "Average check",
+                            "example": "513,000 / 34,200 = $15.00"
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\text{Seat Turnover} = \\frac{\\text{Covers}}{\\text{Available Seats}}",
+                            "narration": "Seat turnover equals covers divided by available seats. Sixty seats over three hundred days gives one point nine times per day.",
+                            "label": "Seat turnover",
+                            "example": "34,200 / (60 x 300) = 1.9 per day"
+                        },
+                        {
+                            "t": "pitanje",
+                            "question": "Sales $20,000 and 1,000 covers. Average check?",
+                            "options": [
+                                "$20",
+                                "$2",
+                                "$200",
+                                "$50"
+                            ],
+                            "correct": 0,
+                            "explain": "20,000 / 1,000 = $20 per cover.",
+                            "narration": "Sales twenty thousand dollars, one thousand covers. What is the average check?"
+                        },
+                        {
+                            "t": "sazetak",
+                            "heading": "Remember",
+                            "items": [
+                                "Average check = sales / covers",
+                                "Seat turnover = covers / available seats",
+                                "Covers = guests served"
+                            ],
+                            "narration": "Average check is sales over covers. Seat turnover is covers over available seats."
+                        }
+                    ]
+                },
+                {
+                    "id": "ra-cost-percent",
+                    "title": "Cost percentages and prime cost",
+                    "scenes": [
+                        {
+                            "t": "naslov",
+                            "title": "Cost control",
+                            "subtitle": "Cost percentages and prime cost",
+                            "narration": "Managers watch costs as percentages of sales."
+                        },
+                        {
+                            "t": "nabrajanje",
+                            "heading": "Cost percentages",
+                            "items": [
+                                "Food Cost % = cost of food sold / food sales",
+                                "Beverage Cost % = cost of beverage sold / beverage sales",
+                                "Labor Cost % = total labor cost / total sales"
+                            ],
+                            "narration": "Food cost percent, beverage cost percent and labor cost percent each equal a cost divided by the relevant sales."
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\text{Prime Cost} = \\text{Cost of Sales} + \\text{Labor Cost}",
+                            "narration": "Prime cost equals cost of sales plus labor cost. It captures the two largest controllable costs.",
+                            "label": "Prime cost",
+                            "example": "The two largest controllable costs"
+                        },
+                        {
+                            "t": "prizor",
+                            "pozadina": "trgovina",
+                            "naslov": "Watching the prime cost",
+                            "tekst": "The owner reviews cost of sales and labor together every period.",
+                            "likovi": [
+                                {
+                                    "lik": "poduzetnik",
+                                    "poza": "pokazuje",
+                                    "raspolozenje": "razmislja"
+                                },
+                                {
+                                    "lik": "kuhar",
+                                    "poza": "stoji",
+                                    "raspolozenje": "smiren"
+                                }
+                            ],
+                            "predmeti": [
+                                {
+                                    "p": "graf",
+                                    "natpis": "PRIME COST"
+                                }
+                            ],
+                            "narration": "Prime cost is the number managers watch most closely."
+                        },
+                        {
+                            "t": "pitanje",
+                            "question": "Prime cost equals?",
+                            "options": [
+                                "Food sales minus labor",
+                                "Cost of sales plus labor cost",
+                                "Average check times covers",
+                                "Sales divided by seats"
+                            ],
+                            "correct": 1,
+                            "explain": "Prime cost = cost of sales + labor cost.",
+                            "narration": "Prime cost equals what?"
+                        },
+                        {
+                            "t": "sazetak",
+                            "heading": "Remember",
+                            "items": [
+                                "Each cost % = cost / relevant sales",
+                                "Prime cost = cost of sales + labor",
+                                "Prime cost is the key controllable cost"
+                            ],
+                            "narration": "Each cost percentage is a cost over its relevant sales, and prime cost is cost of sales plus labor."
+                        }
+                    ]
+                },
+                {
+                    "id": "ra-usar-margin",
+                    "title": "USAR and contribution margin",
+                    "scenes": [
+                        {
+                            "t": "naslov",
+                            "title": "USAR and menu engineering",
+                            "subtitle": "Standard reporting and contribution margin",
+                            "narration": "Restaurants report using a uniform system."
+                        },
+                        {
+                            "t": "pojam",
+                            "term": "USAR",
+                            "def": "The Uniform System of Accounts for Restaurants. It standardizes how results are recorded and compared.",
+                            "narration": "USAR is the Uniform System of Accounts for Restaurants. It lets results be recorded and compared consistently."
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\text{Contribution Margin} = \\text{Selling Price} - \\text{Variable Food Cost}",
+                            "narration": "Contribution margin equals selling price minus variable food cost. It drives menu engineering decisions.",
+                            "label": "Contribution margin",
+                            "example": "Drives menu-engineering decisions"
+                        },
+                        {
+                            "t": "prizor",
+                            "pozadina": "trgovina",
+                            "naslov": "Choosing menu items",
+                            "tekst": "The kitchen compares the margin each dish contributes.",
+                            "likovi": [
+                                {
+                                    "lik": "kuhar",
+                                    "poza": "drzi",
+                                    "raspolozenje": "razmislja"
+                                }
+                            ],
+                            "predmeti": [
+                                {
+                                    "p": "kasa",
+                                    "natpis": "MENU"
+                                }
+                            ],
+                            "narration": "Managers compare how much each dish contributes after its variable food cost."
+                        },
+                        {
+                            "t": "pitanje",
+                            "question": "Contribution margin is?",
+                            "options": [
+                                "Price minus variable food cost",
+                                "Sales divided by covers",
+                                "Cost of sales plus labor",
+                                "Covers divided by seats"
+                            ],
+                            "correct": 0,
+                            "explain": "Contribution margin = selling price - variable food cost.",
+                            "narration": "What is contribution margin?"
+                        },
+                        {
+                            "t": "sazetak",
+                            "heading": "Remember",
+                            "items": [
+                                "USAR standardizes restaurant reporting",
+                                "Contribution margin = price - variable cost",
+                                "It supports menu engineering"
+                            ],
+                            "narration": "USAR standardizes reporting, and contribution margin supports menu engineering."
+                        }
+                    ]
+                }
+            ],
 
             flashcards: [
                 {
@@ -212,6 +433,277 @@ const accountingM2 = (function () {
             name: "Depreciation & Amortization",
             icon: "fa-arrow-trend-down",
             color: "#f97316",
+            shorts: [
+                {
+                    "id": "dep-basics",
+                    "title": "Depreciation basics: base and book value",
+                    "scenes": [
+                        {
+                            "t": "naslov",
+                            "title": "Depreciation",
+                            "subtitle": "Spreading cost over useful life",
+                            "narration": "Depreciation spreads the cost of a long lived tangible asset across the periods that benefit from it."
+                        },
+                        {
+                            "t": "prizor",
+                            "pozadina": "ured",
+                            "naslov": "The matching principle",
+                            "tekst": "The hotel bought equipment. It earns revenue for years, so its cost is spread over those years.",
+                            "likovi": [
+                                {
+                                    "lik": "poduzetnik",
+                                    "poza": "pokazuje",
+                                    "raspolozenje": "smiren"
+                                }
+                            ],
+                            "predmeti": [
+                                {
+                                    "p": "stroj",
+                                    "natpis": "EQUIP"
+                                }
+                            ],
+                            "narration": "Depreciation follows the matching principle. The cost is spread across the periods that benefit from the asset."
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\text{Depreciable Base} = \\text{Cost} - \\text{Salvage Value}",
+                            "narration": "Depreciable base equals cost minus salvage value. Book value equals cost minus accumulated depreciation.",
+                            "label": "Depreciable base",
+                            "example": "Book Value = Cost - Accumulated Depreciation"
+                        },
+                        {
+                            "t": "pojam",
+                            "term": "Land",
+                            "def": "Land is never depreciated because its useful life is unlimited.",
+                            "narration": "Land is never depreciated, because its useful life is unlimited."
+                        },
+                        {
+                            "t": "pitanje",
+                            "question": "Cost $20,000, accumulated depreciation $6,000. Book value?",
+                            "options": [
+                                "$26,000",
+                                "$14,000",
+                                "$20,000",
+                                "$6,000"
+                            ],
+                            "correct": 1,
+                            "explain": "Book value = Cost - Accumulated Depreciation = 20,000 - 6,000 = $14,000.",
+                            "narration": "Cost twenty thousand, accumulated depreciation six thousand. What is book value?"
+                        },
+                        {
+                            "t": "sazetak",
+                            "heading": "Remember",
+                            "items": [
+                                "Depreciation spreads cost over useful life",
+                                "Depreciable base = cost - salvage",
+                                "Land is never depreciated"
+                            ],
+                            "narration": "Depreciation spreads cost. The base is cost minus salvage. Land is never depreciated."
+                        }
+                    ]
+                },
+                {
+                    "id": "dep-straight-line",
+                    "title": "Straight-line depreciation in 60 seconds",
+                    "scenes": [
+                        {
+                            "t": "naslov",
+                            "title": "Straight-line method",
+                            "subtitle": "Equal depreciation every year",
+                            "narration": "The simplest method gives the same amount each year."
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\text{Annual Depreciation} = \\frac{\\text{Cost} - \\text{Salvage}}{\\text{Useful Life}}",
+                            "narration": "Straight-line equals cost minus salvage, divided by useful life. The amount is equal each year.",
+                            "label": "Straight-line",
+                            "example": "Equal each year"
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\frac{50{,}000 - 5{,}000}{9} = 5{,}000",
+                            "narration": "Cost fifty thousand, salvage five thousand, life nine years. Forty five thousand divided by nine is five thousand dollars per year.",
+                            "label": "Cost 50,000, salvage 5,000, life 9 years",
+                            "example": "$5,000 per year"
+                        },
+                        {
+                            "t": "prizor",
+                            "pozadina": "ured",
+                            "naslov": "Equal every year",
+                            "tekst": "The accountant records the same $5,000 depreciation each year for nine years.",
+                            "likovi": [
+                                {
+                                    "lik": "racunovodja",
+                                    "poza": "radi",
+                                    "raspolozenje": "smiren"
+                                }
+                            ],
+                            "predmeti": [
+                                {
+                                    "p": "kalkulator",
+                                    "natpis": "5,000"
+                                },
+                                {
+                                    "p": "stroj",
+                                    "natpis": "EQUIP"
+                                }
+                            ],
+                            "narration": "Every year the accountant records the same five thousand dollars of depreciation."
+                        },
+                        {
+                            "t": "pitanje",
+                            "question": "Cost $30,000, salvage $3,000, life 9 years. Straight-line per year?",
+                            "options": [
+                                "$3,000",
+                                "$3,333",
+                                "$2,700",
+                                "$27,000"
+                            ],
+                            "correct": 0,
+                            "explain": "(30,000 - 3,000) / 9 = $3,000 per year.",
+                            "narration": "Cost thirty thousand, salvage three thousand, life nine years. What is yearly straight line depreciation?"
+                        },
+                        {
+                            "t": "sazetak",
+                            "heading": "Remember",
+                            "items": [
+                                "(Cost - salvage) / useful life",
+                                "Same amount every year",
+                                "Salvage is subtracted first"
+                            ],
+                            "narration": "Cost minus salvage, divided by life. Same amount every year."
+                        }
+                    ]
+                },
+                {
+                    "id": "dep-methods",
+                    "title": "Units of production, DDB and MACRS",
+                    "scenes": [
+                        {
+                            "t": "naslov",
+                            "title": "Other depreciation methods",
+                            "subtitle": "Units, accelerated and tax",
+                            "narration": "Straight-line is not the only method."
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\frac{\\text{Cost} - \\text{Salvage}}{\\text{Total Units}} \\times \\text{Units this period}",
+                            "narration": "Units of production divides cost minus salvage by total units, then multiplies by this periods units.",
+                            "label": "Units of production",
+                            "example": "Depreciation follows usage"
+                        },
+                        {
+                            "t": "formula",
+                            "latex": "\\text{DDB} = 2 \\times \\text{SL Rate} \\times \\text{Beginning Book Value}",
+                            "narration": "Double declining balance equals two times the straight line rate times beginning book value. It is accelerated and ignores salvage in the formula, but never goes below salvage.",
+                            "label": "Double-declining-balance",
+                            "example": "Accelerated; ignores salvage in the formula"
+                        },
+                        {
+                            "t": "usporedba",
+                            "left": {
+                                "label": "GAAP",
+                                "title": "Financial reporting",
+                                "text": "Straight-line, units of production or DDB are used for the financial statements."
+                            },
+                            "right": {
+                                "label": "Tax",
+                                "title": "MACRS",
+                                "text": "Required for U.S. tax. Different from GAAP."
+                            },
+                            "narration": "MACRS is required for U.S. tax purposes and differs from GAAP."
+                        },
+                        {
+                            "t": "pitanje",
+                            "question": "Which method is accelerated?",
+                            "options": [
+                                "Straight-line",
+                                "Units of production",
+                                "Double-declining-balance",
+                                "Depletion"
+                            ],
+                            "correct": 2,
+                            "explain": "Double-declining-balance is accelerated: larger depreciation early on.",
+                            "narration": "Which method is accelerated?"
+                        },
+                        {
+                            "t": "sazetak",
+                            "heading": "Remember",
+                            "items": [
+                                "Units of production follows usage",
+                                "DDB is accelerated; never below salvage",
+                                "MACRS is for U.S. tax"
+                            ],
+                            "narration": "Units of production follows usage, DDB is accelerated, and MACRS is for taxes."
+                        }
+                    ]
+                },
+                {
+                    "id": "dep-amort-depl",
+                    "title": "Depreciation vs amortization vs depletion",
+                    "scenes": [
+                        {
+                            "t": "naslov",
+                            "title": "Three related terms",
+                            "subtitle": "Depreciation, amortization, depletion",
+                            "narration": "The name depends on the type of asset."
+                        },
+                        {
+                            "t": "nabrajanje",
+                            "heading": "Which asset, which term",
+                            "items": [
+                                "Depreciation: tangible fixed assets like equipment and buildings",
+                                "Amortization: intangibles like franchises, patents, goodwill",
+                                "Depletion: natural resources like mines and timber"
+                            ],
+                            "narration": "Depreciation is for tangible assets, amortization for intangibles, and depletion for natural resources."
+                        },
+                        {
+                            "t": "prizor",
+                            "pozadina": "ured",
+                            "naslov": "A franchise is intangible",
+                            "tekst": "A hotel pays for a franchise. The cost is amortized, not depreciated.",
+                            "likovi": [
+                                {
+                                    "lik": "poduzetnik",
+                                    "poza": "drzi",
+                                    "raspolozenje": "smiren"
+                                }
+                            ],
+                            "predmeti": [
+                                {
+                                    "p": "ugovor",
+                                    "natpis": "FRANCHISE"
+                                }
+                            ],
+                            "narration": "A franchise is an intangible asset, so its cost is amortized, not depreciated."
+                        },
+                        {
+                            "t": "pitanje",
+                            "question": "A patent cost is spread over its life. This is called?",
+                            "options": [
+                                "Depreciation",
+                                "Amortization",
+                                "Depletion",
+                                "Liquidation"
+                            ],
+                            "correct": 1,
+                            "explain": "Intangibles like patents, franchises and goodwill are amortized.",
+                            "narration": "A patent cost is spread over its life. What is this called?"
+                        },
+                        {
+                            "t": "sazetak",
+                            "heading": "Remember",
+                            "items": [
+                                "Depreciation: tangible assets",
+                                "Amortization: intangibles",
+                                "Depletion: natural resources; land is not depreciated"
+                            ],
+                            "narration": "Depreciation is tangible, amortization is intangible, depletion is natural resources. Land is not depreciated."
+                        }
+                    ]
+                }
+            ],
 
             flashcards: [
                 {

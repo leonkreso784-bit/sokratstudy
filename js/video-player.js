@@ -26,7 +26,7 @@
     // ionako ne pušta zvuk bez korisnikova dodira.
     var ZVUK_KEY = 'sokrat-video-zvuk';
     var AUDIO_DIR = 'assets/video-audio/';
-    var _indeks = null;   // Promise<{glas, skup:Set}>
+    var _indeks = null;   // Promise<{ <sha1>: <mapa> }>
     var _red = 0;         // svaki izgovor/utišavanje dobiva broj; zakašnjeli odgovor starog se odbacuje
     var _audio = null;    // JEDAN element: iOS otključava element dodirom, novi bi opet bio zaključan
     function imaSintezu() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function'; }
@@ -35,8 +35,9 @@
         if (!_indeks) {
             _indeks = fetch(AUDIO_DIR + 'index.json', { cache: 'no-cache' })
                 .then(function (r) { return r.ok ? r.json() : {}; })
-                .then(function (j) { return { glas: String(j.glas || ''), skup: new Set(Array.isArray(j.datoteke) ? j.datoteke : []) }; })
-                .catch(function () { return { glas: '', skup: new Set() }; });
+                // `datoteke` = { <sha1>: <mapa glasa> } — HR i EN žive u različitim mapama, isti indeks.
+                .then(function (j) { return (j && j.datoteke && typeof j.datoteke === 'object' && !Array.isArray(j.datoteke)) ? j.datoteke : {}; })
+                .catch(function () { return {}; });
         }
         return _indeks;
     }
@@ -65,13 +66,14 @@
         if (typeof window.Audio === 'function' && !_audio) _audio = new window.Audio();
         Promise.all([indeks(), sha1(tekst)]).then(function (r) {
             var ix = r[0], h = r[1];
+            var mapa = (h && Object.prototype.hasOwnProperty.call(ix, h)) ? String(ix[h]) : '';
             if (jednom || moj !== _red) return;
             // Pauza usred play() javlja AbortError — tada se NE prelazi na rezervu.
             var rezerva = function () { if (moj === _red) sintetiziraj(tekst, kraj); };
-            if (_audio && ix.glas && h && ix.skup.has(h)) {
+            if (_audio && mapa && /^[a-zA-Z0-9_-]+$/.test(mapa)) {
                 _audio.onended = kraj;
                 _audio.onerror = rezerva;
-                _audio.src = AUDIO_DIR + encodeURIComponent(ix.glas) + '/' + h + '.mp3';
+                _audio.src = AUDIO_DIR + mapa + '/' + h + '.mp3';
                 var p = _audio.play();
                 if (p && p.catch) p.catch(rezerva);
             } else {

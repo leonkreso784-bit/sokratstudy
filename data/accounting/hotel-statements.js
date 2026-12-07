@@ -6,6 +6,349 @@ const hotelStatementsData = {
     name: "Hotel Income Statements",
     icon: "fa-hotel",
     color: "#ea580c",
+    shorts: [
+        {
+            "id": "hotel-usali",
+            "title": "USALI and hotel departments",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "USALI",
+                    "subtitle": "The industry standard for hotel accounting since 1926",
+                    "narration": "U S A L I is the standard accounting framework for hotels. Let us see how it organizes a hotel."
+                },
+                {
+                    "t": "pojam",
+                    "term": "USALI",
+                    "def": "Uniform System of Accounts for the Lodging Industry. Standard since 1926, now in its 11th edition.",
+                    "narration": "U S A L I stands for Uniform System of Accounts for the Lodging Industry. It has been the standard since nineteen twenty six."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Benefits of USALI",
+                    "items": [
+                        "Standardized financial reporting format",
+                        "Benchmarking across properties",
+                        "Comparison with competitors",
+                        "Consistent departmental structure"
+                    ],
+                    "narration": "It gives a standard format, lets hotels benchmark across properties, compare with competitors, and use one departmental structure."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Operated departments",
+                        "title": "Generate revenue",
+                        "text": "Rooms, Food and Beverage, Other Operated Departments, Rentals and Other Income."
+                    },
+                    "right": {
+                        "label": "Undistributed expenses",
+                        "title": "Support functions",
+                        "text": "Administrative and General, Sales and Marketing, Property Operations and Maintenance, Utilities."
+                    },
+                    "narration": "Operated departments earn revenue. Undistributed operating expenses are support functions that serve the whole hotel."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Who is who?",
+                    "tekst": "Rooms and restaurant earn money. Back office supports them.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "stoji",
+                            "raspolozenje": "sretan"
+                        },
+                        {
+                            "lik": "racunovodja",
+                            "poza": "radi",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "zgrada",
+                            "natpis": "HOTEL"
+                        }
+                    ],
+                    "narration": "The front desk and restaurant are operated departments. The accountant sits in Administrative and General."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which is an undistributed operating expense?",
+                    "options": [
+                        "Rooms",
+                        "Food and Beverage",
+                        "Utilities",
+                        "Spa"
+                    ],
+                    "correct": 2,
+                    "explain": "Utilities is a support function. Rooms, Food and Beverage and the spa are operated departments.",
+                    "narration": "Which one is an undistributed operating expense?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "USALI is the hotel accounting standard",
+                        "Operated departments generate revenue",
+                        "Undistributed expenses are support functions"
+                    ],
+                    "narration": "U S A L I, operated departments that earn, and undistributed expenses that support."
+                }
+            ]
+        },
+        {
+            "id": "hotel-revpar",
+            "title": "RevPAR, ADR and occupancy",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Hotel KPIs",
+                    "subtitle": "Occupancy, ADR and RevPAR in 60 seconds",
+                    "narration": "Three numbers tell you how a hotel rooms division is doing."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{Occupancy} = \\frac{\\text{Rooms sold}}{\\text{Rooms available}}",
+                    "narration": "Occupancy is rooms sold divided by rooms available. It shows how full the hotel is.",
+                    "label": "Occupancy %",
+                    "example": "150 sold of 200 available = 75%"
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{ADR} = \\frac{\\text{Room revenue}}{\\text{Rooms sold}}",
+                    "narration": "A D R is room revenue divided by rooms sold. It is the average price per occupied room.",
+                    "label": "ADR, average daily rate",
+                    "example": "22,500 divided by 150 = 150"
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{RevPAR} = \\text{ADR} \\times \\text{Occupancy}",
+                    "narration": "RevPAR equals A D R times occupancy. It is also room revenue divided by available rooms.",
+                    "label": "RevPAR",
+                    "example": "150 times 75% = 112.50"
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "200 rooms, 150 sold",
+                    "tekst": "Room revenue is 22,500 dollars.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "75%"
+                        },
+                        {
+                            "p": "kalkulator",
+                            "natpis": "112.50"
+                        }
+                    ],
+                    "narration": "A hotel with two hundred rooms sells one hundred fifty and earns twenty two thousand five hundred dollars."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "ADR is room revenue divided by:",
+                    "options": [
+                        "Rooms available",
+                        "Rooms sold",
+                        "Total revenue",
+                        "Number of guests"
+                    ],
+                    "correct": 1,
+                    "explain": "ADR uses rooms SOLD. RevPAR uses rooms available.",
+                    "narration": "A D R is room revenue divided by what?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Occupancy = rooms sold / rooms available",
+                        "ADR = room revenue / rooms sold",
+                        "RevPAR = ADR x Occupancy"
+                    ],
+                    "narration": "Occupancy, A D R, and RevPAR equals A D R times occupancy."
+                }
+            ]
+        },
+        {
+            "id": "hotel-gop",
+            "title": "GOP and the two income statements",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "GOP and statements",
+                    "subtitle": "Gross Operating Profit and who reads what",
+                    "narration": "Hotels prepare two kinds of income statements. Let us see the difference."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{GOP} = \\text{Revenue} - \\text{Dept. expenses} - \\text{Undistributed expenses}",
+                    "narration": "Gross Operating Profit equals total revenue minus department expenses minus undistributed expenses.",
+                    "label": "Gross Operating Profit"
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "External",
+                        "title": "Income Statement",
+                        "text": "For shareholders. Summarized, includes all expenses."
+                    },
+                    "right": {
+                        "label": "Internal",
+                        "title": "Statement of Income and Expense",
+                        "text": "For managers. Detailed by department."
+                    },
+                    "narration": "The external statement is summarized for shareholders. The internal one is detailed by department for managers."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Excluded from the internal statement",
+                    "items": [
+                        "Depreciation",
+                        "Interest expense",
+                        "Income taxes",
+                        "Rent or lease expense, or replacement reserves"
+                    ],
+                    "narration": "The internal statement leaves out four items: depreciation, interest, income taxes, and rent or replacement reserves."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Two readers, two reports",
+                    "tekst": "Shareholders get a summary. Managers get department detail.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "stoji",
+                            "raspolozenje": "smiren"
+                        },
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "registrator",
+                            "natpis": "GOP"
+                        }
+                    ],
+                    "narration": "Shareholders read a summary, while managers read detail by department."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "GOP is profit before which items?",
+                    "options": [
+                        "Wages and utilities",
+                        "Depreciation, interest and taxes",
+                        "Food cost",
+                        "Marketing costs"
+                    ],
+                    "correct": 1,
+                    "explain": "GOP is profit before depreciation, interest, taxes and rent. Wages, utilities and marketing are deducted.",
+                    "narration": "G O P is profit before which items?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "GOP = revenue minus dept and undistributed expenses",
+                        "Internal statement is detailed by department",
+                        "Excludes depreciation, interest, taxes, rent"
+                    ],
+                    "narration": "G O P comes before depreciation, interest, taxes and rent, which the internal statement excludes."
+                }
+            ]
+        },
+        {
+            "id": "hotel-costs-other",
+            "title": "Direct vs indirect costs and reserves",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Hotel cost terms",
+                    "subtitle": "Direct, indirect, replacement reserves and gaming",
+                    "narration": "A few more terms that show up on hotel exams."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Direct",
+                        "title": "Traced to one department",
+                        "text": "For example, furniture repair charged to Rooms."
+                    },
+                    "right": {
+                        "label": "Indirect",
+                        "title": "Shared across departments",
+                        "text": "For example, utilities and insurance."
+                    },
+                    "narration": "Direct expenses trace to one department. Indirect expenses are shared across departments."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Replacement reserves",
+                    "def": "Funds set aside for future replacement of furniture, fixtures and equipment. Typically 3 to 5 per cent of revenue.",
+                    "narration": "Replacement reserves are funds set aside to replace furniture, fixtures and equipment, typically three to five per cent of revenue."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Casino accounting",
+                    "tekst": "Gaming revenue is wagers minus winnings paid out.",
+                    "likovi": [
+                        {
+                            "lik": "kuhar",
+                            "poza": "stoji",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "novac",
+                            "natpis": "WAGERS"
+                        },
+                        {
+                            "p": "kovanice",
+                            "natpis": "PAID OUT"
+                        }
+                    ],
+                    "narration": "In a casino, gaming revenue equals total wagers minus winnings paid to players. Comps reduce gaming revenue."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Gaming revenue equals:",
+                    "options": [
+                        "Wagers plus winnings",
+                        "Wagers minus winnings paid",
+                        "Winnings paid only",
+                        "Comps only"
+                    ],
+                    "correct": 1,
+                    "explain": "Gaming revenue = total wagers minus winnings paid to players.",
+                    "narration": "How is gaming revenue calculated?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Direct: traced to a department",
+                        "Indirect: shared, like utilities",
+                        "Gaming revenue = wagers minus winnings"
+                    ],
+                    "narration": "Direct versus indirect, reserves for replacing equipment, and gaming revenue as wagers minus winnings."
+                }
+            ]
+        }
+    ],
     
     flashcards: [
         {

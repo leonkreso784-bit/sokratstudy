@@ -6,6 +6,322 @@ const budgetingData = {
     name: "Budgeting & Costs",
     icon: "fa-calculator",
     color: "#7c3aed",
+    shorts: [
+        {
+            "id": "bud-forecast",
+            "title": "Sales forecasting for rooms and food",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Sales forecasting",
+                    "subtitle": "The foundation of every budget",
+                    "narration": "A budget starts with a sales forecast. Here are the two formulas."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Budget",
+                    "def": "A formal written financial plan for expected revenues, expenses and profits in a future period.",
+                    "narration": "A budget is a formal written plan for expected revenues, expenses and profits in a future period."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{Room sales} = \\text{Rooms} \\times \\text{Occupancy} \\times \\text{ADR}",
+                    "narration": "Room sales equal available rooms times occupancy times A D R. Two hundred rooms, seventy five per cent, one hundred fifty dollars gives twenty two thousand five hundred a day.",
+                    "label": "Room sales",
+                    "example": "200 x 0.75 x 150 = 22,500 per day"
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{Food sales} = \\text{Seats} \\times \\text{Turnover} \\times \\text{Average check}",
+                    "narration": "Food sales equal seats times turnover times average check. One hundred seats, two and a half turns, thirty five dollars gives eight thousand seven hundred fifty.",
+                    "label": "Food sales",
+                    "example": "100 x 2.5 x 35 = 8,750"
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "trgovina",
+                    "naslov": "Restaurant forecast",
+                    "tekst": "100 seats, 2.5 turns, 35 dollar average check.",
+                    "likovi": [
+                        {
+                            "lik": "konobar",
+                            "poza": "stoji",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kasa",
+                            "natpis": "8,750"
+                        }
+                    ],
+                    "narration": "A waiter and a full dining room. The forecast per meal period is eight thousand seven hundred fifty dollars."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Room sales equal rooms times occupancy times:",
+                    "options": [
+                        "Average check",
+                        "ADR",
+                        "Turnover",
+                        "Contribution margin"
+                    ],
+                    "correct": 1,
+                    "explain": "Room Sales = Available Rooms x Occupancy % x ADR.",
+                    "narration": "Room sales equal rooms times occupancy times what?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Budget is a written financial plan",
+                        "Room sales = rooms x occupancy x ADR",
+                        "Food sales = seats x turnover x check"
+                    ],
+                    "narration": "A budget is a plan, and two formulas drive the forecast."
+                }
+            ]
+        },
+        {
+            "id": "bud-cost-behavior",
+            "title": "Fixed, variable and semi-variable costs",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Cost behavior",
+                    "subtitle": "How costs react to sales",
+                    "narration": "Understanding cost behavior is essential for budgeting."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Three cost types",
+                    "items": [
+                        "Variable: changes with sales",
+                        "Fixed: constant regardless of sales",
+                        "Semi-variable: both components"
+                    ],
+                    "narration": "Variable costs change with sales, fixed costs stay constant, and semi variable costs have both parts."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Variable",
+                        "title": "Food cost, commissions",
+                        "text": "Changes proportionally with sales."
+                    },
+                    "right": {
+                        "label": "Fixed",
+                        "title": "Rent, insurance, management salaries",
+                        "text": "Stays constant regardless of sales."
+                    },
+                    "narration": "Food cost and commissions are variable. Rent, insurance and management salaries are fixed."
+                },
+                {
+                    "t": "formula",
+                    "latex": "TC = FC + (VC \\text{ per unit} \\times \\text{Volume})",
+                    "narration": "Total cost equals fixed costs plus variable cost per unit times volume.",
+                    "label": "Total cost",
+                    "example": "Total cost = fixed + variable"
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "trgovina",
+                    "naslov": "Busy night, same rent",
+                    "tekst": "Food cost rises with sales, rent stays put.",
+                    "likovi": [
+                        {
+                            "lik": "kuhar",
+                            "poza": "radi",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kutije",
+                            "natpis": "FOOD"
+                        },
+                        {
+                            "p": "zgrada",
+                            "natpis": "RENT"
+                        }
+                    ],
+                    "narration": "On a busy night food cost rises with sales, but the rent stays the same."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Utilities and telephone are usually:",
+                    "options": [
+                        "Fixed",
+                        "Variable",
+                        "Semi-variable",
+                        "Revenue"
+                    ],
+                    "correct": 2,
+                    "explain": "Utilities and telephone have both fixed and variable parts.",
+                    "narration": "Utilities and telephone are usually which type of cost?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Variable changes with sales",
+                        "Fixed stays constant",
+                        "Semi-variable has both"
+                    ],
+                    "narration": "Variable, fixed and semi variable. Total cost is fixed plus variable."
+                }
+            ]
+        },
+        {
+            "id": "bud-contribution-breakeven",
+            "title": "Contribution margin and break-even",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Break-even in 60 seconds",
+                    "subtitle": "Contribution margin and the break-even point",
+                    "narration": "How much must a hotel sell just to cover its costs?"
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{CM ratio} = \\frac{\\text{Sales} - \\text{Variable costs}}{\\text{Sales}}",
+                    "narration": "Contribution margin is sales minus variable costs. A two hundred dollar room with forty dollars variable cost has an eighty per cent ratio.",
+                    "label": "Contribution margin ratio",
+                    "example": "Room 200, variable cost 40 gives CM ratio 80%"
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{Break-even sales} = \\frac{\\text{Fixed costs}}{\\text{CM ratio}}",
+                    "narration": "Break even in sales dollars is fixed costs divided by the C M ratio. Five hundred thousand divided by point eight is six hundred twenty five thousand.",
+                    "label": "Break-even in sales dollars",
+                    "example": "500,000 divided by 0.80 = 625,000"
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Zero profit, zero loss",
+                    "tekst": "Revenue equals total costs at 625,000 dollars.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        },
+                        {
+                            "lik": "racunovodja",
+                            "poza": "stoji",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "vaga",
+                            "natpis": "REVENUE|COSTS"
+                        }
+                    ],
+                    "narration": "At break even, total revenue equals total costs. There is no profit and no loss."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Break-even in units equals fixed costs divided by:",
+                    "options": [
+                        "CM ratio",
+                        "CM per unit",
+                        "Selling price",
+                        "Variable cost"
+                    ],
+                    "correct": 1,
+                    "explain": "Units: Fixed Costs / CM per Unit. Dollars: Fixed Costs / CM Ratio.",
+                    "narration": "Break even in units equals fixed costs divided by what?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "CM = sales minus variable costs",
+                        "BE sales = fixed costs / CM ratio",
+                        "BE units = fixed costs / CM per unit"
+                    ],
+                    "narration": "Contribution margin, then break even in dollars or units."
+                }
+            ]
+        },
+        {
+            "id": "bud-mos-leverage",
+            "title": "Margin of safety, leverage, high-low",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Margin of safety",
+                    "subtitle": "How far can sales drop? Plus leverage and high-low",
+                    "narration": "Three more CVP tools that appear in exams."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{MOS \\%} = \\frac{\\text{Actual sales} - \\text{Break-even}}{\\text{Actual sales}}",
+                    "narration": "Margin of safety per cent is actual sales minus break even, divided by actual sales. Here sales can drop twenty one point nine per cent.",
+                    "label": "Margin of safety",
+                    "example": "175,000 divided by 800,000 = 21.9%"
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{DOL} = \\frac{\\text{Contribution margin}}{\\text{Operating income}}",
+                    "narration": "Degree of operating leverage is contribution margin divided by operating income. High fixed costs mean greater risk but greater reward.",
+                    "label": "Degree of operating leverage",
+                    "example": "High fixed costs = more risk, more reward"
+                },
+                {
+                    "t": "pojam",
+                    "term": "High-low method",
+                    "def": "Splits mixed costs: variable cost per unit equals highest minus lowest cost, divided by highest minus lowest activity.",
+                    "narration": "The high low method splits mixed costs. Variable cost per unit is the change in cost divided by the change in activity."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "How safe are we?",
+                    "tekst": "Sales can fall before the hotel loses money.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "stoji",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "MOS 21.9%"
+                        }
+                    ],
+                    "narration": "The owner checks how far sales can fall before the hotel starts losing money."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "High operating leverage means:",
+                    "options": [
+                        "Mostly variable costs",
+                        "High fixed costs",
+                        "No risk",
+                        "Low contribution margin"
+                    ],
+                    "correct": 1,
+                    "explain": "High operating leverage = high fixed costs = greater risk but greater reward potential.",
+                    "narration": "High operating leverage means what?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "MOS shows how far sales can fall",
+                        "DOL = CM / operating income",
+                        "High-low splits mixed costs"
+                    ],
+                    "narration": "Margin of safety, operating leverage, and the high low method."
+                }
+            ]
+        }
+    ],
     
     flashcards: [
         {

@@ -3,6 +3,8 @@
 // ===== VIDEO — glas za PROBU (Azure Neural TTS) =====
 //
 // Pokreni: `node scripts/video-glas.js [--glas=hr-HR-GabrijelaNeural|hr-HR-SreckoNeural] [--suho]`
+//          `node scripts/video-glas.js --izvoz=<datoteka.json>` — popis {h, t, jezik} za druge motore (Kokoro, EN)
+//          `node scripts/video-glas.js --indeks` — samo ponovno složi `index.json` iz svih mapa glasova
 // Traži `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` u `.env` (gitignored).
 //
 // ZAŠTO: glas preglednika na hrvatskom je neupotrebljiv (Leon, 06.12.). Ova skripta JEDNOM
@@ -40,9 +42,11 @@ function env() {
 const hash = (t) => crypto.createHash('sha1').update(String(t), 'utf8').digest('hex').slice(0, 20);
 const xml = (s) => String(s).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 
-function tekstovi() {
+const HR = /-(hr|mor|pfri|pomfri)$/;
+function tekstovi(sJezikom) {
   const { SOKRAT_CATALOG, SokratCatalog } = require(path.join(ROOT, 'data', 'catalog.js'));
   const set = new Set();
+  const jezik = new Map();
   for (const s of SOKRAT_CATALOG.subjects.filter((x) => x.content && x.content.scripts)) {
     const sandbox = { window: {}, console, Math, Object, Array, JSON, String, Number, Boolean, Date };
     sandbox.global = sandbox;
@@ -54,14 +58,37 @@ function tekstovi() {
       for (const kat of Object.values(payload)) {
         for (const v of ((kat && kat.shorts) || [])) {
           for (const sc of v.scenes) {
-            if (sc.narration) set.add(sc.narration);
-            if (sc.t === 'pitanje' && sc.explain) set.add(sc.explain);
+            for (const t of [sc.narration, sc.t === 'pitanje' ? sc.explain : null]) {
+              if (!t) continue;
+              set.add(t);
+              jezik.set(t, HR.test(s.id) ? 'hr' : 'en');
+            }
           }
         }
       }
     }
   }
-  return [...set];
+  return sJezikom ? [...set].map((t) => ({ h: hash(t), t, jezik: jezik.get(t) })) : [...set];
+}
+
+// Indeks = { datoteke: { <hash>: <mapa glasa> } } preko SVIH mapa u assets/video-audio/.
+// Isti tekst u više mapa → prednost ima mapa ranije u PREDNOST (pravi glas ispred probe).
+const PREDNOST = ['azure-', 'hr-HR-', 'elevenlabs-', 'kokoro-', 'speecht5-'];
+function rang(d) { const i = PREDNOST.findIndex((p) => d.startsWith(p)); return i < 0 ? PREDNOST.length : i; }
+function slozIndeks() {
+  const trebaju = new Set(tekstovi().map(hash));
+  const mape = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter((d) => fs.statSync(path.join(OUT, d)).isDirectory()) : [];
+  mape.sort((a, b) => rang(a) - rang(b) || a.localeCompare(b));
+  const datoteke = {};
+  for (const d of mape) {
+    for (const f of fs.readdirSync(path.join(OUT, d))) {
+      const h = f.replace(/\.mp3$/, '');
+      if (f.endsWith('.mp3') && trebaju.has(h) && !datoteke[h]) datoteke[h] = d;
+    }
+  }
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify({ datoteke }, null, 2) + '\n');
+  console.log('[video-glas] ✅ index.json: ' + Object.keys(datoteke).length + '/' + trebaju.size + ' tekstova ima glas');
 }
 
 async function sintetiziraj(tekst, key, region) {
@@ -81,6 +108,9 @@ async function sintetiziraj(tekst, key, region) {
 }
 
 (async () => {
+  const izvoz = arg('izvoz', null);
+  if (izvoz) { const l = tekstovi(true); fs.writeFileSync(izvoz, JSON.stringify(l, null, 1)); console.log('[video-glas] izvoz: ' + l.length + ' tekstova → ' + izvoz); return; }
+  if (process.argv.includes('--indeks')) { slozIndeks(); return; }
   const sve = tekstovi();
   const dir = path.join(OUT, GLAS);
   const fali = sve.filter((t) => !fs.existsSync(path.join(dir, hash(t) + '.mp3')));
@@ -100,9 +130,5 @@ async function sintetiziraj(tekst, key, region) {
       console.log('  ✓ ' + hash(t) + ' (' + Math.round(mp3.length / 1024) + ' KB) ' + t.slice(0, 60));
     }
   }
-  // Indeks nosi SAMO ono što katalog danas koristi — zastarjeli mp3 ostaje na disku, ali ga player ne traži.
-  const index = { glas: GLAS, datoteke: sve.map(hash).filter((h) => fs.existsSync(path.join(dir, h + '.mp3'))).sort() };
-  fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index, null, 2) + '\n');
-  console.log('[video-glas] ✅ index.json: ' + index.datoteke.length + ' datoteka');
+  slozIndeks();
 })().catch((e) => { console.error('[video-glas] ❌ ' + e.message); process.exit(1); });
