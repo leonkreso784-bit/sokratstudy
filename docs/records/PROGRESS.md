@@ -21,6 +21,9 @@ testirano, što slijedi.
 - **Statistics (EN):** 38 kratkih videa (9 kategorija) istim putem (2 agenta + validator + Kokoro). Agenti su našli 2 greške u
   izvoru, ispravljene u `data/statistics/midterm-1.js`: „quartering the error needs 4× data" → **halving**; varijanca dana
   odmora 1.14 → **1.15** (Σx²P = 4.87 − 1.93² = 1.1451). KaTeX u svim formula-scenama bez greške.
+- **Mathematics (EN) 37 + Microeconomics (EN) 38** istim putem (3 agenta). Izvor bez grešaka (tvrdnja „11 aksioma polja" agenta
+  oborena: 4 + 4 + distributivnost = 9, izvor je točan). Brana nad svim EN videima: **158 formula, 0 KaTeX grešaka** (strogi mod);
+  glas za 1 238 tekstova (Kokoro). **Ukupno EN: 168 kratkih videa** (Accounting 55 · Statistics 38 · Math 37 · Micro 38).
 - **Vlastiti HR glas** (Leon snima prijateljevim studijskim mikrofonom): `Desktop/SokratGlas` — tekst za kloniranje, 1 300 rečenica
   iz 34 HR predmeta, snimač u pregledniku (wav po rečenici). Put: ElevenLabs klon odmah, Piper model kasnije.
 - **+13 likova** (21 ukupno): turizam (recepcionar, konobar, kuhar, sobarica, turist/turistkinja), more (kapetan, mornar),
