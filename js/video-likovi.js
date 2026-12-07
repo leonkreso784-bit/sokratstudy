@@ -70,6 +70,10 @@
       '<path d="M40 22 Q60 16 82 22" stroke="' + shade(c, 0.3) + '" stroke-width="1.2" fill="none" opacity=".6"/>' +
       '<path d="M32 31 Q60 26 89 31 Q91 36 86 37 Q60 33 35 37 Q30 35 32 31Z" fill="' + shade(c, 0.34) + '"/><circle cx="56" cy="14" r="1.8" fill="' + shade(c, 0.4) + '"/>';
     if (kind === 'cap') return '<path d="M36 32 Q36 11 60 11 Q84 11 84 32Z" fill="' + c + '"/><path d="M40 32 Q60 28 96 34 Q92 39 82 38 L38 36Z" fill="' + shade(c, 0.25) + '"/><circle cx="60" cy="12" r="2" fill="' + shade(c, 0.3) + '"/>';
+    if (kind === 'captain') return '<path d="M34 30 Q32 13 60 11 Q88 13 86 30Z" fill="#FBF8F3"/><path d="M72 13 Q86 16 86 30 L74 30Z" fill="#E6DED2"/><path d="M33 25 L87 25 L87 31 L33 31Z" fill="#1D2A30"/>' +
+      '<path d="M36 31 Q60 27 94 34 Q90 40 80 39 L38 37Z" fill="#1D2A30"/><circle cx="60" cy="20" r="4.5" fill="#E9B96E"/><path d="M48 28 L72 28" stroke="#E9B96E" stroke-width="1.6"/>';
+    if (kind === 'sun') return '<path d="M38 30 Q38 9 60 9 Q82 9 82 30Z" fill="' + c + '"/><path d="M38 24 L82 24 L82 30 L38 30Z" fill="' + shade(c, 0.3) + '"/>' +
+      '<ellipse cx="60" cy="31" rx="42" ry="8" fill="' + c + '"/><path d="M18 31 A42 8 0 0 0 102 31" fill="' + shade(c, 0.12) + '"/>';
     if (kind === 'chef') return '<path d="M40 30 L40 14 Q34 4 44 -1 Q50 -10 60 -5 Q70 -10 76 -1 Q86 4 80 14 L80 30Z" fill="#FBF8F3"/><path d="M40 24 L80 24 L80 31 L40 31Z" fill="#E6DED2"/><path d="M68 -5 Q76 -2 78 10 L78 24 L72 24Z" fill="#E6DED2" opacity=".7"/>';
     return '';
   }
@@ -116,11 +120,11 @@
       s += '<rect x="-9" y="-4" width="18" height="30" rx="9" fill="' + d + '"/><rect x="-9" y="-4" width="15" height="28" rx="8" fill="' + c + '"/>' +
         '<rect x="-7.5" y="18" width="15" height="60" rx="7" fill="' + d + '"/><rect x="-7.5" y="18" width="11.5" height="58" rx="6" fill="' + c + '"/>' +
         '<ellipse cx="-1" cy="20" rx="9.5" ry="8" fill="' + c + '"/><ellipse cx="-2.5" cy="18" rx="5" ry="3.5" fill="#fff" opacity=".12"/>';
-      if (sp.skirt) s += '<rect x="-6" y="40" width="12" height="38" rx="6" fill="' + sp.skin + '"/>';
+      if (sp.skirt && !sp.coat) s += '<rect x="-6" y="40" width="12" height="38" rx="6" fill="' + sp.skin + '"/>';
       s += '<path d="M' + (-8 + dir * 1) + ' 76 Q' + (dir * 2) + ' 70 ' + (8 + dir * 4) + ' 78 Q' + (10 + dir * 4) + ' 85 ' + (dir * 2) + ' 85 L' + (-8 + dir * 1) + ' 85Z" fill="' + sh + '"/>';
     } else {
       s += '<rect x="-7.5" y="-4" width="15" height="122" rx="7.5" fill="' + d + '"/><rect x="-7.5" y="-4" width="11.5" height="120" rx="6.5" fill="' + c + '"/>';
-      if (sp.skirt) s += '<rect x="-5.5" y="56" width="11" height="62" rx="5.5" fill="' + shade(sp.skin, 0.05) + '"/>';
+      if (sp.skirt && !sp.coat) s += '<rect x="-5.5" y="56" width="11" height="62" rx="5.5" fill="' + shade(sp.skin, 0.05) + '"/>';
       s += '<path d="M-8 114 Q' + (dir * 2) + ' 108 ' + (dir * 12 + (dir > 0 ? 0 : 0)) + ' 118 Q' + (dir * 13) + ' 125 ' + (dir * 3) + ' 125 L' + (-dir * 8) + ' 125 Q' + (-dir * 9) + ' 119 ' + (-dir * 8) + ' 114Z" fill="' + sh + '"/>' +
         '<path d="M' + (-dir * 8) + ' 124 L' + (dir * 10) + ' 124" stroke="' + shade(sh, 0.3) + '" stroke-width="2" stroke-linecap="round"/>';
     }
@@ -173,6 +177,10 @@
     }
     if (st === 'tunic') s += '<rect x="' + (L - 10) + '" y="118" width="' + (sw * 2 + 20) + '" height="6" fill="' + shade(c, 0.15) + '"/>';
     if (sp.lanyard) s += '<path d="M51 70 Q55 100 60 110 Q65 100 69 70" stroke="' + sp.lanyard + '" stroke-width="2" fill="none"/><rect x="55" y="108" width="10" height="13" rx="1.5" fill="#F6F1EA" stroke="' + sp.lanyard + '" stroke-width="1"/>';
+    if (st === 'stripes') for (var py = 78; py < 174; py += 13) s += '<rect x="' + (L - 10) + '" y="' + py + '" width="' + (sw * 2 + 20) + '" height="5" fill="' + (sp.stripe || '#22364A') + '"/>';
+    if (sp.bowtie) s += '<path d="M60 72 L50 66 L50 78Z M60 72 L70 66 L70 78Z" fill="' + sp.bowtie + '"/><circle cx="60" cy="72" r="2.6" fill="' + shade(sp.bowtie, 0.2) + '"/>';
+    if (sp.steth) s += '<path d="M50 68 Q46 96 58 104 Q70 96 70 68" stroke="#5E6B70" stroke-width="2.4" fill="none"/><path d="M58 104 Q60 120 66 124" stroke="#5E6B70" stroke-width="2.4" fill="none"/><circle cx="67" cy="126" r="4.5" fill="#AEB4B6" stroke="#5E6B70" stroke-width="1.5"/>';
+    if (sp.camera) s += '<path d="M48 68 L66 112 M72 68 L66 112" stroke="#1D2A30" stroke-width="1.6"/><rect x="54" y="106" width="24" height="16" rx="3" fill="#1D2A30"/><circle cx="66" cy="114" r="5" fill="#5E6B70"/><circle cx="66" cy="114" r="2.4" fill="#AEB4B6"/>';
     if (sp.necklace) s += '<path d="M52 68 Q60 82 68 68" stroke="#E9B96E" stroke-width="1.4" fill="none"/><circle cx="60" cy="77" r="1.8" fill="#E9B96E"/>';
     s += '</g>';
     return s;
@@ -234,7 +242,24 @@
     poduzetnik: { skin: SK[3], hair: '#1D1915', hairStyle: 'short', top: '#22364A', style: 'blazer', tie: '#C0623B', sleeve: '#22364A', cuff: '#F6F1EA', leg: '#1D2A30', sw: 25, badge: 1 },
     racunovodja: { skin: SK[0], hair: '#6B4A2E', hairStyle: 'bob', top: '#E8DCCB', style: 'shirt', sleeve: '#E8DCCB', lanyard: '#2F6E80', glasses: '#1D2A30', leg: '#5E6B70', sw: 21 },
     kupac: { skin: SK[4], hair: '#1D1915', hairStyle: 'curly', top: '#7C8B5A', style: 'polo', sleeve: '#7C8B5A', leg: '#C8B79C', shoe: '#5A4433', sw: 24 },
-    radnik: { skin: SK[1], hair: '#7A5A3A', hairStyle: 'short', top: '#F6F1EA', style: 'apron', apron: '#2F6E80', sleeve: '#F6F1EA', rolled: 1, hat: 'cap', hatColor: '#C0623B', leg: '#3A3F44', sw: 25, belly: 2 }
+    radnik: { skin: SK[1], hair: '#7A5A3A', hairStyle: 'short', top: '#F6F1EA', style: 'apron', apron: '#2F6E80', sleeve: '#F6F1EA', rolled: 1, hat: 'cap', hatColor: '#C0623B', leg: '#3A3F44', sw: 25, belly: 2 },
+    // turizam i ugostiteljstvo (FMTU)
+    recepcionar: { skin: SK[2], hair: '#4A3426', hairStyle: 'short', top: '#2A3F55', style: 'blazer', tie: '#E9B96E', sleeve: '#2A3F55', cuff: '#F6F1EA', leg: '#1D2A30', sw: 24, badge: 1 },
+    konobar: { skin: SK[0], hair: '#1D1915', hairStyle: 'short', top: '#FBF8F3', style: 'vest', apron: '#1D2A30', sleeve: '#FBF8F3', bowtie: '#1D2A30', leg: '#1D2A30', sw: 23 },
+    kuhar: { skin: SK[3], hair: '#2B211C', hairStyle: 'short', top: '#FBF8F3', style: 'chef', sleeve: '#FBF8F3', rolled: 1, hat: 'chef', leg: '#3A3F44', sw: 25, belly: 3 },
+    sobarica: { skin: SK[1], hair: '#2B211C', hairStyle: 'bun', top: '#8FB3BC', style: 'tunic', sleeve: '#8FB3BC', leg: '#8FB3BC', shoe: '#F4ECE2', sw: 22 },
+    turist: { skin: SK[0], hair: '#D9B26A', hairStyle: 'short', top: '#E08A5F', style: 'shirt', sleeve: '#E08A5F', leg: '#C8B79C', shoe: '#F4ECE2', sw: 25, belly: 2, hat: 'sun', hatColor: '#E3C996', camera: 1 },
+    turistkinja: { skin: SK[5], hair: '#D9B26A', hairStyle: 'long', top: '#7C8B5A', style: 'shirt', sleeve: '#7C8B5A', leg: '#7C8B5A', skirt: '#E9B96E', shoe: '#C0623B', sw: 21, necklace: 1 },
+    // more (Pomorski fakultet)
+    kapetan: { skin: SK[1], hair: '#C9C3BA', hairStyle: 'short', beard: '#C9C3BB', top: '#FBF8F3', style: 'blazer', tie: '#1D2A30', sleeve: '#FBF8F3', cuff: '#E9B96E', leg: '#FBF8F3', shoe: '#1D2A30', sw: 25, hat: 'captain', badge: 1 },
+    mornar: { skin: SK[2], hair: '#4A3426', hairStyle: 'short', top: '#F6F1EA', style: 'stripes', stripe: '#22364A', sleeve: '#F6F1EA', rolled: 1, leg: '#22364A', sw: 24, hat: 'cap', hatColor: '#22364A' },
+    // zdravstvo i pravo
+    lijecnica: { skin: SK[5], hair: '#6B4A2E', hairStyle: 'pony', top: '#FBF8F3', style: 'blazer', tie: '#8FB3BC', sleeve: '#FBF8F3', skirt: '#FBF8F3', coat: 1, steth: 1, leg: '#5E6B70', sw: 22 },
+    odvjetnica: { skin: SK[1], hair: '#2B211C', hairStyle: 'bob', glasses: '#1D2A30', top: '#3A3F44', style: 'blazer', tie: '#F6F1EA', sleeve: '#3A3F44', skirt: '#3A3F44', leg: '#3A3F44', sw: 21, earring: 1 },
+    sudac: { skin: SK[0], hair: '#B8B2AA', hairStyle: 'short', glasses: '#5E4A3A', top: '#1D1915', style: 'blazer', tie: '#FBF8F3', sleeve: '#1D1915', skirt: '#1D1915', coat: 1, leg: '#1D1915', sw: 25 },
+    // obitelj
+    baka: { skin: SK[5], hair: '#D8D4CE', hairStyle: 'bun', glasses: '#5E4A3A', top: '#B9AE9C', style: 'sweater', sleeve: '#B9AE9C', skirt: '#5E6B70', leg: '#5E6B70', shoe: '#3A3330', sw: 22, necklace: 1 },
+    djed: { skin: SK[1], hair: '#B8B2AA', hairStyle: 'bald', hairSide: '#B8B2AA', top: '#7C8B5A', style: 'sweater', sleeve: '#7C8B5A', leg: '#5E6B70', shoe: '#3A2A20', sw: 25, belly: 3, hat: 'flatcap', hatColor: '#6B6A64' }
   };
   var POZE = { stoji: 'stand', hoda: 'walk', mase: 'wave', sjedi: 'sit', radi: 'work', drzi: 'hold', pokazuje: 'point' };
   var RASPOLOZENJA = { smiren: 'calm', sretan: 'happy', tuzan: 'sad', razmislja: 'think' };

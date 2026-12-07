@@ -314,7 +314,7 @@
       "description": "Lik iz knjižnice js/video-likovi.js — imena MORAJU biti jednaka SokratLikovi.LIKOVI/POZE/RASPOLOZENJA (brana: tests/unit/video-shema.test.js).",
       "type": "object", "required": ["lik"], "additionalProperties": false,
       "properties": {
-        "lik": { "enum": ["student", "studentica", "profesor", "profesorica", "poduzetnik", "racunovodja", "kupac", "radnik"] },
+        "lik": { "enum": ["student", "studentica", "profesor", "profesorica", "poduzetnik", "racunovodja", "kupac", "radnik", "recepcionar", "konobar", "kuhar", "sobarica", "turist", "turistkinja", "kapetan", "mornar", "lijecnica", "odvjetnica", "sudac", "baka", "djed"] },
         "poza": { "enum": ["stoji", "hoda", "mase", "sjedi", "radi", "drzi", "pokazuje"] },
         "raspolozenje": { "enum": ["smiren", "sretan", "tuzan", "razmislja"] }
       }

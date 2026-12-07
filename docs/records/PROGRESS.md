@@ -14,6 +14,8 @@ testirano, što slijedi.
   `js/video-likovi.js` — crtež lika prenesen iz Best Stay knjižnice, Sokratovi likovi/predmeti/pozadine novi; novi predložak
   scene **`prizor`** (shema enumi == knjižnica, brana u `video-shema.test.js`); animacije u `css/video.css`. Video Bilance:
   scene 2–3 su sad prizori (ured; učionica s vagom AKTIVA|PASIVA). Galerija: `design/video-likovi.html`.
+- **+13 likova** (21 ukupno): turizam (recepcionar, konobar, kuhar, sobarica, turist/turistkinja), more (kapetan, mornar),
+  zdravstvo i pravo (liječnica, odvjetnica, sudac), obitelj (baka, djed); nove kape (kapetanska, šešir), pruge, leptir-mašna, stetoskop.
 
 ## 2026-12-06 (OPUS, grana `feat/video`) — smjer VIDEO (ADR-045), ZAVRŠNICA pauzirana
 
