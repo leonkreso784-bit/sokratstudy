@@ -609,6 +609,7 @@
       toast(mt('materials.errLearn', 'This material cannot be opened for studying.'));
       return;
     }
+    if (window.AppState && AppState.nav) AppState.nav.prazanUEditor = true;   // VIDEO S/2: samo na dodir
     navigateTo('study', { subject: key, lesson: LESSON_ID });
   }
 

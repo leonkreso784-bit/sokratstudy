@@ -1489,8 +1489,13 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     AppState.nav.data = getStudyData(fullData, subjectLessonMap && subjectLessonMap[lessonId]);
 
     // VIDEO S/2 (ADR-045): PRAZAN osobni materijal nema što učiti — prikaz za učenje mu je nudio
-    // „Brzi kviz (10 pitanja)" nad nula pitanja. Ide u editor, gdje se sadržaj i piše.
-    if (subject._node && !Object.keys(AppState.nav.data || {}).length) {
+    // „Brzi kviz (10 pitanja)" nad nula pitanja. Ide u editor, gdje se sadržaj i piše — ALI SAMO
+    // kad ga je korisnik upravo dodirnuo (`learnNode`). Vraćanje zadnje pozicije (sinkronizirano
+    // s računom) ostaje na „Nema sadržaja": aplikacija koja sama odvede u editor usred druge
+    // stranice srušila je profil i radionicu u authed brani (CI, 07.12.).
+    const naDodir = AppState.nav.prazanUEditor === true;
+    AppState.nav.prazanUEditor = false;
+    if (naDodir && subject._node && !Object.keys(AppState.nav.data || {}).length) {
         location.replace('editor.html?node=' + encodeURIComponent(subject._nodeId));
         return;
     }
