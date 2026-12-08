@@ -6,7 +6,9 @@
 // Mjeri se ono što ova grana mijenja (datoteke + player), ne stanje tuđe baze.
 const { test, expect } = require('@playwright/test');
 
-const PILOT = { id: 'accounting-hr', lesson: 'first-midterm' };
+// Pilot je ENGLESKI Accounting Theory (Leon 08.12.: na produkciju ide samo engleski, hrvatski videi čekaju glas).
+const PILOT = { id: 'accounting', lesson: 'first-midterm' };
+const BEZ_VIDEA = { id: 'accounting-hr', lesson: 'first-midterm' };
 
 async function otvoriLekciju(page, t) {
   // Natpis o kolačićima na položenom telefonu prekrije kontrole — klik tada čeka, a video za to vrijeme sam odmakne.
@@ -27,7 +29,7 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
   const player = page.locator('#videoContent .sv');
   await expect(player).toBeVisible({ timeout: 15000 });
   await expect(player.locator('.sv-bar')).toHaveCount(6);
-  await expect(player.locator('.sv-scene--naslov .sv-big')).toHaveText('Bilanca');
+  await expect(player.locator('.sv-scene--naslov .sv-big')).toHaveText('The accounting equation');
   await expect(player).toHaveAttribute('data-ink', /^(dark|light)$/);
 
   // 2. scena je PRIZOR: pozadina + lik + predmeti iz knjižnice, nacrtani kao SVG.
@@ -39,7 +41,7 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
   await expect(svp.locator('.svp-lik .svp-faza:not(.svp-faza--hod) svg.svl-lik--racunovodja')).toHaveCount(1);
   // Kretanje (zadano `ulazi`): lik dohoda — faza u hodu postoji i nosi pozu `walk`.
   await expect(svp.locator('.svp-lik--ulazi .svp-faza--hod svg[data-pose="walk"]')).toHaveCount(1);
-  await expect(svp.locator('.svp-p svg')).toHaveCount(2);
+  await expect(svp.locator('.svp-p svg.svl-p--vaga')).toHaveCount(1);
   const vis = await svp.evaluate((el) => el.getBoundingClientRect().height);
   expect(vis, 'prizor ima visinu (nije spljošten u fleksu)').toBeGreaterThan(150);
 
@@ -54,7 +56,7 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
 });
 
 test('lekcija BEZ kratkih videa nema tab „Video"', async ({ page }) => {
-  await otvoriLekciju(page, { id: PILOT.id, lesson: 'second-midterm' });
+  await otvoriLekciju(page, BEZ_VIDEA);
   await expect(page.locator('#videoNavBtn')).toBeHidden();
   await expect(page.locator('#videoMobileBtn')).toBeHidden();
 });

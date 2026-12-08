@@ -25,7 +25,11 @@
     // Pravi glas iz tablice `glasovi` je faza ZVUK (VIDEO.md §6). Zadano ISKLJUČENO: preglednik
     // ionako ne pušta zvuk bez korisnikova dodira.
     var ZVUK_KEY = 'sokrat-video-zvuk';
-    var AUDIO_DIR = 'assets/video-audio/';
+    // Glas: lokalno iz `assets/video-audio/` (gitignored, ne ide u deploy), drugdje iz javnog bucketa
+    // `video-audio` (supabase/v1-video-audio.sql; puni ga `scripts/video-glas-upload.js`).
+    var AUDIO_DIR = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+        ? 'assets/video-audio/'
+        : 'https://naxjubnedhrbhsuasayu.supabase.co/storage/v1/object/public/video-audio/';
     var _indeks = null;   // Promise<{ <sha1>: <mapa> }>
     var _red = 0;         // svaki izgovor/utišavanje dobiva broj; zakašnjeli odgovor starog se odbacuje
     var _audio = null;    // JEDAN element: iOS otključava element dodirom, novi bi opet bio zaključan
