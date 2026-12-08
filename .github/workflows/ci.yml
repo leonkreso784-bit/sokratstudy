@@ -11,8 +11,11 @@ on:
     branches: ['**']
 
 # Otkaži zastarjele runove iste grane (štedi minute, brži feedback).
+# ⚠️ Grupa je IME GRANE, ne `github.ref` (BUG-059, 08.12.): push grane i PR iz nje imaju RAZLIČIT
+# ref (`refs/heads/x` vs `refs/pull/N/merge`), pa su se vrtjela DVA runa istodobno — i dva `authed`
+# posla na ISTOM staging adminu mijenjala su mu lozinku, sliku, povijest i objave jedan drugome.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -170,6 +173,11 @@ jobs:
   # branu umjesto da se tiho preskoči.
   authed:
     name: Authed admin suite (positive path)
+    # Jedan staging račun = JEDAN authed posao u cijelom repozitoriju (BUG-059): različite grane
+    # čekaju u redu, ne vrte se usporedo. Bez otkazivanja — prekinut posao ostavlja nered na računu.
+    concurrency:
+      group: authed-staging
+      cancel-in-progress: false
     runs-on: ubuntu-24.04  # pin: ubuntu-latest = 26.04 od 19.10.2026, a Playwright na njemu ne instalira Chromium
     timeout-minutes: 25
     steps:

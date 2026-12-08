@@ -17,6 +17,24 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-059 — Authed CI je padao „nasumično": dva posla na istom staging računu + nered prekinutih runova
+**Simptom:** u `Authed admin suite` padaju RAZLIČITI testovi profila iz runa u run (`profile-images`, `profile-jezik` ③,
+`profile-shelf` ⑤, `wipe-history`, `publish-rpc`); ponovljen sam → zelen. Leon (08.12.): *„moramo skužiti zašto se ovo
+događa i o tome početi voditi računa"*. Bilježeno od PR #14 (04.12.) kao kandidat u BACKLOG-u, ali nije riješeno.
+**Uzrok (dva, oba izmjerena):** ① `concurrency` grupa CI-ja bila je `github.ref` — push grane (`refs/heads/x`) i PR iz nje
+(`refs/pull/N/merge`) imaju RAZLIČIT ref, pa su se vrtjela **dva runa istodobno**, a dva authed posla na **istom** staging
+adminu mijenjala su mu lozinku, sliku, povijest i objave jedan drugome. ② `cancel-in-progress` prekida run usred testa,
+PRIJE njegovog `finally`; testovi slika vraćaju ZATEČENO stanje, pa jednom ostavljena slika ostaje zauvijek — a uz sliku
+profil crta dvaput (4 čitanja umjesto 2, obrisana poruka o lozinki). 07.12. je ta slika srušila 2 testa na svakoj grani.
+**Popravak:** grupa = IME GRANE (`head_ref || ref_name`) → push i PR iste grane su jedan run; authed posao ima globalnu grupu
+`authed-staging` bez otkazivanja → u cijelom repozitoriju jedan authed posao naraz; `tests/auth.setup.js` na STAGINGU prije
+runa skida ostatke (avatar/naslovna, datoteke, preslik). **Brana:** `tests/unit/ci-souglasje.test.js` (oba osigurača u `ci.yml`).
+⚠️ **Treći korisnik istog računa je LOKALNI puni skup:** `npm run test:responsive` uz `STAGING_*` u `.env` vrti i
+`authenticated` projekt — 08.12. se sudario s CI-jem (4 pada lokalno, ponovljeni CI otkazan). Lokalni authed skup se NE vrti
+dok CI na stagingu radi (`gh run list --status in_progress`).
+**Pouka:** „ponovi pa zeleno" nije popravak — dvaput isti obrazac znači uzrok koji treba IZMJERITI, ne zaobići.
+
+
 ### BUG-056 — „Odaberi kategoriju za učenje" nije radilo ništa: `nav.category` se pisao, a čitao ga nitko
 
 - Status: ✅ **riješen na grani `fix/kategorija-quick-start` 2026-11-27** (nije na produkciji) · Težina: **visok**

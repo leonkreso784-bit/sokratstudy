@@ -3,13 +3,6 @@
 > Ovdje skupljamo ideje da se ne izgube. Nije obaveza — kad ideja sazri, seli se u
 > [ROADMAP.md](../plan/ROADMAP.md) kao milestone/korak. Prioritet: 🔥 visok · ➖ srednji · 💤 nekad.
 
-> ### ➖ 2026-12-04 — CI: dva `Authed admin suite` istovremeno na ISTOM staging računu
-> Push na granu s otvorenim PR-om pokreće **dva** runa (push + pull_request) koji u istoj sekundi vrte admin skup protiv
-> istog staging korisnika → padaju **različiti** testovi profila (PR #14: `profile-images` ② i `profile-jezik` ③ u jednom,
-> `profile-images` ⑥ u drugom); ponovljen sam → zelen. Isti obrazac 04.12. na `c3f7d3fe` (`wipe-history`).
-> **Kandidati:** `concurrency` grupa za authed job (jedan po grani) ili authed samo na `pull_request`. Do tada: pad u authed
-> skupu prvo usporedi s paralelnim runom pa ponovi sam — ne proglašavaj kvar dok isti test ne padne dvaput.
-
 > ### 🔥 2026-12-04 — OZNAKA JEZIKA GRADIVA na karticama programa i predmeta — **OBEĆANO KORISNIKU**
 > **Povod:** studentica FMTU-a javila se preko kontakt-obrasca: otvorila je „Hospitality Management" i dobila gradivo
 > na engleskom, a njezin se program predaje na hrvatskom. **Nije bug ni njezina greška:** isti stvarni program postoji
