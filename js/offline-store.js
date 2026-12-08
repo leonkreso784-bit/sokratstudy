@@ -180,6 +180,7 @@
     const imena = ['study'];
     if (f.blindMap) imena.push('blind-map');
     if (f.exercises) imena.push('exercises');
+    imena.push('video');   // ADR-045: mali paket; ima li predmet videe zna tek sadržaj, ne katalog
     // ⚠️ BUG-045: vraća se PROMISE i `download()` ga ČEKA prije nego napiše „ready". Do popravka
     // je poziv bio fire-and-forget, pa je potvrda „Saved to device" stizala dok su se skripte
     // načina učenja još skidale — korisnik koji odmah uključi zrakoplovni način dobio bi gradivo

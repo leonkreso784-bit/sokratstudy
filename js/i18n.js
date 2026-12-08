@@ -24,6 +24,24 @@
     'nav.fill': { en: 'Fill', hr: 'Dopuni' },
     'nav.progress': { en: 'Progress', hr: 'Napredak' },
     'nav.map': { en: 'Map', hr: 'Karta' },
+    'nav.video': { en: 'Video', hr: 'Video' },
+    'video.title': { en: 'Lesson videos', hr: 'Videi lekcije' },
+    'video.none': { en: 'This lesson has no videos yet.', hr: 'Ova lekcija još nema videa.' },
+    'video.list': { en: 'Videos in this lesson', hr: 'Videi u ovoj lekciji' },
+    'video.scenes': { en: '{n} scenes', hr: 'scena: {n}' },
+    'video.count': { en: '{n} / {total}', hr: '{n} / {total}' },
+    'video.play': { en: 'Play', hr: 'Pokreni' },
+    'video.pause': { en: 'Pause', hr: 'Pauza' },
+    'video.replay': { en: 'Replay', hr: 'Pogledaj ponovno' },
+    'video.prev': { en: 'Previous scene', hr: 'Prethodna scena' },
+    'video.next': { en: 'Next scene', hr: 'Sljedeća scena' },
+    'video.term': { en: 'Term', hr: 'Pojam' },
+    'video.check': { en: 'Check yourself', hr: 'Provjeri se' },
+    'video.remember': { en: 'Remember', hr: 'Zapamti' },
+    'video.correct': { en: 'Correct!', hr: 'Točno!' },
+    'video.wrong': { en: 'Not quite.', hr: 'Nije točno.' },
+    'video.soundOn': { en: 'Turn on voice', hr: 'Uključi glas' },
+    'video.soundOff': { en: 'Turn off voice', hr: 'Isključi glas' },
     'nav.exercises': { en: 'Exercises', hr: 'Vježbe' },
 
     // a11y imena skrolabilnih regija (MREŽA B3c) — čita ih čitač ekrana, ne ekran
@@ -168,6 +186,8 @@
     // F3/2 cigla 4b: ime slike u gradivu (čitač ekrana) i opis slike koja ga nema (natpis preglednika).
     'learn.openImage': { en: 'Open image: {alt}', hr: 'Otvori sliku: {alt}' },
     'learn.image': { en: 'Learn image', hr: 'Slika' },
+    'learn.noContent': { en: 'No content available. Please select a lesson.', hr: 'Nema sadržaja. Odaberi lekciju.' },
+    'learn.noCategories': { en: 'No categories found in this lesson.', hr: 'U ovoj lekciji još nema sadržaja.' },
 
     // Flashcards
     'fc.title': { en: 'Flashcards', hr: 'Kartice' },

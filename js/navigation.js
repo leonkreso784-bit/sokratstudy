@@ -1488,6 +1488,26 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     const subjectLessonMap = lessonCategoryMap[subjectId];
     AppState.nav.data = getStudyData(fullData, subjectLessonMap && subjectLessonMap[lessonId]);
 
+    // VIDEO S/2 (ADR-045): PRAZAN osobni materijal nema što učiti — prikaz za učenje mu je nudio
+    // „Brzi kviz (10 pitanja)" nad nula pitanja. Ide u editor, gdje se sadržaj i piše — ALI SAMO
+    // kad ga je korisnik upravo dodirnuo (`learnNode`). Vraćanje zadnje pozicije (sinkronizirano
+    // s računom) ostaje na „Nema sadržaja": aplikacija koja sama odvede u editor usred druge
+    // stranice srušila je profil i radionicu u authed brani (CI, 07.12.).
+    let naDodir = false;
+    try { naDodir = sessionStorage.getItem('sokrat-dodir-materijala') === '1'; sessionStorage.removeItem('sokrat-dodir-materijala'); } catch (e) { /* privatni mod */ }
+    if (naDodir && subject._node && !Object.keys(AppState.nav.data || {}).length) {
+        location.replace('editor.html?node=' + encodeURIComponent(subject._nodeId));
+        return;
+    }
+
+    // VIDEO V/3 (ADR-045): tab „Video" postoji samo kad lekcija ima kratke videe — odlučuju PODACI,
+    // ne katalog-flag (videi stižu kategoriju po kategoriju, pilot je jedan predmet).
+    const imaVideo = Object.keys(AppState.nav.data || {}).some((k) => {
+        const kat = AppState.nav.data[k];
+        return kat && Array.isArray(kat.shorts) && kat.shorts.length > 0;
+    });
+    setNavButtonVisible('videoNavBtn', 'videoMobileBtn', imaVideo);
+
     // K2b: `#studyBreadcrumb` je obrisan — pisao je „Predmet > Lekcije" dok je globalni
     // drugi red već crtao `Predmeti › Predmet › Lekcija`, i to kao NAVIGACIJU, a ovaj je
     // bio samo tekst. Naslov lekcije ostaje: to je naslov STRANICE, ne putanja.
@@ -1637,6 +1657,8 @@ function switchSection(section) {
         // razriješi ODMAH — a tada skripta koja ga definira još nije stigla, pa je to
         // ReferenceError, ne odgođeni poziv. (Uhvaćeno dim-testom pri samoj selidbi.)
         SokratLoad.paket('blind-map').then(function () { initBlindMap(); }).catch(pakerPao);
+    } else if (section === 'video') {
+        SokratLoad.paket('video').then(function () { initVideo(); }).catch(pakerPao);
     } else if (section === 'exercises') {
         SokratLoad.paket('exercises')
             .then(function () { if (typeof initExercises === 'function') initExercises(); })

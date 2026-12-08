@@ -98,10 +98,36 @@ test('authenticate as admin', async ({ page }) => {
     'is_admin() = false\n'
       + '   projekt : ' + result.url + '\n'
       + '   prijavljen: ' + result.signedInAs + '  (uid ' + result.uid + ')\n'
-      + '   rpcError : ' + (result.rpcError || '(nema)') + '\n'
+      + '   rpcError : ' + (result.rpcError || '(nema)') + '\n'
+
       + '   pokusaja : ' + result.pokusaja + ' (ponavlja se zbog utrke s izdavanjem tokena)\n'
       + '   → ako je projekt PROD, override nije primljen; ako je STAGING, provjeri profiles.role'
   ).toBeTruthy();
+
+  // ČISTO POLAZIŠTE (BUG-059, 08.12.): otkazan ili srušen run prekine test PRIJE njegovog `finally`,
+  // a testovi slika vraćaju ZATEČENO stanje — pa jednom ostavljena slika ostaje zauvijek. Sa slikom
+  // profil crta dvaput, a to je rušilo testove lozinke i police koji sa slikama nemaju veze.
+  // Zato setup prije svakog runa skine ostatke s testnog admina — ISKLJUČIVO na stagingu.
+  const ciscenje = await page.evaluate(async () => {
+    const url = (window.__SOKRAT_SUPABASE__ || {}).url || '';
+    if (!/czljmvigkgiajzjxtndq/.test(url)) return ['preskočeno — nije staging'];
+    const c = SokratAuth.getClient();
+    const { data: { user } } = await c.auth.getUser();
+    const out = [];
+    const { data: red } = await c.from('profile_identity').select('avatar_path, cover_path').eq('user_id', user.id).maybeSingle();
+    for (const vrsta of ['avatar', 'cover']) {
+      if (red && red[vrsta + '_path']) {
+        const r = await c.rpc('set_profile_image', { p_kind: vrsta, p_path: null });
+        out.push(vrsta + (r.error ? ' ✗ ' + r.error.message : ''));
+      }
+      const { data: dat } = await c.storage.from('profile-images').list(user.id + '/' + vrsta);
+      const imena = (dat || []).filter((x) => x && x.name && !x.name.startsWith('.')).map((x) => user.id + '/' + vrsta + '/' + x.name);
+      if (imena.length) { await c.storage.from('profile-images').remove(imena); out.push(vrsta + ' datoteka ×' + imena.length); }
+    }
+    if ((user.user_metadata || {}).avatar_path) { await c.auth.updateUser({ data: { avatar_path: null } }); out.push('preslik avatara'); }
+    return out;
+  });
+  if (ciscenje.length) console.log('[auth.setup] čisto polazište: ' + ciscenje.join(', '));
 
   // Pričekaj da SDK perzistira sesiju u localStorage prije snimanja.
   await page.waitForFunction(

@@ -4,6 +4,251 @@
     "name": "Preliminaries",
     "icon": "fa-compass",
     "color": "#38bdf8",
+    "shorts": [
+      {
+        "id": "prelim-scarcity",
+        "title": "Scarcity and the economic way of thinking",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "What is economics?",
+            "subtitle": "Scarcity and efficiency",
+            "narration": "Economics is about choices. Let us see why every hotel, country and student has to make them."
+          },
+          {
+            "t": "pojam",
+            "term": "Economics",
+            "def": "The study of how societies use scarce resources to produce valuable goods and services and distribute them among people.",
+            "narration": "Economics studies how societies use scarce resources to produce goods and services and share them out."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Two key elements",
+            "items": [
+              "Scarcity: resources are limited",
+              "Efficiency: getting the most from them"
+            ],
+            "narration": "The two pillars are scarcity, because resources are limited, and efficiency, which means getting the most out of them."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Three questions every economy answers",
+            "items": [
+              "What to produce",
+              "How to produce it",
+              "For whom to produce it"
+            ],
+            "narration": "Every economy must answer three questions: what to produce, how to produce it, and for whom."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "A hotel owner chooses",
+            "tekst": "One building, many uses: rooms, a restaurant or a conference hall.",
+            "likovi": [
+              {
+                "lik": "poduzetnik",
+                "poza": "stoji",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "zgrada",
+                "natpis": "HOTEL"
+              }
+            ],
+            "narration": "A hotel owner has limited space and money. Rooms, restaurant or conference hall? Scarcity forces a choice."
+          },
+          {
+            "t": "pitanje",
+            "question": "Which two ideas are the pillars of economics?",
+            "options": [
+              "Inflation and profit",
+              "Scarcity and efficiency",
+              "Supply and tax",
+              "Rent and wages"
+            ],
+            "correct": 1,
+            "explain": "Resources are limited, scarcity, and we want the most from them, efficiency.",
+            "narration": "Which two ideas are the pillars of economics?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Scarcity means limited resources",
+              "Efficiency means getting the most",
+              "Three questions: what, how, for whom"
+            ],
+            "narration": "In short: scarcity forces choices, efficiency guides them, and every economy asks what, how and for whom."
+          }
+        ]
+      },
+      {
+        "id": "prelim-ppf",
+        "title": "The production-possibility frontier",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The PPF",
+            "subtitle": "What an economy can produce",
+            "narration": "The production possibility frontier shows the limits of what an economy can produce."
+          },
+          {
+            "t": "pojam",
+            "term": "Production-possibility frontier",
+            "def": "Shows the maximum output of two goods an economy can produce with its given technology and inputs of land, labor and capital.",
+            "narration": "The PPF shows the maximum output of two goods that an economy can make with its technology and inputs."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Where is the point?",
+            "items": [
+              "On the frontier: productively efficient",
+              "Inside: inefficient, idle resources",
+              "Outside: currently unattainable"
+            ],
+            "narration": "A point on the frontier is productively efficient. Inside means idle resources. Outside is not reachable today."
+          },
+          {
+            "t": "pojam",
+            "term": "Opportunity cost",
+            "def": "The other good given up. Because resources are not equally good at everything, it rises as you specialize, so the frontier bows outward.",
+            "narration": "Opportunity cost is the other good you give up. It rises as you specialize, which is why the frontier bows outward."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Growth",
+            "tekst": "More inputs or better technology shift the whole PPF outward.",
+            "likovi": [
+              {
+                "lik": "profesorica",
+                "poza": "pokazuje",
+                "raspolozenje": "sretan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "graf",
+                "natpis": "PPF"
+              }
+            ],
+            "narration": "More inputs or better technology shift the whole frontier outward, so the economy can produce more of both goods."
+          },
+          {
+            "t": "pitanje",
+            "question": "What shifts the whole PPF outward?",
+            "options": [
+              "A move along the frontier",
+              "Idle resources",
+              "More inputs or better technology",
+              "A higher nominal price"
+            ],
+            "correct": 2,
+            "explain": "Growth from more inputs or better technology shifts the entire frontier outward.",
+            "narration": "What shifts the whole PPF outward?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "On the frontier means efficient",
+              "Opportunity cost rises as you specialize",
+              "Growth shifts the PPF outward"
+            ],
+            "narration": "To remember: points on the frontier are efficient, opportunity cost rises with specialization, and growth shifts the frontier outward."
+          }
+        ]
+      },
+      {
+        "id": "prelim-prices",
+        "title": "Positive, normative and real prices",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Thinking like an economist",
+            "subtitle": "Facts, opinions and prices",
+            "narration": "Economists separate facts from opinions and compare prices carefully across years."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Positive",
+              "title": "What is",
+              "text": "Describes facts that can be tested."
+            },
+            "right": {
+              "label": "Normative",
+              "title": "What ought to be",
+              "text": "Expresses value judgments."
+            },
+            "narration": "Positive economics describes what is and can be tested. Normative economics says what ought to be and is a value judgment."
+          },
+          {
+            "t": "pitanje",
+            "question": "Which statement is normative?",
+            "options": [
+              "A carbon tax cuts emissions",
+              "We should tax carbon",
+              "Emissions fell last year",
+              "Taxes raise revenue"
+            ],
+            "correct": 1,
+            "explain": "The word should expresses a value judgment, so it is normative. The others are testable facts.",
+            "narration": "Which statement is normative?"
+          },
+          {
+            "t": "pojam",
+            "term": "Real vs. nominal price",
+            "def": "A nominal price is measured in current money. A real price is adjusted for inflation so prices can be compared across years.",
+            "narration": "A nominal price is in current money. A real price is adjusted for inflation so you can compare across years."
+          },
+          {
+            "t": "formula",
+            "latex": "\\text{Real price} = \\text{Nominal price} \\times \\frac{\\text{CPI}_{base}}{\\text{CPI}_{current}}",
+            "label": "Adjusting for inflation",
+            "example": "Use the price index of the base year over the current year",
+            "narration": "Real price equals the nominal price times the base year C P I divided by the current C P I."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Room rates over time",
+            "tekst": "A room rate of 100 today is not the same as 100 ten years ago.",
+            "likovi": [
+              {
+                "lik": "recepcionar",
+                "poza": "pokazuje",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "racun",
+                "natpis": "RATE"
+              },
+              {
+                "p": "graf",
+                "natpis": "CPI"
+              }
+            ],
+            "narration": "A hotel room rate in nominal terms can rise while the real price falls. Inflation adjustment tells the true story."
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Positive describes, normative judges",
+              "Real price is adjusted for inflation",
+              "Compare years with the price index"
+            ],
+            "narration": "In short: positive describes, normative judges, and real prices let us compare across years."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "qzfsgi",
@@ -236,6 +481,228 @@
     "name": "The Basics of Supply & Demand",
     "icon": "fa-scale-balanced",
     "color": "#0ea5e9",
+    "shorts": [
+      {
+        "id": "sd-curves",
+        "title": "Demand, supply and equilibrium",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Supply and demand",
+            "subtitle": "Where the market settles",
+            "narration": "Let us see how a market finds its price, using a hotel in the high season."
+          },
+          {
+            "t": "pojam",
+            "term": "Demand",
+            "def": "How much of a good buyers will purchase at each price, other things equal. Quantity demanded rises as price falls.",
+            "narration": "Demand says how much buyers purchase at each price. When price falls, quantity demanded rises."
+          },
+          {
+            "t": "pojam",
+            "term": "Equilibrium",
+            "def": "The market-clearing price where quantity demanded equals quantity supplied. Above it there is a surplus, below it a shortage.",
+            "narration": "Equilibrium is the price where quantity demanded equals quantity supplied. Above it you get a surplus, below it a shortage."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Season price",
+            "tekst": "Too many empty rooms means the price is too high; a full house means it is too low.",
+            "likovi": [
+              {
+                "lik": "recepcionar",
+                "poza": "pokazuje",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "graf",
+                "natpis": "DEMAND"
+              }
+            ],
+            "narration": "If a hotel has empty rooms, its price is above equilibrium. If it is always full and turns people away, the price is too low."
+          },
+          {
+            "t": "pitanje",
+            "question": "If demand rises and supply stays the same, what happens?",
+            "options": [
+              "Price falls",
+              "Price and quantity both rise",
+              "Price rises, quantity falls",
+              "Nothing changes"
+            ],
+            "correct": 1,
+            "explain": "A rightward shift of demand raises both the equilibrium price and the quantity.",
+            "narration": "If demand rises and supply stays the same, what happens?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Equilibrium means Qd equals Qs",
+              "Above it: surplus, below it: shortage",
+              "Demand up raises price and quantity"
+            ],
+            "narration": "To sum up: equilibrium clears the market, a surplus pushes price down, a shortage pushes it up."
+          }
+        ]
+      },
+      {
+        "id": "sd-shift",
+        "title": "Movement along vs. shift of a curve",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The number one exam trap",
+            "subtitle": "Movement or shift?",
+            "narration": "The most common exam mistake: mixing up a movement along a curve with a shift of the curve."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Movement",
+              "title": "Own price changes",
+              "text": "The good's own price changes, so we move along the same curve."
+            },
+            "right": {
+              "label": "Shift",
+              "title": "Anything else changes",
+              "text": "Income, related prices, tastes, technology or taxes move the whole curve."
+            },
+            "narration": "Only the good's own price causes a movement. Any other factor shifts the whole curve."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Shifters of demand and supply",
+            "items": [
+              "Income and prices of related goods",
+              "Tastes and expectations",
+              "Technology and input costs",
+              "Taxes and subsidies"
+            ],
+            "narration": "Income, related prices, tastes, technology and taxes all shift curves."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "A tourist boom",
+            "tekst": "More tourists arrive; the demand for hotel rooms moves.",
+            "likovi": [
+              {
+                "lik": "turistkinja",
+                "poza": "mase",
+                "raspolozenje": "sretan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "kutije",
+                "natpis": "ROOMS"
+              }
+            ],
+            "narration": "When more tourists arrive, demand for hotel rooms shifts to the right. The price did not cause it, so it is a shift."
+          },
+          {
+            "t": "pitanje",
+            "question": "A rise in consumers' income does what to the demand curve of a normal good?",
+            "options": [
+              "Moves along it",
+              "Shifts it",
+              "Nothing",
+              "Flattens supply"
+            ],
+            "correct": 1,
+            "explain": "Income is a factor other than the good's own price, so the whole curve shifts.",
+            "narration": "A rise in consumers income does what to the demand curve of a normal good?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Own price change is a movement",
+              "Any other factor is a shift",
+              "Do not mix them up"
+            ],
+            "narration": "In short: own price means movement, anything else means shift."
+          }
+        ]
+      },
+      {
+        "id": "sd-elasticity",
+        "title": "Price elasticity of demand",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Elasticity",
+            "subtitle": "How sensitive is demand to price?",
+            "narration": "Elasticity tells us how strongly buyers react when the price changes."
+          },
+          {
+            "t": "formula",
+            "latex": "E_p = \\frac{\\%\\Delta Q}{\\%\\Delta P}",
+            "label": "Price elasticity of demand",
+            "example": "Usually negative, so we quote the absolute value",
+            "narration": "The price elasticity of demand is the percentage change in quantity divided by the percentage change in price."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Reading the absolute value",
+            "items": [
+              "Greater than 1: elastic",
+              "Less than 1: inelastic",
+              "Equal to 1: unit elastic"
+            ],
+            "narration": "If the absolute value is above one, demand is elastic. Below one is inelastic. Exactly one is unit elastic."
+          },
+          {
+            "t": "formula",
+            "latex": "E_p = \\frac{-40\\%}{20\\%} = -2",
+            "label": "Midpoint example",
+            "example": "Price 90 to 110, quantity 240 to 160",
+            "narration": "Price rises from ninety to one hundred ten and quantity falls from two hundred forty to one hundred sixty. The midpoint changes are twenty per cent and minus forty per cent, so elasticity is minus two."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Elastic",
+              "title": "Cut price, revenue up",
+              "text": "Buyers react strongly to price changes."
+            },
+            "right": {
+              "label": "Inelastic",
+              "title": "Cut price, revenue down",
+              "text": "Buyers hardly react to price changes."
+            },
+            "narration": "If demand is elastic, a price cut raises revenue. If it is inelastic, a price cut lowers revenue."
+          },
+          {
+            "t": "pitanje",
+            "question": "Absolute elasticity is 2. What does a 1% price rise do to quantity?",
+            "options": [
+              "Cuts it by about 0.5%",
+              "Cuts it by about 2%",
+              "Raises it by 2%",
+              "No change"
+            ],
+            "correct": 1,
+            "explain": "An elasticity of 2 in absolute value means quantity falls about 2% for each 1% price rise.",
+            "narration": "Absolute elasticity is 2. What does a one per cent price rise do to quantity?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Elasticity equals percent change in Q over percent change in P",
+              "Midpoint method gives the same answer both ways",
+              "Elastic: price cut raises revenue"
+            ],
+            "narration": "In short: compute the percentages from midpoints, then compare the absolute value with one."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "al8xpd",
@@ -500,6 +967,153 @@
     "name": "Consumer Behavior",
     "icon": "fa-user",
     "color": "#6366f1",
+    "shorts": [
+      {
+        "id": "cb-preferences",
+        "title": "Preferences and indifference curves",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Consumer theory",
+            "subtitle": "Preferences and indifference curves",
+            "narration": "How does a guest decide what to buy? It starts with preferences."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Three assumptions about preferences",
+            "items": [
+              "Complete: any two baskets can be ranked",
+              "Transitive: consistent rankings",
+              "More is better"
+            ],
+            "narration": "We assume preferences are complete, transitive, and that more is better."
+          },
+          {
+            "t": "pojam",
+            "term": "Indifference curve",
+            "def": "Joins all baskets that give equal satisfaction. Higher curves are preferred and curves never cross.",
+            "narration": "An indifference curve joins baskets that give the same satisfaction. Higher curves are better, and curves never cross."
+          },
+          {
+            "t": "formula",
+            "latex": "MRS = -\\frac{\\Delta C}{\\Delta F} = \\frac{MU_F}{MU_C}",
+            "label": "Marginal rate of substitution",
+            "example": "Slope of the indifference curve, in absolute value",
+            "narration": "The marginal rate of substitution is minus delta C over delta F, which equals the marginal utility of F over the marginal utility of C."
+          },
+          {
+            "t": "pitanje",
+            "question": "Why are indifference curves convex?",
+            "options": [
+              "MRS diminishes",
+              "Income is falling",
+              "Prices are rising",
+              "More is not better"
+            ],
+            "correct": 0,
+            "explain": "The more of a good you have, the less of the other good you will give up for one more unit: the MRS diminishes.",
+            "narration": "Why are indifference curves convex?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Complete, transitive, more is better",
+              "Curves never cross",
+              "Slope is the MRS, which diminishes"
+            ],
+            "narration": "In short: indifference curves are ranked, never cross, and bow inward because the MRS diminishes."
+          }
+        ]
+      },
+      {
+        "id": "cb-optimum",
+        "title": "Budget line and the consumer optimum",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Choosing the best basket",
+            "subtitle": "Budget line and tangency",
+            "narration": "Now we combine what guests want with what they can afford."
+          },
+          {
+            "t": "formula",
+            "latex": "P_F F + P_C C = I",
+            "label": "Budget line",
+            "example": "Slope equals minus P_F over P_C",
+            "narration": "The budget line says price of F times F plus price of C times C equals income. Its slope is minus the price ratio."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Income change",
+              "title": "Parallel shift",
+              "text": "More income moves the budget line outward in parallel."
+            },
+            "right": {
+              "label": "Price change",
+              "title": "Pivot",
+              "text": "A change in one price rotates the line around the other axis."
+            },
+            "narration": "A change in income shifts the line in parallel. A change in one price pivots it."
+          },
+          {
+            "t": "formula",
+            "latex": "MRS = \\frac{P_F}{P_C}",
+            "label": "Consumer optimum",
+            "example": "Equivalent to MU_F / P_F = MU_C / P_C",
+            "narration": "The optimum is where the budget line is tangent to an indifference curve: the M R S equals the price ratio."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "trgovina",
+            "naslov": "Choosing a menu",
+            "tekst": "A diner splits a fixed budget between food and drinks.",
+            "likovi": [
+              {
+                "lik": "kupac",
+                "poza": "stoji",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "novac",
+                "natpis": "BUDGET"
+              },
+              {
+                "p": "kasa",
+                "natpis": "MENU"
+              }
+            ],
+            "narration": "A diner with a fixed budget splits it between food and drinks, until the last dollar gives the same extra satisfaction in each."
+          },
+          {
+            "t": "pitanje",
+            "question": "What holds at the consumer's optimum?",
+            "options": [
+              "MRS equals the price ratio",
+              "Income is zero",
+              "MU of each good is equal",
+              "The budget line crosses the curve"
+            ],
+            "correct": 0,
+            "explain": "At the tangency the MRS equals the price ratio, so marginal utility per dollar is equal across goods.",
+            "narration": "What holds at the consumers optimum?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Budget line has slope minus price ratio",
+              "Optimum: MRS equals price ratio",
+              "Equal marginal utility per dollar"
+            ],
+            "narration": "To remember: pick the basket where the budget line touches the highest indifference curve, so MRS equals the price ratio."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "7kwaq6",
@@ -713,6 +1327,205 @@
     "name": "Individual & Market Demand",
     "icon": "fa-people-group",
     "color": "#8b5cf6",
+    "shorts": [
+      {
+        "id": "imd-derivation",
+        "title": "From consumer choice to demand",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Individual demand",
+            "subtitle": "Built from utility maximization",
+            "narration": "Where does a demand curve come from? From a consumer maximizing satisfaction."
+          },
+          {
+            "t": "pojam",
+            "term": "Individual demand curve",
+            "def": "When a good's price drops, the budget line pivots outward and the optimal basket moves to a larger quantity. Every point is a utility-maximizing choice.",
+            "narration": "When a price drops, the budget line pivots outward and the best basket has more of the good. Each point on demand is an optimal choice."
+          },
+          {
+            "t": "pojam",
+            "term": "Engel curve",
+            "def": "Traces the optimal quantity as INCOME changes. It rises for normal goods and falls for inferior goods.",
+            "narration": "The Engel curve traces quantity as income changes. It rises for normal goods and falls for inferior goods."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Normal good",
+              "title": "Income up, buy more",
+              "text": "The Engel curve slopes upward."
+            },
+            "right": {
+              "label": "Inferior good",
+              "title": "Income up, buy less",
+              "text": "The Engel curve slopes downward."
+            },
+            "narration": "A normal good is bought more when income rises. An inferior good is bought less."
+          },
+          {
+            "t": "pitanje",
+            "question": "An Engel curve shows quantity bought as which variable changes?",
+            "options": [
+              "The good's own price",
+              "Income",
+              "Tastes",
+              "Rival prices"
+            ],
+            "correct": 1,
+            "explain": "The Engel curve traces the optimum as income changes, holding prices fixed.",
+            "narration": "An Engel curve shows quantity bought as which variable changes?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Demand comes from utility maximization",
+              "Engel curve: quantity versus income",
+              "Normal rises, inferior falls"
+            ],
+            "narration": "In short: demand is built from optimal choices, and the Engel curve links quantity to income."
+          }
+        ]
+      },
+      {
+        "id": "imd-effects",
+        "title": "Substitution and income effects",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Why demand slopes down",
+            "subtitle": "Two effects of a price change",
+            "narration": "A price change works through two channels at once."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Substitution",
+              "title": "Relatively cheaper",
+              "text": "Always buy more of the good whose price fell."
+            },
+            "right": {
+              "label": "Income",
+              "title": "Purchasing power",
+              "text": "Real purchasing power changes with the price."
+            },
+            "narration": "The substitution effect makes the cheaper good more attractive. The income effect changes real purchasing power."
+          },
+          {
+            "t": "pojam",
+            "term": "Inferior good",
+            "def": "For an inferior good the income effect opposes the substitution effect. For a normal good both push the same way.",
+            "narration": "For a normal good both effects push the same way. For an inferior good the income effect works against the substitution effect."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "trgovina",
+            "naslov": "Cheaper bread",
+            "tekst": "A fall in the price of bread leaves a shopper richer in real terms.",
+            "likovi": [
+              {
+                "lik": "kupac",
+                "poza": "drzi",
+                "raspolozenje": "sretan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "kutije",
+                "natpis": "BREAD"
+              }
+            ],
+            "narration": "When the price of a good falls, the shopper is better off in real terms. That is the income effect on top of the substitution effect."
+          },
+          {
+            "t": "pitanje",
+            "question": "Which effect always moves quantity opposite to the price change?",
+            "options": [
+              "Income effect",
+              "Substitution effect",
+              "Network effect",
+              "Engel effect"
+            ],
+            "correct": 1,
+            "explain": "The substitution effect always raises quantity when price falls, regardless of the type of good.",
+            "narration": "Which effect always moves quantity opposite to the price change?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Substitution effect: always opposite to price",
+              "Income effect: depends on the good",
+              "Inferior: effects oppose each other"
+            ],
+            "narration": "To remember: substitution always works against the price change, while the income effect depends on the type of good."
+          }
+        ]
+      },
+      {
+        "id": "imd-market",
+        "title": "Market demand, surplus and networks",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Market demand",
+            "subtitle": "Adding up the buyers",
+            "narration": "How do individual demands become the market?"
+          },
+          {
+            "t": "pojam",
+            "term": "Market demand",
+            "def": "The horizontal sum of all individual demand curves: at each price, add up everyone's quantity. More buyers make it flatter, more elastic.",
+            "narration": "Market demand is the horizontal sum of individual demands. At each price you add everyone's quantity."
+          },
+          {
+            "t": "pojam",
+            "term": "Consumer surplus",
+            "def": "The area below the demand curve and above the price: the extra value buyers get beyond what they pay.",
+            "narration": "Consumer surplus is the area under demand and above the price, the extra value buyers get beyond what they pay."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Bandwagon",
+              "title": "Others have it",
+              "text": "You want it because others have it."
+            },
+            "right": {
+              "label": "Snob",
+              "title": "Few have it",
+              "text": "You want it because few people do."
+            },
+            "narration": "Network externalities make demand depend on others. The bandwagon effect raises it, the snob effect lowers it."
+          },
+          {
+            "t": "pitanje",
+            "question": "How is the market demand curve obtained?",
+            "options": [
+              "Adding quantities at each price",
+              "Adding prices at each quantity",
+              "Averaging incomes",
+              "Subtracting supply"
+            ],
+            "correct": 0,
+            "explain": "It is the horizontal sum: at every price, add up the quantities that everyone demands.",
+            "narration": "How is the market demand curve obtained?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Market demand is the horizontal sum",
+              "Consumer surplus is area under demand above price",
+              "Bandwagon and snob effects"
+            ],
+            "narration": "In short: add quantities horizontally, measure surplus under demand, and remember network effects."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "cpcj6e",
@@ -903,6 +1716,170 @@
     "name": "Uncertainty & Consumer Behavior",
     "icon": "fa-dice",
     "color": "#f59e0b",
+    "shorts": [
+      {
+        "id": "unc-expected",
+        "title": "Expected value and variance",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Uncertainty",
+            "subtitle": "Expected value and risk",
+            "narration": "When outcomes are uncertain, we describe them with probabilities and payoffs."
+          },
+          {
+            "t": "formula",
+            "latex": "E(X) = \\sum_i p_i x_i",
+            "label": "Expected value",
+            "example": "Probability-weighted average of the payoffs",
+            "narration": "Expected value is the sum of each probability times its payoff."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "A sales job",
+            "tekst": "Pay is 1,500 with probability 0.5 and 500 with probability 0.5.",
+            "likovi": [
+              {
+                "lik": "studentica",
+                "poza": "stoji",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "novac",
+                "natpis": "1500 or 500"
+              }
+            ],
+            "narration": "A sales job pays fifteen hundred half the time and five hundred the other half. What is the expected income?"
+          },
+          {
+            "t": "formula",
+            "latex": "E(X) = 0.5 \\times 1500 + 0.5 \\times 500 = 1000",
+            "label": "Worked example",
+            "example": "Neither outcome equals 1000, yet that is the average",
+            "narration": "Half of fifteen hundred plus half of five hundred is one thousand, even though neither outcome equals one thousand."
+          },
+          {
+            "t": "formula",
+            "latex": "\\sigma^2 = \\sum_i p_i (x_i - E(X))^2",
+            "label": "Variance",
+            "example": "Measures how much outcomes differ",
+            "narration": "Variance measures variability: the probability-weighted squared distance from the expected value."
+          },
+          {
+            "t": "pitanje",
+            "question": "A job pays 400 with probability 0.5 and 200 with probability 0.5. Expected value?",
+            "options": [
+              "200",
+              "300",
+              "400",
+              "600"
+            ],
+            "correct": 1,
+            "explain": "0.5 times 400 plus 0.5 times 200 equals 200 plus 100, which is 300.",
+            "narration": "A job pays four hundred with probability one half and two hundred with probability one half. What is the expected value?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Expected value is probability-weighted payoff",
+              "Variance measures variability",
+              "Equal expected values can hide different risk"
+            ],
+            "narration": "In short: expected value is the average payoff, and variance tells you how risky it is."
+          }
+        ]
+      },
+      {
+        "id": "unc-attitudes",
+        "title": "Attitudes to risk and reducing risk",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Risk attitudes",
+            "subtitle": "Averse, neutral or loving",
+            "narration": "People differ in how they face risk, and utility shows how."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Marginal utility of income",
+            "items": [
+              "Risk averse: diminishing MU, prefers a sure thing",
+              "Risk neutral: constant MU, cares only about E(X)",
+              "Risk loving: increasing MU, prefers the gamble"
+            ],
+            "narration": "Risk averse people have diminishing marginal utility and prefer the sure thing. Risk neutral people care only about the expected value. Risk lovers prefer the gamble."
+          },
+          {
+            "t": "pojam",
+            "term": "Risk premium",
+            "def": "The maximum amount a risk-averse person would pay to avoid a risk.",
+            "narration": "The risk premium is the most a risk-averse person will pay to avoid a risk."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Three ways to reduce risk",
+            "items": [
+              "Diversification across uncorrelated choices",
+              "Insurance: small certain premium",
+              "Gathering more information"
+            ],
+            "narration": "Risk can be reduced by diversification, by insurance and by gathering more information."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Season risk",
+            "tekst": "A hotel owner buys insurance against a rainy summer.",
+            "likovi": [
+              {
+                "lik": "poduzetnik",
+                "poza": "pokazuje",
+                "raspolozenje": "smiren"
+              },
+              {
+                "lik": "racunovodja",
+                "poza": "sjedi",
+                "raspolozenje": "smiren"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "ugovor",
+                "natpis": "POLICY"
+              }
+            ],
+            "narration": "A seaside hotel owner pays a small certain premium to avoid a large uncertain loss from a rainy summer."
+          },
+          {
+            "t": "pitanje",
+            "question": "What defines a risk-averse person?",
+            "options": [
+              "Increasing marginal utility",
+              "Constant marginal utility",
+              "Diminishing marginal utility of income",
+              "Zero variance"
+            ],
+            "correct": 2,
+            "explain": "Diminishing marginal utility of income means they prefer a sure thing to a fair gamble.",
+            "narration": "What defines a risk averse person?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Averse: diminishing MU of income",
+              "Reduce risk: diversify, insure, inform",
+              "Higher return comes with higher risk"
+            ],
+            "narration": "To remember: risk aversion comes from diminishing marginal utility, and risk is reduced by diversification, insurance and information."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "pz4ghb",
@@ -1090,6 +2067,163 @@
     "name": "Production",
     "icon": "fa-industry",
     "color": "#10b981",
+    "shorts": [
+      {
+        "id": "prod-one-input",
+        "title": "Marginal and average product",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Production",
+            "subtitle": "One variable input",
+            "narration": "How does output respond when a restaurant adds staff to the same kitchen?"
+          },
+          {
+            "t": "formula",
+            "latex": "Q = F(K, L)",
+            "label": "Production function",
+            "example": "Maximum output from each combination of capital K and labor L",
+            "narration": "The production function gives the maximum output from each combination of capital and labor."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Short run",
+              "title": "At least one fixed",
+              "text": "Often capital is fixed."
+            },
+            "right": {
+              "label": "Long run",
+              "title": "All inputs vary",
+              "text": "Defined by flexibility, not by a calendar length."
+            },
+            "narration": "In the short run at least one input is fixed. In the long run all inputs can vary."
+          },
+          {
+            "t": "formula",
+            "latex": "AP_L = \\frac{Q}{L}, \\quad MP_L = \\frac{\\Delta Q}{\\Delta L}",
+            "label": "Average and marginal product",
+            "example": "MP cuts AP at the maximum of AP",
+            "narration": "Average product is output divided by labor. Marginal product is the extra output from one more worker."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Crowded kitchen",
+            "tekst": "The tenth cook adds less than the fifth: the kitchen is only so big.",
+            "likovi": [
+              {
+                "lik": "kuhar",
+                "poza": "radi",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "stroj",
+                "natpis": "KITCHEN"
+              }
+            ],
+            "narration": "In a fixed kitchen, each extra cook adds less than the one before. That is diminishing marginal returns."
+          },
+          {
+            "t": "pitanje",
+            "question": "When MP is above AP, what happens to AP?",
+            "options": [
+              "It rises",
+              "It falls",
+              "It stays flat",
+              "It becomes zero"
+            ],
+            "correct": 0,
+            "explain": "When the marginal product exceeds the average, the average is pulled up.",
+            "narration": "When M P is above A P, what happens to A P?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Short run: one input fixed",
+              "Diminishing marginal returns: MP eventually falls",
+              "MP cuts AP at its maximum"
+            ],
+            "narration": "In short: with a fixed input, marginal product eventually falls, and it crosses average product at the maximum of the average."
+          }
+        ]
+      },
+      {
+        "id": "prod-two-inputs",
+        "title": "Isoquants and returns to scale",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Two variable inputs",
+            "subtitle": "Isoquants and scale",
+            "narration": "What if a firm can vary both labor and capital?"
+          },
+          {
+            "t": "pojam",
+            "term": "Isoquant",
+            "def": "A curve showing all combinations of two inputs that give the same output.",
+            "narration": "An isoquant shows all combinations of capital and labor that give the same output."
+          },
+          {
+            "t": "formula",
+            "latex": "MRTS = -\\frac{\\Delta K}{\\Delta L} = \\frac{MP_L}{MP_K}",
+            "label": "Marginal rate of technical substitution",
+            "example": "Slope of the isoquant, in absolute value",
+            "narration": "The M R T S is how much capital you can give up for one more unit of labor, and equals M P of L over M P of K."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Perfect substitutes",
+              "title": "Straight isoquants",
+              "text": "Inputs replace each other at a constant rate."
+            },
+            "right": {
+              "label": "Fixed proportions",
+              "title": "L-shaped isoquants",
+              "text": "Inputs must be used in a fixed ratio."
+            },
+            "narration": "Special cases: perfect substitutes have straight isoquants, fixed proportions, called Leontief, have L-shaped ones."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Returns to scale: scale ALL inputs",
+            "items": [
+              "Increasing: output more than doubles",
+              "Constant: output exactly doubles",
+              "Decreasing: output less than doubles"
+            ],
+            "narration": "Returns to scale ask what happens to output when all inputs double. More than double is increasing, exactly double is constant, less is decreasing."
+          },
+          {
+            "t": "pitanje",
+            "question": "All inputs double and output less than doubles. This is:",
+            "options": [
+              "Increasing returns",
+              "Constant returns",
+              "Decreasing returns",
+              "Diminishing marginal returns"
+            ],
+            "correct": 2,
+            "explain": "Output rising by less than the scaling of all inputs is decreasing returns to scale.",
+            "narration": "All inputs double and output less than doubles. What is this?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Isoquant: same output, different inputs",
+              "MRTS is the isoquant slope",
+              "Returns to scale differ from diminishing returns"
+            ],
+            "narration": "To remember: isoquants show input trade-offs, and returns to scale scale all inputs together."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "hkrvcf",
@@ -1308,6 +2442,220 @@
     "name": "The Cost of Production",
     "icon": "fa-coins",
     "color": "#ef4444",
+    "shorts": [
+      {
+        "id": "cost-measures",
+        "title": "Short-run cost measures",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Costs",
+            "subtitle": "Fixed, variable, average and marginal",
+            "narration": "Let us build the cost curves of a restaurant."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Accounting",
+              "title": "Explicit costs",
+              "text": "Out-of-pocket expenses and depreciation."
+            },
+            "right": {
+              "label": "Economic",
+              "title": "Adds opportunity cost",
+              "text": "Also counts the owner's forgone salary."
+            },
+            "narration": "Economic cost adds the opportunity cost of all resources, such as the owner's forgone salary, to the accounting cost."
+          },
+          {
+            "t": "formula",
+            "latex": "TC = FC + VC, \\quad MC = \\frac{\\Delta TC}{\\Delta Q}",
+            "label": "Total and marginal cost",
+            "example": "Sunk costs are ignored in decisions",
+            "narration": "Total cost is fixed cost plus variable cost. Marginal cost is the extra cost of one more unit."
+          },
+          {
+            "t": "formula",
+            "latex": "ATC = \\frac{300}{10} = 30",
+            "label": "Worked example: Q = 10",
+            "example": "FC 100, VC 200: AFC 10, AVC 20, ATC 30",
+            "narration": "At ten units, fixed cost is one hundred and variable cost two hundred, so total cost is three hundred and average total cost is thirty."
+          },
+          {
+            "t": "pitanje",
+            "question": "At Q = 10, FC = 100 and VC = 200. What is AVC?",
+            "options": [
+              "10",
+              "20",
+              "30",
+              "300"
+            ],
+            "correct": 1,
+            "explain": "AVC equals variable cost divided by quantity: 200 divided by 10 equals 20.",
+            "narration": "At ten units, fixed cost is one hundred and variable cost is two hundred. What is average variable cost?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "TC equals FC plus VC",
+              "ATC equals AFC plus AVC",
+              "Ignore sunk costs"
+            ],
+            "narration": "In short: total cost is fixed plus variable, average total cost is average fixed plus average variable, and sunk costs are ignored."
+          }
+        ]
+      },
+      {
+        "id": "cost-curves",
+        "title": "Marginal cost and the average curves",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Cost curves",
+            "subtitle": "The U-shape and MC",
+            "narration": "Why do average cost curves look like a U?"
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Marginal and average costs",
+            "items": [
+              "ATC and AVC are U-shaped",
+              "MC cuts both at their minimum",
+              "AFC falls continuously"
+            ],
+            "narration": "ATC and AVC are U-shaped, and the marginal cost curve cuts both at their minimum. Average fixed cost always falls."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "MC below AVC",
+              "title": "Average falls",
+              "text": "While marginal cost is less than average, the average goes down."
+            },
+            "right": {
+              "label": "MC above AVC",
+              "title": "Average rises",
+              "text": "Once marginal cost exceeds the average, the average goes up."
+            },
+            "narration": "While M C is below the average, the average falls. Once M C is above it, the average rises."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Banquet hall",
+            "tekst": "Each extra guest costs less than the average until the hall fills up.",
+            "likovi": [
+              {
+                "lik": "konobar",
+                "poza": "stoji",
+                "raspolozenje": "smiren"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "graf",
+                "natpis": "COST"
+              }
+            ],
+            "narration": "Think of a banquet hall. As long as an extra guest costs less than the current average, the average cost per guest falls."
+          },
+          {
+            "t": "pitanje",
+            "question": "Where does MC cross the AVC curve?",
+            "options": [
+              "At its minimum",
+              "At its maximum",
+              "At zero output",
+              "Never"
+            ],
+            "correct": 0,
+            "explain": "MC cuts both AVC and ATC at their minimum points.",
+            "narration": "Where does M C cross the A V C curve?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "MC cuts ATC and AVC at their minimum",
+              "AFC keeps falling",
+              "ATC and AVC converge as output grows"
+            ],
+            "narration": "To remember: marginal cost crosses the averages at their lowest point."
+          }
+        ]
+      },
+      {
+        "id": "cost-long-run",
+        "title": "Long-run costs and economies of scale",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The long run",
+            "subtitle": "Cheapest input mix and scale",
+            "narration": "In the long run all inputs can change."
+          },
+          {
+            "t": "formula",
+            "latex": "MRTS = \\frac{w}{r}",
+            "label": "Cost-minimizing rule",
+            "example": "Same as MP_L / w = MP_K / r",
+            "narration": "The firm minimizes cost where the isoquant is tangent to the isocost line: the M R T S equals the wage over the rental rate of capital."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Economies of scale",
+              "title": "LAC falls",
+              "text": "Doubling output costs less than double."
+            },
+            "right": {
+              "label": "Diseconomies",
+              "title": "LAC rises",
+              "text": "Doubling output costs more than double."
+            },
+            "narration": "Economies of scale mean long-run average cost falls as output rises. Diseconomies mean it rises."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Scope",
+              "title": "Products together",
+              "text": "Cheaper to make several products together."
+            },
+            "right": {
+              "label": "Learning curve",
+              "title": "Cumulative experience",
+              "text": "Average cost falls as experience grows."
+            },
+            "narration": "Economies of scope make joint production cheaper. The learning curve lowers cost with experience, which is different from scale."
+          },
+          {
+            "t": "pitanje",
+            "question": "Long-run average cost rises as output grows. This is:",
+            "options": [
+              "Economies of scale",
+              "Diseconomies of scale",
+              "Economies of scope",
+              "The learning curve"
+            ],
+            "correct": 1,
+            "explain": "Rising long-run average cost is the definition of diseconomies of scale.",
+            "narration": "Long-run average cost rises as output grows. What is this called?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "MRTS equals w over r at the optimum",
+              "Scale: falling, constant, then rising LAC",
+              "Scope and learning lower costs further"
+            ],
+            "narration": "In short: minimize cost at the tangency, and watch economies and diseconomies of scale."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "x82xf9",
@@ -1526,6 +2874,235 @@
     "name": "Profit Maximization & Competitive Supply",
     "icon": "fa-bullseye",
     "color": "#0ea5e9",
+    "shorts": [
+      {
+        "id": "pm-mr-mc",
+        "title": "Profit maximization: MR equals MC",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Profit maximization",
+            "subtitle": "Where the last unit pays for itself",
+            "narration": "How much should a firm produce? Until the last unit just pays for itself."
+          },
+          {
+            "t": "formula",
+            "latex": "\\pi = TR - TC",
+            "label": "Profit",
+            "example": "Revenue minus total cost",
+            "narration": "Profit is total revenue minus total cost."
+          },
+          {
+            "t": "formula",
+            "latex": "MR = MC",
+            "label": "Profit-maximizing rule",
+            "example": "If MR exceeds MC, produce more; if less, produce less",
+            "narration": "Profit is highest where marginal revenue equals marginal cost."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "MR greater than MC",
+              "title": "Produce more",
+              "text": "The extra unit adds more revenue than cost."
+            },
+            "right": {
+              "label": "MR less than MC",
+              "title": "Produce less",
+              "text": "The extra unit costs more than it earns."
+            },
+            "narration": "If marginal revenue exceeds marginal cost, expand output. If it is lower, cut output."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "A restaurant decides",
+            "tekst": "Is one more table of guests worth it?",
+            "likovi": [
+              {
+                "lik": "poduzetnik",
+                "poza": "pokazuje",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "kalkulator",
+                "natpis": "MR = MC"
+              }
+            ],
+            "narration": "A restaurant owner asks whether another table of guests adds more revenue than cost. Stop when the two are equal."
+          },
+          {
+            "t": "pitanje",
+            "question": "At the profit-maximizing output, which condition holds?",
+            "options": [
+              "TR equals TC",
+              "MR equals MC",
+              "Price equals zero",
+              "AVC equals AFC"
+            ],
+            "correct": 1,
+            "explain": "Profit is maximized where marginal revenue equals marginal cost.",
+            "narration": "At the profit maximizing output, which condition holds?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Profit is TR minus TC",
+              "Maximize where MR equals MC",
+              "MR above MC: expand"
+            ],
+            "narration": "In short: keep producing while the extra unit adds more than it costs, and stop where MR equals MC."
+          }
+        ]
+      },
+      {
+        "id": "pm-price-taker",
+        "title": "The competitive firm and its supply",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The price taker",
+            "subtitle": "Competitive firm choices",
+            "narration": "Under perfect competition the firm cannot move the price."
+          },
+          {
+            "t": "pojam",
+            "term": "Price taker",
+            "def": "One of many sellers of a homogeneous product. It faces a horizontal demand curve, so P equals AR equals MR.",
+            "narration": "A price taker sells a homogeneous product among many sellers, so it faces a horizontal demand curve and price equals marginal revenue."
+          },
+          {
+            "t": "formula",
+            "latex": "P = MR = MC \\Rightarrow 20 = 2Q \\Rightarrow Q = 10",
+            "label": "Choosing output",
+            "example": "Price 20, MC equals 2Q; at price 30 output is 15",
+            "narration": "With price twenty and marginal cost two Q, set twenty equal to two Q, so output is ten. At price thirty, output is fifteen."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Price covers AVC",
+              "title": "Keep producing",
+              "text": "Supply along MC above minimum AVC."
+            },
+            "right": {
+              "label": "Price below AVC",
+              "title": "Shut down",
+              "text": "Lose only the fixed cost."
+            },
+            "narration": "In the short run the firm produces only if price covers average variable cost. Otherwise it shuts down and loses just its fixed cost."
+          },
+          {
+            "t": "pitanje",
+            "question": "Price is 20 and MC equals 2Q. What output maximizes profit?",
+            "options": [
+              "5",
+              "10",
+              "20",
+              "40"
+            ],
+            "correct": 1,
+            "explain": "Set P equal to MC: 20 equals 2Q, so Q equals 10.",
+            "narration": "Price is twenty and marginal cost is two Q. What output maximizes profit?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Price taker: P equals MR",
+              "Produce where P equals MC",
+              "Shut down if P is below AVC"
+            ],
+            "narration": "To remember: a price taker sets price equal to marginal cost, and shuts down if price falls below average variable cost."
+          }
+        ]
+      },
+      {
+        "id": "pm-long-run",
+        "title": "Long-run competitive equilibrium",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The long run",
+            "subtitle": "Zero economic profit",
+            "narration": "What happens when profits attract new firms?"
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Positive profit",
+              "title": "Entry",
+              "text": "New firms enter, supply rises, price falls."
+            },
+            "right": {
+              "label": "Losses",
+              "title": "Exit",
+              "text": "Firms leave, supply falls, price rises."
+            },
+            "narration": "Positive profit attracts entry, which lowers the price. Losses drive exit, which raises it."
+          },
+          {
+            "t": "formula",
+            "latex": "P = MR = LMC = \\min(LAC)",
+            "label": "Long-run equilibrium",
+            "example": "Economic profit is zero",
+            "narration": "In long-run equilibrium price equals marginal revenue equals long-run marginal cost equals the minimum of long-run average cost."
+          },
+          {
+            "t": "pojam",
+            "term": "Economic rent",
+            "def": "Payment to an input above its opportunity cost. It arises for inputs in fixed or limited supply, such as especially productive land.",
+            "narration": "Economic rent is payment above an input's opportunity cost, which arises when supply is fixed."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "grad",
+            "naslov": "Beach restaurants",
+            "tekst": "When the profit is high, more restaurants open along the beach.",
+            "likovi": [
+              {
+                "lik": "konobar",
+                "poza": "stoji",
+                "raspolozenje": "smiren"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "zgrada",
+                "natpis": "CAFE"
+              }
+            ],
+            "narration": "When beach cafes earn big profits, new ones open until profit is competed away."
+          },
+          {
+            "t": "pitanje",
+            "question": "Zero economic profit in the long run means firms earn:",
+            "options": [
+              "Nothing at all",
+              "A normal return",
+              "Negative returns",
+              "Monopoly rent"
+            ],
+            "correct": 1,
+            "explain": "Zero economic profit still includes a normal competitive return on resources.",
+            "narration": "Zero economic profit in the long run means firms earn what?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Free entry competes profit away",
+              "Each firm sits at minimum LAC",
+              "Zero economic profit means a normal return"
+            ],
+            "narration": "In short: entry and exit drive profit to zero, and firms end up at the bottom of their long-run average cost curve."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "yltex8",
@@ -1749,6 +3326,211 @@
     "name": "Analysis of Competitive Markets",
     "icon": "fa-scale-balanced",
     "color": "#14b8a6",
+    "shorts": [
+      {
+        "id": "cm-surplus",
+        "title": "Consumer and producer surplus",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Market well-being",
+            "subtitle": "Consumer and producer surplus",
+            "narration": "How do we measure who gains from a market?"
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Consumer surplus",
+              "title": "Willingness minus price",
+              "text": "Value to buyers above what they pay."
+            },
+            "right": {
+              "label": "Producer surplus",
+              "title": "Price minus minimum",
+              "text": "Price received above the seller's minimum."
+            },
+            "narration": "Consumer surplus is what buyers would pay minus what they pay. Producer surplus is the price received above the seller's minimum."
+          },
+          {
+            "t": "formula",
+            "latex": "CS = \\tfrac{1}{2} (100 - 40) \\times 60 = 1800",
+            "label": "Worked example",
+            "example": "Demand P = 100 minus Q, price 40, so Q is 60",
+            "narration": "Demand is a hundred minus Q. At price forty, quantity is sixty. The triangle is a half times sixty times sixty, which is eighteen hundred."
+          },
+          {
+            "t": "pitanje",
+            "question": "Demand P = 100 - Q, price 40. What is consumer surplus?",
+            "options": [
+              "1200",
+              "1800",
+              "2400",
+              "3600"
+            ],
+            "correct": 1,
+            "explain": "Half of base 60 times height 60 equals 1,800.",
+            "narration": "Demand is a hundred minus Q and price is forty. What is consumer surplus?"
+          },
+          {
+            "t": "pojam",
+            "term": "Efficiency",
+            "def": "A competitive equilibrium maximizes the sum of consumer and producer surplus, so it is efficient. Market failure comes mainly from externalities and missing information.",
+            "narration": "Competitive equilibrium maximizes the sum of both surpluses, so it is efficient. Markets fail mainly because of externalities and missing information."
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "CS and PS measure market gains",
+              "Competitive equilibrium is efficient",
+              "Failure: externalities, missing information"
+            ],
+            "narration": "In short: competitive markets maximize total surplus."
+          }
+        ]
+      },
+      {
+        "id": "cm-controls",
+        "title": "Price controls and deadweight loss",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Price controls",
+            "subtitle": "Ceilings, floors and losses",
+            "narration": "What happens when government fixes a price?"
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Price ceiling",
+              "title": "Below equilibrium",
+              "text": "Binding ceiling causes a shortage."
+            },
+            "right": {
+              "label": "Price floor",
+              "title": "Above equilibrium",
+              "text": "Binding floor causes a surplus, such as a minimum wage."
+            },
+            "narration": "A binding ceiling below equilibrium causes a shortage. A binding floor above equilibrium causes a surplus."
+          },
+          {
+            "t": "pojam",
+            "term": "Deadweight loss",
+            "def": "The net loss of total surplus when a distortion moves output away from the competitive quantity. Mutually beneficial trades no longer happen.",
+            "narration": "Deadweight loss is the loss of total surplus when output moves away from the competitive quantity."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "grad",
+            "naslov": "Capped room rates",
+            "tekst": "A cap on room rates leaves tourists queuing for scarce beds.",
+            "likovi": [
+              {
+                "lik": "turist",
+                "poza": "stoji",
+                "raspolozenje": "tuzan"
+              },
+              {
+                "lik": "recepcionar",
+                "poza": "mase",
+                "raspolozenje": "tuzan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "zgrada",
+                "natpis": "FULL"
+              }
+            ],
+            "narration": "If room rates are capped below the market price, more tourists want beds than hotels offer. That is a shortage."
+          },
+          {
+            "t": "pitanje",
+            "question": "A binding price floor above equilibrium causes:",
+            "options": [
+              "A shortage",
+              "A surplus",
+              "No change",
+              "Higher efficiency"
+            ],
+            "correct": 1,
+            "explain": "Above equilibrium, quantity supplied exceeds quantity demanded: a surplus.",
+            "narration": "A binding price floor above equilibrium causes what?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Ceiling below equilibrium: shortage",
+              "Floor above equilibrium: surplus",
+              "Both create deadweight loss"
+            ],
+            "narration": "To remember: controls move quantity away from the efficient level and create deadweight loss."
+          }
+        ]
+      },
+      {
+        "id": "cm-taxes",
+        "title": "Taxes, subsidies and incidence",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Taxes and subsidies",
+            "subtitle": "Who really pays?",
+            "narration": "Who bears a tax is not decided by who writes the cheque."
+          },
+          {
+            "t": "pojam",
+            "term": "Specific tax",
+            "def": "A fixed amount per unit sold. It raises the price buyers pay and lowers the price sellers receive.",
+            "narration": "A specific tax is a fixed amount per unit. Buyers pay more and sellers receive less."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Demand more inelastic",
+              "title": "Buyers bear more",
+              "text": "Price rises a lot for buyers."
+            },
+            "right": {
+              "label": "Supply more inelastic",
+              "title": "Sellers bear more",
+              "text": "Sellers absorb most of the tax."
+            },
+            "narration": "The more inelastic side of the market bears the larger share of the tax."
+          },
+          {
+            "t": "pitanje",
+            "question": "Who bears more of a tax?",
+            "options": [
+              "The side that legally pays",
+              "The more inelastic side",
+              "The more elastic side",
+              "Always the seller"
+            ],
+            "correct": 1,
+            "explain": "Incidence depends on elasticity: the more inelastic side bears the larger share.",
+            "narration": "Who bears more of a tax?"
+          },
+          {
+            "t": "pojam",
+            "term": "Subsidy",
+            "def": "A negative tax that pushes output above the efficient level. Quotas, tariffs, supports, taxes and subsidies all create deadweight loss.",
+            "narration": "A subsidy is a negative tax. It pushes output above the efficient level, and so creates deadweight loss."
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Incidence depends on elasticity",
+              "More inelastic side pays more",
+              "Subsidies push output above efficient"
+            ],
+            "narration": "In short: elasticity, not the legal payer, decides who bears a tax."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "wbam55",
@@ -1966,6 +3748,208 @@
     "name": "Market Power: Monopoly & Monopsony",
     "icon": "fa-chess-king",
     "color": "#8b5cf6",
+    "shorts": [
+      {
+        "id": "mono-output",
+        "title": "How a monopoly sets price and output",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Monopoly",
+            "subtitle": "The only seller",
+            "narration": "A monopoly faces the whole downward-sloping demand curve."
+          },
+          {
+            "t": "pojam",
+            "term": "Marginal revenue below price",
+            "def": "To sell one more unit a monopoly must cut the price on every unit, so MR is less than P.",
+            "narration": "To sell one more unit, a monopoly cuts the price on all units, so marginal revenue is below price."
+          },
+          {
+            "t": "formula",
+            "latex": "P = a - bQ \\Rightarrow MR = a - 2bQ",
+            "label": "Linear demand",
+            "example": "MR has the same intercept but is twice as steep",
+            "narration": "For linear demand, marginal revenue has the same intercept and is twice as steep."
+          },
+          {
+            "t": "formula",
+            "latex": "100 - 2Q = 20 \\Rightarrow Q = 40, P = 60",
+            "label": "Worked example",
+            "example": "Demand P = 100 minus Q, MC = 20",
+            "narration": "Marginal revenue is a hundred minus two Q. Set it equal to twenty, so output is forty and price is sixty."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Monopoly",
+              "title": "Q = 40, P = 60",
+              "text": "Restricts output and charges more."
+            },
+            "right": {
+              "label": "Perfect competition",
+              "title": "Q = 80, P = 20",
+              "text": "Price equals marginal cost."
+            },
+            "narration": "A competitive industry would produce eighty at price twenty. The monopoly makes half as much at three times the price."
+          },
+          {
+            "t": "pitanje",
+            "question": "Demand P = 100 - Q, MC = 20. What is the monopoly price?",
+            "options": [
+              "20",
+              "40",
+              "60",
+              "80"
+            ],
+            "correct": 2,
+            "explain": "MR = 100 - 2Q = 20 gives Q = 40, so P = 100 - 40 = 60.",
+            "narration": "Demand is a hundred minus Q and marginal cost is twenty. What is the monopoly price?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "MR is below price",
+              "Monopoly sets MR equal to MC",
+              "Less output, higher price, deadweight loss"
+            ],
+            "narration": "In short: a monopoly sets M R equal to M C, producing less and charging more than competition."
+          }
+        ]
+      },
+      {
+        "id": "mono-power",
+        "title": "Market power and the Lerner index",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Measuring power",
+            "subtitle": "Lerner index and antitrust",
+            "narration": "How do we measure market power?"
+          },
+          {
+            "t": "formula",
+            "latex": "L = \\frac{P - MC}{P} = -\\frac{1}{E_d}",
+            "label": "Lerner index",
+            "example": "Example: price 60, MC 20 gives L of about 0.67",
+            "narration": "The Lerner index is price minus marginal cost over price, which equals minus one over the demand elasticity."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Sources of market power",
+            "items": [
+              "Inelastic demand",
+              "Few firms and barriers to entry",
+              "Less aggressive rivalry"
+            ],
+            "narration": "Power grows with inelastic demand, with fewer firms and entry barriers, and with less aggressive rivalry."
+          },
+          {
+            "t": "pojam",
+            "term": "Natural monopoly",
+            "def": "Economies of scale are so large that one firm serves the whole market at lower cost. Often price-regulated instead of broken up.",
+            "narration": "A natural monopoly has such large economies of scale that one firm is cheapest. It is usually price-regulated."
+          },
+          {
+            "t": "pitanje",
+            "question": "A more inelastic demand gives the firm:",
+            "options": [
+              "Less market power",
+              "More market power",
+              "No market power",
+              "Zero markup"
+            ],
+            "correct": 1,
+            "explain": "The more inelastic the demand, the larger the Lerner index and market power.",
+            "narration": "A more inelastic demand gives the firm what?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Lerner index measures markup",
+              "Inelastic demand means more power",
+              "Antitrust limits price fixing and mergers"
+            ],
+            "narration": "To remember: the Lerner index measures the markup, and inelastic demand raises it."
+          }
+        ]
+      },
+      {
+        "id": "mono-monopsony",
+        "title": "Monopsony: power on the buying side",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Monopsony",
+            "subtitle": "A single buyer",
+            "narration": "Power can also sit on the buying side of the market."
+          },
+          {
+            "t": "pojam",
+            "term": "Monopsony",
+            "def": "A single buyer facing an upward-sloping supply curve. Buying more raises the price on all units, so marginal expenditure exceeds the price.",
+            "narration": "A monopsony is a single buyer. Buying more raises the price on all units, so marginal expenditure exceeds the price."
+          },
+          {
+            "t": "formula",
+            "latex": "MV = ME",
+            "label": "Monopsony buying rule",
+            "example": "ME is greater than price, so it buys less and pays less",
+            "narration": "The monopsonist buys up to where marginal value equals marginal expenditure."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "The only employer",
+            "tekst": "One big hotel is the only employer in a small coastal town.",
+            "likovi": [
+              {
+                "lik": "poduzetnik",
+                "poza": "stoji",
+                "raspolozenje": "smiren"
+              },
+              {
+                "lik": "sobarica",
+                "poza": "stoji",
+                "raspolozenje": "tuzan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "zgrada",
+                "natpis": "HOTEL"
+              }
+            ],
+            "narration": "If one hotel is the only employer in town, it hires fewer workers and pays lower wages than a competitive market would."
+          },
+          {
+            "t": "pitanje",
+            "question": "Compared with a competitive buyer, a monopsonist:",
+            "options": [
+              "Buys more, pays more",
+              "Buys less, pays less",
+              "Buys less, pays more",
+              "Buys more, pays less"
+            ],
+            "correct": 1,
+            "explain": "Because ME is above the price, it buys less and pays a lower price.",
+            "narration": "Compared with a competitive buyer, what does a monopsonist do?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Single buyer, upward-sloping supply",
+              "ME exceeds the price",
+              "Buys where MV equals ME"
+            ],
+            "narration": "In short: a monopsonist hires less and pays less than a competitive buyer."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "3ajvhx",
@@ -2188,6 +4172,213 @@
     "name": "Monopolistic Competition & Oligopoly",
     "icon": "fa-people-group",
     "color": "#ec4899",
+    "shorts": [
+      {
+        "id": "mo-mc",
+        "title": "Monopolistic competition",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Monopolistic competition",
+            "subtitle": "Many firms, different products",
+            "narration": "Think of restaurants in a tourist town: many, but each is different."
+          },
+          {
+            "t": "pojam",
+            "term": "Monopolistic competition",
+            "def": "Many firms sell differentiated products with free entry. Each has a downward-sloping demand and some pricing power.",
+            "narration": "Many firms sell differentiated products and have free entry. Each has some pricing power."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Short run",
+              "title": "Profit possible",
+              "text": "Differentiation gives some pricing power."
+            },
+            "right": {
+              "label": "Long run",
+              "title": "Zero profit",
+              "text": "Free entry competes profit away."
+            },
+            "narration": "Free entry still drives long-run profit to zero."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Long-run inefficiency",
+            "items": [
+              "Price is greater than MC",
+              "Not at minimum average cost",
+              "Excess capacity, the price of variety"
+            ],
+            "narration": "In the long run price exceeds marginal cost and output is not at minimum average cost. That is excess capacity, the price of variety."
+          },
+          {
+            "t": "pitanje",
+            "question": "What is a long-run result of monopolistic competition?",
+            "options": [
+              "Price equals MC",
+              "Excess capacity",
+              "Positive profit",
+              "A single seller"
+            ],
+            "correct": 1,
+            "explain": "Production occurs where P exceeds MC, short of minimum average cost: excess capacity.",
+            "narration": "What is a long run result of monopolistic competition?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Differentiated products, free entry",
+              "Long-run profit is zero",
+              "Excess capacity is the price of variety"
+            ],
+            "narration": "In short: variety comes at a small efficiency cost."
+          }
+        ]
+      },
+      {
+        "id": "mo-oligopoly",
+        "title": "Oligopoly models",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Oligopoly",
+            "subtitle": "A few interdependent firms",
+            "narration": "Each firm's best move depends on what its rivals do."
+          },
+          {
+            "t": "pojam",
+            "term": "Nash equilibrium",
+            "def": "A set of strategies where no firm can do better by changing its own choice alone.",
+            "narration": "In a Nash equilibrium, no firm can do better by changing its own choice alone."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Three classic models",
+            "items": [
+              "Cournot: firms choose quantities",
+              "Stackelberg: one firm moves first",
+              "Bertrand: firms choose prices"
+            ],
+            "narration": "Cournot firms pick quantities, Stackelberg has a first mover, and Bertrand firms pick prices."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Cournot",
+              "title": "Reaction curves cross",
+              "text": "Equilibrium where reaction curves intersect."
+            },
+            "right": {
+              "label": "Bertrand",
+              "title": "Price falls to MC",
+              "text": "With identical products, profits are competed away."
+            },
+            "narration": "In Cournot, equilibrium is where reaction curves cross. In Bertrand with identical products, price falls to marginal cost."
+          },
+          {
+            "t": "pitanje",
+            "question": "In the Bertrand model with identical products, price equals:",
+            "options": [
+              "Monopoly price",
+              "Marginal cost",
+              "Zero",
+              "Double marginal cost"
+            ],
+            "correct": 1,
+            "explain": "Price competition drives the price to marginal cost, even with two firms.",
+            "narration": "In the Bertrand model with identical products, what does price equal?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Nash: no one gains by deviating alone",
+              "Cournot quantities, Bertrand prices",
+              "Stackelberg: first-mover advantage"
+            ],
+            "narration": "To remember: Cournot is quantities, Bertrand is prices, and the leader moves first in Stackelberg."
+          }
+        ]
+      },
+      {
+        "id": "mo-cartel",
+        "title": "Prisoners' dilemma and cartels",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Why cartels break",
+            "subtitle": "The prisoners' dilemma",
+            "narration": "Two firms would both gain from high prices, so why do they cut?"
+          },
+          {
+            "t": "pojam",
+            "term": "Prisoners' dilemma",
+            "def": "Both firms earn more if both keep prices high, but each has a dominant incentive to undercut, so both cut: the worse outcome.",
+            "narration": "Both firms would earn more with high prices, but each is tempted to undercut, so both cut."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "grad",
+            "naslov": "Two rival hotels",
+            "tekst": "Each hotel can charge a high or a low room rate.",
+            "likovi": [
+              {
+                "lik": "recepcionar",
+                "poza": "pokazuje",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "racun",
+                "natpis": "HIGH|LOW"
+              }
+            ],
+            "narration": "Two neighbouring hotels each choose a high or low rate. Each is tempted to undercut, and both end up worse off."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Cartel",
+              "title": "Explicit agreement",
+              "text": "OPEC and CIPEC act like a monopoly."
+            },
+            "right": {
+              "label": "Without collusion",
+              "title": "Price leadership",
+              "text": "Kinked demand keeps prices rigid."
+            },
+            "narration": "A cartel is an explicit agreement and is unstable because members cheat. Without collusion, price leadership or kinked demand keep prices rigid."
+          },
+          {
+            "t": "pitanje",
+            "question": "Why are cartels unstable?",
+            "options": [
+              "Demand is perfectly elastic",
+              "Each member is tempted to cheat",
+              "Prices are always low",
+              "Costs are zero"
+            ],
+            "correct": 1,
+            "explain": "Each member gains by producing more or undercutting, so cooperation breaks down.",
+            "narration": "Why are cartels unstable?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Both would gain from high prices",
+              "Each has an incentive to undercut",
+              "Cartels are unstable"
+            ],
+            "narration": "In short: self-interest pushes firms to cut prices, which is why cartels are unstable."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "00yjmr",
@@ -2410,6 +4601,240 @@
     "name": "Game Theory & Competitive Strategy",
     "icon": "fa-chess",
     "color": "#f59e0b",
+    "shorts": [
+      {
+        "id": "gt-solutions",
+        "title": "Strategies and Nash equilibrium",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Game theory",
+            "subtitle": "Strategic decisions",
+            "narration": "A game is any situation where players anticipate one another."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Solution concepts",
+            "items": [
+              "Dominant: best whatever the rival does",
+              "Nash: each best-responds, no lone deviation",
+              "Maximin: maximize the worst case",
+              "Mixed: randomize over actions"
+            ],
+            "narration": "Dominant strategies are best whatever the rival does. Nash equilibrium means no one wants to deviate alone. Maximin is cautious. Mixed strategies randomize."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Cooperative",
+              "title": "Binding contracts",
+              "text": "Players can negotiate and plan joint strategies."
+            },
+            "right": {
+              "label": "Non-cooperative",
+              "title": "No binding deals",
+              "text": "Each player acts in its own interest."
+            },
+            "narration": "In cooperative games binding agreements are possible. In non-cooperative games each player acts in its own interest."
+          },
+          {
+            "t": "pojam",
+            "term": "Dominant strategy",
+            "def": "A strategy that is optimal no matter what the opponent does. Every dominant-strategy equilibrium is a Nash equilibrium, but not vice versa.",
+            "narration": "A dominant strategy is best no matter what the opponent does. Every dominant-strategy equilibrium is a Nash equilibrium, but not the other way round."
+          },
+          {
+            "t": "pitanje",
+            "question": "What is a maximin strategy?",
+            "options": [
+              "Maximize the best case",
+              "Maximize the worst-case payoff",
+              "Randomize actions",
+              "Always cooperate"
+            ],
+            "correct": 1,
+            "explain": "Maximin is cautious: it maximizes the minimum possible payoff.",
+            "narration": "What is a maximin strategy?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Dominant: best whatever the rival does",
+              "Nash: no one deviates alone",
+              "Maximin guards against the worst case"
+            ],
+            "narration": "In short: dominant is best regardless, Nash is mutual best response, and maximin guards against the worst case."
+          }
+        ]
+      },
+      {
+        "id": "gt-pd-example",
+        "title": "A dominant strategy worked example",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Pricing game",
+            "subtitle": "High or Low?",
+            "narration": "Two hotels each choose a high or a low price. Profits depend on both choices."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Payoffs (Firm 1, Firm 2)",
+            "items": [
+              "High, High: 10 and 10",
+              "High, Low: 2 and 14",
+              "Low, High: 14 and 2",
+              "Low, Low: 5 and 5"
+            ],
+            "narration": "High and high gives ten each. High and low gives two and fourteen. Low and high gives fourteen and two. Low and low gives five each."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Two rival hotels",
+            "tekst": "Each hotel picks a room rate without knowing the other's choice.",
+            "likovi": [
+              {
+                "lik": "recepcionar",
+                "poza": "stoji",
+                "raspolozenje": "razmislja"
+              },
+              {
+                "lik": "poduzetnik",
+                "poza": "stoji",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "racun",
+                "natpis": "HIGH|LOW"
+              }
+            ],
+            "narration": "Two rival hotels choose a rate at the same time, each hoping the other holds the price high."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Rival high",
+              "title": "Low gives 14",
+              "text": "Low beats High: 14 is greater than 10."
+            },
+            "right": {
+              "label": "Rival low",
+              "title": "Low gives 5",
+              "text": "Low beats High: 5 is greater than 2."
+            },
+            "narration": "If the rival goes high, low pays fourteen against ten. If the rival goes low, low pays five against two. Low is dominant."
+          },
+          {
+            "t": "pitanje",
+            "question": "What is the Nash equilibrium of this game?",
+            "options": [
+              "High, High",
+              "High, Low",
+              "Low, High",
+              "Low, Low"
+            ],
+            "correct": 3,
+            "explain": "Low is dominant for both firms, so the equilibrium is Low, Low with payoffs 5 and 5, worse than 10 and 10.",
+            "narration": "What is the Nash equilibrium of this game?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Low is a dominant strategy",
+              "Equilibrium is Low, Low with 5 and 5",
+              "Worse for both than High, High"
+            ],
+            "narration": "This is the prisoners dilemma: acting in self-interest leaves both firms worse off than cooperation."
+          }
+        ]
+      },
+      {
+        "id": "gt-dynamics",
+        "title": "Repetition, commitment and auctions",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Beyond one shot",
+            "subtitle": "Time, credibility and bidding",
+            "narration": "Strategy changes when games repeat or move in turns."
+          },
+          {
+            "t": "pojam",
+            "term": "Tit-for-tat",
+            "def": "Cooperate first, then do whatever the opponent did last period. In repeated games it can sustain cooperation that a one-shot game cannot.",
+            "narration": "Tit for tat means cooperate first, then copy the opponent. It can sustain cooperation in repeated games."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Credible",
+              "title": "Backed by commitment",
+              "text": "Reputation or an irreversible move changes rivals."
+            },
+            "right": {
+              "label": "Empty threat",
+              "title": "Not in your interest",
+              "text": "A threat you would not carry out is ignored."
+            },
+            "narration": "Only a credible threat or commitment changes a rival's behavior. An empty threat is ignored."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Entry deterrence",
+            "tekst": "An incumbent hotel commits to building extra rooms before a rival can enter.",
+            "likovi": [
+              {
+                "lik": "poduzetnik",
+                "poza": "pokazuje",
+                "raspolozenje": "smiren"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "zgrada",
+                "natpis": "NEW WING"
+              }
+            ],
+            "narration": "An incumbent can deter entry by committing to expand capacity. The commitment must be real, or rivals will not believe it."
+          },
+          {
+            "t": "pojam",
+            "term": "Winner's curse",
+            "def": "In a common-value auction the winner tends to be the one who most overestimated the value, so rational bidders shade their bids.",
+            "narration": "In a common-value auction the winner is often the one who overestimated most, so smart bidders shade their bids."
+          },
+          {
+            "t": "pitanje",
+            "question": "Which threat changes a rival's behavior?",
+            "options": [
+              "Any loud threat",
+              "A credible one",
+              "An empty one",
+              "A mixed one"
+            ],
+            "correct": 1,
+            "explain": "Only a threat backed by reputation or an irreversible commitment is believed.",
+            "narration": "Which threat changes a rivals behavior?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Tit-for-tat can sustain cooperation",
+              "Threats must be credible",
+              "Shade bids to avoid the winner's curse"
+            ],
+            "narration": "In short: repetition, credibility and humility in auctions all change strategic outcomes."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "4vaka6",
@@ -2632,6 +5057,157 @@
     "name": "Markets for Factor Inputs",
     "icon": "fa-briefcase",
     "color": "#10b981",
+    "shorts": [
+      {
+        "id": "fm-hiring",
+        "title": "Derived demand and the hiring rule",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Factor markets",
+            "subtitle": "Why firms hire",
+            "narration": "Firms buy labor, capital and land, and the demand for them comes from output."
+          },
+          {
+            "t": "pojam",
+            "term": "Derived demand",
+            "def": "Demand for an input comes from the demand for the output it helps produce.",
+            "narration": "Demand for an input is derived from demand for the output it helps produce."
+          },
+          {
+            "t": "formula",
+            "latex": "MRP_L = MR \\times MP_L = P \\times MP_L",
+            "label": "Marginal revenue product",
+            "example": "Competitive output market: MR equals P",
+            "narration": "Marginal revenue product is marginal revenue times marginal product, which equals price times marginal product in a competitive output market."
+          },
+          {
+            "t": "formula",
+            "latex": "MRP_L = 10 \\times 5 = 50",
+            "label": "Worked example",
+            "example": "Hire while MRP is at least the wage w",
+            "narration": "With price ten and marginal product five, the marginal revenue product is fifty. At a wage of fifty it is worth hiring, but at a wage of sixty it is not."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "One more waiter",
+            "tekst": "A restaurant weighs the wage against what the next waiter adds.",
+            "likovi": [
+              {
+                "lik": "poduzetnik",
+                "poza": "pokazuje",
+                "raspolozenje": "razmislja"
+              },
+              {
+                "lik": "konobar",
+                "poza": "stoji",
+                "raspolozenje": "smiren"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "kalkulator",
+                "natpis": "MRP = w"
+              }
+            ],
+            "narration": "A restaurant hires another waiter only if the revenue he adds is at least his wage."
+          },
+          {
+            "t": "pitanje",
+            "question": "Price is 10, MP is 5, wage is 60. Should the firm hire?",
+            "options": [
+              "Yes, MRP exceeds the wage",
+              "No, MRP is 50, below 60",
+              "Yes, MRP equals 60",
+              "Cannot tell"
+            ],
+            "correct": 1,
+            "explain": "MRP equals 10 times 5, which is 50, less than the wage of 60.",
+            "narration": "Price is ten, marginal product is five and the wage is sixty. Should the firm hire?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Input demand is derived demand",
+              "MRP equals MR times MP",
+              "Hire until MRP equals the wage"
+            ],
+            "narration": "In short: hire until the marginal revenue product falls to the wage."
+          }
+        ]
+      },
+      {
+        "id": "fm-monopsony-supply",
+        "title": "Monopsony, labor supply and rent",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Labor markets",
+            "subtitle": "Monopsony, supply and rent",
+            "narration": "Who sets wages when workers have few employers?"
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Competitive buyer",
+              "title": "ME equals price",
+              "text": "Pays the same price for every unit."
+            },
+            "right": {
+              "label": "Monopsonist",
+              "title": "ME exceeds price",
+              "text": "Buying more raises the price on all units."
+            },
+            "narration": "A competitive buyer's marginal expenditure equals the price. A monopsonist's exceeds it, so it hires less and pays less."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Substitution effect",
+              "title": "Work more",
+              "text": "A higher wage makes leisure dearer."
+            },
+            "right": {
+              "label": "Income effect",
+              "title": "Work less",
+              "text": "You feel richer and buy more leisure."
+            },
+            "narration": "A wage rise has two effects. Substitution says work more. Income says work less. When income wins at high wages, labor supply bends backward."
+          },
+          {
+            "t": "pojam",
+            "term": "Economic rent",
+            "def": "Payment to a factor above its opportunity cost. Land is fixed in supply, so all payment to land is economic rent.",
+            "narration": "Economic rent is payment above opportunity cost. Land is fixed in supply, so all payment to land is rent."
+          },
+          {
+            "t": "pitanje",
+            "question": "Why can the labor supply curve bend backward?",
+            "options": [
+              "Substitution effect dominates",
+              "Income effect dominates at high wages",
+              "Wages are zero",
+              "Capital is fixed"
+            ],
+            "correct": 1,
+            "explain": "At high wages workers feel richer and buy more leisure, so hours worked fall.",
+            "narration": "Why can the labor supply curve bend backward?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Monopsonist: ME exceeds the wage",
+              "Backward bend: income effect wins",
+              "Unions raise wages but cut jobs"
+            ],
+            "narration": "In short: market power on either side of the labor market trades wages against jobs."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "jak2x9",
@@ -2849,6 +5425,214 @@
     "name": "Externalities & Public Goods",
     "icon": "fa-smog",
     "color": "#f97316",
+    "shorts": [
+      {
+        "id": "ext-externalities",
+        "title": "Externalities and efficiency",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Externalities",
+            "subtitle": "Costs that spill over",
+            "narration": "Some costs and benefits fall on people who are not part of the deal."
+          },
+          {
+            "t": "pojam",
+            "term": "Externality",
+            "def": "A cost or benefit that spills onto a third party and is not in the price. It can be negative, such as pollution, or positive.",
+            "narration": "An externality is a cost or benefit that spills onto a third party and is not in the price."
+          },
+          {
+            "t": "formula",
+            "latex": "MSC = MC + MEC",
+            "label": "Marginal social cost",
+            "example": "Efficient output where MSC equals MSB",
+            "narration": "Marginal social cost equals private marginal cost plus marginal external cost. Efficiency needs M S C equal to M S B."
+          },
+          {
+            "t": "formula",
+            "latex": "MSC = 10 + 4 = 14",
+            "label": "Worked example",
+            "example": "A fee of 4 per unit makes the firm face the full cost of 14",
+            "narration": "Private marginal cost is ten and each unit imposes four of external cost, so marginal social cost is fourteen. A fee of four makes the firm pay it."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Negative externality",
+              "title": "Market overproduces",
+              "text": "Private cost understates social cost."
+            },
+            "right": {
+              "label": "Positive externality",
+              "title": "Market underproduces",
+              "text": "Social benefit exceeds private benefit; subsidize."
+            },
+            "narration": "With a negative externality the market produces too much. With a positive one it produces too little, so a subsidy helps."
+          },
+          {
+            "t": "pitanje",
+            "question": "MC is 10 and MEC is 4. What is MSC?",
+            "options": [
+              "6",
+              "10",
+              "14",
+              "40"
+            ],
+            "correct": 2,
+            "explain": "MSC equals MC plus MEC, which is 10 plus 4, equal to 14.",
+            "narration": "Private marginal cost is ten and marginal external cost is four. What is marginal social cost?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Externalities are not in the price",
+              "MSC equals MC plus MEC",
+              "Negative: overproduction"
+            ],
+            "narration": "In short: when private cost ignores external harm, markets produce too much, and a fee equal to the external cost fixes it."
+          }
+        ]
+      },
+      {
+        "id": "ext-policy",
+        "title": "Fixing externalities",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Policy tools",
+            "subtitle": "Standards, fees and permits",
+            "narration": "How can government deal with pollution from a hotel or a factory?"
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Government tools",
+            "items": [
+              "Emissions standard: a quantity limit",
+              "Emissions fee: a price per unit",
+              "Tradeable permits: cap and trade"
+            ],
+            "narration": "Government can set a standard, charge a fee, or issue tradeable permits."
+          },
+          {
+            "t": "pojam",
+            "term": "Cap and trade",
+            "def": "The government issues a fixed number of permits that firms can buy and sell. Low-cost abaters sell permits, so the cut costs least overall.",
+            "narration": "In cap and trade, firms that can cut emissions cheaply sell permits to those who cannot, so the total reduction costs least."
+          },
+          {
+            "t": "pojam",
+            "term": "Coase theorem",
+            "def": "With clear property rights and costless bargaining, private parties can fix an externality themselves. High transaction costs usually get in the way.",
+            "narration": "With clear property rights and costless bargaining, private parties can fix an externality. High transaction costs usually prevent it."
+          },
+          {
+            "t": "pitanje",
+            "question": "Why do fees and permits reach a target at lowest cost?",
+            "options": [
+              "Everyone cuts equally",
+              "Low-cost abaters cut the most",
+              "Nobody cuts",
+              "Government pays"
+            ],
+            "correct": 1,
+            "explain": "Firms that can abate cheaply cut the most, so the total reduction costs less.",
+            "narration": "Why do fees and permits reach a target at lowest cost?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Standard, fee or permits",
+              "Fees and permits cut cost",
+              "Coase: property rights plus bargaining"
+            ],
+            "narration": "To remember: fees and permits let the cheapest abaters cut the most."
+          }
+        ]
+      },
+      {
+        "id": "ext-public-goods",
+        "title": "Public goods and common resources",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Public goods",
+            "subtitle": "Free riders and the commons",
+            "narration": "Why can the market not provide everything?"
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Public good",
+              "title": "Nonrival, nonexclusive",
+              "text": "Defense and clean air: free-rider problem."
+            },
+            "right": {
+              "label": "Common resource",
+              "title": "Open access",
+              "text": "Fisheries and grazing land are overused."
+            },
+            "narration": "A public good is nonrival and nonexclusive. A common resource is open access and is overused, the tragedy of the commons."
+          },
+          {
+            "t": "pojam",
+            "term": "Free-rider problem",
+            "def": "Because non-payers cannot be excluded, each person has an incentive to enjoy the good without paying, so private markets under-provide it.",
+            "narration": "Because non-payers cannot be excluded, each person is tempted to free ride, and private markets under-provide the good."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "grad",
+            "naslov": "A beach lighthouse",
+            "tekst": "A harbour light helps every boat, whether the owner pays or not.",
+            "likovi": [
+              {
+                "lik": "kapetan",
+                "poza": "pokazuje",
+                "raspolozenje": "smiren"
+              },
+              {
+                "lik": "mornar",
+                "poza": "stoji",
+                "raspolozenje": "smiren"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "zgrada",
+                "natpis": "LIGHT"
+              }
+            ],
+            "narration": "A lighthouse helps every boat. Since no one can be excluded, few will pay voluntarily, so government usually provides it."
+          },
+          {
+            "t": "pitanje",
+            "question": "A good is nonrival and nonexclusive. What is it?",
+            "options": [
+              "A private good",
+              "A public good",
+              "A common resource",
+              "A club good"
+            ],
+            "correct": 1,
+            "explain": "Nonrival and nonexclusive goods such as national defense are public goods.",
+            "narration": "A good is nonrival and nonexclusive. What is it?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Public good: nonrival, nonexclusive",
+              "Free riders cause under-provision",
+              "Open access means overuse"
+            ],
+            "narration": "In short: free riding undermines private provision, so government often finances public goods."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "eameg9",

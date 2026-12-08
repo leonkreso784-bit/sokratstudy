@@ -74,7 +74,8 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 
 | Dokument | Svrha |
 |---|---|
-| [ZAVRSNICA.md](./plan/ZAVRSNICA.md) | 🟩 **tekući spec (od 2026-10-03, ADR-040)** — Sokrat se dovršava pa ide u održavanje: KONEKTOR (uži MCP → produkcija) · DIJELJENJE · BEZ MREŽE · ZNAK · DVOJEZIČNOST · ČIŠĆENJE · RECEPTI · POVIJEST. Glavni posao je HotelixSim, izvan ovog repozitorija |
+| [VIDEO.md](./plan/VIDEO.md) | 🟩 **tekući spec (od 2026-12-06, ADR-045)** — kratki edukativni videi iz gradiva u feedu: SLIJEPA ULICA · TEMELJ VIDEA · PILOT (Računovodstvo) · FEED · odluka po mjerenju. Sokrat ide usporedo s HotelixSimom |
+| [ZAVRSNICA.md](./plan/ZAVRSNICA.md) | ⏸️ **pauziran 2026-12-06** (ADR-045) — KONEKTOR isporučen; DIJELJENJE · BEZ MREŽE · ZNAK · DVOJEZIČNOST · ČIŠĆENJE · RECEPTI · POVIJEST čekaju |
 | [ROADMAP.md](./plan/ROADMAP.md) | Milestones + status (**povijesni zapis**, ne plan rada) |
 
 > Prethodne dvije faze ispunjene su i deployane, pa su im planovi istog dana otišli u arhivu
@@ -113,6 +114,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 
 | mjesec | Dnevnik rada (PROGRESS) | Isporuke (CHANGELOG) |
 |---|---|---|
+| 2026-12 | — | [CHANGELOG-2026-12.md](./records/CHANGELOG-2026-12.md) |
 | 2026-11 | [PROGRESS-2026-11.md](./records/PROGRESS-2026-11.md) | [CHANGELOG-2026-11.md](./records/CHANGELOG-2026-11.md) |
 | 2026-10 | [PROGRESS-2026-10.md](./records/PROGRESS-2026-10.md) | — |
 | 2026-09 | [PROGRESS-2026-09.md](./records/PROGRESS-2026-09.md) | [CHANGELOG-2026-09.md](./records/CHANGELOG-2026-09.md) |

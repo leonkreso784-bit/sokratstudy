@@ -67,7 +67,7 @@ function redci(n) {
   return r;
 }
 
-test('① novi materijal je prva pločica: mapa, stalna boja, escapano ime — dodir ga otvara za učenje', async ({ page }) => {
+test('① novi materijal je prva pločica: mapa, stalna boja, escapano ime — dodir na prazan vodi u editor', async ({ page }) => {
   await naProfilu(page);
   const oznaka = Date.now();
   const imeMape = 'Zid-test ' + oznaka;
@@ -100,11 +100,13 @@ test('① novi materijal je prva pločica: mapa, stalna boja, escapano ime — d
     expect(broj, 'zid nosi najviše 6 pločica').toBeLessThanOrEqual(6);
     await expect(page.locator('.profile-shelf-all')).toBeVisible();
 
+    // Materijal je PRAZAN (tek napravljen) → dodir vodi u EDITOR, ne na učenje s nula pitanja
+    // (VIDEO S/2, ADR-045). Materijal sa sadržajem ide na učenje — to mjeri material-authoring M2.
     await prva.click();
-    await expect.poll(() => page.evaluate(() => [AppState.nav.page, AppState.nav.subject]), {
-      timeout: 20000, message: 'dodir na pločicu nije otvorio materijal za učenje',
-    }).toEqual(['study', 'node:' + mat]);
+    await page.waitForURL(new RegExp('editor\\.html\\?node=' + mat), { timeout: 20000 });
   } finally {
+    const imaPolicu = await page.evaluate(() => !!window.SokratMaterials && window.SokratMaterials.isAvailable()).catch(() => false);
+    if (!imaPolicu) await naProfilu(page);
     await page.evaluate(async (ids) => {
       for (const id of ids) if (id) await SokratMaterials.deleteNode(id).catch(() => {});
     }, [mat, mapa]);

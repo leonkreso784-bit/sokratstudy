@@ -6,6 +6,323 @@ const secReportsData = {
     name: "SEC & Annual Reports",
     icon: "fa-building-columns",
     color: "#dc2626",
+    shorts: [
+        {
+            "id": "ar-sec-history",
+            "title": "The SEC and securities laws",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Why the SEC exists",
+                    "subtitle": "From the 1929 crash to the 1934 Act",
+                    "narration": "After the stock market crash of 1929 the United States built new rules for securities."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Timeline",
+                    "items": [
+                        "1929: stock market crash",
+                        "1933: Securities Act",
+                        "1934: Securities Exchange Act, SEC created",
+                        "2002: Sarbanes-Oxley Act"
+                    ],
+                    "narration": "Nineteen twenty nine crash, the Securities Act in thirty three, the Exchange Act and the S E C in thirty four, and Sarbanes-Oxley in two thousand two."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Act of 1933",
+                        "title": "Primary market",
+                        "text": "New securities offerings. Registration and prospectus, before securities are sold."
+                    },
+                    "right": {
+                        "label": "Act of 1934",
+                        "title": "Secondary market",
+                        "text": "Trading. Created the SEC and requires ongoing reports like 10-K, 10-Q and 8-K."
+                    },
+                    "narration": "The Act of nineteen thirty three regulates new offerings. The Act of nineteen thirty four regulates trading and created the S E C."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Three missions of the SEC",
+                    "tekst": "Protect investors. Keep markets fair. Help raise capital.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "stoji",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "banka",
+                            "natpis": "SEC"
+                        }
+                    ],
+                    "narration": "The S E C protects investors, maintains fair and efficient markets, and facilitates capital formation."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which Act regulates the SECONDARY market and created the SEC?",
+                    "options": [
+                        "Securities Act of 1933",
+                        "Securities Exchange Act of 1934",
+                        "Sarbanes-Oxley Act",
+                        "None of these"
+                    ],
+                    "correct": 1,
+                    "explain": "The 1934 Act created the SEC and regulates trading.",
+                    "narration": "Which act created the S E C?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "1933 Act: new securities, prospectus",
+                        "1934 Act: trading, creates SEC",
+                        "SEC: protect investors, fair markets"
+                    ],
+                    "narration": "The thirty three Act is for new securities, the thirty four Act is for trading and created the S E C."
+                }
+            ]
+        },
+        {
+            "id": "ar-sox",
+            "title": "Sarbanes-Oxley sections 302, 404, 802",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Sarbanes-Oxley 2002",
+                    "subtitle": "Response to Enron, WorldCom and Tyco",
+                    "narration": "After big corporate scandals, S O X raised corporate accountability."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Key SOX sections",
+                    "items": [
+                        "302: CEO and CFO certification",
+                        "401: off-balance-sheet disclosure",
+                        "404: internal control assessment",
+                        "409: real-time disclosure",
+                        "802: criminal penalties"
+                    ],
+                    "narration": "Know these sections. Three oh two is certification, four oh one is off balance sheet, four oh four is internal control, four oh nine is real time disclosure, and eight oh two is criminal penalties."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Section 404",
+                    "def": "Management must assess and report on internal controls, and auditors must attest. The most tested section.",
+                    "narration": "Section four oh four requires management to assess and report on internal controls, and auditors must attest."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Sign here",
+                    "tekst": "The CEO and CFO personally certify the statements.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "drzi",
+                            "raspolozenje": "smiren"
+                        },
+                        {
+                            "lik": "racunovodja",
+                            "poza": "stoji",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "ugovor",
+                            "natpis": "SECTION 302"
+                        }
+                    ],
+                    "narration": "Under section three oh two, the C E O and C F O personally certify that the financial statements are accurate."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which section sets criminal penalties of up to 20 years?",
+                    "options": [
+                        "302",
+                        "404",
+                        "409",
+                        "802"
+                    ],
+                    "correct": 3,
+                    "explain": "Section 802 covers up to 20 years for altering or destroying records.",
+                    "narration": "Which section sets criminal penalties?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "302 = certification",
+                        "404 = internal controls",
+                        "802 = criminal penalties, up to 20 years"
+                    ],
+                    "narration": "Three oh two certification, four oh four controls, eight oh two criminal penalties."
+                }
+            ]
+        },
+        {
+            "id": "ar-reports-filings",
+            "title": "10-K, annual report and other filings",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Reports to read",
+                    "subtitle": "Form 10-K, the annual report and other SEC filings",
+                    "narration": "Public companies produce several documents. Let us tell them apart."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Form 10-K",
+                        "title": "Filed with the SEC",
+                        "text": "Detailed and technical. Audited statements, extensive disclosures and risk factors."
+                    },
+                    "right": {
+                        "label": "Annual report",
+                        "title": "Given to shareholders",
+                        "text": "Reader-friendly and summarized. Audited statements, letter from the CEO, highlights."
+                    },
+                    "narration": "The ten K is filed with the S E C and is detailed. The annual report to shareholders is reader friendly. Both carry audited statements."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Other SEC filings",
+                    "items": [
+                        "10-Q: quarterly report, unaudited",
+                        "8-K: current report for material events",
+                        "Proxy statement: for shareholder meetings"
+                    ],
+                    "narration": "Other filings include the ten Q, a quarterly unaudited report, the eight K for material events, and the proxy statement."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Reading the annual report",
+                    "tekst": "Letter, statements, notes, auditor report and MD and A.",
+                    "likovi": [
+                        {
+                            "lik": "studentica",
+                            "poza": "sjedi",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "registrator",
+                            "natpis": "10-K"
+                        }
+                    ],
+                    "narration": "A standard annual report has a management letter, the statements, notes, the auditor report, and management discussion and analysis."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which SEC filing is a quarterly, unaudited report?",
+                    "options": [
+                        "10-K",
+                        "10-Q",
+                        "8-K",
+                        "Proxy statement"
+                    ],
+                    "correct": 1,
+                    "explain": "The 10-Q is quarterly and unaudited. The 10-K is annual and audited.",
+                    "narration": "Which filing is the quarterly, unaudited report?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "10-K: detailed, filed with SEC",
+                        "Annual report: reader-friendly",
+                        "10-Q quarterly, 8-K material events"
+                    ],
+                    "narration": "Ten K is detailed, the annual report is friendly, ten Q is quarterly."
+                }
+            ]
+        },
+        {
+            "id": "ar-audit-pcaob",
+            "title": "Audit opinions, PCAOB and materiality",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Audit essentials",
+                    "subtitle": "Opinions, assurance, PCAOB and materiality",
+                    "narration": "Let us finish with the audit process."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Four audit opinions",
+                    "items": [
+                        "Unqualified: the best, fairly presented",
+                        "Qualified: good except for an issue",
+                        "Adverse: not fairly presented",
+                        "Disclaimer: no opinion, scope limit"
+                    ],
+                    "narration": "There are four opinions here: unqualified, qualified, adverse, and disclaimer of opinion."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Materiality",
+                    "def": "The threshold above which an omission or misstatement would influence a user decision.",
+                    "narration": "Materiality is the threshold above which a misstatement would influence a user decision. Auditors focus on material items."
+                },
+                {
+                    "t": "pojam",
+                    "term": "PCAOB",
+                    "def": "Created by SOX to oversee audits of public companies: sets standards, inspects CPA firms, enforces compliance.",
+                    "narration": "The P C A O B was created by Sarbanes-Oxley. It sets auditing standards, inspects CPA firms, and replaced self regulation."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "The auditor decides",
+                    "tekst": "Is the misstatement big enough to sway a reader?",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "stoji",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "registrator",
+                            "natpis": "AUDIT"
+                        }
+                    ],
+                    "narration": "An auditor asks whether a misstatement is big enough to change a decision."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which service gives the highest assurance?",
+                    "options": [
+                        "Compilation",
+                        "Review",
+                        "Audit",
+                        "They are equal"
+                    ],
+                    "correct": 2,
+                    "explain": "Audit gives the highest assurance, then review, then compilation.",
+                    "narration": "Which service gives the highest assurance?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Unqualified is best, adverse worst",
+                        "Materiality: what would sway a user",
+                        "PCAOB oversees public company audits"
+                    ],
+                    "narration": "Opinions from unqualified to adverse, materiality, and the P C A O B."
+                }
+            ]
+        }
+    ],
     
     flashcards: [
         {

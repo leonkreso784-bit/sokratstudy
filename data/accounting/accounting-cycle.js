@@ -6,6 +6,420 @@ const accountingCycleData = {
     name: "Accounting Cycle",
     icon: "fa-rotate",
     color: "#0891b2",
+    shorts: [
+        {
+            "id": "cycle-cash-accrual",
+            "title": "Cash vs accrual in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Cash vs accrual",
+                    "subtitle": "Two ways to decide when to record revenue and expenses",
+                    "narration": "Two accounting methods decide when a hotel records its money. Let us compare them."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Cash basis",
+                        "title": "When cash moves",
+                        "text": "Revenue when cash is received, expense when cash is paid. Simple, but not GAAP compliant."
+                    },
+                    "right": {
+                        "label": "Accrual basis",
+                        "title": "When earned or incurred",
+                        "text": "Revenue when earned, expense when incurred. Required by GAAP and used by most businesses."
+                    },
+                    "narration": "Cash basis records when money moves. Accrual basis records when revenue is earned and when expenses are incurred. G A A P requires accrual."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Room service on Dec 31",
+                    "tekst": "The guest pays on Jan 5. Which month holds the revenue?",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        },
+                        {
+                            "lik": "racunovodja",
+                            "poza": "sjedi",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "racun",
+                            "natpis": "ROOM SERVICE"
+                        }
+                    ],
+                    "narration": "A hotel provides room service on December thirty first, and the guest pays on January fifth. When do we record the revenue?"
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Cash basis",
+                        "title": "January",
+                        "text": "Revenue is recorded when the cash is paid."
+                    },
+                    "right": {
+                        "label": "Accrual basis",
+                        "title": "December",
+                        "text": "Revenue is recorded when it is earned."
+                    },
+                    "narration": "Under cash basis the revenue lands in January. Under accrual basis it belongs to December, when the service was delivered."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which method does GAAP require?",
+                    "options": [
+                        "Cash basis",
+                        "Accrual basis",
+                        "Either one",
+                        "Neither"
+                    ],
+                    "correct": 1,
+                    "explain": "GAAP requires accrual basis accounting. Cash basis is used by small businesses and individuals but is not GAAP compliant.",
+                    "narration": "Quick check. Which method does G A A P require?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Cash basis: record when cash moves",
+                        "Accrual: record when earned or incurred",
+                        "GAAP requires accrual basis"
+                    ],
+                    "narration": "Cash basis follows the cash. Accrual follows the earning. G A A P requires accrual."
+                }
+            ]
+        },
+        {
+            "id": "cycle-ten-steps",
+            "title": "The 10 steps of the accounting cycle",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "The accounting cycle",
+                    "subtitle": "From transactions to financial statements to closing",
+                    "narration": "The accounting cycle is the full sequence of steps used to record, process and report transactions in one period."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "First five steps",
+                    "items": [
+                        "1 Analyze business transactions",
+                        "2 Journalize transactions",
+                        "3 Post to the general ledger",
+                        "4 Prepare working trial balance",
+                        "5 Journalize adjusting entries"
+                    ],
+                    "narration": "First, analyze transactions, journalize them, post to the ledger, prepare a working trial balance, and journalize adjusting entries."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Last five steps",
+                    "items": [
+                        "6 Post adjusting entries",
+                        "7 Prepare adjusted trial balance",
+                        "8 Prepare financial statements",
+                        "9 Journalize and post closing entries",
+                        "10 Prepare post-closing trial balance"
+                    ],
+                    "narration": "Then post the adjusting entries, prepare the adjusted trial balance, prepare financial statements, close the books, and finish with a post-closing trial balance."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Month-end at the hotel",
+                    "tekst": "The accountant works through the cycle one step at a time.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "radi",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "laptop",
+                            "natpis": "STEP 1"
+                        },
+                        {
+                            "p": "registrator",
+                            "natpis": "LEDGER"
+                        }
+                    ],
+                    "narration": "Think of an accountant at a hotel working through these steps in order, every period."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which step comes right after preparing the adjusted trial balance?",
+                    "options": [
+                        "Post adjusting entries",
+                        "Prepare financial statements",
+                        "Post-closing trial balance",
+                        "Analyze transactions"
+                    ],
+                    "correct": 1,
+                    "explain": "Step 7 is the adjusted trial balance and step 8 is preparing the financial statements.",
+                    "narration": "Which step comes right after the adjusted trial balance?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "10 steps from transactions to closing",
+                        "Statements come at step 8",
+                        "The cycle ends with a post-closing trial balance"
+                    ],
+                    "narration": "Ten steps, statements at step eight, and the cycle ends with the post-closing trial balance."
+                }
+            ]
+        },
+        {
+            "id": "cycle-adjusting-entries",
+            "title": "Adjusting entries in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Adjusting entries",
+                    "subtitle": "Put revenues and expenses in the correct period",
+                    "narration": "Adjusting entries make sure revenues and expenses are recognized in the correct period under accrual accounting."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Deferrals",
+                        "title": "Cash now, recognize later",
+                        "text": "Prepaid expenses and unearned revenue, such as insurance or advance deposits."
+                    },
+                    "right": {
+                        "label": "Accruals",
+                        "title": "Recognize now, cash later",
+                        "text": "Accrued expenses and accrued revenue, such as wages payable or interest receivable."
+                    },
+                    "narration": "There are four types. Deferrals mean cash first, recognition later. Accruals mean recognition first, cash later."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Four types",
+                    "items": [
+                        "Prepaid expenses: paid now, expense later",
+                        "Unearned revenue: received now, earned later",
+                        "Accrued expenses: incurred, not yet paid",
+                        "Accrued revenue: earned, not yet received"
+                    ],
+                    "narration": "The four types are prepaid expenses, unearned revenue, accrued expenses, and accrued revenue."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Prepaid insurance",
+                    "tekst": "The hotel paid 12,000 dollars on January 1 for 12 months of insurance.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "racun",
+                            "natpis": "12,000"
+                        },
+                        {
+                            "p": "kalkulator",
+                            "natpis": "1,000"
+                        }
+                    ],
+                    "narration": "The hotel paid twelve thousand dollars for twelve months of insurance. Each month, one thousand dollars becomes expense."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "A guest pays an advance deposit. This is an example of:",
+                    "options": [
+                        "Accrued expense",
+                        "Unearned revenue",
+                        "Prepaid expense",
+                        "Accrued revenue"
+                    ],
+                    "correct": 1,
+                    "explain": "Cash is received now but earned later, so it is unearned revenue, a deferral.",
+                    "narration": "A guest pays an advance deposit. What type of adjusting entry is this?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Deferrals: cash now, recognize later",
+                        "Accruals: recognize now, cash later",
+                        "Monthly insurance: debit expense, credit prepaid"
+                    ],
+                    "narration": "Deferrals, cash now and recognize later. Accruals, recognize now and cash later."
+                }
+            ]
+        },
+        {
+            "id": "cycle-closing",
+            "title": "Closing the books: temporary vs permanent",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Closing entries",
+                    "subtitle": "Reset temporary accounts to zero at year end",
+                    "narration": "At year end, some accounts are reset to zero and others carry forward. Which ones?"
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Temporary",
+                        "title": "Nominal accounts",
+                        "text": "Revenue, expenses and dividends. Closed at year end."
+                    },
+                    "right": {
+                        "label": "Permanent",
+                        "title": "Real accounts",
+                        "text": "Assets, liabilities and equity. Not closed, they carry forward."
+                    },
+                    "narration": "Temporary accounts, which are revenue, expenses and dividends, are closed. Permanent accounts carry forward to the next period."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Closing entries in order",
+                    "items": [
+                        "Close revenue to Income Summary",
+                        "Close expenses to Income Summary",
+                        "Close Income Summary to Retained Earnings",
+                        "Close Dividends to Retained Earnings"
+                    ],
+                    "narration": "Close revenue and expenses to Income Summary, then Income Summary to Retained Earnings, and finally dividends to Retained Earnings."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "New year, clean slate",
+                    "tekst": "Revenue and expense accounts start at zero.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "stoji",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "registrator",
+                            "natpis": "CLOSED"
+                        }
+                    ],
+                    "narration": "After closing, revenue and expense accounts start the new year at zero."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which account is NOT closed at year end?",
+                    "options": [
+                        "Room revenue",
+                        "Wages expense",
+                        "Dividends",
+                        "Accounts payable"
+                    ],
+                    "correct": 3,
+                    "explain": "Accounts payable is a liability, a permanent account. Revenue, expenses and dividends are temporary.",
+                    "narration": "Which account is not closed at year end?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Temporary: revenue, expenses, dividends",
+                        "Permanent: assets, liabilities, equity",
+                        "Post-closing trial balance has permanent accounts only"
+                    ],
+                    "narration": "Temporary accounts are closed. Permanent accounts carry forward, and the post-closing trial balance lists only those."
+                }
+            ]
+        },
+        {
+            "id": "cycle-principles-balances",
+            "title": "Matching principle and trial balances",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Two principles, three balances",
+                    "subtitle": "Revenue recognition, matching and trial balances",
+                    "narration": "Two key principles and three trial balances. Let us go through them."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Revenue recognition principle",
+                    "def": "Recognize revenue when it is earned and realizable, not when cash is received.",
+                    "narration": "The revenue recognition principle says recognize revenue when it is earned and realizable, not when cash arrives."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Matching principle",
+                    "def": "Recognize expenses in the same period as the revenues they helped generate.",
+                    "narration": "The matching principle says expenses belong in the same period as the revenues they helped produce."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Three trial balances",
+                    "items": [
+                        "Working: before adjustments",
+                        "Adjusted: after adjusting entries",
+                        "Post-closing: permanent accounts only"
+                    ],
+                    "narration": "The working trial balance is before adjustments, the adjusted one is after, and the post-closing one lists only permanent accounts."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Matching in action",
+                    "tekst": "Room revenue and its wages belong to the same period.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "MATCH"
+                        }
+                    ],
+                    "narration": "The accountant matches the wages and food costs to the revenue they helped earn."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "What does a post-closing trial balance confirm?",
+                    "options": [
+                        "Revenue is earned",
+                        "The ledger is ready for the new period",
+                        "Expenses are matched",
+                        "Cash equals bank"
+                    ],
+                    "correct": 1,
+                    "explain": "It lists only permanent accounts after closing and confirms the ledger is ready for the new period.",
+                    "narration": "What does the post-closing trial balance confirm?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Revenue when earned, expenses matched",
+                        "Working: before adjustments",
+                        "Post-closing: ready for new period"
+                    ],
+                    "narration": "Revenue when earned, expenses matched to it, and three trial balances at different stages."
+                }
+            ]
+        }
+    ],
     
     flashcards: [
         {

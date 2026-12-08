@@ -75,8 +75,16 @@ async function rest(qs) {
 async function check() {
   console.log('final-drift check protiv', URL, '(anon, read-only)\n');
 
-  let sc;
-  try { sc = await rest('select=subject_id,var_name,payload'); }
+  // Čita se PREDMET PO PREDMET, kao aplikacija: cijela tablica u jednom zahtjevu (≈ 22 MB otkad
+  // gradivo nosi kratke videe, 08.12.) vraćala je gatewayu 500 iako je svaki predmet čitljiv.
+  let sc = { status: 200, body: [] };
+  try {
+    for (const s of SOKRAT_CATALOG.subjects) {
+      const r = await rest('select=subject_id,var_name,payload&subject_id=eq.' + encodeURIComponent(s.id));
+      if (r.status !== 200 || !Array.isArray(r.body)) { sc = r; break; }
+      sc.body.push(...r.body);
+    }
+  }
   catch (e) { return { code: 0, kind: 'skip', msg: 'subject_content nedostupan: ' + e.message }; }
 
   if (sc.status >= 500 || sc.status === 0) return { code: 0, kind: 'skip', msg: `subject_content status ${sc.status} (baza možda spava)` };

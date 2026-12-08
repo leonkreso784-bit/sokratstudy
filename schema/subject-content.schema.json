@@ -22,7 +22,9 @@
         "flashcards": { "type": "array", "items": { "$ref": "#/definitions/flashcard" } },
         "quiz":       { "type": "array", "items": { "$ref": "#/definitions/quiz" } },
         "fillBlanks": { "type": "array", "items": { "$ref": "#/definitions/fillBlank" } },
-        "learn":      { "$ref": "#/definitions/learn" }
+        "learn":      { "$ref": "#/definitions/learn" },
+        "shorts":     { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/definitions/short" },
+                        "description": "VIDEO (ADR-045): kratki videi kategorije (30–60 s, jedan pojam). PODATAK iz zatvorenog skupa predložaka; crta ga js/video-player.js. Nikad HTML ni kod." }
       },
       "anyOf": [
         { "required": ["flashcards"] },
@@ -244,6 +246,91 @@
         "color": { "$ref": "#/definitions/accent" },
         "html": { "type": "string" }
       }
+    },
+    "short": {
+      "type": "object",
+      "required": ["id", "title", "scenes"],
+      "additionalProperties": false,
+      "properties": {
+        "id":     { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,47}$" },
+        "title":  { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^<>]*$" },
+        "scenes": { "type": "array", "minItems": 3, "maxItems": 12, "items": { "$ref": "#/definitions/scene" } }
+      }
+    },
+    "scene": {
+      "description": "Zatvoren skup predložaka (ADR-045). Novi predložak = nova grana OVDJE i u js/video-player.js, nikad slobodan oblik.",
+      "oneOf": [
+        { "type": "object", "required": ["t", "title"], "additionalProperties": false, "properties": {
+            "t": { "const": "naslov" },
+            "title": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" },
+            "subtitle": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[^<>]*$" },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } },
+        { "type": "object", "required": ["t", "term", "def"], "additionalProperties": false, "properties": {
+            "t": { "const": "pojam" },
+            "term": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" },
+            "def": { "type": "string", "minLength": 1, "maxLength": 220, "pattern": "^[^<>]*$" },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } },
+        { "type": "object", "required": ["t", "heading", "items"], "additionalProperties": false, "properties": {
+            "t": { "const": "nabrajanje" },
+            "heading": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^<>]*$" },
+            "items": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 90, "pattern": "^[^<>]*$" } },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } },
+        { "type": "object", "required": ["t", "left", "right"], "additionalProperties": false, "properties": {
+            "t": { "const": "usporedba" },
+            "left": { "type": "object", "required": ["label", "title"], "additionalProperties": false, "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[^<>]*$" }, "title": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" }, "text": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^<>]*$" } } },
+            "right": { "type": "object", "required": ["label", "title"], "additionalProperties": false, "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[^<>]*$" }, "title": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" }, "text": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^<>]*$" } } },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } },
+        { "type": "object", "required": ["t", "latex"], "additionalProperties": false, "properties": {
+            "t": { "const": "formula" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" },
+            "latex": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^<>]*$" },
+            "example": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[^<>]*$" },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } },
+        { "type": "object", "required": ["t", "question", "options", "correct", "explain"], "additionalProperties": false, "properties": {
+            "t": { "const": "pitanje" },
+            "question": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^<>]*$" },
+            "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^<>]*$" } },
+            "correct": { "type": "integer", "minimum": 0, "maximum": 3 },
+            "explain": { "type": "string", "minLength": 1, "maxLength": 220, "pattern": "^[^<>]*$" },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } },
+        { "type": "object", "required": ["t", "items"], "additionalProperties": false, "properties": {
+            "t": { "const": "sazetak" },
+            "heading": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" },
+            "items": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^<>]*$" } },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } },
+        { "type": "object", "required": ["t"], "additionalProperties": false,
+          "anyOf": [ { "required": ["likovi"] }, { "required": ["predmeti"] } ],
+          "properties": {
+            "t": { "const": "prizor" },
+            "pozadina": { "$ref": "#/definitions/prizorPozadina" },
+            "naslov": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^<>]*$" },
+            "tekst": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^<>]*$" },
+            "likovi": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/definitions/prizorLik" } },
+            "predmeti": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/definitions/prizorPredmet" } },
+            "narration": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^<>]*$" } } }
+      ]
+    },
+    "prizorLik": {
+      "description": "Lik iz knjižnice js/video-likovi.js — imena MORAJU biti jednaka SokratLikovi.LIKOVI/POZE/RASPOLOZENJA (brana: tests/unit/video-shema.test.js).",
+      "type": "object", "required": ["lik"], "additionalProperties": false,
+      "properties": {
+        "lik": { "enum": ["student", "studentica", "profesor", "profesorica", "poduzetnik", "racunovodja", "kupac", "radnik", "recepcionar", "konobar", "kuhar", "sobarica", "turist", "turistkinja", "kapetan", "mornar", "lijecnica", "odvjetnica", "sudac", "baka", "djed"] },
+        "poza": { "enum": ["stoji", "hoda", "mase", "sjedi", "radi", "drzi", "pokazuje"] },
+        "raspolozenje": { "enum": ["smiren", "sretan", "tuzan", "razmislja"] },
+        "kretanje": { "enum": ["ulazi", "prilazi", "skace", "kima", "miruje"] }
+      }
+    },
+    "prizorPredmet": {
+      "description": "Predmet iz knjižnice js/video-likovi.js (SokratLikovi.PREDMETI). `natpis` je kratak tekst NA predmetu; kod vage „lijevo|desno\".",
+      "type": "object", "required": ["p"], "additionalProperties": false,
+      "properties": {
+        "p": { "enum": ["vaga", "novac", "kovanice", "racun", "mjenica", "ugovor", "kalkulator", "laptop", "kasa", "kutije", "zgrada", "banka", "stroj", "graf", "registrator", "kamion"] },
+        "natpis": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^[^<>]*$" }
+      }
+    },
+    "prizorPozadina": {
+      "description": "Pozadina iz knjižnice js/video-likovi.js (SokratLikovi.POZADINE).",
+      "enum": ["ured", "ucionica", "trgovina", "skladiste", "grad"]
     }
   }
 }

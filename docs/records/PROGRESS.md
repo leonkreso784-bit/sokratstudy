@@ -5,6 +5,70 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-07 (OPUS, grana `feat/video`) — glas za probu, knjižnica likova i predmeta
+
+- **Glas:** strojni glas preglednika na HR je neupotrebljiv (Leon). Usporedba besplatnih otvorenih modela: jedini HR + slobodna
+  licenca je SpeechT5-hr (MIT) — mp3 za probu u `assets/video-audio/speecht5-hr-{slt,bdl}/` (model ne zna č/ć/š/ž/đ →
+  transliteracija); edge-tts odbijen za produkciju (neslužben servis, bez licence). Preporuka ostaje **Azure Neural** (čeka ključ).
+- **Knjižnica likova i predmeta** (Leon: *„claude već ima nacrtane likove i predmete"*, po uzoru na njegov Best Stay video):
+  `js/video-likovi.js` — crtež lika prenesen iz Best Stay knjižnice, Sokratovi likovi/predmeti/pozadine novi; novi predložak
+  scene **`prizor`** (shema enumi == knjižnica, brana u `video-shema.test.js`); animacije u `css/video.css`. Video Bilance:
+  scene 2–3 su sad prizori (ured; učionica s vagom AKTIVA|PASIVA). Galerija: `design/video-likovi.html`.
+- **EN pilot: Accounting Theory** (Leon: *„kreni s accounting theory videima na engleskom"*, s agentima): 2 Sonnet agenta napisala
+  **55 kratkih videa** (14 kategorija, M1+M2) iz Learn teksta, svaki prošao validator sheme; spojeno u `data/accounting/*.js` + export.
+  Engleski glas: **Kokoro-82M** (Apache-2.0, lokalno) — `scripts/video-glas-kokoro.py`; indeks glasova je sad `{hash: mapa}` pa
+  HR i EN žive zajedno. ⚠️ mp3 (~20 MB) je lokalno (gitignored) → na previewu/produkciji videi su zasad bez glasa.
+- **Statistics (EN):** 38 kratkih videa (9 kategorija) istim putem (2 agenta + validator + Kokoro). Agenti su našli 2 greške u
+  izvoru, ispravljene u `data/statistics/midterm-1.js`: „quartering the error needs 4× data" → **halving**; varijanca dana
+  odmora 1.14 → **1.15** (Σx²P = 4.87 − 1.93² = 1.1451). KaTeX u svim formula-scenama bez greške.
+- **Mathematics (EN) 37 + Microeconomics (EN) 38** istim putem (3 agenta). Izvor bez grešaka (tvrdnja „11 aksioma polja" agenta
+  oborena: 4 + 4 + distributivnost = 9, izvor je točan). Brana nad svim EN videima: **158 formula, 0 KaTeX grešaka** (strogi mod);
+  glas za 1 238 tekstova (Kokoro). **Ukupno EN: 168 kratkih videa** (Accounting 55 · Statistics 38 · Math 37 · Micro 38).
+- **CI crven (authed) — uzrok naš:** S/2 preusmjeravanje praznog materijala u editor okidalo je i na **vraćanju zadnje
+  pozicije** (sinkronizirane s računom) → aplikacija je sama skakala u editor usred profila/radionice. Sad samo na DODIR
+  (`sessionStorage` oznaka `sokrat-dodir-materijala`, jednokratno); radionica ① i profile-shelf ① usklađeni (prazan → editor). ⚠️ Na čistom
+  `main`-u lokalno također padaju `profile-jezik ③`, `profile-shelf ⑤` i ~12 % `profile-wall` → staging, ne ova grana.
+- **Ta dva pada = zaostala slika na staging adminu:** otkazani CI run prekinuo je test slika prije `finally`, a testovi
+  vraćaju ZATEČENO → slika je ostala. Uz sliku profil crta DVAPUT (`loadIdentity`: red iz baze ≠ JWT) → 4 čitanja umjesto 2
+  i obrisana poruka o lozinki. Slika maknuta sa staginga → CI zelen (gate ✅). ⚠️ Svaki otkazani authed run može je vratiti.
+- **Kretanje likova** (Leon: *„dodaj kretanje likova"*): `likovi[].kretanje` ∈ `ulazi · prilazi · skace · kima · miruje`
+  (zatvoren skup `SokratLikovi.KRETANJA` == shema, brana u `video-shema.test.js`). Zadano: lik **dohoda s ruba** (sjedeći se
+  samo pojavi) — crta se dvaput, u hodu pa u krajnjoj pozi; svima disanje i treptanje. Svih ~250 postojećih prizora dobilo je
+  kretanje bez izmjene podataka. Pregled na mobitelu: Vercel **preview** iz lokalne kopije (glas + čitanje iz datoteka), produkcija netaknuta.
+- **Glazbena podloga** (Leon: *„glazba u pozadinu"*): NAŠA, sintetizirana (`scripts/video-glazba.py` → `assets/video-glazba/podloga.mp3`,
+  39 s petlja bez šava, 390 KB; druga verzija vedrija — dur, 98 BPM) — bez tuđih uzoraka, pa bez licence. Omjer glas/glazba (≈ 10 dB) zapečen u datoteci jer iOS ne
+  dopušta JS-glasnoću. Svira samo uz uključen zvuk dok video ide; stane kad se ode s taba (brana u `tests/video.spec.js`).
+- **Video na mobitelu** (Leon: *„pripremiti za mobitel"*): player je bio viši od ekrana na iPhoneu SE/13 (vrh videa odrezan).
+  Sad ga `initVideo` mjeri između gornjeg kroma i GORNJEG RUBA donjeg izbornika (`--sv-h`; fiksnom elementu je `offsetParent`
+  uvijek null — prva mjera je zato vraćala cijeli ekran), naslov sekcije se skriva, nizak ekran dobiva sitnija slova. Dodir
+  kao u „stories" (lijeva/desna trećina = scena natrag/naprijed) i feed: na kraju videa sam kreće sljedeći. Položen telefon
+  (≤ 500 px visine) svjesno ostaje 16:9 sa skrolom — prilagodba na ~300 px prelijevala je scenu preko titla.
+- **Snimač vlastitog glasa** (izvan repozitorija, `Desktop/SokratGlas`): novih 1 300 rečenica iz HR gradiva (samo cijele rečenice,
+  bez brojki/kratica/naslova, izbor po pokrivenosti glasova); snimač sam završava na tišinu, reže tišinu, provjerava snimku, piše `metadata.csv`.
+- **Vlastiti HR glas** (Leon snima prijateljevim studijskim mikrofonom): `Desktop/SokratGlas` — tekst za kloniranje, 1 300 rečenica
+  iz 34 HR predmeta, snimač u pregledniku (wav po rečenici). Put: ElevenLabs klon odmah, Piper model kasnije.
+- **+13 likova** (21 ukupno): turizam (recepcionar, konobar, kuhar, sobarica, turist/turistkinja), more (kapetan, mornar),
+  zdravstvo i pravo (liječnica, odvjetnica, sudac), obitelj (baka, djed); nove kape (kapetanska, šešir), pruge, leptir-mašna, stetoskop.
+
+## 2026-12-06 (OPUS, grana `feat/video`) — smjer VIDEO (ADR-045), ZAVRŠNICA pauzirana
+
+- **Mjerenje produkcije** (read-only, Supabase): 22 računa, 15/21 uči samo iz kataloga, **svih 7 materijala ne-admina
+  prazno** (`{}`), MCP koristi samo admin. Prolaz kroz tok u pregledniku: poslije „Napravljeno" ništa; prazan materijal
+  otvara prikaz za učenje; „Uredi" samo u „⋯".
+- **Mockup novog izgleda** (Claude artefakt): Airbnb + staklo, naslovnice po kategoriji, desktop + mobitel, player
+  videa, MCP tok, editor, kartice, video feed. Logo: Leon odbio sve smjerove (ne crta se dalje).
+- **Odluke (Leon):** Sokrat usporedo s HotelixSimom · ZAVRŠNICA ⏸️ · pilot Računovodstvo → **ADR-045**, plan
+  **`docs/plan/VIDEO.md`**. Lažni korisnički profili odbijeni (urednički sadržaj nosi oznaku Sokrata).
+- **Faza 0 ✅** S/1–S/3 (novi i prazan materijal → editor; i18n u `learn.js`), authed brane crvene na starom kodu.
+- **Faza 1 ✅** V/1 shema `shorts` (7 predložaka, `video-shema.test.js`) + ogledni video Bilance (`accounting-hr`, dijeli
+  `-mor`) · V/2 `js/video-player.js` (paket `video`, `css/video.css`) · V/3 tab „Video" po podacima (`tests/video.spec.js`).
+  ⚠️ Baza još nema `shorts` → na preview/produkciji tab se ne vidi dok `migrate-content.js` ne prođe (deploy, Leonov OK).
+- **Glas za probu** (Leon): gumb 🔊 u playeru, naraciju čita glas preglednika (Web Speech; hrvatski glas gdje ga uređaj ima),
+  scena čeka kraj govora; zadano isključen, izbor pamti `sokrat-video-zvuk`. Pravi glas ostaje faza 6.
+  Leon: strojni glas je na HR neupotrebljiv → **Azure Neural** (`hr-HR-GabrijelaNeural`/`SreckoNeural`): `scripts/video-glas.js`
+  jednom sintetizira mp3 po SHA-1 teksta + `assets/video-audio/index.json`; glas preglednika ostaje rezerva. Čeka ključ u `.env`.
+- Sljedeće: faza 2 PILOT (scenariji za ~45 kratkih Računovodstva).
+
 ## 2026-12-05 (OPUS, stablo `sokratstudy.pravri`) — `family-law-pfri` IZGRAĐEN (19/19), 64. predmet
 
 - **Plan** ([FAMILY_LAW_PLAN.md](../subjects/FAMILY_LAW_PLAN.md)) potvrđen 04.12. Granica iz izvedbenog plana: međuispit = cjeline 1–5

@@ -36,7 +36,7 @@ const rm = (page, ids) => page.evaluate(async (list) => {
 const redak = (page, id) => page.locator('#myMaterials .mm-row[data-mm-id="' + id + '"]');
 
 test.describe('F2/5b — redak radionice (stolno)', () => {
-  test('① dodir: materijal → učenje · mapa → otvori/zatvori · prazna mapa → „⋯"', async ({ page }) => {
+  test('① dodir: prazan materijal → editor · mapa → otvori/zatvori · prazna mapa → „⋯"', async ({ page }) => {
     await openMaterials(page);
     const oznaka = Date.now();
     const F = await mk(page, null, 'folder', 'R5b mapa ' + oznaka);
@@ -62,12 +62,13 @@ test.describe('F2/5b — redak radionice (stolno)', () => {
       await page.keyboard.press('Escape');
       await expect(prazna.locator('.mm-menu')).toBeHidden();
 
-      // materijal: dodir = UČENJE
+      // materijal: dodir = UČENJE; ovaj je PRAZAN (tek napravljen) pa vodi u EDITOR
+      // (VIDEO S/2, ADR-045) — učenje nad sadržajem mjeri material-authoring M2.
       await redak(page, S).locator('[data-mm-main]').click();
-      await expect.poll(() => page.evaluate(() => [AppState.nav.page, AppState.nav.subject]), {
-        timeout: 20000, message: 'dodir na materijal ga nije otvorio za učenje',
-      }).toEqual(['study', 'node:' + S]);
+      await page.waitForURL(new RegExp('editor\\.html\\?node=' + S), { timeout: 20000 });
     } finally {
+      const imaPolicu = await page.evaluate(() => !!window.SokratMaterials && window.SokratMaterials.isAvailable()).catch(() => false);
+      if (!imaPolicu) await openMaterials(page);
       await rm(page, [S, F, E]);
     }
   });

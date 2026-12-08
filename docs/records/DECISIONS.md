@@ -4,6 +4,38 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-045 — Smjer VIDEO: kratki edukativni videi iz postojećeg gradiva, u feedu; Sokrat usporedo s HotelixSimom
+**Datum:** 2026-12-06 · **Status:** ✅ ODLUČENO (Leon, sesija 06.12.) · **Vezano:** mijenja [ADR-040](#adr-040) (Sokrat više
+nije samo održavanje), [ADR-018](#adr-018) (podaci, nikad kod), [ADR-031](#adr-031), [ADR-038](#adr-038) · **Plan:**
+[plan/VIDEO.md](../plan/VIDEO.md) · ZAVRŠNICA ⏸️ pauzirana
+
+**Kontekst.** Mjerenje na produkciji 06.12.: 22 računa (12 iz studenog), 15 od 21 korisnika uči samo iz kataloga,
+**svih 7 vlastitih materijala ne-admina je prazno** (`{}`, nitko nije prošao korak poslije imenovanja), MCP na
+produkciji koristi samo admin. Ljudi **troše** gradivo, ne stvaraju ga; najveća imovina su 64 gotova predmeta.
+Leon je u istoj sesiji tražio društvenu platformu (grupe, objave, blog), novi izgled i video — društveni sloj
+ovisi o stvaranju koje se još ne događa, video troši ono što već postoji.
+
+**Odluka.**
+1. **Sokrat ide usporedo s HotelixSimom** (Leon), ne u održavanje. ZAVRŠNICA se **pauzira**, ne arhivira.
+2. **Video prvo:** kratki (30–60 s) okomiti videi, jedan pojam po videu, u feedu koji se skrola; nastaju iz
+   postojećeg Learn teksta.
+3. **Video je PODATAK, ne datoteka ni kod:** scenarij = popis scena iz zatvorenog skupa predložaka + tekst
+   (+ naracija); crta ga NAŠ player u pregledniku (ista sigurnosna granica kao `blocks-renderer`, sve kroz `esc`).
+   Nema renderiranja na poslužitelju, nema korisničkog JS-a.
+4. **Pilot = jedan predmet (Računovodstvo, MUH)** pa **odluka po mjerenju** prije svih predmeta.
+5. Zvuk (glas, glazba) dolazi poslije, kao podatak: ime glasa/raspoloženja iz Sokratovih tablica; sinteza
+   jednom pri objavi u Edge Functionu (ADR-016), miješanje u playeru.
+6. Odgođeno do mjerenja: društveni sloj (grupe, objave, komentari, moderacija), paywall, novi izgled izvan
+   ekrana koje feed dira. **Lažni korisnički profili se ne rade**; urednički sadržaj nosi oznaku Sokrata.
+
+**Posljedice.**
+- ➕ Nema hladnog starta ni moderacije; radi s gradivom koje postoji; offline je moguć jer je video podatak.
+- ➕ MCP kasnije dobiva `dodaj_video` bez novog sigurnosnog modela (nacrt → provjera → predaja).
+- ➖ Scenariji za cijeli katalog su sadržajni posao velikog opsega → zato pilot i mjera prije širenja.
+- ➖ ZAVRŠNICA (DIJELJENJE, BEZ MREŽE, ZNAK…) stoji dok se ne odluči nastavak.
+
+---
+
 ## ADR-044 — Treći fakultet: Pomorski fakultet Rijeka dobiva id `pomfri`, ne `pfri`
 **Datum:** 2026-12-03 · **Status:** ⏳ PRIJEDLOG (čeka Leonov pregled; isporučeno na grani) ·
 **Vezano:** [ADR-042](#adr-042) (sufiks po fakultetu, model 50 + 50), [ADR-041](#adr-041), ADR-027

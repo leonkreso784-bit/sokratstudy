@@ -609,6 +609,8 @@
       toast(mt('materials.errLearn', 'This material cannot be opened for studying.'));
       return;
     }
+    // VIDEO S/2: jednokratna oznaka „korisnik je SAM dodirnuo materijal" — prazan tada ide u editor.
+    try { sessionStorage.setItem('sokrat-dodir-materijala', '1'); } catch (e) { /* privatni mod */ }
     navigateTo('study', { subject: key, lesson: LESSON_ID });
   }
 
@@ -630,11 +632,16 @@
     const job = _edit;
     if (!name || (job.mode === 'rename' && name === job.name)) { cancelEdit(); return; }
 
+    // VIDEO S/1 (ADR-045): novi materijal ide RAVNO u editor. Mjerenje 06.12.: svih 7 materijala
+    // ne-admina na produkciji ostalo je prazno — poslije „Napravljeno" nije se događalo ništa, a
+    // editor je bio samo u „⋯". Navigira se tek POSLIJE `finally`, kad je `_busy` spušten.
+    let openId = null;
     setBusy(true);
     try {
       if (job.mode === 'create') {
         const id = await createNode(job.parentId, job.kind, name);
         if (job.kind === 'folder' && id) _expanded[id] = true;
+        if (job.kind === 'study' && id) openId = id;
         toast(mt('materials.created', 'Created.'));
       } else {
         await renameNode(job.id, name);
@@ -650,6 +657,7 @@
     } finally {
       setBusy(false);
     }
+    if (openId) openStudy(openId);
   }
 
   /** Obriši (mekano, rekurzivno) uz potvrdu; ponudi „Vrati". */

@@ -6,6 +6,326 @@ const financialAnalysisData = {
     name: "Financial Analysis",
     icon: "fa-chart-line",
     color: "#7c3aed",
+    shorts: [
+        {
+            "id": "fa-horizontal-vertical",
+            "title": "Horizontal vs vertical analysis",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Two ways to analyze",
+                    "subtitle": "Across time or within one period",
+                    "narration": "Financial analysis can look across time or inside a single period."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Horizontal",
+                        "title": "Trend analysis",
+                        "text": "Compares the same item across different time periods, such as revenue 2023 versus 2024."
+                    },
+                    "right": {
+                        "label": "Vertical",
+                        "title": "Common-size analysis",
+                        "text": "Compares each item to a base within the same period, shown as percentages."
+                    },
+                    "narration": "Horizontal analysis compares the same item across time. Vertical analysis compares each item to a base within one period."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Bases for vertical analysis",
+                    "items": [
+                        "Balance sheet base: total assets",
+                        "Income statement base: total revenue",
+                        "Result: percentage composition"
+                    ],
+                    "narration": "On the balance sheet the base is total assets. On the income statement the base is total revenue."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Revenue 2023 vs 2024",
+                    "tekst": "The accountant compares two years side by side.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "TREND"
+                        }
+                    ],
+                    "narration": "Comparing revenue for twenty twenty three and twenty twenty four is a horizontal analysis."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Common-size analysis is another name for:",
+                    "options": [
+                        "Horizontal analysis",
+                        "Vertical analysis",
+                        "Ratio analysis",
+                        "Audit"
+                    ],
+                    "correct": 1,
+                    "explain": "Vertical analysis is also called common-size analysis. Horizontal is trend analysis.",
+                    "narration": "Common-size analysis is another name for which type?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Horizontal = across time",
+                        "Vertical = within same period",
+                        "Base: total assets or total revenue"
+                    ],
+                    "narration": "Horizontal across time, vertical within one period."
+                }
+            ]
+        },
+        {
+            "id": "fa-liquidity-solvency",
+            "title": "Liquidity and solvency ratios",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Can the hotel pay its debts?",
+                    "subtitle": "Liquidity is short-term, solvency is long-term",
+                    "narration": "Two families of ratios answer whether a business can pay what it owes."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{Current ratio} = \\frac{\\text{Current assets}}{\\text{Current liabilities}}",
+                    "narration": "The current ratio is current assets divided by current liabilities. It measures short-term ability to pay.",
+                    "label": "Liquidity: current ratio",
+                    "example": "General short-term debt coverage"
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{Hospitality current ratio} = \\frac{\\text{Cash} + \\text{Receivables} + \\text{Securities}}{\\text{Current liabilities}}",
+                    "narration": "Hotels use a modified version that excludes inventory, because inventory is minimal. It equals the quick ratio.",
+                    "label": "Hospitality version",
+                    "example": "Same as the quick ratio, excludes inventory"
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Solvency ratios",
+                    "items": [
+                        "Debt-to-equity: liabilities / equity",
+                        "Debt ratio: liabilities / assets",
+                        "Times interest earned: EBIT / interest"
+                    ],
+                    "narration": "Solvency ratios look at long-term ability to pay: debt to equity, the debt ratio, and times interest earned."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Can we pay the bills?",
+                    "tekst": "Cash and receivables against current liabilities.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "radi",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "RATIO"
+                        }
+                    ],
+                    "narration": "The accountant compares cash and receivables with short term bills."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "The hospitality current ratio excludes:",
+                    "options": [
+                        "Cash",
+                        "Receivables",
+                        "Inventory and prepaid expenses",
+                        "Marketable securities"
+                    ],
+                    "correct": 2,
+                    "explain": "It equals the quick ratio and excludes inventory and prepaid expenses.",
+                    "narration": "What does the hospitality current ratio exclude?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Liquidity = short-term",
+                        "Solvency = long-term",
+                        "Hospitality current ratio = quick ratio"
+                    ],
+                    "narration": "Liquidity is short-term, solvency is long-term, and the hospitality current ratio excludes inventory."
+                }
+            ]
+        },
+        {
+            "id": "fa-profit-activity",
+            "title": "Profitability and activity ratios",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Profit and efficiency",
+                    "subtitle": "Profitability and activity ratios",
+                    "narration": "How profitable is the business, and how efficiently does it use assets?"
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\text{ROE} = \\frac{\\text{Net income}}{\\text{Shareholders' equity}}",
+                    "narration": "Return on equity is net income divided by shareholders equity. It shows the return to owners.",
+                    "label": "Return on Equity",
+                    "example": "Return to owners"
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Profitability ratios",
+                    "items": [
+                        "Profit margin: net income / revenue",
+                        "ROA: net income / total assets",
+                        "ROE: net income / equity",
+                        "EPS: earnings per common share"
+                    ],
+                    "narration": "Profitability ratios include profit margin, return on assets, return on equity, and earnings per share."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Activity ratios",
+                    "items": [
+                        "Inventory turnover: COGS / avg inventory",
+                        "Receivables turnover: revenue / avg receivables",
+                        "Asset turnover: revenue / total assets"
+                    ],
+                    "narration": "Activity ratios measure efficiency: how fast inventory sells, how fast customers pay, and revenue per dollar of assets."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "How well do assets work?",
+                    "tekst": "Profit and efficiency, side by side.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "ROE"
+                        }
+                    ],
+                    "narration": "The owner looks at profit and at how efficiently assets are used."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which ratio shows how fast customers pay?",
+                    "options": [
+                        "Inventory turnover",
+                        "Receivables turnover",
+                        "Asset turnover",
+                        "Profit margin"
+                    ],
+                    "correct": 1,
+                    "explain": "Receivables turnover is revenue divided by average receivables.",
+                    "narration": "Which ratio shows how fast customers pay?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Profitability: margin, ROA, ROE, EPS",
+                        "Activity: inventory, receivables, assets",
+                        "ROE = net income / equity"
+                    ],
+                    "narration": "Profitability ratios measure profit, activity ratios measure efficiency."
+                }
+            ]
+        },
+        {
+            "id": "fa-cpa-opinions",
+            "title": "CPA services and audit opinions",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "CPA services",
+                    "subtitle": "Three levels of assurance and five audit opinions",
+                    "narration": "CPAs offer three services with different levels of assurance."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Three levels of assurance",
+                    "items": [
+                        "Compilation: none, formats statements",
+                        "Review: limited, inquiries and analysis",
+                        "Audit: reasonable, full examination"
+                    ],
+                    "narration": "Compilation gives no assurance, review gives limited assurance, and an audit gives reasonable assurance. Only CPAs can perform audits."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Five audit opinions",
+                    "items": [
+                        "Unqualified: clean, the best",
+                        "Unqualified with explanatory paragraph",
+                        "Qualified: except for",
+                        "Adverse: the worst",
+                        "Disclaimer: no opinion"
+                    ],
+                    "narration": "There are five audit opinions, from unqualified, the best, to adverse, the worst."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "The auditor visits",
+                    "tekst": "The auditor tests records before issuing an opinion.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "radi",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "registrator",
+                            "natpis": "AUDIT"
+                        }
+                    ],
+                    "narration": "During an audit the CPA examines and tests the records before issuing an opinion."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which opinion means the statements are NOT fairly presented?",
+                    "options": [
+                        "Qualified",
+                        "Disclaimer",
+                        "Adverse",
+                        "Unqualified"
+                    ],
+                    "correct": 2,
+                    "explain": "Adverse means major GAAP violations. A disclaimer means the auditor cannot express an opinion.",
+                    "narration": "Which opinion means the statements are not fairly presented?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Compilation none, review limited, audit reasonable",
+                        "Only CPAs perform audits",
+                        "Unqualified best, adverse worst"
+                    ],
+                    "narration": "Three assurance levels, five opinions, only CPAs audit."
+                }
+            ]
+        }
+    ],
     
     flashcards: [
         {

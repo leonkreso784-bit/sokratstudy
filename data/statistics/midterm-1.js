@@ -15,6 +15,387 @@ const statisticsM1 = {
     name: 'Describing Data — Graphical',
     icon: 'fa-chart-pie',
     color: '#0ea5e9',
+    shorts: [
+        {
+            "id": "graph-pop-sample",
+            "title": "Population vs sample in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Population and sample",
+                    "subtitle": "Parameter or statistic? Know the difference",
+                    "narration": "Welcome. Every statistics course rests on one distinction: the whole group versus the part we actually measure."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Too many guests to ask",
+                    "tekst": "A hotel cannot ask every guest it will ever host, so it surveys a smaller group.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "registrator",
+                            "natpis": "GUEST SURVEY"
+                        }
+                    ],
+                    "narration": "A hotel cannot survey every guest it will ever host. So it studies a manageable subset and uses it to learn about everyone."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Population and sample",
+                    "def": "The population is the whole collection we care about, size capital N. A sample is a manageable subset of it, size small n.",
+                    "narration": "The population is the entire collection of items we care about, with size capital N. A sample is a subset of it, with size small n."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Population",
+                        "title": "Parameter",
+                        "text": "A number describing the population, such as the true mean mu. Usually unknown and fixed."
+                    },
+                    "right": {
+                        "label": "Sample",
+                        "title": "Statistic",
+                        "text": "A number computed from the sample, such as x bar. It varies from sample to sample."
+                    },
+                    "narration": "A parameter describes the population and is usually unknown. A statistic is computed from the sample, varies between samples, and is used to estimate the parameter."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "The mean of 40 sampled guests is 3.2 nights. This number is a...",
+                    "options": [
+                        "Parameter",
+                        "Statistic",
+                        "Population",
+                        "Class width"
+                    ],
+                    "correct": 1,
+                    "explain": "A number computed from a sample is a statistic. A parameter would describe the whole population of guests.",
+                    "narration": "A mean computed from a sample of forty guests. Is it a parameter or a statistic?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Population: everyone we care about, size N",
+                        "Sample: the subset we observe, size n",
+                        "Parameter describes the population, statistic describes the sample"
+                    ],
+                    "narration": "To sum up: the population has parameters, the sample has statistics, and we use statistics to estimate parameters."
+                }
+            ]
+        },
+        {
+            "id": "graph-random-sample",
+            "title": "Descriptive vs inferential statistics",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Two halves of statistics",
+                    "subtitle": "Describing data and drawing conclusions",
+                    "narration": "Today we separate two ideas that work together: describing the data we have and inferring what we cannot see."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Descriptive",
+                        "title": "Summarise",
+                        "text": "Summarises the data we actually have, with graphs and numbers."
+                    },
+                    "right": {
+                        "label": "Inferential",
+                        "title": "Conclude",
+                        "text": "Draws conclusions about the population we do not fully see."
+                    },
+                    "narration": "Descriptive statistics summarise the data in hand. Inferential statistics use a sample to draw conclusions about the whole population."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Simple random sampling",
+                    "def": "Every member is equally likely to be picked and every possible sample is equally likely. This removes selection bias.",
+                    "narration": "In simple random sampling every member is equally likely to be picked, and every possible sample is equally likely. This removes selection bias."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ucionica",
+                    "naslov": "A fair draw",
+                    "tekst": "Names are drawn at random so every student has the same chance.",
+                    "likovi": [
+                        {
+                            "lik": "profesorica",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kutije",
+                            "natpis": "NAMES"
+                        }
+                    ],
+                    "narration": "Imagine drawing names from a box. Everyone has the same chance, so the sample is representative and the inference is trustworthy."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Why is simple random sampling the gold standard?",
+                    "options": [
+                        "It removes selection bias",
+                        "It makes the sample larger",
+                        "It gives the exact population mean",
+                        "It avoids using statistics"
+                    ],
+                    "correct": 0,
+                    "explain": "Equal chances for every member remove selection bias, so the sample is representative of the population.",
+                    "narration": "Why is simple random sampling considered the gold standard?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Descriptive summarises, inferential concludes",
+                        "A trustworthy inference needs a representative sample",
+                        "Simple random sampling removes selection bias"
+                    ],
+                    "narration": "So: describe what you have, infer about what you cannot see, and sample randomly to keep it fair."
+                }
+            ]
+        },
+        {
+            "id": "graph-measurement-levels",
+            "title": "Four levels of measurement",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Levels of measurement",
+                    "subtitle": "Nominal, ordinal, interval, ratio",
+                    "narration": "The type of data decides which graphs and averages even make sense. Here are the four levels."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "The ladder of information",
+                    "items": [
+                        "Nominal: labels only, such as payment method",
+                        "Ordinal: ordered, gaps unequal, such as star rating",
+                        "Interval: equal gaps, arbitrary zero, such as degrees Celsius",
+                        "Ratio: equal gaps and a true zero, such as income"
+                    ],
+                    "narration": "Nominal means labels only. Ordinal adds order. Interval adds equal gaps but an arbitrary zero. Ratio adds a true zero."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Is it twice as hot?",
+                    "tekst": "Zero degrees Celsius is not no temperature, so ratios are meaningless.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "0 C"
+                        }
+                    ],
+                    "narration": "Twenty degrees is not twice as hot as ten. Zero degrees Celsius is arbitrary, so ratios only work for ratio data like income or weight."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Discrete",
+                        "title": "Counted",
+                        "text": "Whole values from counting, such as the number of guests."
+                    },
+                    "right": {
+                        "label": "Continuous",
+                        "title": "Measured",
+                        "text": "Values on a scale, such as a 4.7 kilogram bag."
+                    },
+                    "narration": "Numerical data are also discrete, counted in whole values, or continuous, measured on a scale."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Hotel star rating from 1 to 5 is which level of measurement?",
+                    "options": [
+                        "Nominal",
+                        "Ordinal",
+                        "Interval",
+                        "Ratio"
+                    ],
+                    "correct": 1,
+                    "explain": "Star ratings are ranked, so order matters, but the gaps between ratings are not equal. That is ordinal.",
+                    "narration": "Hotel star rating, one to five. Which level of measurement is it?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Nominal and ordinal are categorical, interval and ratio are numerical",
+                        "Only ratio data allow meaningful ratios",
+                        "Mislabel the type and every later choice goes wrong"
+                    ],
+                    "narration": "The data type decides everything that follows: the graph, the average, and the test."
+                }
+            ]
+        },
+        {
+            "id": "graph-choose-graph",
+            "title": "Choosing the right graph",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Pick the right picture",
+                    "subtitle": "Match the graph to the data type",
+                    "narration": "A graph must fit the data. Here is how to choose in seconds."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Categorical data",
+                    "items": [
+                        "Frequency table",
+                        "Bar chart to compare category sizes",
+                        "Pie chart for shares of a whole",
+                        "Pareto diagram to rank causes"
+                    ],
+                    "narration": "For categorical data use a frequency table, a bar chart, a pie chart, or a Pareto diagram."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Numerical data",
+                    "items": [
+                        "Histogram for the shape of one variable",
+                        "Ogive for cumulative amounts",
+                        "Stem-and-leaf keeps the actual digits",
+                        "Line chart for a variable over time"
+                    ],
+                    "narration": "For numerical data use a histogram, an ogive, a stem-and-leaf plot, or a line chart for change over time."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Two variables",
+                    "tekst": "A scatter diagram shows whether two numerical variables move together.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "PRICE vs DEMAND"
+                        }
+                    ],
+                    "narration": "For two numerical variables, such as price and demand, start with a scatter diagram to see whether they move together."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which graph shows the monthly count of guests by payment method best?",
+                    "options": [
+                        "Bar chart",
+                        "Histogram",
+                        "Ogive",
+                        "Scatter diagram"
+                    ],
+                    "correct": 0,
+                    "explain": "Payment method is categorical, so a bar chart compares category sizes. A histogram is for numerical data.",
+                    "narration": "Payment method is categorical. Which graph fits best?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Categorical: bar, pie, Pareto",
+                        "Numerical: histogram, ogive, stem-and-leaf, line",
+                        "Two numerical variables: scatter diagram"
+                    ],
+                    "narration": "In short: first ask what type of data you have, then pick the graph that fits."
+                }
+            ]
+        },
+        {
+            "id": "graph-frequency-pareto",
+            "title": "Frequency tables and the Pareto idea",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Build a frequency distribution",
+                    "subtitle": "Class width and the 80/20 rule",
+                    "narration": "We group numbers into classes and count them. Let us find the class width and meet the Pareto diagram."
+                },
+                {
+                    "t": "formula",
+                    "latex": "w = \\frac{\\text{Largest} - \\text{Smallest}}{k}",
+                    "label": "Class width, always round up",
+                    "example": "Range 12 to 65, k = 6: 53 / 6 = 8.83, round up to 10",
+                    "narration": "Class width equals the largest value minus the smallest, divided by k, the number of classes. Always round up."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Rules for classes",
+                    "items": [
+                        "Equal width",
+                        "Inclusive of every value",
+                        "Non-overlapping: each value in exactly one class"
+                    ],
+                    "narration": "Classes must have equal width and must not overlap, so every value belongs to exactly one class."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Data range from 12 to 65 and k equals 6. The class width rounds up to...",
+                    "options": [
+                        "8",
+                        "9",
+                        "10",
+                        "11"
+                    ],
+                    "correct": 2,
+                    "explain": "Fifty-three divided by six is 8.83, and we always round up to a clean number, so the width is 10.",
+                    "narration": "Range from twelve to sixty-five, six classes. What class width do we use?"
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "The vital few",
+                    "tekst": "A Pareto chart sorts complaint types from most to least frequent.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "COMPLAINTS"
+                        }
+                    ],
+                    "narration": "A Pareto diagram sorts categories from most to least frequent. A few causes, the vital few, usually account for most of the total."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Width equals range divided by k, round up",
+                        "Classes are equal-width and non-overlapping",
+                        "Pareto: fix the vital few first"
+                    ],
+                    "narration": "To sum up: round the class width up, keep classes exclusive, and attack the vital few causes first."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -246,6 +627,361 @@ const statisticsM1 = {
     name: 'Describing Data — Numerical',
     icon: 'fa-calculator',
     color: '#14b8a6',
+    shorts: [
+        {
+            "id": "num-center",
+            "title": "Mean, median and mode in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Measures of center",
+                    "subtitle": "Mean, median and mode",
+                    "narration": "Where is the center of the data? Three measures answer in different ways."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Three centers",
+                    "items": [
+                        "Mean: the average, uses every value",
+                        "Median: the middle value, resistant to outliers",
+                        "Mode: the most frequent value, works for categories"
+                    ],
+                    "narration": "The mean uses every value. The median is the middle value. The mode is the most frequent value and works even for categories."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\bar{x} = \\frac{\\sum x_i}{n}",
+                    "label": "Sample mean",
+                    "example": "Values 2, 4, 6: mean equals 4",
+                    "narration": "x bar equals the sum of the values divided by n."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "One luxury suite",
+                    "tekst": "Five room rates: 90, 100, 110, 120 and 380 euros. The mean is 160, the median is 110.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "MEAN 160"
+                        }
+                    ],
+                    "narration": "Take five room rates: ninety, one hundred, one hundred ten, one hundred twenty, and three hundred eighty. The sum is eight hundred, so the mean is one sixty, but the median is only one ten."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "For skewed data such as incomes, which center is the honest typical value?",
+                    "options": [
+                        "Mean",
+                        "Median",
+                        "Range",
+                        "Variance"
+                    ],
+                    "correct": 1,
+                    "explain": "The median is resistant to extreme values, so it is the honest center for skewed data such as incomes.",
+                    "narration": "For skewed data such as incomes, which center is the honest one?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Mean uses every value but is sensitive to outliers",
+                        "Median is resistant, best for skewed data",
+                        "Mode is the only center for categorical data"
+                    ],
+                    "narration": "In short: the mean is sensitive, the median is resistant, and the mode works for categories."
+                }
+            ]
+        },
+        {
+            "id": "num-spread",
+            "title": "Range and IQR: measuring spread",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Measures of spread",
+                    "subtitle": "Range and interquartile range",
+                    "narration": "Two hotels can share the same average occupancy and still differ in how steady they are. Spread tells us how."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Range",
+                    "def": "Range equals Max minus Min. Simple, but driven only by the two most extreme values.",
+                    "narration": "The range is the maximum minus the minimum. It is trivial to compute but depends entirely on the two most extreme values."
+                },
+                {
+                    "t": "formula",
+                    "latex": "IQR = Q_3 - Q_1",
+                    "label": "Interquartile range",
+                    "example": "Data 2, 5, 7, 9, 9, 10, 14: IQR = 10 - 5 = 5",
+                    "narration": "The interquartile range equals Q three minus Q one. It is the span of the middle fifty per cent."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Steady or swinging?",
+                    "tekst": "Two hotels, same average occupancy, very different spread across the year.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "stoji",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "OCCUPANCY"
+                        }
+                    ],
+                    "narration": "Two hotels may have the same average occupancy. One is steady, the other swings wildly. Only a measure of spread shows the difference."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which measure of spread ignores outliers?",
+                    "options": [
+                        "Range",
+                        "Interquartile range",
+                        "Maximum",
+                        "Mode"
+                    ],
+                    "correct": 1,
+                    "explain": "The IQR covers only the middle 50 percent, so extreme values do not affect it. The range depends on the extremes.",
+                    "narration": "Which measure of spread ignores outliers?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Range is Max minus Min, driven by extremes",
+                        "IQR is Q3 minus Q1, the middle 50 percent",
+                        "Center without spread is only half the story"
+                    ],
+                    "narration": "In short: range is crude, the IQR is robust, and you always need both center and spread."
+                }
+            ]
+        },
+        {
+            "id": "num-variance-sd",
+            "title": "Standard deviation in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Variance and standard deviation",
+                    "subtitle": "The workhorses of spread",
+                    "narration": "The standard deviation measures the typical distance of values from the mean. Let us compute one."
+                },
+                {
+                    "t": "formula",
+                    "latex": "s^2 = \\frac{\\sum (x_i-\\bar{x})^2}{n-1}, \\quad s = \\sqrt{s^2}",
+                    "label": "Sample variance and standard deviation",
+                    "example": "Values 5, 9, 10, 2, 7, 9, 14: mean 8",
+                    "narration": "s squared equals the sum of squared deviations from the mean, divided by n minus one. The standard deviation s is its square root."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Worked example",
+                    "tekst": "The sum of squared deviations is 88, so s squared is 88 over 6, which is 14.67.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "88 / 6 = 14.67"
+                        }
+                    ],
+                    "narration": "The values sum to fifty-six, so the mean is eight. The squared deviations add up to eighty-eight. Divide by six to get a variance of fourteen point six seven."
+                },
+                {
+                    "t": "formula",
+                    "latex": "s = \\sqrt{14.67} = 3.83",
+                    "label": "Standard deviation",
+                    "example": "A typical value sits about 3.83 units from the mean of 8",
+                    "narration": "The standard deviation is the square root of fourteen point six seven, which is three point eight three."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "A sample has n equal to 7 and a sum of squared deviations of 88. What is s squared?",
+                    "options": [
+                        "88 divided by 7",
+                        "88 divided by 6",
+                        "88 times 6",
+                        "88 divided by 8"
+                    ],
+                    "correct": 1,
+                    "explain": "A sample divides by n minus 1, so 88 divided by 6 gives 14.67. Dividing by n would underestimate the variance.",
+                    "narration": "Seven values and a sum of squared deviations of eighty-eight. Which calculation gives the sample variance?"
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Why n minus 1?",
+                    "items": [
+                        "Using x bar instead of mu costs one degree of freedom",
+                        "Dividing by n minus 1 makes s squared unbiased",
+                        "A population uses N and gives sigma squared"
+                    ],
+                    "narration": "We divide by n minus one because using the sample mean costs a degree of freedom. This makes the sample variance unbiased."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Variance averages squared deviations, divided by n minus 1",
+                        "Interpret s, not s squared: it is in original units",
+                        "Population uses N and sigma"
+                    ],
+                    "narration": "To sum up: divide by n minus one for a sample, and interpret the standard deviation, not the variance."
+                }
+            ]
+        },
+        {
+            "id": "num-empirical-chebyshev",
+            "title": "Empirical rule vs Chebyshev",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "How much data is near the mean?",
+                    "subtitle": "Empirical rule and Chebyshev theorem",
+                    "narration": "Two rules tell us what share of data lies within a few standard deviations of the mean."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Empirical rule, bell-shaped data",
+                    "items": [
+                        "About 68 percent within 1 sigma of mu",
+                        "About 95 percent within 2 sigma",
+                        "About 99.7 percent within 3 sigma"
+                    ],
+                    "narration": "For bell-shaped data, about sixty-eight per cent of values lie within one sigma, ninety-five within two, and ninety-nine point seven within three."
+                },
+                {
+                    "t": "formula",
+                    "latex": "1 - \\frac{1}{k^2}",
+                    "label": "Chebyshev: minimum share within k SDs",
+                    "example": "k = 2: 1 - 1/4 = 75 percent at least",
+                    "narration": "Chebyshev says at least one minus one over k squared of the data lie within k standard deviations, for any distribution."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "By Chebyshev, at least what share of any data lies within 2 standard deviations?",
+                    "options": [
+                        "68 percent",
+                        "75 percent",
+                        "89 percent",
+                        "95 percent"
+                    ],
+                    "correct": 1,
+                    "explain": "One minus one over k squared with k equal to 2 gives one minus one quarter, which is 75 percent.",
+                    "narration": "By Chebyshev, at least what share of any data lies within two standard deviations?"
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Bell or unknown shape?",
+                    "tekst": "Mean 8, standard deviation 3.83: with unknown shape only Chebyshev applies.",
+                    "likovi": [
+                        {
+                            "lik": "profesor",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "75% within 2 SD"
+                        }
+                    ],
+                    "narration": "If the shape is unknown, we can only use Chebyshev. For two standard deviations that guarantees at least seventy-five per cent, and for three it is at least eighty-nine."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Empirical rule: 68, 95, 99.7 percent, needs a bell shape",
+                        "Chebyshev: at least 1 minus 1 over k squared, any shape",
+                        "Chebyshev is weaker but universal"
+                    ],
+                    "narration": "In short: the empirical rule is sharper but needs a bell shape, while Chebyshev is weaker but always works."
+                }
+            ]
+        },
+        {
+            "id": "num-cv",
+            "title": "Coefficient of variation",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Comparing variability",
+                    "subtitle": "The coefficient of variation",
+                    "narration": "Is a price with a standard deviation of two euros riskier than one with five euros? Only the CV can say."
+                },
+                {
+                    "t": "formula",
+                    "latex": "CV = \\frac{s}{\\bar{x}} \\times 100\\%",
+                    "label": "Coefficient of variation",
+                    "example": "Mean 20, s = 2: CV = 10 percent. Mean 100, s = 5: CV = 5 percent",
+                    "narration": "CV equals s divided by x bar, times one hundred per cent. It is spread relative to the mean and has no units."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "trgovina",
+                    "naslov": "Two products",
+                    "tekst": "Product A: mean 20 euros, s 2. Product B: mean 100 euros, s 5.",
+                    "likovi": [
+                        {
+                            "lik": "kupac",
+                            "poza": "stoji",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kasa",
+                            "natpis": "A: 10%  B: 5%"
+                        }
+                    ],
+                    "narration": "Product A has a mean of twenty and s of two, so its CV is ten per cent. Product B has a mean of one hundred and s of five, so its CV is five per cent."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Product A: mean 20, s 2. Product B: mean 100, s 5. Which is relatively more variable?",
+                    "options": [
+                        "A, CV is 10 percent",
+                        "B, CV is 5 percent",
+                        "Equal",
+                        "B, since its s is larger"
+                    ],
+                    "correct": 0,
+                    "explain": "CV of A is 2 over 20, which is 10 percent. CV of B is 5 over 100, which is 5 percent. A is relatively more variable.",
+                    "narration": "Which product is relatively more variable, A or B?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "CV equals s over x bar times 100 percent",
+                        "It is unit-free, so scales can differ",
+                        "Use CV, not s, when means are very different"
+                    ],
+                    "narration": "To sum up: when means or units differ, compare variability with the coefficient of variation."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -464,6 +1200,304 @@ const statisticsM1 = {
     name: 'Probability Methods',
     icon: 'fa-dice',
     color: '#8b5cf6',
+    shorts: [
+        {
+            "id": "prob-basics",
+            "title": "Probability basics in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Probability basics",
+                    "subtitle": "Experiments, sample space, events",
+                    "narration": "Probability looks forward. It is the language of uncertainty and the bridge to inference."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "The building blocks",
+                    "items": [
+                        "Random experiment: an uncertain process",
+                        "Sample space S: all possible outcomes",
+                        "Event: any subset of S we care about"
+                    ],
+                    "narration": "A random experiment has an uncertain outcome. The sample space is the set of all outcomes, and an event is any subset we care about."
+                },
+                {
+                    "t": "formula",
+                    "latex": "0 \\le P(A) \\le 1, \\quad P(S) = 1",
+                    "label": "Two axioms",
+                    "example": "Fair die: P(even) = 3 / 6 = 0.5",
+                    "narration": "Probability is never negative and never above one, and the probability of the whole sample space is one."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Where do the numbers come from?",
+                    "items": [
+                        "Classical: equally likely outcomes, N A over N",
+                        "Relative frequency: long-run proportion",
+                        "Subjective: reasoned degree of belief"
+                    ],
+                    "narration": "Three sources: classical, with equally likely outcomes; relative frequency, the long-run proportion; and subjective, a reasoned belief."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ucionica",
+                    "naslov": "A fair die",
+                    "tekst": "Three even faces out of six equally likely outcomes: probability 0.5.",
+                    "likovi": [
+                        {
+                            "lik": "student",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kutije",
+                            "natpis": "EVEN = 3 / 6"
+                        }
+                    ],
+                    "narration": "Rolling a fair die, there are six equally likely outcomes and three are even. So the classical probability of an even number is three over six."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which value can NOT be a probability?",
+                    "options": [
+                        "0",
+                        "0.35",
+                        "1",
+                        "1.2"
+                    ],
+                    "correct": 3,
+                    "explain": "Probabilities lie between 0 and 1. A value of 1.2 is above 1, so it is impossible.",
+                    "narration": "Which of these values cannot be a probability?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Probability is between 0 and 1",
+                        "P of the sample space equals 1",
+                        "Classical, relative frequency, subjective"
+                    ],
+                    "narration": "To sum up: probabilities live between zero and one, and they come from classical, frequency, or subjective reasoning."
+                }
+            ]
+        },
+        {
+            "id": "prob-addition",
+            "title": "The addition rule and the complement",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "At least one of two events",
+                    "subtitle": "The addition rule",
+                    "narration": "A customer asks for help, makes a purchase, or both. How likely is at least one?"
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)",
+                    "label": "Addition rule",
+                    "example": "0.30 + 0.20 - 0.15 = 0.35",
+                    "narration": "P of A or B equals P of A plus P of B minus P of A and B."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "trgovina",
+                    "naslov": "Help and purchase",
+                    "tekst": "30 percent ask for help, 20 percent buy, 15 percent do both.",
+                    "likovi": [
+                        {
+                            "lik": "kupac",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kasa",
+                            "natpis": "0.30+0.20-0.15"
+                        }
+                    ],
+                    "narration": "In a shop, thirty per cent of customers ask for help, twenty per cent buy, and fifteen per cent do both. At least one happens with probability point three five."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "P(A) is 0.30, P(B) is 0.20 and P(A and B) is 0.15. What is P(A or B)?",
+                    "options": [
+                        "0.35",
+                        "0.50",
+                        "0.65",
+                        "0.05"
+                    ],
+                    "correct": 0,
+                    "explain": "0.30 plus 0.20 minus 0.15 equals 0.35. We subtract the overlap because it was counted twice.",
+                    "narration": "What is the probability of A or B?"
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(\\bar{A}) = 1 - P(A)",
+                    "label": "Complement rule",
+                    "example": "P(at least one) = 1 - P(none)",
+                    "narration": "The probability of not A equals one minus the probability of A. The chance of at least one is one minus the chance of none."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Subtract the overlap, it is counted twice",
+                        "Mutually exclusive: just add the probabilities",
+                        "At least one equals 1 minus none"
+                    ],
+                    "narration": "In short: add, subtract the overlap, and use the complement when asked for at least one."
+                }
+            ]
+        },
+        {
+            "id": "prob-conditional",
+            "title": "Conditional probability and independence",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Updating a probability",
+                    "subtitle": "Conditional probability and independence",
+                    "narration": "Once we learn that one event happened, probabilities change. Let us see how."
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}",
+                    "label": "Conditional probability",
+                    "example": "P(help given buy) = 0.15 / 0.20 = 0.75",
+                    "narration": "P of A given B equals P of A and B, divided by P of B. It shrinks the sample space to B."
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(A \\cap B) = P(A \\mid B)\\,P(B)",
+                    "label": "Multiplication rule",
+                    "example": "0.75 x 0.20 = 0.15",
+                    "narration": "Rearranged, P of A and B equals P of A given B, times P of B. This is the multiplication rule."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Independent events A and B satisfy which equation?",
+                    "options": [
+                        "P(A and B) = P(A) + P(B)",
+                        "P(A and B) = P(A) x P(B)",
+                        "P(A and B) = 0",
+                        "P(A) = 1 - P(B)"
+                    ],
+                    "correct": 1,
+                    "explain": "Independent events carry no information about each other, so the joint probability is the product of the two.",
+                    "narration": "Which equation holds for independent events?"
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "trgovina",
+                    "naslov": "Are they independent?",
+                    "tekst": "P(A) times P(B) is 0.06, but P(A and B) is 0.15, so not independent.",
+                    "likovi": [
+                        {
+                            "lik": "kupac",
+                            "poza": "stoji",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "0.30 x 0.20 = 0.06"
+                        }
+                    ],
+                    "narration": "Check independence: point three times point two is point oh six, but the joint probability is point fifteen. They are not independent: asking for help goes with buying."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Conditional: P of A and B divided by P of B",
+                        "Multiplication rule gives the joint probability",
+                        "Independent means P of A and B equals P of A times P of B"
+                    ],
+                    "narration": "To sum up: condition by dividing, multiply for the joint, and test independence with the product."
+                }
+            ]
+        },
+        {
+            "id": "prob-combinations",
+            "title": "Combinations and a common mix-up",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Counting and a classic confusion",
+                    "subtitle": "Combinations, exclusive versus independent",
+                    "narration": "First, how to count when order does not matter. Then a mix-up that catches many students."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\binom{n}{k}=\\frac{n!}{k!\\,(n-k)!}",
+                    "label": "Combinations",
+                    "example": "Choose 3 of 10 staff: 10! / (3! 7!) = 120",
+                    "narration": "n choose k equals n factorial divided by k factorial times n minus k factorial."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Choosing a team",
+                    "tekst": "There are 120 ways to pick 3 staff members from 10.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "registrator",
+                            "natpis": "10 CHOOSE 3 = 120"
+                        }
+                    ],
+                    "narration": "A manager picks three of ten staff for a shift, and order does not matter. There are one hundred twenty possible teams."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Mutually exclusive",
+                        "title": "Cannot both happen",
+                        "text": "Knowing A happened means B did not, so they are highly dependent."
+                    },
+                    "right": {
+                        "label": "Independent",
+                        "title": "No information",
+                        "text": "Both can happen. One event tells you nothing about the other."
+                    },
+                    "narration": "Mutually exclusive events cannot both happen, so they are strongly dependent. Independent events can both happen and tell us nothing about each other."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Two mutually exclusive events with positive probabilities are...",
+                    "options": [
+                        "Always independent",
+                        "Never independent",
+                        "Complementary",
+                        "Exhaustive"
+                    ],
+                    "correct": 1,
+                    "explain": "If A happens, B cannot, so knowing A changes the probability of B. Hence they are dependent, not independent.",
+                    "narration": "Mutually exclusive events with positive probabilities. Are they independent?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "n choose k counts selections when order does not matter",
+                        "Exclusive and independent are opposite ideas",
+                        "And uses multiplication, or uses addition minus overlap"
+                    ],
+                    "narration": "In short: combinations count selections, and exclusive does not mean independent."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -675,6 +1709,301 @@ const statisticsM1 = {
     name: 'Discrete Random Variables',
     icon: 'fa-chart-column',
     color: '#f59e0b',
+    shorts: [
+        {
+            "id": "disc-expected",
+            "title": "Expected value of a discrete variable",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Discrete random variables",
+                    "subtitle": "Distribution and expected value",
+                    "narration": "A random variable attaches a number to each outcome. Let us summarise one."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "A valid distribution",
+                    "items": [
+                        "Lists every value x with its probability",
+                        "Each probability is at least 0",
+                        "Probabilities sum to 1"
+                    ],
+                    "narration": "A discrete distribution lists every value with its probability. Each probability is nonnegative and together they sum to one."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\mu = E(X) = \\sum_x x\\,P(x)",
+                    "label": "Expected value",
+                    "example": "Days off 0 to 5 with P = 0.05, 0.30, 0.45, 0.10, 0.07, 0.03: mu = 1.93",
+                    "narration": "mu equals the sum of each value times its probability. It is the long-run average."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Days off per employee",
+                    "tekst": "Weighting each number of days by its probability gives an average of 1.93 days.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "E(X) = 1.93"
+                        }
+                    ],
+                    "narration": "Zero times point oh five, plus one times point three, and so on, adds up to one point nine three days. The standard deviation is about one point oh seven."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Can the expected value be a number the variable can never take, like 1.93 days?",
+                    "options": [
+                        "Yes, it is a long-run average",
+                        "No, it must be a possible value",
+                        "Only for the Poisson",
+                        "Only if P is 0.5"
+                    ],
+                    "correct": 0,
+                    "explain": "E of X is the long-run average and need not be attainable, just as 1.93 days off cannot occur in one year for one person.",
+                    "narration": "Can an expected value be one that the variable can never take?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Valid distribution: P at least 0 and sums to 1",
+                        "mu equals the sum of x times P of x",
+                        "E of X need not be an attainable value"
+                    ],
+                    "narration": "To sum up: weight each value by its probability, and the result is the long-run average."
+                }
+            ]
+        },
+        {
+            "id": "disc-binomial",
+            "title": "Binomial distribution in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "The binomial distribution",
+                    "subtitle": "Counting successes",
+                    "narration": "Use it when you count successes in a fixed number of yes or no trials."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Four conditions",
+                    "items": [
+                        "Fixed number n of trials",
+                        "Each trial is success or failure",
+                        "Constant success probability P",
+                        "Trials are independent"
+                    ],
+                    "narration": "You need a fixed number of trials, each a success or failure, with constant probability and independence."
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(x) = \\binom{n}{x} P^x (1-P)^{n-x}, \\quad \\mu = nP, \\quad \\sigma^2 = nP(1-P)",
+                    "label": "Binomial formulas",
+                    "example": "n = 4, P = 0.5, x = 2: 6 x 0.0625 = 0.375",
+                    "narration": "P of x equals n choose x, times P to the x, times one minus P to the n minus x. The mean is n P and the variance is n P times one minus P."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "No-show guests",
+                    "tekst": "6 bookings, each guest no-shows with probability 0.1: mean 0.6.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "mu = 6 x 0.1 = 0.6"
+                        }
+                    ],
+                    "narration": "Six bookings, each with a ten per cent chance of a no-show. The expected number of no-shows is six times point one, which is point six."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "For n = 6 and P = 0.1, what is the variance nP(1-P)?",
+                    "options": [
+                        "0.6",
+                        "0.54",
+                        "0.06",
+                        "0.9"
+                    ],
+                    "correct": 1,
+                    "explain": "6 times 0.1 times 0.9 equals 0.54. The mean 0.6 must not be reused as the variance.",
+                    "narration": "With six trials and success probability point one, what is the variance?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Binomial needs fixed n, constant P, independence",
+                        "Mean is nP, variance is nP times 1 minus P",
+                        "n choose x counts the orderings"
+                    ],
+                    "narration": "In short: check the four conditions, then use n P for the mean and n P times one minus P for the variance."
+                }
+            ]
+        },
+        {
+            "id": "disc-poisson",
+            "title": "Poisson distribution in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "The Poisson distribution",
+                    "subtitle": "Counting occurrences over an interval",
+                    "narration": "Use it when events happen at an average rate over a fixed window of time or space."
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(x) = \\frac{e^{-\\lambda}\\lambda^{x}}{x!}, \\quad \\mu = \\sigma^2 = \\lambda",
+                    "label": "Poisson formulas",
+                    "example": "lambda = 4 calls per hour: P(0) = e^(-4) = 0.0183",
+                    "narration": "P of x equals e to the minus lambda, times lambda to the x, over x factorial. The mean and variance both equal lambda."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Calls to the front desk",
+                    "tekst": "On average 4 calls per hour. The chance of no calls in an hour is 0.0183.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "radi",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "P(0) = 0.0183"
+                        }
+                    ],
+                    "narration": "The front desk gets four calls per hour on average. The chance of no calls at all in an hour is e to the minus four, about one point eight per cent."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "A Poisson variable has mean 4. What is its variance?",
+                    "options": [
+                        "2",
+                        "4",
+                        "8",
+                        "16"
+                    ],
+                    "correct": 1,
+                    "explain": "The Poisson signature: mean and variance are both equal to lambda, so the variance is 4.",
+                    "narration": "A Poisson variable has a mean of four. What is its variance?"
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Poisson in short",
+                    "items": [
+                        "No fixed n, only a rate lambda",
+                        "Events occur independently",
+                        "Mean equals variance: a quick reality check"
+                    ],
+                    "narration": "There is no fixed n, only a rate. Events are independent, and the mean equals the variance, which is a quick sanity check."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Counts occurrences in a fixed window",
+                        "Rate lambda is the mean and the variance",
+                        "P of x equals e to the minus lambda times lambda to the x over x!"
+                    ],
+                    "narration": "To sum up: with only a rate, think Poisson, and remember that mean equals variance."
+                }
+            ]
+        },
+        {
+            "id": "disc-which-model",
+            "title": "Binomial or Poisson? Which model?",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Choosing the model",
+                    "subtitle": "Binomial versus Poisson",
+                    "narration": "Two famous patterns. Ask one question and the choice becomes clear."
+                },
+                {
+                    "t": "usporedba",
+                    "left": {
+                        "label": "Binomial",
+                        "title": "Fixed number of trials",
+                        "text": "Defective or not among 6 inspected items, n equals 6."
+                    },
+                    "right": {
+                        "label": "Poisson",
+                        "title": "Only a rate",
+                        "text": "Calls per hour with an average rate lambda of 4."
+                    },
+                    "narration": "Is there a fixed number of yes or no trials? Use binomial, like six inspected items. Counting occurrences over a span with only a rate? Use Poisson."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Number of guests complaining about noise per night, average 3, no fixed n. Which model?",
+                    "options": [
+                        "Binomial",
+                        "Poisson",
+                        "Normal with n = 3",
+                        "Uniform"
+                    ],
+                    "correct": 1,
+                    "explain": "We count occurrences over an interval at an average rate with no fixed number of trials, which is the Poisson pattern.",
+                    "narration": "Complaints per night, average three, no fixed number of trials. Which model fits?"
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(X \\gt a) = 1 - P(X \\le a)",
+                    "label": "At least or more than: use the complement",
+                    "example": "Binomial n = 3, P = 0.5: P(at least 1) = 1 - 0.125 = 0.875",
+                    "narration": "For more than questions, take one minus the cumulative probability."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "At least one no-show",
+                    "tekst": "Three bookings, probability 0.5 each: none show up with probability 0.125.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "stoji",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "1 - 0.125 = 0.875"
+                        }
+                    ],
+                    "narration": "Three bookings with a fifty per cent chance of a no-show. None is point five cubed, point one two five, so at least one is point eight seven five."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Fixed trials, yes or no: binomial",
+                        "Only a rate over an interval: Poisson",
+                        "For at least, use 1 minus the cumulative"
+                    ],
+                    "narration": "In short: fixed trials mean binomial, a rate means Poisson, and the complement handles at least."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -860,7 +2189,7 @@ const statisticsM1 = {
         '<div class="example-box">' +
         '<h4>Worked example — expected value &amp; variance</h4>' +
         '<p>Days off per employee: \\(P(0,1,2,3,4,5) = (0.05, 0.30, 0.45, 0.10, 0.07, 0.03)\\).</p>' +
-        '<div class="formula-box">\\[ \\mu = \\sum x\\,P(x) = 1.93, \\qquad \\sigma^2 = \\sum (x-\\mu)^2 P(x) = 1.14, \\qquad \\sigma = 1.07 \\]</div>' +
+        '<div class="formula-box">\\[ \\mu = \\sum x\\,P(x) = 1.93, \\qquad \\sigma^2 = \\sum (x-\\mu)^2 P(x) = 1.15, \\qquad \\sigma = 1.07 \\]</div>' +
         '<p>So a typical employee takes about 1.93 days off, give or take roughly 1.07 days.</p>' +
         '</div>' +
 
@@ -886,6 +2215,294 @@ const statisticsM1 = {
     name: 'Continuous Random Variables',
     icon: 'fa-chart-area',
     color: '#10b981',
+    shorts: [
+        {
+            "id": "cont-density",
+            "title": "Density curves: probability is area",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Continuous random variables",
+                    "subtitle": "Probability is area under the curve",
+                    "narration": "A continuous variable can take any value in an interval, so we need a new tool."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Probability density function",
+                    "def": "A curve f of x that is at least 0 everywhere, with total area equal to 1. Probability is area under it.",
+                    "narration": "A density function f of x is never negative, and the total area under it is one. Probability is the area over a range."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "A guest weight",
+                    "tekst": "A weight could be 70, 70.4, 70.41 kilograms, with endless possible values.",
+                    "likovi": [
+                        {
+                            "lik": "turist",
+                            "poza": "stoji",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "vaga",
+                            "natpis": "70.4 kg"
+                        }
+                    ],
+                    "narration": "A guest weight could be seventy, seventy point four, seventy point four one, and so on. With infinitely many values, any one exact value has probability zero."
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(a \\lt X \\lt b) = F(b) - F(a)",
+                    "label": "Probability over a range",
+                    "example": "P(X = 70.4) = 0, so single points never count",
+                    "narration": "The probability between a and b equals F of b minus F of a, where F is the cumulative function."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "For a continuous variable, P(X equals exactly 70) is...",
+                    "options": [
+                        "0",
+                        "0.5",
+                        "1",
+                        "Depends on f"
+                    ],
+                    "correct": 0,
+                    "explain": "A single point has no width, so the area under the curve is zero. We only ask about ranges.",
+                    "narration": "For a continuous variable, what is the probability of exactly one value?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "f of x is at least 0 and total area is 1",
+                        "Probability equals area over a range",
+                        "Any single exact value has probability 0"
+                    ],
+                    "narration": "To sum up: probability is area, and single points have zero probability."
+                }
+            ]
+        },
+        {
+            "id": "cont-normal",
+            "title": "The normal distribution",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "The normal distribution",
+                    "subtitle": "The centrepiece of statistics",
+                    "narration": "The bell curve is the most important continuous model in statistics."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Key features",
+                    "items": [
+                        "Bell-shaped and symmetric",
+                        "Mean, median and mode coincide",
+                        "mu sets the location, sigma the spread"
+                    ],
+                    "narration": "The normal curve is bell-shaped and symmetric. Mean, median and mode coincide, mu sets where the peak sits, and sigma sets its width."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Why it matters",
+                    "items": [
+                        "Many natural and business quantities are close to normal",
+                        "Central Limit Theorem makes sample means normal",
+                        "Underpins confidence intervals and tests"
+                    ],
+                    "narration": "It matters because many quantities are nearly normal, the Central Limit Theorem makes sample means normal, and it underpins confidence intervals and tests."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Bell-shaped guest data",
+                    "tekst": "Guest weights pile up around the mean and thin out in both tails.",
+                    "likovi": [
+                        {
+                            "lik": "turist",
+                            "poza": "stoji",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "BELL CURVE"
+                        }
+                    ],
+                    "narration": "Think of guest weights: most cluster near the average and fewer sit far away on either side, forming a symmetric bell."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "In a normal distribution, sigma controls...",
+                    "options": [
+                        "The location of the peak",
+                        "How wide the bell is",
+                        "The total area",
+                        "The number of modes"
+                    ],
+                    "correct": 1,
+                    "explain": "Mu sets the location of the peak. Sigma sets the spread, so a larger sigma gives a wider bell.",
+                    "narration": "In a normal distribution, what does sigma control?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Symmetric bell, mean equals median equals mode",
+                        "mu is location, sigma is spread",
+                        "It underpins nearly all inference"
+                    ],
+                    "narration": "In short: a symmetric bell with location mu and spread sigma, and the foundation of inference."
+                }
+            ]
+        },
+        {
+            "id": "cont-zscore",
+            "title": "The Z-score in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Standardising with Z",
+                    "subtitle": "One universal yardstick",
+                    "narration": "There is a different normal curve for every mu and sigma, so we convert them to one."
+                },
+                {
+                    "t": "formula",
+                    "latex": "Z = \\frac{X-\\mu}{\\sigma} \\sim N(0,1)",
+                    "label": "Z-score",
+                    "example": "X = 90, mu = 80, sigma = 10: Z = 1",
+                    "narration": "Z equals X minus mu, divided by sigma. It follows the standard normal with mean zero and variance one."
+                },
+                {
+                    "t": "pojam",
+                    "term": "What Z means",
+                    "def": "Z is how many standard deviations a value is from the mean. Z equals 2 means two SDs above average.",
+                    "narration": "The Z-score tells us how many standard deviations a value sits from the mean. A Z of two means two standard deviations above average."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "A room rate",
+                    "tekst": "Mean 80, sigma 10: a rate of 90 euros is one standard deviation above the mean.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "Z = 10 / 10 = 1"
+                        }
+                    ],
+                    "narration": "If rates have a mean of eighty and sigma of ten, a rate of ninety is ten above the mean, which is one standard deviation. So Z equals one."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "X is normal with mean 80 and sigma 10. What is Z for X equal to 60?",
+                    "options": [
+                        "-2",
+                        "2",
+                        "-20",
+                        "0.5"
+                    ],
+                    "correct": 0,
+                    "explain": "Z equals 60 minus 80, over 10, which is minus 20 over 10, so minus 2. It is two SDs below the mean.",
+                    "narration": "X has mean eighty and sigma ten. What is the Z-score for X equals sixty?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Z equals X minus mu over sigma",
+                        "Z counts standard deviations from the mean",
+                        "One table serves every normal distribution"
+                    ],
+                    "narration": "To sum up: standardise with Z, then every normal probability is a lookup on one table."
+                }
+            ]
+        },
+        {
+            "id": "cont-worked-example",
+            "title": "A normal probability, step by step",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Worked example",
+                    "subtitle": "Find P(X greater than 60)",
+                    "narration": "X is normal with mean 80 and variance 100. Let us find the probability that X exceeds 60."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Step 1: use sigma",
+                    "def": "Variance 100 means sigma equals the square root of 100, which is 10. Never plug 100 into Z.",
+                    "narration": "The variance is one hundred, so sigma is its square root, ten. A common mistake is to use one hundred in the Z-score."
+                },
+                {
+                    "t": "formula",
+                    "latex": "Z = \\frac{60-80}{10} = -2",
+                    "label": "Step 2: standardise",
+                    "example": "Want P(X above 60) = P(Z above -2)",
+                    "narration": "Z equals sixty minus eighty over ten, which is minus two."
+                },
+                {
+                    "t": "formula",
+                    "latex": "P(Z \\gt -2) = 1 - P(Z \\lt -2) = 1 - 0.0228 = 0.9772",
+                    "label": "Step 3: tables are left-tail",
+                    "example": "About 97.7 percent lies above 60",
+                    "narration": "The table gives the left tail, so for greater than we take the complement: one minus point oh two two eight, which is point nine seven seven two."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "The standard normal table gives P(Z less than z). How do you get P(Z greater than z)?",
+                    "options": [
+                        "Read it directly",
+                        "Take 1 minus the table value",
+                        "Double the table value",
+                        "Use sigma squared"
+                    ],
+                    "correct": 1,
+                    "explain": "Tables give the left tail. A greater than question needs the complement, one minus the table value.",
+                    "narration": "The table gives left-tail probabilities. How do we get a greater than probability?"
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Check with the empirical rule",
+                    "tekst": "60 is two SDs below the mean, so about 97.7 percent of values lie above it.",
+                    "likovi": [
+                        {
+                            "lik": "profesor",
+                            "poza": "pokazuje",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "97.7% above 60"
+                        }
+                    ],
+                    "narration": "This agrees with the empirical rule: sixty is two standard deviations below the mean, so nearly everything lies above it, about ninety-seven point seven per cent."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Convert variance to sigma before standardising",
+                        "Tables are left-tail: use the complement for greater than",
+                        "The normal has infinite range, mass within 3 sigma"
+                    ],
+                    "narration": "In short: take the square root of the variance, standardise, and mind the left-tail table."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -1095,6 +2712,282 @@ const statisticsM1 = {
     name: 'Sampling Distributions',
     icon: 'fa-vials',
     color: '#ef4444',
+    shorts: [
+        {
+            "id": "samp-standard-error",
+            "title": "Standard error in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Standard error",
+                    "subtitle": "How much does a sample mean wobble?",
+                    "narration": "One sample gives one mean, but another sample would give a different one. How far off might we be? That is what standard error measures."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Sampling distribution",
+                    "def": "The distribution of a statistic, such as x bar, over every possible sample of size n. It is centred on the true mean mu.",
+                    "narration": "Imagine drawing every possible sample of size n and collecting all the sample means. Those means form the sampling distribution, centred on the true mean mu."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\sigma_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{n}}",
+                    "label": "Standard error of the mean",
+                    "example": "Sigma 10, n 25: error is 10 over 5, which equals 2",
+                    "narration": "The standard error is sigma divided by the square root of n. With sigma ten and a sample of twenty five, the standard error is ten over five, which is two."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Four times the data",
+                    "tekst": "With n 100 instead of 25, the standard error falls from 2 to 1.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "SE 2 TO 1"
+                        }
+                    ],
+                    "narration": "Now take a hundred guests instead of twenty five. That is four times the data, and the error drops from two to one. Halving the error costs four times the sample."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "What does the standard error describe?",
+                    "options": [
+                        "Spread of individual values",
+                        "Typical sample-to-sample variability of x bar",
+                        "The sample size",
+                        "The population mean"
+                    ],
+                    "correct": 1,
+                    "explain": "Standard deviation describes individuals; standard error describes how much the sample statistic varies between samples.",
+                    "narration": "What does the standard error describe? Pick the best answer."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Standard error equals sigma over root n",
+                        "The sample mean is unbiased: its centre is mu",
+                        "Halving the error needs four times the data"
+                    ],
+                    "narration": "So: standard error is sigma over root n, the sample mean is centred on mu, and halving the error needs four times the data."
+                }
+            ]
+        },
+        {
+            "id": "samp-central-limit",
+            "title": "Central Limit Theorem in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Central Limit Theorem",
+                    "subtitle": "Why averages go normal",
+                    "narration": "Incomes are skewed and sales are lumpy, yet averages behave nicely. Here is why."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Central Limit Theorem",
+                    "def": "For a large enough sample, the sampling distribution of x bar is approximately normal, whatever the shape of the population.",
+                    "narration": "The Central Limit Theorem says that for a large enough sample, the distribution of the sample mean is approximately normal, whatever shape the population has."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Rules of thumb",
+                    "items": [
+                        "Large sample: n greater than 25, often n of 30 or more",
+                        "If the population is normal, x bar is normal for any n",
+                        "It describes the mean, not the raw data"
+                    ],
+                    "narration": "A common rule is a sample bigger than twenty five, often thirty or more. If the population is already normal, the mean is normal for any n. And it describes the mean, never the raw data."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ucionica",
+                    "naslov": "Skewed data, normal means",
+                    "tekst": "Even lumpy daily sales give bell-shaped averages once n is large.",
+                    "likovi": [
+                        {
+                            "lik": "profesorica",
+                            "poza": "pokazuje",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "graf",
+                            "natpis": "MEANS"
+                        }
+                    ],
+                    "narration": "Even if daily restaurant sales are lumpy and skewed, the averages of many samples form a bell shape. That is the magic of the theorem."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "The CLT changes the shape of the population.",
+                    "options": [
+                        "True",
+                        "False: it describes the distribution of the mean"
+                    ],
+                    "correct": 1,
+                    "explain": "The population stays as it is. The CLT tells us about the distribution of sample means.",
+                    "narration": "True or false: the Central Limit Theorem changes the shape of the population."
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Large n makes x bar approximately normal",
+                        "Normal population: x bar normal for any n",
+                        "Population itself is unchanged"
+                    ],
+                    "narration": "To sum up: with a large sample the mean is roughly normal, with a normal population it is normal for any n, and the population itself never changes."
+                }
+            ]
+        },
+        {
+            "id": "samp-z-sample-mean",
+            "title": "Z for a sample mean in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Z for a sample mean",
+                    "subtitle": "Standardise with the standard error",
+                    "narration": "The most common mistake is dividing by sigma instead of the standard error. Let us avoid it."
+                },
+                {
+                    "t": "formula",
+                    "latex": "Z = \\frac{\\bar{x}-\\mu}{\\sigma/\\sqrt{n}}",
+                    "label": "Standardising a sample mean",
+                    "example": "Raises: mu 12.2, sigma 3.6, n 9, x bar 14.4",
+                    "narration": "To standardise a sample mean, subtract mu and divide by sigma over root n, not by sigma alone."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Annual raises",
+                    "tekst": "Raises are normal with mean 12.2 per cent and sigma 3.6. Sample of 9: standard error is 3.6 over 3, which is 1.2.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "razmislja"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kalkulator",
+                            "natpis": "SE = 1.2"
+                        }
+                    ],
+                    "narration": "Raises have mean twelve point two per cent and sigma three point six. For nine people the standard error is three point six over three, which is one point two."
+                },
+                {
+                    "t": "formula",
+                    "latex": "Z = \\frac{14.4-12.2}{1.2} = 1.83",
+                    "label": "Probability above 14.4 per cent",
+                    "example": "P(x bar greater than 14.4) = 1 - 0.9664 = 0.0336",
+                    "narration": "Z is two point two divided by one point two, about one point eight three. The chance of a mean above fourteen point four is about three point four per cent."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which denominator standardises a sample mean?",
+                    "options": [
+                        "Sigma",
+                        "Sigma over root n",
+                        "n",
+                        "Sigma times root n"
+                    ],
+                    "correct": 1,
+                    "explain": "A sample mean has spread sigma over root n, the standard error, not sigma.",
+                    "narration": "Which denominator do we use when standardising a sample mean?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Z equals x bar minus mu, over sigma over root n",
+                        "Use the standard error, not sigma",
+                        "Here the probability was about 3.4 per cent"
+                    ],
+                    "narration": "Remember: divide by the standard error, not sigma. In our example the chance was about three point four per cent."
+                }
+            ]
+        },
+        {
+            "id": "samp-sample-proportion",
+            "title": "Sample proportions in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Sample proportions",
+                    "subtitle": "The same idea for percentages",
+                    "narration": "A hotel wants the share of guests who book breakfast. That share is also a sample statistic."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Sample proportion",
+                    "def": "p hat equals x over n, the fraction of successes in the sample. It is approximately normal when n times P times 1 minus P exceeds 5.",
+                    "narration": "The sample proportion p hat is the number of successes divided by n. It is approximately normal when n times P times one minus P is greater than five."
+                },
+                {
+                    "t": "formula",
+                    "latex": "\\sigma_{\\hat{p}} = \\sqrt{\\frac{P(1-P)}{n}}",
+                    "label": "Standard error of p hat",
+                    "example": "P 0.4, n 100: root of 0.24 over 100 is about 0.049",
+                    "narration": "The standard error is the square root of P times one minus P over n. With P point four and n one hundred, that is the root of point zero zero two four, about point zero four nine."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Breakfast bookings",
+                    "tekst": "40 per cent of guests book breakfast. A sample of 100 guests has p hat near 0.4, give or take 0.049.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "stoji",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "registrator",
+                            "natpis": "GUESTS"
+                        }
+                    ],
+                    "narration": "Say forty per cent of hotel guests book breakfast. In a sample of one hundred, p hat will sit near point four, give or take about point zero five."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "When should the finite-population correction be used?",
+                    "options": [
+                        "Always",
+                        "When sampling without replacement and n exceeds about 5 per cent of N",
+                        "Only when n is below 30",
+                        "Only for proportions"
+                    ],
+                    "correct": 1,
+                    "explain": "With n above about 5 per cent of N, multiply the standard error by the root of N minus n over N minus 1.",
+                    "narration": "When do we apply the finite population correction?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "p hat is approximately normal if nP(1-P) is above 5",
+                        "Standard error is root of P(1-P) over n",
+                        "Correct for large n relative to N"
+                    ],
+                    "narration": "So p hat is roughly normal when n P one minus P exceeds five, its error is the root of P one minus P over n, and we correct when n is large relative to N."
+                }
+            ]
+        }
+    ],
 
     flashcards: [
       {
@@ -1265,7 +3158,7 @@ const statisticsM1 = {
         '<h4>What a sampling distribution is</h4>' +
         '<p>Imagine drawing <em>every</em> possible sample of size \\(n\\), computing the mean of each, and collecting those means. Their distribution is the <strong>sampling distribution of the mean</strong>. It is centred on the true parameter, and its spread — called the <strong>standard error</strong> — measures the typical sample-to-sample variability of \\(\\bar{x}\\):</p>' +
         '<div class="formula-box">\\[ \\mu_{\\bar{x}} = \\mu, \\qquad \\sigma_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{n}} \\]</div>' +
-        '<p>Two things to read here. First, \\(\\mu_{\\bar{x}}=\\mu\\): the sample mean is <strong>unbiased</strong> — on average it hits the target. Second, the \\(\\sqrt{n}\\) in the denominator means the standard error <strong>shrinks as \\(n\\) grows</strong>, but only with the square root, so quartering the error needs four times the data. That is the precise cost of precision.</p>' +
+        '<p>Two things to read here. First, \\(\\mu_{\\bar{x}}=\\mu\\): the sample mean is <strong>unbiased</strong> — on average it hits the target. Second, the \\(\\sqrt{n}\\) in the denominator means the standard error <strong>shrinks as \\(n\\) grows</strong>, but only with the square root, so halving the error needs four times the data. That is the precise cost of precision.</p>' +
 
         '<h4>The Central Limit Theorem (CLT)</h4>' +
         '<p>The result that makes inference possible: for a <strong>large enough</strong> sample, the sampling distribution of \\(\\bar{x}\\) is approximately <strong>normal</strong> — <em>regardless of the population’s shape</em>. Skewed incomes, lumpy sales, anything: average enough of them and the averages go normal. A common rule of thumb is \\(n>25\\) (often stated \\(n\\ge 30\\)); if the population is already normal, \\(\\bar{x}\\) is normal for <em>any</em> \\(n\\). Once we know \\(\\bar{x}\\) is normal we can standardise it:</p>' +

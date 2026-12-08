@@ -80,3 +80,6 @@ mcp-admin/
 
 # Popis imena za check:names — izvan gita po odluci (skripta objašnjava zašto)
 .imena-zabrana.txt
+
+# VIDEO: glas za PROBU (scripts/video-glas.js, SpeechT5) — lokalno; pravi glas ide u Storage (faza ZVUK)
+assets/video-audio/

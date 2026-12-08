@@ -4,6 +4,221 @@
     "name": "Field of Real Numbers ℝ",
     "icon": "fa-infinity",
     "color": "#8b5cf6",
+    "shorts": [
+      {
+        "id": "rn-number-sets",
+        "title": "The five number sets in 60 seconds",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The number sets",
+            "subtitle": "Each new set answers a question the old one could not",
+            "narration": "Welcome. Real numbers are built step by step. Each new set gives an answer to a calculation that the previous set could not solve."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "One missing inverse at a time",
+            "items": [
+              "Natural numbers: 1, 2, 3 and so on",
+              "Integers: add zero and negatives, so subtraction works",
+              "Rationals: fractions, so division works",
+              "Irrationals: such as root 2 and pi"
+            ],
+            "narration": "Naturals are the counting numbers. Integers add zero and negatives, so subtraction always works. Rationals add fractions, so division works. Irrationals fill the gaps, like root two and pi."
+          },
+          {
+            "t": "formula",
+            "latex": "\\mathbb{N}\\subset\\mathbb{Z}\\subset\\mathbb{Q}\\subset\\mathbb{R},\\quad \\mathbb{R}=\\mathbb{Q}\\cup\\mathbb{I}",
+            "label": "The chain of sets",
+            "example": "Reals are rationals together with irrationals",
+            "narration": "The sets sit inside each other: naturals inside integers, inside rationals, inside reals. And the reals are exactly the rationals together with the irrationals."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Counting in a hotel",
+            "tekst": "Counting rooms uses naturals. A balance of minus 5 is an integer. A third of a room rate is a fraction.",
+            "likovi": [
+              {
+                "lik": "recepcionar",
+                "poza": "pokazuje",
+                "raspolozenje": "smiren"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "kutije",
+                "natpis": "ROOMS 1, 2, 3"
+              }
+            ],
+            "narration": "In a hotel, counting rooms uses natural numbers. A balance below zero needs an integer, and a third of a rate needs a fraction."
+          },
+          {
+            "t": "pitanje",
+            "question": "In which set does 3 minus 5 first have an answer?",
+            "options": [
+              "The natural numbers",
+              "The integers",
+              "The irrational numbers"
+            ],
+            "correct": 1,
+            "explain": "In the natural numbers 3 minus 5 has no answer. Adding negatives gives the integers, where the answer is minus 2.",
+            "narration": "In which set does three minus five first have an answer?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Each extension supplies one missing inverse",
+              "Subtraction gives integers, division gives rationals",
+              "Reals are rationals plus irrationals"
+            ],
+            "narration": "Remember: each extension supplies one missing inverse. Subtraction leads to integers, division to rationals, and the reals are rationals plus irrationals."
+          }
+        ]
+      },
+      {
+        "id": "rn-decimal-test",
+        "title": "Rational or irrational: the decimal test",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The decimal test",
+            "subtitle": "Read the decimal expansion to classify a number",
+            "narration": "How do you tell a rational number from an irrational one? You simply read its decimal expansion."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Rational",
+              "title": "Finite or repeating",
+              "text": "Three quarters is 0.75, which stops. Fifteen sevenths repeats the block 142857."
+            },
+            "right": {
+              "label": "Irrational",
+              "title": "Never ends, never repeats",
+              "text": "Root 2 is 1.41421356 and so on, with no repeating pattern."
+            },
+            "narration": "A number is rational exactly when its decimal expansion is finite or eventually repeats. It is irrational when it runs on forever without repeating."
+          },
+          {
+            "t": "formula",
+            "latex": "\\tfrac34=0.75,\\qquad \\tfrac{15}{7}=2.\\dot14285\\dot7,\\qquad \\sqrt2=1.41421356\\ldots",
+            "label": "Three examples",
+            "example": "Finite, repeating, and non-repeating",
+            "narration": "Three quarters is zero point seven five, so rational. Fifteen sevenths repeats a block, so rational. Root two never repeats, so it is irrational."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Calculator check",
+            "tekst": "A calculator shows a decimal that settles into a repeating pattern, so the number is rational.",
+            "likovi": [
+              {
+                "lik": "studentica",
+                "poza": "drzi",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "kalkulator",
+                "natpis": "15 / 7"
+              }
+            ],
+            "narration": "A handy check: if a calculator shows a decimal that settles into a repeating pattern, the number is rational."
+          },
+          {
+            "t": "pitanje",
+            "question": "Which of these numbers is irrational?",
+            "options": [
+              "Root 4",
+              "Three quarters",
+              "Root 2"
+            ],
+            "correct": 2,
+            "explain": "Root 4 equals 2 and three quarters is 0.75, both rational. Root 2 is not a perfect square root, so it is irrational.",
+            "narration": "Which of these numbers is irrational: root four, three quarters, or root two?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Finite or repeating decimal means rational",
+              "Endless non-repeating decimal means irrational",
+              "Root a is irrational unless a is a perfect square"
+            ],
+            "narration": "Finite or repeating means rational. Endless without a pattern means irrational. And root a is irrational unless a is a perfect square."
+          }
+        ]
+      },
+      {
+        "id": "rn-field-properties",
+        "title": "Why the real numbers are a field",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The real numbers are a field",
+            "subtitle": "The rules that make algebra safe",
+            "narration": "Why can we add, cancel and rearrange equations without making false steps? Because the real numbers follow a set of field rules."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Rules for addition and multiplication",
+            "items": [
+              "Closedness: the result stays in the set",
+              "Commutativity and associativity",
+              "Neutral element: a plus 0, a times 1",
+              "Inverse element and distributivity"
+            ],
+            "narration": "For all real numbers, addition and multiplication stay in the set, can be swapped and regrouped, have neutral elements and inverses, and obey distributivity."
+          },
+          {
+            "t": "formula",
+            "latex": "a+(-a)=0,\\qquad a\\cdot a^{-1}=1\\ (a\\neq 0)",
+            "label": "Inverse elements",
+            "example": "5 plus minus 5 is 0; 4 times one quarter is 1",
+            "narration": "Every number has an additive inverse. Every number except zero has a multiplicative inverse."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "Integers",
+              "title": "No multiplicative inverse",
+              "text": "Dividing can throw you out: 2 divided by 4 is one half, which is not an integer."
+            },
+            "right": {
+              "label": "Rationals and reals",
+              "title": "All the rules hold",
+              "text": "You can do ordinary algebra without ever leaving the set."
+            },
+            "narration": "The integers fail one rule: dividing can leave the set, as two divided by four shows. Rationals and reals satisfy every rule."
+          },
+          {
+            "t": "pitanje",
+            "question": "Why is division by zero undefined?",
+            "options": [
+              "Zero has no reciprocal",
+              "Zero is not a real number",
+              "Zero is irrational"
+            ],
+            "correct": 0,
+            "explain": "Zero is a real number, but no number times 0 gives 1, so 0 has no reciprocal. Every other real number does have one.",
+            "narration": "Why is division by zero undefined?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Reals obey all the field properties",
+              "Missing properties in smaller sets mean a missing inverse",
+              "Zero is the only real without a reciprocal"
+            ],
+            "narration": "Remember: the reals obey every field property. Smaller sets fail where an inverse is missing, and zero is the only real number without a reciprocal."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "ctaiy4",
@@ -215,6 +430,337 @@
     "name": "Basic Equations on ℝ",
     "icon": "fa-equals",
     "color": "#8b5cf6",
+    "shorts": [
+      {
+        "id": "be-linear",
+        "title": "Solving a linear equation in 60 seconds",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Linear equations",
+            "subtitle": "One unknown, one solution",
+            "narration": "A linear equation has the form a x plus b equals zero. Being first degree, it always has exactly one solution."
+          },
+          {
+            "t": "formula",
+            "latex": "ax+b=0\\ \\Rightarrow\\ x=-\\frac{b}{a}",
+            "label": "Linear equation, a not zero",
+            "example": "3x - 12 = 0 gives x = 12 / 3 = 4",
+            "narration": "Move b across and divide by a. So x equals minus b over a."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Method for 3x minus 12 equals 0",
+            "items": [
+              "Move the free term: 3x = 12",
+              "Divide by the coefficient: x = 4",
+              "Check: 3 times 4 minus 12 equals 0"
+            ],
+            "narration": "Move twelve to the other side, giving three x equals twelve. Divide by three, so x equals four. Check: three times four minus twelve is zero."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Splitting a bill",
+            "tekst": "A group splits a bill so that 5 times each share, minus 20, is zero. The share is 4.",
+            "likovi": [
+              {
+                "lik": "konobar",
+                "poza": "drzi",
+                "raspolozenje": "sretan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "racun",
+                "natpis": "5x - 20 = 0"
+              }
+            ],
+            "narration": "Say a bill gives five x minus twenty equals zero. Twenty divided by five gives a share of four."
+          },
+          {
+            "t": "pitanje",
+            "question": "Solve 5x minus 20 equals 0.",
+            "options": [
+              "x equals 4",
+              "x equals minus 4",
+              "x equals 15"
+            ],
+            "correct": 0,
+            "explain": "Move 20 across: 5x equals 20. Divide by 5 to get x equals 4. Check: 5 times 4 is 20.",
+            "narration": "Solve five x minus twenty equals zero."
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Form ax plus b equals 0 with a not zero",
+              "Solution is x equals minus b over a",
+              "If a is zero the equation is not linear"
+            ],
+            "narration": "Remember: a must not be zero, the solution is minus b over a, and if a is zero the equation is no longer linear."
+          }
+        ]
+      },
+      {
+        "id": "be-quadratic-formula",
+        "title": "The quadratic formula and discriminant",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Quadratic equations",
+            "subtitle": "Use the discriminant before you finish",
+            "narration": "A quadratic equation has two solutions, and the discriminant tells you their nature before you calculate them."
+          },
+          {
+            "t": "formula",
+            "latex": "x_{1,2}=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}",
+            "label": "Quadratic formula, a not zero",
+            "example": "x^2 - 5x + 6 = 0 has D = 25 - 24 = 1",
+            "narration": "Minus b plus or minus the square root of b squared minus four a c, all over two a."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "The discriminant D = b squared minus 4ac",
+            "items": [
+              "D greater than 0: two distinct real solutions",
+              "D equal to 0: one repeated real solution",
+              "D less than 0: no real solution"
+            ],
+            "narration": "If D is positive there are two real solutions. If D is zero there is one repeated solution. If D is negative there is no real solution."
+          },
+          {
+            "t": "formula",
+            "latex": "x_{1,2}=\\frac{5\\pm1}{2}\\ \\Rightarrow\\ x_1=3,\\ x_2=2",
+            "label": "Worked example: x^2 - 5x + 6 = 0",
+            "example": "D = 25 - 24 = 1, so two real roots",
+            "narration": "Here D is one, so x equals five plus or minus one over two. That gives three and two."
+          },
+          {
+            "t": "pitanje",
+            "question": "What is D for x squared plus 8x plus 25 equals 0?",
+            "options": [
+              "Minus 36",
+              "36",
+              "164"
+            ],
+            "correct": 0,
+            "explain": "D equals 64 minus 100, which is minus 36. Negative D means no real solution.",
+            "narration": "What is the discriminant for x squared plus eight x plus twenty five?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Compute D equals b squared minus 4ac first",
+              "Its sign gives two, one or no real roots",
+              "Quadratic formula gives both roots at once"
+            ],
+            "narration": "Compute the discriminant first. Its sign tells you two, one or no real roots, and the formula then gives both roots at once."
+          }
+        ]
+      },
+      {
+        "id": "be-incomplete-biquadratic",
+        "title": "Quick quadratics and the biquadratic trick",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Shortcuts for quadratics",
+            "subtitle": "Missing terms and the substitution t = x squared",
+            "narration": "When a coefficient is missing you can skip the formula. And some quartics reduce to a quadratic."
+          },
+          {
+            "t": "usporedba",
+            "left": {
+              "label": "No linear term",
+              "title": "a x squared plus c equals 0",
+              "text": "x squared minus 9 equals 0 gives x equal to plus or minus 3."
+            },
+            "right": {
+              "label": "No constant",
+              "title": "a x squared plus b x equals 0",
+              "text": "x squared minus 4x equals 0 factors as x times x minus 4, so x is 0 or 4."
+            },
+            "narration": "Without a linear term, take a square root. Without a constant, factor out x, and x equals zero is always one root."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Biquadratic: a x to the 4 plus b x squared plus c",
+            "items": [
+              "Substitute t = x squared",
+              "Solve a t squared + b t + c = 0",
+              "Undo it: solve x squared = t1 and x squared = t2"
+            ],
+            "narration": "Substitute t for x squared, solve the quadratic in t, then undo the substitution. This gives up to four solutions."
+          },
+          {
+            "t": "formula",
+            "latex": "36t^2-25t+4=0\\ \\Rightarrow\\ t=\\tfrac49,\\ \\tfrac14",
+            "label": "Example: 36x^4 - 25x^2 + 4 = 0",
+            "example": "Then x = plus or minus 2/3, plus or minus 1/2",
+            "narration": "Here D is six hundred twenty five minus five hundred seventy six, which is forty nine. So t is four ninths or one quarter, and x is plus or minus two thirds, or plus or minus one half."
+          },
+          {
+            "t": "pitanje",
+            "question": "Solve x squared minus 7x equals 0.",
+            "options": [
+              "x equals 0 or 7",
+              "x equals 7 only",
+              "x equals plus or minus 7"
+            ],
+            "correct": 0,
+            "explain": "Factor: x times x minus 7 equals 0. So x is 0 or 7. The root 0 always appears when there is no constant.",
+            "narration": "Solve x squared minus seven x equals zero."
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Missing b: take a root; missing c: factor out x",
+              "Without a constant, x equals 0 is always a root",
+              "Biquadratic: substitute t equals x squared"
+            ],
+            "narration": "No linear term, take a root. No constant, factor out x. And for a biquadratic, substitute t equals x squared."
+          }
+        ]
+      },
+      {
+        "id": "be-irrational-check",
+        "title": "Irrational equations: always check",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Equations with a root",
+            "subtitle": "Squaring can create false solutions",
+            "narration": "When the unknown is under a root, you isolate the root and square. But squaring can introduce false roots."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Method",
+            "items": [
+              "Isolate the root on one side",
+              "Square both sides, then solve",
+              "Substitute every answer into the original equation",
+              "Keep only the roots that check"
+            ],
+            "narration": "Isolate the root, square both sides and solve. Then put every answer back in the original equation, and keep only those that check."
+          },
+          {
+            "t": "formula",
+            "latex": "\\sqrt{x+2}=x\\ \\Rightarrow\\ x+2=x^2\\ \\Rightarrow\\ x^2-x-2=0",
+            "label": "Example: root of x + 2 equals x",
+            "example": "Candidates: x = 2 and x = -1",
+            "narration": "Squaring gives x plus two equals x squared. That is x squared minus x minus two equals zero, with candidates two and minus one."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Check both candidates",
+            "items": [
+              "x = 2: root of 4 is 2, true",
+              "x = -1: root of 1 is 1, not minus 1",
+              "So x = -1 is a false root",
+              "The only solution is x = 2"
+            ],
+            "narration": "For x equals two, root four equals two, true. For x equals minus one, root one is one, not minus one. So minus one is a false root."
+          },
+          {
+            "t": "pitanje",
+            "question": "Why must we check answers after squaring?",
+            "options": [
+              "Squaring is a one-way step",
+              "Squaring makes numbers larger",
+              "Roots are always negative"
+            ],
+            "correct": 0,
+            "explain": "Squaring cannot be undone: it can introduce false roots. Substituting back into the original equation removes them.",
+            "narration": "Why must we check answers after squaring both sides?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Isolate the root, then square",
+              "Squaring is one-way and can add false roots",
+              "Always check against the original equation"
+            ],
+            "narration": "Isolate, square, solve, and always check against the original equation, because squaring can add false roots."
+          }
+        ]
+      },
+      {
+        "id": "be-modeling",
+        "title": "From word problem to equation",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Modeling",
+            "subtitle": "Turn a word problem into an equation",
+            "narration": "Many professional problems reduce to an equation of degree one or two. Work in fixed steps."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "The modeling steps",
+            "items": [
+              "Read carefully, name known and unknown",
+              "Write the relation between them",
+              "Solve the model",
+              "Interpret and check the answer"
+            ],
+            "narration": "Read carefully, name what is known and unknown, write the relation, solve it, and finally interpret and check the answer in the problem."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "A discounted room",
+            "tekst": "A room sold at a 65 per cent discount costs 192.5. The guest pays 35 per cent of the original price p.",
+            "likovi": [
+              {
+                "lik": "recepcionar",
+                "poza": "pokazuje",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "racun",
+                "natpis": "0.35 p = 192.5"
+              }
+            ],
+            "narration": "A room sold with a sixty five per cent discount costs one hundred ninety two point five. So the guest pays thirty five per cent of the original price."
+          },
+          {
+            "t": "formula",
+            "latex": "0.35\\,p=192.5\\ \\Rightarrow\\ p=\\frac{192.5}{0.35}=550",
+            "label": "Solve the model",
+            "example": "Check: 0.35 times 550 equals 192.5",
+            "narration": "Divide one hundred ninety two point five by zero point three five. The original price is five hundred fifty."
+          },
+          {
+            "t": "pitanje",
+            "question": "A model gives a root of minus 3 people. What do you do?",
+            "options": [
+              "Reject it, a count cannot be negative",
+              "Keep it as the answer",
+              "Round it to 3"
+            ],
+            "correct": 0,
+            "explain": "Interpretation is part of the method. A negative length or a fractional number of people signals that the root must be rejected.",
+            "narration": "A model gives a root of minus three people. What do you do?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Name unknowns, write the relation, solve",
+              "Always interpret and check the answer",
+              "Reject roots that make no sense in the problem"
+            ],
+            "narration": "Name the unknowns, write the relation and solve. Then interpret and check, and reject any root that makes no sense in the problem."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "kjfkum",
@@ -409,6 +955,271 @@
     "name": "Functions",
     "icon": "fa-chart-line",
     "color": "#8b5cf6",
+    "shorts": [
+      {
+        "id": "fn-definition-domain",
+        "title": "Functions and natural domain",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "What is a function?",
+            "subtitle": "One input, exactly one output",
+            "narration": "A function is a rule that turns each input into one output. The key word is unique."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Three sets and a graph",
+            "items": [
+              "Domain: the allowed inputs",
+              "Codomain: where outputs may live",
+              "Image: the outputs actually reached",
+              "Graph: all pairs x, f of x in the plane"
+            ],
+            "narration": "The domain holds the allowed inputs, the codomain is where outputs may live, and the image is what is actually reached. The graph plots every pair."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Natural domain: three restrictions",
+            "items": [
+              "Denominator must be non-zero",
+              "Even root needs a non-negative argument",
+              "Logarithm needs a strictly positive argument"
+            ],
+            "narration": "With no domain given, take the largest set where the formula makes sense. Denominators cannot be zero, even roots need non-negative arguments, and logarithms need positive ones."
+          },
+          {
+            "t": "formula",
+            "latex": "f(x)=\\frac{1}{\\sqrt{x-2}}\\ \\Rightarrow\\ x-2\\gt 0",
+            "label": "Worked example",
+            "example": "D_f = (2, infinity): root needs at least 0, denominator needs not 0",
+            "narration": "The root needs x minus two at least zero, and the denominator needs it not zero. So x must be greater than two."
+          },
+          {
+            "t": "pitanje",
+            "question": "What is the natural domain of the square root of x minus 3?",
+            "options": [
+              "x at least 3",
+              "x greater than 3",
+              "All real numbers"
+            ],
+            "correct": 0,
+            "explain": "An even root needs a non-negative argument, so x minus 3 must be at least 0. That gives x at least 3, and 3 itself is allowed.",
+            "narration": "What is the natural domain of the square root of x minus three?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Each input has a unique output",
+              "Find the domain first when analysing a function",
+              "Watch denominators, even roots and logarithms"
+            ],
+            "narration": "Each input has a unique output. Always find the domain first, and watch denominators, even roots and logarithms."
+          }
+        ]
+      },
+      {
+        "id": "fn-linear-slope",
+        "title": "Slope of a line in 60 seconds",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Linear functions",
+            "subtitle": "Slope is the rate of change",
+            "narration": "The slope of a line tells you how much y moves for each unit of x. This idea is the seed of the derivative."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Low-degree polynomials",
+            "items": [
+              "Degree 0: constant, a horizontal line",
+              "Degree 1: line with slope a and intercept b",
+              "Degree 2: parabola, up if a positive, down if negative"
+            ],
+            "narration": "A constant is a horizontal line. A linear function is a straight line with slope a and intercept b. A quadratic is a parabola that opens up if a is positive."
+          },
+          {
+            "t": "formula",
+            "latex": "a=\\frac{\\Delta y}{\\Delta x}=\\frac{f(x_2)-f(x_1)}{x_2-x_1}",
+            "label": "Slope as a difference quotient",
+            "example": "Points (1, 80) and (3, 240): a = 160 / 2 = 80",
+            "narration": "Slope equals the change in y divided by the change in x."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Price per night",
+            "tekst": "One night costs 80 and three nights cost 240. The slope is 160 divided by 2, so 80 per night.",
+            "likovi": [
+              {
+                "lik": "recepcionar",
+                "poza": "pokazuje",
+                "raspolozenje": "sretan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "graf",
+                "natpis": "80 PER NIGHT"
+              }
+            ],
+            "narration": "One night costs eighty and three nights cost two hundred forty. The slope is one hundred sixty over two, so eighty per night."
+          },
+          {
+            "t": "pitanje",
+            "question": "A line passes through 2, 10 and 4, 18. What is its slope?",
+            "options": [
+              "4",
+              "8",
+              "2"
+            ],
+            "correct": 0,
+            "explain": "Slope equals 18 minus 10 over 4 minus 2, which is 8 over 2, so 4.",
+            "narration": "A line passes through the points two, ten and four, eighteen. What is its slope?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Slope equals change in y over change in x",
+              "It is the rate of change per unit of x",
+              "The derivative will generalise this idea"
+            ],
+            "narration": "Slope is change in y over change in x. It is a rate of change, and the derivative will generalise it."
+          }
+        ]
+      },
+      {
+        "id": "fn-exp-log",
+        "title": "Exponential and logarithm rules",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Exponential and logarithm",
+            "subtitle": "Growth, and how to undo it",
+            "narration": "The exponential models growth and compound interest. Its inverse is the natural logarithm."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "The exponential e to the x",
+            "items": [
+              "Base e is about 2.72",
+              "Always positive and strictly increasing",
+              "e to a times e to b equals e to a plus b"
+            ],
+            "narration": "The base e is about two point seven two. The exponential is always positive, strictly increasing, and turns multiplication into adding exponents."
+          },
+          {
+            "t": "formula",
+            "latex": "\\ln(ab)=\\ln a+\\ln b,\\quad \\ln\\tfrac{a}{b}=\\ln a-\\ln b,\\quad \\ln a^n=n\\ln a",
+            "label": "Logarithm rules, defined for x greater than 0",
+            "example": "ln 8 = ln of 2 cubed = 3 ln 2",
+            "narration": "Logarithms turn products into sums, quotients into differences, and powers into multipliers."
+          },
+          {
+            "t": "formula",
+            "latex": "\\ln 6=\\ln(2\\cdot3)=\\ln2+\\ln3",
+            "label": "Splitting a product",
+            "example": "The argument of ln must be positive",
+            "narration": "For example, the log of six equals the log of two plus the log of three."
+          },
+          {
+            "t": "pitanje",
+            "question": "Which is equal to ln of a times b, for positive a and b?",
+            "options": [
+              "ln a plus ln b",
+              "ln a times ln b",
+              "ln a minus ln b"
+            ],
+            "correct": 0,
+            "explain": "The logarithm turns a product into a sum, so ln of a b is ln a plus ln b.",
+            "narration": "Which is equal to the natural log of a times b?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "e to the x is positive and increasing",
+              "ln x is defined only for x greater than 0",
+              "Sine and cosine describe seasonal patterns"
+            ],
+            "narration": "The exponential is positive and increasing. The log needs positive input. And sine and cosine capture seasonal patterns, like tourism demand."
+          }
+        ]
+      },
+      {
+        "id": "fn-economic-functions",
+        "title": "Cost, revenue, profit and break-even",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Economic functions",
+            "subtitle": "How a firm is described by functions",
+            "narration": "A firm can be described by polynomials: cost, revenue and profit, all as functions of quantity Q."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Four key functions",
+            "items": [
+              "Total cost T of Q; fixed cost is T of 0",
+              "Revenue P of Q equals price times quantity",
+              "Profit D of Q equals P of Q minus T of Q",
+              "Average cost is T of Q divided by Q"
+            ],
+            "narration": "Total cost has a fixed part at quantity zero. Revenue is price times quantity. Profit is revenue minus cost. Average cost is total cost divided by quantity."
+          },
+          {
+            "t": "formula",
+            "latex": "D(Q)=P(Q)-T(Q)=0\\ \\Rightarrow\\ \\text{break-even}",
+            "label": "Break-even condition",
+            "example": "T = 50 + 10Q, price 20: D = 10Q - 50 = 0, Q = 5",
+            "narration": "Break-even is where profit is zero, which means revenue equals cost."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Break-even in a cafe",
+            "tekst": "Fixed cost is 50, each coffee costs 10 to make and sells for 20. At 5 coffees revenue and cost are both 100.",
+            "likovi": [
+              {
+                "lik": "poduzetnik",
+                "poza": "drzi",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "kasa",
+                "natpis": "Q = 5"
+              }
+            ],
+            "narration": "Fixed cost is fifty, each coffee costs ten and sells for twenty. At five coffees, revenue and cost are both one hundred."
+          },
+          {
+            "t": "pitanje",
+            "question": "With T equal to 50 plus 10Q and price 20, what is the break-even Q?",
+            "options": [
+              "5",
+              "2.5",
+              "10"
+            ],
+            "correct": 0,
+            "explain": "Profit is 20Q minus 50 minus 10Q, which is 10Q minus 50. Setting it to zero gives Q equals 5.",
+            "narration": "With cost fifty plus ten Q and price twenty, what is the break-even quantity?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Fixed cost is the free term, T of 0",
+              "Break-even solves revenue equals cost",
+              "Average cost is undefined at Q equals 0"
+            ],
+            "narration": "Fixed cost is the free term. Break-even solves revenue equals cost. And average cost is undefined at zero quantity."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "efnt09",
@@ -649,6 +1460,268 @@
     "name": "Differentiation",
     "icon": "fa-superscript",
     "color": "#8b5cf6",
+    "shorts": [
+      {
+        "id": "df-meaning",
+        "title": "What a derivative really is",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "The derivative",
+            "subtitle": "The local rate of change",
+            "narration": "A line has one slope. A curve bends, so its slope changes. The derivative captures the slope at a single point."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "The idea",
+            "items": [
+              "Take the average slope between two nearby points",
+              "Let the second point slide towards x0",
+              "The quotient settles on one number"
+            ],
+            "narration": "Look at the average slope between two nearby points, then slide the second point towards the first. The quotient settles on a number."
+          },
+          {
+            "t": "formula",
+            "latex": "f'(x_0)=\\lim_{x\\to x_0}\\frac{f(x)-f(x_0)}{x-x_0}",
+            "label": "Definition of the derivative",
+            "example": "f = x^2 at x0 = 3: (x^2 - 9)/(x - 3) = x + 3, so 6",
+            "narration": "The derivative is the limit of the difference quotient. For x squared at three, the quotient simplifies to x plus three, which tends to six."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Tangent slope",
+            "tekst": "The derivative at a point is the slope of the tangent line, the best straight-line fit to the curve there.",
+            "likovi": [
+              {
+                "lik": "profesor",
+                "poza": "pokazuje",
+                "raspolozenje": "smiren"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "graf",
+                "natpis": "TANGENT"
+              }
+            ],
+            "narration": "Geometrically, the derivative is the slope of the tangent line, the best straight line approximation of the curve at that point."
+          },
+          {
+            "t": "pitanje",
+            "question": "What does the derivative at x0 give geometrically?",
+            "options": [
+              "The slope of the tangent at x0",
+              "The area under the curve",
+              "The value of f at x0"
+            ],
+            "correct": 0,
+            "explain": "The derivative f prime of x0 is the slope of the tangent line at x0.",
+            "narration": "What does the derivative at x zero give geometrically?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "The derivative is a limit of difference quotients",
+              "It equals the tangent slope at a point",
+              "Doing it everywhere gives a new function f prime"
+            ],
+            "narration": "The derivative is a limit of difference quotients. It is the tangent slope, and doing it at every point gives a new function, f prime."
+          }
+        ]
+      },
+      {
+        "id": "df-power-table",
+        "title": "The derivative table and power rule",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Derivative building blocks",
+            "subtitle": "Memorise the table, skip the limit",
+            "narration": "In practice you never compute the limit. You memorise a short table and combine it with rules."
+          },
+          {
+            "t": "formula",
+            "latex": "(x^n)'=n\\,x^{n-1}",
+            "label": "Power rule",
+            "example": "(x^3)' = 3x^2 and (x^5)' = 5x^4",
+            "narration": "Bring the power down in front, and lower it by one."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "More blocks",
+            "items": [
+              "Derivative of a constant is 0, of x is 1",
+              "e to the x is its own derivative",
+              "ln x gives 1 over x",
+              "sin x gives cos x"
+            ],
+            "narration": "A constant has derivative zero, and x has derivative one. The exponential is its own derivative, the log gives one over x, and sine gives cosine."
+          },
+          {
+            "t": "formula",
+            "latex": "\\left(\\tfrac1x\\right)'=-\\tfrac{1}{x^2},\\qquad (\\cos x)'=-\\sin x",
+            "label": "Two minus signs students forget",
+            "example": "(sqrt x)' = 1 / (2 sqrt x)",
+            "narration": "Do not forget the minus signs. The derivative of one over x is minus one over x squared, and cosine gives minus sine."
+          },
+          {
+            "t": "pitanje",
+            "question": "What is the derivative of cos x?",
+            "options": [
+              "Minus sin x",
+              "Sin x",
+              "Minus cos x"
+            ],
+            "correct": 0,
+            "explain": "The derivative of cosine is minus sine. The minus sign is the part students forget.",
+            "narration": "What is the derivative of cosine x?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Power rule: bring the power down, lower by one",
+              "Constants vanish; e to the x stays itself",
+              "Minus signs: cos x and one over x"
+            ],
+            "narration": "Power rule: bring the power down and lower it by one. Constants vanish, the exponential stays itself, and watch the minus signs."
+          }
+        ]
+      },
+      {
+        "id": "df-rules",
+        "title": "Linearity, product and quotient rules",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Rules of differentiation",
+            "subtitle": "Combine the building blocks",
+            "narration": "Four rules let you differentiate anything built from the table. Here are three of them."
+          },
+          {
+            "t": "formula",
+            "latex": "f=4x^5-3x^4+2x-7\\ \\Rightarrow\\ f'=20x^4-12x^3+2",
+            "label": "Linearity: term by term",
+            "example": "The constant -7 vanishes",
+            "narration": "Differentiate a polynomial term by term. Four times five is twenty, three times four is twelve, and the constant disappears."
+          },
+          {
+            "t": "formula",
+            "latex": "(uv)'=u'v+uv'",
+            "label": "Product rule",
+            "example": "(x e^x)' = e^x + x e^x = (1 + x) e^x",
+            "narration": "The derivative of a product is u prime v plus u v prime. You cannot just multiply the two derivatives."
+          },
+          {
+            "t": "formula",
+            "latex": "\\left(\\frac uv\\right)'=\\frac{u'v-uv'}{v^2}",
+            "label": "Quotient rule",
+            "example": "(x / (x+1))' = ((x+1) - x) / (x+1)^2 = 1 / (x+1)^2",
+            "narration": "Order matters in the numerator: u prime v minus u v prime. Swapping them flips the sign."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "Check your work",
+            "tekst": "A student multiplies the two derivatives for a product. The correct rule has two terms.",
+            "likovi": [
+              {
+                "lik": "studentica",
+                "poza": "sjedi",
+                "raspolozenje": "razmislja"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "laptop",
+                "natpis": "u'v + uv'"
+              }
+            ],
+            "narration": "A common mistake is multiplying the two derivatives. The correct product rule has two terms."
+          },
+          {
+            "t": "pitanje",
+            "question": "What is the derivative of u times v?",
+            "options": [
+              "u prime v plus u v prime",
+              "u prime times v prime",
+              "u prime v minus u v prime"
+            ],
+            "correct": 0,
+            "explain": "The product rule is u prime v plus u v prime. The minus version belongs to the quotient rule.",
+            "narration": "What is the derivative of u times v?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Differentiate polynomials term by term",
+              "Product: u prime v plus u v prime",
+              "Quotient: u prime v minus u v prime, over v squared"
+            ],
+            "narration": "Differentiate polynomials term by term. Product: u prime v plus u v prime. Quotient: u prime v minus u v prime, over v squared."
+          }
+        ]
+      },
+      {
+        "id": "df-chain-higher",
+        "title": "Chain rule and second derivative",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Chain rule",
+            "subtitle": "A function inside a function",
+            "narration": "Composite functions are a function inside a function. The chain rule handles them."
+          },
+          {
+            "t": "formula",
+            "latex": "[f(g(x))]'=f'(g(x))\\cdot g'(x)",
+            "label": "Chain rule",
+            "example": "Differentiate the outer, then multiply by the inner derivative",
+            "narration": "Differentiate the outer function, leaving the inner one untouched. Then multiply by the derivative of the inner function."
+          },
+          {
+            "t": "formula",
+            "latex": "(\\ln(3x^2+5))'=\\frac{1}{3x^2+5}\\cdot 6x=\\frac{6x}{3x^2+5}",
+            "label": "Worked example",
+            "example": "Outer: ln, inner: 3x^2 + 5, inner derivative 6x",
+            "narration": "The outer log gives one over the inside, and the inside differentiates to six x. Multiply them."
+          },
+          {
+            "t": "pitanje",
+            "question": "What is the derivative of ln of 3x squared plus 5?",
+            "options": [
+              "6x over 3x squared plus 5",
+              "1 over 3x squared plus 5",
+              "6x"
+            ],
+            "correct": 0,
+            "explain": "The outer log gives 1 over the inside. Forgetting to multiply by the inner derivative 6x is the most common mistake.",
+            "narration": "What is the derivative of the log of three x squared plus five?"
+          },
+          {
+            "t": "formula",
+            "latex": "f''=(f')',\\qquad f=4x^5-3x^4+2x-7\\ \\Rightarrow\\ f''=80x^3-36x^2",
+            "label": "Second derivative",
+            "example": "Differentiate f' = 20x^4 - 12x^3 + 2 again",
+            "narration": "The second derivative is the derivative of the derivative. From twenty x to the fourth minus twelve x cubed plus two, we get eighty x cubed minus thirty six x squared."
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Chain rule: outer derivative times inner derivative",
+              "Forgetting the inner factor is the top mistake",
+              "Second derivative shows how the curve bends"
+            ],
+            "narration": "Chain rule: outer derivative times inner derivative. Do not forget the inner factor. And the second derivative shows how the curve bends."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "aqwabp",
@@ -860,6 +1933,265 @@
     "name": "Increase, Decrease & Extrema",
     "icon": "fa-arrow-trend-up",
     "color": "#8b5cf6",
+    "shorts": [
+      {
+        "id": "ex-sign-stationary",
+        "title": "Increase, decrease and stationary points",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Reading the derivative",
+            "subtitle": "The sign tells you the direction",
+            "narration": "The derivative turns a curve rising, falling or turning into something you can compute."
+          },
+          {
+            "t": "formula",
+            "latex": "f'(x)\\gt 0\\Rightarrow f\\text{ increases},\\qquad f'(x)\\lt 0\\Rightarrow f\\text{ decreases}",
+            "label": "Sign of the derivative",
+            "example": "Positive slope: uphill. Negative slope: downhill",
+            "narration": "Where the derivative is positive, the function rises. Where it is negative, the function falls."
+          },
+          {
+            "t": "pojam",
+            "term": "Stationary point",
+            "def": "A point x0 where f prime of x0 equals 0: the tangent is horizontal. It is only a candidate.",
+            "narration": "A stationary point is where the derivative is zero and the tangent is horizontal. It is only a candidate for an extremum."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "First-derivative test",
+            "items": [
+              "Sign changes from minus to plus: minimum",
+              "Sign changes from plus to minus: maximum",
+              "No sign change: inflection point"
+            ],
+            "narration": "Look at how the derivative changes sign. Minus to plus is a minimum, plus to minus is a maximum, and no change is an inflection point."
+          },
+          {
+            "t": "pitanje",
+            "question": "f prime changes from negative to positive at x0. What is x0?",
+            "options": [
+              "A minimum",
+              "A maximum",
+              "An inflection point"
+            ],
+            "correct": 0,
+            "explain": "Falling then rising means the function bottoms out, so x0 is a minimum.",
+            "narration": "The derivative changes from negative to positive at x zero. What is x zero?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Positive derivative means increasing",
+              "Stationary point: derivative equals 0",
+              "Sign change from minus to plus means minimum"
+            ],
+            "narration": "Positive derivative means rising. Stationary means derivative zero. And a sign change from minus to plus marks a minimum."
+          }
+        ]
+      },
+      {
+        "id": "ex-second-derivative",
+        "title": "The second-derivative test",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Second-derivative test",
+            "subtitle": "One sign decides",
+            "narration": "Instead of checking signs on both sides, you can evaluate the second derivative at the stationary point."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "The test at a stationary point",
+            "items": [
+              "f double prime greater than 0: cup, minimum",
+              "f double prime less than 0: cap, maximum",
+              "f double prime equal to 0: inconclusive"
+            ],
+            "narration": "If the second derivative is positive the curve is a cup, so a minimum. If negative it is a cap, so a maximum. If zero, the test is inconclusive."
+          },
+          {
+            "t": "formula",
+            "latex": "f=x^2-6x+5,\\ f'=2x-6=0\\Rightarrow x_0=3",
+            "label": "Worked example, step 1",
+            "example": "f double prime = 2, positive",
+            "narration": "Set the derivative two x minus six to zero, giving x equals three. The second derivative is two, which is positive."
+          },
+          {
+            "t": "formula",
+            "latex": "f(3)=9-18+5=-4",
+            "label": "Worked example, step 2: a minimum",
+            "example": "Minimum value of f is -4 at x = 3",
+            "narration": "So x equals three is a minimum, and its value is nine minus eighteen plus five, which is minus four."
+          },
+          {
+            "t": "pitanje",
+            "question": "For f equal to minus x squared plus 4x, what is x equal to 2?",
+            "options": [
+              "A maximum",
+              "A minimum",
+              "Not a stationary point"
+            ],
+            "correct": 0,
+            "explain": "The derivative is minus 2x plus 4, zero at x equals 2. The second derivative is minus 2, negative, so it is a maximum with value 4.",
+            "narration": "For f equal to minus x squared plus four x, what is x equal to two?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Solve f prime equals 0 for candidates",
+              "Second derivative positive: minimum",
+              "Second derivative negative: maximum"
+            ],
+            "narration": "Solve the derivative equals zero for candidates. Positive second derivative means a minimum, negative means a maximum."
+          }
+        ]
+      },
+      {
+        "id": "ex-flow-table",
+        "title": "The function-flow table",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Analyse a function",
+            "subtitle": "The six-step exam procedure",
+            "narration": "The reliable recipe for analyse the function is a six-step table. Follow the order and you never miss a turning point."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Six steps",
+            "items": [
+              "Find the domain, then compute f prime",
+              "Solve f prime = 0: stationary points",
+              "Split the domain into intervals at those points",
+              "Test the sign of f prime in each interval",
+              "Read off increase, decrease, max and min"
+            ],
+            "narration": "Find the domain and the derivative. Solve for stationary points, split into intervals, test the sign in each one, and read off the behaviour."
+          },
+          {
+            "t": "formula",
+            "latex": "f=x^3-3x\\Rightarrow f'=3x^2-3=0\\Rightarrow x=\\pm1",
+            "label": "Example, steps 1 to 3",
+            "example": "Domain is all real numbers",
+            "narration": "Here the derivative is three x squared minus three. Setting it to zero gives x equals plus or minus one."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Steps 4 to 6 for f = x cubed minus 3x",
+            "items": [
+              "x less than -1: f prime is positive, f increases",
+              "Between -1 and 1: f prime is negative, f decreases",
+              "x greater than 1: f prime is positive, f increases",
+              "Maximum 2 at x = -1; minimum -2 at x = 1"
+            ],
+            "narration": "Test a point in each interval. Positive, negative, positive. So minus one is a maximum with value two, and one is a minimum with value minus two."
+          },
+          {
+            "t": "pitanje",
+            "question": "Where do you read off a maximum in the flow table?",
+            "options": [
+              "Where f prime goes from plus to minus",
+              "Where f prime goes from minus to plus",
+              "Where f prime has no sign change"
+            ],
+            "correct": 0,
+            "explain": "Rising then falling means a maximum. Minus to plus is a minimum, and no change means an inflection point.",
+            "narration": "Where do you read off a maximum in the flow table?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Domain first, then f prime",
+              "Solve f prime = 0 and split into intervals",
+              "Sign in each interval gives the answer"
+            ],
+            "narration": "Domain first, then the derivative. Solve for stationary points, split into intervals, and the signs give the answer."
+          }
+        ]
+      },
+      {
+        "id": "ex-optimisation",
+        "title": "Optimising profit and average cost",
+        "scenes": [
+          {
+            "t": "naslov",
+            "title": "Optimisation in economics",
+            "subtitle": "The derivative finds the best operating point",
+            "narration": "The same machinery finds the best quantity for a firm: maximum profit or minimum average cost."
+          },
+          {
+            "t": "nabrajanje",
+            "heading": "Three tools",
+            "items": [
+              "Marginal cost M of Q equals T prime of Q",
+              "Maximise profit: D prime = 0 and D double prime less than 0",
+              "Minimise average cost: derivative 0, second derivative greater than 0"
+            ],
+            "narration": "Marginal cost is the derivative of total cost, roughly the cost of one more unit. Maximise profit with the derivative zero and a negative second derivative."
+          },
+          {
+            "t": "formula",
+            "latex": "D=-Q^2+10Q-16,\\ D'=-2Q+10=0\\Rightarrow Q=5",
+            "label": "Profit example",
+            "example": "D double prime = -2 is negative, so maximum; D(5) = 9",
+            "narration": "The derivative is minus two Q plus ten, zero at Q equals five. The second derivative is minus two, so it is a maximum, with profit nine."
+          },
+          {
+            "t": "formula",
+            "latex": "\\overline{T}=5Q^2-90Q+540,\\ \\overline{T}'=10Q-90=0\\Rightarrow Q=9",
+            "label": "Average cost, from T = 5Q^3 - 90Q^2 + 540Q",
+            "example": "Minimum average cost: 405 - 810 + 540 = 135",
+            "narration": "Average cost has derivative ten Q minus ninety, so Q equals nine. Its value is four hundred five minus eight hundred ten plus five hundred forty, which is one hundred thirty five."
+          },
+          {
+            "t": "prizor",
+            "pozadina": "ured",
+            "naslov": "A better quantity",
+            "tekst": "The owner asks which quantity makes average cost lowest. The derivative answers: Q equals 9.",
+            "likovi": [
+              {
+                "lik": "poduzetnik",
+                "poza": "pokazuje",
+                "raspolozenje": "sretan"
+              }
+            ],
+            "predmeti": [
+              {
+                "p": "graf",
+                "natpis": "MIN COST 135"
+              }
+            ],
+            "narration": "The owner asks which quantity gives the lowest average cost. One short derivative calculation answers: nine units."
+          },
+          {
+            "t": "pitanje",
+            "question": "Average cost is 5Q squared minus 90Q plus 540. What is the minimum value?",
+            "options": [
+              "135",
+              "9",
+              "540"
+            ],
+            "correct": 0,
+            "explain": "The minimum is at Q equals 9. Value: 5 times 81 minus 810 plus 540, which equals 135. The number 9 is where it occurs.",
+            "narration": "Average cost is five Q squared minus ninety Q plus five hundred forty. What is the minimum value?"
+          },
+          {
+            "t": "sazetak",
+            "heading": "Remember",
+            "items": [
+              "Marginal cost is the derivative of total cost",
+              "Max profit: D prime 0 and D double prime negative",
+              "Min average cost: derivative 0 and second derivative positive"
+            ],
+            "narration": "Marginal cost is the derivative of cost. Maximise profit with a negative second derivative, and minimise average cost with a positive one."
+          }
+        ]
+      }
+    ],
     "flashcards": [
       {
         "id": "he810v",

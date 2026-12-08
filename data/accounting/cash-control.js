@@ -6,6 +6,336 @@ const cashControlData = {
     name: "Cash & Internal Control",
     icon: "fa-shield-halved",
     color: "#059669",
+    shorts: [
+        {
+            "id": "cash-internal-control",
+            "title": "Internal control and COSO",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Internal control",
+                    "subtitle": "Protecting a hospitality business most liquid asset",
+                    "narration": "Cash is the easiest asset to steal, so controls matter."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Four objectives",
+                    "items": [
+                        "Safeguard assets",
+                        "Ensure accuracy of records",
+                        "Promote efficiency",
+                        "Ensure compliance"
+                    ],
+                    "narration": "Internal control has four objectives: safeguard assets, ensure accuracy, promote efficiency, and ensure compliance."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Five COSO components",
+                    "items": [
+                        "Control environment",
+                        "Risk assessment",
+                        "Control activities",
+                        "Information and communication",
+                        "Monitoring activities"
+                    ],
+                    "narration": "The C O S O framework has five components: control environment, risk assessment, control activities, information and communication, and monitoring."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Control environment",
+                    "def": "The tone at the top: management integrity, ethical values and commitment to competence.",
+                    "narration": "The control environment is the tone at the top, meaning management integrity and ethical values."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Tone at the top",
+                    "tekst": "The manager sets the example for honesty.",
+                    "likovi": [
+                        {
+                            "lik": "poduzetnik",
+                            "poza": "pokazuje",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "ugovor",
+                            "natpis": "POLICY"
+                        }
+                    ],
+                    "narration": "The manager sets the example. Honest leaders make honest teams."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which COSO component is the tone at the top?",
+                    "options": [
+                        "Risk assessment",
+                        "Control environment",
+                        "Monitoring",
+                        "Control activities"
+                    ],
+                    "correct": 1,
+                    "explain": "The control environment covers management integrity, ethics and competence.",
+                    "narration": "Which C O S O component is the tone at the top?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "4 objectives of internal control",
+                        "COSO has 5 components",
+                        "Control environment = tone at the top"
+                    ],
+                    "narration": "Four objectives, five components, and the tone at the top."
+                }
+            ]
+        },
+        {
+            "id": "cash-separation-duties",
+            "title": "Separation of duties",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Separation of duties",
+                    "subtitle": "The most critical internal control principle",
+                    "narration": "No single person should control a whole transaction."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Three functions to separate",
+                    "items": [
+                        "Authorization: approving",
+                        "Custody: physical control of assets",
+                        "Record keeping: recording"
+                    ],
+                    "narration": "Three functions must be separated: authorization, custody, and record keeping."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Hotel front desk",
+                    "tekst": "Night auditor records, cashier holds cash, manager approves.",
+                    "likovi": [
+                        {
+                            "lik": "recepcionar",
+                            "poza": "stoji",
+                            "raspolozenje": "smiren"
+                        },
+                        {
+                            "lik": "racunovodja",
+                            "poza": "sjedi",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kasa",
+                            "natpis": "CASH"
+                        }
+                    ],
+                    "narration": "At the front desk the night auditor records, the cashier has custody, and the manager authorizes."
+                },
+                {
+                    "t": "pojam",
+                    "term": "Collusion",
+                    "def": "Two or more employees working together to get around controls. The biggest threat, it defeats separation of duties.",
+                    "narration": "Collusion is when two or more employees work together to circumvent controls. It defeats separation of duties."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Which is NOT one of the three functions to separate?",
+                    "options": [
+                        "Authorization",
+                        "Custody",
+                        "Record keeping",
+                        "Marketing"
+                    ],
+                    "correct": 3,
+                    "explain": "The three functions are authorization, custody and record keeping.",
+                    "narration": "Which is not one of the three functions to separate?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Separate authorization, custody, records",
+                        "One person doing all three can steal and hide it",
+                        "Collusion defeats separation"
+                    ],
+                    "narration": "Separate the three functions. Collusion still defeats them."
+                }
+            ]
+        },
+        {
+            "id": "cash-house-petty",
+            "title": "House banks, petty cash and other controls",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Everyday cash controls",
+                    "subtitle": "House banks, petty cash and more",
+                    "narration": "Practical controls used in hotels and restaurants."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "House bank controls",
+                    "items": [
+                        "One employee per bank",
+                        "Count at start and end of each shift",
+                        "Bank amount stays constant",
+                        "Investigate overages and shortages"
+                    ],
+                    "narration": "A house bank is a fixed amount for making change. Count it each shift, keep the amount constant, and investigate differences."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Petty cash controls",
+                    "items": [
+                        "Fixed fund amount",
+                        "One custodian",
+                        "Receipts for all disbursements",
+                        "Cash plus receipts equals fund total"
+                    ],
+                    "narration": "Petty cash has a fixed amount, one custodian, and receipts for every payment. Cash plus receipts always equals the fund."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Other controls",
+                    "items": [
+                        "Prenumbered documents: audit trail",
+                        "Fidelity bonds: insurance and deterrent",
+                        "Surprise audits: unpredictability"
+                    ],
+                    "narration": "Prenumbered documents give an audit trail, fidelity bonds insure against dishonesty, and surprise audits keep people honest."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Shift change at the bar",
+                    "tekst": "The cashier counts the house bank.",
+                    "likovi": [
+                        {
+                            "lik": "konobar",
+                            "poza": "radi",
+                            "raspolozenje": "smiren"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "kasa",
+                            "natpis": "COUNT"
+                        },
+                        {
+                            "p": "novac",
+                            "natpis": "200"
+                        }
+                    ],
+                    "narration": "At shift change the cashier counts the house bank and reconciles it."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "Petty cash on hand plus receipts must equal:",
+                    "options": [
+                        "Zero",
+                        "The fund total",
+                        "Bank balance",
+                        "Monthly sales"
+                    ],
+                    "correct": 1,
+                    "explain": "Cash plus receipts must always equal the fund amount.",
+                    "narration": "Petty cash plus receipts must equal what?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "House bank: fixed amount, counted each shift",
+                        "Petty cash: one custodian, receipts",
+                        "Surprise audits work through unpredictability"
+                    ],
+                    "narration": "Fixed amounts, one custodian, receipts, and surprise audits."
+                }
+            ]
+        },
+        {
+            "id": "cash-bank-reconciliation",
+            "title": "Bank reconciliation in 60 seconds",
+            "scenes": [
+                {
+                    "t": "naslov",
+                    "title": "Bank reconciliation",
+                    "subtitle": "Explaining the gap between bank and books",
+                    "narration": "The bank balance and your book balance rarely match. Why?"
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Bank side",
+                    "items": [
+                        "Bank statement balance",
+                        "Add deposits in transit",
+                        "Subtract outstanding checks",
+                        "Result: adjusted bank balance"
+                    ],
+                    "narration": "On the bank side start with the statement balance, add deposits in transit, subtract outstanding checks."
+                },
+                {
+                    "t": "nabrajanje",
+                    "heading": "Book side",
+                    "items": [
+                        "Book balance",
+                        "Add bank collections and interest",
+                        "Subtract service charges and NSF checks",
+                        "Result: adjusted book balance"
+                    ],
+                    "narration": "On the book side add collections and interest, subtract service charges and N S F checks."
+                },
+                {
+                    "t": "prizor",
+                    "pozadina": "ured",
+                    "naslov": "Both must match",
+                    "tekst": "Adjusted bank balance equals adjusted book balance.",
+                    "likovi": [
+                        {
+                            "lik": "racunovodja",
+                            "poza": "sjedi",
+                            "raspolozenje": "sretan"
+                        }
+                    ],
+                    "predmeti": [
+                        {
+                            "p": "vaga",
+                            "natpis": "BANK|BOOK"
+                        }
+                    ],
+                    "narration": "Both adjusted balances must be equal. The person who reconciles should not handle cash."
+                },
+                {
+                    "t": "pitanje",
+                    "question": "An outstanding check is:",
+                    "options": [
+                        "Added to the bank balance",
+                        "Subtracted from the bank balance",
+                        "Subtracted from books",
+                        "Added to books"
+                    ],
+                    "correct": 1,
+                    "explain": "It was written but not yet paid by the bank, so subtract from the bank side.",
+                    "narration": "An outstanding check is added to or subtracted from what?"
+                },
+                {
+                    "t": "sazetak",
+                    "heading": "Remember",
+                    "items": [
+                        "Deposits in transit: add to bank",
+                        "Outstanding checks: subtract from bank",
+                        "NSF checks: subtract from books"
+                    ],
+                    "narration": "Add deposits in transit, subtract outstanding checks, and subtract N S F checks from books."
+                }
+            ]
+        }
+    ],
     
     flashcards: [
         {

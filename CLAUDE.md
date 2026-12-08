@@ -186,9 +186,8 @@ i dvaput vratio uvjerljiv krivi broj umjesto da padne.
 Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-028)** · **🚚 SEOBA OTKAZANA**
 (Leon, 01.09.) → `BACKLOG.md` §SELF-HOST = arhiv, ne plan.
 
-> **🧭 NOVI SMJER (2026-10-03, ADR-040):** Leonov **glavni projekt je HotelixSim** — zaseban repo
-> `Documents\hotelixsim`. **Sokrat se dovršava usporedo, pa ide u ODRŽAVANJE.**
-> Aktivni spec: **`docs/plan/ZAVRSNICA.md`** (faze i uvjeti ondje); `RASPORED.md` i `MCP.md` su u `docs/archive/`. **Zamrznuto:** tržište gradiva (ADR-035), organizacije i exam (ADR-036).
+> **🎬 SMJER (ADR-045, 06.12.):** Sokrat ide **usporedo** s HotelixSimom (`Documents\hotelixsim`). Aktivni spec:
+> **`docs/plan/VIDEO.md`** (video = PODATAK, pilot Računovodstvo); `ZAVRSNICA.md` ⏸️. Zamrznuto: ADR-035/036.
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 
@@ -275,6 +274,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 > Samo ADR-ovi koji su **živa ograničenja**. Redak je kuka, ne zamjena: prije zahvata u tom području pročitaj ADR.
 
 - **044** treći fakultet (Pomorski fakultet Rijeka) ima id `pomfri` i sufiks `-pomfri` — `pfri` je već Pravni (ADR-042), živ id se ne preimenuje.
+- **045** VIDEO: usporedo s HotelixSimom · videi iz gradiva u feedu · scenarij = podatak · pilot pa mjerenje · bez lažnih profila.
 - **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 66 stranica), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
 - **040** novi smjer (03.10.): glavni projekt je HotelixSim; Sokrat se dovršava po ZAVRSNICI pa održavanje · dijeljenje linkom obara 025 · brane 031 sužene (uži MCP) · 035/036 zamrznuti · novi znak, ime ostaje.
 - **039** materijal od AI-ja ide na policu SAM i cijel (`predaj_nacrt`, jedna transakcija), bez ekrana za pregled · izmjena postojećeg samo na korisnikovu riječ, uz provjeru verzije (sukob = odbij, ne prepiši).

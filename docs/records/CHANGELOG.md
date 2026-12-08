@@ -68,12 +68,17 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
-## 2026-12-04 (OPUS) — 🚀 **PFRI: Opći dio građanskog i obvezno pravo + Kazneno pravo NA PRODUKCIJI** — `main` = `f22ffdad` (PR #14), token `20261204174702`
+## 2026-12-08 (OPUS) — 🚀 **VIDEO: kratki videi na engleskom (Hospitality) NA PRODUKCIJI** — PR #16, token `20261208012700`
 
-- **2 nova predmeta → 62:** `civil-obligations-pfri` (29 kat. + examPractice · 571 / 384 / 225) i `criminal-law-pfri`
-  (26 + examPractice · 510 / 347 / 199). Svaka kategorija recenzirana protiv zakona (ZOO NN 69/26, KZ do NN 136/25).
-- Nova brana **`check:kviz`** u preflightu na `main`-u; `maritime-agencies-pomfri` imao je 1 dopunu koja odaje → popravljeno.
-- CI: Playwright shard `timeout-minutes` 20 → 25 (shard 1/2 dvaput otkazan na 20:1x bez palog testa).
-- Izmjereno živo: naslovnica `subjectCount` 62 · `/predmet/criminal-law-pfri.html` i `/predmet/civil-obligations-pfri.html`
-  200 · sitemap 73 · `CONTENT_VERSION` == repo · Vercel ✅.
-- ⚠️ Spojeno s `gh pr merge --admin` (Leon: „idemo deployat sve") — ruleset traži 1 odobrenje, recenzije nije bilo.
+- **168 kratkih videa** u lekcijama 4 EN predmeta: Accounting Theory 55 · Statistics 38 · Mathematics 37 · Microeconomics 38
+  (tab **Video** u lekciji; video je PODATAK, `category.shorts[]`, ADR-045). **Hrvatski videi NE idu** (Leon 08.12.: *„samo
+  engleski"*) — probni video Bilance maknut iz `accounting-hr`; čeka vlastiti HR glas.
+- **Glas:** Kokoro-82M (Apache-2.0), 1 231 mp3 u javnom bucketu `video-audio` (`supabase/v1-video-audio.sql`, puni ga
+  `scripts/video-glas-upload.js`; anon ne piše ni ne lista). Zvuk je isključen dok ga korisnik ne uključi.
+- **Glazbena podloga** naša, sintetizirana (`scripts/video-glazba.py`), ~10 dB ispod glasa; svira samo dok video ide.
+- **Likovi i kretanje:** knjižnica `js/video-likovi.js` (21 lik, 16 predmeta, 5 pozadina), scena `prizor`; likovi dohodaju,
+  dišu, trepću (`likovi[].kretanje`).
+- **Telefon:** player stane između gornjeg kroma i donjeg izbornika; dodir kao „stories"; na kraju videa kreće sljedeći.
+- **Baza:** `migrate-content` za 4 predmeta (diff prije: samo `shorts` + 2 ispravka u Statistics — „halving the error",
+  σ² 1.15). `check:final` čita predmet po predmet (cijela tablica u jednom zahtjevu vraćala je 500).
+- Usput: prazan osobni materijal ide u editor SAMO na dodir (S/2; prije je skakao i pri vraćanju zadnje pozicije).
