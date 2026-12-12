@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-12 (OPUS, grana `docs/otvoreno-za-doprinose`) — licenca AGPL-3.0 + README/CONTRIBUTING za doprinositelje
+
+- Leon želi suradnike preko Reddita → provjera: repo javan, **bez licence**, README tvrdio MIT. Odluka [ADR-046](DECISIONS.md):
+  kod AGPL-3.0 (`LICENSE` iz GitHubova API-ja, `package.json`), gradivo/mediji/marka izvan nje (`NOTICE`).
+- `README.md` iznova, na engleskom (64 predmeta, 3 fakulteta, video, materijali, stvarni stack i naredbe — stari je bio
+  iz srpnja: 18 predmeta, `npm run dev` koji ne postoji, Node 18). Nov `CONTRIBUTING.md`: postav, tijek, 10 kućnih pravila
+  s branama, gradivo, sigurnost, AI-pomoć; authed na PR-u iz forka pada namjerno.
+- Reddit: proširenje i pretraga ne smiju na reddit.com (blokirano) — popis subredditova iz vanjskih vodiča.
+
 ## 2026-12-07 (OPUS, grana `feat/video`) — glas za probu, knjižnica likova i predmeta
 
 - **Glas:** strojni glas preglednika na HR je neupotrebljiv (Leon). Usporedba besplatnih otvorenih modela: jedini HR + slobodna
