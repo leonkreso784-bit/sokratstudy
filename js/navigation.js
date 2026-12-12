@@ -38,7 +38,14 @@ async function isSubjectOpenable(subjectId) {
     return !!subjectDataMap[subjectId];
 }
 
+// BUG-060: broji SVAKU navigaciju. Obnova (ispod) zapamti broj na početku i odustane ako se
+// promijenio dok je čekala mrežu — korisnik je u međuvremenu sam negdje otišao, a njegov izbor
+// pobjeđuje spremljenu poziciju. Do BUG-060 je obnova navigirala bezuvjetno i odbacivala ga.
+let brojNavigacija = 0;
+
 async function restoreLastPosition() {
+    const pocetak = brojNavigacija;
+    const preteknuta = () => brojNavigacija !== pocetak;
     try {
         // IZRIČITA RUTA U ADRESI POBJEĐUJE SPREMLJENU POZICIJU (C0, prošireno u K1). Obnova je
         // asinkrona (`isSubjectOpenable` čeka mrežu), pa bi inače dvije sekunde nakon otvaranja
@@ -57,6 +64,7 @@ async function restoreLastPosition() {
                     // BUG-023: provjeri PRIJE navigacije — `navigateTo` odmah prikaže stranicu
                     // i postavi `AppState.nav.subject`, pa kasnije odustajanje ostavlja krš.
                     if (!(await isSubjectOpenable(position.subject))) return;
+                    if (preteknuta()) return;
                     AppState.nav.category = position.category || 'all';
                     // Pass the saved section into init; it switches there AFTER lazy content
                     // loads (no setTimeout race with async loading).
@@ -68,6 +76,7 @@ async function restoreLastPosition() {
                     return;
                 } else if (position.page === 'lessons' && position.subject) {
                     if (!(await isSubjectOpenable(position.subject))) return;
+                    if (preteknuta()) return;
                     navigateTo('lessons', { subject: position.subject });
                     return;
                 }
@@ -76,6 +85,7 @@ async function restoreLastPosition() {
     } catch (e) {
         // Could not restore position
     }
+    if (preteknuta()) return;
     navigateTo('landing');
 }
 
@@ -110,6 +120,7 @@ async function restoreLastPosition() {
 let dubinaPovijesti = 0;
 
 function navigateTo(page, data = {}) {
+    brojNavigacija++;
     // K2a — ČUVAR DVIJU HIJERARHIJA. Osobni materijal nema lekcijsku stranicu: ima točno
     // jednu lekciju i živi u polici, ne u katalogu. Čuvar stoji OVDJE, a ne u gumbu natrag,
     // jer je ruta od K1 dijeljiva — `#/subject/node%3A<uuid>` se da poslati i utipkati.

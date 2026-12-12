@@ -17,6 +17,22 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-060 — Obnova zadnje pozicije je pregazila korisnikov izbor (i sakrila pad authed testa)
+- Status: 🟡 **popravak na grani `fix/bug-060` 2026-12-12** (nije na produkciji) · Težina: **srednji**
+
+**Simptom:** CI na PR #17 (12.12.): `profile-shelf.authed ①` pada s „`#profileShelf` nije vidljiv" iz `finally`.
+Snimka pokazuje stranicu UČENJA materijala — izgledalo je kao da dodir praznog materijala ne vodi u editor.
+**Uzrok (izmjeren):** snimka je iz ČIŠĆENJA, ne iz pada. Čišćenje je učitalo `/` i otišlo na profil, a
+`restoreLastPosition()` — asinkrona, za `node:…` čeka paket `materials` i registraciju iz baze — sekundu kasnije
+navigirala je **bezuvjetno** na zadnju poziciju (materijal koji je test upravo otvorio; pozicija se i sinkronizira s
+računom). Isto doživi korisnik: otvori stranicu, odmah nešto dodirne, i bude odbačen na zadnji predmet.
+`finally` koji baci pregazi izvornu grešku, pa je **pravi pad ① ostao nepoznat**.
+**Popravak:** `navigateTo` broji navigacije; obnova odustaje ako se broj promijenio dok je čekala (`preteknuta()`).
+Čišćenje u ① radi na vlastitoj stranici, treba samo paket `materials`, a njegova greška ide u ispis, ne u ishod.
+**Brana:** `tests/restore-race.spec.js` — stub registracije koji kasni 1,5 s; bez popravka crven (izmjereno).
+**Pouka:** snimka uz pad je stanje u trenutku ZADNJE greške — ako `finally` baci, to je snimka čišćenja. Čišćenje
+nikad ne smije moći pasti preko testa. Ako ① opet padne, sad će javiti PRAVI uzrok.
+
 ### BUG-059 — Authed CI je padao „nasumično": dva posla na istom staging računu + nered prekinutih runova
 **Simptom:** u `Authed admin suite` padaju RAZLIČITI testovi profila iz runa u run (`profile-images`, `profile-jezik` ③,
 `profile-shelf` ⑤, `wipe-history`, `publish-rpc`); ponovljen sam → zelen. Leon (08.12.): *„moramo skužiti zašto se ovo

@@ -105,11 +105,25 @@ test('① novi materijal je prva pločica: mapa, stalna boja, escapano ime — d
     await prva.click();
     await page.waitForURL(new RegExp('editor\\.html\\?node=' + mat), { timeout: 20000 });
   } finally {
-    const imaPolicu = await page.evaluate(() => !!window.SokratMaterials && window.SokratMaterials.isAvailable()).catch(() => false);
-    if (!imaPolicu) await naProfilu(page);
-    await page.evaluate(async (ids) => {
-      for (const id of ids) if (id) await SokratMaterials.deleteNode(id).catch(() => {});
-    }, [mat, mapa]);
+    // BUG-060: čišćenje NE SMIJE pasti preko prave greške — `finally` koji baci pregazi izvornu
+    // poruku (CI 12.12. je javio „zid nije vidljiv" iz čišćenja, a pravi pad je ostao nepoznat).
+    // Zato: vlastita stranica (stranica testa zna biti usred seobe u editor), samo paket
+    // `materials` (ne zid profila) i greška čišćenja ide u ispis, ne u ishod testa.
+    if (mat || mapa) {
+      const cistac = await page.context().newPage();
+      try {
+        await cistac.goto('/');
+        await ucitajPakete(cistac, ['materials']);
+        await cistac.waitForFunction(() => !!window.SokratMaterials && window.SokratMaterials.isAvailable(), null, { timeout: 20000 });
+        await cistac.evaluate(async (ids) => {
+          for (const id of ids) if (id) await SokratMaterials.deleteNode(id);
+        }, [mat, mapa]);
+      } catch (e) {
+        console.warn('[profile-shelf ①] čišćenje nije uspjelo, na stagingu ostaje:', mat, mapa, '—', e.message);
+      } finally {
+        await cistac.close();
+      }
+    }
   }
 });
 
