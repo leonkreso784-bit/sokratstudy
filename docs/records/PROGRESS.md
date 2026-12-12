@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-12 (OPUS, večer) — prvi vanjski doprinosi na produkciji; jsonreel objavljen
+
+- **Mugunth007:** PR #24 (`.topbar-iconbtn` maknut) i #25 („Tap for answer" na dodir, `data-i18n-touch`) mergani i živi;
+  issueovi #20 i #22 zatvoreni. Authed za fork-PR-ove vrtio sam lokalno nad spojenim kodom: 155/156, pad `studio-mobile`
+  (ladica) ponovljen 3/3 zelen na obje grane → nestabilan test. Na `main`-u poslije #25 pao `wipe-history` (2 retka u bazi
+  nakon brisanja), lokalno 5/5 zelen → kandidat **BUG-061** (zakašnjeli push nakon `wipeAll`?), NEISTRAŽEN.
+- **jsonreel** (Leon: zaseban repo, MIT za kod i crteže): player + knjižnica likova izvučeni iz Sokrata i prevedeni na
+  engleski → https://github.com/leonkreso784-bit/jsonreel (Pages demo + playground, 10 testova, CI zelen). `NOTICE`
+  dobiva iznimku za knjižnicu likova.
+- Fork `leonkreso784-bit/kidvo` (hrvatski prijevod — issue još nije otvoren, čeka Leona).
+
 ## 2026-12-12 (OPUS, grana `fix/bug-060`) — PR #17 mergan; obnova pozicije više ne gazi korisnika (BUG-060)
 
 - PR #17 (licenca, README, CONTRIBUTING, datoteke zajednice) mergan uz Leonov OK (`--admin`, ruleset traži approve);

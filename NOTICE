@@ -13,6 +13,11 @@ The following are NOT covered by the AGPL and remain all rights reserved:
   * The name "Sokrat Study", the logo and other brand assets, and images under
     assets/.
 
+Exception: the video character, prop and background library (js/video-likovi.js and the
+matching styles in css/video.css) is also published, translated to English, under the MIT
+License as the separate project jsonreel: https://github.com/leonkreso784-bit/jsonreel
+That copy is free to use under MIT; the name "Sokrat Study" and the logo are not part of it.
+
 You may read and study these files as part of this repository, but you may not
 republish, redistribute or reuse them without written permission.
 
