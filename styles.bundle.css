@@ -8405,26 +8405,6 @@ body.no-pathbar {
 .auth-entry.has-avatar > i {
   display: none;
 }
-.topbar-iconbtn {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--color-ink-1);
-  font-size: 1rem;
-  cursor: pointer;
-  transition: var(--transition);
-}
-@media (hover: hover) {
-  :where(:root:not([data-hover-paused])) .topbar-iconbtn:hover {
-    background: var(--color-surface-2);
-    color: var(--color-ink-0);
-  }
-}
 .pathbar {
   display: flex;
   align-items: center;

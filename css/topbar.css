@@ -216,26 +216,6 @@ body.no-pathbar {
    ⚠️ Ovim je pao i T2-ov zaključak da ulaz u vlastito gradivo NE stoji u traci nigdje:
    od danas stoji, i to na SVAKOJ stranici (`#topbarMaterials`, `index.html`). */
 
-.topbar-iconbtn {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: var(--radius-md);
-    background: none;
-    color: var(--color-ink-1);
-    font-size: 1rem;
-    cursor: pointer;
-    transition: var(--transition);
-}
-
-.topbar-iconbtn:hover {
-    background: var(--color-surface-2);
-    color: var(--color-ink-0);
-}
-
 /* ===== RED 2 — POLOŽAJ (natrag + mrvica) ===== */
 
 .pathbar {
