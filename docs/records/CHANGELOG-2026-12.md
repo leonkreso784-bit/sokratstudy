@@ -3,6 +3,21 @@
 > **Arhiva jednog mjeseca** — ovamo ju je premjestio `npm run docs:rotate`; tekst unosa je nepromijenjen.
 > Tekući zapis: [CHANGELOG.md](CHANGELOG.md) · svi mjeseci: [docs/README.md](../README.md).
 
+## 2026-12-08 (OPUS) — 🚀 **VIDEO: kratki videi na engleskom (Hospitality) NA PRODUKCIJI** — PR #16, token `20261208012700`
+
+- **168 kratkih videa** u lekcijama 4 EN predmeta: Accounting Theory 55 · Statistics 38 · Mathematics 37 · Microeconomics 38
+  (tab **Video** u lekciji; video je PODATAK, `category.shorts[]`, ADR-045). **Hrvatski videi NE idu** (Leon 08.12.: *„samo
+  engleski"*) — probni video Bilance maknut iz `accounting-hr`; čeka vlastiti HR glas.
+- **Glas:** Kokoro-82M (Apache-2.0), 1 231 mp3 u javnom bucketu `video-audio` (`supabase/v1-video-audio.sql`, puni ga
+  `scripts/video-glas-upload.js`; anon ne piše ni ne lista). Zvuk je isključen dok ga korisnik ne uključi.
+- **Glazbena podloga** naša, sintetizirana (`scripts/video-glazba.py`), ~10 dB ispod glasa; svira samo dok video ide.
+- **Likovi i kretanje:** knjižnica `js/video-likovi.js` (21 lik, 16 predmeta, 5 pozadina), scena `prizor`; likovi dohodaju,
+  dišu, trepću (`likovi[].kretanje`).
+- **Telefon:** player stane između gornjeg kroma i donjeg izbornika; dodir kao „stories"; na kraju videa kreće sljedeći.
+- **Baza:** `migrate-content` za 4 predmeta (diff prije: samo `shorts` + 2 ispravka u Statistics — „halving the error",
+  σ² 1.15). `check:final` čita predmet po predmet (cijela tablica u jednom zahtjevu vraćala je 500).
+- Usput: prazan osobni materijal ide u editor SAMO na dodir (S/2; prije je skakao i pri vraćanju zadnje pozicije).
+
 ## 2026-12-05 (OPUS) — 🚀 **PFRI: Međunarodno pravo + Obiteljsko pravo NA PRODUKCIJI** — `main` = `18c05899` (PR #15), token `20261205000042`
 
 - 2 nova predmeta → 64: `international-law-pfri` i `family-law-pfri` (detalji u [Unreleased] iznad). Redak dopisan 08.12. — tada je izostao.

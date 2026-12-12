@@ -68,17 +68,14 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
-## 2026-12-08 (OPUS) — 🚀 **VIDEO: kratki videi na engleskom (Hospitality) NA PRODUKCIJI** — PR #16, token `20261208012700`
+## 2026-12-12 (OPUS) — 🚀 **REPO OTVOREN ZA DOPRINOSE + BUG-060 NA PRODUKCIJI** — PR #17 (`71181bcb`) i PR #26 (`f556b46b`), token `20261212042114`
 
-- **168 kratkih videa** u lekcijama 4 EN predmeta: Accounting Theory 55 · Statistics 38 · Mathematics 37 · Microeconomics 38
-  (tab **Video** u lekciji; video je PODATAK, `category.shorts[]`, ADR-045). **Hrvatski videi NE idu** (Leon 08.12.: *„samo
-  engleski"*) — probni video Bilance maknut iz `accounting-hr`; čeka vlastiti HR glas.
-- **Glas:** Kokoro-82M (Apache-2.0), 1 231 mp3 u javnom bucketu `video-audio` (`supabase/v1-video-audio.sql`, puni ga
-  `scripts/video-glas-upload.js`; anon ne piše ni ne lista). Zvuk je isključen dok ga korisnik ne uključi.
-- **Glazbena podloga** naša, sintetizirana (`scripts/video-glazba.py`), ~10 dB ispod glasa; svira samo dok video ide.
-- **Likovi i kretanje:** knjižnica `js/video-likovi.js` (21 lik, 16 predmeta, 5 pozadina), scena `prizor`; likovi dohodaju,
-  dišu, trepću (`likovi[].kretanje`).
-- **Telefon:** player stane između gornjeg kroma i donjeg izbornika; dodir kao „stories"; na kraju videa kreće sljedeći.
-- **Baza:** `migrate-content` za 4 predmeta (diff prije: samo `shorts` + 2 ispravka u Statistics — „halving the error",
-  σ² 1.15). `check:final` čita predmet po predmet (cijela tablica u jednom zahtjevu vraćala je 500).
-- Usput: prazan osobni materijal ide u editor SAMO na dodir (S/2; prije je skakao i pri vraćanju zadnje pozicije).
+- **Licenca:** kod AGPL-3.0 (`LICENSE`), gradivo, mediji i marka izvan nje (`NOTICE`), [ADR-046](DECISIONS.md). Stari README je tvrdio MIT, a licence nije bilo.
+- **Izlog za doprinositelje:** README na engleskom s naslovnom slikom (5 ekrana), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`
+  (Contributor Covenant 2.0), `SECURITY.md`, predlošci za issue (bug · ideja · greška u gradivu) i PR. Postavke repozitorija
+  (opis, teme, Discussions), oznake i issueovi #18–#23. Prvi vanjski doprinositelj isti dan (PR #24, #25 — u pregledu).
+- **BUG-060:** obnova zadnje pozicije više ne gazi ono što je korisnik u međuvremenu otvorio (`restoreLastPosition` broji
+  navigacije). Brana `check:orphan-css` prepoznaje klase sastavljene u kodu (osnovica 12 → 3) — stara osnovica poslala je
+  PR #24 brisati živi CSS. Čišćenje `profile-shelf ①` više ne može pasti preko testa. Brane: `tests/restore-race.spec.js`,
+  `tests/unit/check-orphan-css-gate.test.js`.
+- Maknuto mrtvo: `iw-*.png` i `spikes/`; `.github/` izvan deploya. Živo provjereno: `/` 200, `.github/` i `.md` 404.

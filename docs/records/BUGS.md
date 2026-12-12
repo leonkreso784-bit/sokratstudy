@@ -18,7 +18,7 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 ## Aktivni
 
 ### BUG-060 — Obnova zadnje pozicije je pregazila korisnikov izbor (i sakrila pad authed testa)
-- Status: 🟡 **popravak na grani `fix/bug-060` 2026-12-12** (nije na produkciji) · Težina: **srednji**
+- Status: ✅ **riješen, NA PRODUKCIJI 2026-12-12** (PR #26, `f556b46b`) · Težina: **srednji**
 
 **Simptom:** CI na PR #17 (12.12.): `profile-shelf.authed ①` pada s „`#profileShelf` nije vidljiv" iz `finally`.
 Snimka pokazuje stranicu UČENJA materijala — izgledalo je kao da dodir praznog materijala ne vodi u editor.

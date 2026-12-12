@@ -12,6 +12,9 @@ testirano, što slijedi.
   isključen, Discussions), oznake i issueovi #18–#23 (good first issue).
 - Pad `profile-shelf ①` na PR #17 istražen: snimka je iz čišćenja, pravi uzrok skriven → [BUG-060](BUGS.md).
   Popravak u `restoreLastPosition()` + čišćenje koje ne može pasti preko testa + `tests/restore-race.spec.js` (crven bez popravka).
+- Iste večeri: `check:orphan-css` prepoznaje sastavljene klase (PR #24 brisao živi CSS po staroj osnovici), recenzije na
+  PR #24/#25 (Mugunth007), CI za njih odobren, issue #22 ispravljen. **PR #26 mergan, NA PRODUKCIJI** (`f556b46b`), CI `main`
+  zelen. Reddit: postovi uklonjeni (račun premlad za karmu-prag) → nacrti za Show HN i dev.to (`~/Desktop/SokratObjave/`).
 
 ## 2026-12-12 (OPUS, grana `docs/otvoreno-za-doprinose`) — licenca AGPL-3.0 + README/CONTRIBUTING za doprinositelje
 
