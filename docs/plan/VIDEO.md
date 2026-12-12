@@ -32,7 +32,7 @@ računovodstvo"*) · **Zašto:** [ADR-045](../records/DECISIONS.md#adr-045) · *
 | 7 | **IZGLED** — Airbnb + staklo, naslovnice | …vidjeti novi izgled na svim ekranima |
 | 8 | **MCP `dodaj_video`** | …iz vlastitog PDF-a dobiti i video |
 
-Odgođeno do mjerenja (ADR-045 t.6): društveni sloj, paywall, skripte za vozačku/brodicu/ZNR.
+Odgođeno do mjerenja (ADR-045 t.6): paywall, skripte za vozačku/brodicu/ZNR. **Društveni sloj je od [ADR-047](../records/DECISIONS.md#adr-047) CILJ** (društvena mreža za učenje) — gradi se poslije feeda; kada, odlučuje Leon.
 
 ## 2 · Faze u detalje
 

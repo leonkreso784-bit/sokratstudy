@@ -4,6 +4,31 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-047 — Smjer: Sokrat je DRUŠTVENA MREŽA ZA UČENJE („X/Twitter za učenje") · javni cilj u README-u
+
+**Datum:** 2026-12-12 · **Odlučio:** Leon · **Vezano:** mijenja [ADR-045](#adr-045) t.6 (društveni sloj više nije „možda,
+po mjerenju", nego cilj), nastavlja VISION F4 (dijeljenje) i F5 (natjecanje), [ADR-029](#adr-029) (UGC je glavni proizvod)
+
+**Kontekst.** Repozitorij je otvoren (ADR-046) i README je doprinositeljima nudio popis zadataka („gdje je pomoć
+najdobrodošlija"). Leon (12.12.): *„dao bih ljudima da budu kreativni i da gledaju samo moj roadmap — da želim napraviti
+novi X, ili ti ga Twitter za učenje."* Ljudi se ne priključuju popisu poslova nego smjeru.
+
+**Odluka.** ① **Cilj Sokrata je društvena mreža za učenje:** feed kratkih videa i objava iz stvarnog gradiva (jedan pojam,
+ispod minute) · praćenje predmeta, kolega i autora · dijeljenje vlastitog gradiva · iz svake objave ravno u kartice ili
+kviz te teme · učenje zajedno (nizovi, izazovi, natjecanje). ② **README to kaže javno** („Where Sokrat is going") i
+poziva na vlastite ideje (issue/Discussions) umjesto popisa zadataka; `good first issue` ostaje kao lak ulaz.
+③ README jasno dijeli **što postoji danas** od **onoga što dolazi** — ne obećava gotov feed.
+
+**Što se NE mijenja.** Redoslijed izvedbe i dalje vodi [plan/VIDEO.md](../plan/VIDEO.md): feed (faza 3) prije društvenog
+sloja. **Kada** se društveni sloj počinje graditi i pada li mjerna vrata iz ADR-045 t.4 — Leonova odluka, ne ova.
+Sigurnost ne popušta ništa: javno dijeljenje = nov write-put kroz `SECURITY DEFINER` RPC s owner-checkom (ADR-024),
+moderacija i autorska prava gradiva (ADR-046 t.②) moraju biti riješeni PRIJE prve javne objave korisnika.
+
+**Posljedice.** Doprinositelji predlažu smjer, ne samo izvode zadatke → više issueova-ideja; svaka se mjeri protiv ovog
+cilja. ADR-035/036 (tržište gradiva, najam organizacijama) ostaju zamrznuti.
+
+---
+
 ## ADR-046 — Kod pod AGPL-3.0; gradivo, mediji i marka NE (sva prava pridržana) · repozitorij otvoren za doprinose
 
 **Datum:** 2026-12-12 · **Odlučio:** Leon

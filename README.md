@@ -110,21 +110,35 @@ tests/                 Playwright specs + tests/unit
 docs/                  documentation (mostly in Croatian). Start at docs/README.md
 ```
 
-## Where help is most welcome
+## Where Sokrat is going
 
-- **📱 Phone polish:** small layout and interaction details on real devices. Phones are where students study.
-- **♿ Accessibility:** keyboard paths, screen-reader labels, focus handling.
-- **🌍 Translations:** the interface is English and Croatian. Another language? Everything lives in `js/i18n.js`.
-- **🎬 Video character library:** new characters, poses and props for the data-driven videos (SVG).
-- **🧪 Tests:** more coverage for study modes and edge cases.
-- **📚 Content fixes:** found a wrong answer or a typo? [Report it](https://github.com/leonkreso784-bit/sokratstudy/issues/new?template=content_error.yml).
+Sokrat started as flashcards for one faculty. Where it's heading is bigger: **a social network for learning**.
+Think of a feed like X or TikTok, except everything in it helps you learn.
+
+- **A feed of short videos and posts made from real study material**, one idea per post, under a minute.
+- **Follow subjects, classmates and creators**, and share the material you've made.
+- **Jump from anything in the feed straight into flashcards or a quiz** on that exact topic.
+- **Learn together**: streaks, challenges and friendly competition.
+
+What exists today: the study modes, 64 subjects, your own materials (also through your AI assistant), and
+168 short videos generated from data. The feed and the social layer are what's next.
+
+## Bring your own ideas
+
+You don't have to wait for an issue. If you'd build something differently, see a feature that's missing, or have
+an idea for how studying could feel more like scrolling and less like homework, **pitch it**: open an
+[issue](https://github.com/leonkreso784-bit/sokratstudy/issues/new?template=feature_request.yml) or start a
+[discussion](https://github.com/leonkreso784-bit/sokratstudy/discussions). Some of the best ideas for this project
+will come from people who aren't me.
+
+Prefer a small, concrete start? There are issues labelled
+[`good first issue`](https://github.com/leonkreso784-bit/sokratstudy/labels/good%20first%20issue).
 
 ## Contributing
 
-Help is very welcome: code, design, content, testing or translations. Start with
-**[CONTRIBUTING.md](./CONTRIBUTING.md)**, then pick an issue labelled
-[`good first issue`](https://github.com/leonkreso784-bit/sokratstudy/labels/good%20first%20issue).
-If you want to work on something bigger, open an issue first so we can agree on the approach.
+Help is very welcome: code, design, ideas, content, testing or translations. Start with
+**[CONTRIBUTING.md](./CONTRIBUTING.md)**. For anything bigger than a small fix, open an issue or a discussion first,
+so we can agree on the approach before you spend time on it.
 
 The internal docs and most commit messages are in Croatian. That's fine: issues and PRs in English are welcome, and
 you'll get answers in English.
