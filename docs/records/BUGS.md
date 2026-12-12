@@ -30,6 +30,12 @@ računom). Isto doživi korisnik: otvori stranicu, odmah nešto dodirne, i bude 
 **Popravak:** `navigateTo` broji navigacije; obnova odustaje ako se broj promijenio dok je čekala (`preteknuta()`).
 Čišćenje u ① radi na vlastitoj stranici, treba samo paket `materials`, a njegova greška ide u ispis, ne u ishod.
 **Brana:** `tests/restore-race.spec.js` — stub registracije koji kasni 1,5 s; bez popravka crven (izmjereno).
+**Drugi nalaz istog dana — brana je slala doprinositelje na živi CSS:** `check:orphan-css` nije vidjela imena
+sastavljena u kodu (`'lb-color-' + run.color`, `'lb-callout--' + variant`, `'be-edit--h' + lvl`), pa ih je
+osnovica nosila kao „siročad". Taj popis je otišao u issue #22, a PR #24 (prvi vanjski doprinositelj) ih je obrisao —
+s njima i stil „tip" okvira živog gradiva i boje teksta iz editora. Uhvaćeno u pregledu, nije mergano. Brana sad
+prefikse IZVODI iz koda i ispisuje koje je klase spasila; osnovica 12 → 3. Test: `tests/unit/check-orphan-css-gate.test.js`
+(uklj. da cijelo ime + `' is-on'` NE spasi `<ime>-nešto`).
 **Pouka:** snimka uz pad je stanje u trenutku ZADNJE greške — ako `finally` baci, to je snimka čišćenja. Čišćenje
 nikad ne smije moći pasti preko testa. Ako ① opet padne, sad će javiti PRAVI uzrok.
 
