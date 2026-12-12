@@ -1,0 +1,22 @@
+Sokrat Study
+Copyright (C) 2024-2026 Leon Kreso
+
+The source code in this repository is licensed under the GNU Affero General Public
+License, version 3 (see LICENSE).
+
+The following are NOT covered by the AGPL and remain all rights reserved:
+
+  * Study content: everything under data/ (subject material, flashcards, quiz and
+    fill-in questions, exercises, video scenarios) and its mirrors in the database.
+  * Generated media: video narration audio and background music produced for the
+    platform.
+  * The name "Sokrat Study", the logo and other brand assets, and images under
+    assets/.
+
+You may read and study these files as part of this repository, but you may not
+republish, redistribute or reuse them without written permission.
+
+Third-party libraries keep their own licenses (see package.json and the pinned CDN
+resources in the HTML files).
+
+Contact: sokrat@sokratstudy.com

@@ -1,0 +1,41 @@
+name: 📚 Mistake in study material
+description: A wrong answer, a typo, a confusing explanation or a bad translation in a subject.
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Students study from this the night before exams, so every fix matters. Thank you!
+  - type: input
+    id: where
+    attributes:
+      label: Subject and lesson
+      placeholder: "Accounting Theory → Midterm 1"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where is it?
+      options:
+        - Learn (study text)
+        - Flashcards
+        - Quiz
+        - Fill-in-the-blank
+        - Exercises
+        - Video
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong?
+      description: Copy the exact text if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What should it say?
+      description: If you know the correct version, write it here. A source (page in the textbook, lecture slide) helps us check it.

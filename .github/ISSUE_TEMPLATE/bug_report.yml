@@ -1,0 +1,56 @@
+name: 🐛 Bug report
+description: Something on the site is broken, looks wrong, or doesn't behave as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. A clear report is half the fix.
+        **Found a security problem?** Please don't file it here. Email sokrat@sokratstudy.com instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect to see instead?
+      placeholder: "On the quiz screen, the next button does nothing after I answer the last question."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest path from opening the site to seeing the bug.
+      placeholder: |
+        1. Open www.sokratstudy.com
+        2. Go to Accounting Theory → Midterm 1 → Quiz
+        3. Answer all 10 questions
+        4. Tap "Next"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page or subject
+      description: A link, or the subject and lesson where it happens.
+      placeholder: "https://www.sokratstudy.com/predmet/accounting/"
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Phone (iPhone)
+        - Phone (Android)
+        - Tablet
+        - Desktop / laptop
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: "Safari 18 on iOS 18.2"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: Drag a screenshot or a screen recording in here. It helps a lot with layout bugs.

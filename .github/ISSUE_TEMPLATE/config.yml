@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🔒 Report a security vulnerability
+    url: https://github.com/leonkreso784-bit/sokratstudy/blob/main/SECURITY.md
+    about: Please don't open a public issue for security problems. Read how to report them privately.
+  - name: 🌐 Try Sokrat Study
+    url: https://www.sokratstudy.com
+    about: The live site, free and without sign-up.

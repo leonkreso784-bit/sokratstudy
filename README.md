@@ -1,415 +1,149 @@
-# 🎓 **SOKRAT STUDY**
-## Interactive Learning Platform for University Students
+# Sokrat Study
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-www.sokratstudy.com-blue?style=flat-square)](https://www.sokratstudy.com)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
-[![GitHub Repo](https://img.shields.io/badge/GitHub-leonkreso784--bit-black?style=flat-square)](https://github.com/leonkreso784-bit/sokratstudy)
+**A free, interactive study platform for university students.** Flashcards, quizzes, fill-in-the-blank, worked
+exercises, short videos and your own study materials, all in one place, all free, and no sign-up needed to start.
 
----
+[![Live](https://img.shields.io/badge/live-www.sokratstudy.com-4f46e5?style=flat-square)](https://www.sokratstudy.com)
+[![CI](https://img.shields.io/github/actions/workflow/status/leonkreso784-bit/sokratstudy/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/leonkreso784-bit/sokratstudy/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](./LICENSE)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-22c55e?style=flat-square)](./CONTRIBUTING.md)
 
-## 👤 **About the Creator**
+👉 **Try it:** [www.sokratstudy.com](https://www.sokratstudy.com) · 🤝 **Want to help?** Read [CONTRIBUTING.md](./CONTRIBUTING.md)
 
-I'm **Leon Kreso**, a 21-year-old self-taught coder from Opatija, Croatia, currently studying **Hospitality Management** at the Faculty of Tourism & Hospitality Management.
-
-**Why I built this:**  
-I didn't want to just watch the AI revolution from the sidelines. I decided to **learn by doing** — building a real product that solves a genuine problem (helping students study effectively). My goal is to grow this into a **full-featured AI learning platform** that truly transforms how students prepare for exams.
-
-This is currently my passion project and hobby, but I'm committed to turning it into something bigger. 🚀
-
----
-
-## 🎯 **What is Sokrat Study?**
-
-**Sokrat Study** is a **completely free, interactive learning platform** designed specifically for university students. It brings together multiple proven study techniques in one place:
-
-- 📚 **Learn Mode** — Deep dive into comprehensive study materials with images and explanations
-- 🎴 **Flashcards** — Active recall with smart progress tracking
-- ❓ **Quiz Mode** — Multiple-choice questions with instant feedback
-- ✏️ **Fill-in-the-Blank** — Reinforce vocabulary and key concepts
-- 🎮 **Interactive Exercises** — 7 different types of auto-graded problems (choice, numeric, ratio, statement, classify, journal, citations)
-- 📊 **Progress Tracking** — Visual analytics of your learning journey
-- 🗺️ **Blind Map** — Geography visual learning tool
-- ☁️ **Cloud Backup** — Optional account creation for seamless progress sync across devices
-
-**All completely free. No paywalls, no premium features.**
+<p align="center">
+  <a href="https://www.sokratstudy.com">
+    <img src=".github/media/hero.png" alt="Sokrat Study on a phone: the home screen, the study text, flashcards in the dark theme, a quiz question and a short animated video" width="100%">
+  </a>
+</p>
 
 ---
 
-## 📍 **Current Content**
+## Why this exists
 
-### **Live on Platform:**
-- **18+ Subjects** across 2 years of the Hospitality Management program
-- **~2000+ Flashcards** · **3000+ Quiz Questions** · **500+ Exercises**
-- **Complete:** Economics in Hospitality, Tourism Economics, Entrepreneurship, Marketing, Accounting, Food & Nutrition, Tourism Geography, Business Informatics, Management, Special Interest Tourism, SIT, Microeconomics, Statistics (with interactive exercises), Macroeconomics (with 81 exercises), Academic Writing (with citation exercises), Math, Traffic in Tourism, E-Business
-- **Hierarchical Navigation:** Faculty → Program → Year → Semester → Subject
+Studying for university exams is mostly the same loop: read the material, test yourself, find the gaps, repeat.
+Most tools do one part of that loop, cost money, or need an account before you see anything. Sokrat puts the whole
+loop in one place, for free, and you can start without an account.
 
-### **Languages:**
-- 🇬🇧 **English** (primary)
-- 🇭🇷 **Croatian** (pilot: Business Informatics, expanding to all subjects)
+It started at one faculty in Opatija, Croatia, and now covers **64 subjects at 3 faculties** (Faculty of Tourism and
+Hospitality Management, Faculty of Law Rijeka, and Faculty of Maritime Studies Rijeka). The longer-term goal is a
+platform where **any student can build and share study material for any course**, with AI doing the heavy lifting.
 
-### **Special Features:**
-- **KaTeX Math Support** — Quantitative subjects render mathematical formulas beautifully
-- **AI-Powered Content Generation** — New subjects added via Claude AI pipeline (minimal manual effort)
-- **Progressive Web App** — Works offline, installable on mobile
+## What you can do on it
 
----
+| Mode | What it does |
+| --- | --- |
+| 📚 **Learn** | full study text for every lesson, with images and math (KaTeX) |
+| 🎴 **Flashcards** | active recall with progress tracking |
+| ❓ **Quiz** and ✏️ **Fill-in-the-blank** | instant feedback, checked so the answer can't be guessed from the wording |
+| 🧮 **Exercises** | 7 auto-graded exercise types for quantitative subjects (numeric, journal entries, ratios…) |
+| 🎬 **Short videos** | 30–60 s videos with narration, music and animated characters, generated **from data**, not filmed |
+| 🗂️ **My materials** | build your own study sets, by hand or through your own AI assistant (MCP connector) |
+| 🗺️ **Blind maps** | visual geography practice |
+| ☁️ **Sync** | optional account, so progress follows you across devices. Works offline as a PWA |
 
-## 🛠️ **Tech Stack**
+Interface in **English and Croatian**. Light and dark themes. Built phone-first.
 
-### **Frontend**
-- **Vanilla JavaScript (ES6+)** — No frameworks, no build step (pure browser-based)
-- **HTML5 & CSS3** — Custom responsive design, dark mode optimized
-- **Web Components** — Reusable UI primitives (`<sokrat-toast>`, `<sokrat-modal>`, `<sokrat-confirm>`)
-- **KaTeX CDN** — Mathematical formula rendering (currency-safe delimiters)
-- **Font Awesome** & **Google Fonts** — Icons and typography
-- **PWA Manifest** — Offline capability with lazy-loading
+## How it's built
 
-### **Backend & Cloud**
-- **Supabase** (PostgreSQL-based)
-  - Email + password authentication
-  - Cloud progress backup with Row-Level Security (RLS)
-  - Subject content storage (optional dual-read: Database → JSON → Fallback to .js)
-- **Vercel** — Hosting and serverless functions (future)
-- **Sentry** — Error monitoring and debugging
-- **Google Analytics 4** — GDPR-compliant tracking (Consent Mode v2)
+- **Frontend:** vanilla JavaScript, HTML and CSS. **No framework and no build step**: what's in the repo is what the
+  browser runs. Tailwind v4 is used through its CLI, and the generated CSS is committed.
+- **Backend:** [Supabase](https://supabase.com): Postgres with Row-Level Security, Auth, Storage and Edge Functions.
+  The browser talks to it directly with the public key, and RLS decides what is allowed. Privileged work runs only
+  in Edge Functions.
+- **Hosting:** Vercel, as a static site. A push to `main` is a production deploy.
+- **Content is data:** every subject is a JSON-shaped file validated against a JSON Schema (`schema/`). Videos are
+  data too: a scene list that our player draws.
+- **Tests:** Playwright on real iPhone viewport sizes (phones are a measured surface), unit tests with `node:test`,
+  and about 30 automated guards (`npm run preflight`) for things like contrast, CSP, i18n, cache tokens and docs.
 
-### **Development & Testing**
-- **Node.js Scripts** — Content management, validation, migration
-- **Playwright** — Responsive testing, smoke tests, accessibility (68+ test scenarios)
-- **JSON Schema (AJV)** — Content validation
-- **PDF Parsing** — PDF text extraction for content intake
-- **GitHub Actions** — CI/CD pipeline (type-checking, validation, tests, Lighthouse)
-- **TypeScript/JSDoc** — Type safety without build step
-
----
-
-## 📁 **Project Structure**
-
-```
-├── index.html                 # Main SPA entry point
-├── styles.css                 # Master stylesheet (@import cascade)
-│
-├── css/                       # Modular stylesheets
-│   ├── variables.css          # Design system (colors, spacing, typography)
-│   ├── landing.css            # Landing page
-│   ├── sidebar.css, browse.css, pages.css, components.css
-│   ├── flashcards-section.css, quiz-section.css, ...
-│   ├── responsive/            # Mobile-first media queries (6 modular files)
-│   └── sokrat-*.css           # Web Components styles
-│
-├── js/                        # Application modules
-│   ├── app-state.js           # Centralized mutable state management
-│   ├── config.js              # Configuration (data-driven from catalog)
-│   ├── content-loader.js      # Lazy-loading subject content
-│   ├── content-repo.js        # ContentRepository (abstraction over sources)
-│   ├── navigation.js          # Page routing and UI rendering
-│   ├── flashcards.js, quiz.js, fill-blanks.js, learn.js
-│   ├── exercises-core.js      # Reusable exercise engine
-│   ├── acc-kernel.js          # Accounting-specific validators
-│   ├── exercises.js           # Exercise renderer
-│   ├── auth.js                # Supabase authentication
-│   ├── cloud-sync.js          # Progress cloud backup (offline-first)
-│   ├── storage.js             # LocalStorage persistence
-│   ├── analytics.js           # Learning analytics tracking
-│   ├── monitoring.js          # Sentry error tracking
-│   ├── math.js                # KaTeX rendering helper
-│   ├── components/            # Web Components
-│   │   ├── sokrat-toast.js
-│   │   ├── sokrat-modal.js
-│   │   └── sokrat-confirm.js
-│   └── utils.js               # Shared utilities
-│
-├── data/                      # Content (single source of truth)
-│   ├── catalog.js             # ★ Master catalog: subjects, hierarchy, metadata
-│   ├── <subject>/
-│   │   ├── midterm-1.js       # 1st exam preparation
-│   │   ├── midterm-2.js       # 2nd exam preparation
-│   │   ├── final.js           # Final exam (hybrid: combines M1+M2)
-│   │   └── exercises.js       # (Optional) interactive exercises for subject
-│   ├── json/                  # Generated JSON exports (F2 2A)
-│   │   └── <subject>/
-│   │       ├── midterm-1.json
-│   │       ├── midterm-2.json
-│   │       └── final.json
-│   └── landing-stats.js       # Auto-generated question counts
-│
-├── supabase/                  # Database
-│   └── schema.sql             # PostgreSQL DDL (progress + content tables, RLS)
-│
-├── docs/                      # Comprehensive documentation
-│   ├── PRD.md                 # Product requirements
-│   ├── VISION.md              # Long-term full-stack vision
-│   ├── ARCHITECTURE.md        # System design & data model
-│   ├── BACKEND.md             # Supabase & API specs
-│   ├── ROADMAP.md             # Milestones & progress
-│   ├── FOUNDATION_PLAN.md     # Platform hardening roadmap (Phases F1–F6)
-│   ├── content/               # Authoring toolkit (schema, guide, generator, exercises engine)
-│   ├── subjects/              # Per-subject status table + detailed plans
-│   ├── DECISIONS.md           # ADRs (Architecture Decision Records)
-│   ├── BUGS.md                # Known issues & resolutions
-│   ├── PROGRESS.md            # Detailed development log
-│   ├── CHANGELOG.md           # Version history
-│   └── archive/               # Completed/consumed plans
-│
-├── tests/                     # Test suite
-│   ├── *.spec.js              # Playwright tests (responsive, smoke, a11y)
-│   ├── unit/                  # Node.js unit tests
-│   └── ...
-│
-├── scripts/                   # Development tools
-│   ├── verify-catalog.js      # Catalog integrity check
-│   ├── validate-content.js    # Content schema validation
-│   ├── export-content-json.js # Export .js → .json
-│   ├── migrate-content.js     # Upload content to Supabase
-│   ├── build-topics.js        # PDF/TXT → topics.json (generator)
-│   ├── generate-subject.js    # Sonnet AI subject generation
-│   ├── assemble-subject.js    # Assemble generator output → data/*.js
-│   └── ...
-│
-├── vercel.json                # Hosting config, cache headers, security
-├── .github/workflows/         # CI/CD pipeline
-├── manifest.json              # PWA manifest
-├── package.json               # Dependencies & scripts
-├── tsconfig.json              # TypeScript config (type-check without build)
-└── .gitignore                 # Version control
+```mermaid
+flowchart LR
+    U["📱 Browser<br/>vanilla JS, no build"] -->|"public key + RLS"| DB[("Supabase<br/>Postgres")]
+    U -->|"fallback"| F["data/*.json<br/>in the repo"]
+    U -->|"user token"| EF["Edge Functions<br/>privileged work"]
+    EF --> DB
+    AI["🤖 Your AI assistant"] -->|"MCP connector"| MCP["MCP endpoint<br/>drafts only"]
+    MCP --> DB
+    V["Vercel<br/>static hosting"] -.->|"serves"| U
 ```
 
----
+Much of the code is written together with an AI pair programmer (Claude Code). Every change, human or AI, goes
+through the same tests, guards and review.
 
-## 🚀 **Getting Started**
+## Run it locally
 
-### **Live Website (No Setup Required)**
-👉 **[www.sokratstudy.com](https://www.sokratstudy.com)** — Start learning immediately!
+You need **Node 24** (see `.nvmrc`) and Git.
 
-### **Local Development**
-
-#### **Prerequisites**
-- Node.js 18+
-- Git
-
-#### **Installation**
 ```bash
 git clone https://github.com/leonkreso784-bit/sokratstudy.git
 cd sokratstudy
-npm install
+npm ci
+git config core.hooksPath .githooks   # enables the repo's git hooks
+npm run serve:test                    # → http://localhost:5050
 ```
 
-#### **Development Server**
+The site works out of the box. It reads the public catalog from the production database with the public key,
+falling back to the files in `data/`. You don't need any secrets to work on the frontend or the content.
+
+Useful commands:
+
 ```bash
-npm run dev
-# Opens http://localhost:3000
+npm run verify             # catalog integrity
+npm run test:unit          # unit tests
+npm run typecheck          # type-check the JS (no build)
+npx playwright test tests/<file>.spec.js   # the browser tests that touch what you changed
+npm run bump               # REQUIRED after changing any css/*.css, js/*.js or data*.js (cache tokens)
+npm run build:css          # REQUIRED after changing CSS (regenerates the committed bundle)
 ```
 
-#### **Run Tests**
-```bash
-# Responsive/smoke tests (Playwright)
-npm run test:responsive
+## Project layout
 
-# Unit tests
-npm run test:unit
-
-# Catalog integrity check
-npm run verify
-
-# Content validation
-npm run validate:content
-
-# Type-checking (no build)
-npm run typecheck
+```text
+index.html, *.html     pages (the app is one page, index.html, with sections)
+js/                    app code: loader.js loads named packages per route
+css/                   styles; css/app.css is the manifest for styles.bundle.css
+data/                  subject content (catalog.js is the single source of truth)
+schema/                JSON Schema for content
+supabase/              SQL for the database (RLS, RPCs, buckets) + Edge Functions
+scripts/               guards, generators, migrations
+tests/                 Playwright specs + tests/unit
+docs/                  documentation (mostly in Croatian). Start at docs/README.md
 ```
 
-#### **Add New Subject** (via Generator)
-```bash
-# Create PDF/TXT materials, then:
-node scripts/build-topics.js <subject-id> "<materials-dir>"
-node scripts/generate-subject.js <subject-id>
-node scripts/assemble-subject.js <subject-id> --name "Subject Name" --short "shortname" --icon "fa-icon" --color "#hexcolor"
+## Where help is most welcome
 
-# Verify & test
-npm run verify
-npm run test:responsive
+- **📱 Phone polish:** small layout and interaction details on real devices. Phones are where students study.
+- **♿ Accessibility:** keyboard paths, screen-reader labels, focus handling.
+- **🌍 Translations:** the interface is English and Croatian. Another language? Everything lives in `js/i18n.js`.
+- **🎬 Video character library:** new characters, poses and props for the data-driven videos (SVG).
+- **🧪 Tests:** more coverage for study modes and edge cases.
+- **📚 Content fixes:** found a wrong answer or a typo? [Report it](https://github.com/leonkreso784-bit/sokratstudy/issues/new?template=content_error.yml).
 
-# Migrate to Supabase (if enabled)
-SUPABASE_URL=... SUPABASE_SERVICE_KEY=... node scripts/migrate-content.js <subject-id>
-```
+## Contributing
 
----
+Help is very welcome: code, design, content, testing or translations. Start with
+**[CONTRIBUTING.md](./CONTRIBUTING.md)**, then pick an issue labelled
+[`good first issue`](https://github.com/leonkreso784-bit/sokratstudy/labels/good%20first%20issue).
+If you want to work on something bigger, open an issue first so we can agree on the approach.
 
-## 🎓 **Key Features**
+The internal docs and most commit messages are in Croatian. That's fine: issues and PRs in English are welcome, and
+you'll get answers in English.
 
-### **1. Data-Driven Architecture**
-- **Single Source of Truth:** `data/catalog.js` defines all subjects, hierarchy, and metadata
-- **Lazy Loading:** Content loads only when a student opens a lesson (fast initial page load)
-- **Flexible Content Format:** Study materials in JSON + fallback to JavaScript
-- **Generator Pipeline:** New subjects can be added via AI in minutes, not hours
+Everyone taking part is expected to follow the [Code of Conduct](./CODE_OF_CONDUCT.md). Found a security problem?
+Please read [SECURITY.md](./SECURITY.md) and report it privately.
 
-### **2. Enterprise-Grade Backend**
-- **Supabase PostgreSQL** with Row-Level Security (RLS)
-- **Email + Password Authentication** with email verification
-- **Cloud Progress Backup** — sync learning progress across devices
-- **Offline-First:** Works without internet, syncs when back online
-- **Error Monitoring** — Sentry integration for debugging production issues
+## License
 
-### **3. Accessibility & Responsive Design**
-- **WCAG 2.1 AA Compliant** — axe core testing in CI
-- **Mobile-First Design** — fully responsive from 320px to 4K
-- **Dark Mode** — easy on the eyes for long study sessions
-- **Keyboard Navigation** — Tab, Enter, Escape all work correctly
-- **Screen Reader Support** — semantic HTML, ARIA roles
+The **code** is licensed under the **GNU Affero General Public License v3.0**. See [LICENSE](./LICENSE). In short:
+you may use, study, change and share it, but if you run a modified version as a public website, you must publish your
+source code under the same license.
 
-### **4. Reusable Exercise System**
-- **7 Exercise Types:** Multiple Choice, Numeric, Ratio, Statement, Classify, Journal, Citation
-- **Auto-Grading** — Instant feedback with explanation
-- **Randomization & Variants** — Each student gets unique problems (prevents cheating)
-- **Tolerance Policies** — Numerical answers graded within acceptable range
-- **Engine Once, Use Forever** — Engine is never modified; new exercises = data only
+The **study content** (`data/`, subject material, videos and narration), the **Sokrat Study name and logo**, and other
+**images in `assets/`** are **not** covered by the AGPL. All rights reserved. See [NOTICE](./NOTICE).
 
-### **5. AI-Ready Architecture**
-- **Modular Backend:** Ready for AI tutor, content generation, personalized recommendations
-- **Cloud-Native:** Vercel + Supabase means easy scaling
-- **API Design:** Future `/api` endpoints follow REST + RPC conventions
-- **Privacy First:** No tracking of learning patterns without consent; PII anonymized
+## Contact
 
----
+Maintainer: **Leon Kreso**, a student and self-taught developer from Opatija, Croatia.
+Questions, ideas, bug reports: open an issue, or email [sokrat@sokratstudy.com](mailto:sokrat@sokratstudy.com).
 
-## 📊 **Performance & Quality Metrics**
-
-- **Lighthouse:** Performance boosted via Service Worker + CSS bundling (F3, shipped), Accessibility 98, Best Practices 100, SEO 100
-- **Bundle Size:** ~200KB JavaScript (no frameworks!)
-- **Time to Interactive:** <2.5s on 4G, mobile-optimized
-- **Test Coverage:** 100+ responsive tests, 30+ unit tests, accessibility audits every deploy
-- **Uptime:** 99.9% (Vercel + Supabase SLA)
-
----
-
-## 🔒 **Privacy & Security**
-
-- **MIT License** — Completely open-source
-- **No Ads** — Free platform, no monetization yet (future freemium planned)
-- **GDPR Compliant** — Cookie consent (Consent Mode v2), data export, self-service deletion
-- **Row-Level Security (RLS)** — Each user can only see their own data
-- **Content Security Policy (CSP)** — Protects against XSS attacks
-- **Publishable Keys Only** — Sensitive `service_role` keys never exposed in frontend
-
----
-
-## 🎯 **Roadmap**
-
-### **Completed (Live)** ✅
-- ✅ Data-driven catalog & hirerarchical navigation
-- ✅ 19 subjects, 2,000+ flashcards, 3,000+ questions
-- ✅ Supabase auth + cloud progress sync
-- ✅ Interactive exercises (accounting, statistics, macroeconomics, math, academic writing)
-- ✅ KaTeX math rendering
-- ✅ Web Components (toast, modal, confirm dialogs)
-- ✅ Responsive design + accessibility
-- ✅ Error monitoring (Sentry)
-- ✅ Croatian UI translation
-- ✅ CI/CD pipeline (GitHub Actions, Playwright tests)
-- ✅ Service Worker (true offline PWA) + CSS bundling + auto cache-versioning (F3)
-
-### **In Progress** 🔄
-- 🔄 **Admin CRUD with draft→publish editing** — edit lessons in a working draft, publish atomically (not a CMS), evolving toward user-generated content
-- ✅ **Stable content IDs + schema v2** — foundation for reordering, spaced repetition & authoring
-- 📅 Spaced repetition algorithms (SRS)
-
-### **Planned** 📅
-- **Phase 1:** UGC MVP — Students upload PDF → AI generates interactive study material
-- **Phase 2:** Sharing — Public subject library, copy others' materials
-- **Phase 3:** Gamification — Leaderboards, achievements, study streaks
-- **Phase 4:** Monetization — AI tutor ($), freemium premium features
-- **Phase 5:** AI Tutor — Chat with an AI that explains concepts
-
----
-
-## 💡 **My Vision**
-
-Starting as a student struggling with exam prep, I realized the AI revolution was happening **around** me, not **through** me. So I built Sokrat Study to:
-
-1. **Master modern web development** — Full-stack, no frameworks, no shortcuts
-2. **Learn AI integration** — Content generation, personalized tutoring, analytics
-3. **Solve real problems** — Help thousands of students prepare better, faster
-4. **Iterate toward excellence** — Each feature must be reusable, testable, documented
-
-This is my **foundation for a bigger dream:** an AI-powered learning platform that adapts to each student's pace, explains concepts in their preferred way, and makes exam prep actually enjoyable.
-
----
-
-## 🎨 **Other Projects**
-
-As I develop my skills, I'm also building other projects to explore different technologies:
-
-- **🌍 [MOBIX Travel Platform](https://github.com/leonkreso784-bit/MOBIX-Travel-demo)** — AI-powered travel itinerary planner using FastAPI, OpenAI, Amadeus APIs, and Google Maps. A full-stack demo showing backend microservices, real API integrations, and database design.
-
-- **🎯 Interactive Presentations & Demos** — Various web-based presentations showcasing full-stack capabilities (HTML5, CSS3, vanilla JavaScript, animations, responsive design).
-
-These projects are stepping stones toward building that **comprehensive AI learning platform** someday. Each teaches me something new about system design, user experience, and production-grade code.
-
----
-
-## 🤝 **Contributing**
-
-I'm currently the sole maintainer, but I'm open to collaboration!
-
-**To contribute:**
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Follow the guidelines in `docs/architecture/CONTENT_SCHEMA.md` (for new content) or `docs/architecture/ARCHITECTURE.md` (for code)
-4. Run tests: `npm run verify && npm run test:responsive`
-5. Submit a pull request with a clear description
-
-**Ideas?** Open an issue on GitHub or contact me directly.
-
----
-
-## 📚 **Documentation**
-
-This project is heavily documented. Start with:
-
-- **For Users:** Visit [sokratstudy.com](https://www.sokratstudy.com), check the FAQ, or read the Help sections in-app
-- **For Contributors:** Read `docs/architecture/ARCHITECTURE.md` (system design) + `docs/architecture/CONTENT_SCHEMA.md` (how to add content)
-- **For Developers:** `docs/archive/FOUNDATION_PLAN.md` (technical roadmap) + `docs/records/DECISIONS.md` (why we made certain choices)
-- **For Content Creators:** `docs/workflow/CONTENT_INTAKE.md` (how to prepare materials) + `docs/workflow/CONTENT_GENERATOR.md` (auto-generation pipeline)
-
----
-
-## 📧 **Contact & Support**
-
-**Questions? Feedback? Bug report?**
-
-📧 **Email:** [sokrat@sokratstudy.com](mailto:sokrat@sokratstudy.com)
-
-🔗 **Links:**
-- 🌐 [Live Platform](https://www.sokratstudy.com)
-- 📂 [GitHub Repository](https://github.com/leonkreso784-bit/sokratstudy)
-- 💼 [My GitHub Profile](https://github.com/leonkreso784-bit)
-
----
-
-## 📜 **License**
-
-MIT License © 2024–2026 Leon Kreso
-
-You are free to:
-- ✅ Use, modify, and distribute this code
-- ✅ Create private or commercial projects
-- ✅ Use for education or research
-
-The only requirement: include the license notice in your project.
-
-See `LICENSE` file for details.
-
----
-
-## ⭐ **Show Your Support**
-
-If Sokrat Study helped you study better, **give it a star!** ⭐ Stars help others discover the platform and motivate me to keep building amazing features.
-
----
-
-**Built with ❤️ by Leon Kreso — A student, self-taught coder, and dreamer who believes education should be free, interactive, and AI-powered.**
-
----
-
-### **Last Updated**
-July 12, 2026 | Live on [www.sokratstudy.com](https://www.sokratstudy.com)
+If Sokrat helped you study, a ⭐ helps other students find it.

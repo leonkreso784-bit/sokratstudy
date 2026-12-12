@@ -154,6 +154,8 @@ u dva sharda, na Linuxu — koji je i jedini sudac za mjere ovisne o crtaču (od
 | **poslije pusha grane** | ništa — **pročitam ishod CI-ja**: `runs` → `jobs` → anotacije check-runa (javni API, bez ključa; v. odjeljak ispod) | CI |
 | **prije `main`-a / produkcije** | **puni** `npm run test:responsive` (+ pre-push hook vrti `test:authed`) | lokalno **i** CI |
 
+⚠️ **Staging admin je JEDAN račun (BUG-059):** lokalni `test:responsive` uz `STAGING_*` u `.env` vrti i
+`authenticated` projekt — ne pokreći ga dok CI radi (`gh run list --status in_progress`), inače se dva skupa sudaraju.
 ⚠️ **Ciljani skup se bira po ovisnosti, ne po imenu:** spec koji datoteku ne spominje, a čeka njezin
 globalni, ne padne nego **visi** (v. §„Gdje editor živi"). Kad nisi siguran, uzmi širi skup.
 ⚠️ **„Push je prošao" nije „CI je zelen".** Cigla nije gotova dok ishod CI-ja nije pročitan; crveni CI na

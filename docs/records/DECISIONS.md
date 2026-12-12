@@ -4,6 +4,25 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-046 — Kod pod AGPL-3.0; gradivo, mediji i marka NE (sva prava pridržana) · repozitorij otvoren za doprinose
+
+**Datum:** 2026-12-12 · **Odlučio:** Leon
+
+**Kontekst.** Repozitorij je javan, ali bez licence — pravno nitko nije smio koristiti ni mijenjati kod, a README je
+lagao (bedž „MIT", datoteke `LICENSE` nije bilo). Leon želi tražiti doprinositelje (Reddit, dev.to); bez licence ozbiljni
+programeri projekt preskaču.
+
+**Odluka.** ① **Kod = GNU AGPL-3.0** (`LICENSE`, `package.json`): tko pokrene izmijenjenu kopiju kao javnu stranicu mora
+objaviti svoj kod — štiti od uzimanja i zatvaranja platforme, a doprinositeljima je jasna. MIT odbijen (dopušta zatvorenu
+konkurenciju), GPL odbijen (web-kopija ne mora objaviti kod). ② **Gradivo (`data/`), generirani mediji (naracija, glazba),
+ime, logo i `assets/` NISU pod AGPL-om** (`NOTICE`) — gradivo nastaje iz fakultetskih materijala i mi nemamo pravo
+dalje ga licencirati; marka se ne daje. ③ Ulaz za vanjske: `README.md` (engleski) + `CONTRIBUTING.md` (pravila iz
+CLAUDE.md prevedena, s branama koje ih provode). PR iz forka nema staging-tajne → `Authed admin suite` na njemu PADA
+namjerno; održavatelj ga mjeri prije mergea (preuzme granu u repozitorij).
+
+**Posljedice.** Doprinos koda = AGPL (inbound = outbound). Doprinos gradiva = pristanak da ga Sokrat koristi. Push na
+`main` i dalje samo uz Leonov OK — vanjski PR mergea Leon.
+
 ## ADR-045 — Smjer VIDEO: kratki edukativni videi iz postojećeg gradiva, u feedu; Sokrat usporedo s HotelixSimom
 **Datum:** 2026-12-06 · **Status:** ✅ ODLUČENO (Leon, sesija 06.12.) · **Vezano:** mijenja [ADR-040](#adr-040) (Sokrat više
 nije samo održavanje), [ADR-018](#adr-018) (podaci, nikad kod), [ADR-031](#adr-031), [ADR-038](#adr-038) · **Plan:**
