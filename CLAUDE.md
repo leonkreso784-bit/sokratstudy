@@ -273,8 +273,9 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 
 > Samo ADR-ovi koji su **živa ograničenja**. Redak je kuka, ne zamjena: prije zahvata u tom području pročitaj ADR.
 
-- **044** treći fakultet (Pomorski fakultet Rijeka) ima id `pomfri` i sufiks `-pomfri` — `pfri` je već Pravni (ADR-042), živ id se ne preimenuje.
-- **046** kod AGPL-3.0; gradivo, mediji, marka NE (`NOTICE`) · vanjski PR: `CONTRIBUTING.md`.
+- **044** Pomorski fakultet Rijeka = id/sufiks `pomfri` (`pfri` je već Pravni, ADR-042); živ id se ne preimenuje.
+- **047** cilj = društvena mreža za učenje · poslije feeda.
+- **046** kod AGPL-3.0; gradivo, mediji, marka NE (`NOTICE`).
 - **045** VIDEO: usporedo s HotelixSimom · videi iz gradiva u feedu · scenarij = podatak · pilot pa mjerenje · bez lažnih profila.
 - **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 66 stranica), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
 - **040** novi smjer (03.10.): glavni projekt je HotelixSim; Sokrat se dovršava po ZAVRSNICI pa održavanje · dijeljenje linkom obara 025 · brane 031 sužene (uži MCP) · 035/036 zamrznuti · novi znak, ime ostaje.
