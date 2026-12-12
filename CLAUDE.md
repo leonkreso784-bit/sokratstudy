@@ -186,8 +186,8 @@ i dvaput vratio uvjerljiv krivi broj umjesto da padne.
 Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-028)** · **🚚 SEOBA OTKAZANA**
 (Leon, 01.09.) → `BACKLOG.md` §SELF-HOST = arhiv, ne plan.
 
-> **🎬 SMJER (ADR-045, 06.12.):** Sokrat ide **usporedo** s HotelixSimom (`Documents\hotelixsim`). Aktivni spec:
-> **`docs/plan/VIDEO.md`** (video = PODATAK, pilot Računovodstvo); `ZAVRSNICA.md` ⏸️. Zamrznuto: ADR-035/036.
+> **🎬 SMJER (ADR-045):** usporedo s HotelixSimom. **`docs/plan/VIDEO.md`** (video = PODATAK; EN živ,
+> HR čeka glas); `ZAVRSNICA.md` ⏸️. Zamrznuto: 035/036.
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 
@@ -274,7 +274,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 > Samo ADR-ovi koji su **živa ograničenja**. Redak je kuka, ne zamjena: prije zahvata u tom području pročitaj ADR.
 
 - **044** treći fakultet (Pomorski fakultet Rijeka) ima id `pomfri` i sufiks `-pomfri` — `pfri` je već Pravni (ADR-042), živ id se ne preimenuje.
-- **046** kod pod **AGPL-3.0**; gradivo (`data/`), mediji, ime i logo NISU (`NOTICE`) · vanjski doprinosi kroz `CONTRIBUTING.md`; authed na PR-u iz forka pada namjerno, mjeri ga Leon prije mergea.
+- **046** kod AGPL-3.0; gradivo, mediji, marka NE (`NOTICE`) · vanjski PR: `CONTRIBUTING.md`.
 - **045** VIDEO: usporedo s HotelixSimom · videi iz gradiva u feedu · scenarij = podatak · pilot pa mjerenje · bez lažnih profila.
 - **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 66 stranica), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
 - **040** novi smjer (03.10.): glavni projekt je HotelixSim; Sokrat se dovršava po ZAVRSNICI pa održavanje · dijeljenje linkom obara 025 · brane 031 sužene (uži MCP) · 035/036 zamrznuti · novi znak, ime ostaje.
