@@ -192,6 +192,7 @@
     // Flashcards
     'fc.title': { en: 'Flashcards', hr: 'Kartice' },
     'fc.clickForAnswer': { en: 'Click for answer', hr: 'Klikni za odgovor' },
+    'fc.tapForAnswer': { en: 'Tap for answer', hr: 'Dodirni za odgovor' },
     'fc.noCards': { en: 'No Cards', hr: 'Nema kartica' },
     'fc.noCardsAvailable': { en: 'No flashcards available for this lesson.', hr: 'Za ovu lekciju nema kartica.' },
     'fc.trySelecting': { en: 'Try selecting a different lesson or category.', hr: 'Pokušaj odabrati drugu lekciju ili kategoriju.' },
@@ -962,7 +963,10 @@
   function applyTranslations(root) {
     const scope = root || document;
     scope.querySelectorAll('[data-i18n]').forEach((el) => {
-      const key = el.getAttribute('data-i18n');
+      const touchKey = el.getAttribute('data-i18n-touch');
+      const key = (touchKey && window.matchMedia && window.matchMedia('(hover: none)').matches)
+        ? touchKey
+        : el.getAttribute('data-i18n');
       if (key) el.textContent = t(key);
     });
     scope.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
