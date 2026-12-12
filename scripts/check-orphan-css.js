@@ -30,8 +30,9 @@
  * ── ZAŠTO ČEGRTALJKA, A NE TVRDA ZABRANA ─────────────────────────────────────
  * Dio siročadi je LEGITIMAN i ne smije se popraviti brisanjem:
  *   • `katex-display` — ime dolazi iz KaTeX-a, ne iz našeg markupa;
- *   • `lb-color-*` — `js/block-editor.js` ih sastavlja u runtimeu (`'lb-color-' + token`).
- * Osnovica ta imena IMENUJE, pa iznimka postaje vidljiva umjesto da bude nevidljiva.
+ *   • `lb-color-*` — `js/block-editor.js` ih sastavlja u runtimeu (`'lb-color-' + token`);
+ *     od BUG-060 (12.12.) takve brana prepoznaje SAMA (v. `prefiksiIzKoda`) i ispisuje ih.
+ * Osnovica imenuje ostatak, pa iznimka postaje vidljiva umjesto da bude nevidljiva.
  * Broj smije samo padati; `--update` spušta osnovicu kad padne.
  *
  * ── ZAŠTO NIJE MJERENO „ista klasa u dva modula" ─────────────────────────────
@@ -115,10 +116,56 @@ function izvori() {
 const spomenuto = new Set();
 for (const p of izvori()) tokeni(fs.readFileSync(path.join(ROOT, p), 'utf8'), spomenuto);
 
+/**
+ * BUG-060 (12.12.): imena SASTAVLJENA u kodu — `'lb-color-' + run.color`, `'be-edit--h' + lvl`,
+ * `` `lb-callout--${v}` ``. Token `lb-color-violet` se nigdje ne piše cijeli, pa ga mjera iznad
+ * proglasi siročetom. Osnovica ih je dotad imenovala ručno — i baš je taj popis „siročadi"
+ * završio u issueu za doprinositelje, koji je obrisao CSS živog gradiva (PR #24: „tip" okviri
+ * u Public Finance i boje teksta iz editora). Prefiks se zato IZVODI iz koda: zadnja riječ
+ * stringa koji izravno prethodi `+` ili `${`. Mora nositi crticu i imati ≥ 4 znaka (inače bi
+ * `'is-' + x` proglasio živim sve `is-*`), a završiti s `-`/`_` — osim kad su ostatak znamenke. Koji su prefiksi spasili koju klasu — ispisuje se, ne šuti.
+ */
+function prefiksiIzKoda() {
+  const out = new Set();
+  // Zadnja riječ stringa: `'<div class="lb-callout lb-callout--' + v` nosi prefiks NA KRAJU.
+  const reSpoj = /'([^'\n]*)'\s*\+|"([^"\n]*)"\s*\+/g;
+  const zadnja = (str) => { const z = /([A-Za-z][-A-Za-z0-9_]*)$/.exec(str); return z ? z[1] : null; };
+  const rePredlozak = /([A-Za-z][-A-Za-z0-9_]*)\$\{/g;
+  const hoda = (rel) => {
+    for (const f of fs.readdirSync(path.join(ROOT, rel))) {
+      const r = path.join(rel, f);
+      if (fs.statSync(path.join(ROOT, r)).isDirectory()) { hoda(r); continue; }
+      if (!f.endsWith('.js')) continue;
+      const t = fs.readFileSync(path.join(ROOT, r), 'utf8');
+      let m;
+      while ((m = reSpoj.exec(t))) { const z = zadnja(m[1] != null ? m[1] : m[2]); if (z) out.add(z); }
+      while ((m = rePredlozak.exec(t))) out.add(m[1]);
+    }
+  };
+  hoda('js');
+  return Array.from(out).filter((p) => p.length >= 4 && p.indexOf('-') !== -1);
+}
+const PREFIKSI = prefiksiIzKoda();
+const spasioPrefiks = new Map();   // klasa → prefiks
+function sastavljena(k) {
+  for (const p of PREFIKSI) {
+    if (k.length <= p.length || !k.startsWith(p)) continue;
+    const ostatak = k.slice(p.length);
+    // Prefiks mora ZAVRŠITI kao prefiks (`-`/`_`), inače je to cijelo ime klase iza kojeg slijedi
+    // `+ ' is-on'` i spasilo bi svaku `<ime>-nesto`. Jedina iznimka: ostatak su samo znamenke
+    // (`'be-edit--h' + lvl` → `be-edit--h3`).
+    if (/[-_]$/.test(p) ? /^[A-Za-z0-9_-]+$/.test(ostatak) : /^[0-9]+$/.test(ostatak)) {
+      spasioPrefiks.set(k, p);
+      return true;
+    }
+  }
+  return false;
+}
+
 const izvjestaj = [];
 for (const rel of cssDatoteke()) {
   const klase = klaseIz(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-  const siroce = Array.from(klase).filter((k) => !spomenuto.has(k)).sort();
+  const siroce = Array.from(klase).filter((k) => !spomenuto.has(k) && !sastavljena(k)).sort();
   if (siroce.length) izvjestaj.push({ rel: rel.split(path.sep).join('/'), siroce: siroce });
 }
 
@@ -159,6 +206,10 @@ for (const k of Object.keys(BASE)) {
 
 const dopusteniUkupno = Object.values(BASE).reduce((s, v) => s + v.length, 0);
 console.log('\n   ukupno ' + ukupno + '   osnovica ' + dopusteniUkupno);
+console.log('   dotaknuto: ' + PREFIKSI.length + ' prefiksa iz koda · spasili ' + spasioPrefiks.size + ' sastavljenih klasa');
+const poPrefiksu = {};
+for (const [k, p] of spasioPrefiks) (poPrefiksu[p] = poPrefiksu[p] || []).push(k);
+for (const p of Object.keys(poPrefiksu).sort()) console.log('     ' + JSON.stringify(p) + ' + … → ' + poPrefiksu[p].sort().join(' '));
 
 if (pao) {
   console.log('\n❌ ' + pao + ' NOVA siročad — CSS koji ne može pogoditi nijedan element.');

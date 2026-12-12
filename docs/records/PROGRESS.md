@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-12 (OPUS, grana `fix/bug-060`) — PR #17 mergan; obnova pozicije više ne gazi korisnika (BUG-060)
+
+- PR #17 (licenca, README, CONTRIBUTING, datoteke zajednice) mergan uz Leonov OK (`--admin`, ruleset traži approve);
+  Vercel produkcija zelena, `.github/` i obrisane slike na živoj stranici 404. Postavke repozitorija (opis, teme, wiki
+  isključen, Discussions), oznake i issueovi #18–#23 (good first issue).
+- Pad `profile-shelf ①` na PR #17 istražen: snimka je iz čišćenja, pravi uzrok skriven → [BUG-060](BUGS.md).
+  Popravak u `restoreLastPosition()` + čišćenje koje ne može pasti preko testa + `tests/restore-race.spec.js` (crven bez popravka).
+
 ## 2026-12-12 (OPUS, grana `docs/otvoreno-za-doprinose`) — licenca AGPL-3.0 + README/CONTRIBUTING za doprinositelje
 
 - Leon želi suradnike preko Reddita → provjera: repo javan, **bez licence**, README tvrdio MIT. Odluka [ADR-046](DECISIONS.md):
