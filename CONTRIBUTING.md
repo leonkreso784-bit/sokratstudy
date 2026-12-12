@@ -81,8 +81,8 @@ The *why* behind each guard is written at the top of its script in `scripts/`.
 
 ## Security
 
-- **Never commit secrets.** `.env` is git-ignored. If you find a vulnerability, **don't open a public issue**. Email
-  [sokrat@sokratstudy.com](mailto:sokrat@sokratstudy.com) instead.
+- **Never commit secrets.** `.env` is git-ignored. If you find a vulnerability, **don't open a public issue**. See
+  [SECURITY.md](./SECURITY.md).
 - The browser only ever has the public key, and Row-Level Security in the database decides what's allowed.
   Changes to RLS, RPCs or Edge Functions get extra-careful review.
 
@@ -98,8 +98,8 @@ and you'll get answers in English.
 
 ## Code of conduct
 
-Be kind, be specific, assume good intent. Critique code, not people. Harassment of any kind gets you removed from
-the project.
+Be kind, be specific, assume good intent. Critique code, not people. The full text is in
+[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) (Contributor Covenant 2.0).
 
 ## License
 

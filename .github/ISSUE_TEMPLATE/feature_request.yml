@@ -1,0 +1,29 @@
+name: ✨ Idea or feature request
+description: Suggest something that would make studying with Sokrat better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are very welcome. If you'd like to build it yourself, say so below and we'll agree on the approach first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation, not the solution yet. Who runs into it, and when?
+      placeholder: "Before an exam I want to see only the flashcards I got wrong, but I have to go through all of them."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could it work? Sketches and examples from other apps are welcome.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to work on it?
+      options:
+        - label: I'd like to build this myself (we'll agree on the approach in this issue first).

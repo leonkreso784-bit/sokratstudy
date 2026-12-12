@@ -4,10 +4,17 @@
 exercises, short videos and your own study materials, all in one place, all free, and no sign-up needed to start.
 
 [![Live](https://img.shields.io/badge/live-www.sokratstudy.com-4f46e5?style=flat-square)](https://www.sokratstudy.com)
+[![CI](https://img.shields.io/github/actions/workflow/status/leonkreso784-bit/sokratstudy/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/leonkreso784-bit/sokratstudy/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](./LICENSE)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-22c55e?style=flat-square)](./CONTRIBUTING.md)
 
 👉 **Try it:** [www.sokratstudy.com](https://www.sokratstudy.com) · 🤝 **Want to help?** Read [CONTRIBUTING.md](./CONTRIBUTING.md)
+
+<p align="center">
+  <a href="https://www.sokratstudy.com">
+    <img src=".github/media/hero.png" alt="Sokrat Study on a phone: the home screen, the study text, flashcards in the dark theme, a quiz question and a short animated video" width="100%">
+  </a>
+</p>
 
 ---
 
@@ -48,6 +55,17 @@ Interface in **English and Croatian**. Light and dark themes. Built phone-first.
   data too: a scene list that our player draws.
 - **Tests:** Playwright on real iPhone viewport sizes (phones are a measured surface), unit tests with `node:test`,
   and about 30 automated guards (`npm run preflight`) for things like contrast, CSP, i18n, cache tokens and docs.
+
+```mermaid
+flowchart LR
+    U["📱 Browser<br/>vanilla JS, no build"] -->|"public key + RLS"| DB[("Supabase<br/>Postgres")]
+    U -->|"fallback"| F["data/*.json<br/>in the repo"]
+    U -->|"user token"| EF["Edge Functions<br/>privileged work"]
+    EF --> DB
+    AI["🤖 Your AI assistant"] -->|"MCP connector"| MCP["MCP endpoint<br/>drafts only"]
+    MCP --> DB
+    V["Vercel<br/>static hosting"] -.->|"serves"| U
+```
 
 Much of the code is written together with an AI pair programmer (Claude Code). Every change, human or AI, goes
 through the same tests, guards and review.
@@ -92,6 +110,15 @@ tests/                 Playwright specs + tests/unit
 docs/                  documentation (mostly in Croatian). Start at docs/README.md
 ```
 
+## Where help is most welcome
+
+- **📱 Phone polish:** small layout and interaction details on real devices. Phones are where students study.
+- **♿ Accessibility:** keyboard paths, screen-reader labels, focus handling.
+- **🌍 Translations:** the interface is English and Croatian. Another language? Everything lives in `js/i18n.js`.
+- **🎬 Video character library:** new characters, poses and props for the data-driven videos (SVG).
+- **🧪 Tests:** more coverage for study modes and edge cases.
+- **📚 Content fixes:** found a wrong answer or a typo? [Report it](https://github.com/leonkreso784-bit/sokratstudy/issues/new?template=content_error.yml).
+
 ## Contributing
 
 Help is very welcome: code, design, content, testing or translations. Start with
@@ -101,6 +128,9 @@ If you want to work on something bigger, open an issue first so we can agree on 
 
 The internal docs and most commit messages are in Croatian. That's fine: issues and PRs in English are welcome, and
 you'll get answers in English.
+
+Everyone taking part is expected to follow the [Code of Conduct](./CODE_OF_CONDUCT.md). Found a security problem?
+Please read [SECURITY.md](./SECURITY.md) and report it privately.
 
 ## License
 

@@ -17,9 +17,9 @@
 # jednom mjestu: mapa dodana ovdje istodobno izlazi iz deploya i iz sitemapa.
 
 design/
-spikes/
 supabase/
 tests/
 scripts/
 docs/
 *.md
+.github/

@@ -13,6 +13,11 @@ testirano, što slijedi.
   iz srpnja: 18 predmeta, `npm run dev` koji ne postoji, Node 18). Nov `CONTRIBUTING.md`: postav, tijek, 10 kućnih pravila
   s branama, gradivo, sigurnost, AI-pomoć; authed na PR-u iz forka pada namjerno.
 - Reddit: proširenje i pretraga ne smiju na reddit.com (blokirano) — popis subredditova iz vanjskih vodiča.
+- **Drugi krug (izlog za doprinositelje):** povijest gita (1373 commita) pretražena na uzorke ključeva — čisto.
+  README dobio naslovnu sliku (`.github/media/hero.png`, 5 ekrana s iPhonea, crta je Playwright iz lokalnog
+  poslužitelja), CI značku, mermaid dijagram i „gdje je pomoć najdobrodošlija". Novo: `CODE_OF_CONDUCT.md`
+  (Contributor Covenant 2.0 iz GitHubova API-ja), `SECURITY.md`, predlošci za issue (bug · ideja · greška u gradivu)
+  i PR. Maknuto mrtvo: `iw-*.png` (4, nitko ih ne učitava) i `spikes/`. `.github/` izlazi iz deploya (`.vercelignore`).
 
 ## 2026-12-07 (OPUS, grana `feat/video`) — glas za probu, knjižnica likova i predmeta
 
