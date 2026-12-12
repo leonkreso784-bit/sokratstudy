@@ -4,8 +4,5 @@
   ],
   "css/progress-section.css": [
     "history-item"
-  ],
-  "css/topbar.css": [
-    "topbar-iconbtn"
   ]
 }
