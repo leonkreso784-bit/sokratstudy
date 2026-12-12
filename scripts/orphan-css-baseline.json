@@ -1,17 +1,6 @@
 {
   "css/block-editor.css": [
-    "be-edit--h3",
-    "be-edit--h4",
     "frac-line"
-  ],
-  "css/learn-blocks.css": [
-    "lb-callout--tip",
-    "lb-color-blue",
-    "lb-color-cyan",
-    "lb-color-indigo",
-    "lb-color-pink",
-    "lb-color-red",
-    "lb-color-violet"
   ],
   "css/progress-section.css": [
     "history-item"
