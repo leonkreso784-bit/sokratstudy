@@ -125,9 +125,11 @@ function getAllFillQuestions(samoKategorija) {
 function showFillQuestion() {
     const fill = AppState.fill;
     if (!fill.questions || fill.questions.length === 0) {
-        document.getElementById('fillSentence').innerHTML = '<p style="color: var(--color-ink-2);">No fill-in-the-blank questions available for this lesson.</p>';
+        showEmptyStudyMessage(document.getElementById('fillSentence'), 'fill.empty');
         document.getElementById('fillInput').disabled = true;
         document.getElementById('checkFill').disabled = true;
+        document.getElementById('btnHint').disabled = true;
+        document.getElementById('btnSkip').disabled = true;
         return;
     }
 
@@ -137,6 +139,8 @@ function showFillQuestion() {
         shuffleArray(fill.questions);
     }
 
+    document.getElementById('btnHint').disabled = false;
+    document.getElementById('btnSkip').disabled = false;
     const q = fill.questions[fill.index];
 
     // M3b: akcent dopune — vlastita boja, inače naslijeđena od sekcije (UGC_SPEC §3).
@@ -236,12 +240,14 @@ function showHint() {
 }
 
 function skipFill() {
+    if (!AppState.fill.questions.length) return;
     AppState.fill.wrong++;
     updateFillStats();
     nextFill();
 }
 
 function nextFill() {
+    if (!AppState.fill.questions.length) return;
     AppState.fill.index++;
     showFillQuestion();
     updateFillProgress();
@@ -249,10 +255,11 @@ function nextFill() {
 
 function updateFillProgress() {
     const fill = AppState.fill;
-    const prog = `${fill.index + 1} / ${fill.questions.length}`;
+    const total = fill.questions.length;
+    const prog = `${total ? fill.index + 1 : 0} / ${total}`;
     document.getElementById('fillProgress').textContent = prog;
 
-    const percent = ((fill.index + 1) / fill.questions.length) * 100;
+    const percent = total ? ((fill.index + 1) / total) * 100 : 0;
     document.getElementById('fillProgressBar').style.width = `${percent}%`;
 }
 
