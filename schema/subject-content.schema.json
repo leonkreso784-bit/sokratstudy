@@ -324,7 +324,7 @@
       "description": "Predmet iz knjižnice js/video-likovi.js (SokratLikovi.PREDMETI). `natpis` je kratak tekst NA predmetu; kod vage „lijevo|desno\".",
       "type": "object", "required": ["p"], "additionalProperties": false,
       "properties": {
-        "p": { "enum": ["vaga", "novac", "kovanice", "racun", "mjenica", "ugovor", "kalkulator", "laptop", "kasa", "kutije", "zgrada", "banka", "stroj", "graf", "registrator", "kamion"] },
+        "p": { "enum": ["vaga", "novac", "kovanice", "racun", "mjenica", "ugovor", "knjiga", "kalkulator", "laptop", "kasa", "kutije", "zgrada", "banka", "stroj", "graf", "registrator", "kamion"] },
         "natpis": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^[^<>]*$" }
       }
     },
