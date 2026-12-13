@@ -245,6 +245,8 @@ function selectAnswer(selected) {
         }, 1500);
     } else {
         updateQuizNavButtons();
+        const nextBtn = document.getElementById('quizNextBtn');
+        if (nextBtn && nextBtn.style.display !== 'none') nextBtn.focus();
     }
 }
 
