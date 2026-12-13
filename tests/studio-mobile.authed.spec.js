@@ -108,9 +108,15 @@ test('katalog-mod na telefonu: stablo je LADICA — zatvorena ne postoji, otvore
     await red.click();
     await page.waitForSelector('#stCanvas .st-head h1');
 
-    const poslije = await mjere(page);
-    expect(poslije.stabloVidljivo, 'ladica se zatvara nakon odabira').toBe(false);
+    // ⚠️ Zatvaranje je ANIMIRANO: `.is-open` i `aria-expanded` padaju ODMAH, a `visibility`
+    // se gasi tek kad klizanje završi (`visibility 0s linear .22s` u css/studio.css — namjerno,
+    // inače bi ladica nestala usred animacije). Jednokratna mjera odmah poslije `h1` pada kad se
+    // lekcija učita brže od 220 ms: sonda 13.12. — klasa već skinuta, `visibility` još `visible`,
+    // 300 ms kasnije `hidden`. Zato se ODLUKA tvrdi odmah, a VIDLJIVOST čeka kraj prijelaza.
+    expect(await page.getAttribute('#stTreeAside', 'class'), 'odluka o zatvaranju je trenutna').not.toContain('is-open');
     expect(await page.getAttribute('#stTreeToggle', 'aria-expanded')).toBe('false');
+    await expect.poll(async () => (await mjere(page)).stabloVidljivo,
+        { message: 'ladica se zatvara nakon odabira', timeout: 2000 }).toBe(false);
 });
 
 test('stolno računalo je NEDIRNUTO: stablo je stalni stupac, kvake nema', async ({ page }) => {

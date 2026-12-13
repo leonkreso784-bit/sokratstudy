@@ -5,6 +5,22 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-13 (OPUS) — PR #30 (prop `knjiga`) na produkciji; povratna informacija korisnika → issueovi #31–#35
+
+- **Dkhub23:** PR #30 (prop `knjiga`, zatvara #21) mergan i živ (`5ae1c46d`, Vercel ✓, `knjiga` u produkcijskom
+  `video-likovi.js`); zahvaljeno na PR-u.
+- **`studio-mobile.authed:112` više nije „nestabilan":** pada 2/3 na čistom `main`-u (`7a2675fa`), 3/3 na PR-u. Dosad je
+  vođen kao povremen (12.12. 3/3 zelen). Treba istražiti zasebno — nije od PR-a #30.
+  **Istraženo isti dan → kvar je u TESTU, ne u proizvodu.** Zatvaranje ladice je animirano: `.is-open` i `aria-expanded`
+  padaju odmah, a `visibility` tek nakon 220 ms (`css/studio.css`, namjerno). Test je mjerio jednom, odmah poslije `h1`
+  lekcije → pada kad se lekcija učita brže od 220 ms (sonda: klasa skinuta, `visibility` još `visible`, 300 ms kasnije
+  `hidden`). Popravak: odluka (klasa + `aria-expanded`) tvrdi se odmah, vidljivost kroz `expect.poll`. 18/18 u 6 krugova;
+  obrat — s isključenim `toggleTree(false)` u `selectLesson` test pada na prvoj tvrdnji.
+- **Povratna informacija korisnika (mejl, s Reddita):** 5 točaka → issueovi #31 (editor ne prati jezik sučelja) · #32
+  (NaN% kad kviz nema pitanja, `quiz.js` `endQuiz` 0/0) · #33 (materijal s nacrtom prazan nakon reloada) · #34 (Back u
+  kvizu vodi na landing i resetira) · #35 (krivi odgovor prelazi nakon fiksnih 1,5 s). #32 i #35 = good first issue.
+  Korisniku zahvaljeno mejlom.
+
 ## 2026-12-12 (OPUS, večer) — prvi vanjski doprinosi na produkciji; jsonreel objavljen
 
 - **Mugunth007:** PR #24 (`.topbar-iconbtn` maknut) i #25 („Tap for answer" na dodir, `data-i18n-touch`) mergani i živi;
