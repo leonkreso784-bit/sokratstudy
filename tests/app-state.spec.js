@@ -142,6 +142,11 @@ test('quiz tijek kroz AppState.quiz: točan → kriv → review krivih → rezul
     a: window.AppState.quiz.answers[1].isCorrect,
   }))).toEqual({ w: 1, listLen: 1, a: false });
   await expect(page.locator('#wrongCount')).toHaveText('1');
+  // #35: a wrong answer does NOT auto-advance; it stays on screen until the user clicks Next
+  await page.waitForTimeout(2000);
+  expect(await page.evaluate(() => window.AppState.quiz.index)).toBe(1);
+  await expect(page.locator('#quizNextBtn')).toBeVisible();
+  await page.locator('#quizNextBtn').click();
 
   // 3) Odgovori preostala 3 pitanja točno → rezultati: 4/5 = 80%
   for (let i = 2; i < 5; i++) {
