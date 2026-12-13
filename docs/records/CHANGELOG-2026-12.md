@@ -3,6 +3,18 @@
 > **Arhiva jednog mjeseca** — ovamo ju je premjestio `npm run docs:rotate`; tekst unosa je nepromijenjen.
 > Tekući zapis: [CHANGELOG.md](CHANGELOG.md) · svi mjeseci: [docs/README.md](../README.md).
 
+## 2026-12-12 (OPUS) — 🚀 **REPO OTVOREN ZA DOPRINOSE + BUG-060 NA PRODUKCIJI** — PR #17 (`71181bcb`) i PR #26 (`f556b46b`), token `20261212042114`
+
+- **Licenca:** kod AGPL-3.0 (`LICENSE`), gradivo, mediji i marka izvan nje (`NOTICE`), [ADR-046](DECISIONS.md). Stari README je tvrdio MIT, a licence nije bilo.
+- **Izlog za doprinositelje:** README na engleskom s naslovnom slikom (5 ekrana), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`
+  (Contributor Covenant 2.0), `SECURITY.md`, predlošci za issue (bug · ideja · greška u gradivu) i PR. Postavke repozitorija
+  (opis, teme, Discussions), oznake i issueovi #18–#23. Prvi vanjski doprinositelj isti dan (PR #24, #25 — u pregledu).
+- **BUG-060:** obnova zadnje pozicije više ne gazi ono što je korisnik u međuvremenu otvorio (`restoreLastPosition` broji
+  navigacije). Brana `check:orphan-css` prepoznaje klase sastavljene u kodu (osnovica 12 → 3) — stara osnovica poslala je
+  PR #24 brisati živi CSS. Čišćenje `profile-shelf ①` više ne može pasti preko testa. Brane: `tests/restore-race.spec.js`,
+  `tests/unit/check-orphan-css-gate.test.js`.
+- Maknuto mrtvo: `iw-*.png` i `spikes/`; `.github/` izvan deploya. Živo provjereno: `/` 200, `.github/` i `.md` 404.
+
 ## 2026-12-08 (OPUS) — 🚀 **VIDEO: kratki videi na engleskom (Hospitality) NA PRODUKCIJI** — PR #16, token `20261208012700`
 
 - **168 kratkih videa** u lekcijama 4 EN predmeta: Accounting Theory 55 · Statistics 38 · Mathematics 37 · Microeconomics 38
