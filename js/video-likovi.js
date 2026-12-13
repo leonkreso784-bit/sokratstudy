@@ -352,6 +352,18 @@
         '<path d="M52 166 Q64 150 74 164 Q82 174 94 158" stroke="#2A3F55" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
         '<g class="svl-olovka" transform="translate(120 120) rotate(38)"><rect x="0" y="0" width="12" height="78" rx="3" fill="#2A3F55"/><path d="M0 78 L12 78 L6 94Z" fill="#E9B96E"/><rect x="0" y="0" width="12" height="12" rx="3" fill="#C0623B"/></g>');
     },
+    knjiga: function (id, o) {
+      return svg('knjiga', '0 0 220 150',
+        sjena(110, 142, 100) +
+        '<path d="M16 48 Q61 28 108 50 L110 132 Q62 110 18 130 Q14 130 14 125 L14 54 Q14 50 16 48Z" fill="#245A69"/>' +
+        '<path d="M112 50 Q159 28 204 48 Q206 50 206 54 L206 125 Q206 130 202 130 Q158 110 110 132Z" fill="#2F6E80"/>' +
+        '<path d="M20 40 Q62 24 108 47 L108 119 Q63 98 20 117 Q18 118 18 114 L18 44 Q18 41 20 40Z" fill="#FFFBF4" stroke="#D8C9B2" stroke-width="2"/>' +
+        '<path d="M112 47 Q158 24 200 40 Q202 41 202 44 L202 114 Q202 118 198 117 Q157 98 112 119Z" fill="#FFFBF4" stroke="#D8C9B2" stroke-width="2"/>' +
+        '<path d="M26 50 Q64 39 100 53 M26 62 Q64 51 100 65 M26 74 Q64 63 100 77 M26 86 Q64 75 100 89 M26 98 Q64 87 100 101" fill="none" stroke="#B9AE9C" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M120 53 Q156 39 194 50 M120 65 Q156 51 194 62 M120 77 Q156 63 194 74 M120 89 Q156 75 194 86 M120 101 Q156 87 194 98" fill="none" stroke="#B9AE9C" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M108 47 Q110 45 112 47 L112 119 Q110 117 108 119Z" fill="#E9B96E"/>' +
+        '<path d="M110 50 L110 128" stroke="#8A6A35" stroke-width="2" stroke-linecap="round"/>');
+    },
     kalkulator: function (id, o) {
       var t = '';
       for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) t += '<rect x="' + (26 + c * 28) + '" y="' + (78 + r * 26) + '" width="22" height="18" rx="4" fill="' + (c === 3 ? '#C0623B' : '#E8DCCB') + '"/>';
