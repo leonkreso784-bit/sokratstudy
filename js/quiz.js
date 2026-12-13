@@ -16,12 +16,34 @@ function qEsc(s) {
     return (window.SokratBlocks && typeof SokratBlocks.esc === 'function') ? SokratBlocks.esc(s) : '';
 }
 
+// Shared by the two study modes in the study package.
+function showEmptyStudyMessage(container, key) {
+    container.replaceChildren();
+    const message = document.createElement('p');
+    message.textContent = t(key);
+    container.appendChild(message);
+    const subject = AppState.nav.subject || '';
+    if (subject.startsWith('node:')) {
+        const link = document.createElement('a');
+        link.href = 'editor.html?node=' + encodeURIComponent(subject.slice(5));
+        link.textContent = t('study.emptyEdit');
+        container.appendChild(link);
+    }
+    container.hidden = false;
+}
+
 function startQuiz() {
     const quiz = AppState.quiz;
     const count = document.getElementById('questionCount').value;
     const category = document.getElementById('quizCategory').value;
 
     quiz.questions = getQuizQuestions(category, count);
+    if (!quiz.questions.length) {
+        showQuizSetup();
+        showEmptyStudyMessage(document.getElementById('quizEmpty'), 'quiz.empty');
+        return;
+    }
+    document.getElementById('quizEmpty').hidden = true;
     shuffleArray(quiz.questions);
 
     quiz.index = 0;
@@ -340,6 +362,7 @@ function retryQuiz() {
 }
 
 function showQuizSetup() {
+    document.getElementById('quizEmpty').hidden = true;
     document.getElementById('quizResults').classList.add('hidden');
     document.getElementById('quizGame').classList.add('hidden');
     document.getElementById('quizSetup').classList.remove('hidden');

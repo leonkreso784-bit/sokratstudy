@@ -222,6 +222,9 @@
 
     // Quiz
     'quiz.title': { en: 'Quiz Mode', hr: 'Način kviza' },
+    'quiz.empty': { en: 'No quiz questions yet.', hr: 'Još nema pitanja za kviz.' },
+    'fill.empty': { en: 'No fill-in questions yet.', hr: 'Još nema pitanja za dopunjavanje.' },
+    'study.emptyEdit': { en: 'Open the editor', hr: 'Otvori uređivač' },
     'quiz.subtitle': { en: 'Test your knowledge!', hr: 'Provjeri svoje znanje!' },
     'quiz.numQuestions': { en: 'Number of questions:', hr: 'Broj pitanja:' },
     'quiz.opt.5': { en: '5 questions', hr: '5 pitanja' },
