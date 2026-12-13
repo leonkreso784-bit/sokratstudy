@@ -176,9 +176,9 @@ function updateQuizNavButtons() {
     // Show prev if not on first question
     prevBtn.style.display = quiz.index > 0 ? '' : 'none';
 
-    // Show next only if current question is answered and there are more questions
+    // Show next if current question is answered
     const answered = quiz.answers[quiz.index];
-    if (answered && quiz.index < quiz.questions.length - 1) {
+    if (answered) {
         nextBtn.style.display = '';
     } else {
         nextBtn.style.display = 'none';
@@ -195,7 +195,7 @@ function quizPrev() {
 
 function quizNext() {
     const quiz = AppState.quiz;
-    if (quiz.index < quiz.questions.length - 1) {
+    if (quiz.index < quiz.questions.length) {
         quiz.index++;
         showQuestion();
     }
@@ -237,11 +237,15 @@ function selectAnswer(selected) {
     document.getElementById('correctCount').textContent = quiz.correct;
     document.getElementById('wrongCount').textContent = quiz.wrong;
 
-    // Auto-advance after delay
-    setTimeout(() => {
-        quiz.index++;
-        showQuestion();
-    }, 1500);
+    if (isCorrect) {
+        // Auto-advance after delay
+        setTimeout(() => {
+            quiz.index++;
+            showQuestion();
+        }, 1500);
+    } else {
+        updateQuizNavButtons();
+    }
 }
 
 function endQuiz() {
