@@ -165,6 +165,7 @@ function navigateTo(page, data = {}) {
             if (data.subject && data.lesson) {
                 AppState.nav.subject = data.subject;
                 AppState.nav.lesson = data.lesson;
+                AppState.nav.section = data.section || 'home';
                 if (typeof suggestLangForSubject === 'function') suggestLangForSubject(data.subject);  // prvi put HR program → predloži hrvatski
                 initStudyPage(data.subject, data.lesson, data.section);
             }
@@ -362,15 +363,12 @@ function syncRoute(page, data) {
     gurniUnos(want);
 }
 
-/**
- * Promjena moda unutar lekcije mijenja adresu, ali NE gura u povijest.
- * Inače bi „natrag" prolazio kroz svaki klik na tab umjesto da napusti lekciju.
- */
+/** Preserve a history entry for each study mode, so Back returns to the previous mode. */
 function syncSectionRoute() {
-    if (!history || !history.replaceState) return;
+    if (!history || !history.pushState) return;
     if (AppState.nav.page !== 'study') return;
     const want = routeFor('study', {});
-    if (want && location.hash !== want) history.replaceState(null, '', want);
+    if (want && location.hash !== want) gurniUnos(want);
 }
 
 /**
@@ -683,6 +681,12 @@ async function applyRoute(route) {
     if (route.page === 'study' && d.section && d.section !== 'home') {
         const modovi = Array.prototype.slice.call(document.querySelectorAll('.study-nav-btn'));
         if (!modovi.some(function (b) { return b.dataset.section === d.section; })) d.section = 'home';
+    }
+    // A history step within the same loaded lesson must keep its in-progress quiz.
+    if (route.page === 'study' && AppState.nav.page === 'study' && AppState.nav.data &&
+        AppState.nav.subject === d.subject && AppState.nav.lesson === d.lesson) {
+        switchSection(d.section || 'home');
+        return true;
     }
     navigateTo(route.page, d);
     return true;
