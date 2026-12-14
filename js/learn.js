@@ -59,7 +59,7 @@ function renderLearnContent() {
                 // renderera vraća prazno (fail-safe, v. gore) — prazna lekcija, ne izvršen kôd.
                 : lEsc(data.learn.content);
         } else {
-            learnHtml = '<p>No learn content available for this category.</p>';
+            learnHtml = '<p>' + (window.t ? window.t('learn.noContentForCategory') : 'No learn content available for this category.') + '</p>';
         }
         // Zaglavna slika sekcije (14 kategorija u katalogu je koristi) kroz ISTU provjeru sheme
         // kao renderer: `javascript:`/`data:text` → prazno → `<img>` se izostavi (fail-safe).
@@ -93,7 +93,7 @@ function renderLearnContent() {
         card.innerHTML = `
             <div class="learn-card-header">
                 <h2 class="learn-card-title"><i class="fas ${icon}"></i> ${name}</h2>
-                <span>${flashcardsCount} terms</span>
+                <span>${flashcardsCount} ${window.t ? window.t('learn.terms') : 'terms'}</span>
             </div>
             <div class="learn-card-content">
                 ${learnImage ? `<img src="${learnImage}" alt="${name}" class="learn-image learn-zoomable" loading="lazy">` : ''}

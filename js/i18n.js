@@ -188,6 +188,9 @@
     'learn.image': { en: 'Learn image', hr: 'Slika' },
     'learn.noContent': { en: 'No content available. Please select a lesson.', hr: 'Nema sadržaja. Odaberi lekciju.' },
     'learn.noCategories': { en: 'No categories found in this lesson.', hr: 'U ovoj lekciji još nema sadržaja.' },
+    'learn.noContentForCategory': { en: 'No learn content available for this category.', hr: 'Za ovu kategoriju nema sadržaja za učenje.' },
+    'learn.terms': { en: 'terms', hr: 'pojmova' },
+    'progress.allCategories': { en: 'All Categories', hr: 'Sve kategorije' },
 
     // Flashcards
     'fc.title': { en: 'Flashcards', hr: 'Kartice' },
