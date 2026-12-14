@@ -16,7 +16,7 @@ drugih kao socijalna mreža i prijava"*. Mehaniku je nadahnula igra Dokle? (dokl
 hrvatski čekaju vlastiti glas, pa video-plan ionako stoji.
 
 **Odluka.** ① Gradi se **igra po predmetu**: pitanja iz postojećeg gradiva, kilometri po rijetkosti točnog odgovora
-× brzina, ruta Lovran → Split na pravoj karti. ② Ona je **prvi društveni sloj**: ljestvica, lige, dvoboji, uz prijavu.
+× brzina, ruta Lovran → Dubrovnik na pravoj karti (cilj potvrđen 15.12.). ② Ona je **prvi društveni sloj**: ljestvica, lige, dvoboji, uz prijavu.
 ③ Aktivni plan postaje `plan/IGRA.md`; `plan/VIDEO.md` je ⏸️ pauziran (isporučeno ostaje živo).
 ④ Od Dokle se preuzima samo **mehanika**; ime, ruta, prijevozna sredstva i izgled su naši.
 

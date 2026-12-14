@@ -6,7 +6,7 @@ kao socijalna mreža i prijava"*) · **Zašto:** [ADR-048](../records/DECISIONS.
 pitanje, karta s animacijom, kraj puta)
 
 > **U jednoj rečenici.** Student izabere predmet, odgovara na ispitna pitanja na vrijeme, a svaki točan odgovor ga
-> nosi niz obalu od Lovrana do Splita: **što je pitanje rjeđe znano, to dalje**. Igra je prvi **društveni** sloj
+> nosi niz obalu od Lovrana do Dubrovnika: **što je pitanje rjeđe znano, to dalje**. Igra je prvi **društveni** sloj
 > Sokrata (ADR-047): rezultat se uspoređuje s kolegama, u ligama i dvobojima.
 
 ## 0 · Pravila vožnje
@@ -43,12 +43,16 @@ pitanje, karta s animacijom, kraj puta)
    kao `build:seo`. Ruta = popis točaka s km u **podacima** (`data/igra/rute.json`), ne u kodu.
 2. **Mod `igra`** (`js/igra.js`, `css/igra.css`): ruta `#igra`, izbor **iz kataloga** (fakultet → program → godina →
    predmet), ne zakucan FMTU. 8 pitanja: miješano `examPractice` i kviz, bez ponavljanja u igri.
-3. **Bodovanje (privremeno):** težina = procjena (izvor pitanja + vlastita povijest), × brzina (≤ 5 s ×1,3 ·
+3. **Generator seta:** svaka igra dobiva **novih 8 pitanja** (20 s po pitanju), nasumično iz cijelog predmeta;
+   pitanje viđeno u zadnjim igrama na tom predmetu ne vraća se dok se bazen ne potroši (povijest u `localStorage`).
+   Generator je čista funkcija sa sjemenom (`seed`) → isti kôd u fazi 3 daje **isti** dnevni set svima.
+   Predmet s premalim bazenom (< 40 pitanja) se ne nudi dok ga content-generator ne dopuni (izvan igre, uz `content-review`).
+4. **Bodovanje (privremeno):** težina = procjena (izvor pitanja + vlastita povijest), × brzina (≤ 5 s ×1,3 ·
    ≤ 12 s ×1,15 · > 20 s ×0,9). Krivi odgovor ili isteklo vrijeme = 0 km. Funkcija je **čista** i ima unit test.
-4. **Karta i animacija:** kamera prati putnika, ruta se iscrtava, oblačić po odgovoru, na kraju odmak na cijelu
+5. **Karta i animacija:** kamera prati putnika, ruta se iscrtava, oblačić po odgovoru, na kraju odmak na cijelu
    rutu i „Ponovi put". `prefers-reduced-motion` = bez leta, samo pomak.
-5. **Rekord** po predmetu u `localStorage`; i18n HR/EN kroz `js/i18n.js` (`check:i18n`).
-6. **Brane:** unit (bodovanje, položaj na ruti, izbor pitanja) · `tests/phone.spec.js` dobiva igru (telefon je
+6. **Rekord** po predmetu u `localStorage`; i18n HR/EN kroz `js/i18n.js` (`check:i18n`).
+7. **Brane:** unit (bodovanje, položaj na ruti, generator: bez ponavljanja, isto sjeme = isti set) · `tests/phone.spec.js` dobiva igru (telefon je
    mjerena površina) · `check:contrast:live` dobiva rutu `#igra`.
 
 ### 2 · PRAVA TEŽINA
@@ -85,9 +89,12 @@ sutradan · prelazak iz igre u kartice/kviz predmeta · udio prijavljenih među 
 
 ## 3 · Otvoreno — Leonova odluka (faza 0)
 
-1. **Ime igre** (radni naziv „Od Lovrana do Splita").
-2. **Cilj rute:** Split, ili dalje do Dubrovnika? Druge rute za druge fakultete (npr. Zagreb, Pula) — sada ili poslije?
-3. **Broj pitanja** po igri (prijedlog 8) i **vrijeme** po pitanju (prijedlog 20 s).
+Zatvoreno 15.12. (Leon): **cilj je Dubrovnik** (ruta Lovran → … → Split → Makarska → Ston → Dubrovnik) ·
+**8 pitanja po 20 s** · **svaka igra ima druga pitanja** (generator seta, §2 t.3).
+
+1. **Ime igre** — „ime ostaje", ali radni naziv kaže Split; čeka potvrdu (v. PROGRESS 15.12.).
+2. Druge rute za druge fakultete (npr. Zagreb, Pula) — sada ili poslije?
+3. **Generator:** samo nasumičan izbor iz postojećih pitanja, ili i AI koji stvara nova (ADR-031: AI tokene ne plaćamo)?
 4. **Igra i po lekciji**, ili samo po predmetu?
 5. **Neprijavljeni u statistici:** smiju li njihovi odgovori ulaziti u udio točnih (anonimno, bez `user_id`)?
 6. **Odnos s HotelixSimom:** koliko sesija tjedno ide na igru.
