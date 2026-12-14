@@ -5,6 +5,24 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-15 (OPUS) — IGRA: odluke faze 0 (dio)
+
+- Leon: ime ostaje · **cilj Dubrovnik** · ~~8 pitanja po 20 s~~ → isti dan: **bez ograničenja, 3 života, 20 s;
+  Dubrovnik je cilj, km se broje i dalje; težina raste po dionicama rute** (anketa) · *„svaki put pitanja druga, da ih generator generira"*
+  → plan IGRA §2 t.3 (generator seta sa sjemenom, bez ponavljanja). Isti dan zatvoreno: ime **„Od Lovrana do Dubrovnika"**,
+  generator = nasumičan izbor + AI dopuna malih predmeta **unaprijed** (ne uživo).
+
+## 2026-12-14 (OPUS, večer) — plan IGRA (ADR-048): igra po predmetu, pa natjecanje
+
+- Leon: igra unutar Sokrata po uzoru na mehaniku Dokle? — izbor predmeta, ispitna pitanja, putovanje kartom; zatim
+  prijava i natjecanje (*„kao socijalna mreža"*). Odluke u anketi: ponuđeni odgovori · igraj kad hoćeš · prvo bez
+  ljestvice · prvo nacrt.
+- **Nacrt** (Claude artefakt „Sokrat igra po predmetu — nacrt"): izbor godine/predmeta → pitanje → karta s kamerom
+  koja prati putnika, iscrtavanjem rute, oblačićem po odgovoru, odmakom na kraju i „Ponovi put". Karta je **prava**:
+  obala i ceste iz OpenStreetMapa (Overpass), reljef iz AWS Terrain Tiles, ruta Lovran → Krčki most → trajekti
+  Baška–Lopar i Rab–Lun → Paški most → Zadar → Split (~364 km).
+- **Plan** `docs/plan/IGRA.md` (6 faza, ~9–10 sesija), **ADR-048**; `VIDEO.md` ⏸️. Otvorena pitanja za Leona u §3.
+
 ## 2026-12-14 (OPUS) — dodjele issueova; `preflight` prohodan i vanjskom suradniku
 
 - **Dodijeljeno:** #18 → Dkhub23, #19 → arpitpatel460606. #23 mu je obećan kad otvori PR za #19 (jedan po jedan).

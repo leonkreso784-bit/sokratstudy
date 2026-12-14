@@ -4,6 +4,31 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-048 — Igra po predmetu je prvi društveni sloj; aktivan plan prelazi s VIDEA na IGRU
+
+**Datum:** 2026-12-14 · **Odlučio:** Leon · **Vezano:** provodi [ADR-047](#adr-047) (natjecanje, učenje zajedno),
+mijenja njegov redoslijed („feed prije društvenog sloja"), pauzira [plan/VIDEO.md](../plan/VIDEO.md); spec:
+[plan/IGRA.md](../plan/IGRA.md)
+
+**Kontekst.** Sokrat je 12.12. stavljen na čekanje. Leon (14.12.) želi igru unutar Sokrata u kojoj student izabere
+predmet i odgovara na ispitna pitanja, a napredak se vidi kao putovanje kartom; zatim *„da se mogu natjecat jedni protiv
+drugih kao socijalna mreža i prijava"*. Mehaniku je nadahnula igra Dokle? (dokle.eu). Engleski videi su na produkciji,
+hrvatski čekaju vlastiti glas, pa video-plan ionako stoji.
+
+**Odluka.** ① Gradi se **igra po predmetu**: pitanja iz postojećeg gradiva, kilometri po rijetkosti točnog odgovora
+× brzina, ruta Lovran → Dubrovnik na pravoj karti (cilj potvrđen 15.12.). ② Ona je **prvi društveni sloj**: ljestvica, lige, dvoboji, uz prijavu.
+③ Aktivni plan postaje `plan/IGRA.md`; `plan/VIDEO.md` je ⏸️ pauziran (isporučeno ostaje živo).
+④ Od Dokle se preuzima samo **mehanika**; ime, ruta, prijevozna sredstva i izgled su naši.
+
+**Što se NE mijenja.** Sigurnost: svaki upis kroz `SECURITY DEFINER` RPC s owner-checkom (ADR-024); rezultat na
+ljestvici računa baza, ne klijent. Moderacija iz ADR-047 i dalje vrijedi: dok nije riješena, igra ne prikazuje
+tuđi slobodni tekst (samo `handle`).
+
+**Posljedice.** Nove tablice i RPC-ovi za igru (faze 2–4), prvo na stagingu. `f2-temelj-mreze.sql` (handle,
+vidljivost) ide na PROD prije ljestvice. Širenje na druge fakultete tek po mjerenju (IGRA.md §4).
+
+---
+
 ## ADR-047 — Smjer: Sokrat je DRUŠTVENA MREŽA ZA UČENJE („X/Twitter za učenje") · javni cilj u README-u
 
 **Datum:** 2026-12-12 · **Odlučio:** Leon · **Vezano:** mijenja [ADR-045](#adr-045) t.6 (društveni sloj više nije „možda,

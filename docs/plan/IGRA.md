@@ -1,0 +1,120 @@
+# IGRA „Od Lovrana do Dubrovnika" — putovanje kroz ispitna pitanja, pa natjecanje s kolegama
+
+**Status:** 🟩 AKTIVAN · **Otvoren:** 2026-12-14 (Leon: *„trebat ćemo napravit da se mogu natjecat jedni protiv drugih
+kao socijalna mreža i prijava"*) · **Zašto:** [ADR-048](../records/DECISIONS.md#adr-048) · **Pauzira:**
+[VIDEO.md](./VIDEO.md) · **Nacrt ekrana:** Claude artefakt „Sokrat igra po predmetu — nacrt" (izbor predmeta,
+pitanje, karta s animacijom, kraj puta)
+
+> **U jednoj rečenici.** Student izabere predmet, odgovara na ispitna pitanja na vrijeme, a svaki točan odgovor ga
+> nosi niz obalu od Lovrana do Dubrovnika: **što je pitanje rjeđe znano, to dalje**. Igra je prvi **društveni** sloj
+> Sokrata (ADR-047): rezultat se uspoređuje s kolegama, u ligama i dvobojima.
+
+## 0 · Pravila vožnje
+
+- Jedna cigla = jedan commit, gate na svakoj; **zastanak na kraju faze**; push na `main` i deploy = Leonov OK.
+- **Igra je mod, ne novi `<script>`:** paket `igra` u `js/loader.js` (CLAUDE.md, „Učitavanje po ruti").
+  Posjetiteljev put se ne mijenja (`check:budget`): karta i kod stižu tek na ruti igre.
+- **Pitanja se ne kopiraju.** Igra čita postojeće gradivo kroz `window.SokratContent` (`examPractice` + kviz).
+  Identitet pitanja = `predmet · lekcija · id stavke` (stabilan 6-znakovni `id`, CONTENT_SCHEMA §U2a).
+- **Klijentu se ne vjeruje.** Od faze 3 kilometre na ljestvici računa **baza** iz odgovora i serverskog vremena;
+  klijent samo crta. Svaki upis kroz `SECURITY DEFINER` RPC s owner-checkom (ADR-024), `anon` ne piše ništa.
+- **Mehanika je nadahnuta igrom Dokle? (dokle.eu); ime, ruta, prijevozna sredstva, šale i izgled su naši.**
+  Ruta prati stvarnu geografiju Kvarnera i Dalmacije, ne tuđu rutu.
+- **Karta:** obala i ceste © OpenStreetMap (ODbL, potpis na karti), reljef AWS Terrain Tiles; generira ih skripta
+  u repou iz izvora, rezultat se commita (kao `build:og`). Nikad tuđe pločice karte uživo.
+
+## 1 · Faze
+
+| # | faza | gotovo kad korisnik može… | sesija |
+|---|---|---|---|
+| 0 | **ODLUKE** | — ✅ ime, cilj, pravila igre i generator zatvoreni 15.12.; plan i ADR-048 na `main`-u | ova |
+| 1 | **IGRA SAM** — bez prijave, bez baze | …izabrati godinu i predmet, igrati dok ne izgubi 3 života, uz sve teža pitanja kako ide prema jugu, gledati put kartom i vidjeti svoj rekord u km | 2 |
+| 2 | **PRAVA TEŽINA** — mjerenje u bazi | …dobiti kilometre prema tome koliko je studenata stvarno točno odgovorilo na to pitanje | 1 |
+| 3 | **PRIJAVA I RANG** — ljestvica po predmetu | …se prijaviti, odigrati dnevni izazov predmeta i vidjeti gdje je u odnosu na sve koji su ga igrali | 2 |
+| 4 | **DRUŠTVO** — lige i dvoboji | …napraviti ligu s kodom za svoju grupu, izazvati kolegu na isti set pitanja i podijeliti rezultat linkom | 2–3 |
+| 5 | **PILOT I MJERENJE** | — FMTU 1. godina igra 2 tjedna; odluka po brojkama (§4) prije širenja na druge fakultete | 1 |
+
+## 2 · Faze u detalje
+
+### 1 · IGRA SAM (klijent)
+
+1. **Generator karte** `scripts/build-karta.js` (izvor: Overpass obalna crta + glavne ceste + imena mjesta;
+   reljef iz terrain pločica) → `assets/igra/karta.json` + `assets/igra/reljef.png`. `--check` = drift-brana
+   kao `build:seo`. Ruta = popis točaka s km u **podacima** (`data/igra/rute.json`), ne u kodu.
+2. **Mod `igra`** (`js/igra.js`, `css/igra.css`): ruta `#igra`, izbor **iz kataloga** (fakultet → program → godina →
+   predmet), ne zakucan FMTU. Pitanja: `examPractice` i kviz, bez ponavljanja u igri.
+3. **Pravila (Leon 15.12.):** broj pitanja **nije ograničen** — igra traje dok igrač ne izgubi **3 života**
+   (krivi odgovor ili isteklo vrijeme, 20 s po pitanju). **Dubrovnik je cilj, ne kraj:** stigao-do-cilja je oznaka,
+   a km se i dalje zbrajaju i rangiraju. Pobjednik je tko je stigao **najdalje**.
+4. **Težina po dionicama rute:** Kvarner (Lovran–Krk) lakša · otoci i sjeverna Dalmacija (Rab–Zadar) srednja ·
+   Zadar–Split teška · Split–Dubrovnik i dalje samo najteža. Igrač na karti vidi da ulazi u teži dio.
+   U fazi 1 težina je **procjena** (oznaka `tezina` na pitanju; bez nje: kviz = lako/srednje, `examPractice` = teško);
+   faza 2 je zamjenjuje izmjerenim udjelom točnih.
+5. **Generator slijeda:** nasumičan izbor unutar razine težine dionice, bez ponavljanja u igri; pitanje viđeno u
+   zadnjim igrama na predmetu vraća se tek kad se bazen te razine potroši (povijest u `localStorage`). Čista funkcija
+   sa sjemenom (`seed`) → u fazi 3 isti kôd daje **isti** dnevni slijed svima.
+6. **AI dopuna unaprijed:** predmet bez dovoljno pitanja u nekoj razini (prijedlog: < 40 lakših, < 30 teških) ne
+   nudi se dok ga content-generator ne dopuni — pogotovo **teška** pitanja za kraj rute; svako prolazi
+   `content-review` prije gradiva. AI nikad ne stvara pitanja usred igre (ADR-031).
+7. **Bodovanje (privremeno):** težina = procjena (izvor pitanja + vlastita povijest), × brzina (≤ 5 s ×1,3 ·
+   ≤ 12 s ×1,15 · > 20 s ×0,9). Krivi odgovor ili isteklo vrijeme = 0 km. Funkcija je **čista** i ima unit test.
+8. **Karta i animacija:** kamera prati putnika, ruta se iscrtava, oblačić po odgovoru, na kraju odmak na cijelu
+   rutu i „Ponovi put". `prefers-reduced-motion` = bez leta, samo pomak.
+9. **Rekord** po predmetu u `localStorage`; i18n HR/EN kroz `js/i18n.js` (`check:i18n`).
+10. **Brane:** unit (bodovanje, životi, dionice, generator: bez ponavljanja, isto sjeme = isti slijed) · `tests/phone.spec.js` dobiva igru (telefon je
+   mjerena površina) · `check:contrast:live` dobiva rutu `#igra`.
+
+### 2 · PRAVA TEŽINA
+
+- Tablica `game_answers` (pitanje, točno/netočno, ms do odgovora, `user_id` ili NULL za neprijavljene) i
+  `game_question_stats` (agregat: pokušaji, točni). Upis samo RPC-om `game_record_answer`, s ograničenjem
+  učestalosti; čitanje samo agregata (`game_question_stats` RPC), nikad tuđih redaka.
+- Težina iz udjela točnih: ≥ 70 % lako · 40–70 % srednje · 20–40 % teško · < 20 % rijetko znano. Ispod
+  **30 pokušaja** pitanje ostaje na procjeni iz faze 1 (inače prvi igrač određuje težinu svima).
+- Prvo STAGING (`sokrat-staging`), testovi u `test:authed`; PROD uz OK.
+
+### 3 · PRIJAVA I RANG
+
+- Igra bez prijave i dalje radi; **ljestvica traži prijavu** i `handle` (`f2-temelj-mreze.sql` — danas samo na
+  stagingu → PROD uz OK, **prije** klijenta).
+- **Dnevni izazov po predmetu:** isti set pitanja za sve, novi u ponoć (HR vrijeme). Za ljestvicu broji samo
+  **prva** igra dana; ostale su vježba.
+- `game_runs`: RPC `game_start_run` otvara igru, **`game_next_question` izdaje pitanje po pitanje** (bez točnog
+  odgovora), `game_answer` provjerava odgovor na serveru i bilježi serversko vrijeme, a **server sam broji živote i km**.
+- ⚠️ **Rizik varanja:** gradivo je javno (`data/*.js`), pa se pitanje da potražiti tijekom 20 s. Ublažava se tako da
+  dio **teških** pitanja (AI dopuna, §1 t.6) živi **samo u bazi** i služi samo izazovu, a ponuđeni odgovori se miješaju
+  na serveru. Potpuno se ne može spriječiti; ljestvica to u sučelju ne skriva. Ljestvica = pogled nad završenim runovima (dan · tjedan · predmet).
+- Niz uzastopnih dana na profilu.
+
+### 4 · DRUŠTVO
+
+- **Lige:** grupa s kodom (studijska grupa, godina); vlasnik lige je osnivač; izlazak bilo kad.
+- **Dvoboj:** izazovi kolegu na **isti** set; rezultat kad oba završe. Bez chata i slobodnog teksta (moderacija
+  ADR-047 nije riješena → nema tuđeg teksta na ekranu osim `handle`-a s popisom rezerviranih imena).
+- **Dijeljenje rezultata:** slika kraja puta + link (`og:image` po rezultatu, bez osobnih podataka osim `handle`-a).
+- Profil igrača je javan **samo** uz `visibility = public` (f2-temelj-mreze t.②).
+
+### 5 · PILOT I MJERENJE
+
+Mjere (GA4, consent-gated, samo kroz `js/consent.js`): odigranih igara po studentu tjedno · udio koji se vrati
+sutradan · prelazak iz igre u kartice/kviz predmeta · udio prijavljenih među igračima.
+
+## 3 · Otvoreno — Leonova odluka (faza 0)
+
+Zatvoreno 15.12. (Leon): ime **„Od Lovrana do Dubrovnika"** · **cilj je Dubrovnik** (ruta Lovran → … → Split → Makarska → Ston → Dubrovnik) ·
+**pitanja bez ograničenja, 3 života, 20 s po pitanju** · **Dubrovnik je cilj, km se broje i dalje** ·
+**težina raste po dionicama rute** · **svaka igra ima druga pitanja** (§2 t.3–6).
+
+· **generator = nasumičan izbor iz postojećih pitanja + AI dopuna unaprijed** (content-generator, pa `content-review`,
+pa u gradivo; AI nikad uživo u igri).
+
+Još otvoreno (ne blokira fazu 1):
+1. Druge rute za druge fakultete (npr. Zagreb, Pula) — sada ili poslije?
+2. **Igra i po lekciji**, ili samo po predmetu?
+3. **Neprijavljeni u statistici** (prije faze 2): smiju li njihovi odgovori ulaziti u udio točnih (anonimno, bez `user_id`)?
+4. **Odnos s HotelixSimom:** koliko sesija tjedno ide na igru.
+
+## 4 · Odluka po mjerenju (kraj faze 5)
+
+Nastavak na druge fakultete i u feed tek ako, u 2 tjedna pilota (pragovi su prijedlog, Leon ih potvrđuje u fazi 0): ≥ 30 % igrača se vrati drugi dan **i** ≥ 20 %
+prijeđe iz igre u kartice ili kviz. Inače igra ostaje dodatak, a VIDEO se vraća kao aktivan plan.
