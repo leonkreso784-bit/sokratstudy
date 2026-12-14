@@ -1,4 +1,4 @@
-# IGRA — putovanje kroz ispitna pitanja, pa natjecanje s kolegama
+# IGRA „Od Lovrana do Dubrovnika" — putovanje kroz ispitna pitanja, pa natjecanje s kolegama
 
 **Status:** 🟩 AKTIVAN · **Otvoren:** 2026-12-14 (Leon: *„trebat ćemo napravit da se mogu natjecat jedni protiv drugih
 kao socijalna mreža i prijava"*) · **Zašto:** [ADR-048](../records/DECISIONS.md#adr-048) · **Pauzira:**
@@ -27,7 +27,7 @@ pitanje, karta s animacijom, kraj puta)
 
 | # | faza | gotovo kad korisnik može… | sesija |
 |---|---|---|---|
-| 0 | **ODLUKE** | — Leon zatvori pitanja iz §3, plan i ADR-048 su na `main`-u | ova |
+| 0 | **ODLUKE** | — ✅ ime, cilj, broj pitanja i generator zatvoreni 15.12.; plan i ADR-048 na `main`-u | ova |
 | 1 | **IGRA SAM** — bez prijave, bez baze | …izabrati godinu i predmet, odigrati 8 pitanja na vrijeme, gledati kako putuje kartom i vidjeti svoj rekord | 2 |
 | 2 | **PRAVA TEŽINA** — mjerenje u bazi | …dobiti kilometre prema tome koliko je studenata stvarno točno odgovorilo na to pitanje | 1 |
 | 3 | **PRIJAVA I RANG** — ljestvica po predmetu | …se prijaviti, odigrati dnevni izazov predmeta i vidjeti gdje je u odnosu na sve koji su ga igrali | 2 |
@@ -89,15 +89,17 @@ sutradan · prelazak iz igre u kartice/kviz predmeta · udio prijavljenih među 
 
 ## 3 · Otvoreno — Leonova odluka (faza 0)
 
-Zatvoreno 15.12. (Leon): **cilj je Dubrovnik** (ruta Lovran → … → Split → Makarska → Ston → Dubrovnik) ·
+Zatvoreno 15.12. (Leon): ime **„Od Lovrana do Dubrovnika"** · **cilj je Dubrovnik** (ruta Lovran → … → Split → Makarska → Ston → Dubrovnik) ·
 **8 pitanja po 20 s** · **svaka igra ima druga pitanja** (generator seta, §2 t.3).
 
-1. **Ime igre** — „ime ostaje", ali radni naziv kaže Split; čeka potvrdu (v. PROGRESS 15.12.).
-2. Druge rute za druge fakultete (npr. Zagreb, Pula) — sada ili poslije?
-3. **Generator:** samo nasumičan izbor iz postojećih pitanja, ili i AI koji stvara nova (ADR-031: AI tokene ne plaćamo)?
-4. **Igra i po lekciji**, ili samo po predmetu?
-5. **Neprijavljeni u statistici:** smiju li njihovi odgovori ulaziti u udio točnih (anonimno, bez `user_id`)?
-6. **Odnos s HotelixSimom:** koliko sesija tjedno ide na igru.
+· **generator = nasumičan izbor iz postojećih pitanja + AI dopuna unaprijed** (content-generator, pa `content-review`,
+pa u gradivo; AI nikad uživo u igri).
+
+Još otvoreno (ne blokira fazu 1):
+1. Druge rute za druge fakultete (npr. Zagreb, Pula) — sada ili poslije?
+2. **Igra i po lekciji**, ili samo po predmetu?
+3. **Neprijavljeni u statistici** (prije faze 2): smiju li njihovi odgovori ulaziti u udio točnih (anonimno, bez `user_id`)?
+4. **Odnos s HotelixSimom:** koliko sesija tjedno ide na igru.
 
 ## 4 · Odluka po mjerenju (kraj faze 5)
 

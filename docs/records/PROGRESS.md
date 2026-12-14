@@ -8,8 +8,8 @@ testirano, što slijedi.
 ## 2026-12-15 (OPUS) — IGRA: odluke faze 0 (dio)
 
 - Leon: ime ostaje · **cilj Dubrovnik** · **8 pitanja po 20 s** · *„svaki put pitanja druga, da ih generator generira"*
-  → plan IGRA §2 t.3 (generator seta sa sjemenom, bez ponavljanja). Otvoreno: ime (radni naziv spominje Split) i
-  znači li „generator" i AI koji stvara nova pitanja.
+  → plan IGRA §2 t.3 (generator seta sa sjemenom, bez ponavljanja). Isti dan zatvoreno: ime **„Od Lovrana do Dubrovnika"**,
+  generator = nasumičan izbor + AI dopuna malih predmeta **unaprijed** (ne uživo).
 
 ## 2026-12-14 (OPUS, večer) — plan IGRA (ADR-048): igra po predmetu, pa natjecanje
 
