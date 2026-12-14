@@ -104,7 +104,7 @@ function updateCategoryButtons() {
         btn.innerHTML = `
             <i class="fas ${pIcon(ikona)}"></i>
             <span>${pEsc(ime)}</span>
-            <small>${broj} terms</small>
+            <small>${broj} ${window.t ? window.t('learn.terms') : 'terms'}</small>
         `;
         if (efektivna === kljuc) btn.classList.add('active');
 
@@ -221,7 +221,7 @@ function updateQuizCategories() {
     const content = AppState.nav.data;
     if (!select || !content) return;
 
-    select.innerHTML = '<option value="all">All Categories</option>';
+    select.innerHTML = '<option value="all">' + (window.t ? window.t('progress.allCategories') : 'All Categories') + '</option>';
 
     getCategories(content).forEach(category => {
         const data = content[category];
