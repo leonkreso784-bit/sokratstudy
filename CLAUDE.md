@@ -186,8 +186,7 @@ i dvaput vratio uvjerljiv krivi broj umjesto da padne.
 Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-028)** · **🚚 SEOBA OTKAZANA**
 (Leon, 01.09.) → `BACKLOG.md` §SELF-HOST = arhiv, ne plan.
 
-> **🎬 SMJER (ADR-045):** usporedo s HotelixSimom. **`docs/plan/VIDEO.md`** (video = PODATAK; EN živ,
-> HR čeka glas); `ZAVRSNICA.md` ⏸️. Zamrznuto: 035/036.
+> **🎮 SMJER (ADR-048):** **`docs/plan/IGRA.md`** (igra → natjecanje). VIDEO i ZAVRSNICA ⏸️. Zamrznuto: 035/036.
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 
@@ -274,7 +273,8 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 > Samo ADR-ovi koji su **živa ograničenja**. Redak je kuka, ne zamjena: prije zahvata u tom području pročitaj ADR.
 
 - **044** Pomorski fakultet Rijeka = id/sufiks `pomfri` (`pfri` je već Pravni, ADR-042); živ id se ne preimenuje.
-- **047** cilj = društvena mreža za učenje · poslije feeda.
+- **048** igra = prvi društveni sloj · km računa baza · od Dokle samo mehanika.
+- **047** cilj: društvena mreža za učenje.
 - **046** kod AGPL-3.0; gradivo, mediji, marka NE (`NOTICE`).
 - **045** VIDEO: usporedo s HotelixSimom · videi iz gradiva u feedu · scenarij = podatak · pilot pa mjerenje · bez lažnih profila.
 - **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 66 stranica), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
