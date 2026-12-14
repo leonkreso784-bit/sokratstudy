@@ -102,8 +102,18 @@ function nadji(stavke, datoteke) {
 function main() {
   if (!fs.existsSync(POPIS)) {
     if (process.env.CI) { console.log('check:names — NIJE MJERENO (CI nema popis imena; mjeri pre-push kuka lokalno)'); return 0; }
+    // Vanjski suradnik (klon s forka) popis NEMA i ne smije ga dobiti — on je upravo ono što
+    // brana skriva. Bez izlaza mu je cijeli `preflight` neprohodan (issue #19, 14.12.2026.).
+    // Izlaz je IZRIČIT i vrijedi SAMO kad popisa nema: na stroju koji ga ima brana uvijek mjeri,
+    // pa zaostala varijabla u ljusci ne može tiho ugasiti mjerenje prije pusha na `main`.
+    if (process.env.CHECK_NAMES_SKIP === '1') {
+      console.log('check:names — NIJE MJERENO (CHECK_NAMES_SKIP=1: no private names list in this clone; the maintainer runs it before merging)');
+      return 0;
+    }
     console.error(`❌ check:names — nema popisa ${path.relative(KORIJEN, POPIS)} (gitignored, izvan gita).`);
     console.error('   Kopiraj ga iz drugog radnog stabla; bez njega brana ne mjeri ništa.');
+    console.error('   Contributor? This list is private and you are not expected to have it:');
+    console.error('   run `CHECK_NAMES_SKIP=1 npm run preflight` (see CONTRIBUTING.md).');
     return 1;
   }
   const stavke = parsirajPopis(fs.readFileSync(POPIS, 'utf8'));

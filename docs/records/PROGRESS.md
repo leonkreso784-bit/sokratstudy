@@ -5,6 +5,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-14 (OPUS) — dodjele issueova; `preflight` prohodan i vanjskom suradniku
+
+- **Dodijeljeno:** #18 → Dkhub23, #19 → arpitpatel460606. #23 mu je obećan kad otvori PR za #19 (jedan po jedan).
+  arpit je ispravno primijetio da je dio #19 za `fill-blanks.js` već riješen u #42 → ostaju `learn.js` i `progress.js`.
+- **`check:names` je vanjskom suradniku rušio cijeli `preflight`** (#19): popis imena je namjerno izvan gita, a issueovi
+  traže „`npm run preflight` passes". Dodan izričit izlaz `CHECK_NAMES_SKIP=1` koji vrijedi **samo kad popisa nema**: na
+  stroju s popisom brana uvijek mjeri, pa zaostala varijabla ne gasi mjerenje pred push na `main`. Obrnuta provjera u
+  `tests/unit/check-names-gate.test.js` (bez popisa → pad; s izlazom → 0; popis postoji → izlaz se ignorira). Upisano u
+  `CONTRIBUTING.md` §Checks.
+
 ## 2026-12-13 (OPUS) — PR #30 (prop `knjiga`) na produkciji; povratna informacija korisnika → issueovi #31–#35
 
 - **Dkhub23:** PR #30 (prop `knjiga`, zatvara #21) mergan i živ (`5ae1c46d`, Vercel ✓, `knjiga` u produkcijskom

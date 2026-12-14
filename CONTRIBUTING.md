@@ -45,6 +45,16 @@ npm run typecheck                           # JS type-check
 npx playwright test tests/<relevant>.spec.js  # browser tests for what you touched (iPhone sizes)
 ```
 
+If you want to run everything at once, use `npm run preflight`. One of its checks, `check:names`, reads a private
+list that only the maintainer has, so in your clone run it as:
+
+```bash
+CHECK_NAMES_SKIP=1 npm run preflight
+```
+
+That skips only the names check, and the maintainer runs it before merging. When an issue says "`npm run preflight`
+passes", this is the command it means.
+
 CI runs the full set on your PR. One job, **"Authed admin suite"**, needs secrets for our staging database that PRs
 from forks don't get, so **it will fail on fork PRs. That's expected.** The maintainer runs it before merging.
 
