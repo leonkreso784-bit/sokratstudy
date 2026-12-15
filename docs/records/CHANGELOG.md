@@ -75,10 +75,3 @@ s kamerom koja uvijek prati putnika, kraj puta s rekordom i „Ponovi put"; ulaz
 `tests/igra.spec.js` (cijeli tok) · `phone.spec` · `check:contrast:live` · 33 unit tvrdnje jezgre. Usput: smoke rok raste
 s katalogom (pao na isteku, ne na kvaru). **Baza faze 2 je na PROD-u od istog dana** (g2 SQL, 64/64 predmeta), klijent
 faze 2 još nije.
-
-## 2026-12-13 (OPUS) — 🚀 **PROP `knjiga` U KNJIŽNICI VIDEA** — PR #30 (`5ae1c46d`, Dkhub23), token `20261213112842`
-
-- Drugi vanjski doprinositelj: otvorena knjiga kao novi predmet u `js/video-likovi.js` (`PREDMETI.knjiga`, statični SVG)
-  i u enumu `prop.p` u `schema/subject-content.schema.json`. Knjižnica 16 → 17 predmeta. Zatvara issue #21.
-- Authed lokalno nad spojenim kodom: 155/156. Pad `studio-mobile.authed:112` (ladica se ne zatvara) **nije od PR-a**:
-  na čistom `main`-u pada 2/3, na PR-u 3/3 → kvar postoji na `main`-u, istražuje se zasebno.

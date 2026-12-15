@@ -3,6 +3,13 @@
 > **Arhiva jednog mjeseca** — ovamo ju je premjestio `npm run docs:rotate`; tekst unosa je nepromijenjen.
 > Tekući zapis: [CHANGELOG.md](CHANGELOG.md) · svi mjeseci: [docs/README.md](../README.md).
 
+## 2026-12-13 (OPUS) — 🚀 **PROP `knjiga` U KNJIŽNICI VIDEA** — PR #30 (`5ae1c46d`, Dkhub23), token `20261213112842`
+
+- Drugi vanjski doprinositelj: otvorena knjiga kao novi predmet u `js/video-likovi.js` (`PREDMETI.knjiga`, statični SVG)
+  i u enumu `prop.p` u `schema/subject-content.schema.json`. Knjižnica 16 → 17 predmeta. Zatvara issue #21.
+- Authed lokalno nad spojenim kodom: 155/156. Pad `studio-mobile.authed:112` (ladica se ne zatvara) **nije od PR-a**:
+  na čistom `main`-u pada 2/3, na PR-u 3/3 → kvar postoji na `main`-u, istražuje se zasebno.
+
 ## 2026-12-12 (OPUS) — 🚀 **REPO OTVOREN ZA DOPRINOSE + BUG-060 NA PRODUKCIJI** — PR #17 (`71181bcb`) i PR #26 (`f556b46b`), token `20261212042114`
 
 - **Licenca:** kod AGPL-3.0 (`LICENSE`), gradivo, mediji i marka izvan nje (`NOTICE`), [ADR-046](DECISIONS.md). Stari README je tvrdio MIT, a licence nije bilo.
