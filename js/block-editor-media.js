@@ -17,6 +17,7 @@
   window.__beMedia = function (core) {
     const esc = core.esc;
     const preview = core.preview;                          // JEDAN renderer (sigurnosna granica) iz jezgre
+    const t = core.t;
 
     // ── ne-tekstualni (media) blok: plain-text pomoćnik + polja-forma (U8.5) ──
     function inlineToPlain(inline) {                        // inline (string/runs) → plain string za <input>
@@ -29,12 +30,16 @@
       return '<input type="text" class="be-mfield" data-be-mfield="' + name + '" placeholder="' + esc(ph) + '" value="' + esc(val == null ? '' : val) + '">';
     }
     function imagePreviewHtml(block) {                       // preview kroz JEDAN renderer, ili placeholder ako nema src
-      if (!(block && block.src && String(block.src))) return '<div class="be-media__ph">Zalijepi URL slike ↓</div>';
+      if (!(block && block.src && String(block.src))) {
+        return '<div class="be-media__ph">' + esc(t('studio.block.image.placeholder', 'Zalijepi URL slike ↓')) + '</div>';
+      }
       // U8.5e: resize-ručka + %-badge žive UNUTAR previewa (prežive preview-only osvježenje na change).
       const w = Math.round(Number(block.width));
       const wl = (isFinite(w) && w >= 10 && w <= 99) ? w : 100;
       return preview(block) +
-        '<button type="button" class="be-imgresize" data-be-imgresize title="Povuci za širinu slike" aria-label="Promijeni širinu slike">⇲</button>' +
+        '<button type="button" class="be-imgresize" data-be-imgresize title="' +
+          esc(t('studio.block.image.resizeTitle', 'Povuci za širinu slike')) + '" aria-label="' +
+          esc(t('studio.block.image.resizeLabel', 'Promijeni širinu slike')) + '">⇲</button>' +
         '<span class="be-imgw" data-be-imgw>' + wl + '%</span>';
     }
     function mediaImageBody(block) {
@@ -46,13 +51,15 @@
           //   ili povuci sliku. `src` = skriveni nosač (upload ga puni + okine `change` = postojeći save-put).
           '<div class="be-upload" data-be-upload>' +
             '<input type="file" class="be-upload__file" data-be-imgfile accept="image/png,image/jpeg,image/webp,image/gif">' +
-            '<button type="button" class="be-upload__btn" data-be-imgpick>📁 Odaberi sliku</button>' +
-            '<span class="be-upload__hint">ili povuci sliku ovamo</span>' +
+            '<button type="button" class="be-upload__btn" data-be-imgpick>' +
+              esc(t('studio.block.image.choose', '📁 Odaberi sliku')) + '</button>' +
+            '<span class="be-upload__hint">' +
+              esc(t('studio.block.image.dragHint', 'ili povuci sliku ovamo')) + '</span>' +
             '<span class="be-upload__status" data-be-imgstatus aria-live="polite"></span>' +
           '</div>' +
           '<input type="hidden" data-be-mfield="src" value="' + esc(block.src == null ? '' : block.src) + '">' +
-          mField('alt', 'Opis za pristupačnost (alt)', block.alt) +
-          mField('caption', 'Naslov ispod (opcionalno)', inlineToPlain(block.caption)) +
+          mField('alt', t('studio.block.image.alt', 'Opis za pristupačnost (alt)'), block.alt) +
+          mField('caption', t('studio.block.image.caption', 'Naslov ispod (opcionalno)'), inlineToPlain(block.caption)) +
         '</div></div>';
     }
     // ── U8.7 upload: klijent (admin JWT) → Storage bucket → public URL. Bez /api / Edge / service_role
@@ -67,9 +74,9 @@
     const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;              // 5 MB (= bucket file_size_limit)
     const UPLOAD_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
     function validateImageFile(file) {                     // sinkroni validator → null ako OK, inače ljudska poruka
-      if (!file) return 'Nema datoteke.';
-      if (!UPLOAD_EXT[file.type]) return 'Dopušteni formati: PNG, JPG, WEBP, GIF.';  // SVG odbijen (može nositi skripte)
-      if (file.size > UPLOAD_MAX_BYTES) return 'Slika je prevelika (max 5 MB).';
+      if (!file) return t('studio.block.upload.noFile', 'Nema datoteke.');
+      if (!UPLOAD_EXT[file.type]) return t('studio.block.upload.allowedFormats', 'Dopušteni formati: PNG, JPG, WEBP, GIF.');  // SVG odbijen (može nositi skripte)
+      if (file.size > UPLOAD_MAX_BYTES) return t('studio.block.upload.tooLarge', 'Slika je prevelika (max 5 MB).');
       return null;
     }
     function uploadImage(file) {                            // → Promise<string publicUrl>; baca Error s ljudskom porukom
@@ -78,10 +85,12 @@
         if (verr) { reject(new Error(verr)); return; }
         const ext = UPLOAD_EXT[file.type];
         if (typeof SokratAuth === 'undefined' || !SokratAuth || typeof SokratAuth.getClient !== 'function') {
-          reject(new Error('Prijava nije spremna — uloguj se pa pokušaj ponovno.')); return;
+          reject(new Error(t('studio.block.upload.authNotReady', 'Prijava nije spremna — uloguj se pa pokušaj ponovno.'))); return;
         }
         const client = SokratAuth.getClient();
-        if (!client || !client.storage) { reject(new Error('Prijavi se za upload slike.')); return; }
+        if (!client || !client.storage) {
+          reject(new Error(t('studio.block.upload.authRequired', 'Prijavi se za upload slike.'))); return;
+        }
 
         // F4 · osobno gradivo: privatan bucket, putanja pod vlasnikom, u payload OZNAKA (ne potpis).
         const NI = window.SokratNodeImages;
@@ -97,10 +106,12 @@
               return NI.sign(npath);                       // potpiši ODMAH → preview radi bez čekanja
             })
             .then(function (signed) {
-              if (!signed) throw new Error('Upload je uspio, ali slika se nije mogla prikazati.');
+              if (!signed) throw new Error(t('studio.block.upload.displayFailed', 'Upload je uspio, ali slika se nije mogla prikazati.'));
               resolve(NI.marker(npath));                   // u block.src ide `node-img:<putanja>`
             })
-            .catch(function (err) { reject(new Error((err && err.message) ? err.message : 'Upload nije uspio.')); });
+            .catch(function (err) {
+              reject(new Error((err && err.message) ? err.message : t('studio.block.upload.failed', 'Upload nije uspio.')));
+            });
           return;
         }
 
@@ -112,22 +123,25 @@
             if (res && res.error) throw res.error;
             const pub = client.storage.from(UPLOAD_BUCKET).getPublicUrl(path);
             const url = pub && pub.data && pub.data.publicUrl;
-            if (!url) throw new Error('Upload uspio, ali URL nije dobiven.');
+            if (!url) throw new Error(t('studio.block.upload.urlMissing', 'Upload uspio, ali URL nije dobiven.'));
             resolve(url);
           })
-          .catch(function (err) { reject(new Error((err && err.message) ? err.message : 'Upload nije uspio.')); });
+          .catch(function (err) {
+            reject(new Error((err && err.message) ? err.message : t('studio.block.upload.failed', 'Upload nije uspio.')));
+          });
       });
     }
     function videoPreviewHtml(block) {                       // renderVideo facade, ili placeholder ako ID nevaljan/prazan
       const html = preview(block);
-      return (html && String(html).trim()) ? html : '<div class="be-media__ph">Zalijepi YouTube link ili ID ↓</div>';
+      return (html && String(html).trim()) ? html :
+        '<div class="be-media__ph">' + esc(t('studio.block.video.placeholder', 'Zalijepi YouTube link ili ID ↓')) + '</div>';
     }
     function mediaVideoBody(block) {
       const val = block.url != null ? block.url : (block.videoId != null ? block.videoId : '');
       return '<div class="be-media be-media--video">' +
         '<div class="be-media__preview">' + videoPreviewHtml(block) + '</div>' +
         '<div class="be-media__fields">' +
-          mField('url', 'YouTube link ili ID (npr. youtu.be/abc123)', val) +
+          mField('url', t('studio.block.video.url', 'YouTube link ili ID (npr. youtu.be/abc123)'), val) +
         '</div></div>';
     }
     // ── U8.9 MathLive adapter (SAMO autorska strana; biblioteka pod 4 uvjeta: vendorana/CDN kao KaTeX ·
@@ -177,7 +191,7 @@
         var inp = document.createElement('input');
         inp.type = 'text'; inp.className = 'be-mfield';
         inp.setAttribute('data-be-mfield', mf.getAttribute('data-be-mathfield') || 'tex');
-        inp.setAttribute('placeholder', 'LaTeX (npr. E = mc^2)');
+        inp.setAttribute('placeholder', t('studio.block.formula.placeholder', 'LaTeX (npr. E = mc^2)'));
         inp.value = mf.getAttribute('data-be-tex') || '';
         if (mf.parentNode) mf.parentNode.replaceChild(inp, mf);
       }
@@ -221,7 +235,8 @@
     }
 
     function formulaPreviewHtml(block) {                     // renderBlocks izbaci \[tex\]; renderMath ga tipografira POSLIJE
-      return (block && block.tex != null && String(block.tex).trim()) ? preview(block) : '<div class="be-media__ph">Upiši LaTeX formulu ↓</div>';
+      return (block && block.tex != null && String(block.tex).trim()) ? preview(block) :
+        '<div class="be-media__ph">' + esc(t('studio.block.formula.empty', 'Upiši LaTeX formulu ↓')) + '</div>';
     }
     // ── U8.9b — naša ČISTA paleta („Photomath keypad"): gumbi ubacuju LaTeX-template u math-field.
     //    #? = MathLive placeholder (prazna kutija), #@ = trenutna selekcija (potencija/indeks obuhvate označeno). ──
@@ -273,14 +288,14 @@
       // Autor slaže formulu VIZUALNO (MathLive → LaTeX) preko math-fielda + NAŠE palete; enhanceMathFields ožiči.
       // CDN padne (_mlState==='failed') → sirovi <input> bez palete (autor i dalje upiše LaTeX ručno).
       const field = (_mlState === 'failed')
-        ? mField('tex', 'LaTeX (npr. E = mc^2  ·  \\frac{a}{b})', tex)
+        ? mField('tex', t('studio.block.formula.fallbackPlaceholder', 'LaTeX (npr. E = mc^2  ·  \\frac{a}{b})'), tex)
         : '<math-field class="be-mathfield" data-be-mathfield="tex" data-be-tex="' + esc(tex) + '">' + esc(tex) + '</math-field>' + mathPadHtml();
       return '<div class="be-media be-media--formula">' +
         '<div class="be-media__preview">' + formulaPreviewHtml(block) + '</div>' +
         '<div class="be-media__fields">' +
           field +
           '<label class="be-mcheck"><input type="checkbox" data-be-mcheck="display"' + (display ? ' checked' : '') +
-            '> Veliki blok (centrirano) — isključi za formulu u redu s tekstom</label>' +
+            '> ' + esc(t('studio.block.formula.display', 'Veliki blok (centrirano) — isključi za formulu u redu s tekstom')) + '</label>' +
         '</div></div>';
     }
     function mediaPreviewHtml(block) {                       // preview-osvježenje po tipu (change-handler)
@@ -307,7 +322,8 @@
       return false;
     }
     function tablePreviewHtml(block) {
-      return tableHasContent(block) ? preview(block) : '<div class="be-media__ph">Ispuni ćelije tablice ↓</div>';
+      return tableHasContent(block) ? preview(block) :
+        '<div class="be-media__ph">' + esc(t('studio.block.table.empty', 'Ispuni ćelije tablice ↓')) + '</div>';
     }
     function tableModel(block) {                              // normaliziraj u pravokutnik za render grida
       const hasHeader = Array.isArray(block.header);
@@ -322,12 +338,12 @@
     function tCell(val, r, c, isHeader) {                    // r = -1 za header-red
       return '<input type="text" class="be-tcell' + (isHeader ? ' be-tcell--h' : '') +
         '" data-be-tr="' + r + '" data-be-tc="' + c + '" value="' + esc(inlineToPlain(val)) +
-        '" placeholder="' + (isHeader ? 'Zaglavlje' : '…') + '">';
+        '" placeholder="' + (isHeader ? esc(t('studio.block.table.headerPlaceholder', 'Zaglavlje')) : '…') + '">';
     }
     function delBtn(tact, key, val, title) {
       // tabindex=-1: Tab teče ĆELIJA→ĆELIJA (Excel-osjećaj), ne preko delete-gumba (U8.10)
       return '<button type="button" class="be-btn be-del" tabindex="-1" data-be-tact="' + tact + '" data-be-' + key + '="' + val +
-        '" title="' + title + '" aria-label="' + title + '">✕</button>';
+        '" title="' + esc(title) + '" aria-label="' + esc(title) + '">✕</button>';
     }
     function mediaTableBody(block) {
       const m = tableModel(block);
@@ -340,20 +356,24 @@
       for (let r = 0; r < m.rows.length; r++) {              // tijelo-redovi (+ ✕ obriši red)
         grid += '<tr>';
         for (let c = 0; c < m.cols; c++) grid += '<td>' + tCell(m.rows[r][c], r, c, false) + '</td>';
-        grid += '<td class="be-tgrid-rc">' + (m.rows.length > 1 ? delBtn('delrow', 'r', r, 'Ukloni red') : '') + '</td></tr>';
+        grid += '<td class="be-tgrid-rc">' + (m.rows.length > 1
+          ? delBtn('delrow', 'r', r, t('studio.block.table.removeRow', 'Ukloni red')) : '') + '</td></tr>';
       }
       grid += '<tr class="be-tgrid-crow">';                  // red kontrola stupaca (✕ obriši stupac)
-      for (let c = 0; c < m.cols; c++) grid += '<td>' + (m.cols > 1 ? delBtn('delcol', 'c', c, 'Ukloni stupac') : '') + '</td>';
+      for (let c = 0; c < m.cols; c++) grid += '<td>' + (m.cols > 1
+        ? delBtn('delcol', 'c', c, t('studio.block.table.removeColumn', 'Ukloni stupac')) : '') + '</td>';
       grid += '<td class="be-tgrid-rc"></td></tr>';
       grid += '</tbody></table>';
       return '<div class="be-media be-media--table">' +
         '<div class="be-media__preview">' + tablePreviewHtml(block) + '</div>' +
         '<label class="be-mcheck"><input type="checkbox" data-be-tcheck="header"' + (m.hasHeader ? ' checked' : '') +
-          '> Prvi red = zaglavlje</label>' +
+          '> ' + esc(t('studio.block.table.header', 'Prvi red = zaglavlje')) + '</label>' +
         '<div class="be-tgrid-wrap">' + grid + '</div>' +
         '<div class="be-tgrid-add">' +
-          '<button type="button" class="be-tbtn" data-be-tact="addrow">＋ red</button>' +
-          '<button type="button" class="be-tbtn" data-be-tact="addcol">＋ stupac</button>' +
+          '<button type="button" class="be-tbtn" data-be-tact="addrow">' +
+            esc(t('studio.block.table.addRow', '＋ red')) + '</button>' +
+          '<button type="button" class="be-tbtn" data-be-tact="addcol">' +
+            esc(t('studio.block.table.addColumn', '＋ stupac')) + '</button>' +
         '</div></div>';
     }
     // broj stupaca modela pročitanog iz grida
