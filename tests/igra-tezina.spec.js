@@ -16,6 +16,8 @@ test.use({ reducedMotion: 'reduce' });
 test('igra (gost, staging): odgovor ide u bazu, a baza presudi isto što i ekran', async ({ page }) => {
   test.skip(!URL || !KLJUC || !URL.includes('czljmvigkgiajzjxtndq'), 'nema STAGING_* — test piše u bazu i smije samo na staging');
   test.setTimeout(60000);
+  // mjeri VJEŽBU (faza 2 upis): izazov (faza 3) se ne otvara, pa igra radi lokalno
+  await page.route(/\/rest\/v1\/rpc\/game_start_run/, (r) => r.abort());
   await page.addInitScript((o) => {
     try {
       localStorage.setItem('sokrat-cookie-consent', 'denied');

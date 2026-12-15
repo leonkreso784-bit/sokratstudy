@@ -11630,6 +11630,29 @@ body:has(.igra-page.active) .footer {
 .igra-ulaz[hidden] {
   display: none;
 }
+.igra-mjesto-dana {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, #4f46e5 8%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
+  }
+}
+.igra-mjesto-dana-tekst {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-ink-0);
+}
+.igra-mjesto-dana-opis {
+  margin: 0;
+  font-size: .86rem;
+  line-height: 1.4;
+  color: var(--color-ink-2);
+}
 :root[data-bez~="zamucenja"] * {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

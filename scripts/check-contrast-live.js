@@ -173,6 +173,8 @@ const MJERA = function () {
   for (const ruta of stranice) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) {} });
+    // igra: bez RPC-ova — mjera ne smije otvarati izazov na produkciji (lokalna vježba ima isti ekran)
+    await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
     await page.goto(BAZA + ruta, { waitUntil: 'domcontentloaded' });
     /* ⚠️ Fiksno čekanje NIJE dovoljno otkad načini učenja stižu paketom (`js/loader.js`):
        ruta lekcije prvo skine paket, pa tek onda gradivo. Zastor `#studyLoading` je izričit

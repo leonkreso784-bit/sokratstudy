@@ -204,11 +204,62 @@
   }
 
   // ── 2) IGRA ────────────────────────────────────────────────────────────────────────────────
+  // ── dnevni izazov (faza 3): pitanja, vrijeme, km i živote vodi SERVER ──────────────────────
+  // Klijent šalje samo TEKST odabranog odgovora. Bez klijenta, bez mreže ili kad server odbije
+  // (npr. SQL faze 3 još nije na bazi) igra pada na lokalnu vježbu iz faze 1 — nikad na grešku.
+  function rpcIgre(ime, args, rokMs) {
+    var c = klijent();
+    if (!c) return Promise.reject(new Error('bez_klijenta'));
+    var upit = Promise.resolve(c.rpc(ime, args)).then(function (res) {
+      if (res && res.error) throw res.error;
+      return res ? res.data : null;
+    });
+    var rok = new Promise(function (_, ne) { setTimeout(function () { ne(new Error('rok')); }, rokMs || 6000); });
+    return Promise.race([upit, rok]);
+  }
+  /** Klijent stiže ASINKRONO (SDK s CDN-a, `SokratAuth.init`); izravan dolazak na `#/igra/<predmet>`
+   *  bi ga inače uvijek zatekao praznog i tiho pao na vježbu. Čeka se najviše 3 s. */
+  function cekajKlijenta(ms) {
+    return new Promise(function (ok) {
+      var do_ = Date.now() + ms;
+      (function provjeri() {
+        if (klijent()) return ok(true);
+        if (typeof SokratAuth === 'undefined' || Date.now() > do_) return ok(false);
+        setTimeout(provjeri, 100);
+      })();
+    });
+  }
+  function zapocniIzazov(sid) {
+    return cekajKlijenta(3000).then(function () {
+      return rpcIgre('game_start_run', { p_subject: sid }, 4000);
+    }).then(function (d) {
+      return d && d.run ? d : null;
+    }).catch(function () { return null; });
+  }
+
   function zapocni(sid) {
     ocisti();
     root.innerHTML = '';
     root.appendChild(el('p', 'igra-ucitavanje', t('igra.loading')));
-    Promise.all([bazenPredmeta(sid).then(function (b) { return tezineIzBaze(sid, b); }), ucitajKartu()]).then(function (r) {
+    Promise.all([zapocniIzazov(sid), ucitajKartu()]).then(function (r) {
+      var run = r[0];
+      if (!run) return zapocniLokalno(sid);
+      igra = { sid: sid, server: run, pitanje: null,
+        stanje: { km: run.km || 0, zivoti: run.zivoti, broj: run.broj || 0, tocnih: 0, gotovo: false, povijest: [] } };
+      kamera = { x: karta.ruta[0].x, y: karta.ruta[0].y, zoom: ZOOM_PRATI, km: igra.stanje.km };
+      crtajKostur();
+      sljedecePitanje();
+    }).catch(prikaziGresku);
+  }
+  function prikaziGresku(e) {
+    console.warn('[igra]', e);
+    root.innerHTML = '';
+    root.appendChild(el('p', 'igra-ucitavanje', t('igra.loadError')));
+  }
+
+  /** Vježba (faza 1): pitanja iz gradiva u pregledniku, km broji jezgra. */
+  function zapocniLokalno(sid) {
+    return Promise.all([bazenPredmeta(sid).then(function (b) { return tezineIzBaze(sid, b); }), ucitajKartu()]).then(function (r) {
       var bazen = r[0];
       if (bazen.length < MIN_BAZEN) { crtajPremalo(sid, bazen.length); return; }
       var sjeme = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
@@ -216,10 +267,6 @@
       kamera = { x: karta.ruta[0].x, y: karta.ruta[0].y, zoom: ZOOM_PRATI, km: 0 };
       crtajKostur();
       sljedecePitanje();
-    }).catch(function (e) {
-      console.warn('[igra]', e);
-      root.innerHTML = '';
-      root.appendChild(el('p', 'igra-ucitavanje', t('igra.loadError')));
     });
   }
 
@@ -443,6 +490,16 @@
   }
 
   function sljedecePitanje() {
+    if (igra.server) {
+      rpcIgre('game_next_question', { p_run: igra.server.run }).then(function (d) {
+        if (!d || d.gotovo) { igra.stanje.gotovo = true; zavrsi(); return; }
+        var p = { kljuc: d.pitanje, q: { question: d.pitanje, options: d.opcije || [] } };
+        igra.pitanje = p;
+        igra.preostalo = typeof d.preostalo_ms === 'number' ? d.preostalo_ms : J.ROK_MS;
+        crtajPitanje(p, d.razina || J.razinaNa(igra.stanje.km, karta.dionice, karta.ruta));
+      }).catch(prikaziGresku);
+      return;
+    }
     var s = igra.stanje;
     var r = J.razinaNa(s.km, karta.dionice, karta.ruta);
     var pohrana = citaj();
@@ -469,17 +526,20 @@
     traka.appendChild(punjenje);
     pl.appendChild(traka);
     var tekst = el('p', 'igra-pitanje', p.q.question);
+    tekst.dataset.izvor = p.q.question;   // izvorni tekst (KaTeX poslije prepiše textContent)
     pl.appendChild(tekst);
     var opcije = el('div', 'igra-opcije');
     // miješanje odgovora istim slučajem igre (pravilo sheme: bitan je indeks PRIJE miješanja)
     var red = p.q.options.map(function (_, i) { return i; });
-    for (var i = red.length - 1; i > 0; i--) { var j = Math.floor(igra.slucaj() * (i + 1)); var x = red[i]; red[i] = red[j]; red[j] = x; }
+    // izazov: odgovore je izmiješao SERVER (isti red pri ponovnom učitavanju), ovdje se ne dira
+    if (!igra.server) for (var i = red.length - 1; i > 0; i--) { var j = Math.floor(igra.slucaj() * (i + 1)); var x = red[i]; red[i] = red[j]; red[j] = x; }
     var gumbi = [];
     red.forEach(function (idx) {
       var b = el('button', 'igra-opcija', String(p.q.options[idx]));
       b.type = 'button';
       b.addEventListener('click', function () { odgovori(idx, gumbi); });
       b.dataset.idx = String(idx);
+      b.dataset.tekst = String(p.q.options[idx]);   // izvorni tekst: KaTeX poslije prepiše textContent
       gumbi.push(b);
       opcije.appendChild(b);
     });
@@ -492,7 +552,10 @@
     igra.pocetak = performance.now();
     // vrijeme se mjeri satom, traka je samo prikaz (CSS animacija)
     punjenje.style.animationDuration = (J.ROK_MS / 1000) + 's';
-    igra.tajmer = setTimeout(function () { odgovori(-1, gumbi); }, J.ROK_MS + 50);
+    var rok = igra.server ? Math.max(0, igra.preostalo) : J.ROK_MS;
+    // nastavljeno pitanje (ponovno učitavanje): traka kreće od već potrošenog dijela
+    if (rok < J.ROK_MS) punjenje.style.animationDelay = -((J.ROK_MS - rok) / 1000) + 's';
+    igra.tajmer = setTimeout(function () { odgovori(-1, gumbi); }, rok + 50);
     // fokus na PLOČU, ne na prvi odgovor: fokusiran odgovor izgleda kao već odabran (Tab vodi dalje)
     pl.tabIndex = -1;
     pl.focus({ preventScroll: true });
@@ -502,6 +565,7 @@
     if (!igra || igra.odgovoreno === igra.pitanje) return;
     igra.odgovoreno = igra.pitanje;
     clearTimeout(igra.tajmer);
+    if (igra.server) { odgovoriServeru(idx, gumbi); return; }
     var p = igra.pitanje;
     var ms = idx < 0 ? J.ROK_MS + 1 : performance.now() - igra.pocetak;
     var r = J.razinaNa(igra.stanje.km, karta.dionice, karta.ruta);
@@ -524,14 +588,41 @@
     poh.nedavno[igra.sid] = nd.slice(-NEDAVNO_MAX);
     spremi(poh);
 
-    setTimeout(function () {
+    setTimeout(function () { prikaziPresudu(prije, zadnji, r, idx, String(p.q.options[p.q.correct])); }, 650);
+  }
+
+  /** Izazov: presudu, km i živote vraća server; ekran samo prikazuje. */
+  function odgovoriServeru(idx, gumbi) {
+    var p = igra.pitanje;
+    var odabrano = idx < 0 ? null : String(p.q.options[idx]);
+    gumbi.forEach(function (b) { b.disabled = true; });
+    var tr = dom.ploca.querySelector('.igra-rok-traka');
+    if (tr) tr.style.animationPlayState = 'paused';
+    var cekaj = new Promise(function (ok) { setTimeout(ok, 650); });
+    Promise.all([rpcIgre('game_answer', { p_run: igra.server.run, p_odgovor: odabrano }), cekaj]).then(function (r) {
+      var d = r[0];
+      gumbi.forEach(function (b) {
+        if (b.dataset.tekst === String(d.tocan)) b.classList.add('je-tocan');
+        else if (Number(b.dataset.idx) === idx) b.classList.add('je-kriv');
+      });
+      var prije = igra.stanje.km;
+      var zadnji = { kljuc: p.kljuc, razina: d.razina, tocno: d.tocno, ms: d.ms, km: d.km_dobio };
+      igra.stanje = { km: d.km, zivoti: d.zivoti, broj: d.broj, tocnih: d.tocnih, gotovo: d.gotovo,
+        povijest: igra.stanje.povijest.concat([zadnji]) };
+      if (d.gotovo) igra.mjesto = d.mjesto || null;
+      setTimeout(function () { prikaziPresudu(prije, zadnji, d.razina, idx, String(d.tocan)); }, 350);
+    }).catch(prikaziGresku);
+  }
+
+  function prikaziPresudu(prije, zadnji, r, idx, tocanTekst) {
+    (function () {
       dom.ploca.innerHTML = '';
       dom.ploca.className = 'igra-ploca igra-ploca--odgovor ' + (zadnji.tocno ? 'je-tocno' : 'je-krivo');
       var naslov = zadnji.tocno ? fmt('igra.rightKm', { km: zadnji.km }) : (idx < 0 ? t('igra.timeout') : t('igra.wrong'));
       dom.ploca.appendChild(el('p', 'igra-presuda', naslov));
       dom.ploca.appendChild(el('p', 'igra-presuda-opis', zadnji.tocno
         ? fmt('igra.speed', { s: dec(zadnji.ms / 1000), x: dec(J.brzina(zadnji.ms), J.brzina(zadnji.ms) % 1 ? (J.brzina(zadnji.ms) * 10 % 1 ? 2 : 1) : 0) })
-        : fmt('igra.correctWas', { odg: String(p.q.options[p.q.correct]) })));
+        : fmt('igra.correctWas', { odg: tocanTekst })));
       var dalje = el('button', 'igra-gumb', igra.stanje.gotovo ? t('igra.end') : t('igra.next'));
       dalje.type = 'button';
       dalje.addEventListener('click', function () { igra.stanje.gotovo ? zavrsi() : sljedecePitanje(); });
@@ -541,7 +632,7 @@
       pokaziOblacic(igra.stanje.broj, r, zadnji);
       osvjeziVrh();
       putuj(prije, igra.stanje.km, ZOOM_PRATI, zadnji.tocno ? trajanjeLeta(zadnji.km) : 0, function () { osvjeziVrh(); dalje.focus({ preventScroll: true }); });
-    }, 650);
+    })();
   }
 
   function pokaziOblacic(n, r, z) {
@@ -612,6 +703,7 @@
     pl.appendChild(el('h2', 'igra-kraj-mjesto', cilj && s.km >= cilj.km ? fmt('igra.reachedGoal', { ime: cilj.ime }) : fmt('igra.reached', { ime: o.ovdje.ime })));
     pl.appendChild(el('p', 'igra-kraj-opis', fmt('igra.summary', { km: km, n: s.broj, tocnih: s.tocnih }) + ' ' +
       (novi ? t('igra.newBest') : fmt('igra.bestWas', { km: stari }))));
+    if (igra.server) pl.appendChild(crtajMjesto());
     var red = el('div', 'igra-gumbi');
     var ponovi = el('button', 'igra-gumb igra-gumb--drugi', t('igra.replay'));
     ponovi.type = 'button';
@@ -628,6 +720,27 @@
     pl.appendChild(drugi);
     putuj(s.km, s.km, pregledZoom(), 1200);
     opet.focus({ preventScroll: true });
+  }
+
+  /** Kraj izazova: prijavljeni vidi svoje mjesto danas, gost gdje BI bio (i kako da ostane). */
+  function crtajMjesto() {
+    var w = el('div', 'igra-mjesto-dana');
+    var m = igra.mjesto;
+    if (igra.server.gost) {
+      if (m) w.appendChild(el('p', 'igra-mjesto-dana-tekst', fmt('igra.wouldBe', { n: m.mjesto, od: m.od })));
+      w.appendChild(el('p', 'igra-mjesto-dana-opis', t('igra.guestNote')));
+      var prijava = el('button', 'igra-gumb', t('igra.signInToStay'));
+      prijava.type = 'button';
+      prijava.addEventListener('click', function () {
+        if (typeof SokratAuth !== 'undefined' && SokratAuth.openModal) SokratAuth.openModal();
+      });
+      w.appendChild(prijava);
+    } else if (igra.server.izazov) {
+      if (m) w.appendChild(el('p', 'igra-mjesto-dana-tekst', fmt('igra.rankToday', { n: m.mjesto, od: m.od })));
+    } else {
+      w.appendChild(el('p', 'igra-mjesto-dana-opis', t('igra.practiceNote')));
+    }
+    return w;
   }
 
   function ponoviPut() {

@@ -253,6 +253,8 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
             } catch (e) { break; }
         }
     } else if (ime === 'igra:pitanje') {
+        // RPC-ovi igre blokirani: mjera telefona ne smije otvarati izazov na PRODUKCIJI (faza 3)
+        await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
         // Predmet iz KATALOGA, ne zakucan: prvi koji ima dovoljno pitanja za igru (ostali
         // pokažu „premalo pitanja", što je drugi ekran). Najviše šest pokušaja.
         const ids = await page.evaluate(() => (SOKRAT_CATALOG.subjects || []).map((k) => k.id).slice(0, 6));

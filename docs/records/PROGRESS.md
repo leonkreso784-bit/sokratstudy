@@ -14,6 +14,11 @@ testirano, što slijedi.
   `_igra_je_racun` == `SokratIgra.jeRacun` na 29 predmeta stagingu (izmjereno).
 - `npm run test:igra-izazov` **20/20** na stagingu. **Leon:** na ljestvici ime = `handle` ako postoji, inače „Igrač".
   Lažni korisnici odbijeni (ADR-045); prijedlog: brojati i goste („N igara danas") + označen pejsmejker.
+- **3/2 klijent:** `#/igra/<predmet>` otvara **dnevni izazov** (server vodi pitanja, vrijeme, km, živote); bez klijenta /
+  baze / kad server odbije → lokalna vježba (faza 1). Kraj: prijavljeni „danas si N. od M", gost „bio bi N." + prijava.
+  Klijent stiže asinkrono → čeka se do 3 s (inače izravan dolazak uvijek pada na vježbu — uhvaćeno testom).
+  `tests/igra-izazov.spec.js` (staging) zelen, obrnuto: km mimo servera pada. ⚠️ `igra.spec`, mjera telefona i
+  `check:contrast:live` **blokiraju RPC-ove igre** — inače bi kao gost pisali u PRODUKCIJU.
 
 ## 2026-12-15 (OPUS, popodne) — IGRA faza 2 „PRAVA TEŽINA" (grana `feat/igra-faza-2`)
 

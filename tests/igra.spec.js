@@ -12,6 +12,10 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ reducedMotion: 'reduce' });
 
+// ⚠️ RPC-ovi igre se BLOKIRAJU: čim je SQL faze 3 na bazi, igra bi kao gost otvorila izazov i pisala
+// u PRODUKCIJU. Ovdje se mjeri lokalna vježba (rezerva); izazov mjeri `igra-izazov.spec.js` na stagingu.
+const bezBazeIgre = (page) => page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
+
 /** Izvorni indeks točnog odgovora za pitanje koje je trenutno na ploči. */
 async function tocanIndeks(page, sid) {
   return page.evaluate(async (s) => {
@@ -37,6 +41,7 @@ const polozaj = (page) => page.evaluate(() => {
 
 test('igra: izbor → pitanje → karta → kraj nakon 3 života → ponovi put', async ({ page }) => {
   test.setTimeout(90000);
+  await bezBazeIgre(page);
   await page.addInitScript(() => {
     try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); } catch (e) {}
   });
@@ -110,6 +115,7 @@ test('igra: izbor → pitanje → karta → kraj nakon 3 života → ponovi put'
 
 // Leon 15.12.: igra mora imati ulaz na POČETNOJ stranici. Klik s naslovnice vodi na izbor predmeta.
 test('igra: ulaz s naslovnice vodi na izbor predmeta', async ({ page }) => {
+  await bezBazeIgre(page);
   await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) {} });
   await page.goto('/');
   const ulaz = page.locator('#landing-page #landingIgra');
