@@ -27,6 +27,30 @@
       "destination": "https://naxjubnedhrbhsuasayu.supabase.co/functions/v1/mcp/:put*"
     },
     {
+      "source": "/.well-known/oauth-protected-resource",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "eq": "www.sokratstudy.com"
+          }
+        }
+      ],
+      "destination": "https://naxjubnedhrbhsuasayu.supabase.co/functions/v1/mcp/oauth-protected-resource"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/mcp",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "eq": "www.sokratstudy.com"
+          }
+        }
+      ],
+      "destination": "https://naxjubnedhrbhsuasayu.supabase.co/functions/v1/mcp/oauth-protected-resource"
+    },
+    {
       "source": "/mcp",
       "has": [
         {
@@ -45,6 +69,26 @@
         }
       ],
       "destination": "https://czljmvigkgiajzjxtndq.supabase.co/functions/v1/mcp/:put*"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "has": [
+        {
+          "type": "host",
+          "value": "^studymaster-git-feat-[a-z0-9-]+-leon-kresos-projects\\.vercel\\.app$"
+        }
+      ],
+      "destination": "https://czljmvigkgiajzjxtndq.supabase.co/functions/v1/mcp/oauth-protected-resource"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/mcp",
+      "has": [
+        {
+          "type": "host",
+          "value": "^studymaster-git-feat-[a-z0-9-]+-leon-kresos-projects\\.vercel\\.app$"
+        }
+      ],
+      "destination": "https://czljmvigkgiajzjxtndq.supabase.co/functions/v1/mcp/oauth-protected-resource"
     }
   ],
   "headers": [
