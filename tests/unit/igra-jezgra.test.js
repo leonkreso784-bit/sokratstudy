@@ -1,0 +1,75 @@
+/* eslint-disable no-console */
+// ===== IGRA „Od Lovrana do Dubrovnika" — pravila (js/igra-jezgra.js) =====
+// Pokreni: node tests/unit/igra-jezgra.test.js
+//
+// ZAŠTO: pravila igre su ono što će ljestvica (plan/IGRA.md faza 3) prenijeti u bazu. Ako se
+// pomaknu tiho, rezultati prije i poslije promjene nisu usporedivi.
+
+const I = require('../../js/igra-jezgra.js');
+
+let failed = 0;
+let ukupno = 0;
+const tvrdi = (uvjet, ime) => {
+  ukupno++;
+  if (uvjet) console.log('  ✅ ' + ime);
+  else { failed++; console.log('  ❌ ' + ime); }
+};
+
+console.log('\n=== igra: pravila ===\n');
+
+// km i brzina
+tvrdi(I.km({ razina: 1, tocno: true, ms: 4000 }) === Math.round(12 * 1.3), 'lako, brzo (≤ 5 s) = 12 × 1,3');
+tvrdi(I.km({ razina: 4, tocno: true, ms: 10000 }) === Math.round(50 * 1.15), 'najteže, ≤ 12 s = 50 × 1,15');
+tvrdi(I.km({ razina: 3, tocno: true, ms: 19999 }) === 35, 'teško, sporo ali u roku = 35');
+tvrdi(I.km({ razina: 4, tocno: false, ms: 1000 }) === 0, 'krivo = 0 km');
+tvrdi(I.km({ razina: 4, tocno: true, ms: 20001 }) === 0, 'točno ali iza roka = 0 km');
+tvrdi(I.km({ razina: 4, tocno: true, ms: 1000 }) > I.km({ razina: 1, tocno: true, ms: 1000 }), 'teže pitanje nosi dalje');
+
+// životi i kraj
+let s = I.nova();
+tvrdi(s.zivoti === 3 && !s.gotovo, 'nova igra: 3 života');
+s = I.odgovor(s, { razina: 1, tocno: true, ms: 3000 });
+s = I.odgovor(s, { razina: 1, tocno: false, ms: 3000 });
+s = I.odgovor(s, { razina: 1, tocno: true, ms: 25000 });
+tvrdi(s.zivoti === 1 && !s.gotovo && s.broj === 3 && s.tocnih === 1, 'krivo i isteklo vrijeme oduzimaju po život');
+const prije = s;
+s = I.odgovor(s, { razina: 2, tocno: false, ms: 1000 });
+tvrdi(s.gotovo && s.zivoti === 0, 'treći gubitak = kraj igre');
+tvrdi(I.odgovor(s, { razina: 4, tocno: true, ms: 1000 }) === s, 'nakon kraja odgovor ništa ne mijenja');
+tvrdi(prije.zivoti === 1, 'odgovor ne mijenja staro stanje (vraća novo)');
+
+// ruta, položaj, dionice
+const ruta = [
+  { x: 0, y: 0, km: 0, ime: 'Lovran' }, { x: 10, y: 0, km: 100, ime: 'Krk' },
+  { x: 10, y: 10, km: 200, ime: 'Zadar' }, { x: 20, y: 10, km: 300, ime: 'Split' }, { x: 30, y: 10, km: 400, ime: 'Dubrovnik' }
+];
+const dionice = [{ do: 'Krk', razina: 1 }, { do: 'Zadar', razina: 2 }, { do: 'Split', razina: 3 }, { do: null, razina: 4 }];
+tvrdi(I.razinaNa(0, dionice, ruta) === 1 && I.razinaNa(99.9, dionice, ruta) === 1, 'do Krka: razina 1');
+tvrdi(I.razinaNa(100, dionice, ruta) === 2 && I.razinaNa(250, dionice, ruta) === 3, 'Krk–Zadar 2, Zadar–Split 3');
+tvrdi(I.razinaNa(5000, dionice, ruta) === 4, 'iza Splita i daleko iza cilja: najteže');
+const p = I.polozaj(150, ruta);
+tvrdi(p.x === 10 && p.y === 5 && p.i === 1, 'položaj se interpolira između točaka');
+const iza = I.polozaj(470, ruta);
+tvrdi(iza.x === 30 && iza.iza === 70, 'iza kraja rute stoji na zadnjoj točki, a km iza se broje');
+
+// generator
+const bazen = [];
+for (let r = 1; r <= 4; r++) for (let n = 0; n < 5; n++) bazen.push({ kljuc: r + '-' + n, razina: r });
+const slijed = (sjeme) => {
+  const sl = I.rng(sjeme); const uIgri = {}; const out = [];
+  for (let k = 0; k < 5; k++) { const q = I.sljedece(bazen, 2, uIgri, {}, sl); uIgri[q.kljuc] = true; out.push(q.kljuc); }
+  return out;
+};
+tvrdi(slijed(42).join() === slijed(42).join(), 'isto sjeme = isti slijed');
+tvrdi(slijed(42).join() !== slijed(43).join(), 'drugo sjeme = drugi slijed');
+tvrdi(new Set(slijed(7)).size === 5 && slijed(7).every((k) => k[0] === '2'), 'bez ponavljanja u igri, unutar razine');
+const sviIz2 = {}; bazen.filter((q) => q.razina === 2).forEach((q) => { sviIz2[q.kljuc] = true; });
+const sl6 = I.sljedece(bazen, 2, sviIz2, {}, I.rng(1));
+tvrdi(sl6 && sl6.razina === 1, 'potrošena razina → najprije niža');
+const nedavno = { '3-0': true, '3-1': true, '3-2': true, '3-3': true };
+const svjez = I.sljedece(bazen, 3, {}, nedavno, I.rng(9));
+tvrdi(svjez.kljuc === '3-4', 'nedavno viđeno se preskače dok ima svježeg');
+tvrdi(I.sljedece([], 2, {}, {}, I.rng(1)) === null, 'prazan bazen = null');
+
+console.log(`\n${failed ? '❌' : '✅'} ${ukupno - failed}/${ukupno} prošlo`);
+process.exit(failed ? 1 : 0);
