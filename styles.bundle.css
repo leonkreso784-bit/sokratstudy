@@ -11480,6 +11480,11 @@ button.igra-predmet {
 .igra-ploca > * {
   flex-shrink: 0;
 }
+@media (orientation: portrait) and (max-height: 640px) {
+  .igra-ploca {
+    max-height: calc(100% - 88px);
+  }
+}
 @media (orientation: landscape) and (max-height: 520px) {
   .igra-ploca {
     left: auto;
