@@ -76,7 +76,7 @@ const EKRANI = [
 /** Stranice koje vidi ODJAVLJEN posjetitelj + četiri načina učenja. */
 /** IGRA (plan/IGRA.md): `igra` = izbor predmeta, `igra:pitanje` = karta + ploča s pitanjem (cijeli ekran,
  *  vlastita visina iz JS-a — upravo ono što se na telefonu zna preliti). */
-const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje'];
+const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'rokovi'];
 /** ⚠️ `progress` je dodan u C5a/4 (2026-08-30). Do tada je bio JEDINA C5a površina bez mjere
  *  na telefonu — a nije „samo još jedan tab": nosi jedini SVG koji se skalira (`.big-progress-circle`)
  *  i jedini popis koji crta JavaScript iz sadržaja (`.category-bar`, boja iz kataloga). */

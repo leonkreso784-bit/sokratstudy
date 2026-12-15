@@ -138,7 +138,7 @@ function navigateTo(page, data = {}) {
     pauzirajHover();
 
     if (typeof window.zaustaviIgru === 'function') window.zaustaviIgru();   // tajmer pitanja ne smije trčati iza druge stranice
-    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page').forEach(p => {
+    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page').forEach(p => {
         p.classList.remove('active');
     });
 
@@ -195,6 +195,14 @@ function navigateTo(page, data = {}) {
             closeSidebar();
             SokratLoad.paket('igra')
                 .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject); })
+                .catch(pakerPao);
+            break;
+        case 'rokovi':
+            // ROKOVI / MOJ STUDIJ / MERLIN: samo za prijavljene (odjavljen vidi poziv na prijavu). Podstranica = tab.
+            document.getElementById('rokovi-page').classList.add('active');
+            closeSidebar();
+            SokratLoad.paket('rokovi')
+                .then(function () { if (typeof window.initRokovi === 'function') window.initRokovi(data.tab); })
                 .catch(pakerPao);
             break;
         case 'profile':
@@ -266,6 +274,7 @@ function routeFor(page, data) {
         case 'browse':    return '#/subjects';
         case 'about':     return '#/about';
         case 'materials': return MATERIALS_ROUTE;
+        case 'rokovi':    return d.tab && d.tab !== 'rokovi' ? '#/rokovi/' + enc(d.tab) : '#/rokovi';
         case 'igra':      return d.subject ? '#/igra/' + enc(d.subject) : '#/igra';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
         case 'study': {
@@ -291,6 +300,9 @@ function parseRoute(hash) {
     if (parts[0] === 'subjects' && parts.length === 1) return { page: 'browse', data: {} };
     if (parts[0] === 'about' && parts.length === 1) return { page: 'about', data: {} };
     if (parts[0] === 'materials' && parts.length === 1) return { page: 'materials', data: {} };
+    if (parts[0] === 'rokovi' && parts.length <= 2 && (!parts[1] || parts[1] === 'studij' || parts[1] === 'merlin')) {
+        return { page: 'rokovi', data: parts[1] ? { tab: parts[1] } : {} };
+    }
     if (parts[0] === 'igra' && parts.length <= 2) return { page: 'igra', data: parts[1] ? { subject: parts[1] } : {} };
 
     if (parts[0] === 'subject' && parts[1]) {
@@ -508,6 +520,7 @@ function nazivStranice(page, nav) {
         case 'materials': return _pt('materials.title', 'My materials');
         case 'profile':   return _pt('profile.title', 'My Profile');
         case 'about':     return _pt('topbar.about', 'About');
+        case 'rokovi':    return _pt('rokovi.title', 'Deadlines');
         case 'lessons':   return _nazivPredmeta(nav && nav.subject) || _pt('topbar.subject', 'Subject');
         case 'study':     return _nazivLekcije(nav && nav.subject, nav && nav.lesson)
                               || _nazivPredmeta(nav && nav.subject)
@@ -767,8 +780,17 @@ function initMaterialsEntries() {
     if (typeof SokratAuth !== 'undefined') {
         SokratAuth.onChange(function () {
             if (AppState.nav.page === 'materials' && window.SokratMaterials) SokratMaterials.renderPage();
+            osvjeziUlazRokovi();
         });
+        osvjeziUlazRokovi();
     }
+}
+
+/** Ulaz u Rokove na naslovnici vide samo prijavljeni (Merlin u oblaku je vezan uz račun). */
+function osvjeziUlazRokovi() {
+    const ulaz = document.getElementById('landingRokovi');
+    if (!ulaz) return;
+    ulaz.hidden = !(typeof SokratAuth !== 'undefined' && SokratAuth.getUser && SokratAuth.getUser());
 }
 
 // ========== SIDEBAR ==========

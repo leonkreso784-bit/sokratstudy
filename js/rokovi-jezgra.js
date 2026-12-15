@@ -310,6 +310,6 @@
     courseLabel: courseLabel, md5: md5, currentYear: currentYear, yearOptions: yearOptions, launchUrl: launchUrl,
     isOwnLaunchAnswer: isOwnLaunchAnswer, pendingFresh: pendingFresh
   };
-  root.SokratRokovi = api;
+  if (root) root.SokratRokovi = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);
