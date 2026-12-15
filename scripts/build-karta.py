@@ -78,8 +78,36 @@ def dp(t, eps):
     return [t[i] for i in sorted(zadrzi)]
 
 
-def put_svg(tocke, zatvori):
-    return 'M' + ' '.join(f'{x:.2f},{y:.2f}' for x, y in tocke) + ('Z' if zatvori else '')
+def _broj(v):
+    """Najkraći zapis broja: `0.5` → `.5`, `-0.25` → `-.25`, `3.0` → `3`."""
+    s = f'{v:.2f}'.rstrip('0').rstrip('.')
+    if s in ('', '-0', '-'):
+        return '0'
+    return s.replace('0.', '.', 1) if s.startswith('0.') else s.replace('-0.', '-.', 1)
+
+
+def put_svg(tocke, zatvori, q=0.01):
+    """SVG put s RELATIVNIM pomacima (`m x y l dx dy…`): pomak je kraći od apsolutne koordinate.
+    Točke se prvo poravnaju na mrežu `q` (jedinice karte), pa se pomaci računaju iz POravnatih
+    vrijednosti → nema nakupljanja greške zaokruživanja duž dugog lanca. Na telefonu je 1 jedinica
+    ≈ 7 px (ZOOM_PRATI u `js/igra.js`), pa q = 0,05 griješi najviše 0,2 px."""
+    m = [(round(x / q), round(y / q)) for x, y in tocke]
+    bez = [m[0]]
+    for p in m[1:]:
+        if p != bez[-1]:
+            bez.append(p)
+    m = bez
+    if len(m) < 2:
+        return ''
+    dio = lambda v: _broj(v * q)
+    spoj = lambda a, b: a + ('' if b.startswith('-') else ' ') + b
+    izl = 'M' + spoj(dio(m[0][0]), dio(m[0][1])) + 'l'
+    prvi = True
+    for (ax, ay), (bx, by) in zip(m, m[1:]):
+        par = spoj(dio(bx - ax), dio(by - ay))
+        izl = izl + par if prvi or par.startswith('-') else izl + ' ' + par
+        prvi = False
+    return izl + ('z' if zatvori else '')
 
 
 # ── 1) OBALA: OSM `natural=coastline` → zatvoreni poligoni kopna, odrezani okvirom ─────────────
@@ -208,14 +236,59 @@ def obala():
 
 # ── 2) CESTE i IMENA ───────────────────────────────────────────────────────────────────────────
 def ceste():
-    el = overpass('ceste', '[out:json][timeout:300];way["highway"~"^(motorway|trunk|primary)$"]BBOX;out geom;')['elements']
-    izl = {'brze': [], 'glavne': []}
-    for w in el:
-        c = w.get('tags', {}).get('highway')
-        t = dp([proj(g['lon'], g['lat']) for g in w['geometry']], 0.05 if c != 'primary' else 0.1)
-        if len(t) >= 2:
-            izl['glavne' if c == 'primary' else 'brze'].append(put_svg(t, False))
-    return {k: ''.join(v) for k, v in izl.items()}
+    """Glavne i brze ceste. Sirovi OSM ima ~22 000 komadića (cesta se lomi na svakom mostu,
+    raskrižju, promjeni oznake), a svaki je bio zaseban `M` s ponovljenim krajem → ~650 KB.
+    Dva koraka, nijedan se na 393 px ne vidi (provjereno snimkom prije/poslije, 2026-12-15):
+      1. komadići iste klase SPAJAJU se u duge lance preko zajedničkog čvora, pa tek onda
+         Douglas–Peucker (na lancu, ne na komadiću od tri točke);
+      2. odrezak kraći od 0,4 jedinice (< 3 px) bez veze s ičim se ne crta.
+    ⚠️ Izbacivanje drugog kolnika autoceste (`oneway`) je ISPROBANO i odbačeno: kolnici se lome
+    na različitim mjestima, pa su na preklopu ispadala oba → autocesta isprekidana na ekranu,
+    a nakon koraka 1 je ušteda bila ~2 KB."""
+    el = [w for w in overpass('ceste', '[out:json][timeout:300];way["highway"~"^(motorway|trunk|primary)$"]BBOX;out geom;')['elements']
+          if w.get('type') == 'way' and len(w.get('geometry', [])) >= 2]
+    izl = {}
+    for klasa, uvjet, eps in (('brze', lambda c: c != 'primary', 0.08), ('glavne', lambda c: c == 'primary', 0.12)):
+        ways = [w for w in el if uvjet(w['tags'].get('highway'))]
+        zadrzani = [(w['nodes'][0], w['nodes'][-1], [proj(g['lon'], g['lat']) for g in w['geometry']]) for w in ways]
+        # spajanje u lance preko zajedničkog krajnjeg čvora (smjer nije bitan za crtanje)
+        po_cvoru = {}
+        for i, (a, b, _) in enumerate(zadrzani):
+            po_cvoru.setdefault(a, []).append(i)
+            po_cvoru.setdefault(b, []).append(i)
+        iskoristeno, lanci = set(), []
+
+        def produzi(lanac, kraj):
+            while True:
+                sljedeci = next((j for j in po_cvoru.get(kraj, []) if j not in iskoristeno), None)
+                if sljedeci is None:
+                    return lanac
+                iskoristeno.add(sljedeci)
+                a, b, t = zadrzani[sljedeci]
+                if a == kraj:
+                    lanac += t[1:]
+                    kraj = b
+                else:
+                    lanac += list(reversed(t))[1:]
+                    kraj = a
+        for i, (a, b, t) in enumerate(zadrzani):
+            if i in iskoristeno:
+                continue
+            iskoristeno.add(i)
+            naprijed = produzi(list(t), b)
+            natrag = produzi([], a)
+            lanci.append(list(reversed(natrag)) + naprijed if natrag else naprijed)
+        dijelovi, tocaka = [], 0
+        for lanac in lanci:
+            duljina = sum(math.dist(lanac[k - 1], lanac[k]) for k in range(1, len(lanac)))
+            if duljina < 0.4:
+                continue
+            t = dp(lanac, eps)
+            tocaka += len(t)
+            dijelovi.append(put_svg(t, False, 0.05))
+        izl[klasa] = ''.join(dijelovi)
+        print(f'ceste/{klasa}: {len(ways)} komada → {len(dijelovi)} lanaca, {tocaka} točaka')
+    return izl
 
 
 def mjesta():

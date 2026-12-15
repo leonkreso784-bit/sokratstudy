@@ -42,7 +42,7 @@
 - [ ] `npm run test:responsive` → Playwright, default (odjavljena) suita na iPhone profilima.
       ⚠️ **Puni skup lokalno samo prije `main`-a** — po cigli ciljano, v. [Koji testovi kada](#koji-testovi-kada-leon-2026-10-11).
 - [ ] `npm run test:authed` → pozitivan admin-put (v. odjeljak niže).
-- [ ] `npm run check:contrast:live` → kontrast kakav se STVARNO iscrta (4 teme × **13** ruta;
+- [ ] `npm run check:contrast:live` → kontrast kakav se STVARNO iscrta (4 teme × **19** ruta;
       `exercises` i `blind-map` dodani u C5b/0 — `te2` ih nema, pa ih brana dotad nije vidjela).
       ⚠️ Nije isto što i `check:contrast`: onaj čita **parove tokena** i ne zna KORISTI li ih CSS.
       Povod (BUG-035): `color: white` zakucan u modulu davao je **1.13** u zadanoj temi, a

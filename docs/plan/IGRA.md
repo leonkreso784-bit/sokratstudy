@@ -66,7 +66,8 @@ pitanje, karta s animacijom, kraj puta)
 9. **Rekord** po predmetu u `localStorage`; i18n HR/EN kroz `js/i18n.js` (`check:i18n`).
 10. **Brane:** ✅ unit `tests/unit/igra-jezgra.test.js` (22 tvrdnje: bodovanje, životi, dionice, položaj, generator) ·
    ✅ `tests/phone.spec.js` mjeri `igra` i `igra:pitanje` na 320/393/430 px i polegnuto (osnovica ostaje prazna) ·
-   ⏳ `check:contrast:live` još ne zna rutu `#/igra`.
+   ✅ `check:contrast:live` mjeri `#/igra` i `#/igra/te2` (4 teme, 0 nalaza) ·
+   ✅ `tests/igra.spec.js` — cijeli tok kroz sučelje: izbor → točan odgovor (putnik se pomakne) → 3 kriva → kraj (rekord) → „Ponovi put"; obrnuto provjereno na dva kvara.
 
 ### 2 · PRAVA TEŽINA
 

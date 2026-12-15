@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-15 (OPUS) — IGRA faza 1 dovršena (grana `feat/igra-faza-1`)
+
+- **Karta 860 → 211 KB** (`build-karta.py`): OSM ceste dolaze u ~22 000 komadića, svaki je bio zaseban `M` →
+  spajaju se u lance preko zajedničkog čvora pa tek onda Douglas–Peucker; put se piše relativnim pomacima na mreži
+  0,05 (obala 0,01). Ceste 650 → 75 KB, obala 222 → 133 KB. Snimke prije/poslije na 393 px (Rijeka, Split,
+  Dubrovnik, pregled rute) istovjetne. ⚠️ Izbacivanje drugog kolnika autoceste ISPROBANO i ODBAČENO: kolnici se lome
+  na različitim mjestima, pa su na preklopu ispadala oba → isprekidana A1 na snimci; uz spajanje u lance ušteda ~2 KB.
+- **`tests/igra.spec.js`** — cijeli tok kroz sučelje (točan odgovor se traži u gradivu, ne pogađa); signal da je
+  putnik stigao = fokus na „Sljedeće pitanje", ne vrijeme. Obrnuto: bez „Ponovi put" pada, nepomičan putnik pada.
+- **`check:contrast:live`** zna `#/igra` + `#/igra/te2` (19 ruta) → 0 nalaza u 4 teme.
+
 ## 2026-12-15 (OPUS, noć) — IGRA faza 1 „Igra sam" (grana `feat/igra-faza-1`)
 
 - **Karta:** `scripts/build-karta.py` iz OSM-a (obala 450 poligona, autoceste + glavne ceste, imena) i AWS reljefa →
