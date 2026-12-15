@@ -89,6 +89,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | Dokument | Svrha |
 |---|---|
 | [MCP_TESTING.md](./workflow/MCP_TESTING.md) | Kako se testira MCP: staging računi, brane `mcp:*`, zamke suđenja, scenariji s pravim AI-jem |
+| [AGENTI.md](./workflow/AGENTI.md) | Rad kroz agente: uloge (istraživač · graditelj · tester · recenzent), tok cigle, predložak zadatka, `/cigla` |
 | [TESTING.md](./workflow/TESTING.md) | QA checklista + automatske provjere (verify, validatori, unit, Playwright, authed, CI) |
 | [SEARCH_CONSOLE.md](./workflow/SEARCH_CONSOLE.md) | Prijava stranice Googleu (Leonov račun): potvrda vlasništva, sitemap, i što se gleda nakon 4–6 tjedana prije odluke o stranicama po lekciji |
 | [CONTENT_GUIDE.md](./workflow/CONTENT_GUIDE.md) | Kako dodati predmet/lekciju (playbook) |

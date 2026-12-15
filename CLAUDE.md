@@ -146,9 +146,8 @@ generator predmeta: `docs/workflow/CONTENT_GENERATOR.md`.
 
 **Analiza rada:** `RAD.xlsx` se puni **automatski svaki dan 23:45** (`scripts/rad-dnevno.ps1`, Task Scheduler; commit na grani, nikad push). Ručno: `python scripts/rad-xlsx.py`.
 
-**Naše lokalne komande (gitignored):** `/next` (raspoređivač) · `/brick` (jedna cigla end-to-end) ·
-`/deploy` (siguran deploy). Agenti: `content-review` / `exercise-review` · `agent-builder`
-(tvornica). [[sokrat-agent-engine]]
+**Agenti (u repou, `.claude/`):** cigla ide kroz `istrazivac` · `graditelj` · `tester` · `recenzent`
+(Sonnet), orkestrator piše SQL/odluke i sam provjerava; `/cigla <opis>`. Tok: `docs/workflow/AGENTI.md`.
 
 > **„F4", „U8", „K6" u starim zapisima = ZATVORENE oznake faza** (temelj F1–F6 · graditelj F0–F5 · editor U/F7/K). Sve tri serije su ispunjene i žive samo kao povijest u `docs/archive/` i `docs/plan/ROADMAP.md`. **Nova faza dobiva ime, ne slovo.**
 
