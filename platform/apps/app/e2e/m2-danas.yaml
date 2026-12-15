@@ -1,0 +1,36 @@
+appId: hr.seifert.sokrat
+---
+# M2 Danas: Danas loads, Obavijesti lists notices, the faculty picker sets FMTU, Podsjetnici opens.
+# Needs network for the first part; written on Debian, run on the M3 (Maestro is installed there only).
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-danas"
+    timeout: 30000
+- takeScreenshot: m2-01-danas
+- scrollUntilVisible:
+    element:
+      id: "all-notices"
+- tapOn:
+    id: "all-notices"
+- extendedWaitUntil:
+    visible:
+      id: "screen-obavijesti"
+    timeout: 15000
+- takeScreenshot: m2-02-obavijesti
+- tapOn: "Odaberi fakultet.*|Tvoj fakultet.*"
+- tapOn: "FMTU Opatija"
+- back
+- extendedWaitUntil:
+    visible: "Tvoj fakultet: FMTU Opatija"
+    timeout: 15000
+- takeScreenshot: m2-03-fmtu
+# Tabs: Danas 12%, Uči 37%, Rokovi 62%, Više 87% (point taps, as in m0-smoke).
+- tapOn:
+    point: "87%,94%"
+- tapOn: "Podsjetnici"
+- extendedWaitUntil:
+    visible:
+      id: "screen-podsjetnici"
+    timeout: 15000
+- takeScreenshot: m2-04-podsjetnici

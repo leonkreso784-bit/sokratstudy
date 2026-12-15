@@ -1,0 +1,67 @@
+[
+ {
+  "id": 44295,
+  "date": "2026-11-16T13:12:22",
+  "date_gmt": "2026-11-16T11:12:22",
+  "link": "https://medri.uniri.hr/nagrade-hrvatske-zaklade-za-znanost/",
+  "title": {
+   "rendered": "Nagrade Hrvatske zaklade za znanost"
+  },
+  "excerpt": {
+   "rendered": "<p>13. studenog 2026. Hrvatska zaklada za znanost proslavila je 25. godišnjicu dodjelom 25 nagrada &#8220;Supra-voditelj&#8221; za izvrsnost u provedbi projekata. Ponosni smo jer su čak 4 dobitnika s našeg fakulteta: Čestitamo svim nagrađenima!</p>\n",
+   "protected": false
+  }
+ },
+ {
+  "id": 44291,
+  "date": "2026-11-13T12:37:10",
+  "date_gmt": "2026-11-13T10:37:10",
+  "link": "https://medri.uniri.hr/pohvale-za-izvrsna-medunarodna-postignuca/",
+  "title": {
+   "rendered": "Pohvale za izvrsna međunarodna postignuća"
+  },
+  "excerpt": {
+   "rendered": "<p>Na svečanoj sjednici Vijeća Fakulteta za fiziku Sveučilišta u Rijeci, održanoj 11/11/26, dekanica Fakulteta za fiziku prof.dr.sc. Rajka Jurdana Šepić je uručila pohvale fizičarima sa Zavoda za medicinsku fiziku i zaštitu od zračenja Kliničkog bolničkog centra Rijeka.Na prijedlog Vijeća doktorskog studija Fizika za izvrsna međunarodna postignuća tokom njihova doktorskog studija pohvaljeni su doktorandi Dea Dundara [&hellip;]</p>\n",
+   "protected": false
+  }
+ },
+ {
+  "id": 44271,
+  "date": "2026-11-13T11:18:50",
+  "date_gmt": "2026-11-13T09:18:50",
+  "link": "https://medri.uniri.hr/odluka-o-pokretanju-postupka-izbora-sefa-ice-procelnika-ce-katedre-za-tehnologiju-i-kontrolu-namirnica/",
+  "title": {
+   "rendered": "Odluka o pokretanju postupka izbora šefa/ice (pročelnika/ce) Katedre za tehnologiju i kontrolu namirnica"
+  },
+  "excerpt": {
+   "rendered": "",
+   "protected": false
+  }
+ },
+ {
+  "id": 44267,
+  "date": "2026-11-13T11:02:27",
+  "date_gmt": "2026-11-13T09:02:27",
+  "link": "https://medri.uniri.hr/odluka-o-pokretanju-postupka-predstojnika-ce-zavoda-za-anatomiju/",
+  "title": {
+   "rendered": "Odluka o pokretanju postupka predstojnika/ce Zavoda za anatomiju"
+  },
+  "excerpt": {
+   "rendered": "",
+   "protected": false
+  }
+ },
+ {
+  "id": 44263,
+  "date": "2026-11-13T11:00:00",
+  "date_gmt": "2026-11-13T09:00:00",
+  "link": "https://medri.uniri.hr/odluka-o-pokretanju-postupka-izbora-sefa-ice-procelnika-ce-katedre-za-nuklearnu-medicinu/",
+  "title": {
+   "rendered": "Odluka o pokretanju postupka izbora šefa/ice (pročelnika/ce) Katedre za nuklearnu medicinu"
+  },
+  "excerpt": {
+   "rendered": "",
+   "protected": false
+  }
+ }
+]

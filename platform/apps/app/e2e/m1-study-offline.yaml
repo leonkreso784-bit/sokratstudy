@@ -1,0 +1,108 @@
+appId: hr.seifert.sokrat
+---
+# M1 study offline: Uči works with no network. Android: airplane mode is switched on by the flow (a release or
+# embedded-bundle build, the dev client needs Metro). iOS: the simulator cannot be put offline by Maestro, so the
+# controller disables the host network (or runs the build without Metro); the flow itself is identical.
+# Answers one flash, one quiz and one fill card (the queue order is not fixed, so it loops until it has seen all
+# three kinds), grades each with Dobro (a single 10m learning step, so Dobro graduates a new card and the count drops), closes and checks that the remaining count dropped.
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "screen-uci|screen-danas"
+    timeout: 30000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: enabled
+# Tabs: Danas 12%, Uči 37%, Rokovi 62%, Više 87% (point taps, as in m0-smoke).
+- tapOn:
+    point: "37%,94%"
+- extendedWaitUntil:
+    visible:
+      id: "screen-uci"
+    timeout: 15000
+- takeScreenshot: m1-01-uci
+- tapOn:
+    id: "course-fmtu-pi-m1"
+- extendedWaitUntil:
+    visible:
+      id: "start-button"
+    timeout: 15000
+- takeScreenshot: m1-02-course
+- copyTextFrom:
+    id: "start-button"
+- evalScript: ${output.before = parseInt(maestro.copiedText.replace(/[^0-9]/g, ''), 10)}
+- tapOn:
+    id: "start-button"
+- extendedWaitUntil:
+    visible:
+      id: "screen-session"
+    timeout: 15000
+- evalScript: ${output.flash = false; output.quiz = false; output.fill = false;}
+- repeat:
+    times: 40
+    while:
+      true: ${!(output.flash && output.quiz && output.fill)}
+    commands:
+      # let the next card render before the visibility checks below
+      - extendedWaitUntil:
+          visible:
+            id: "reveal|option-0|check"
+          timeout: 5000
+      # flash: reveal, then grade
+      - runFlow:
+          when:
+            visible:
+              id: "reveal"
+          commands:
+            - tapOn:
+                id: "reveal"
+            - takeScreenshot: m1-03-flash
+            - tapOn:
+                id: "grade-3"
+            - evalScript: ${output.flash = true}
+      # quiz: tapping an option reveals, then grade
+      - runFlow:
+          when:
+            visible:
+              id: "option-0"
+          commands:
+            - tapOn:
+                id: "option-0"
+            - takeScreenshot: m1-04-quiz
+            - tapOn:
+                id: "grade-3"
+            - evalScript: ${output.quiz = true}
+      # fill: type, check, then grade
+      - runFlow:
+          when:
+            visible:
+              id: "check"
+          commands:
+            - tapOn:
+                id: "attempt"
+            - inputText: "odgovor"
+            - tapOn:
+                id: "check"
+            - takeScreenshot: m1-05-fill
+            - tapOn:
+                id: "grade-3"
+            - evalScript: ${output.fill = true}
+- assertTrue: ${output.flash && output.quiz && output.fill}
+- tapOn:
+    id: "close"
+- extendedWaitUntil:
+    visible:
+      id: "start-button"
+    timeout: 15000
+- copyTextFrom:
+    id: "start-button"
+- evalScript: ${output.after = parseInt(maestro.copiedText.replace(/[^0-9]/g, ''), 10)}
+- assertTrue: ${output.after < output.before}
+- takeScreenshot: m1-06-course-after
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: disabled

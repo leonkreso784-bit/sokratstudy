@@ -1,0 +1,21 @@
+{
+  "name": "@sokrat/pdf-reader",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reads a group-list PDF for one student and returns only their group, time and room. Nothing is stored or logged.",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sokrat/connectors": "workspace:*",
+    "tsx": "4.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "~5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

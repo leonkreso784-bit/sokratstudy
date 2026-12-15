@@ -1,0 +1,23 @@
+{
+  "name": "@sokrat/study",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "bench": "vitest bench --run"
+  },
+  "dependencies": {
+    "json5": "2.2.3",
+    "ts-fsrs": "6.0.0"
+  },
+  "devDependencies": {
+    "@sokrat/core": "workspace:*",
+    "@types/node": "^22.20.5",
+    "typescript": "~5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

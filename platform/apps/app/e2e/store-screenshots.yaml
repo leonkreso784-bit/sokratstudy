@@ -1,0 +1,96 @@
+appId: hr.seifert.sokrat
+---
+# Store screenshots on demo data (docs/store, store-release.md "Store screenshots"). Written on Debian, run on the M3
+# against a release-like build, with the simulator prepared as in store-release.md (status bar 9:41, light appearance).
+# Run: maestro --device $U test apps/app/e2e/store-screenshots.yaml --test-output-dir docs/store/ios
+# Demo mode is a pref and survives restarts: the last step switches it off again.
+# Tabs: Danas 12%, Uči 37%, Rokovi 62%, Više 87% (point taps, as in m0-smoke). openLink can raise an "Open in Sokrat?"
+# alert; the flow taps "Open" when it shows (AGENTS.md, Troubleshooting). If the alert text differs, adjust it on the M3.
+- launchApp
+- openLink: sokrat://demo/on
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible:
+      id: "screen-danas"
+    timeout: 30000
+# Release demo covers X-ica only (no Merlin rows), so Rokovi and the Danas countdown need an exam date from Uči: the flow
+# sets one on the course below (default date, "Spremi") when the course has none. 01-danas is taken after that.
+# 2. Uči course list, then one course.
+- tapOn:
+    point: "37%,94%"
+- extendedWaitUntil:
+    visible:
+      id: "screen-uci"
+    timeout: 15000
+- takeScreenshot: 02-uci
+- tapOn:
+    id: "course-fmtu-pi-m1"
+- extendedWaitUntil:
+    visible:
+      id: "start-button"
+    timeout: 15000
+- runFlow:
+    when:
+      visible:
+        id: "add-date"
+    commands:
+      - tapOn:
+          id: "add-date"
+      - tapOn:
+          id: "save-exam"
+      - extendedWaitUntil:
+          visible:
+            id: "start-button"
+          timeout: 15000
+- takeScreenshot: 03-predmet
+# 3. A session card.
+- tapOn:
+    id: "start-button"
+- extendedWaitUntil:
+    visible:
+      id: "screen-session"
+    timeout: 15000
+- takeScreenshot: 04-kartica
+- tapOn:
+    id: "close"
+- extendedWaitUntil:
+    visible:
+      id: "screen-course"
+    timeout: 15000
+# 1. Danas: countdown from the exam date above, X-ica sample, lunch, notices. Needs network for menus and notices.
+- tapOn:
+    point: "12%,94%"
+- extendedWaitUntil:
+    visible:
+      id: "screen-danas"
+    timeout: 15000
+- takeScreenshot: 01-danas
+# 4. Rokovi (the exam date from Uči; no PRIMJER capsule there in release).
+- tapOn:
+    point: "62%,94%"
+- extendedWaitUntil:
+    visible:
+      id: "screen-rokovi"
+    timeout: 15000
+- takeScreenshot: 05-rokovi
+# 5. Obavijesti (Više, Obavijesti). Needs network.
+- tapOn:
+    point: "87%,94%"
+- tapOn:
+    id: "vise-obavijesti"
+- extendedWaitUntil:
+    visible:
+      id: "screen-obavijesti"
+    timeout: 30000
+- takeScreenshot: 06-obavijesti
+# Demo off again.
+- openLink: sokrat://demo/off
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
