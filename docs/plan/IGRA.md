@@ -50,13 +50,11 @@ pitanje, karta s animacijom, kraj puta)
    Zadar–Split teška · Split–Dubrovnik i dalje samo najteža. Igrač na karti vidi da ulazi u teži dio.
    U fazi 1 težina je **procjena** (oznaka `tezina` na pitanju; bez nje: kviz = lako/srednje, `examPractice` = teško);
    faza 2 je zamjenjuje izmjerenim udjelom točnih.
-5. **Generator slijeda:** nasumičan izbor unutar razine težine dionice, bez ponavljanja u igri; pitanje viđeno u
-   zadnjim igrama na predmetu vraća se tek kad se bazen te razine potroši (povijest u `localStorage`). Čista funkcija
-   sa sjemenom (`seed`) → u fazi 3 isti kôd daje **isti** dnevni slijed svima.
-6. **AI dopuna unaprijed:** u fazi 1 predmet s **< 30 pitanja ukupno** pokaže „još nije spremna" (`MIN_BAZEN`);
-   prazna razina posudi iz susjedne (`SokratIgra.sljedece`). Pragovi po razini (prijedlog: < 40 lakših, < 30 teških)
-   vrijede kad krene dopuna: predmet bez dovoljno pitanja u razini dopunjuje content-generator — pogotovo **teška** pitanja za kraj rute; svako prolazi
-   `content-review` prije gradiva. AI nikad ne stvara pitanja usred igre (ADR-031).
+5. **Generator slijeda:** nasumično unutar razine dionice, bez ponavljanja; nedavno viđeno tek kad se razina potroši.
+   Čista funkcija sa sjemenom → u fazi 3 isti kôd daje **isti** dnevni slijed svima.
+6. **AI dopuna unaprijed:** predmet s **< 30 pitanja** pokaže „još nije spremna" (`MIN_BAZEN`); prazna razina posudi
+   iz susjedne. Kad krene dopuna (prijedlog: < 40 lakših, < 30 teških po razini), pitanja piše content-generator i
+   prolaze `content-review`; AI nikad ne stvara pitanja usred igre (ADR-031).
 7. **Bodovanje:** osnovica razine × brzina (≤ 5 s ×1,3 · ≤ 12 s ×1,15); krivo/isteklo = 0 km (čista funkcija, unit test).
 8. **Karta:** kamera uvijek na putniku, let po prijeđenom putu, oblačić, odmak na kraju, „Ponovi put"; reduced-motion bez leta.
 9. **Rekord** po predmetu u `localStorage`; HR/EN.
@@ -107,6 +105,9 @@ pitanje, karta s animacijom, kraj puta)
   dio **teških** pitanja (AI dopuna, §1 t.6) živi **samo u bazi** i služi samo izazovu, a ponuđeni odgovori se miješaju
   na serveru. Potpuno se ne može spriječiti; ljestvica to u sučelju ne skriva.
 - Niz uzastopnih dana na profilu.
+- **Naslovnica (Leon 15.12.):** kartica igre (`#landingIgra`) postaje živa, bez nove sekcije — *Dnevni izazov* ·
+  broj igrača danas · **top 3 dana** (`handle` + km; predmeti tvog studija, gostu najigraniji) · *Igraj današnji izazov*.
+  Samo javni profili (ADR-047); bez podataka kartica ostaje kakva je (faza 1).
 
 ### 4 · DRUŠTVO
 
