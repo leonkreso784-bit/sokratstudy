@@ -5,6 +5,19 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-15 (OPUS, noć) — IGRA faza 1 „Igra sam" (grana `feat/igra-faza-1`)
+
+- **Karta:** `scripts/build-karta.py` iz OSM-a (obala 450 poligona, autoceste + glavne ceste, imena) i AWS reljefa →
+  `assets/igra/karta.json` (~860 KB) + `reljef.png` (~300 KB); ruta `data/igra/ruta.json` Lovran → Dubrovnik (556 km) →
+  Prevlaka. Iza okvira podataka sjever/istok se crtaju kao kopno, rubovi isječka se ne crtaju kao obala.
+- **Jezgra** `js/igra-jezgra.js` (`SokratIgra`, čista, 22 unit tvrdnje) i **sučelje** `js/igra.js`: izbor iz kataloga,
+  3 života, 20 s, težina po dionicama, kamera prati putnika, oblačić uz putnika, odmak na cijelu rutu, „Ponovi put",
+  rekord + nedavna pitanja u `localStorage`, HR/EN.
+- **Telefon (Leon: „karta ne paše na mobitelu")**: visina polja = stvarni slobodni prostor (uklj. traku kolačića
+  preko `--bottom-inset`), kratki odgovori 2×2, polegnuto ploča desno; traka roka se skupljala na 0 u flex-stupcu.
+  `phone.spec` mjeri `igra` + `igra:pitanje` (prvo je pao na 320 px s trakom kolačića → popravljeno).
+- Preflight zelen. **Nije pushano.**
+
 ## 2026-12-15 (OPUS) — IGRA: odluke faze 0 (dio)
 
 - Leon: ime ostaje · **cilj Dubrovnik** · ~~8 pitanja po 20 s~~ → isti dan: **bez ograničenja, 3 života, 20 s;

@@ -28,7 +28,7 @@ pitanje, karta s animacijom, kraj puta)
 | # | faza | gotovo kad korisnik može… | sesija |
 |---|---|---|---|
 | 0 | **ODLUKE** | — ✅ ime, cilj, pravila igre i generator zatvoreni 15.12.; plan i ADR-048 na `main`-u | ova |
-| 1 | **IGRA SAM** — bez prijave, bez baze | …izabrati godinu i predmet, igrati dok ne izgubi 3 života, uz sve teža pitanja kako ide prema jugu, gledati put kartom i vidjeti svoj rekord u km | 2 |
+| 1 | **IGRA SAM** — bez prijave, bez baze · 🟦 na grani `feat/igra-faza-1` (15.12.) | …izabrati godinu i predmet, igrati dok ne izgubi 3 života, uz sve teža pitanja kako ide prema jugu, gledati put kartom i vidjeti svoj rekord u km | 2 |
 | 2 | **PRAVA TEŽINA** — mjerenje u bazi | …dobiti kilometre prema tome koliko je studenata stvarno točno odgovorilo na to pitanje | 1 |
 | 3 | **PRIJAVA I RANG** — ljestvica po predmetu | …se prijaviti, odigrati dnevni izazov predmeta i vidjeti gdje je u odnosu na sve koji su ga igrali | 2 |
 | 4 | **DRUŠTVO** — lige i dvoboji | …napraviti ligu s kodom za svoju grupu, izazvati kolegu na isti set pitanja i podijeliti rezultat linkom | 2–3 |
@@ -38,10 +38,12 @@ pitanje, karta s animacijom, kraj puta)
 
 ### 1 · IGRA SAM (klijent)
 
-1. **Generator karte** `scripts/build-karta.js` (izvor: Overpass obalna crta + glavne ceste + imena mjesta;
-   reljef iz terrain pločica) → `assets/igra/karta.json` + `assets/igra/reljef.png`. `--check` = drift-brana
-   kao `build:seo`. Ruta = popis točaka s km u **podacima** (`data/igra/rute.json`), ne u kodu.
-2. **Mod `igra`** (`js/igra.js`, `css/igra.css`): ruta `#igra`, izbor **iz kataloga** (fakultet → program → godina →
+1. ✅ **Generator karte** `scripts/build-karta.py` (Python + numpy/Pillow, kao `video-glazba.py`; izvor: Overpass
+   obalna crta + glavne ceste + imena mjesta; reljef iz terrain pločica, sirovo u `_materials/igra-karta/cache/`)
+   → `assets/igra/karta.json` + `assets/igra/reljef.png` (commitani). Ruta je **podatak**: `data/igra/ruta.json`
+   (točke, stanice, trajekti, dionice, strana natpisa). Dubrovnik ≈ 556 km, ruta ide do Prevlake (km se broje i dalje).
+   Drift-brana (`--check`) NIJE dodana: izvor je mrežni i promjenjiv — karta se regenerira svjesno.
+2. ✅ **Mod `igra`** (`js/igra.js`, `css/igra.css`, paket `igra` u loaderu, ulaz „Igraj" na stranici predmeta): ruta `#/igra[/<predmet>]`, izbor **iz kataloga** (fakultet → program → godina →
    predmet), ne zakucan FMTU. Pitanja: `examPractice` i kviz, bez ponavljanja u igri.
 3. **Pravila (Leon 15.12.):** broj pitanja **nije ograničen** — igra traje dok igrač ne izgubi **3 života**
    (krivi odgovor ili isteklo vrijeme, 20 s po pitanju). **Dubrovnik je cilj, ne kraj:** stigao-do-cilja je oznaka,
@@ -53,16 +55,18 @@ pitanje, karta s animacijom, kraj puta)
 5. **Generator slijeda:** nasumičan izbor unutar razine težine dionice, bez ponavljanja u igri; pitanje viđeno u
    zadnjim igrama na predmetu vraća se tek kad se bazen te razine potroši (povijest u `localStorage`). Čista funkcija
    sa sjemenom (`seed`) → u fazi 3 isti kôd daje **isti** dnevni slijed svima.
-6. **AI dopuna unaprijed:** predmet bez dovoljno pitanja u nekoj razini (prijedlog: < 40 lakših, < 30 teških) ne
-   nudi se dok ga content-generator ne dopuni — pogotovo **teška** pitanja za kraj rute; svako prolazi
+6. **AI dopuna unaprijed:** u fazi 1 predmet s **< 30 pitanja ukupno** pokaže „još nije spremna" (`MIN_BAZEN`);
+   prazna razina posudi iz susjedne (`SokratIgra.sljedece`). Pragovi po razini (prijedlog: < 40 lakših, < 30 teških)
+   vrijede kad krene dopuna: predmet bez dovoljno pitanja u razini dopunjuje content-generator — pogotovo **teška** pitanja za kraj rute; svako prolazi
    `content-review` prije gradiva. AI nikad ne stvara pitanja usred igre (ADR-031).
 7. **Bodovanje (privremeno):** težina = procjena (izvor pitanja + vlastita povijest), × brzina (≤ 5 s ×1,3 ·
    ≤ 12 s ×1,15 · > 20 s ×0,9). Krivi odgovor ili isteklo vrijeme = 0 km. Funkcija je **čista** i ima unit test.
 8. **Karta i animacija:** kamera prati putnika, ruta se iscrtava, oblačić po odgovoru, na kraju odmak na cijelu
    rutu i „Ponovi put". `prefers-reduced-motion` = bez leta, samo pomak.
 9. **Rekord** po predmetu u `localStorage`; i18n HR/EN kroz `js/i18n.js` (`check:i18n`).
-10. **Brane:** unit (bodovanje, životi, dionice, generator: bez ponavljanja, isto sjeme = isti slijed) · `tests/phone.spec.js` dobiva igru (telefon je
-   mjerena površina) · `check:contrast:live` dobiva rutu `#igra`.
+10. **Brane:** ✅ unit `tests/unit/igra-jezgra.test.js` (22 tvrdnje: bodovanje, životi, dionice, položaj, generator) ·
+   ✅ `tests/phone.spec.js` mjeri `igra` i `igra:pitanje` na 320/393/430 px i polegnuto (osnovica ostaje prazna) ·
+   ⏳ `check:contrast:live` još ne zna rutu `#/igra`.
 
 ### 2 · PRAVA TEŽINA
 

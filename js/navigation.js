@@ -137,7 +137,8 @@ function navigateTo(page, data = {}) {
     // F1/8 ②: stranica se mijenja ispod nepomičnog miša → hover miruje do prvog pomaka (`utils.js`).
     pauzirajHover();
 
-    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page').forEach(p => {
+    if (typeof window.zaustaviIgru === 'function') window.zaustaviIgru();   // tajmer pitanja ne smije trčati iza druge stranice
+    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page').forEach(p => {
         p.classList.remove('active');
     });
 
@@ -187,6 +188,14 @@ function navigateTo(page, data = {}) {
                 // ima svoje stanje (inače korisnik ne bi imao odakle saznati da skidanje postoji).
                 if (window.SokratOffline) window.SokratOffline.mountShelf(document.getElementById('shelfList'));
             }).catch(pakerPao);
+            break;
+        case 'igra':
+            // IGRA (plan/IGRA.md): bez predmeta = izbor, s predmetom = nova igra. Paket stiže na svoj događaj.
+            document.getElementById('igra-page').classList.add('active');
+            closeSidebar();
+            SokratLoad.paket('igra')
+                .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject); })
+                .catch(pakerPao);
             break;
         case 'profile':
             document.getElementById('profile-page').classList.add('active');
@@ -257,6 +266,7 @@ function routeFor(page, data) {
         case 'browse':    return '#/subjects';
         case 'about':     return '#/about';
         case 'materials': return MATERIALS_ROUTE;
+        case 'igra':      return d.subject ? '#/igra/' + enc(d.subject) : '#/igra';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
         case 'study': {
             if (!subject || !lesson) return null;
@@ -281,6 +291,7 @@ function parseRoute(hash) {
     if (parts[0] === 'subjects' && parts.length === 1) return { page: 'browse', data: {} };
     if (parts[0] === 'about' && parts.length === 1) return { page: 'about', data: {} };
     if (parts[0] === 'materials' && parts.length === 1) return { page: 'materials', data: {} };
+    if (parts[0] === 'igra' && parts.length <= 2) return { page: 'igra', data: parts[1] ? { subject: parts[1] } : {} };
 
     if (parts[0] === 'subject' && parts[1]) {
         if (parts.length === 2) return { page: 'lessons', data: { subject: parts[1] } };
@@ -1349,6 +1360,14 @@ function renderLessonsPage(subjectId) {
     SokratLoad.paket('polica').then(function () {
         if (window.SokratOffline) window.SokratOffline.mount(document.getElementById('offlineControl'), subjectId);
     }).catch(function (e) { console.warn('[loader]', e); });
+
+    // IGRA: ulaz s predmeta (adresa je prava, pa radi i „otvori u novoj kartici").
+    const ulaz = document.getElementById('igraUlaz');
+    if (ulaz) {
+        ulaz.href = '#/igra/' + encodeURIComponent(subjectId);
+        ulaz.hidden = String(subjectId).indexOf('node:') === 0;
+        ulaz.onclick = function (e) { e.preventDefault(); navigateTo('igra', { subject: subjectId }); };
+    }
 
     const grid = document.getElementById('lessonsGrid');
     grid.innerHTML = '';

@@ -186,7 +186,7 @@ i dvaput vratio uvjerljiv krivi broj umjesto da padne.
 Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-028)** · **🚚 SEOBA OTKAZANA**
 (Leon, 01.09.) → `BACKLOG.md` §SELF-HOST = arhiv, ne plan.
 
-> **🎮 SMJER (ADR-048):** **`docs/plan/IGRA.md`** (igra → natjecanje). VIDEO i ZAVRSNICA ⏸️. Zamrznuto: 035/036.
+> **🎮 SMJER (ADR-048):** **`docs/plan/IGRA.md`**. VIDEO i ZAVRSNICA ⏸️. Zamrznuto: 035/036.
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 

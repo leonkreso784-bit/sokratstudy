@@ -74,7 +74,9 @@ const EKRANI = [
 ];
 
 /** Stranice koje vidi ODJAVLJEN posjetitelj + četiri načina učenja. */
-const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about'];
+/** IGRA (plan/IGRA.md): `igra` = izbor predmeta, `igra:pitanje` = karta + ploča s pitanjem (cijeli ekran,
+ *  vlastita visina iz JS-a — upravo ono što se na telefonu zna preliti). */
+const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje'];
 /** ⚠️ `progress` je dodan u C5a/4 (2026-08-30). Do tada je bio JEDINA C5a površina bez mjere
  *  na telefonu — a nije „samo još jedan tab": nosi jedini SVG koji se skalira (`.big-progress-circle`)
  *  i jedini popis koji crta JavaScript iz sadržaja (`.category-bar`, boja iz kataloga). */
@@ -250,6 +252,18 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
                 await page.waitForFunction((p) => browseState.level !== p, prije, { timeout: 5000 });
             } catch (e) { break; }
         }
+    } else if (ime === 'igra:pitanje') {
+        // Predmet iz KATALOGA, ne zakucan: prvi koji ima dovoljno pitanja za igru (ostali
+        // pokažu „premalo pitanja", što je drugi ekran). Najviše šest pokušaja.
+        const ids = await page.evaluate(() => (SOKRAT_CATALOG.subjects || []).map((k) => k.id).slice(0, 6));
+        let nasao = false;
+        for (const sid of ids) {
+            await page.evaluate((s) => navigateTo('igra', { subject: s }), sid);
+            await page.waitForSelector('.igra-opcija, #igraRoot .igra-uvod, #igraRoot .igra-ucitavanje:not(:empty)', { timeout: 30000 });
+            await page.waitForFunction(() => !document.querySelector('#igraRoot > .igra-ucitavanje'), null, { timeout: 30000 }).catch(() => {});
+            if (await page.$('.igra-opcija')) { nasao = true; break; }
+        }
+        if (!nasao) throw new Error('igra: nijedan od prvih predmeta nema dovoljno pitanja');
     } else if (ime === 'lessons' || ime === 'study' || ime.indexOf('study@') === 0) {
         // MREZA-E4: 'study@<feature>' bira PRVI predmet koji značajku ima (`features.exercises`
         // / `features.blindMap`) — na prvom predmetu subjectDataMap uvjetni tab ne postoji,
