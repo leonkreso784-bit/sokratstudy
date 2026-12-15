@@ -98,6 +98,47 @@
     });
   }
 
+  // ── prava težina (faza 2, plan/IGRA.md §2): baza mjeri koliko je ljudi točno odgovorilo ─────
+  // Ključ pitanja = prvih 16 hex SHA-256 teksta (isto računa `_igra_kljuc` u bazi). Sve je
+  // NAJBOLJI POKUŠAJ: bez mreže, bez klijenta ili za predmet kojeg nema u bazi igra radi kao u
+  // fazi 1 (procjena težine), a upis odgovora tiho propadne.
+  // ⚠️ `SokratAuth` je leksički globalni `const` → GOLO ime, ne `window.SokratAuth` (CLAUDE.md).
+  function klijent() {
+    return (typeof SokratAuth !== 'undefined' && SokratAuth.getClient) ? SokratAuth.getClient() : null;
+  }
+  function kljucTeksta(s) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b).slice(0, 8), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+    });
+  }
+  /** Izmjerena težina pregazi procjenu (samo pitanja s ≥ 30 pokušaja). Najviše 2,5 s čekanja. */
+  function tezineIzBaze(sid, bazen) {
+    var c = klijent();
+    if (!c || !window.crypto || !crypto.subtle || typeof TextEncoder !== 'function') return Promise.resolve(bazen);
+    var upit = Promise.resolve(c.rpc('game_tezina', { p_subject: sid })).then(function (res) {
+      var redovi = (res && !res.error && res.data) || [];
+      if (!redovi.length) return bazen;
+      var po = {};
+      redovi.forEach(function (r) { po[r.kljuc] = r; });
+      return Promise.all(bazen.map(function (p) {
+        return kljucTeksta(p.q.question).then(function (k) {
+          var r = po[k];
+          var z = r ? J.razinaIzUdjela(r.pokusaja, r.tocnih) : null;
+          if (z) { p.razina = z; p.izmjereno = true; }
+        });
+      })).then(function () { return bazen; });
+    });
+    var rok = new Promise(function (ok) { setTimeout(function () { ok(bazen); }, 2500); });
+    return Promise.race([upit, rok]).catch(function () { return bazen; });
+  }
+  /** Odgovor u mjerenje: šalje se TEKST odabranog odgovora, točnost odlučuje baza. */
+  function zabiljezi(sid, pitanje, odgovor, ms) {
+    var c = klijent();
+    if (!c) return;
+    Promise.resolve(c.rpc('game_record_answer', { p_subject: sid, p_pitanje: pitanje, p_odgovor: odgovor, p_ms: Math.round(ms) }))
+      .catch(function () { /* bez mreže / predmet nije u bazi — igra ne ovisi o mjerenju */ });
+  }
+
   // ── stanje ekrana ──────────────────────────────────────────────────────────────────────────
   var root = null;
   var igra = null;            // { sid, stanje, bazen, uIgri, slucaj, pitanje, pocetak, tajmer }
@@ -167,7 +208,7 @@
     ocisti();
     root.innerHTML = '';
     root.appendChild(el('p', 'igra-ucitavanje', t('igra.loading')));
-    Promise.all([bazenPredmeta(sid), ucitajKartu()]).then(function (r) {
+    Promise.all([bazenPredmeta(sid).then(function (b) { return tezineIzBaze(sid, b); }), ucitajKartu()]).then(function (r) {
       var bazen = r[0];
       if (bazen.length < MIN_BAZEN) { crtajPremalo(sid, bazen.length); return; }
       var sjeme = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
@@ -465,6 +506,7 @@
     var ms = idx < 0 ? J.ROK_MS + 1 : performance.now() - igra.pocetak;
     var r = J.razinaNa(igra.stanje.km, karta.dionice, karta.ruta);
     var tocno = idx === p.q.correct;
+    zabiljezi(igra.sid, p.q.question, idx < 0 ? null : String(p.q.options[idx]), ms);
     var prije = igra.stanje.km;
     igra.stanje = J.odgovor(igra.stanje, { razina: r, tocno: tocno, ms: ms, kljuc: p.kljuc });
     var zadnji = igra.stanje.povijest[igra.stanje.povijest.length - 1];

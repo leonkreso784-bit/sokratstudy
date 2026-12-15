@@ -81,5 +81,11 @@ tvrdi(!I.jeRacun(q('Koliko od 300 senatora skupština imenuje doživotno?', ['30
 tvrdi(!I.jeRacun(q('\\(\\int x^n\\,dx = \\) ? (for \\(n\\neq -1\\))', ['\\(n x^{n-1}+C\\)', '\\(\\frac{1}{n+1}x^{n+1}+C\\)', '\\(x^n\\)', '\\(C\\)'])), 'formula za prepoznavanje ostaje');
 tvrdi(!I.jeRacun(q('The most frequently occurring value is the:', ['Median', 'Mode', 'Mean', 'Midrange'])), 'pojam ostaje');
 
+// prava težina (faza 2)
+tvrdi(I.razinaIzUdjela(29, 29) === null, 'ispod 30 pokušaja → bez mjere (procjena ostaje)');
+tvrdi(I.razinaIzUdjela(100, 70) === 1 && I.razinaIzUdjela(100, 69) === 2, 'granica 70 % (lako/srednje)');
+tvrdi(I.razinaIzUdjela(100, 40) === 2 && I.razinaIzUdjela(100, 39) === 3, 'granica 40 % (srednje/teško)');
+tvrdi(I.razinaIzUdjela(100, 20) === 3 && I.razinaIzUdjela(100, 19) === 4, 'granica 20 % (teško/najteže)');
+
 console.log(`\n${failed ? '❌' : '✅'} ${ukupno - failed}/${ukupno} prošlo`);
 process.exit(failed ? 1 : 0);

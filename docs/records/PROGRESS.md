@@ -5,6 +5,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-15 (OPUS, popodne) — IGRA faza 2 „PRAVA TEŽINA" (grana `feat/igra-faza-2`)
+
+- **Leon:** gost piše anonimno kroz RPC koji SAM provjerava točnost; 24 predmeta kojih nema u bazi idu u bazu prvo.
+- `supabase/g2-igra-tezina.sql` na **STAGINGU**: `game_answers` · `game_question_stats` · `game_record_answer`
+  (točnost iz `subject_content`, gost ≤ 120/h po pitanju, prijavljeni ≤ 30/min, gostov redak živi 24 h) ·
+  `game_tezina` (≥ 30 pokušaja). Ključ = SHA-256 teksta pitanja (27 % stavki nema `id`).
+- `npm run test:igra-tezina` 11/11 na `te2` i `macroeconomics-hr`; `tests/igra-tezina.spec.js` (preglednik → staging)
+  zelen, obrnuto: slanje indeksa umjesto teksta pada. Advisor: samo namjerni nalazi.
+- Proba migracije na stagingu: 24 predmeta po id-u (5 → 29). **PROD čeka OK** (migracija → SQL → klijent).
+
 ## 2026-12-15 (OPUS, dan) — IGRA: Leonov pregled preview-a
 
 - **Kamera uvijek drži putnika u fokusu:** pogled se više ne steže na okvir karte (na računalu je Lovran stajao u kutu,

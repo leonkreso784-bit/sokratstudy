@@ -27,6 +27,11 @@ tuđi slobodni tekst (samo `handle`).
 **Posljedice.** Nove tablice i RPC-ovi za igru (faze 2–4), prvo na stagingu. `f2-temelj-mreze.sql` (handle,
 vidljivost) ide na PROD prije ljestvice. Širenje na druge fakultete tek po mjerenju (IGRA.md §4).
 
+**Dopuna 2026-12-15 (Leon) — gost.** Natjecati se može i **gost**, ali mu se na serveru ne sprema ništa njegovo; na
+ljestvicu ulazi samo prijavljeni. **Jedina iznimka od „anon ne piše ništa":** gost smije zvati `game_record_answer`,
+da se težina pitanja mjeri i na njemu — anonimno (bez identiteta, IP-a, sesije), a **točnost odlučuje baza** iz
+gradiva u bazi, uz branu učestalosti po pitanju (`supabase/g2-igra-tezina.sql`). Zato svi predmeti idu u bazu.
+
 ---
 
 ## ADR-047 — Smjer: Sokrat je DRUŠTVENA MREŽA ZA UČENJE („X/Twitter za učenje") · javni cilj u README-u
