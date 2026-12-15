@@ -13,7 +13,10 @@ testirano, što slijedi.
   `game_tezina` (≥ 30 pokušaja). Ključ = SHA-256 teksta pitanja (27 % stavki nema `id`).
 - `npm run test:igra-tezina` 11/11 na `te2` i `macroeconomics-hr`; `tests/igra-tezina.spec.js` (preglednik → staging)
   zelen, obrnuto: slanje indeksa umjesto teksta pada. Advisor: samo namjerni nalazi.
-- Proba migracije na stagingu: 24 predmeta po id-u (5 → 29). **PROD čeka OK** (migracija → SQL → klijent).
+- Proba migracije na stagingu: 24 predmeta po id-u (5 → 29).
+- **PROD (Leon OK):** 24 predmeta upisana po id-u (prije: 0 njihovih redaka) → **64/64 u bazi**, `diff:db` bez razlika,
+  `check:final` 61 ✓ (osnovica sad imenuje 3 ne-3-dijelna umjesto 18 nemigriranih). SQL faze 2 primijenjen; kao gost
+  kroz REST: `game_tezina` = [], tablica 401, nepostojeće pitanje odbijeno, 0 redaka. Klijent čeka merge.
 
 ## 2026-12-15 (OPUS, dan) — IGRA: Leonov pregled preview-a
 

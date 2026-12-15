@@ -76,8 +76,8 @@ pitanje, karta s animacijom, kraj puta)
 - ✅ STAGING: `supabase/g2-igra-tezina.sql` · `npm run test:igra-tezina` (REST, gost i prijavljeni, 11 tvrdnji) ·
   `tests/igra-tezina.spec.js` (preglednik → staging). Klijent šalje **tekst** odgovora, baza presudi; izmjerena
   težina pregazi procjenu (`SokratIgra.razinaIzUdjela`), a bez baze igra radi kao u fazi 1.
-- ⏳ PROD uz OK, **tim redom**: ① 24 predmeta kojih nema u bazi (`migrate-content.js <id>` po id-u — bez id-a
-  piše PREKO svih 64), ② SQL, ③ tek onda klijent (inače zove RPC koji ne postoji).
+- PROD (Leon OK 15.12.): ✅ ① 24 predmeta u bazu po id-u (`migrate-content.js <id>`; bez id-a piše PREKO svih 64)
+  → 64/64, `check:final` 61 ✓ + 3 imenovana · ✅ ② SQL · ⏳ ③ klijent (PR grane, merge uz OK).
 
 ### 3 · PRIJAVA I RANG
 
