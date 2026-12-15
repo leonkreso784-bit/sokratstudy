@@ -68,6 +68,14 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
+## 2026-12-15 (OPUS) — 🚀 **IGRA „OD LOVRANA DO DUBROVNIKA" — FAZA 1** — PR #51 (`48941bbf`), token `20261215013851`
+
+Igra po predmetu bez prijave: ispitna pitanja (bez zadataka s računanjem), 3 života, 20 s, karta OSM + reljef (255 KB)
+s kamerom koja uvijek prati putnika, kraj puta s rekordom i „Ponovi put"; ulaz na naslovnici i na predmetu. Brane:
+`tests/igra.spec.js` (cijeli tok) · `phone.spec` · `check:contrast:live` · 33 unit tvrdnje jezgre. Usput: smoke rok raste
+s katalogom (pao na isteku, ne na kvaru). **Baza faze 2 je na PROD-u od istog dana** (g2 SQL, 64/64 predmeta), klijent
+faze 2 još nije.
+
 ## 2026-12-13 (OPUS) — 🚀 **PROP `knjiga` U KNJIŽNICI VIDEA** — PR #30 (`5ae1c46d`, Dkhub23), token `20261213112842`
 
 - Drugi vanjski doprinositelj: otvorena knjiga kao novi predmet u `js/video-likovi.js` (`PREDMETI.knjiga`, statični SVG)
