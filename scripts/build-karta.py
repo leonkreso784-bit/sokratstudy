@@ -346,11 +346,26 @@ def reljef(Z=11, S=6):
     smjer = np.arctan2(-gx, gy)
     hs = np.clip(np.sin(alt) * np.cos(nagib) + np.cos(alt) * np.sin(nagib) * np.cos(az - smjer), 0, 1)
     sjena = np.clip((0.78 - hs) / 0.78, 0, 1) ** 1.2 * (e > 0.5)
+    # Rub slike se ne smije vidjeti ni na kopnu: sjena blijedi do 0 na ~4 % širine/visine od SVAKOG ruba
+    # (smoothstep), pa reljef na sjeveru/istoku utone u ravno kopno (`igra-kopno-van`) umjesto ravnog reza.
+    def rampa(n):
+        d = np.minimum(np.arange(n) + .5, n - np.arange(n) - .5) / (0.04 * n)
+        d = np.clip(d, 0, 1)
+        return d * d * (3 - 2 * d)
+    sjena = sjena * rampa(OH)[:, None] * rampa(OW)[None, :]
     slika = np.zeros((OH, OW, 4), np.uint8)
     slika[..., 0], slika[..., 1], slika[..., 2] = 40, 48, 72
     slika[..., 3] = (sjena * 150).astype(np.uint8)
-    Image.fromarray(slika).quantize(colors=48, method=Image.Quantize.FASTOCTREE).save(os.path.join(IZLAZ, 'reljef.png'), optimize=True)
-    print(f'reljef: {OW}×{OH}, {os.path.getsize(os.path.join(IZLAZ, "reljef.png")) // 1024} KB')
+    im = Image.fromarray(slika).quantize(colors=48, method=Image.Quantize.FASTOCTREE)
+    # ⚠️ quantize digne alfu 0 na ~8 (paleta) → cijeli pravokutnik dobije koprenu preko mora. Prozirno mora biti TOČNO 0.
+    pal = np.array(im.getpalette('RGBA'), np.uint8).reshape(-1, 4)
+    pal[pal[:, 3] < 12, 3] = 0
+    im.putpalette(pal.flatten().tolist(), 'RGBA')
+    izl = os.path.join(IZLAZ, 'reljef.png')
+    im.save(izl, optimize=True)
+    prov = np.asarray(Image.open(izl).convert('RGBA'))
+    assert prov[..., 3].min() == 0 and prov[2, 500, 3] == 0, 'reljef.png: more nije posve prozirno'
+    print(f'reljef: {OW}×{OH}, {os.path.getsize(izl) // 1024} KB, alfa min {prov[..., 3].min()}')
 
 
 # ── 4) RUTA: naše točke → jedinice karte + km (cestovna udaljenost ≈ zračna × 1,15) ─────────────

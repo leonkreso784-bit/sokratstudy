@@ -112,13 +112,15 @@ jobs:
     # Zaštita od visećeg procesa, ne budžet izvedbe (vidi komentar na `build`). Bilo je 20 uz
     # „pola suite ~10 min"; 04.12.2026. shard traje 17–18 min (62 predmeta, testovi koji idu po
     # katalogu), pa je 1/2 dvaput istekao na 20:1x bez ijednog palog testa → 25 (Leonov OK).
-    # ⚠️ Ako shard opet dotakne granicu, rješenje je treći shard, ne veći broj ovdje.
+    # ⚠️ Ako shard opet dotakne granicu, rješenje je NOVI shard, ne veći broj ovdje.
+    # 15.12.2026: shard 1/2 je na main-u trajao do 24:46, a testovi izbora u igri su ga gurnuli
+    # preko 25:00 (otkazan bez ijednog palog testa) → treći shard.
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        shardIndex: [1, 2]
-        shardTotal: [2]
+        shardIndex: [1, 2, 3]
+        shardTotal: [3]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
