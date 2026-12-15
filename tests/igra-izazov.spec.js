@@ -80,3 +80,29 @@ test('igra (gost, staging): dnevni izazov vodi server — presuda, km, životi i
   await expect(page.locator('.igra-mjesto-dana-tekst')).toHaveText(/\d+\D+\d+/);
   await expect(page.locator('.igra-mjesto-dana .igra-gumb')).toBeVisible();
 });
+
+test('igra (gost, staging): ljestvica predmeta — kartice, redovi iz baze, gost nema svoj red', async ({ page }) => {
+  test.skip(!URL || !KLJUC || !URL.includes('czljmvigkgiajzjxtndq'), 'nema STAGING_*');
+  await page.addInitScript((o) => {
+    try {
+      localStorage.setItem('sokrat-cookie-consent', 'denied');
+      localStorage.setItem('sokrat-supabase-override', JSON.stringify(o));
+    } catch (e) {}
+  }, { url: URL, publishableKey: KLJUC });
+  // „sve": staging ima izazove test-admina (npm run test:igra-izazov), pa redova MORA biti
+  const odg = page.waitForResponse((r) => r.url().includes('/rpc/game_leaderboard'), { timeout: 30000 });
+  await page.goto('/#/igra/te2/ljestvica');
+  await odg;
+  await expect(page.locator('.igra-ljestvica [role="tab"]')).toHaveCount(3);
+  const [sve] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/rpc/game_leaderboard')),
+    page.locator('.igra-ljestvica [data-razdoblje="sve"]').click(),
+  ]);
+  const d = await sve.json();
+  expect(d.redovi.length, 'staging ima rezultate „svih vremena"').toBeGreaterThan(0);
+  await expect(page.locator('.igra-lj-red')).toHaveCount(d.redovi.length);
+  await expect(page.locator('.igra-lj-red').first().locator('.igra-lj-km')).toHaveText(d.redovi[0].km + ' km');
+  await expect(page.locator('.igra-lj-red.je-ja')).toHaveCount(0);           // gost nema svoj red
+  await expect(page.locator('.igra-lj-napomena')).toBeVisible();              // …ali vidi kako ući
+  await expect(page.locator('.igra-ljestvica [data-razdoblje="sve"]')).toHaveAttribute('aria-selected', 'true');
+});

@@ -714,6 +714,12 @@
     red.appendChild(ponovi);
     red.appendChild(opet);
     pl.appendChild(red);
+    if (igra.server) {
+      var lj = el('button', 'igra-gumb igra-gumb--tekst', t('igra.leaderboard'));
+      lj.type = 'button';
+      lj.addEventListener('click', function () { navigateTo('igra', { subject: igra.sid, ljestvica: true }); });
+      pl.appendChild(lj);
+    }
     var drugi = el('button', 'igra-gumb igra-gumb--tekst', t('igra.otherSubject'));
     drugi.type = 'button';
     drugi.addEventListener('click', function () { navigateTo('igra', {}); });
@@ -759,12 +765,79 @@
     putuj(0, 0, ZOOM_PRATI, 600, korak);
   }
 
+  // ── 4) LJESTVICA (faza 3) ──────────────────────────────────────────────────────────────────
+  // Poredak računa baza (`game_leaderboard`); ovdje se samo crta. Ime = `handle` ako ga korisnik ima,
+  // inače „Igrač" (Leon 15.12.). Tekst iz baze ide ISKLJUČIVO kroz `textContent`.
+  var RAZDOBLJA = [['dan', 'igra.lbToday'], ['tjedan', 'igra.lbWeek'], ['sve', 'igra.lbAll']];
+  function crtajLjestvicu(sid, razdoblje) {
+    ocisti();
+    root.innerHTML = '';
+    var w = el('div', 'igra-izbor igra-ljestvica');
+    var glava = el('header', 'igra-glava');
+    glava.appendChild(el('p', 'igra-nadnaslov', SokratCatalog.getSubject(sid).name));
+    glava.appendChild(el('h1', 'igra-naslov', t('igra.leaderboard')));
+    w.appendChild(glava);
+    var tabovi = el('div', 'igra-godine');
+    tabovi.setAttribute('role', 'tablist');
+    tabovi.setAttribute('aria-label', t('igra.leaderboard'));
+    RAZDOBLJA.forEach(function (r) {
+      var b = el('button', 'igra-godina', t(r[1]));
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(r[0] === razdoblje));
+      b.dataset.razdoblje = r[0];
+      b.addEventListener('click', function () { crtajLjestvicu(sid, r[0]); });
+      tabovi.appendChild(b);
+    });
+    w.appendChild(tabovi);
+    var popis = el('ol', 'igra-lj-popis');
+    popis.setAttribute('aria-busy', 'true');
+    w.appendChild(popis);
+    var igraj = el('button', 'igra-gumb', t('igra.playChallenge'));
+    igraj.type = 'button';
+    igraj.addEventListener('click', function () { navigateTo('igra', { subject: sid }); });
+    w.appendChild(igraj);
+    var natrag = el('button', 'igra-gumb igra-gumb--tekst', t('igra.otherSubject'));
+    natrag.type = 'button';
+    natrag.addEventListener('click', function () { navigateTo('igra', {}); });
+    w.appendChild(natrag);
+    root.appendChild(w);
+
+    cekajKlijenta(3000).then(function () {
+      return rpcIgre('game_leaderboard', { p_subject: sid, p_razdoblje: razdoblje });
+    }).then(function (d) {
+      popis.removeAttribute('aria-busy');
+      var redovi = (d && d.redovi) || [];
+      if (!redovi.length) {
+        popis.replaceWith(el('p', 'igra-uvod igra-lj-prazno', t(razdoblje === 'dan' ? 'igra.lbEmptyToday' : 'igra.lbEmpty')));
+      }
+      var redak = function (r) {
+        var li = el('li', 'igra-lj-red' + (r.ja ? ' je-ja' : ''));
+        li.appendChild(el('span', 'igra-lj-mjesto', String(r.mjesto)));
+        li.appendChild(el('span', 'igra-lj-ime' + (r.ime ? '' : ' je-bez-imena'), r.ime ? '@' + r.ime : t('igra.player')));
+        li.appendChild(el('span', 'igra-lj-km', r.km + ' km'));
+        return li;
+      };
+      redovi.forEach(function (r) { popis.appendChild(redak(r)); });
+      var ja = d && d.ja;
+      if (ja && !redovi.some(function (r) { return r.ja; })) {
+        popis.appendChild(el('li', 'igra-lj-razmak', '…'));
+        popis.appendChild(redak({ mjesto: ja.mjesto, ime: ja.ime, km: ja.km, ja: true }));
+      }
+      var opis = ja ? (ja.ime ? null : t('igra.lbNoHandle')) : t('igra.lbGuest');
+      if (opis) w.insertBefore(el('p', 'igra-mjesto-dana-opis igra-lj-napomena', opis), igraj);
+    }).catch(function (e) {
+      console.warn('[igra] ljestvica', e);
+      popis.replaceWith(el('p', 'igra-uvod igra-lj-prazno', t('igra.lbUnavailable')));
+    });
+  }
+
   // ── ulaz ───────────────────────────────────────────────────────────────────────────────────
   /** Poziva `navigateTo('igra', { subject })`. Bez predmeta = izbor. */
-  function initIgra(sid) {
+  function initIgra(sid, ljestvica) {
     root = document.getElementById('igraRoot');
     if (!root) return;
-    if (sid && SokratCatalog.getSubject(sid)) zapocni(sid);
+    if (sid && SokratCatalog.getSubject(sid)) { if (ljestvica) crtajLjestvicu(sid, 'dan'); else zapocni(sid); }
     else crtajIzbor();
   }
   window.addEventListener('resize', function () { if (dom.svg && root && root.isConnected) { prilagodiVisinu(); osvjeziKartu(); } });

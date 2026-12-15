@@ -19,6 +19,10 @@ testirano, što slijedi.
   Klijent stiže asinkrono → čeka se do 3 s (inače izravan dolazak uvijek pada na vježbu — uhvaćeno testom).
   `tests/igra-izazov.spec.js` (staging) zelen, obrnuto: km mimo servera pada. ⚠️ `igra.spec`, mjera telefona i
   `check:contrast:live` **blokiraju RPC-ove igre** — inače bi kao gost pisali u PRODUKCIJU.
+- **3/3 ljestvica:** `#/igra/<predmet>/ljestvica` — Danas · Ovaj tjedan · Svih vremena, tvoj red i izvan top 50,
+  „Igrač" bez nadimka (+ uputa), prazno stanje „budi prvi", bez baze poruka. Gumb s kraja izazova. Mjera telefona
+  mjeri i `igra:ljestvica`. 65/65 Playwright, preflight zelen. **Sljedeće:** 3/4 napredak · 3/5 naslovnica · 3/6 GA4 ·
+  3/7 PROD (uz OK) — ali najprije TEMELJ ZA AGENTE (Leon 15.12.).
 
 ## 2026-12-15 (OPUS, popodne) — IGRA faza 2 „PRAVA TEŽINA" (grana `feat/igra-faza-2`)
 

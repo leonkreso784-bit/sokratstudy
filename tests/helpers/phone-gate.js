@@ -76,7 +76,8 @@ const EKRANI = [
 /** Stranice koje vidi ODJAVLJEN posjetitelj + četiri načina učenja. */
 /** IGRA (plan/IGRA.md): `igra` = izbor predmeta, `igra:pitanje` = karta + ploča s pitanjem (cijeli ekran,
  *  vlastita visina iz JS-a — upravo ono što se na telefonu zna preliti). */
-const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje'];
+/*  `igra:ljestvica` (faza 3) = ljestvica predmeta; RPC je blokiran, pa se mjeri poruka + kartice + gumbi. */
+const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'igra:ljestvica'];
 /** ⚠️ `progress` je dodan u C5a/4 (2026-08-30). Do tada je bio JEDINA C5a površina bez mjere
  *  na telefonu — a nije „samo još jedan tab": nosi jedini SVG koji se skalira (`.big-progress-circle`)
  *  i jedini popis koji crta JavaScript iz sadržaja (`.category-bar`, boja iz kataloga). */
@@ -252,6 +253,11 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
                 await page.waitForFunction((p) => browseState.level !== p, prije, { timeout: 5000 });
             } catch (e) { break; }
         }
+    } else if (ime === 'igra:ljestvica') {
+        await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
+        const sid = await page.evaluate(() => (SOKRAT_CATALOG.subjects[0] || {}).id);
+        await page.evaluate((s) => navigateTo('igra', { subject: s, ljestvica: true }), sid);
+        await page.waitForSelector('.igra-ljestvica .igra-lj-prazno, .igra-ljestvica .igra-lj-red', { timeout: 30000 });
     } else if (ime === 'igra:pitanje') {
         // RPC-ovi igre blokirani: mjera telefona ne smije otvarati izazov na PRODUKCIJI (faza 3)
         await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());

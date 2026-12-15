@@ -125,3 +125,14 @@ test('igra: ulaz s naslovnice vodi na izbor predmeta', async ({ page }) => {
   await expect(page).toHaveURL(/#\/igra$/);
   await expect(page.locator('#igra-page.active .igra-predmet').first()).toBeVisible({ timeout: 20000 });
 });
+
+// Bez baze (RPC blokiran) ljestvica kaže da nije dostupna — ne prazan ekran ni beskonačno učitavanje.
+test('igra: ljestvica bez baze pokaže poruku, a izazov ostaje dohvatljiv', async ({ page }) => {
+  await bezBazeIgre(page);
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) {} });
+  await page.goto('/#/igra/te2/ljestvica');
+  await expect(page.locator('.igra-ljestvica .igra-lj-prazno')).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('.igra-ljestvica [role="tab"]')).toHaveCount(3);
+  await page.locator('.igra-ljestvica > .igra-gumb:not(.igra-gumb--tekst)').click();
+  await expect(page).toHaveURL(/#\/igra\/te2$/);
+});

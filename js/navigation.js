@@ -194,7 +194,7 @@ function navigateTo(page, data = {}) {
             document.getElementById('igra-page').classList.add('active');
             closeSidebar();
             SokratLoad.paket('igra')
-                .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject); })
+                .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject, !!data.ljestvica); })
                 .catch(pakerPao);
             break;
         case 'profile':
@@ -266,7 +266,7 @@ function routeFor(page, data) {
         case 'browse':    return '#/subjects';
         case 'about':     return '#/about';
         case 'materials': return MATERIALS_ROUTE;
-        case 'igra':      return d.subject ? '#/igra/' + enc(d.subject) : '#/igra';
+        case 'igra':      return d.subject ? '#/igra/' + enc(d.subject) + (d.ljestvica ? '/ljestvica' : '') : '#/igra';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
         case 'study': {
             if (!subject || !lesson) return null;
@@ -292,6 +292,7 @@ function parseRoute(hash) {
     if (parts[0] === 'about' && parts.length === 1) return { page: 'about', data: {} };
     if (parts[0] === 'materials' && parts.length === 1) return { page: 'materials', data: {} };
     if (parts[0] === 'igra' && parts.length <= 2) return { page: 'igra', data: parts[1] ? { subject: parts[1] } : {} };
+    if (parts[0] === 'igra' && parts.length === 3 && parts[2] === 'ljestvica') return { page: 'igra', data: { subject: parts[1], ljestvica: true } };
 
     if (parts[0] === 'subject' && parts[1]) {
         if (parts.length === 2) return { page: 'lessons', data: { subject: parts[1] } };
