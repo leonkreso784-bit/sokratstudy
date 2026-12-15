@@ -1,0 +1,45 @@
+{
+  "_opis": "Ruta igre „Od Lovrana do Dubrovnika“ (plan/IGRA.md). Izvor za scripts/build-karta.py; klijent čita assets/igra/karta.json. ll = [lon, lat]; trajekt = dionica OD ove točke ide trajektom; cilj = Dubrovnik (km se broje i dalje).",
+  "okvir": [13.95, 18.6, 42.35, 45.45],
+  "faktor_ceste": 1.15,
+  "tocke": [
+    { "ll": [14.274, 45.292], "ime": "Lovran", "strana": "d", "sitna": true },
+    { "ll": [14.287, 45.307], "ime": "Ika", "sitna": true, "strana": "l" },
+    { "ll": [14.305, 45.338], "ime": "Opatija", "sitna": true, "strana": "l" },
+    { "ll": [14.33, 45.345] }, { "ll": [14.40, 45.335] },
+    { "ll": [14.442, 45.327], "ime": "Rijeka", "strana": "d" },
+    { "ll": [14.50, 45.31] }, { "ll": [14.553, 45.275] }, { "ll": [14.567, 45.255] }, { "ll": [14.56, 45.20] }, { "ll": [14.54, 45.13] },
+    { "ll": [14.575, 45.026], "ime": "Krk" },
+    { "ll": [14.68, 45.00] }, { "ll": [14.755, 44.97], "trajekt": true },
+    { "ll": [14.73, 44.835] }, { "ll": [14.755, 44.79] },
+    { "ll": [14.76, 44.756], "ime": "Rab", "trajekt": true },
+    { "ll": [14.752, 44.687] }, { "ll": [14.80, 44.62] }, { "ll": [14.887, 44.556] }, { "ll": [14.97, 44.50] },
+    { "ll": [15.058, 44.443], "ime": "Pag" },
+    { "ll": [15.16, 44.38] }, { "ll": [15.262, 44.335] }, { "ll": [15.30, 44.24] }, { "ll": [15.27, 44.16] },
+    { "ll": [15.231, 44.119], "ime": "Zadar" },
+    { "ll": [15.33, 44.03] }, { "ll": [15.44, 43.94] }, { "ll": [15.67, 43.82] }, { "ll": [15.80, 43.77] },
+    { "ll": [15.89, 43.735], "ime": "Šibenik" },
+    { "ll": [15.94, 43.65] }, { "ll": [15.92, 43.586] }, { "ll": [16.05, 43.53] }, { "ll": [16.25, 43.516] }, { "ll": [16.35, 43.52] },
+    { "ll": [16.44, 43.508], "ime": "Split" },
+    { "ll": [16.55, 43.47] }, { "ll": [16.69, 43.445] }, { "ll": [16.85, 43.37] },
+    { "ll": [17.02, 43.296], "ime": "Makarska" },
+    { "ll": [17.20, 43.18] }, { "ll": [17.43, 43.05] }, { "ll": [17.53, 42.965] }, { "ll": [17.60, 42.93] }, { "ll": [17.66, 42.875] },
+    { "ll": [17.70, 42.837], "ime": "Ston" },
+    { "ll": [17.80, 42.80] }, { "ll": [17.89, 42.785] }, { "ll": [18.00, 42.71] }, { "ll": [18.06, 42.67] },
+    { "ll": [18.094, 42.65], "ime": "Dubrovnik", "cilj": true },
+    { "ll": [18.16, 42.62] },
+    { "ll": [18.218, 42.58], "ime": "Cavtat", "sitna": true },
+    { "ll": [18.33, 42.52] }, { "ll": [18.44, 42.46] },
+    { "ll": [18.53, 42.40], "ime": "Prevlaka" }
+  ],
+  "dionice": [
+    { "do": "Krk", "razina": 1 },
+    { "do": "Zadar", "razina": 2 },
+    { "do": "Split", "razina": 3 },
+    { "do": null, "razina": 4 }
+  ],
+  "mjesta": {
+    "gradovi": ["Rijeka", "Zadar", "Šibenik", "Split", "Dubrovnik", "Kastav", "Bakar", "Kraljevica", "Crikvenica", "Novi Vinodolski", "Senj", "Labin", "Cres", "Mali Lošinj", "Krk", "Rab", "Novalja", "Pag", "Nin", "Biograd na Moru", "Vodice", "Skradin", "Trogir", "Kaštela", "Solin", "Omiš", "Makarska", "Ploče", "Metković", "Supetar", "Hvar", "Stari Grad", "Vis", "Komiža", "Korčula", "Ston", "Cavtat", "Opatija"],
+    "otoci": ["Cres", "Krk", "Lošinj", "Rab", "Pag", "Dugi otok", "Ugljan", "Pašman", "Murter", "Kornat", "Brač", "Šolta", "Čiovo", "Hvar", "Vis", "Korčula", "Lastovo", "Mljet", "Molat", "Silba", "Olib", "Unije", "Goli otok", "Žirje", "Iž", "Šipan", "Lopud", "Koločep"]
+  }
+}
