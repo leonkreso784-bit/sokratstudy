@@ -41,11 +41,15 @@
 
   // ── karta ──────────────────────────────────────────────────────────────────────────────────
   var karta = null;
-  function ucitajKartu() {
-    if (karta) return Promise.resolve(karta);
+  /** `?v=<token>` iz loadera (isti kao ostali asseti), da novi PNG/JSON ne ostane u starom kešu. */
+  function zig() {
     var v = (document.querySelector('script[src*="js/loader.js"]') || {}).src || '';
     var tok = (/[?&]v=(\d+)/.exec(v) || [])[1];
-    return fetch('assets/igra/karta.json' + (tok ? '?v=' + tok : '')).then(function (r) {
+    return tok ? '?v=' + tok : '';
+  }
+  function ucitajKartu() {
+    if (karta) return Promise.resolve(karta);
+    return fetch('assets/igra/karta.json' + zig()).then(function (r) {
       if (!r.ok) throw new Error('karta ' + r.status);
       return r.json();
     }).then(function (k) { karta = k; return k; });
@@ -346,7 +350,7 @@
     dodaj('path', { d: karta.obala, class: 'igra-plicina', 'clip-path': 'url(#igra-unutra)' });
     dodaj('path', { d: karta.obala, class: 'igra-kopno', 'fill-rule': 'evenodd' });
     dodaj('path', { d: karta.obala, class: 'igra-obala', 'clip-path': 'url(#igra-unutra)' });
-    dodaj('image', { href: 'assets/igra/reljef.png', x: 0, y: 0, width: karta.W, height: karta.H, preserveAspectRatio: 'none' });
+    dodaj('image', { href: 'assets/igra/reljef.png' + zig(), x: 0, y: 0, width: karta.W, height: karta.H, preserveAspectRatio: 'none' });
     dodaj('path', { d: karta.ceste.glavne, class: 'igra-cesta-rub' });
     dodaj('path', { d: karta.ceste.glavne, class: 'igra-cesta' });
     dodaj('path', { d: karta.ceste.brze, class: 'igra-brza-rub' });
