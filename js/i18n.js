@@ -974,6 +974,7 @@
     // Razno
     'loading.subject': { en: 'Loading subject…', hr: 'Učitavanje predmeta…' },
     // ── IGRA „Od Lovrana do Dubrovnika" (plan/IGRA.md) ──
+    'landing.igra.d': { en: 'Answer exam questions and travel down the Croatian coast. Three lives, 20 seconds a question.', hr: 'Odgovaraj na ispitna pitanja i putuj hrvatskom obalom. Tri života, 20 sekundi po pitanju.' },
     'igra.play': { en: 'Play: From Lovran to Dubrovnik', hr: 'Igraj: Od Lovrana do Dubrovnika' },
     'igra.kicker': { en: 'Game · exam questions', hr: 'Igra · ispitna pitanja' },
     'igra.title': { en: 'From Lovran to Dubrovnik', hr: 'Od Lovrana do Dubrovnika' },

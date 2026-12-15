@@ -571,6 +571,73 @@ section[id$="-page"] {
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
+.hero-igra {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+@media (hover: hover) {
+  :where(:root:not([data-hover-paused])) .hero-igra:hover {
+    border-color: var(--color-brand-500);
+    transform: translateY(-2px);
+  }
+}
+.hero-igra:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 3px;
+}
+.hero-igra-ikona {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, #4f46e5 12%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, var(--color-brand-500) 12%, transparent);
+  }
+  color: var(--color-brand-500);
+  font-size: 1.15rem;
+}
+.hero-igra-tekst {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.hero-igra-k {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+.hero-igra-t {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-ink-0);
+}
+.hero-igra-d {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--color-ink-2);
+}
+.hero-igra-strelica {
+  flex: none;
+  color: var(--color-ink-2);
+}
 .cat-tools {
   display: flex;
   flex-wrap: wrap;

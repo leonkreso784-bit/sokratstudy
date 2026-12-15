@@ -107,3 +107,15 @@ test('igra: izbor → pitanje → karta → kraj nakon 3 života → ponovi put'
   await expect(page.locator('.igra-oblacic.je-vidljiv')).toHaveCount(0, { timeout: 15000 });
   await expect(page.locator('.igra-ploca--kraj')).toBeVisible();     // kraj ostaje, igra se ne vraća
 });
+
+// Leon 15.12.: igra mora imati ulaz na POČETNOJ stranici. Klik s naslovnice vodi na izbor predmeta.
+test('igra: ulaz s naslovnice vodi na izbor predmeta', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) {} });
+  await page.goto('/');
+  const ulaz = page.locator('#landing-page #landingIgra');
+  await expect(ulaz).toBeVisible();
+  await expect(ulaz.locator('.hero-igra-t')).not.toBeEmpty();
+  await ulaz.click();
+  await expect(page).toHaveURL(/#\/igra$/);
+  await expect(page.locator('#igra-page.active .igra-predmet').first()).toBeVisible({ timeout: 20000 });
+});

@@ -1,6 +1,6 @@
 {
   "_opis": "Ruta igre „Od Lovrana do Dubrovnika“ (plan/IGRA.md). Izvor za scripts/build-karta.py; klijent čita assets/igra/karta.json. ll = [lon, lat]; trajekt = dionica OD ove točke ide trajektom; cilj = Dubrovnik (km se broje i dalje).",
-  "okvir": [13.95, 18.6, 42.35, 45.45],
+  "okvir": [13.45, 18.6, 42.35, 45.8],
   "faktor_ceste": 1.15,
   "tocke": [
     { "ll": [14.274, 45.292], "ime": "Lovran", "strana": "d", "sitna": true },

@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-15 (OPUS, dan) — IGRA: Leonov pregled preview-a
+
+- **Kamera uvijek drži putnika u fokusu:** pogled se više ne steže na okvir karte (na računalu je Lovran stajao u kutu,
+  a kamera se nije micala). Okvir karte proširen na 13,45° / 45,8° (cijela Istra, Gorski kotar), da se iza ruba ne
+  crta more; mjerilo ostaje 1 jedinica ≈ 1 km. **Let traje po prijeđenom putu** (1,4 s + 55 ms/km, najviše 4,2 s).
+- **Pitanja s računanjem izbačena** (`SokratIgra.jeRacun`, 7 unit tvrdnji): glagol računa, ili svi odgovori brojke uz
+  ≥ 2 podatka-broja u pitanju (godine se ne broje). Nad cijelim gradivom 883 izbačeno; najmanji bazen ostaje 101.
+- **Ulaz na naslovnici** (`#landingIgra`, ispod „Poveži AI") + test u `tests/igra.spec.js`.
+- **Plan faze 3 dopunjen (Leon):** gost se natječe i vidi „bio bi N.", ne ulazi na ljestvicu, ništa na serveru;
+  prijavljenom se sprema cijeli napredak; ljestvica po predmetu dan · tjedan · svih vremena; GA4 događaji igre.
+
 ## 2026-12-15 (OPUS) — IGRA faza 1 dovršena (grana `feat/igra-faza-1`)
 
 - **Karta 860 → 211 KB** (`build-karta.py`): OSM ceste dolaze u ~22 000 komadića, svaki je bio zaseban `M` →

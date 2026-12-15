@@ -25,7 +25,11 @@ CACHE = os.path.join(KORIJEN, '_materials', 'igra-karta', 'cache')
 IZLAZ = os.path.join(KORIJEN, 'assets', 'igra')
 RUTA = json.load(open(os.path.join(KORIJEN, 'data', 'igra', 'ruta.json'), encoding='utf-8'))
 LON0, LON1, LAT0, LAT1 = RUTA['okvir']            # zapad, istok, jug, sjever
-W = 350.0                                          # širina karte u jedinicama
+# MJERILO je stalno (350 jedinica na 4,65° dužine ≈ 1 jedinica po km), ne širina: `ZOOM_PRATI` u
+# `js/igra.js` je u px po jedinici, pa bi širi okvir inače tiho odzumirao igru.
+# Okvir ide do 13,45° (cijela Istra) i 45,8° (Gorski kotar): kamera na širokom ekranu centrira putnika i gleda PREKO
+# zapadnog i sjevernog ruba — dok je rub bio na 13,95°/45,45°, Istra je ondje bila more, a sjever prazan.
+W = 350.0 / 4.65 * (LON1 - LON0)                   # širina karte u jedinicama
 K = math.cos(math.radians((LAT0 + LAT1) / 2))
 H = W * (LAT1 - LAT0) / ((LON1 - LON0) * K)
 OSVJEZI = '--osvjezi' in sys.argv

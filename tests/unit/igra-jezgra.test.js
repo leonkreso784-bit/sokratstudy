@@ -71,5 +71,15 @@ const svjez = I.sljedece(bazen, 3, {}, nedavno, I.rng(9));
 tvrdi(svjez.kljuc === '3-4', 'nedavno viđeno se preskače dok ima svježeg');
 tvrdi(I.sljedece([], 2, {}, {}, I.rng(1)) === null, 'prazan bazen = null');
 
+// pitanja s računanjem (Leon 15.12.) — primjeri su STVARNA pitanja iz gradiva
+const q = (question, options) => ({ question, options, correct: 0 });
+tvrdi(I.jeRacun(q('Nominalna kamatna stopa je 4 %, a stopa inflacije 6 %. Realna kamatna stopa je:', ['−2 %', '2 %', '10 %', '0,67 %'])), 'račun: dva podatka + brojčani odgovori');
+tvrdi(I.jeRacun(q('Potražnja \\(P = 100 - 2Q\\), \\(MC = 20\\). Monopolska cijena je:', ['20', '40', '60', '80'])), 'račun: podaci u KaTeX-u');
+tvrdi(I.jeRacun(q('Calculate the contribution margin of the menu item.', ['Price minus food cost', 'Food cost', 'Price', 'None'])), 'račun: glagol „calculate"');
+tvrdi(!I.jeRacun(q('Koje godine je izdan ISO 9001 prvi put (nakon 1979.)?', ['1926.', '2008.', '1987.', '1776.'])), 'činjenica: godine nisu podaci');
+tvrdi(!I.jeRacun(q('Koliko od 300 senatora skupština imenuje doživotno?', ['30', '75', '100', '150'])), 'činjenica: jedan broj u pitanju');
+tvrdi(!I.jeRacun(q('\\(\\int x^n\\,dx = \\) ? (for \\(n\\neq -1\\))', ['\\(n x^{n-1}+C\\)', '\\(\\frac{1}{n+1}x^{n+1}+C\\)', '\\(x^n\\)', '\\(C\\)'])), 'formula za prepoznavanje ostaje');
+tvrdi(!I.jeRacun(q('The most frequently occurring value is the:', ['Median', 'Mode', 'Mean', 'Midrange'])), 'pojam ostaje');
+
 console.log(`\n${failed ? '❌' : '✅'} ${ukupno - failed}/${ukupno} prošlo`);
 process.exit(failed ? 1 : 0);

@@ -86,6 +86,7 @@
           if (!c || typeof c !== 'object' || !Array.isArray(c.quiz)) return;
           c.quiz.forEach(function (q) {
             if (!q || !q.question || !Array.isArray(q.options) || q.options.length < 2 || q.options[q.correct] == null) return;
+            if (J.jeRacun(q)) return;      // račun se ne stigne u 20 s (Leon 15.12.)
             var kljuc = sid + ':' + (q.id || sazetak(q.question));
             if (vidjeno[kljuc]) return;
             vidjeno[kljuc] = true;
@@ -317,11 +318,21 @@
     var plocaVrh = dom.ploca && dom.ploca.offsetHeight ? dom.ploca.offsetTop : visina * 0.6;
     var udio = Math.max(0.25, Math.min(0.5, (plocaVrh + 70) / 2 / visina));
     // polegnuto: ploča je desno → putnik u sredini lijevog, slobodnog dijela
-    var plocaLijevo = dom.ploca && dom.ploca.offsetHeight ? dom.ploca.offsetLeft : sirina;
-    var udioX = plocaLijevo > sirina * 0.3 && plocaLijevo < sirina * 0.8 ? plocaLijevo / 2 / sirina : 0.5;
+    // Ploča je „desno" samo ako stvarno dodiruje desni rub i počinje u gornjoj polovici; na širokom
+    // ekranu je centrirana DOLJE, a stari test (lijevi rub u 30–80 % širine) ju je ondje krivo
+    // proglasio desnom pa je putnik na 1920 px stajao u lijevoj petini ekrana.
+    var pl = dom.ploca && dom.ploca.offsetHeight ? dom.ploca : null;
+    var plocaLijevo = pl ? pl.offsetLeft : sirina;
+    var desno = pl && plocaLijevo > sirina * 0.3 && plocaLijevo + pl.offsetWidth >= sirina - 40 && pl.offsetTop < visina * 0.5;
+    var udioX = desno ? plocaLijevo / 2 / sirina : 0.5;
     if (udioX !== 0.5) udio = 0.5;
-    var vx = stisni(kamera.x - vw * udioX, vw, karta.W), vy = stisni(kamera.y - vh * udio, vh, karta.H);
-    if (kamera.zoom < 2.5) vy = kamera.y - vh * udio;   // pregled: ruta u sredini slobodnog dijela, rub karte smije ispod oznaka
+    // Dok kamera PRATI, putnik je UVIJEK u fokusu (Leon 15.12.) — pogled se ne steže na okvir karte.
+    // Steganje je na širokom ekranu (pogled širi od pola karte) držalo Lovran u kutu, a kamera se
+    // nije micala s putnikom. Iza okvira se crta kopno/more (`crtajSvg`), a okvir je dovoljno širok
+    // (`build-karta.py`, cijela Istra) da se ondje ne vidi more umjesto kopna.
+    var prati = kamera.zoom >= 2.5;
+    var vx = prati ? kamera.x - vw * udioX : stisni(kamera.x - vw * udioX, vw, karta.W);
+    var vy = kamera.y - vh * udio;   // pregled: ruta u sredini slobodnog dijela, rub karte smije ispod oznaka
     dom.svg.setAttribute('viewBox', vx + ' ' + vy + ' ' + vw + ' ' + vh);
     var pol = J.polozaj(kamera.km, karta.ruta);
     var put = karta.ruta.slice(0, pol.i + 1).map(function (p) { return p.x + ',' + p.y; }).join(' ') + ' ' + pol.x + ',' + pol.y;
@@ -487,7 +498,7 @@
       osvjeziKartu();
       pokaziOblacic(igra.stanje.broj, r, zadnji);
       osvjeziVrh();
-      putuj(prije, igra.stanje.km, ZOOM_PRATI, zadnji.tocno ? 1600 : 0, function () { osvjeziVrh(); dalje.focus({ preventScroll: true }); });
+      putuj(prije, igra.stanje.km, ZOOM_PRATI, zadnji.tocno ? trajanjeLeta(zadnji.km) : 0, function () { osvjeziVrh(); dalje.focus({ preventScroll: true }); });
     }, 650);
   }
 
@@ -500,6 +511,10 @@
     dom.oblacic.appendChild(el('span', 'igra-oblacic-km' + (z.tocno ? '' : ' je-nula'), (z.tocno ? '+' : '') + z.km + ' km'));
     dom.oblacic.classList.add('je-vidljiv');
   }
+
+  /** Let traje prema prijeđenom putu (Leon 15.12.: „animacija baš kako se miče kroz mapu"):
+   *  kratki skok se ne odvuče, a 60 km se vidi kao vožnja, ne kao teleport. */
+  function trajanjeLeta(km) { return Math.round(Math.min(4200, 1400 + km * 55)); }
 
   /** Kamera i putnik od km do km (ease-in-out); `tiho` = bez leta. */
   function putuj(od, doKm, zoomDo, ms, gotovo) {
@@ -584,7 +599,7 @@
       var od = acc;
       acc += z.km;
       i++;
-      putuj(od, acc, ZOOM_PRATI, z.tocno ? 1100 : 450, function () { setTimeout(korak, 300); });
+      putuj(od, acc, ZOOM_PRATI, z.tocno ? Math.round(trajanjeLeta(z.km) * 0.6) : 450, function () { setTimeout(korak, 300); });
     };
     putuj(0, 0, ZOOM_PRATI, 600, korak);
   }

@@ -131,8 +131,31 @@
     };
   }
 
+  // ── pitanja s RAČUNANJEM ne ulaze u igru (Leon 15.12.: „nitko neće u 20 sekundi izračunati nešto") ──
+  // Prepoznaje se ZADATAK, ne tema: (a) pitanje traži račun riječima, ili (b) SVI odgovori su
+  // brojke, a pitanje zadaje barem DVA podatka-broja (godine 1500–2099 se ne broje). Uvjet (b) bez
+  // „dva podatka" je izbacivao činjenice („Koje godine…", „Koliko od 300 senatora…"): izmjereno
+  // nad svim gradivom 15.12., 1049 → 883 pitanja, svaki predmet zadržava ≥ 100.
+  // Formula za PREPOZNAVANJE (\(\int x^n dx\) = ?) nije račun i ostaje.
+  var GLAGOL_RACUNA = /\b(calculate|compute|izra[čc]unaj\w*|koliko iznosi|what is the (value|amount|result)|how much (is|will|would|does)|determine the (value|amount))\b/i;
+  var BROJCANO = /^[\s\d.,%€$£+\-−–×x*/:=()]*\d[\s\d.,%€$£+\-−–×x*/:=()]*(kn|eur|hrk|€|%|km|h|god\.?|years?|units?|kom\.?)?$/i;
+  var GODINA = /^(1[5-9]|20)\d\d$/;
+  /** Tekst bez KaTeX omotača i naredbi (`\(\frac{1}{2}\)` → `12`) — dovoljno da se vide brojke. */
+  function golo(s) {
+    return String(s == null ? '' : s).replace(/\\[()[\]]/g, '').replace(/\\[a-z]+/gi, '').replace(/[{}^_]/g, '').trim();
+  }
+  /** Je li pitanje zadatak koji traži računanje (onda ga igra preskače). */
+  function jeRacun(q) {
+    if (!q || !q.question) return false;
+    if (GLAGOL_RACUNA.test(q.question)) return true;
+    var opcije = Array.isArray(q.options) ? q.options : [];
+    if (!opcije.length || !opcije.every(function (o) { return BROJCANO.test(golo(o)); })) return false;
+    var podaci = (golo(q.question).match(/\d+(?:[.,]\d+)?/g) || []).filter(function (n) { return !GODINA.test(n); });
+    return podaci.length >= 2;
+  }
+
   var api = { ZIVOTA: ZIVOTA, ROK_MS: ROK_MS, OSNOVICA: OSNOVICA, brzina: brzina, km: km, razinaNa: razinaNa,
-    polozaj: polozaj, rng: rng, sljedece: sljedece, nova: nova, odgovor: odgovor };
+    polozaj: polozaj, rng: rng, sljedece: sljedece, nova: nova, odgovor: odgovor, jeRacun: jeRacun };
   root.SokratIgra = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);
