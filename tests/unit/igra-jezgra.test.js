@@ -87,5 +87,24 @@ tvrdi(I.razinaIzUdjela(100, 70) === 1 && I.razinaIzUdjela(100, 69) === 2, 'grani
 tvrdi(I.razinaIzUdjela(100, 40) === 2 && I.razinaIzUdjela(100, 39) === 3, 'granica 40 % (srednje/teško)');
 tvrdi(I.razinaIzUdjela(100, 20) === 3 && I.razinaIzUdjela(100, 19) === 4, 'granica 20 % (teško/najteže)');
 
+// faza 3: pravila u SQL-u (server broji km izazova) == jezgra == karta. JEDAN izvor istine po
+// značenju: ako se pomakne bilo koja strana, km na ljestvici i km u igri se tiho raziđu.
+{
+  const fs = require('fs');
+  const path = require('path');
+  const sql = fs.readFileSync(path.join(__dirname, '../../supabase/g3-igra-izazov.sql'), 'utf8');
+  const blok = sql.slice(sql.indexOf('-- PRAVILA-POCETAK'), sql.indexOf('-- PRAVILA-KRAJ'));
+  const P = JSON.parse(/'(\{.*\})'::jsonb/.exec(blok)[1]);
+  const karta = JSON.parse(fs.readFileSync(path.join(__dirname, '../../assets/igra/karta.json'), 'utf8'));
+  tvrdi(P.zivota === I.ZIVOTA && P.rok_ms === I.ROK_MS, 'SQL: životi i rok == jezgra');
+  tvrdi([1, 2, 3, 4].every((r) => P.osnovica[r] === I.OSNOVICA[r]), 'SQL: osnovica po razini == jezgra');
+  tvrdi(P.brzina.every(([ms, x]) => I.brzina(ms) === x && I.brzina(ms + 1) !== x) && I.brzina(P.brzina[P.brzina.length - 1][0] + 1) === 1,
+    'SQL: granice brzine == jezgra');
+  const stanica = (ime) => (karta.ruta.find((t) => t.ime === ime) || {}).km;
+  const ocekivano = karta.dionice.filter((d) => d.do !== null).map((d) => [stanica(d.do), d.razina]);
+  tvrdi(JSON.stringify(P.dionice) === JSON.stringify(ocekivano) && P.zadnja_razina === karta.dionice[karta.dionice.length - 1].razina,
+    'SQL: dionice (km stanice, razina) == karta.json', JSON.stringify(P.dionice) + ' vs ' + JSON.stringify(ocekivano));
+}
+
 console.log(`\n${failed ? '❌' : '✅'} ${ukupno - failed}/${ukupno} prošlo`);
 process.exit(failed ? 1 : 0);

@@ -5,6 +5,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-15 (OPUS, večer) — IGRA faza 3, cigla 3/1: izazov koji vodi server (STAGING)
+
+- `supabase/g3-igra-izazov.sql`: `game_daily` (popis dana, isti svima) · `game_runs` · `game_start_run` /
+  `game_next_question` (bez točnog odgovora, isto neodgovoreno pitanje na ponovni poziv) / `game_answer` (serverski sat,
+  server broji km i živote; gostov run se briše na kraju) · `game_leaderboard` (dan/tjedan/sve + `ja`) · `game_rank_preview`.
+- Pravila u SQL-u (`_igra_pravila`) == jezgra == karta: unit test čita literal iz `.sql` (obrnuto: 50→51 pada).
+  `_igra_je_racun` == `SokratIgra.jeRacun` na 29 predmeta stagingu (izmjereno).
+- `npm run test:igra-izazov` **20/20** na stagingu. **Leon:** na ljestvici ime = `handle` ako postoji, inače „Igrač".
+  Lažni korisnici odbijeni (ADR-045); prijedlog: brojati i goste („N igara danas") + označen pejsmejker.
+
 ## 2026-12-15 (OPUS, popodne) — IGRA faza 2 „PRAVA TEŽINA" (grana `feat/igra-faza-2`)
 
 - **Leon:** gost piše anonimno kroz RPC koji SAM provjerava točnost; 24 predmeta kojih nema u bazi idu u bazu prvo.
