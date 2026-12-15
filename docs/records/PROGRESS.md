@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-15 — IGRA: izbor fakulteta prije predmeta
+
+- Ulaz u igru bez predmeta (`#/igra`) sada vodi **fakultet → studij → godina/predmet**; fakultet s jednim studijem
+  preskače korak studija, svaki korak ima traku `.igra-put` s gumbom „Natrag". `<select>` programa maknut; izbor se ne
+  pamti između posjeta; ulaz s predmeta (`#/igra/<predmet>`) ide ravno u igru.
+
 ## 2026-12-15 (OPUS, dan) — IGRA: Leonov pregled preview-a
 
 - **Kamera uvijek drži putnika u fokusu:** pogled se više ne steže na okvir karte (na računalu je Lovran stajao u kutu,

@@ -19,9 +19,6 @@ body:has(.igra-page.active) .footer { display: none; }
 .igra-nadnaslov { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--color-brand-ink); }
 .igra-naslov { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--color-ink-0); }
 .igra-uvod { margin: 0; font-size: 15px; line-height: 1.45; color: var(--color-ink-1); }
-.igra-polje { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--color-ink-1); }
-.igra-odabir { min-height: 44px; padding: 0 12px; border: 1px solid var(--color-line-strong); border-radius: 12px;
-  background: var(--color-surface-1); color: var(--color-ink-0); font: inherit; font-size: 15px; }
 .igra-godine { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: var(--color-surface-2); }
 .igra-godina { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--color-ink-1);
   font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -31,6 +28,16 @@ body:has(.igra-page.active) .footer { display: none; }
   border-radius: 14px; background: var(--color-surface-1); color: var(--color-ink-0); text-decoration: none; }
 .igra-predmet-ime { flex: 1; font-size: 15px; font-weight: 600; }
 .igra-predmet-rekord { font-size: 13px; color: var(--color-ink-1); }
+.igra-korak-naslov:focus { outline: none; }
+.igra-korak-naslov { margin: 0; font-size: 18px; font-weight: 700; color: var(--color-ink-0); }
+.igra-put { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.igra-put-natrag { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--color-line-strong); border-radius: 12px;
+  background: var(--color-surface-1); color: var(--color-ink-0); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.igra-put-tekst { min-width: 0; font-size: 14px; font-weight: 600; color: var(--color-ink-1); overflow-wrap: anywhere; }
+button.igra-predmet { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.igra-fakultet { flex-direction: column; align-items: flex-start; gap: 2px; }
+.igra-fakultet-kratko { font-size: 15px; font-weight: 700; }
+.igra-fakultet-ime { font-size: 13px; color: var(--color-ink-1); overflow-wrap: anywhere; }
 .igra-ucitavanje { padding: 40px 20px; text-align: center; color: var(--color-ink-1); }
 
 /* ── polje igre: karta preko cijelog ekrana, sučelje iznad nje ─────── */

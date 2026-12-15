@@ -43,7 +43,7 @@ pitanje, karta s animacijom, kraj puta)
    → `assets/igra/karta.json` + `assets/igra/reljef.png` (commitani). Ruta je **podatak**: `data/igra/ruta.json`
    (točke, stanice, trajekti, dionice, strana natpisa). Dubrovnik ≈ 556 km, ruta ide do Prevlake (km se broje i dalje).
    Drift-brana (`--check`) NIJE dodana: izvor je mrežni i promjenjiv — karta se regenerira svjesno.
-2. ✅ **Mod `igra`** (`js/igra.js`, `css/igra.css`, paket `igra` u loaderu, ulaz „Igraj" na stranici predmeta): ruta `#/igra[/<predmet>]`, izbor **iz kataloga** (fakultet → program → godina →
+2. ✅ **Mod `igra`** (`js/igra.js`, `css/igra.css`, paket `igra` u loaderu, ulaz „Igraj" na stranici predmeta): ruta `#/igra[/<predmet>]`, izbor **iz kataloga** (fakultet → [studij] → godina →
    predmet), ne zakucan FMTU. Pitanja: `examPractice` i kviz, bez ponavljanja u igri.
 3. **Pravila (Leon 15.12.):** broj pitanja **nije ograničen** — igra traje dok igrač ne izgubi **3 života**
    (krivi odgovor ili isteklo vrijeme, 20 s po pitanju). **Dubrovnik je cilj, ne kraj:** stigao-do-cilja je oznaka,
