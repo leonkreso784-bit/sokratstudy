@@ -158,6 +158,10 @@ const MJERA = function () {
     L, L + '/learn', L + '/flashcards', L + '/quiz', L + '/fill', L + '/progress',
     '/#/subject/statistics/first-midterm/exercises',
     '/#/subject/geography/first-midterm/blind-map',
+    // IGRA (plan/IGRA.md, 2026-12-15): izbor predmeta + ekran pitanja nad kartom. Karta je SVG
+    // ISPOD ploče, pa tekst na ploči i oznake (mjesto · životi · sljedeća stanica) leže na
+    // podlozi koju ne bira tema → bez ove rute brana o njima ne zna ništa.
+    '/#/igra', '/#/igra/te2',
     // F1/5 (2026-09-06): pravne stranice imaju SVOJ CSS (`legal.css`, ne bundle) i od F1/5 sve teme.
     // Do tada ih nijedna živa brana nije mjerila — bile su jednobojne, pa se ništa nije imalo mjeriti.
     '/contact.html', '/faq.html', '/privacy.html', '/terms.html'];

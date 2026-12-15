@@ -5,6 +5,41 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-15 (OPUS, dan) — IGRA: Leonov pregled preview-a
+
+- **Kamera uvijek drži putnika u fokusu:** pogled se više ne steže na okvir karte (na računalu je Lovran stajao u kutu,
+  a kamera se nije micala). Okvir karte proširen na 13,45° / 45,8° (cijela Istra, Gorski kotar), da se iza ruba ne
+  crta more; mjerilo ostaje 1 jedinica ≈ 1 km. **Let traje po prijeđenom putu** (1,4 s + 55 ms/km, najviše 4,2 s).
+- **Pitanja s računanjem izbačena** (`SokratIgra.jeRacun`, 7 unit tvrdnji): glagol računa, ili svi odgovori brojke uz
+  ≥ 2 podatka-broja u pitanju (godine se ne broje). Nad cijelim gradivom 883 izbačeno; najmanji bazen ostaje 101.
+- **Ulaz na naslovnici** (`#landingIgra`, ispod „Poveži AI") + test u `tests/igra.spec.js`.
+- **Plan faze 3 dopunjen (Leon):** gost se natječe i vidi „bio bi N.", ne ulazi na ljestvicu, ništa na serveru;
+  prijavljenom se sprema cijeli napredak; ljestvica po predmetu dan · tjedan · svih vremena; GA4 događaji igre.
+
+## 2026-12-15 (OPUS) — IGRA faza 1 dovršena (grana `feat/igra-faza-1`)
+
+- **Karta 860 → 211 KB** (`build-karta.py`): OSM ceste dolaze u ~22 000 komadića, svaki je bio zaseban `M` →
+  spajaju se u lance preko zajedničkog čvora pa tek onda Douglas–Peucker; put se piše relativnim pomacima na mreži
+  0,05 (obala 0,01). Ceste 650 → 75 KB, obala 222 → 133 KB. Snimke prije/poslije na 393 px (Rijeka, Split,
+  Dubrovnik, pregled rute) istovjetne. ⚠️ Izbacivanje drugog kolnika autoceste ISPROBANO i ODBAČENO: kolnici se lome
+  na različitim mjestima, pa su na preklopu ispadala oba → isprekidana A1 na snimci; uz spajanje u lance ušteda ~2 KB.
+- **`tests/igra.spec.js`** — cijeli tok kroz sučelje (točan odgovor se traži u gradivu, ne pogađa); signal da je
+  putnik stigao = fokus na „Sljedeće pitanje", ne vrijeme. Obrnuto: bez „Ponovi put" pada, nepomičan putnik pada.
+- **`check:contrast:live`** zna `#/igra` + `#/igra/te2` (19 ruta) → 0 nalaza u 4 teme.
+
+## 2026-12-15 (OPUS, noć) — IGRA faza 1 „Igra sam" (grana `feat/igra-faza-1`)
+
+- **Karta:** `scripts/build-karta.py` iz OSM-a (obala 450 poligona, autoceste + glavne ceste, imena) i AWS reljefa →
+  `assets/igra/karta.json` (~860 KB) + `reljef.png` (~300 KB); ruta `data/igra/ruta.json` Lovran → Dubrovnik (556 km) →
+  Prevlaka. Iza okvira podataka sjever/istok se crtaju kao kopno, rubovi isječka se ne crtaju kao obala.
+- **Jezgra** `js/igra-jezgra.js` (`SokratIgra`, čista, 22 unit tvrdnje) i **sučelje** `js/igra.js`: izbor iz kataloga,
+  3 života, 20 s, težina po dionicama, kamera prati putnika, oblačić uz putnika, odmak na cijelu rutu, „Ponovi put",
+  rekord + nedavna pitanja u `localStorage`, HR/EN.
+- **Telefon (Leon: „karta ne paše na mobitelu")**: visina polja = stvarni slobodni prostor (uklj. traku kolačića
+  preko `--bottom-inset`), kratki odgovori 2×2, polegnuto ploča desno; traka roka se skupljala na 0 u flex-stupcu.
+  `phone.spec` mjeri `igra` + `igra:pitanje` (prvo je pao na 320 px s trakom kolačića → popravljeno).
+- Preflight zelen. **Nije pushano.**
+
 ## 2026-12-15 (OPUS) — IGRA: odluke faze 0 (dio)
 
 - Leon: ime ostaje · **cilj Dubrovnik** · ~~8 pitanja po 20 s~~ → isti dan: **bez ograničenja, 3 života, 20 s;
