@@ -46,8 +46,7 @@ pitanje, karta s animacijom, kraj puta)
 3. **Pravila (Leon 15.12.):** broj pitanja **nije ograničen** — igra traje dok igrač ne izgubi **3 života**
    (krivi odgovor ili isteklo vrijeme, 20 s po pitanju). **Dubrovnik je cilj, ne kraj:** stigao-do-cilja je oznaka,
    a km se i dalje zbrajaju i rangiraju. Pobjednik je tko je stigao **najdalje**.
-4. **Težina po dionicama rute:** Kvarner (Lovran–Krk) lakša · otoci i sjeverna Dalmacija (Rab–Zadar) srednja ·
-   Zadar–Split teška · Split–Dubrovnik i dalje samo najteža. Igrač na karti vidi da ulazi u teži dio.
+4. **Težina po dionicama:** Kvarner lakša · Rab–Zadar srednja · Zadar–Split teška · Split–Dubrovnik i dalje najteža.
    U fazi 1 težina je **procjena** (oznaka `tezina` na pitanju; bez nje: kviz = lako/srednje, `examPractice` = teško);
    faza 2 je zamjenjuje izmjerenim udjelom točnih.
 5. **Generator slijeda:** nasumično unutar razine dionice, bez ponavljanja; nedavno viđeno tek kad se razina potroši.
@@ -57,7 +56,7 @@ pitanje, karta s animacijom, kraj puta)
    prolaze `content-review`; AI nikad ne stvara pitanja usred igre (ADR-031).
 7. **Bodovanje:** osnovica razine × brzina (≤ 5 s ×1,3 · ≤ 12 s ×1,15); krivo/isteklo = 0 km (čista funkcija, unit test).
 8. **Karta:** kamera uvijek na putniku, let po prijeđenom putu, oblačić, odmak na kraju, „Ponovi put"; reduced-motion bez leta.
-9. **Rekord** po predmetu u `localStorage`; HR/EN.
+9. **Rekord** po predmetu u `localStorage`.
 10. **Brane:** ✅ unit `tests/unit/igra-jezgra.test.js` (22 tvrdnje: bodovanje, životi, dionice, položaj, generator) ·
    ✅ `tests/phone.spec.js` mjeri `igra` i `igra:pitanje` na 320/393/430 px i polegnuto (osnovica ostaje prazna) ·
    ✅ `check:contrast:live` mjeri `#/igra` i `#/igra/te2` (4 teme, 0 nalaza) ·
@@ -106,8 +105,8 @@ pitanje, karta s animacijom, kraj puta)
   na serveru. Potpuno se ne može spriječiti; ljestvica to u sučelju ne skriva.
 - Niz uzastopnih dana na profilu.
 - **Naslovnica (Leon 15.12.):** kartica igre (`#landingIgra`) postaje živa, bez nove sekcije — *Dnevni izazov* ·
-  broj igrača danas · **top 3 dana** (`handle` + km; predmeti tvog studija, gostu najigraniji) · *Igraj današnji izazov*.
-  Samo javni profili (ADR-047); bez podataka kartica ostaje kakva je (faza 1).
+  broj igrača danas · **top 3 dana** (`handle` + km; tvoj studij, gostu najigraniji) · *Igraj današnji izazov*.
+  Samo javni profili (ADR-047); bez podataka ostaje kartica iz faze 1.
 
 ### 4 · DRUŠTVO
 
