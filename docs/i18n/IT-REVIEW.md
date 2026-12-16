@@ -38,6 +38,7 @@ Issue: https://github.com/leonkreso784-bit/sokratstudy/issues/65
 | faculty / programme | facoltà / corso di studi | |
 | account, login | accedi / esci / account | |
 | AI | IA | "AI" is also common in Italian; pick one and keep it |
+| practice round (Škola) | round | not "giro"; see IT-CROSSCHECK.md |
 
 ## Things the reviewer should look at first
 
