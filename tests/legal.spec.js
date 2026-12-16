@@ -139,6 +139,16 @@ for (const p of DVOJEZICNE) {
     expect(await page.evaluate(() => document.documentElement.lang)).toBe('it');
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-ui-lang'))).toBe('it');
   });
+
+  // Njemački isto kao talijanski: engleski pravni blok, oznaka u gumbu je DE.
+  test(`${p.url}: njemačko sučelje pokazuje engleski pravni tekst, a gumb kaže DE`, async ({ page }) => {
+    await page.goto(p.url);
+    await odaberiJezik(page, '.legal-lang', 'de');
+    await expect(page.locator('h1:visible')).toHaveText(p.h1.en);
+    await expect(page.locator('.legal-lang .jezik:visible')).toHaveText('DE');
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('de');
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-ui-lang'))).toBe('de');
+  });
 }
 
 test('landing footer links to legal pages', async ({ page }) => {

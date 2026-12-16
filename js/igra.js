@@ -25,7 +25,7 @@
   var dec = function (n, d) {
     var s = Number(n).toFixed(d == null ? 1 : d);
     var l = typeof window.getUiLang === 'function' ? window.getUiLang() : 'en';
-    return (l === 'hr' || l === 'it') ? s.replace('.', ',') : s;   // hr i it pišu decimalni zarez
+    return (l === 'hr' || l === 'it' || l === 'de') ? s.replace('.', ',') : s;   // hr, it i de pišu decimalni zarez
   };
   var el = function (tag, cls, tekst) {
     var e = document.createElement(tag);

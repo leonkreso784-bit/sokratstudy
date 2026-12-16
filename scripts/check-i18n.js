@@ -115,13 +115,13 @@ if (fs.existsSync(DICT_PUT)) {
 }
 
 // ── Jezična polja rječnika (issue #65) ─────────────────────────────────────────────────
-// `en` i `hr` su obvezni; dodatni jezici (`it`, kasnije `de`) su NEOBVEZNI po ključu — ključ
+// `en` i `hr` su obvezni; dodatni jezici (`it`, `de`) su NEOBVEZNI po ključu — ključ
 // bez njih pada na engleski (`t()` u `js/i18n.js`). Pravilo je jedno: polje smije FALIRATI, ali
 // ako postoji, ne smije biti PRAZNO (prazan niz = prazan ekran za korisnika tog jezika) ni
 // ne-niz. Nepoznata šifra jezika (tipfeler `ti`, `iy`) je također nalaz. Ovo se NE broji u
 // osnovicu: dug ne postoji, pa nema što čuvati — svaki nalaz ruši odmah.
 const JEZICI_OBVEZNI = ['en', 'hr'];
-const JEZICI_NEOBVEZNI = ['it'];
+const JEZICI_NEOBVEZNI = ['it', 'de'];
 const nalaziJezika = [];
 if (fs.existsSync(DICT_PUT)) {
   const izvor = fs.readFileSync(DICT_PUT, 'utf8');
@@ -139,6 +139,13 @@ if (fs.existsSync(DICT_PUT)) {
         if (JEZICI_OBVEZNI.includes(j)) continue;
         if (!JEZICI_NEOBVEZNI.includes(j)) nalaziJezika.push(kljuc + ': nepoznat jezik „' + j + '"');
         else if (typeof unos[j] !== 'string' || unos[j].trim() === '') nalaziJezika.push(kljuc + ': „' + j + '" je prazan (smije faliti, ne smije biti prazan)');
+        else {
+          // Mjesta za vrijednosti `{x}` i oznake `<b>` moraju biti ista kao u `en` (ili `hr`: `year.ordinal`
+          // nosi `{ord}` samo u en); crtice (— –) se u it/de ne pišu, vidi docs/i18n/*-REVIEW.md.
+          const ocni = (str) => (str.match(/\{[A-Za-z0-9_]+\}|<\/?[a-zA-Z][^>]*>/g) || []).sort().join('|');
+          if (ocni(unos[j]) !== ocni(unos.en) && ocni(unos[j]) !== ocni(unos.hr)) nalaziJezika.push(kljuc + ': „' + j + '" ima druga mjesta za vrijednosti/oznake nego en');
+          if (/[\u2013\u2014]/.test(unos[j])) nalaziJezika.push(kljuc + ': „' + j + '" sadrži crticu (— ili –)');
+        }
       }
     }
   }

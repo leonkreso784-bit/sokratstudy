@@ -282,6 +282,18 @@ slucaj('ključ s „it" → zeleno', 0, vrti(stablo({
 slucaj('„it" prazan niz → PAD', 1, vrti(stablo({
   dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', it: '' },"), osnovica: {},
 })), (o) => o.includes('nav.ok') && o.includes('prazan'));
+slucaj('„de" prazan niz → PAD', 1, vrti(stablo({
+  dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', de: '' },"), osnovica: {},
+})), (o) => o.includes('nav.ok') && o.includes('prazan'));
+slucaj('„de" s istim {x} → zeleno', 0, vrti(stablo({
+  dict: rj("    'nav.n': { en: '{n} items', hr: '{n} stavki', de: '{n} Einträge' },"), osnovica: {},
+})));
+slucaj('„de" bez {x} iz en → PAD', 1, vrti(stablo({
+  dict: rj("    'nav.n': { en: '{n} items', hr: '{n} stavki', de: 'Einträge' },"), osnovica: {},
+})), (o) => o.includes('nav.n') && o.includes('vrijednosti'));
+slucaj('„it" s crticom → PAD', 1, vrti(stablo({
+  dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', it: 'Va bene \u2014 sì' },"), osnovica: {},
+})), (o) => o.includes('crticu'));
 slucaj('nepoznata šifra jezika → PAD', 1, vrti(stablo({
   dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', ti: 'Va bene' },"), osnovica: {},
 })), (o) => o.includes('nepoznat jezik'));

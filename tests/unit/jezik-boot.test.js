@@ -92,8 +92,8 @@ console.log('\n=== jezik prije prvog crtanja (boot.js + i18n.js u sandboxu) ===\
     tvrdi(s.attrs.lang === 'en' && !('data-ui-lang' in s.attrs), 'bez izbora → engleski, bez zapisa', s.attrs);
 }
 {
-    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'de' } });
-    tvrdi(s.attrs.lang === 'en' && !('data-ui-lang' in s.attrs), 'nepoznat jezik („de") → odbačen, engleski', s.attrs);
+    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'fr' } });
+    tvrdi(s.attrs.lang === 'en' && !('data-ui-lang' in s.attrs), 'nepoznat jezik („fr") → odbačen, engleski', s.attrs);
 }
 {
     let ok = true, s = null;
@@ -142,7 +142,7 @@ console.log('\n--- ⑤ data-lang-fixed: sadržaj nadjača sučelje ---\n');
 console.log('\n--- ④ jezik uređaja ---\n');
 for (const [uredjaj, ocekivano] of [
     [['hr-HR'], 'hr'], [['hr'], 'hr'], [['HR-hr'], 'hr'],
-    [['en-US'], 'en'], [['de-DE'], 'en'],
+    [['en-US'], 'en'], [['fr-FR'], 'en'],
     [['sr-RS'], 'en'], [['bs-BA'], 'en'], [['cnr-ME'], 'en'], [['sr-Latn-RS'], 'en'],
     [['hrv'], 'en'],                         // nije BCP 47 oznaka hrvatskog — ne nagađa se
     [['en-US', 'hr-HR'], 'en'],              // hrvatski kao DRUGI jezik nije jezik uređaja
@@ -160,8 +160,8 @@ for (const [uredjaj, ocekivano] of [
     tvrdi(s.attrs.lang === 'hr', '④ izbor „hr" pobjeđuje engleski uređaj', s.attrs);
 }
 {
-    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'de' }, uredjaj: ['hr-HR'] });
-    tvrdi(s.attrs.lang === 'hr', '④ nevaljan zapis („de") nije izbor → presuđuje uređaj', s.attrs);
+    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'fr' }, uredjaj: ['hr-HR'] });
+    tvrdi(s.attrs.lang === 'hr', '④ nevaljan zapis („fr") nije izbor → presuđuje uređaj', s.attrs);
 }
 {
     const s = svijet({ storageBaca: true, uredjaj: ['hr-HR'] });
@@ -203,13 +203,17 @@ console.log('\n--- ⑤ više jezika sučelja (issue #65) ---\n');
     tvrdi(s.ctx.getUiLang() === 'hr' && s.store['sokrat-ui-lang'] === 'hr', '⑤ setUiLang("hr") radi iz „it"');
     s.ctx.setUiLang('xx');
     tvrdi(s.ctx.getUiLang() === 'hr', '⑤ nepoznata šifra se ignorira (jezik ostaje hr)', s.ctx.getUiLang());
-    tvrdi(s.ctx.getUiLangs().join() === 'hr,en,it', '⑤ popis jezika hr,en,it', s.ctx.getUiLangs());
+    tvrdi(s.ctx.getUiLangs().join() === 'hr,en,it,de', '⑤ popis jezika hr,en,it,de', s.ctx.getUiLangs());
 }
 {
     const s = svijet({ spremljeno: {}, uredjaj: ['it-IT'] });
     tvrdi(s.attrs.lang === 'it', '⑤ talijanski uređaj → it', s.attrs);
     const s2 = svijet({ spremljeno: {}, uredjaj: ['en-US', 'it-IT'] });
     tvrdi(s2.attrs.lang === 'en', '⑤ talijanski kao DRUGI jezik uređaja nije jezik uređaja', s2.attrs);
+    const s3 = svijet({ spremljeno: {}, uredjaj: ['de-AT'] });
+    tvrdi(s3.attrs.lang === 'de' && s3.attrs['data-ui-lang'] === 'de', '⑤ njemački uređaj → de', s3.attrs);
+    const s4 = svijet({ spremljeno: {}, uredjaj: ['en-US', 'de-DE'] });
+    tvrdi(s4.attrs.lang === 'en', '⑤ njemački kao DRUGI jezik uređaja nije jezik uređaja', s4.attrs);
 }
 {
     // prazan „it" nikad ne smije izaći na ekran: t() preskače prazan niz

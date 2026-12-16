@@ -1,4 +1,4 @@
-// Izbornik jezika sučelja (issue #65): gumb u traci otvara izbornik s hr / en / it umjesto da
+// Izbornik jezika sučelja (issue #65): gumb u traci otvara izbornik s hr / en / it / de umjesto da
 // prebacuje HR ↔ EN. Mjeri: izbor preživi ponovno učitavanje, ključ bez talijanskog nikad ne
 // ostaje prazan (pada na engleski), tipkovnica i čitač ekrana (ARIA), dodirne mete i 320 px.
 const { test, expect } = require('@playwright/test');
@@ -25,6 +25,25 @@ test('izbornik: Italiano se bira, preživi ponovno učitavanje i postavlja lang'
   expect(await page.evaluate(() => window.getUiLang())).toBe('it');
   await expect(page.locator(GUMB + ' .lang-toggle-label')).toHaveText('IT');
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('it');
+});
+
+test('izbornik: Deutsch se bira, preživi ponovno učitavanje i postavlja lang', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.removeItem('sokrat-ui-lang'));
+  await page.reload();
+  await page.waitForFunction(() => window.getUiLang);
+
+  await odaberiJezik(page, GUMB, 'de');
+  expect(await page.evaluate(() => window.getUiLang())).toBe('de');
+  await expect(page.locator(GUMB + ' .lang-toggle-label')).toHaveText('DE');
+  expect(await page.evaluate(() => document.documentElement.lang)).toBe('de');
+  expect(await page.evaluate(() => localStorage.getItem('sokrat-ui-lang'))).toBe('de');
+  await expect(page.locator('.door-study-t, [data-i18n="door.study.t"]').first()).toHaveText('Jetzt lernen');
+
+  await page.reload();
+  await page.waitForFunction(() => window.getUiLang);
+  expect(await page.evaluate(() => window.getUiLang())).toBe('de');
+  await expect(page.locator(GUMB + ' .lang-toggle-label')).toHaveText('DE');
 });
 
 test('izbornik: ključ bez talijanskog pokazuje engleski, nikad prazno', async ({ page }) => {
@@ -63,15 +82,16 @@ test('izbornik: ARIA, tipkovnica i Esc vraća fokus', async ({ page }) => {
   const izbornik = page.getByRole('menu');
   await expect(izbornik).toBeVisible();
   const stavke = izbornik.getByRole('menuitemradio');
-  await expect(stavke).toHaveCount(3);
+  await expect(stavke).toHaveCount(4);
   // fokus je na izabranoj stavci, a aria-checked je točan
   await expect(izbornik.locator('[aria-checked="true"]')).toHaveCount(1);
   await expect(izbornik.locator('[aria-checked="true"]')).toBeFocused();
   // lang na stavci = jezik njezina imena
   await expect(izbornik.locator('[data-lang="it"]')).toHaveAttribute('lang', 'it');
+  await expect(izbornik.locator('[data-lang="de"]')).toHaveAttribute('lang', 'de');
 
   await page.keyboard.press('End');
-  await expect(izbornik.locator('[data-lang="it"]')).toBeFocused();
+  await expect(izbornik.locator('[data-lang="de"]')).toBeFocused();
   await page.keyboard.press('Home');
   await expect(izbornik.locator('[data-lang="hr"]')).toBeFocused();
 
@@ -85,7 +105,7 @@ test('izbornik: ARIA, tipkovnica i Esc vraća fokus', async ({ page }) => {
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await expect(izbornik).toBeHidden();
-  expect(await page.evaluate(() => window.getUiLang())).toBe('it');
+  expect(await page.evaluate(() => window.getUiLang())).toBe('de');
   await expect(gumb).toBeFocused();
 });
 
@@ -96,7 +116,7 @@ test('izbornik: dodirne mete ≥ 44 px i staje u 320 px', async ({ page }) => {
   await page.locator(GUMB).click();
   const kutije = await page.locator('.lang-menu-item').evaluateAll((els) =>
     els.map((e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height }; }));
-  expect(kutije.length).toBe(3);
+  expect(kutije.length).toBe(4);
   for (const k of kutije) expect(k.h, 'visina stavke').toBeGreaterThanOrEqual(44);
   const m = await page.locator('.lang-menu').boundingBox();
   expect(m.x).toBeGreaterThanOrEqual(0);

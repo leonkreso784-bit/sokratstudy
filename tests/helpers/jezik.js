@@ -3,7 +3,7 @@
 /**
  * @param {import('@playwright/test').Page} page
  * @param {string} okidac selektor gumba (zadano: prvi gumb za jezik na stranici)
- * @param {'hr'|'en'|'it'} jezik
+ * @param {'hr'|'en'|'it'|'de'} jezik
  */
 async function odaberiJezik(page, okidac, jezik) {
   await page.locator(okidac || '[data-action="toggleUiLang"]').first().click();
