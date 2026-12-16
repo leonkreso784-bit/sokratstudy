@@ -247,6 +247,12 @@
       var bazen = r[0];
       if (bazen.length < MIN_BAZEN) { crtajPremalo(sid, bazen.length); return; }
       var sjeme = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      // SAV ZA TESTOVE (kao `sokrat-vjezbaj-sjeme` u Skoli): sjeme iz sessionStorage daje isti tijek igre,
+      // pa mjera telefona (phone.spec ④) ne ovisi o tome koliko je dugo slucajno izvuceno pitanje.
+      try {
+        var zadano = Number(window.sessionStorage.getItem('sokrat-igra-sjeme'));
+        if (zadano > 0) sjeme = zadano >>> 0;
+      } catch (e) { /* privatni nacin */ }
       igra = { sid: sid, stanje: J.nova(), bazen: bazen, uIgri: {}, slucaj: J.rng(sjeme), pitanje: null };
       kamera = { x: karta.ruta[0].x, y: karta.ruta[0].y, zoom: ZOOM_PRATI, km: 0 };
       crtajKostur();
