@@ -20,7 +20,7 @@ u JEDAN ES modul `js/vendor/practice-engine.js`**, commitan kao vendorana biblio
 ④ Sve što ide iz motora u DOM ide kroz `textContent`/`createElement`, nikad `innerHTML`.
 
 **Posljedice.** Novi razred/predmet = nova jedinica u motoru + redak u `schools[]` (verify pada ako jedinice nema u motoru). Privatnost §8a čeka
-Leonov pregled. Analitika/Sentry i dalje ovise o općoj privoli (nisu posebno isključeni u Školi) — Leon odlučuje treba li ih gasiti za `#/skola`.
+Leonov pregled. U Školi (`#/skola`) nema analitike, Sentryja ni bannera za kolačiće, ni uz raniju privolu na istom pregledniku; ako su GA ili Sentry već učitani, ulazak u Školu ponovno učita stranicu (`js/consent.js`, Leonov pregled u #59). Ikone (cdnjs) i supabase-js (jsDelivr) navedeni su u privatnosti §8a.
 
 ---
 

@@ -21,13 +21,40 @@ export const mistakeId = (q: Question) => `${q.skill}|${q.n ?? JSON.stringify([q
 export const recordIdFor = (q: Question, p: ProgressState) =>
   q.review && p.mistakes.some(m => m.id === q.review) ? q.review : mistakeId(q);
 
+const isNum = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
+const isStr = (x: unknown) => typeof x === 'string';
+const allOf = (x: unknown, f: (v: unknown) => boolean) => Array.isArray(x) && x.every(f);
+const obj = (x: unknown): x is Record<string, any> => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/** A saved body and its response, checked per kind against what the engine reads. */
+function validBody(b: unknown, r: unknown): boolean {
+  if (!obj(b) || !obj(r) || b.kind !== r.kind) return false;
+  switch (b.kind) {
+    case 'blanks': return allOf(b.parts, v => v === null || isStr(v)) && allOf(b.answers, isNum) && allOf(r.values, isStr);
+    case 'mc': return allOf(b.options, isStr) && isNum(b.correct) && (r.choice === null || isNum(r.choice));
+    case 'tiles': return allOf(b.tiles, isStr) && allOf(b.answer, isStr) && allOf(r.picked, isNum);
+    case 'order': return allOf(b.items, isNum) && (b.dir === 'asc' || b.dir === 'desc') && allOf(r.picked, isNum);
+    case 'pv': return isNum(b.answer) && allOf(r.cells, isStr);
+    default: return false;
+  }
+}
+
+function validMistake(m: unknown): boolean {
+  if (!obj(m) || !isStr(m.id) || !isNum(m.at) || !isNum(m.dueAt)) return false;
+  if (m.state !== 'new' && m.state !== 'tried' && m.state !== 'learned') return false;
+  const q = m.q;
+  return obj(q) && isStr(q.skill) && isStr(q.topic) && isStr(q.prompt) && obj(q.solution) && validBody(q.body, m.r);
+}
+
 export function parseProgress(json: string | null): ProgressState {
   if (!json) return emptyProgress;
   try {
     const p = JSON.parse(json);
     const ok = p && typeof p === 'object' && p.version === 1 && Array.isArray(p.rounds) && Array.isArray(p.mistakes)
       && p.skills && typeof p.skills === 'object' && !Array.isArray(p.skills);
-    return ok ? (p as ProgressState) : emptyProgress;
+    if (!ok) return emptyProgress;
+    // Keep the rest of the progress, drop only saved mistakes an engine change made unreadable (Leon's review, #59).
+    return { ...p, mistakes: p.mistakes.filter(validMistake) } as ProgressState;
   } catch {
     return emptyProgress;
   }

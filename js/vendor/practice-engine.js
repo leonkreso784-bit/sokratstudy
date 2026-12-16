@@ -1,6 +1,6 @@
 /* GENERATED FILE, DO NOT EDIT BY HAND.
  * Practice engine for Sokrat Study "Vježbaj" (primary-school practice), bundled as one ES module.
- * Source:   platform/packages/practice/src  (source hash 7b3038b1416ec24b)
+ * Source:   platform/packages/practice/src  (source hash a78b437cf73430e5)
  * Rebuild:  cd platform && pnpm --filter @sokrat/practice build
  * Drift:    cd platform && pnpm --filter @sokrat/practice build:check   (also run by npm run check:practice)
  * Bundler:  esbuild 0.28.2
@@ -1596,12 +1596,40 @@ var MAX_ROUNDS = 365;
 var emptyProgress = Object.freeze({ version: 1, rounds: [], skills: {}, mistakes: [] });
 var mistakeId = (q) => `${q.skill}|${q.n ?? JSON.stringify([q.body, q.visual ?? null])}`;
 var recordIdFor = (q, p) => q.review && p.mistakes.some((m) => m.id === q.review) ? q.review : mistakeId(q);
+var isNum = (x) => typeof x === "number" && Number.isFinite(x);
+var isStr = (x) => typeof x === "string";
+var allOf = (x, f) => Array.isArray(x) && x.every(f);
+var obj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+function validBody(b, r) {
+  if (!obj(b) || !obj(r) || b.kind !== r.kind) return false;
+  switch (b.kind) {
+    case "blanks":
+      return allOf(b.parts, (v) => v === null || isStr(v)) && allOf(b.answers, isNum) && allOf(r.values, isStr);
+    case "mc":
+      return allOf(b.options, isStr) && isNum(b.correct) && (r.choice === null || isNum(r.choice));
+    case "tiles":
+      return allOf(b.tiles, isStr) && allOf(b.answer, isStr) && allOf(r.picked, isNum);
+    case "order":
+      return allOf(b.items, isNum) && (b.dir === "asc" || b.dir === "desc") && allOf(r.picked, isNum);
+    case "pv":
+      return isNum(b.answer) && allOf(r.cells, isStr);
+    default:
+      return false;
+  }
+}
+function validMistake(m) {
+  if (!obj(m) || !isStr(m.id) || !isNum(m.at) || !isNum(m.dueAt)) return false;
+  if (m.state !== "new" && m.state !== "tried" && m.state !== "learned") return false;
+  const q = m.q;
+  return obj(q) && isStr(q.skill) && isStr(q.topic) && isStr(q.prompt) && obj(q.solution) && validBody(q.body, m.r);
+}
 function parseProgress(json) {
   if (!json) return emptyProgress;
   try {
     const p = JSON.parse(json);
     const ok = p && typeof p === "object" && p.version === 1 && Array.isArray(p.rounds) && Array.isArray(p.mistakes) && p.skills && typeof p.skills === "object" && !Array.isArray(p.skills);
-    return ok ? p : emptyProgress;
+    if (!ok) return emptyProgress;
+    return { ...p, mistakes: p.mistakes.filter(validMistake) };
   } catch {
     return emptyProgress;
   }
@@ -1687,3 +1715,4 @@ export {
   words,
   zeroy
 };
+/* body hash 091ac219c0ff8d11 */

@@ -204,7 +204,7 @@ function navigateTo(page, data = {}) {
             // ŠKOLA › VJEŽBAJ: bez računa i bez prijave. Sadržaj je na hrvatskom, pa bez izričitog izbora jezika
             // sučelje ide na hrvatski — isto pravilo kao `suggestLangForSubject` za HR programe.
             skolaStanje = { grade: data.grade || null, slug: data.slug || null };
-            try { if (!localStorage.getItem('sokrat-ui-lang') && typeof setUiLang === 'function') setUiLang('hr', true); } catch (e) { /* privatni način */ }
+            try { if (!localStorage.getItem('sokrat-ui-lang') && typeof setUiLang === 'function') setUiLang('hr', false); } catch (e) { /* privatni način */ }
             document.getElementById('skola-page').classList.add('active');
             closeSidebar();
             SokratLoad.paket('vjezbaj')

@@ -54,4 +54,11 @@ if (m[1] !== want) {
   fail(`vendorana datoteka je za izvorom (zaglavlje ${m[1]}, izvor ${want}). `
     + 'Pokreni: cd platform && pnpm --filter @sokrat/practice build, pa commit js/vendor/practice-engine.js');
 }
+const cijelo = fs.readFileSync(OUT, 'utf8');
+const t = /\/\* body hash ([0-9a-f]{16}) \*\/\n$/.exec(cijelo);
+if (!t) fail('na kraju js/vendor/practice-engine.js nema `body hash` (cd platform && pnpm --filter @sokrat/practice build)');
+const tijelo = cijelo.slice(0, cijelo.length - t[0].length);
+if (crypto.createHash('sha256').update(tijelo).digest('hex').slice(0, 16) !== t[1]) {
+  fail('js/vendor/practice-engine.js je mijenjan rukom (body hash se ne slaže). Pokreni: cd platform && pnpm --filter @sokrat/practice build');
+}
 console.log(`check:practice ✓ js/vendor/practice-engine.js prati izvor (hash ${want})`);

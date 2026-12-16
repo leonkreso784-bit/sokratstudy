@@ -231,22 +231,37 @@ test('škola: nema analitike ni bannera za kolačiće, ni uz ranije prihvaćenu 
   await expect(p2.locator('#cookieBanner')).toHaveCount(0);
 });
 
-test('škola: GA učitan ranije na istom pregledniku gasi se pri ulasku u Školu i vraća pri izlasku; kodirana adresa je ista Škola', async ({ page }) => {
+test('škola: put naslovnica → Škola uz raniju privolu ponovno učita stranicu, pa ni GA ni Sentry ne žive u djetetovoj sesiji', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'granted'); } catch (e) { /* */ } });
   await page.goto('/');
   await page.waitForTimeout(800);
-  const stanje = () => page.evaluate(() => {
-    const zadnji = (window.dataLayer || []).filter((a) => a && a[0] === 'consent' && a[1] === 'update').pop();
-    return { ugasen: window['ga-disable-G-ME0V58NJ1Z'] === true, analitika: zadnji ? zadnji[2].analytics_storage : null };
-  });
-  await page.evaluate(() => { location.hash = '#/skola'; });
-  await page.waitForTimeout(300);
-  expect(await stanje()).toEqual({ ugasen: true, analitika: 'denied' });
+  // Na naslovnici je GA ucitan (privola je dana).
+  expect(await page.evaluate(() => !!document.querySelector('script[src*="googletagmanager"]'))).toBe(true);
+  const nakon = [];
+  page.on('request', (r) => nakon.push(r.url()));
+  await Promise.all([page.waitForEvent('load'), page.locator('#landingSkola').click()]);
+  await expect(page).toHaveURL(/#\/skola$/);
+  await page.evaluate(() => { setTimeout(() => { throw new Error('test-greska-u-skoli'); }, 0); });
+  await page.waitForTimeout(1200);
+  const s = await page.evaluate(() => ({
+    gaSkripta: !!document.querySelector('script[src*="googletagmanager"]'),
+    sentry: typeof window.Sentry !== 'undefined',
+    banner: !!document.getElementById('cookieBanner'),
+  }));
+  expect(s).toEqual({ gaSkripta: false, sentry: false, banner: false });
+  expect(nakon.some((u) => /google-analytics\.com\/g\/collect|googletagmanager|sentry/.test(u))).toBe(false);
+  // Izlaz iz Skole vraca analitiku prema spremljenoj privoli.
   await page.evaluate(() => { location.hash = '#/'; });
-  await page.waitForTimeout(300);
-  expect(await stanje()).toEqual({ ugasen: false, analitika: 'granted' });
-  // "%73kola" je "skola" nakon decodeURIComponent, kao u parseRoute: i ona gasi analitiku.
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => !!document.querySelector('script[src*="googletagmanager"]'))).toBe(true);
+});
+
+test('škola: kodirana adresa (#/%73kola) je ista Škola, a banner se vraća pri izlasku ako odluke još nema', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.removeItem('sokrat-cookie-consent'); } catch (e) { /* */ } });
+  await page.goto('/');
+  await expect(page.locator('#cookieBanner')).toHaveCount(1);
   await page.evaluate(() => { location.hash = '#/%73kola/4'; });
-  await page.waitForTimeout(300);
-  expect((await stanje()).ugasen).toBe(true);
+  await expect(page.locator('#cookieBanner')).toHaveCount(0);
+  await page.evaluate(() => { location.hash = '#/'; });
+  await expect(page.locator('#cookieBanner')).toHaveCount(1);
 });

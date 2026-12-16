@@ -71,3 +71,21 @@ describe('lessons and review', () => {
     expect(r.slice(2).every(x => x.review === undefined)).toBe(true);
   });
 });
+
+describe('parseProgress drops unreadable saved mistakes', () => {
+  const good = { id: 'a', at: 1, dueAt: 2, state: 'new', r: { kind: 'blanks', values: ['1'] },
+    q: { skill: 'dek:fillUnits', topic: 'dek', prompt: 'p', body: { kind: 'blanks', parts: [null], answers: [5] }, solution: { text: 't' } } };
+  test('keeps valid ones and the rest of the progress', () => {
+    const bad = [
+      { ...good, id: 'b', q: { ...good.q, body: { kind: 'blanks', parts: [null] } } },
+      { ...good, id: 'c', r: { kind: 'mc', choice: 0 } },
+      { ...good, id: 'd', q: { ...good.q, body: { kind: 'stari', x: 1 } } },
+      { ...good, id: 'e', q: null },
+      'x',
+    ];
+    const p = parseProgress(JSON.stringify({ version: 1, rounds: [{ at: 1, unit: 'u', correct: 1, total: 1 }], skills: { s: { seen: 1, right: 1 } }, mistakes: [good, ...bad] }));
+    expect(p.mistakes.map(m => m.id)).toEqual(['a']);
+    expect(p.rounds).toHaveLength(1);
+    expect(p.skills.s.seen).toBe(1);
+  });
+});

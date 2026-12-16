@@ -50,7 +50,10 @@ const res = await build({
   write: false,
   logLevel: 'warning',
 });
-const text = res.outputFiles[0].text;
+const body = res.outputFiles[0].text;
+// A hash of everything above it, so check:practice in the site repo catches a hand edit to the bundle
+// without esbuild (Leon's review, #59).
+const text = body + `/* body hash ${createHash('sha256').update(body).digest('hex').slice(0, 16)} */\n`;
 
 if (check) {
   const have = existsSync(out) ? readFileSync(out, 'utf8') : null;

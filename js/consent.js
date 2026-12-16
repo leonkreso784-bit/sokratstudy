@@ -415,13 +415,24 @@
         }
     }
 
+    // Ulazak u Skolu nakon sto su GA ili Sentry vec ucitani: odmah uskrati privolu, zatvori Sentry
+    // i ucitaj stranicu iznova. Hladni start na #/skola nista ne ucitava, pa nijedan SDK ne ostaje
+    // ziv u djetetovoj sesiji (Leonov pregled, #59).
     if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
         if (naSkoli()) {
             removeBanner();
             postaviSkolu(true);
+            if (gaLoaded || window.Sentry) {
+                try { if (window.Sentry && typeof window.Sentry.close === 'function') window.Sentry.close(0); } catch (e) { /* ignore */ }
+                try { location.reload(); } catch (e) { /* ignore */ }
+            }
+        } else if (!inicijaliziran) {
+            init();
         } else {
-            if (!inicijaliziran) init();
-            else postaviSkolu(false);
+            var izbor = null;
+            try { izbor = localStorage.getItem(STORAGE_KEY); } catch (e) { /* private mode */ }
+            if (izbor !== 'granted' && izbor !== 'denied') showBanner();
+            postaviSkolu(false);
         }
     });
 
