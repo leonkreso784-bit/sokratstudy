@@ -1,0 +1,71 @@
+import type { Context } from 'hono';
+import { createApp, type RateLimiter } from './app';
+import { neonDb, type Db } from './db';
+import { cronLimitsFromEnv, syncAllMerlin } from './merlin-cloud';
+import { RETENTION_SQL } from './retention';
+
+export interface Env {
+  DATABASE_URL: string;
+  ASSETS: Fetcher;
+  RL_IP?: RateLimiter;
+  RL_ACCOUNT?: RateLimiter;
+  INVITES_REQUIRED?: string;
+  /** Cloud Merlin: AES-256 key, base64 of 32 random bytes (wrangler secret put MERLIN_KEK). */
+  MERLIN_KEK?: string;
+  /** Shared secret for POST /internal/account/delete (wrangler secret put INTERNAL_DELETE_SECRET). */
+  INTERNAL_DELETE_SECRET?: string;
+  /** "1" lets http://localhost:5173 call the API (local dev only). */
+  DEV_CORS?: string;
+  /** "1" turns on Tvoj termin (group-list PDFs). Needs Workers Paid for pdf.js CPU. */
+  MERLIN_SITTING?: string;
+  /** Railway pdf-reader (services/pdf-reader): its URL (var) and shared secret (secret). Both set: PDFs are read there. */
+  SITTING_READER_URL?: string;
+  SITTING_READER_SECRET?: string;
+  /** Cloud Merlin cron limits (defaults 20000 ms and 45 subrequests, the Workers Free plan). */
+  MERLIN_CRON_BUDGET_MS?: string;
+  MERLIN_CRON_MAX_SUBREQUESTS?: string;
+}
+
+let dbCache: { url: string; db: Db } | undefined;
+let idsCache: { at: number; ids: Set<string> } | undefined;
+
+const app = createApp({
+  db: (c: Context) => {
+    const url = (c.env as Env).DATABASE_URL;
+    if (dbCache?.url !== url) dbCache = { url, db: neonDb(url) };
+    return dbCache.db;
+  },
+  // Catalogue course ids from the static catalogue, refreshed every 10 minutes per isolate.
+  courseIds: async (c: Context) => {
+    if (idsCache && Date.now() - idsCache.at < 600_000) return idsCache.ids;
+    const res = await (c.env as Env).ASSETS.fetch('https://assets.local/v1/catalogue.json');
+    const cat = (await res.json()) as { institutions: { programmes: { courses: { id: string }[] }[] }[] };
+    const ids = new Set(cat.institutions.flatMap((i) => i.programmes.flatMap((p) => p.courses.map((x) => x.id))));
+    idsCache = { at: Date.now(), ids };
+    return ids;
+  },
+  ipLimit: (c: Context) => (c.env as Env).RL_IP,
+  accountLimit: (c: Context) => (c.env as Env).RL_ACCOUNT,
+  invitesRequired: (c: Context) => (c.env as Env).INVITES_REQUIRED === '1',
+  devCors: (c: Context) => (c.env as Env).DEV_CORS === '1',
+  internalDeleteSecret: (c: Context) => (c.env as Env).INTERNAL_DELETE_SECRET,
+  merlin: { kek: (c: Context) => (c.env as Env).MERLIN_KEK },
+});
+
+
+export default {
+  fetch: app.fetch,
+  async scheduled(e: ScheduledController, env: Env) {
+    const db = neonDb(env.DATABASE_URL);
+    // Retention once a day; the Merlin sync on every run. The 15-minute trigger spreads the daily per-student sync
+    // (at most once per 20 hours each) over many small runs, so the free plan's per-run subrequest limit covers more
+    // students.
+    if (e.cron !== '*/15 * * * *') await db.query(RETENTION_SQL);
+    // After retention, and never able to break it: a Merlin or key problem only ends this step.
+    try {
+      await syncAllMerlin(env, db, (url, init) => fetch(url, init), cronLimitsFromEnv(env));
+    } catch (e) {
+      console.error('merlin cron failed', e instanceof Error ? e.name : 'error');
+    }
+  },
+} satisfies ExportedHandler<Env>;

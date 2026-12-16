@@ -25,7 +25,8 @@ const ROOT = path.join(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 
-const SKIP = ['node_modules', '.git', '.claude', 'mcp-admin', 'backups', '_materials', 'test-results'];
+// 'platform' = pnpm-monorepo (telefonska aplikacija, Merlin API, PDF čitač); ima svoj README i nije dio ovih docs-a.
+const SKIP = ['node_modules', '.git', '.claude', 'mcp-admin', 'backups', '_materials', 'test-results', 'platform'];
 
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
