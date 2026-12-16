@@ -105,4 +105,13 @@ describe('session token verification', () => {
     const t = await rig();
     for (const bad of ['sa1.', 'sa1.abc', 'sa1.a.b.c', 'sa1..']) expect((await t.call('GET', '/v1/account', undefined, bad)).status).toBe(401);
   });
+
+  it('never outlives the Supabase token it was exchanged for', async () => {
+    const k = await makeKey('k1');
+    const t = await setup(undefined, { study: createStudyVerifier({ fetch: fakeJwks(() => [k]).fetch }), sessionKey: KEY });
+    const soon = Math.floor(Date.now() / 1000) + 120;
+    const r = await t.call('POST', '/v1/session', undefined, await sign(k, goodClaims({ sub: 'u-1', exp: soon })));
+    expect(r.status).toBe(200);
+    expect((r.json as { expiresAt: number }).expiresAt).toBe(soon * 1000);
+  });
 });
