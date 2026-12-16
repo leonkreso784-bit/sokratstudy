@@ -5,15 +5,17 @@ testirano, što slijedi.
 
 ---
 
-## 2026-12-16 — MCP: `/.well-known` adrese za otkrivanje prijave (issue #58)
+## 2026-12-16 — ROKOVI / MOJ STUDIJ / MERLIN (grana `feat/merlin-rokovi`)
 
-- Izmjereno uživo: obje `/.well-known/oauth-protected-resource[/mcp]` adrese na `www` → **404**, a dokument postoji samo na
-  `/mcp/oauth-protected-resource`. Klijenti (claude.ai) traže RFC 9728 dokument na `.well-known` PRIJE prvog zahtjeva, pa je
-  bez njega prijava ispadala „API key".
-- `vercel.json`: 4 nova rewritea (2 adrese × prod/staging), isti host-uvjeti kao `/mcp`, destination `…/mcp/oauth-protected-resource`.
-- `check:mcp-rewrite`: `OTKRIVANJE` popis; T2 za njih traži rep = METAPODACI, T4 ih ne sudi kao par, T5/T6 ih usmjeravaju
-  (28 slučajeva umjesto 14), živi **Z8** traži RFC 9728 tijelo našeg resursa (`OCEKIVANO_ZIVO` 7 → 8). Mutacije: 4/4 crvene.
-- Preflight EXIT 0. ⏳ Živa mjera (`--zivo`) na previewu i na `www` nakon deploya.
+- Nova ruta `#/rokovi` (+ `/studij`, `/merlin`) za prijavljene: rokovi (Danas / Ovaj tjedan / Kasnije, zagrebačko vrijeme,
+  grupe i "Tvoj termin"), Moj studij i povezivanje Merlina (link kalendara, puni pristup uz `launch.php`). Ulaz je na
+  naslovnici samo za prijavljene (`#landingRokovi`). Podaci iz Sokratova API-ja (`/v1/merlin*`) s Supabase pristupnim
+  tokenom kao `Bearer`; `connect-src` u `vercel.json` dopunjen za `sokrat-api.sokrat-api.workers.dev`.
+- Paket `rokovi` u `js/loader.js`; čista jezgra `js/rokovi-jezgra.js` (unit: `tests/unit/rokovi-jezgra.test.js`);
+  sučelje `js/rokovi.js` + `css/rokovi.css`; `tests/rokovi.spec.js` (lažan Supabase i API, mjerač telefona 320/393/430).
+- `privacy.html`: nov odlomak "Merlin u oblaku" (HR i EN) uz obrađivače Cloudflare i Neon. **Pravni tekst čeka Leonov pregled.**
+
+---
 
 ## 2026-12-15 — IGRA: izbor fakulteta prije predmeta
 
