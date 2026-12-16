@@ -13,6 +13,7 @@ import { importKek, MerlinKeyError } from './merlin-crypto';
 import { createMerlinClient } from '@sokrat/connectors/src/merlin';
 import { fetchMerlinCalendar, parseMerlinCalendarUrl } from '@sokrat/connectors/src/merlin-ical';
 import { BadRequest, parseSyncRequest, pull, push } from './sync';
+import { issueSessionToken, SESSION_PREFIX, verifySessionToken } from './session-token';
 import { createStudyVerifier, looksLikeJwt, type StudyVerifier } from './study-auth';
 
 /** Workers rate limiting binding (absent in tests and local dev, then nothing is limited). */
@@ -29,6 +30,8 @@ export interface Deps {
   invitesRequired?: (c: Context) => boolean;
   /** Verifies Sokrat Study (Supabase) access tokens. Defaults to the real issuer with the global fetch. */
   study?: StudyVerifier;
+  /** HMAC key for short-lived API session tokens (Worker secret SESSION_KEY). Unset: POST /v1/session answers 503. */
+  sessionKey?: (c: Context) => string | undefined;
   /** True when localhost:5173 may call the API (Worker var DEV_CORS = "1"). Never in production. */
   devCors?: (c: Context) => boolean;
   /** Shared secret for POST /internal/account/delete (Worker secret INTERNAL_DELETE_SECRET). Unset: the route answers 503. */
@@ -45,7 +48,7 @@ export interface Deps {
   };
 }
 
-type Vars = { Variables: { accountId: string; tokenHash: string; merlinEnabled: boolean; viaStudy: boolean } };
+type Vars = { Variables: { accountId: string; tokenHash: string; merlinEnabled: boolean; viaStudy: boolean; cid: string } };
 
 export const WEB_ORIGINS = ['https://sokrat.sokrat-api.workers.dev', 'https://www.sokratstudy.com'];
 /** Only added when the Worker var DEV_CORS is "1" (local development). */
@@ -92,7 +95,18 @@ export function createApp(deps: Deps) {
     let row: AuthRow | undefined;
     let tokenHash = '';
     let viaStudy = false;
-    const sub = looksLikeJwt(token) ? await study.verify(token) : null;
+    let sub: string | null = null;
+    let cid = 'first-party';
+    if (token.startsWith(SESSION_PREFIX)) {
+      // Our own short-lived token. It can never renew itself: /v1/session wants the Supabase token.
+      const key = deps.sessionKey?.(c);
+      const s = key && c.req.path !== '/v1/session' ? await verifySessionToken(key, token) : null;
+      if (s) ({ sub, cid } = s);
+    } else if (looksLikeJwt(token)) {
+      const v = study.verifyClaims ? await study.verifyClaims(token) : null;
+      if (v) ({ sub, cid } = v);
+      else if (!study.verifyClaims) sub = await study.verify(token);
+    }
     if (sub) {
       viaStudy = true;
       const find = () => db.query<AuthRow>(
@@ -105,6 +119,7 @@ export function createApp(deps: Deps) {
         row = (await find())[0];
       }
     } else {
+      if (token.startsWith(SESSION_PREFIX)) return c.json({ error: 'unauthorized' }, 401);
       if (token.length < 40 || token.length > 64) return c.json({ error: 'unauthorized' }, 401);
       tokenHash = await sha256Hex(token);
       // One query: session -> account -> invite. Accounts without an invite have revoked = NULL.
@@ -126,6 +141,7 @@ export function createApp(deps: Deps) {
     c.set('tokenHash', tokenHash);
     c.set('merlinEnabled', row.merlin_enabled);
     c.set('viaStudy', viaStudy);
+    c.set('cid', cid);
     await next();
   };
 
@@ -134,6 +150,16 @@ export function createApp(deps: Deps) {
     await db.query('INSERT INTO session (token_hash, account_id) VALUES ($1, $2)', [await sha256Hex(token), accountId]);
     return token;
   }
+
+  // Exchanges the Supabase access token for our own 15-minute token, so the Supabase one is sent only here.
+  app.post('/v1/session', auth, async (c) => {
+    const key = deps.sessionKey?.(c);
+    if (!key) return c.json({ error: 'session_unavailable' }, 503);
+    if (!c.get('viaStudy')) return c.json({ error: 'study_account' }, 403);
+    const [row] = await deps.db(c).query<{ study_user_id: string | null }>('SELECT study_user_id FROM account WHERE id = $1', [c.get('accountId')]);
+    if (!row?.study_user_id) return c.json({ error: 'unauthorized' }, 401);
+    return c.json(await issueSessionToken(key, row.study_user_id, c.get('cid')));
+  });
 
   app.get('/v1/status', (c) => c.json({ ok: true }));
 

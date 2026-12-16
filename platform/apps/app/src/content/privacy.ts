@@ -173,7 +173,7 @@ const HR: Policy = {
       h: 'Kome dajemo podatke',
       blocks: [
         {
-          p: 'Javni izvori gore primaju samo zahtjeve tvog telefona. Podatke poslužitelja Sokrat Studyja i preuzimanja iz kataloga obrađuju za nas dva pružatelja usluga: Cloudflare, Inc. (poslužitelj i mreža preko koje zahtjevi stižu) i Neon (baza podataka u Frankfurtu, Njemačka). Obje su tvrtke iz SAD-a; ako podaci pritom napuste Europski gospodarski prostor, prijenos je pokriven standardnim ugovornim klauzulama Europske komisije u njihovim ugovorima o obradi podataka. Nikome drugome podatke ne dajemo. Prijavu i podatke Sokrat Study računa vodi Leon Kreso na Supabaseu (EU), kao zaseban voditelj obrade; za to vrijede pravila Sokrat Studyja.',
+          p: 'Javni izvori gore primaju samo zahtjeve tvog telefona. Podatke poslužitelja Sokrat Studyja i preuzimanja iz kataloga obrađuju za nas dva pružatelja usluga: Cloudflare, Inc. (poslužitelj i mreža preko koje zahtjevi stižu) i Neon (baza podataka u Frankfurtu, Njemačka). Obje su tvrtke iz SAD-a; ako podaci pritom napuste Europski gospodarski prostor, prijenos je pokriven standardnim ugovornim klauzulama Europske komisije u njihovim ugovorima o obradi podataka. Popis grupa iz Merlina čita naša mala usluga kod Railway Corp. (SAD, poslužitelj u Nizozemskoj, EU): prima datoteku šifriranom vezom, čita je u memoriji, vraća samo tvoju grupu, vrijeme i dvoranu te ništa ne sprema ni ne bilježi. Nikome drugome podatke ne dajemo. Prijavu i podatke Sokrat Study računa vodi Leon Kreso na Supabaseu (EU), kao zaseban voditelj obrade; za to vrijede pravila Sokrat Studyja.',
         },
       ],
     },
@@ -399,7 +399,7 @@ const EN: Policy = {
       h: 'Who receives data',
       blocks: [
         {
-          p: 'The public sources above receive only your phone’s requests. Data on the Sokrat Study server and catalogue downloads are processed for us by two service providers: Cloudflare, Inc. (the server and the network requests travel through) and Neon (the database in Frankfurt, Germany). Both are US companies; where data leaves the European Economic Area in the process, the transfer is covered by the European Commission’s standard contractual clauses in their data processing agreements. We give data to nobody else. The sign-in and the data of the Sokrat Study account are run by Leon Kreso on Supabase (EU), as a separate controller; Sokrat Study’s own rules apply to them.',
+          p: 'The public sources above receive only your phone’s requests. Data on the Sokrat Study server and catalogue downloads are processed for us by two service providers: Cloudflare, Inc. (the server and the network requests travel through) and Neon (the database in Frankfurt, Germany). Both are US companies; where data leaves the European Economic Area in the process, the transfer is covered by the European Commission’s standard contractual clauses in their data processing agreements. Exam group lists from Merlin are read by a small service of ours at Railway Corp. (US, server in the Netherlands, EU): it receives the file over an encrypted connection, reads it in memory, returns only your group, time and room, and keeps and logs nothing. We give data to nobody else. The sign-in and the data of the Sokrat Study account are run by Leon Kreso on Supabase (EU), as a separate controller; Sokrat Study’s own rules apply to them.',
         },
       ],
     },
