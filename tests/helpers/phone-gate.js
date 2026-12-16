@@ -261,6 +261,9 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
     } else if (ime === 'igra:pitanje') {
         // Predmet iz KATALOGA, ne zakucan: prvi koji ima dovoljno pitanja za igru (ostali
         // pokažu „premalo pitanja", što je drugi ekran). Najviše šest pokušaja.
+        // Isto sjeme u svakom prolazu (v. `sokrat-igra-sjeme` u js/igra.js): bez njega je slucajno dugo
+        // pitanje na 320 px uz banner ponekad gurnulo odgovore ispod ruba (CI #62/#63, ~1 od 5).
+        await page.evaluate(() => { try { sessionStorage.setItem('sokrat-igra-sjeme', '4242'); } catch (e) { /* */ } });
         const ids = await page.evaluate(() => (SOKRAT_CATALOG.subjects || []).map((k) => k.id).slice(0, 6));
         let nasao = false;
         for (const sid of ids) {
