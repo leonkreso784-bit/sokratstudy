@@ -51,9 +51,21 @@
   var kes = null;
   var bezKljuca = false;
   var traziSesiju = null;
+  // Kes pripada jednom korisniku: odjava ili prijava drugim računom ga baca (nikad tuđi token).
+  var kesZa = null;
+  function trenutniKorisnik() {
+    var u = (typeof SokratAuth !== 'undefined' && SokratAuth.getUser) ? SokratAuth.getUser() : null;
+    return u && u.id ? String(u.id) : null;
+  }
+  function uskladiKorisnika() {
+    var uid = trenutniKorisnik();
+    if (uid !== kesZa) { kes = null; bezKljuca = false; traziSesiju = null; kesZa = uid; }
+    return uid;
+  }
 
   function dohvatiSesiju(supa) {
     if (traziSesiju) return traziSesiju;
+    var za = kesZa;
     traziSesiju = fetch(API + '/v1/session', { method: 'POST', headers: { Authorization: 'Bearer ' + supa } })
       .catch(function () { throw new ApiError(0, 'offline'); })
       .then(function (res) {
@@ -62,6 +74,7 @@
         return res.json().catch(function () { return null; }).then(function (j) {
           var s = R.parseSession(j);
           if (!s) throw new ApiError(res.status, 'error');
+          if (za !== kesZa) throw new ApiError(401, 'unauthorized');   // korisnik se u međuvremenu promijenio
           kes = s;
           return s.token;
         });
@@ -72,6 +85,7 @@
 
   /** Token za API: kesirani sa1. dok vrijedi, inače nova razmjena; `osvjezi` ga baca i traži novu Supabase sesiju. */
   function apiToken(osvjezi) {
+    if (!uskladiKorisnika()) { kes = null; return Promise.resolve(null); }
     if (osvjezi) kes = null;
     if (!osvjezi && R.sessionUsable(kes)) return Promise.resolve(kes.token);
     return pristup(!!osvjezi).then(function (supa) {
