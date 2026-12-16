@@ -375,6 +375,106 @@
     return d;
   }
 
+  // ── račun u stupcima (body.kind === 'column'): knjiga, ne obrazac ───────────────────────────────
+  // Jedna rešetka za unos (gumbi, brojčanik) i za prikaz (lekcija, sažetak: samo čitanje). Stupci se broje zdesna (0 = jedinice),
+  // a redovi idu: mala bilješka iznad (prijenos ili manja znamenka), dva broja, crta, rezultat. Fokus je JEDAN broj kao u jezgri:
+  // 0…w-1 = znamenka rezultata stupca p, w…2w-1 = bilješka iznad stupca p = k - w (v. `upisiStupac` u jezgri).
+  function mjestoIme(p) { return tr('skola.column.place.' + Math.min(p, 6)); }
+
+  /** Natpis (čitač ekrana) i stanje „točno/krivo" jedne ćelije; `prov` = motor.columnCheck nakon provjere, inače null. */
+  function oznaciCeliju(e, q, p, bilj, v, prov) {
+    var rod = bilj ? (q.body.op === '-' ? 'skola.column.borrow' : 'skola.column.carry') : 'skola.column.result';
+    var tekst = fmt(rod, { place: mjestoIme(p) }) + ': ' + (v === '' ? tr('skola.column.empty') : v);
+    if (prov && !bilj) {
+      var ok = !!prov.digits[p];
+      tekst += ', ' + tr(ok ? 'skola.column.right' : 'skola.column.wrong');
+      e.classList.toggle('je-tocno', ok);
+      e.classList.toggle('je-krivo', !ok);
+    } else if (!bilj) { e.classList.remove('je-tocno', 'je-krivo'); }
+    e.setAttribute('aria-label', tekst);
+  }
+
+  /**
+   * o: { unos: bool, odgovor, prov?, naglasi?: stupac, fokus?(k) }.
+   * `naglasi` = stupac koji se posebno ističe (lekcija: ondje je prva greška).
+   */
+  function mrezaStupaca(q, o) {
+    var b = q.body, w = b.carries.length, sub = b.op === '-', r = o.odgovor;
+    var mreza = el('div', 'vj-stupci' + (o.unos ? '' : ' je-prikaz'));
+    mreza.style.setProperty('--n', String(w));
+    mreza.setAttribute('role', 'group');
+    mreza.setAttribute('aria-label', tr('skola.column.group'));
+    mreza.setAttribute('data-op', sub ? '-' : '+');
+    var znamenka = function (n, p) { var d = String(n); return p < d.length ? d.charAt(d.length - 1 - p) : ''; };
+    var red = function (cls, natpis) {
+      var x = el('div', 'vj-stupci-red ' + cls);
+      if (natpis) { x.setAttribute('aria-label', natpis); x.setAttribute('role', 'group'); }
+      return x;
+    };
+    var naglasen = function (e, p) { if (o.naglasi === p) e.classList.add('je-stupac'); return e; };
+    var dodirni = function (k) { return function () { o.fokus(k); }; };
+
+    var gore = red('je-bilj');
+    gore.appendChild(el('span', 'vj-stupci-znak'));
+    for (var p = w - 1; p >= 0; p--) {
+      var bi, v = (r && r.carries[p]) || '';
+      if (o.unos) {
+        bi = gumb('vj-polje vj-polje--bilj', null, dodirni(w + p));
+        bi.setAttribute('data-i', String(w + p));
+        oznaciCeliju(bi, q, p, true, v, null);
+      } else {
+        bi = el('span', 'vj-stupci-bilj', v);
+        bi.setAttribute('aria-hidden', 'true');
+      }
+      bi.setAttribute('data-p', String(p));
+      gore.appendChild(naglasen(bi, p));
+    }
+    mreza.appendChild(gore);
+
+    [0, 1].forEach(function (i) {
+      var br = b.rows[i];
+      var rr = red('je-broj', fmt(i === 0 ? 'skola.column.row1' : 'skola.column.row2', { x: motor.fmt(br) }));
+      var znak = el('span', 'vj-stupci-znak', i === 1 ? (sub ? '−' : '+') : '');
+      znak.setAttribute('aria-hidden', 'true');
+      rr.appendChild(znak);
+      for (var c = w - 1; c >= 0; c--) {
+        var zn = el('span', 'vj-stupci-znam', znamenka(br, c));
+        zn.setAttribute('aria-hidden', 'true');
+        zn.setAttribute('data-p', String(c));
+        rr.appendChild(naglasen(zn, c));
+      }
+      mreza.appendChild(rr);
+    });
+    var crta = el('div', 'vj-stupci-crta');
+    crta.setAttribute('aria-hidden', 'true');
+    mreza.appendChild(crta);
+
+    var rez = red('je-rezultat');
+    rez.appendChild(el('span', 'vj-stupci-znak'));
+    for (var p2 = w - 1; p2 >= 0; p2--) {
+      var vv = (r && r.digits[p2]) || '', ce;
+      if (o.unos) {
+        ce = gumb('vj-polje vj-polje--stupac', null, dodirni(p2));
+        ce.setAttribute('data-i', String(p2));
+      } else {
+        ce = el('span', 'vj-stupci-rez', vv);
+        ce.setAttribute('role', 'img');
+      }
+      ce.setAttribute('data-p', String(p2));
+      oznaciCeliju(ce, q, p2, false, vv, o.prov || null);
+      rez.appendChild(naglasen(ce, p2));
+    }
+    mreza.appendChild(rez);
+    return mreza;
+  }
+
+  /** Samo za čitanje: što je dijete upisalo, s pogrešnim stupcima označenima (lekcija o grešci, sažetak). */
+  function mrezaPrikaz(q, odgovor, naglasi) {
+    return mrezaStupaca(q, { unos: false, odgovor: odgovor, prov: motor.columnCheck(q, odgovor), naglasi: naglasi });
+  }
+
+  var STRELICE = { ArrowLeft: 'lijevo', ArrowRight: 'desno', ArrowUp: 'gore', ArrowDown: 'dolje' };
+
   // ── 4) PITANJE (isti prikaz za rundu i za „Sad ti!") ──────────────────────────────────────
   /**
    * cfg: { q, onRespond(r), onSubmit(), onNext(), nextLabel, onExplain? }
@@ -476,6 +576,10 @@
           tab.appendChild(c);
         });
         unos.appendChild(tab);
+      } else if (kind === 'column') {
+        unos.appendChild(mrezaStupaca(q, { unos: true, odgovor: st.response, prov: st.locked ? motor.columnCheck(q, st.response) : null,
+          fokus: function (k) { if (st.locked) return; fokus = k; osvjeziPolja(); } }));
+        unos.appendChild(el('p', 'vj-malo vj-stupci-upute', tr(q.body.op === '-' ? 'skola.column.hintSub' : 'skola.column.hint')));
       } else if (kind === 'mc') {
         var g = el('div', 'vj-izbori' + (b.layout === 'cmp' ? ' je-cmp' : b.layout === 'wide' ? ' je-wide' : ''));
         g.setAttribute('role', 'group');
@@ -526,9 +630,15 @@
     function osvjeziPolja() {
       var b = q.body, r = st.response;
       var svi = kolona.querySelectorAll('.vj-polje');
+      var prov = kind === 'column' && st.locked ? motor.columnCheck(q, r) : null;
       Array.prototype.forEach.call(svi, function (f) {
         var k = Number(f.getAttribute('data-i'));
-        var v = kind === 'blanks' ? (r.values[k] || '') : (r.cells[k] || '');
+        var v;
+        if (kind === 'column') {
+          var w = b.carries.length, bilj = k >= w, p = bilj ? k - w : k;
+          v = (bilj ? r.carries[p] : r.digits[p]) || '';
+          oznaciCeliju(f, q, p, bilj, v, prov);
+        } else v = kind === 'blanks' ? (r.values[k] || '') : (r.cells[k] || '');
         if (kind === 'blanks') { var n = motor.parseNum(v); v = n === null ? v : motor.fmt(n); }
         f.textContent = v;
         var aktivno = k === fokus && !st.locked;
@@ -561,7 +671,7 @@
       var prije = st;
       st = novo;
       var treba = !izgradeno || prije.locked !== st.locked
-        || (kind !== 'blanks' && kind !== 'pv' && prije.response !== st.response);
+        || (kind !== 'blanks' && kind !== 'pv' && kind !== 'column' && prije.response !== st.response);
       var fokusiran = document.activeElement && document.activeElement.getAttribute && document.activeElement.closest && document.activeElement.closest('.vj-unos')
         ? document.activeElement.getAttribute('data-k') : null;
       if (treba) {
@@ -593,7 +703,12 @@
       }
       if (st.locked || !pad) return;
       if (/^[0-9]$/.test(e.key)) upisiZnamenku(e.key);
-      else if (e.key === 'Backspace') { e.preventDefault(); brisiZnamenku(); }
+      else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); brisiZnamenku(); }
+      else if (kind === 'column' && STRELICE[e.key]) {
+        e.preventDefault();
+        fokus = J.kreni(q, st.response, fokus, STRELICE[e.key]);
+        osvjeziPolja();
+      }
     }
     if (tipke) tipke();         // jedan slušač odjednom: novo pitanje ne smije ostaviti staro uz sebe
     document.addEventListener('keydown', kad);
@@ -722,6 +837,7 @@
       var k = el('section', 'vj-greska');
       k.appendChild(tekstEl('p', 'vj-zadatak je-manji', r.q.prompt));
       if (r.q.visual) { var vz = slika(r.q.visual); if (vz) k.appendChild(vz); }
+      if (r.q.body.kind === 'column' && r.r.kind === 'column') k.appendChild(mrezaPrikaz(r.q, r.r));
       k.appendChild(odgovorRed('skola.yourAnswer', motor.responseText(r.q, r.r), 'je-moj'));
       k.appendChild(odgovorRed('skola.correctAnswer', motor.correctText(r.q), 'je-tocan'));
       if (r.q.solution.pvTable) k.appendChild(mjesnaTablica(r.q.solution.pvTable.n, r.q.solution.pvTable.highlightZeros));
@@ -819,6 +935,12 @@
     if (korak.kind === 'mistake') {
       tijelo.appendChild(tekstEl('p', 'vj-zadatak je-manji', korak.prompt));
       if (korak.visual) { var vz = slika(korak.visual); if (vz) tijelo.appendChild(vz); }
+      var res = L.res;
+      if (res.q.body.kind === 'column' && res.r.kind === 'column') {
+        // Tvoj račun u stupcima: pogrešne znamenke označene, a stupac prve greške istaknut.
+        tijelo.appendChild(el('p', 'vj-malo', tr('skola.column.yours')));
+        tijelo.appendChild(mrezaPrikaz(res.q, res.r, korak.column));
+      }
       var par = el('div', 'vj-usporedi');
       [['skola.lesson.your', korak.your, 'je-moj'], ['skola.lesson.correct', korak.correct, 'je-tocan']].forEach(function (x) {
         var k = el('div', 'vj-kutija ' + x[2]);

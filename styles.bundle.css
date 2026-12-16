@@ -12687,6 +12687,151 @@ a.browse-card[data-skola-ulaz] {
 .vj-stupac-red.je-rezultat {
   color: var(--color-ok-strong);
 }
+.vj-stupci {
+  --znak: 22px;
+  align-self: center;
+  width: 100%;
+  max-width: calc(var(--znak) + var(--n) * 60px);
+  display: flex;
+  flex-direction: column;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.vj-stupci-red {
+  display: grid;
+  grid-template-columns: var(--znak) repeat(var(--n), minmax(0, 1fr));
+  align-items: center;
+}
+.vj-stupci-znak {
+  text-align: center;
+  font-size: 26px;
+  color: var(--color-brand-ink);
+}
+.vj-stupci-znam {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  font-size: 28px;
+  color: var(--color-ink-0);
+}
+.vj-stupci-crta {
+  height: 4px;
+  margin: 2px 0 6px;
+  border-radius: 2px;
+  background: var(--color-ink-0);
+}
+.vj-stupci-upute {
+  margin-top: 10px;
+  text-align: center;
+  font-family: inherit;
+  font-weight: 500;
+}
+.vj-stupci .vj-polje {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  font-family: inherit;
+}
+.vj-polje--stupac, .vj-stupci-rez {
+  min-height: 56px;
+  height: 56px;
+  font-size: 28px;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: 0;
+  background: var(--color-surface-1);
+  color: var(--color-ink-0);
+}
+.vj-polje--stupac {
+  margin-left: -1.5px;
+  width: calc(100% + 1.5px);
+}
+.vj-stupci-red.je-rezultat > :nth-child(2) {
+  margin-left: 0;
+  width: 100%;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.vj-stupci-red.je-rezultat > :last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.vj-polje--bilj, .vj-stupci-bilj {
+  min-height: 34px;
+  height: 34px;
+  margin: 0 1px;
+  font-size: 17px;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-1);
+}
+.vj-polje--bilj {
+  border: 1.5px dashed var(--color-ink-2);
+  background: transparent;
+  width: calc(100% - 2px);
+}
+.vj-stupci .vj-polje.je-aktivno {
+  position: relative;
+  z-index: 1;
+  border-style: solid;
+  border-width: 2.5px;
+  border-color: var(--color-brand-500);
+  background: var(--color-surface-2);
+  color: var(--color-ink-0);
+}
+.vj-stupci .vj-polje:disabled:not(.je-tocno):not(.je-krivo) {
+  background: var(--color-surface-1);
+}
+.vj-stupci .vj-polje--bilj:disabled {
+  background: transparent;
+}
+.vj-stupci .je-tocno {
+  background: var(--color-ok);
+  border-color: var(--color-ok);
+  color: var(--color-on-ok);
+}
+.vj-stupci .je-krivo {
+  background: var(--color-mark);
+  border-color: var(--color-line-strong);
+  border-bottom: 5px solid var(--color-brand-500);
+  color: var(--color-ink-0);
+}
+.vj-stupci .je-stupac {
+  background: var(--color-surface-2);
+}
+.vj-stupci .vj-stupci-rez.je-stupac.je-krivo {
+  background: var(--color-mark);
+}
+.vj-stupci .je-stupac.vj-stupci-bilj, .vj-stupci .je-stupac.vj-stupci-znam {
+  box-shadow: inset 0 -3px 0 var(--color-brand-500);
+}
+.vj-stupci.je-prikaz .vj-stupci-rez {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -1.5px;
+  width: calc(100% + 1.5px);
+}
+.vj-stupci.je-prikaz .vj-stupci-znam {
+  height: 38px;
+  font-size: 24px;
+}
+.vj-stupci.je-prikaz .vj-stupci-bilj {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-height: 26px;
+  font-size: 15px;
+}
+.vj-stupci.je-prikaz .vj-stupci-rez {
+  min-height: 46px;
+  height: 46px;
+  font-size: 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vj-polje--stupac, .vj-polje--bilj {
+    transition: background-color .12s ease, border-color .12s ease;
+  }
+}
 .vj-zvijezde {
   display: flex;
   gap: 4px;

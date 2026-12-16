@@ -1,6 +1,6 @@
 /* GENERATED FILE, DO NOT EDIT BY HAND.
  * Practice engine for Sokrat Study "Vježbaj" (primary-school practice), bundled as one ES module.
- * Source:   platform/packages/practice/src  (source hash 32aea53e3046eb92)
+ * Source:   platform/packages/practice/src  (source hash 9542f151527e959b)
  * Rebuild:  cd platform && pnpm --filter @sokrat/practice build
  * Drift:    cd platform && pnpm --filter @sokrat/practice build:check   (also run by npm run check:practice)
  * Bundler:  esbuild 0.28.2
@@ -92,6 +92,120 @@ function zeroy(rng, opts = {}) {
   }
 }
 
+// src/written.ts
+var COLN = ["jedinica", "desetica", "stotica", "tisu\u0107ica", "desettisu\u0107ica", "stotisu\u0107ica", "milijuna"];
+var digitAt = (n, p) => Math.floor(n / 10 ** p) % 10;
+var len = (n) => String(n).length;
+function addCols(a, b, lost = []) {
+  const out = [];
+  let cin = 0;
+  for (let p = 0; p < Math.max(len(a), len(b)); p++) {
+    const x = p < len(a) ? digitAt(a, p) : null, y = p < len(b) ? digitAt(b, p) : null;
+    const sum = (x ?? 0) + (y ?? 0) + cin;
+    const cout = sum >= 10 ? 1 : 0;
+    out.push({ p, x, y, cin, sum, r: sum % 10, cout });
+    cin = lost.includes(p) ? 0 : cout;
+  }
+  return out;
+}
+function subCols(a, b, lost = []) {
+  const out = [];
+  let bin = 0;
+  for (let p = 0; p < len(a); p++) {
+    const t = digitAt(a, p), s = p < len(b) ? digitAt(b, p) : null;
+    const eff = t - bin;
+    const bout = eff < (s ?? 0) ? 1 : 0;
+    out.push({ p, t, s, bin, eff, r: eff + 10 * bout - (s ?? 0), bout });
+    bin = lost.includes(p) ? 0 : bout;
+  }
+  return out;
+}
+function fromCols(rs, top) {
+  let v = 0;
+  rs.forEach((r, p) => {
+    v += r * 10 ** p;
+  });
+  return v + top * 10 ** rs.length;
+}
+var addValue = (a, b, lost = []) => {
+  const c = addCols(a, b, lost);
+  return fromCols(c.map((x) => x.r), lost.includes(c.length - 1) ? 0 : c[c.length - 1].cout);
+};
+var subValue = (a, b, lost = []) => fromCols(subCols(a, b, lost).map((x) => x.r), 0);
+var carryCount = (a, b) => addCols(a, b).filter((c) => c.cout).length;
+var borrowCount = (a, b) => subCols(a, b).filter((c) => c.bout).length;
+function masks(n) {
+  const all = [];
+  for (let m = 1; m < 1 << n; m++) all.push([...Array(n).keys()].filter((i) => m & 1 << i));
+  return all.sort((u, v) => u.length - v.length);
+}
+function lostCarry(op, a, b, k) {
+  const n = op === "+" ? a + b : a - b;
+  const L = len(a) > len(b) ? len(a) : len(b);
+  for (const m of masks(L)) {
+    const v = op === "+" ? addValue(a, b, m) : subValue(a, b, m);
+    if (v !== k || v === n) continue;
+    const cols = op === "+" ? addCols(a, b, m) : subCols(a, b, m);
+    const real = m.filter((p2) => op === "+" ? cols[p2].cout : cols[p2].bout);
+    if (!real.length) continue;
+    const p = real[0], c = cols[p];
+    return { column: p, sum: op === "+" ? c.sum : c.t, many: real.length > 1 };
+  }
+  return null;
+}
+function swappedDigits(a, b) {
+  let v = 0, first = -1;
+  for (let p = 0; p < len(a); p++) {
+    const t = digitAt(a, p), s = p < len(b) ? digitAt(b, p) : 0;
+    if (t < s && first < 0) first = p;
+    v += Math.abs(t - s) * 10 ** p;
+  }
+  return first < 0 ? null : { value: v, column: first };
+}
+function walk(op, a, b) {
+  const lines = [];
+  if (op === "+") {
+    const cols = addCols(a, b);
+    for (const c of cols) {
+      const terms = [c.x, c.y].filter((v) => v !== null).map(String);
+      if (c.cin) terms.push("1");
+      const head = `Stupac ${COLN[c.p]}: `;
+      if (terms.length === 1) lines.push(`${head}ostaje ${c.r}. Pi\u0161i ${c.r}.`);
+      else lines.push(`${head}${terms.join(" + ")} = ${c.sum}. Pi\u0161i ${c.r}${c.cout ? ", **prenosi 1**" : ""}.`);
+    }
+    if (cols[cols.length - 1].cout) lines.push("Na kraju je ostala prenesena 1. Pi\u0161i je ispred ostalih znamenaka.");
+    return lines;
+  }
+  for (const c of subCols(a, b)) {
+    const head = `Stupac ${COLN[c.p]}: `;
+    const s = c.s;
+    if (c.bout === 0) {
+      if (s === null) lines.push(c.bin ? `${head}${c.t} \u2212 1 = ${c.eff}. Pi\u0161i ${c.r}.` : `${head}dolje nema znamenke. Pi\u0161i ${c.r}.`);
+      else lines.push(`${head}${c.bin ? `${c.t} \u2212 1 = ${c.eff}, pa ` : ""}${c.eff} \u2212 ${s} = ${c.r}.`);
+    } else if (c.t === 0 && c.bin) {
+      lines.push(`${head}gore je 0, a prethodni stupac je posudio 1. **Posudi** 1 iz sljede\u0107eg stupca: 10 \u2212 1 = 9${s === null ? `. Pi\u0161i ${c.r}.` : `, pa 9 \u2212 ${s} = ${c.r}.`}`);
+    } else {
+      lines.push(`${head}${c.bin ? `${c.t} \u2212 1 = ${c.eff}, a to je` : `${c.t} je`} manje od ${s}. **Posudi** 1 iz sljede\u0107eg stupca: ${c.eff + 10} \u2212 ${s} = ${c.r}.`);
+    }
+  }
+  return lines;
+}
+function checkText(op, a, b) {
+  return op === "+" ? `${fmt(a + b)} \u2212 ${fmt(b)} = ${fmt(a)}` : `${fmt(a - b)} + ${fmt(b)} = ${fmt(a)}`;
+}
+function columnMarks(op, a, b, width) {
+  const marks = Array(width).fill(null);
+  if (op === "+") {
+    for (const c of addCols(a, b)) if (c.cout && c.p + 1 < width) marks[c.p + 1] = 1;
+  } else {
+    for (const c of subCols(a, b)) if (c.bin && c.p < width) marks[c.p] = (c.t - 1 + 10) % 10;
+  }
+  return marks;
+}
+function columnWidth(a, b, answer) {
+  return Math.max(len(a), len(b), len(answer));
+}
+
 // src/check.ts
 function emptyResponse(q) {
   const b = q.body;
@@ -106,7 +220,29 @@ function emptyResponse(q) {
       return { kind: "order", picked: [] };
     case "pv":
       return { kind: "pv", cells: ["", "", "", "", "", ""] };
+    case "column":
+      return { kind: "column", digits: b.carries.map(() => ""), carries: b.carries.map(() => "") };
   }
+}
+var isDigit = (s) => typeof s === "string" && /^\d$/.test(s);
+var colLen = (n) => String(n).length;
+function columnCheck(q, r) {
+  const b = q.body;
+  if (b.kind !== "column" || r.kind !== "column") return { digits: [], carries: [], firstWrong: -1 };
+  const w = b.carries.length, n = colLen(b.answer);
+  const digits = [], carries = [];
+  for (let p = 0; p < w; p++) {
+    const d = r.digits[p];
+    digits.push(p < n ? isDigit(d) && Number(d) === digitAt(b.answer, p) : d === void 0 || d === "" || d === "0");
+    const c = r.carries[p], want = b.carries[p] ?? null;
+    carries.push(c === void 0 || c === "" || c === "0" && want === null ? null : isDigit(c) && want !== null && Number(c) === want);
+  }
+  return { digits, carries, firstWrong: digits.indexOf(false) };
+}
+function columnComplete(b, r) {
+  const w = b.carries.length, n = colLen(b.answer);
+  if (r.digits.length !== w || r.carries.length !== w) return false;
+  return r.digits.every((d, p) => p < n ? isDigit(d) : d === "" || isDigit(d));
 }
 var uniqueInRange = (idx, len2) => new Set(idx).size === idx.length && idx.every((i) => Number.isInteger(i) && i >= 0 && i < len2);
 function isComplete(q, r) {
@@ -128,6 +264,8 @@ function isComplete(q, r) {
       const first = c.findIndex((s) => s !== "");
       return c.length === 6 && first >= 0 && c[5] !== "" && c.slice(first).every((s) => s !== "");
     }
+    case "column":
+      return columnComplete(b, r);
   }
 }
 function check(q, r) {
@@ -156,6 +294,8 @@ function check(q, r) {
       const d = digitsOf(b.answer);
       return c.every((s, i) => (s === "" ? 0 : Number(s)) === d[i] && (s === "" || /^\d$/.test(s)));
     }
+    case "column":
+      return columnCheck(q, r).digits.every(Boolean);
   }
 }
 function correctResponse(q) {
@@ -184,6 +324,10 @@ function correctResponse(q) {
       const first = d.findIndex((x) => x !== 0);
       return { kind: "pv", cells: d.map((x, i) => i < first ? "" : String(x)) };
     }
+    case "column": {
+      const n = colLen(b.answer);
+      return { kind: "column", digits: b.carries.map((_, p) => p < n ? String(digitAt(b.answer, p)) : ""), carries: b.carries.map((c) => c === null ? "" : String(c)) };
+    }
   }
 }
 var fmtTyped = (s) => {
@@ -207,12 +351,16 @@ function responseText(q, r) {
       const s = r.cells.map((c) => c || "0").join("");
       return fmtTyped(s);
     }
+    case "column": {
+      const s = r.digits.slice().reverse().map((c) => isDigit(c) ? c : c === "" ? "" : "?").join("").replace(/^0+(?=.)/, "");
+      return s.includes("?") ? s.replace(/\?/g, "_") : s === "" ? "" : fmtTyped(s);
+    }
   }
 }
 function correctText(q) {
   const b = q.body;
   if (b.kind === "blanks") return b.answers.map(fmt).join(", ");
-  if (b.kind === "pv") return fmt(b.answer);
+  if (b.kind === "pv" || b.kind === "column") return fmt(b.answer);
   return responseText(q, correctResponse(q));
 }
 
@@ -975,108 +1123,6 @@ var dva = {
   ]
 };
 
-// src/written.ts
-var COLN = ["jedinica", "desetica", "stotica", "tisu\u0107ica", "desettisu\u0107ica", "stotisu\u0107ica", "milijuna"];
-var digitAt = (n, p) => Math.floor(n / 10 ** p) % 10;
-var len = (n) => String(n).length;
-function addCols(a, b, lost = []) {
-  const out = [];
-  let cin = 0;
-  for (let p = 0; p < Math.max(len(a), len(b)); p++) {
-    const x = p < len(a) ? digitAt(a, p) : null, y = p < len(b) ? digitAt(b, p) : null;
-    const sum = (x ?? 0) + (y ?? 0) + cin;
-    const cout = sum >= 10 ? 1 : 0;
-    out.push({ p, x, y, cin, sum, r: sum % 10, cout });
-    cin = lost.includes(p) ? 0 : cout;
-  }
-  return out;
-}
-function subCols(a, b, lost = []) {
-  const out = [];
-  let bin = 0;
-  for (let p = 0; p < len(a); p++) {
-    const t = digitAt(a, p), s = p < len(b) ? digitAt(b, p) : null;
-    const eff = t - bin;
-    const bout = eff < (s ?? 0) ? 1 : 0;
-    out.push({ p, t, s, bin, eff, r: eff + 10 * bout - (s ?? 0), bout });
-    bin = lost.includes(p) ? 0 : bout;
-  }
-  return out;
-}
-function fromCols(rs, top) {
-  let v = 0;
-  rs.forEach((r, p) => {
-    v += r * 10 ** p;
-  });
-  return v + top * 10 ** rs.length;
-}
-var addValue = (a, b, lost = []) => {
-  const c = addCols(a, b, lost);
-  return fromCols(c.map((x) => x.r), lost.includes(c.length - 1) ? 0 : c[c.length - 1].cout);
-};
-var subValue = (a, b, lost = []) => fromCols(subCols(a, b, lost).map((x) => x.r), 0);
-var carryCount = (a, b) => addCols(a, b).filter((c) => c.cout).length;
-var borrowCount = (a, b) => subCols(a, b).filter((c) => c.bout).length;
-function masks(n) {
-  const all = [];
-  for (let m = 1; m < 1 << n; m++) all.push([...Array(n).keys()].filter((i) => m & 1 << i));
-  return all.sort((u, v) => u.length - v.length);
-}
-function lostCarry(op, a, b, k) {
-  const n = op === "+" ? a + b : a - b;
-  const L = len(a) > len(b) ? len(a) : len(b);
-  for (const m of masks(L)) {
-    const v = op === "+" ? addValue(a, b, m) : subValue(a, b, m);
-    if (v !== k || v === n) continue;
-    const cols = op === "+" ? addCols(a, b, m) : subCols(a, b, m);
-    const real = m.filter((p2) => op === "+" ? cols[p2].cout : cols[p2].bout);
-    if (!real.length) continue;
-    const p = real[0], c = cols[p];
-    return { column: p, sum: op === "+" ? c.sum : c.t, many: real.length > 1 };
-  }
-  return null;
-}
-function swappedDigits(a, b) {
-  let v = 0, first = -1;
-  for (let p = 0; p < len(a); p++) {
-    const t = digitAt(a, p), s = p < len(b) ? digitAt(b, p) : 0;
-    if (t < s && first < 0) first = p;
-    v += Math.abs(t - s) * 10 ** p;
-  }
-  return first < 0 ? null : { value: v, column: first };
-}
-function walk(op, a, b) {
-  const lines = [];
-  if (op === "+") {
-    const cols = addCols(a, b);
-    for (const c of cols) {
-      const terms = [c.x, c.y].filter((v) => v !== null).map(String);
-      if (c.cin) terms.push("1");
-      const head = `Stupac ${COLN[c.p]}: `;
-      if (terms.length === 1) lines.push(`${head}ostaje ${c.r}. Pi\u0161i ${c.r}.`);
-      else lines.push(`${head}${terms.join(" + ")} = ${c.sum}. Pi\u0161i ${c.r}${c.cout ? ", **prenosi 1**" : ""}.`);
-    }
-    if (cols[cols.length - 1].cout) lines.push("Na kraju je ostala prenesena 1. Pi\u0161i je ispred ostalih znamenaka.");
-    return lines;
-  }
-  for (const c of subCols(a, b)) {
-    const head = `Stupac ${COLN[c.p]}: `;
-    const s = c.s;
-    if (c.bout === 0) {
-      if (s === null) lines.push(c.bin ? `${head}${c.t} \u2212 1 = ${c.eff}. Pi\u0161i ${c.r}.` : `${head}dolje nema znamenke. Pi\u0161i ${c.r}.`);
-      else lines.push(`${head}${c.bin ? `${c.t} \u2212 1 = ${c.eff}, pa ` : ""}${c.eff} \u2212 ${s} = ${c.r}.`);
-    } else if (c.t === 0 && c.bin) {
-      lines.push(`${head}gore je 0, a prethodni stupac je posudio 1. **Posudi** 1 iz sljede\u0107eg stupca: 10 \u2212 1 = 9${s === null ? `. Pi\u0161i ${c.r}.` : `, pa 9 \u2212 ${s} = ${c.r}.`}`);
-    } else {
-      lines.push(`${head}${c.bin ? `${c.t} \u2212 1 = ${c.eff}, a to je` : `${c.t} je`} manje od ${s}. **Posudi** 1 iz sljede\u0107eg stupca: ${c.eff + 10} \u2212 ${s} = ${c.r}.`);
-    }
-  }
-  return lines;
-}
-function checkText(op, a, b) {
-  return op === "+" ? `${fmt(a + b)} \u2212 ${fmt(b)} = ${fmt(a)}` : `${fmt(a - b)} + ${fmt(b)} = ${fmt(a)}`;
-}
-
 // src/topics/pisano.ts
 function until(make, ok) {
   for (let i = 0; i < 2e4; i++) {
@@ -1089,11 +1135,12 @@ var sign = (op) => op === "+" ? "+" : "\u2212";
 var expr = (a, op, b) => `${fmt(a)} ${sign(op)} ${fmt(b)}`;
 function writtenQ(op, a, b) {
   const v = op === "+" ? a + b : a - b;
+  const width = columnWidth(a, b, v);
+  if (width > 7 || v < 0 || v > 1e6) throw new Error(`written ${a} ${op} ${b} does not fit the grid`);
   return {
     n: v,
     prompt: op === "+" ? "Zbroji pisano." : "Oduzmi pisano.",
-    visual: { type: "big", text: expr(a, op, b) },
-    body: one(v),
+    body: { kind: "column", op, rows: [a, b], answer: v, carries: columnMarks(op, a, b, width) },
     written: { op, a, b },
     solution: sol(`${expr(a, op, b)} = **${fmt(v)}**`, void 0, true, `Provjera: ${checkText(op, a, b)}.`)
   };
@@ -1695,7 +1742,7 @@ function zerosDropped(n, k) {
 function rightNumber(q) {
   const b = q.body;
   if (b.kind === "blanks" && b.answers.length === 1) return b.answers[0];
-  if (b.kind === "pv") return b.answer;
+  if (b.kind === "pv" || b.kind === "column") return b.answer;
   if (b.kind === "mc" && b.layout !== "cmp") return parseNum(b.options[b.correct]) ?? q.n ?? null;
   return null;
 }
@@ -1705,6 +1752,12 @@ function kidNumber(q, r) {
   if (b.kind === "pv" && r.kind === "pv") {
     if (!r.cells.some((c) => c !== "")) return null;
     return parseNum(r.cells.map((c) => c === "" ? "0" : c).join(""));
+  }
+  if (b.kind === "column" && r.kind === "column") {
+    const ds = r.digits.slice().reverse(), first = ds.findIndex((c) => c !== "");
+    if (first < 0) return null;
+    const rest = ds.slice(first);
+    return rest.every((c) => /^\d$/.test(c)) ? Number(rest.join("")) : null;
   }
   if (b.kind === "mc" && r.kind === "mc" && b.layout !== "cmp" && r.choice !== null) {
     const opt = b.options[r.choice];
@@ -1786,6 +1839,7 @@ function numberMistake(q, n, k) {
 }
 function diagnose(q, r) {
   const b = q.body;
+  if (b.kind === "column") return r.kind === "column" ? columnMistake(q, r) : null;
   if (q.calc && b.kind === "blanks" && r.kind === "blanks") {
     const k2 = parseNum(r.values[0] ?? "");
     return k2 === null ? null : calcMistake(q.calc, b.answers[0], k2);
@@ -1964,6 +2018,42 @@ function relMistake(r, n, k) {
     text: `Broj ${fmt(k)} je granica: za njega se dobije jednakost, a ne nejednakost. Znak ${kind === "min" ? ">" : "<"} granicu ne uklju\u010Duje. ${kind === "min" ? "Najmanji prirodni broj ve\u0107i od" : "Najve\u0107i prirodni broj manji od"} ${fmt(b)} je **${fmt(n)}**.`
   };
   return null;
+}
+function columnMistake(q, r) {
+  const b = q.body;
+  if (b.kind !== "column") return null;
+  const cc = columnCheck(q, r), p = cc.firstWrong;
+  if (p < 0) return null;
+  const place = p < COLN.length ? COLN[p] : `${p + 1}. mjesta`;
+  const kid = r.digits[p] !== void 0 && /^\d$/.test(r.digits[p]) ? Number(r.digits[p]) : null;
+  const want = digitAt(b.answer, p);
+  const marks = p <= 5 ? [5 - p] : [];
+  const out = (d2) => ({ ...d2, marks, column: p });
+  const w = q.written ?? { op: b.op, a: b.rows[0], b: b.rows[1] };
+  const written = r.carries[p] !== void 0 && /^\d$/.test(r.carries[p]);
+  if (kid !== null && p >= 1) {
+    const before = COLN[p - 1];
+    if (b.op === "+") {
+      if (b.carries[p] === 1 && kid === (want + 9) % 10) return out(written && r.carries[p] === "1" ? { id: "carry", title: "Prijenos je napisan, ali nije zbrojen.", text: `Iznad stupca ${place} stoji prijenos 1. Treba ga **zbrojiti** s ostalim znamenkama tog stupca, a ti si ga presko\u010Dio. To\u010Dna znamenka ovdje je **${want}**.` } : { id: "carry", title: "Zaboravljen je prijenos.", text: `Zbroj u stupcu ${before} je 10 ili vi\u0161e, pa se 1 **prenosi** u stupac ${place}. U tvom ra\u010Dunu taj prijenos nedostaje. To\u010Dna znamenka u stupcu ${place} je **${want}**.` });
+      if (b.carries[p] === null && kid === (want + 1) % 10) return out({
+        id: "carryExtra",
+        title: "Prijenos bez potrebe.",
+        text: `Zbroj u stupcu ${before} je manji od 10, pa se ni\u0161ta **ne prenosi**. U stupcu ${place} se zbrajaju samo znamenke tog stupca, a to\u010Dna znamenka je **${want}**.`
+      });
+    } else if (b.carries[p] === null && kid === (want + 9) % 10) return out({
+      id: "carryExtra",
+      title: "Posu\u0111eno je bez potrebe.",
+      text: `U stupcu ${before} gornja znamenka nije manja od donje, pa se **ne posu\u0111uje**. Stupac ${place} ostaje kakav jest, a to\u010Dna znamenka je **${want}**.`
+    });
+  }
+  const k = kidNumber(q, r);
+  const d = k !== null ? writtenMistake(w, b.answer, k) : null;
+  if (d) return { ...d, marks, column: p };
+  return out({
+    id: "columnSlip",
+    title: `Gre\u0161ka je u stupcu ${place}.`,
+    text: `Ra\u010Dunaj stupac po stupac, zdesna. Prva gre\u0161ka je u stupcu **${place}**. Izra\u010Dunaj taj stupac jo\u0161 jednom, zajedno s prijenosom ili posudbom.`
+  });
 }
 
 // src/theory.ts
@@ -2433,9 +2523,10 @@ function similar(q, rng) {
 }
 function buildLesson(q, r, rng) {
   const diagnosis = diagnose(q, r);
+  const column = diagnosis?.column ?? (q.body.kind === "column" ? columnCheck(q, r).firstWrong : -1);
   return {
     steps: [
-      { kind: "mistake", prompt: q.prompt, ...q.visual ? { visual: q.visual } : {}, your: responseText(q, r), correct: correctText(q), marks: diagnosis?.marks ?? [], diagnosis },
+      { kind: "mistake", prompt: q.prompt, ...q.visual ? { visual: q.visual } : {}, your: responseText(q, r), correct: correctText(q), marks: diagnosis?.marks ?? [], diagnosis, ...column >= 0 ? { column } : {} },
       ...howSteps(q),
       { kind: "reminder", reminder: reminderFor(q.skill) }
     ],
@@ -2467,6 +2558,8 @@ function validBody(b, r) {
       return allOf(b.items, isNum) && (b.dir === "asc" || b.dir === "desc") && allOf(r.picked, isNum);
     case "pv":
       return isNum(b.answer) && allOf(r.cells, isStr);
+    case "column":
+      return (b.op === "+" || b.op === "-") && allOf(b.rows, isNum) && b.rows.length === 2 && isNum(b.answer) && allOf(b.carries, (v) => v === null || isNum(v)) && allOf(r.digits, isStr) && allOf(r.carries, isStr) && r.digits.length === b.carries.length && r.carries.length === b.carries.length;
     default:
       return false;
   }
@@ -2535,6 +2628,7 @@ export {
   calcText,
   calcValue,
   check,
+  columnCheck,
   correctResponse,
   correctText,
   createRng,
@@ -2569,4 +2663,4 @@ export {
   words,
   zeroy
 };
-/* body hash 038c74d29ac15231 */
+/* body hash df55cee3a9f0d59f */

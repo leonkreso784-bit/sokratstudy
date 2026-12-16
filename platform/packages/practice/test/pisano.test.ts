@@ -35,6 +35,7 @@ function answerOf(q: Question): { v: number; same: number } {
   const b = q.body;
   if (b.kind === 'blanks') return { v: b.answers[0], same: 1 };
   if (b.kind === 'mc') { const v = toNum(b.options[b.correct]); return { v, same: b.options.filter(o => toNum(o) === v).length }; }
+  if (b.kind === 'column') return { v: b.answer, same: 1 };
   throw new Error('shape');
 }
 const allText = (q: Question) => [q.prompt, q.solution.text, q.solution.tip ?? '',
@@ -107,10 +108,13 @@ describe('written addition and subtraction', () => {
   for (const topic of ['pzb', 'poo']) {
     test(`${topic}: the answer is a ± b read back from the text; positive, within a million; right kind of numbers`, () => {
       const bad = collect(() => questions(topic), (q, name) => {
-        if (q.visual?.type !== 'big' || !q.written) return 'no written calculation';
+        if (!q.written) return 'no written calculation';
         const { op, a, b } = q.written;
+        // The text of the task: the big line of a pick task, the two rows of a task in columns.
+        const text = q.visual?.type === 'big' ? q.visual.text : q.body.kind === 'column' ? `${fmt(q.body.rows[0])} ${q.body.op === '+' ? '+' : '−'} ${fmt(q.body.rows[1])}` : null;
+        if (text === null) return 'no text of the calculation';
         if (op !== (topic === 'pzb' ? '+' : '-')) return 'wrong operation for the topic';
-        if (evalExpr(q.visual.text) !== (op === '+' ? a + b : a - b)) return `text ${q.visual.text} disagrees with ${a} ${op} ${b}`;
+        if (evalExpr(text) !== (op === '+' ? a + b : a - b)) return `text ${text} disagrees with ${a} ${op} ${b}`;
         const v = op === '+' ? a + b : a - b;
         const { v: given, same } = answerOf(q);
         if (given !== v) return `answer ${given}, recomputed ${v}`;

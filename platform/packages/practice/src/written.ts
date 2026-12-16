@@ -124,3 +124,23 @@ export function walk(op: '+' | '-', a: number, b: number): string[] {
 export function checkText(op: '+' | '-', a: number, b: number): string {
   return op === '+' ? `${fmt(a + b)} − ${fmt(b)} = ${fmt(a)}` : `${fmt(a - b)} + ${fmt(b)} = ${fmt(a)}`;
 }
+
+/**
+ * The small marks above the columns of a ± b, right to left, null = none (see ColumnBody in question.ts).
+ * '+': 1 above the column that receives a carry. '-': the reduced top digit above every column whose top digit was lent from.
+ * `width` columns, so a carry into a new place (99 999 + 1) gets its mark above the new leading digit.
+ */
+export function columnMarks(op: '+' | '-', a: number, b: number, width: number): (number | null)[] {
+  const marks: (number | null)[] = Array(width).fill(null);
+  if (op === '+') {
+    for (const c of addCols(a, b)) if (c.cout && c.p + 1 < width) marks[c.p + 1] = 1;
+  } else {
+    for (const c of subCols(a, b)) if (c.bin && c.p < width) marks[c.p] = (c.t - 1 + 10) % 10;
+  }
+  return marks;
+}
+
+/** Number of columns of the grid for a ± b: widest of the operands and the answer. */
+export function columnWidth(a: number, b: number, answer: number): number {
+  return Math.max(len(a), len(b), len(answer));
+}

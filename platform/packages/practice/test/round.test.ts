@@ -94,6 +94,7 @@ function wrongResponse(q: RoundState['questions'][number]) {
     case 'tiles': return { kind: 'tiles' as const, picked: [...correctPicked(q)].reverse() };
     case 'order': { const r = correctResponse(q); return { kind: 'order' as const, picked: (r as { picked: number[] }).picked.slice().reverse() }; }
     case 'pv': return { kind: 'pv' as const, cells: ['9', '9', '9', '9', '9', '9'] };
+    case 'column': return { kind: 'column' as const, digits: b.carries.map(() => '9'), carries: b.carries.map(() => '') };
   }
 }
 const correctPicked = (q: RoundState['questions'][number]) => (correctResponse(q) as { picked: number[] }).picked;

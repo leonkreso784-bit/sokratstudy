@@ -2,7 +2,7 @@
 // link between the two. Every answer is computed from the operands (a + b, a − b), never typed in.
 import { fmt } from '../numbers';
 import { pick, rnd, shuffle, type Rng } from '../rng';
-import { addValue, borrowCount, carryCount, checkText, digitAt, subValue, swappedDigits } from '../written';
+import { addValue, borrowCount, carryCount, checkText, columnMarks, columnWidth, digitAt, subValue, swappedDigits } from '../written';
 import { fixedGens, gen, one, sol, type Made, type Topic } from './common';
 
 /** Draws until `ok` accepts. A generator that can never succeed fails loudly instead of hanging. */
@@ -14,12 +14,17 @@ export function until<T>(make: () => T, ok: (t: T) => boolean): T {
 export const sign = (op: '+' | '-') => (op === '+' ? '+' : '−');
 export const expr = (a: number, op: '+' | '-', b: number) => `${fmt(a)} ${sign(op)} ${fmt(b)}`;
 
-/** A written calculation shown as one big line; the answer is always computed here. */
+/**
+ * A written calculation done in columns, as in the exercise book (body kind 'column'). The grid draws the operands itself, so there is
+ * no separate visual. The answer and the small marks above the columns are always computed here, from the operands.
+ */
 export function writtenQ(op: '+' | '-', a: number, b: number): Made {
   const v = op === '+' ? a + b : a - b;
+  const width = columnWidth(a, b, v);
+  if (width > 7 || v < 0 || v > 1000000) throw new Error(`written ${a} ${op} ${b} does not fit the grid`);
   return {
     n: v, prompt: op === '+' ? 'Zbroji pisano.' : 'Oduzmi pisano.',
-    visual: { type: 'big', text: expr(a, op, b) }, body: one(v), written: { op, a, b },
+    body: { kind: 'column', op, rows: [a, b], answer: v, carries: columnMarks(op, a, b, width) }, written: { op, a, b },
     solution: sol(`${expr(a, op, b)} = **${fmt(v)}**`, undefined, true, `Provjera: ${checkText(op, a, b)}.`),
   };
 }

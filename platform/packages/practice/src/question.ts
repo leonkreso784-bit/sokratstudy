@@ -39,7 +39,19 @@ export type Body =
   | { kind: 'mc'; options: string[]; correct: number; layout?: 'cmp' | 'wide' }
   | { kind: 'tiles'; tiles: string[]; answer: string[] }
   | { kind: 'order'; items: number[]; dir: 'asc' | 'desc' }
-  | { kind: 'pv'; answer: number };
+  | { kind: 'pv'; answer: number }
+  | ColumnBody;
+
+/**
+ * Written addition or subtraction in columns, as in the exercise book. Everything is indexed RIGHT TO LEFT:
+ * index 0 = units, 1 = tens, ... The grid has `carries.length` columns (the widest of the operands and the answer, at most 7).
+ * `carries[p]` is the small digit written ABOVE column p, or null when none is needed:
+ *  - '+': the carry (always 1) that column p - 1 passes on to column p;
+ *  - '-': the borrow shown as the REDUCED top digit. When column p - 1 borrows, the top digit of column p is crossed out and the
+ *    smaller one written above it (7 becomes 6; a 0 that lends on becomes 9). Column p - 1 itself just reads "10 + its top digit".
+ * The marks are optional help for the pupil: a wrong or missing one is never an error by itself, only a clue for the diagnosis.
+ */
+export interface ColumnBody { kind: 'column'; op: '+' | '-'; rows: [number, number]; answer: number; carries: (number | null)[] }
 
 export interface Solution {
   pvTable?: { n: number; highlightZeros: boolean };
@@ -68,4 +80,6 @@ export type Response =
   | { kind: 'mc'; choice: number | null }
   | { kind: 'tiles'; picked: number[] }
   | { kind: 'order'; picked: number[] }
-  | { kind: 'pv'; cells: string[] };
+  | { kind: 'pv'; cells: string[] }
+  /** `digits[p]` is the result digit of column p, `carries[p]` the small mark above it ('' = nothing). Right to left, like the body. */
+  | { kind: 'column'; digits: string[]; carries: string[] };
