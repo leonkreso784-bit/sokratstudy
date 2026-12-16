@@ -118,7 +118,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
     const u = new Set([...IZVOR.matchAll(/'(connectAi\.[A-Za-z0-9]+)'/g)].map((m) => m[1]));
     assert.ok(u.size >= 15, 'premalo ključeva izvučeno iz modula: ' + u.size);
     const rjecnik = new Set();
-    for (const m of i18n.matchAll(/'(connectAi\.[A-Za-z0-9]+)':\s*\{\s*en:\s*'[^']+',\s*hr:\s*'[^']+'\s*\}/g)) rjecnik.add(m[1]);
+    for (const m of i18n.matchAll(/'(connectAi\.[A-Za-z0-9]+)':\s*\{\s*en:\s*'[^']+',\s*hr:\s*'[^']+'(?:,\s*it:\s*(?:'[^']*'|"[^"]*"))?\s*\}/g)) rjecnik.add(m[1]);
     assert.deepStrictEqual({ bez: [...u].filter((k) => !rjecnik.has(k)), mrtvi: [...rjecnik].filter((k) => !u.has(k)) }, { bez: [], mrtvi: [] });
   });
 

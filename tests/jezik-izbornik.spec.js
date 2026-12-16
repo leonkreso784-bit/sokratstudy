@@ -17,6 +17,8 @@ test('izbornik: Italiano se bira, preživi ponovno učitavanje i postavlja lang'
   await expect(page.locator(GUMB + ' .lang-toggle-label')).toHaveText('IT');
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('it');
   expect(await page.evaluate(() => localStorage.getItem('sokrat-ui-lang'))).toBe('it');
+  // nacrt talijanskog (commit 2): naslovni gumb je na talijanskom, ne na engleskom
+  await expect(page.locator('.door-study-t, [data-i18n="door.study.t"]').first()).toHaveText('Inizia a studiare');
 
   await page.reload();
   await page.waitForFunction(() => window.getUiLang);
