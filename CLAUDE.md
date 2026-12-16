@@ -69,7 +69,7 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 ### `npm run preflight` — sve brze brane odjednom (pokreni PRIJE svakog main-pusha)
 
 `check:lockfile` · `check:node` · `verify` · `bump:check` · css-drift · `check:tailwind` · `check:cdn` · `check:kviz` ·
-`check:palette` · `check:tokens` · `check:i18n` · `check:orphan-css` · `check:safearea` · `check:names` · `check:hover` · `check:csp` · `check:mcp-rewrite` · `check:budget` · `build:seo --check` · `check:seo` · `check:contrast` ·
+`check:palette` · `check:tokens` · `check:i18n` · `check:orphan-css` · `check:safearea` · `check:names` · `check:hover` · `check:csp` · `check:mcp-rewrite` · `check:budget` · `build:seo --check` · `check:seo` · `check:practice` · `check:contrast` ·
 `typecheck` · `validate:schema` · `export:json --check` · `check:docs` · `check:state` ·
 `test:unit`. Pre-push hook ga automatski vrti na `main`.
 
@@ -273,6 +273,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 > Samo ADR-ovi koji su **živa ograničenja**. Redak je kuka, ne zamjena: prije zahvata u tom području pročitaj ADR.
 
 - **044** Pomorski fakultet Rijeka = id/sufiks `pomfri` (`pfri` je već Pravni, ADR-042); živ id se ne preimenuje.
+- **049** Škola (`#/skola`): vježbanje bez računa; motor iz `platform/packages/practice` vendoran u `js/vendor/practice-engine.js` (`check:practice`); katalog `schools[]`.
 - **048** igra = prvi društveni sloj · km računa baza · od Dokle samo mehanika.
 - **047** cilj: društvena mreža za učenje.
 - **046** kod AGPL-3.0; gradivo, mediji, marka NE (`NOTICE`).

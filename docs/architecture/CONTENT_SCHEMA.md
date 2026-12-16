@@ -221,6 +221,15 @@ Smjernice:
   Valutu u kvantitativnim predmetima piši kao `USD 25` ili `25 €` (ne miješaj s LaTeX-om bez potrebe).
 - 🛟 **Escape hatch:** element s klasom `no-math` KaTeX preskače (ako baš treba doslovni `\(` u tekstu).
 
+## Škole — vježbanje (ADR-049)
+
+Predmet škole nema špilove, nego **vježbu** koju gradi motor (`js/vendor/practice-engine.js`), pa živi u zasebnom ključu
+`SOKRAT_CATALOG.schools[]` (ne u `faculties`/`subjects`, čije potrošače špilovi pretpostavljaju). Oblik:
+`{ id, name, programs: [{ id, grade, lang, subjects: [{ id, slug, name, icon, color, description, storageKey,
+content: { practice: { units: [<id iz UNITS motora>] } } }] }] }` — jedan program po razredu; `slug` ide u adresu
+(`#/skola/4/matematika`); `storageKey` je ključ `localStorage` (napredak na uređaju). `npm run verify` pada ako jedinice nema u
+motoru ili ako predmet nosi `scripts`/`resolve`. Primjer: `os › os-4 › os-4-matematika` u `data/catalog.js`.
+
 ## Posebni slučaj: Blind Map (samo Tourism Geography)
 Geografija ima dodatnu interaktivnu kartu. Konfiguracija (točke, koordinate, razine:
 cities/islands/nationalParks/natureParks/regions) dokumentira se zasebno kad budemo

@@ -76,7 +76,10 @@ const EKRANI = [
 /** Stranice koje vidi ODJAVLJEN posjetitelj + četiri načina učenja. */
 /** IGRA (plan/IGRA.md): `igra` = izbor predmeta, `igra:pitanje` = karta + ploča s pitanjem (cijeli ekran,
  *  vlastita visina iz JS-a — upravo ono što se na telefonu zna preliti). */
-const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'rokovi'];
+/** ŠKOLA › VJEŽBAJ (dječje područje, bez računa): `skola` = izbor razreda, `skola:predmet` = početna vježbanja,
+ *  `skola:pitanje` = zadatak s brojčanikom (ljepljiva ploča pri dnu), `skola:lekcija` = lekcija o grešci. */
+const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'rokovi',
+    'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija'];
 /** ⚠️ `progress` je dodan u C5a/4 (2026-08-30). Do tada je bio JEDINA C5a površina bez mjere
  *  na telefonu — a nije „samo još jedan tab": nosi jedini SVG koji se skalira (`.big-progress-circle`)
  *  i jedini popis koji crta JavaScript iz sadržaja (`.category-bar`, boja iz kataloga). */
@@ -251,6 +254,26 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
             try {
                 await page.waitForFunction((p) => browseState.level !== p, prije, { timeout: 5000 });
             } catch (e) { break; }
+        }
+    } else if (ime.indexOf('skola') === 0) {
+        // Zadatak se bira sjemenom (`sokrat-vjezbaj-sjeme`), pa je ekran isti u svakom prolazu; krivi odgovor
+        // za lekciju upisuje se dodirima po brojčaniku, kao dijete (v. tests/helpers/skola.js).
+        const Sk = require('./skola');
+        await page.evaluate((s) => { try { sessionStorage.setItem('sokrat-vjezbaj-sjeme', String(s)); } catch (e) { /* ništa */ } }, Sk.SJEME);
+        const rute = { skola: {}, 'skola:predmet': { grade: '4', slug: 'matematika' }, 'skola:pitanje': { grade: '4', slug: 'matematika' }, 'skola:lekcija': { grade: '4', slug: 'matematika' } };
+        await page.evaluate((d) => navigateTo('skola', d), rute[ime]);
+        await page.waitForFunction(() => AppState.nav.page === 'skola');
+        await page.waitForSelector(ime === 'skola' ? '.vj-kartica' : '.vj-jedinica', { timeout: 30000 });
+        if (ime === 'skola:pitanje' || ime === 'skola:lekcija') {
+            const plan = await Sk.planRunde(page, { jedinica: 0, n: 5 });
+            await page.locator('.vj-jedinica').first().click();
+            await page.waitForSelector('.vj-pitanje', { timeout: 15000 });
+            if (ime === 'skola:lekcija') {
+                await Sk.unesi(page, plan[0], plan[0].kriv);
+                await page.getByRole('button', { name: /Provjeri|Check/ }).click();
+                await page.getByRole('button', { name: /Objasni mi|Explain it to me/ }).click();
+                await page.waitForSelector('.vj-lekcija-tijelo', { timeout: 15000 });
+            }
         }
     } else if (ime === 'igra:pitanje') {
         // Predmet iz KATALOGA, ne zakucan: prvi koji ima dovoljno pitanja za igru (ostali

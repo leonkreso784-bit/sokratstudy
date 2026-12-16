@@ -36,8 +36,41 @@
         return /^G-[A-Z0-9]{6,}$/.test(GA_MEASUREMENT_ID);
     }
 
+    // Podrucje Skola (#/skola) je za djecu: dijete ispod 16 ne moze dati privolu (GDPR cl. 8), pa ondje nema
+    // ni GA ni Sentryja ni bannera, bez obzira na to sto je netko ranije prihvatio na istom pregledniku.
+    // Ruter (navigateTo) javlja ulazak i izlazak kroz SokratConsent.uskladiSkolu, jer `pushState` ne okida
+    // `hashchange` i adresa se upisuje tek poslije. Dok ruter nije javio nista, vrijedi adresa (hladni start).
+    var skolaRuta = null;
+    function naSkoli() {
+        if (skolaRuta !== null) return skolaRuta;
+        if (typeof location === 'undefined') return false;
+        // Isto rastavljanje kao parseRoute u navigation.js (dijeli na '/', bez praznih dijelova, decodeURIComponent),
+        // da ruter i ova odluka nikad ne vide razlicitu adresu. Svaka adresa ciji je prvi dio "skola" racuna se kao
+        // Skola, i kad je ruter odbije (sigurnija strana).
+        var h = location.hash || '';
+        if (h.indexOf('#/') !== 0) return false;
+        var prvi = h.slice(2).split('/').filter(Boolean)[0];
+        if (prvi === undefined) return false;
+        try { prvi = decodeURIComponent(prvi); } catch (e) { /* ostaje kakav jest */ }
+        return prvi === 'skola';
+    }
+
+    /** U Skoli: Consent Mode odbijen i GA ugasen, cak i ako je ucitan ranije na istom pregledniku; izvan Skole vraca se izbor posjetitelja. */
+    function postaviSkolu(uSkoli) {
+        var dopusti = !uSkoli && pristanak;
+        window['ga-disable-' + GA_MEASUREMENT_ID] = !dopusti;
+        if (typeof window.gtag === 'function' && (uSkoli || pristanak)) {
+            var v = dopusti ? 'granted' : 'denied';
+            window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+        }
+        if (window.SokratMonitor) {
+            if (dopusti) window.SokratMonitor.enable();
+            else window.SokratMonitor.disable();
+        }
+    }
+
     function loadGoogleAnalytics() {
-        if (gaLoaded) return;
+        if (gaLoaded || naSkoli()) return;
         gaLoaded = true;
         if (!hasRealId()) {
             // No real Measurement ID yet — consent is recorded, but nothing is loaded.
@@ -147,7 +180,7 @@
      */
     window.SokratMetrika = {
         dogadaj: function (ime, params) {
-            if (!pristanak || !ime) return false;
+            if (!pristanak || !ime || naSkoli()) return false;
             window.gtag('event', ime, params || {});
             return true;
         }
@@ -368,7 +401,12 @@
         });
     }
 
+    var inicijaliziran = false;
     function init() {
+        // U Skoli se nista ne ucitava i banner se ne pokazuje; odluka se primijeni tek kad posjetitelj izide iz nje.
+        if (naSkoli()) return;
+        if (inicijaliziran) return;
+        inicijaliziran = true;
         var saved = null;
         try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) { /* private mode */ }
 
@@ -380,6 +418,42 @@
             showBanner();
         }
     }
+
+    // Ulazak u Skolu nakon sto su GA ili Sentry vec ucitani: odmah uskrati privolu, zatvori Sentry
+    // i ucitaj stranicu iznova na adresi Skole. Hladni start na #/skola nista ne ucitava, pa nijedan SDK
+    // ne ostaje ziv u djetetovoj sesiji (Leonov pregled, #59). Djeluje samo na prijelaz (ulaz ili izlaz).
+    var zadnjeUSkoli = naSkoli();
+    function uskladiSkolu(uSkoli, adresa) {
+        var bio = zadnjeUSkoli;
+        zadnjeUSkoli = !!uSkoli;
+        skolaRuta = !!uSkoli;
+        if (uSkoli) {
+            removeBanner();
+            postaviSkolu(true);
+            if (gaLoaded || window.Sentry) {
+                try { if (window.Sentry && typeof window.Sentry.close === 'function') window.Sentry.close(0); } catch (e) { /* ignore */ }
+                try {
+                    if (adresa && location.hash !== adresa) location.hash = adresa;
+                    location.reload();
+                } catch (e) { /* ignore */ }
+            }
+        } else if (bio) {
+            if (!inicijaliziran) {
+                init();
+            } else {
+                var izbor = null;
+                try { izbor = localStorage.getItem(STORAGE_KEY); } catch (e) { /* private mode */ }
+                if (izbor !== 'granted' && izbor !== 'denied') showBanner();
+                postaviSkolu(false);
+            }
+        }
+    }
+    window.SokratConsent = { uskladiSkolu: uskladiSkolu };
+
+    if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
+        skolaRuta = null;            // adresa je sada izvor istine
+        uskladiSkolu(naSkoli());
+    });
 
     // Let users re-open the choice later (e.g. a "Cookie settings" footer link).
     window.openCookieSettings = function () {

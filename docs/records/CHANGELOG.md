@@ -5,6 +5,13 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🏫 ŠKOLA › VJEŽBAJ — osnovna škola, 4. razred, Matematika, bez računa (grana `feat/skola-vjezbaj`, 16.12., [ADR-049](DECISIONS.md))** —
+  ruta `#/skola[/4[/matematika]]`, ulaz na naslovnici i uz fakultete u katalogu; motor vježbi (`platform/packages/practice`, 119 vitest
+  testova) pakiran esbuildom u JEDAN ES modul `js/vendor/practice-engine.js` (vendoran, zaglavlje „GENERATED", drift-brana `check:practice`).
+  Dvije izgrađene jedinice (Brojevi do milijun · Zadatci riječima), runde od 5/10/20, brojčanik bez sistemske tipkovnice, „Tvoj odgovor / Točno je"
+  (nikad alarmno crveno), lekcija o grešci korak po korak + „Sad ti!", teorija po temi, sažetak i „Popravi greške". Napredak u `localStorage`
+  (`sokrat-vjezbaj:<predmet>`), bez računa i bez poslužitelja; u traci nema prijave. Katalog: novi ključ `schools[]` (v. CONTENT_SCHEMA §Škole).
+  `privacy.html` §8a (HR+EN) **čeka Leonov pregled**. Brane: 12 unit tvrdnji · `tests/skola.spec.js` · 4 ekrana u `phone.spec` · `check:contrast:live`.
 - **🔌 MCP: claude.ai prepoznaje OAuth sam (grana `feat/mcp-well-known`, 16.12., issue #58)** — `/.well-known/oauth-protected-resource`
   i `/.well-known/oauth-protected-resource/mcp` vraćali su **404**, pa je claude.ai kod „Add custom connector" nudio **API key**
   umjesto OAuth-a. Dva nova rewritea u `vercel.json` (prod `www` + staging preview) vode na dokument koji već poslužuje
