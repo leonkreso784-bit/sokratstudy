@@ -5,6 +5,14 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🏫 ŠKOLA › VJEŽBAJ — osnovna škola, 4. razred, Matematika, bez računa (grana `feat/skola-vjezbaj`, 16.12., [ADR-049](DECISIONS.md))** —
+  ruta `#/skola[/4[/matematika]]`, ulaz na naslovnici i uz fakultete u katalogu; motor vježbi (`platform/packages/practice`, 119 vitest
+  testova) pakiran esbuildom u JEDAN ES modul `js/vendor/practice-engine.js` (vendoran, zaglavlje „GENERATED", drift-brana `check:practice`).
+  Dvije izgrađene jedinice (Brojevi do milijun · Zadatci riječima), runde od 5/10/20, brojčanik bez sistemske tipkovnice, „Tvoj odgovor / Točno je"
+  (nikad alarmno crveno), lekcija o grešci korak po korak + „Sad ti!", teorija po temi, sažetak i „Popravi greške". Napredak u `localStorage`
+  (`sokrat-vjezbaj:<predmet>`), bez računa i bez poslužitelja; u traci nema prijave. Katalog: novi ključ `schools[]` (v. CONTENT_SCHEMA §Škole).
+  `privacy.html` §8a (HR+EN) **čeka Leonov pregled**. Brane: 12 unit tvrdnji · `tests/skola.spec.js` · 4 ekrana u `phone.spec` · `check:contrast:live`.
+
 - **🗺️ IGRA „Od Lovrana do Dubrovnika" — faza 1 „Igra sam" (grana `feat/igra-faza-1`, 15.12., [ADR-048](DECISIONS.md))** —
   ruta `#/igra[/<predmet>]` i gumb „Igraj" na predmetu: ispitna pitanja iz gradiva, 3 života, 20 s, težina po dionicama,
   karta iz OSM-a i AWS reljefa (211 KB) s kamerom koja prati putnika, kraj puta s rekordom i „Ponovi put". Bez backenda

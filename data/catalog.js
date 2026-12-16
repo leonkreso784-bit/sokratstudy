@@ -57,6 +57,55 @@ const SOKRAT_CATALOG = {
     }
   ],
 
+  // ---- Škole (Osnovna škola: vježbanje bez računa) ---------------------------
+  // ⚠️ NAMJERNO ZASEBAN KLJUČ, NE `faculties[]` + `subjects[]`. Dvadesetak potrošača (browse,
+  // landing, igra, SEO generator, studio, validatori sadržaja, ~15 specova) hoda `faculties` i
+  // `subjects` i pretpostavlja da svaki predmet ima lekcije, `content.scripts` i `storageKey`
+  // kartica/kviza. Predmet škole nema ništa od toga: njegov sadržaj je VJEŽBA (generatori iz
+  // `js/vendor/practice-engine.js`), ne špil. Zato škola ima isti OBLIK kao fakultet
+  // (ustanova → programi), ali živi sa strane, a `SokratCatalog.schools()` je jedini ulaz.
+  //
+  //   ustanova  { id, name, shortName, programs[] }
+  //   program   { id, name, grade, lang, subjects[] }          ← JEDAN PROGRAM PO RAZREDU
+  //   predmet   { id, slug, name, icon, color, iconGradient, description, storageKey, content }
+  //   content   { practice: { units: [<id jedinice iz motora>] } }   ← NOVO POLJE (umjesto `scripts`/`resolve`)
+  //
+  // `practice.units` imenuje jedinice koje motor GRADI (`UNITS` u izvoru
+  // `platform/packages/practice/src/units.ts`); `npm run verify` provjerava da svaka postoji u
+  // vendoranoj datoteci. Napredak NIJE u `storageKey` kartica nego u vlastitom ključu
+  // `sokrat-vjezbaj:<id predmeta>` (uređaj; bez računa, bez poslužitelja).
+  schools: [
+    {
+      id: 'os',
+      name: 'Osnovna škola',
+      shortName: 'Škola',
+      programs: [
+        {
+          id: 'os-4',
+          name: '4. razred',
+          grade: 4,
+          lang: 'hr',
+          subjects: [
+            {
+              id: 'os-4-matematika',
+              slug: 'matematika',
+              name: 'Matematika',
+              shortName: 'MAT',
+              icon: 'fa-calculator',
+              color: '#4f46e5',
+              iconGradient: ['#4f46e5', '#818cf8'],
+              description: 'Brojevi do milijun i zadatci riječima: vježbaj, pogledaj gdje je greška i probaj opet.',
+              storageKey: 'sokrat-vjezbaj:os-4-matematika',
+              content: {
+                practice: { units: ['brojevi-do-milijun', 'zadatci-rijecima'] }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+
   // ---- Predmeti -------------------------------------------------------------
   // `content` opisuje KAKO se učitava sadržaj (zamjena za getSubjectData()):
   //   scripts[]      — koje data-*.js datoteke treba učitati (redoslijedom)
@@ -2064,6 +2113,35 @@ const SokratCatalog = {
     }
     return null;
   },
+  // ---- Škole (vježbanje; vidi `schools` iznad) --------------------------------
+  // Samo čitanje; nijedna od ovih funkcija ne dira fakultete ni predmete s špilovima.
+  schools() { return SOKRAT_CATALOG.schools || []; },
+  // Razredi (programi škole) kao ravan popis, uzlazno po razredu; svaki nosi `schoolId`.
+  schoolGrades(schoolId) {
+    const out = [];
+    for (const sc of (SOKRAT_CATALOG.schools || [])) {
+      if (schoolId && sc.id !== schoolId) continue;
+      for (const p of (sc.programs || [])) out.push({ ...p, schoolId: sc.id, schoolName: sc.name });
+    }
+    return out.sort((a, b) => (a.grade || 0) - (b.grade || 0));
+  },
+  schoolGrade(grade) {
+    return this.schoolGrades().find((p) => Number(p.grade) === Number(grade)) || null;
+  },
+  // Predmet škole po (razred, slug), npr. (4, 'matematika'); null ako ga nema.
+  schoolSubject(grade, slug) {
+    const p = this.schoolGrade(grade);
+    const s = p ? (p.subjects || []).find((x) => x.slug === slug) : null;
+    return s ? { ...s, programId: p.id, grade: p.grade, lang: p.lang || null } : null;
+  },
+  schoolSubjectById(id) {
+    for (const p of this.schoolGrades()) {
+      const s = (p.subjects || []).find((x) => x.id === id);
+      if (s) return { ...s, programId: p.id, grade: p.grade, lang: p.lang || null };
+    }
+    return null;
+  },
+
   // Jezik sučelja koji predmet predlaže: `lang` prvog programa u kojem stoji, inače null.
   uiLangOf(s) {
     for (const pl of this.placementsOf(s)) {

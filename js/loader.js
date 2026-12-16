@@ -104,6 +104,10 @@
         // ROKOVI / MOJ STUDIJ / MERLIN: `blocks-renderer.js` je ovdje samo zbog `SokratBlocks.safeUrl` (adrese
         // iz podataka); `math.js` ide prije njega kao i u `study`. API je izvan paketa (fetch), jezgra je čista.
         rokovi: ['js/math.js', 'js/blocks-renderer.js', 'js/rokovi-jezgra.js', 'js/rokovi.js'],
+        // ŠKOLA › VJEŽBAJ (osnovna škola, bez računa): lijepilo bez DOM-a prije ekrana. Motor vježbi
+        // (`js/vendor/practice-engine.js`, ES modul, generiran iz `platform/packages/practice`) NIJE
+        // ovdje: `vjezbaj.js` ga učitava dinamičkim `import()` tek kad dijete otvori predmet.
+        vjezbaj: ['js/vjezbaj-jezgra.js', 'js/vjezbaj.js'],
         // IGRA (plan/IGRA.md): pitanja mogu imati formule → KaTeX kao u `study`; karta je podatak (fetch), ne skripta.
         igra: [
             { src: KATEX_CSS_SRC, sri: KATEX_CSS_SRI, stil: true, neobavezno: true, usporedno: true },

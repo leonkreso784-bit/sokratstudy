@@ -5,6 +5,19 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-16 — ŠKOLA › VJEŽBAJ (grana `feat/skola-vjezbaj`)
+
+- Osnovna škola dolazi na Sokrat bez računa: `#/skola` → razred → predmet → vježbanje (4. razred, Matematika). Zadatci, provjera, lekcija o
+  grešci i napredak su iz motora vježbi (`platform/packages/practice`, vitest u pnpm workspaceu), koji se esbuildom (točna verzija) pakira u
+  `js/vendor/practice-engine.js`; sučelje `js/vjezbaj.js` + `js/vjezbaj-jezgra.js` (lijepilo bez DOM-a) + `css/skola.css`, paket `vjezbaj`.
+- Katalog: zaseban ključ `schools[]` (ne `faculties`/`subjects`, jer ih dvadesetak potrošača čita kao špilove); `npm run verify` provjerava da svaka
+  `content.practice.units` jedinica postoji u vendoranom motoru. Brana `npm run check:practice` (node-only hash izvora u zaglavlju) je u preflightu i CI-ju.
+- Dječje područje: u traci nema „Sign in" ni „My materials" (`body.on-skola`), nikakav upis prema poslužitelju (test to mjeri), mete ≥ 48 px, bez
+  timera/ljestvice/chata. Ljepljiva je samo donja ploča s gumbom; brojčanik teče sa stranicom (ljepljiv brojčanik je padao na `phone.spec` ② i ④).
+- `privacy.html` §8a „Djeca i područje Škola" (HR+EN). **Pravni tekst čeka Leonov pregled.**
+
+---
+
 ## 2026-12-16 — ROKOVI / MOJ STUDIJ / MERLIN (grana `feat/merlin-rokovi`)
 
 - Nova ruta `#/rokovi` (+ `/studij`, `/merlin`) za prijavljene: rokovi (Danas / Ovaj tjedan / Kasnije, zagrebačko vrijeme,

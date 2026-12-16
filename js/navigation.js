@@ -138,7 +138,10 @@ function navigateTo(page, data = {}) {
     pauzirajHover();
 
     if (typeof window.zaustaviIgru === 'function') window.zaustaviIgru();   // tajmer pitanja ne smije trčati iza druge stranice
-    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page').forEach(p => {
+    if (typeof window.zaustaviSkolu === 'function') window.zaustaviSkolu();  // slušač tipkovnice vježbanja ne smije nadživjeti stranicu
+    // Dječje područje (škola): u traci nema ni „Sign in" ni „My materials" — nigdje poziva na prijavu (CSS: `body.on-skola`).
+    document.body.classList.toggle('on-skola', page === 'skola');
+    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page, .skola-page').forEach(p => {
         p.classList.remove('active');
     });
 
@@ -195,6 +198,17 @@ function navigateTo(page, data = {}) {
             closeSidebar();
             SokratLoad.paket('igra')
                 .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject); })
+                .catch(pakerPao);
+            break;
+        case 'skola':
+            // ŠKOLA › VJEŽBAJ: bez računa i bez prijave. Sadržaj je na hrvatskom, pa bez izričitog izbora jezika
+            // sučelje ide na hrvatski — isto pravilo kao `suggestLangForSubject` za HR programe.
+            skolaStanje = { grade: data.grade || null, slug: data.slug || null };
+            try { if (!localStorage.getItem('sokrat-ui-lang') && typeof setUiLang === 'function') setUiLang('hr', true); } catch (e) { /* privatni način */ }
+            document.getElementById('skola-page').classList.add('active');
+            closeSidebar();
+            SokratLoad.paket('vjezbaj')
+                .then(function () { if (typeof window.initSkola === 'function') window.initSkola(data); })
                 .catch(pakerPao);
             break;
         case 'rokovi':
@@ -262,6 +276,9 @@ const MATERIALS_ROUTE = '#/materials';   // C0 · zadržana doslovno — vanjski
  */
 const UNROUTED_PAGES = ['profile'];
 
+/** Gdje smo u školi (razred, predmet); `roditeljOd` i mrvica ga čitaju. Piše ga `navigateTo('skola')`. */
+let skolaStanje = { grade: null, slug: null };
+
 /** Stanje aplikacije → adresa. `null` = stranica nema rutu (v. `UNROUTED_PAGES`). */
 function routeFor(page, data) {
     const d = data || {};
@@ -276,6 +293,7 @@ function routeFor(page, data) {
         case 'materials': return MATERIALS_ROUTE;
         case 'rokovi':    return d.tab && d.tab !== 'rokovi' ? '#/rokovi/' + enc(d.tab) : '#/rokovi';
         case 'igra':      return d.subject ? '#/igra/' + enc(d.subject) : '#/igra';
+        case 'skola':     return d.grade ? (d.slug ? '#/skola/' + enc(d.grade) + '/' + enc(d.slug) : '#/skola/' + enc(d.grade)) : '#/skola';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
         case 'study': {
             if (!subject || !lesson) return null;
@@ -304,6 +322,17 @@ function parseRoute(hash) {
         return { page: 'rokovi', data: parts[1] ? { tab: parts[1] } : {} };
     }
     if (parts[0] === 'igra' && parts.length <= 2) return { page: 'igra', data: parts[1] ? { subject: parts[1] } : {} };
+    if (parts[0] === 'skola' && parts.length <= 3) {
+        // `grade` i `slug`, NE `subject`: `applyRoute` bi `subject` provjeravao kao predmet kataloga.
+        // Oblik se provjerava OVDJE (paket `vjezbaj` na hladnom startu još nije učitan); postoji li razred
+        // i predmet, odlučuje `initSkola` iz kataloga, a nepoznato završava na izboru razreda.
+        if (parts[1] && !/^\d{1,2}$/.test(parts[1])) return null;
+        if (parts[2] && !/^[a-z0-9-]{1,40}$/.test(parts[2])) return null;
+        const skola = {};
+        if (parts[1]) skola.grade = parts[1];
+        if (parts[2]) skola.slug = parts[2];
+        return { page: 'skola', data: skola };
+    }
 
     if (parts[0] === 'subject' && parts[1]) {
         if (parts.length === 2) return { page: 'lessons', data: { subject: parts[1] } };
@@ -349,6 +378,12 @@ function syncTitle(page, data) {
         naslov = (page === 'study' && lekcija)
             ? subject.name + ' · ' + lekcija.name + ' — ' + MARKA
             : subject.name + ' — ' + MARKA;
+    }
+    if (page === 'skola') {
+        const ime = (typeof window.t === 'function') ? window.t('skola.title') : 'School';
+        const razred = (d.grade && typeof SokratCatalog !== 'undefined') ? SokratCatalog.schoolGrade(d.grade) : null;
+        const pred = (razred && d.slug) ? SokratCatalog.schoolSubject(razred.grade, d.slug) : null;
+        naslov = [ime, razred && razred.name, pred && pred.name].filter(Boolean).join(' · ') + ' — ' + MARKA;
     }
     // Ostale stranice nemaju vlastito ime koje bi bilo točnije od naslovnice.
     document.title = naslov || ZADANI_NASLOV;
@@ -433,6 +468,11 @@ function roditeljOd(page, nav) {
     const cvor = subjekt.indexOf('node:') === 0;
 
     switch (page) {
+        // ŠKOLA: predmet → razred → izbor razreda → naslovnica (isti lanac kao mrvica).
+        case 'skola':
+            if (skolaStanje.slug) return { page: 'skola', data: { grade: skolaStanje.grade } };
+            if (skolaStanje.grade) return { page: 'skola', data: {} };
+            return { page: 'landing', data: {} };
         case 'study':   return cvor ? { page: 'materials', data: {} } : { page: 'lessons', data: { subject: subjekt } };
         case 'lessons': return cvor ? { page: 'materials', data: {} } : { page: 'browse', data: {} };
         // ⚠️ T6: editor i admin-preglednik VIŠE NISU STRANICE OVE APLIKACIJE — od tada žive
@@ -521,6 +561,7 @@ function nazivStranice(page, nav) {
         case 'profile':   return _pt('profile.title', 'My Profile');
         case 'about':     return _pt('topbar.about', 'About');
         case 'rokovi':    return _pt('rokovi.title', 'Deadlines');
+        case 'skola':     return _pt('skola.title', 'School');
         case 'lessons':   return _nazivPredmeta(nav && nav.subject) || _pt('topbar.subject', 'Subject');
         case 'study':     return _nazivLekcije(nav && nav.subject, nav && nav.lesson)
                               || _nazivPredmeta(nav && nav.subject)
@@ -540,6 +581,8 @@ function lanacMrvica(page, nav) {
     let straza = 0;
     while (p && p !== 'landing' && straza < 8) {
         lanac.unshift(p);
+        // Škola ima unutarnju dubinu (razred › predmet) koju crta `renderPathbar`; njezin „roditelj" je ona sama.
+        if (p === 'skola') break;
         const r = roditeljOd(p, nav);
         p = r ? r.page : 'landing';
         straza += 1;
@@ -620,6 +663,17 @@ function renderPathbar() {
                     klik: () => { browseNaRazinu(k.razina); }
                 });
             });
+            return;
+        }
+        if (p === 'skola') {
+            // Škola › 4. razred › Matematika: svaka razina vodi na sebe (nazivi iz kataloga, `textContent`).
+            stavke.push({ naziv: nazivStranice('skola', nav), klik: () => { navigateTo('skola', {}); } });
+            const razred = skolaStanje.grade ? SokratCatalog.schoolGrade(skolaStanje.grade) : null;
+            if (razred) {
+                stavke.push({ naziv: razred.name, klik: () => { navigateTo('skola', { grade: String(razred.grade) }); } });
+                const pred = skolaStanje.slug ? SokratCatalog.schoolSubject(razred.grade, skolaStanje.slug) : null;
+                if (pred) stavke.push({ naziv: pred.name, klik: () => { navigateTo('skola', { grade: String(razred.grade), slug: pred.slug }); } });
+            }
             return;
         }
         const naziv = nazivStranice(p, nav);
@@ -998,7 +1052,25 @@ function renderFacultyCards() {
                 <div class="browse-card-meta"><span><i class="fas fa-graduation-cap"></i> ${n} ${n === 1 ? 'program' : 'programs'}</span></div>
                 <i class="fas fa-chevron-right browse-card-arrow"></i>
             </button>`;
-    }).join('') + `</div>`;
+    }).join('') + renderSchoolCards() + `</div>`;
+}
+
+/** „Škola" uz fakultete (vidljiva i gostima): obična poveznica na `#/skola`, bez prijave. Dječje područje. */
+function renderSchoolCards() {
+    return SokratCatalog.schools().map(sc => {
+        const n = SokratCatalog.schoolGrades(sc.id).length;
+        return `
+            <a class="browse-card" href="#/skola" data-skola-ulaz="${browseEsc(sc.id)}">
+                <div class="browse-card-top">
+                    <div class="browse-card-icon"><i class="fas fa-school"></i></div>
+                    <div class="browse-card-headings">
+                        <div class="browse-card-title">${browseEsc(sc.name)}</div>
+                    </div>
+                </div>
+                <div class="browse-card-meta"><span><i class="fas fa-child-reaching"></i> ${browseEsc(_t(n === 1 ? 'skola.grades.one' : 'skola.grades.other', 'Grades').replace('{n}', String(n)))}</span></div>
+                <i class="fas fa-chevron-right browse-card-arrow"></i>
+            </a>`;
+    }).join('');
 }
 
 function renderProgramCards(facultyId) {
