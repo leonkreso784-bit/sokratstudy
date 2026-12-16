@@ -451,10 +451,17 @@
     }
     window.SokratConsent = { uskladiSkolu: uskladiSkolu };
 
-    if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
+    // `popstate` stize PRIJE `hashchange`, a GA (pracenje povijesti) slusa bas njega: bez ovoga je GA stigao
+    // poslati page_view za #/skola prije nego sto ga je gate ugasio (CI #64). Ovaj slusac je registriran pri
+    // ucitavanju consent.js, dakle prije GA-ova, pa se izvrsi prvi.
+    function naPromjenuAdrese() {
         skolaRuta = null;            // adresa je sada izvor istine
         uskladiSkolu(naSkoli());
-    });
+    }
+    if (typeof window.addEventListener === 'function') {
+        window.addEventListener('popstate', naPromjenuAdrese);
+        window.addEventListener('hashchange', naPromjenuAdrese);
+    }
 
     // Let users re-open the choice later (e.g. a "Cookie settings" footer link).
     window.openCookieSettings = function () {
