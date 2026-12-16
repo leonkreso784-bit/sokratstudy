@@ -249,7 +249,7 @@ test('škola: put naslovnica → Škola uz raniju privolu ponovno učita stranic
     banner: !!document.getElementById('cookieBanner'),
   }));
   expect(s).toEqual({ gaSkripta: false, sentry: false, banner: false });
-  expect(nakon.some((u) => /google-analytics\.com\/g\/collect|googletagmanager|sentry/.test(u))).toBe(false);
+  expect(nakon.filter((u) => /google-analytics\.com\/g\/collect|googletagmanager|sentry/.test(u))).toEqual([]);
   // Izlaz iz Skole vraca analitiku prema spremljenoj privoli.
   await page.evaluate(() => { location.hash = '#/'; });
   await page.waitForTimeout(800);
