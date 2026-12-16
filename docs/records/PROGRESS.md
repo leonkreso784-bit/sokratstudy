@@ -17,6 +17,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-16 — MCP: `/.well-known` adrese za otkrivanje prijave (issue #58)
+
+- Izmjereno uživo: obje `/.well-known/oauth-protected-resource[/mcp]` adrese na `www` → **404**, a dokument postoji samo na
+  `/mcp/oauth-protected-resource`. Klijenti (claude.ai) traže RFC 9728 dokument na `.well-known` PRIJE prvog zahtjeva, pa je
+  bez njega prijava ispadala „API key".
+- `vercel.json`: 4 nova rewritea (2 adrese × prod/staging), isti host-uvjeti kao `/mcp`, destination `…/mcp/oauth-protected-resource`.
+- `check:mcp-rewrite`: `OTKRIVANJE` popis; T2 za njih traži rep = METAPODACI, T4 ih ne sudi kao par, T5/T6 ih usmjeravaju
+  (28 slučajeva umjesto 14), živi **Z8** traži RFC 9728 tijelo našeg resursa (`OCEKIVANO_ZIVO` 7 → 8). Mutacije: 4/4 crvene.
+- Preflight EXIT 0. ⏳ Živa mjera (`--zivo`) na previewu i na `www` nakon deploya.
+
 ## 2026-12-15 — IGRA: izbor fakulteta prije predmeta
 
 - Ulaz u igru bez predmeta (`#/igra`) sada vodi **fakultet → studij → godina/predmet**; fakultet s jednim studijem
