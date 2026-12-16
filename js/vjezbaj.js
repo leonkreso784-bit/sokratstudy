@@ -491,7 +491,7 @@
     var bilo = false;           // je li prethodno stanje bilo zaključano (za fokus nakon provjere)
     var izgradeno = false;      // je li unos već nacrtan
 
-    var kolona = el('div', 'vj-pitanje');
+    var kolona = el('div', 'vj-pitanje' + (kind === 'column' ? ' vj-pitanje--stupci' : ''));
     var sadrzaj = el('div', 'vj-sadrzaj');
     var tekst = tekstEl('p', 'vj-zadatak', q.prompt);
     tekst.tabIndex = -1;
@@ -631,6 +631,8 @@
       var b = q.body, r = st.response;
       var svi = kolona.querySelectorAll('.vj-polje');
       var prov = kind === 'column' && st.locked ? motor.columnCheck(q, r) : null;
+      // Uputa nestaje čim dijete počne tipkati: pad mora stati iznad ljepljive ploče i na 320 × 568.
+      if (kind === 'column') kolona.classList.toggle('je-pocelo', r.digits.some(function (d) { return d !== ''; }) || r.carries.some(function (d) { return d !== ''; }));
       Array.prototype.forEach.call(svi, function (f) {
         var k = Number(f.getAttribute('data-i'));
         var v;

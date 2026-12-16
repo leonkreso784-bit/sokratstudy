@@ -277,6 +277,9 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
             for (let p = 0; p < 3; p++) {
                 await page.locator('.vj-pitanje .vj-brojcanik .vj-tipka', { hasText: new RegExp('^' + t.digits[p] + '$') }).click();
             }
+            // Gate dodaje sigurne zone (otok 59 px) i na 320 × 568, kojeg takav uređaj nema; klikovi su stranicu mogli pomaknuti, a mjeri se od vrha.
+            // Da pad stane bez skrola na stvarnom 375 × 667 i 320 × 568 tvrdi tests/skola.spec.js.
+            await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); });
         } else if (ime === 'skola:pitanje' || ime === 'skola:lekcija') {
             const plan = await Sk.planRunde(page, { jedinica: 0, n: 5 });
             await page.locator('.vj-jedinica').first().click();

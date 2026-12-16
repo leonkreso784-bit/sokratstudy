@@ -12827,6 +12827,93 @@ a.browse-card[data-skola-ulaz] {
   height: 46px;
   font-size: 24px;
 }
+.vj-okvir:has(.vj-pitanje--stupci) {
+  padding-top: 4px;
+  gap: 6px;
+}
+.vj-okvir:has(.vj-pitanje--stupci) .vj-vrh {
+  margin-bottom: -4px;
+}
+.vj-okvir:has(.vj-pitanje--stupci) .vj-brojac {
+  margin: -8px 0 0;
+  font-size: 13px;
+}
+.vj-pitanje--stupci .vj-sadrzaj {
+  gap: 6px;
+  padding-bottom: 6px;
+}
+.vj-pitanje--stupci .vj-zadatak {
+  font-size: 17px;
+  line-height: 1.25;
+}
+.vj-pitanje--stupci .vj-unos-dno {
+  gap: 6px;
+}
+.vj-pitanje--stupci .vj-brojcanik {
+  gap: 4px;
+}
+.vj-pitanje--stupci .vj-tipka {
+  min-height: 44px;
+  font-size: 20px;
+}
+.vj-pitanje--stupci .vj-stupci-znam {
+  height: 36px;
+  font-size: 26px;
+}
+.vj-pitanje--stupci .vj-polje--stupac {
+  min-height: 50px;
+  height: 50px;
+}
+.vj-pitanje--stupci .vj-polje--bilj {
+  min-height: 28px;
+  height: 28px;
+  font-size: 15px;
+}
+.vj-pitanje--stupci .vj-stupci-crta {
+  margin: 0 0 4px;
+  height: 3px;
+}
+.vj-pitanje--stupci .vj-stupci-upute {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.vj-pitanje--stupci.je-pocelo .vj-stupci-upute {
+  display: none;
+}
+.vj-pitanje--stupci .vj-ploca {
+  padding-top: 8px;
+  gap: 6px;
+}
+.vj-pitanje--stupci .vj-povrat {
+  padding: 8px 12px;
+}
+.vj-pitanje--stupci .vj-cta {
+  min-height: 48px;
+}
+@media (max-height: 620px) {
+  .vj-pitanje--stupci .vj-stupci-upute {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .vj-pitanje--stupci .vj-stupci-znam {
+    height: 32px;
+    font-size: 24px;
+  }
+  .vj-pitanje--stupci .vj-polje--stupac {
+    min-height: 46px;
+    height: 46px;
+  }
+}
+.vj-lekcija-tijelo {
+  padding-bottom: 24px;
+}
 @media (prefers-reduced-motion: no-preference) {
   .vj-polje--stupac, .vj-polje--bilj {
     transition: background-color .12s ease, border-color .12s ease;

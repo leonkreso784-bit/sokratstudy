@@ -194,6 +194,25 @@ test('škola: pisano zbrajanje u stupcima — tipkanje zdesna nalijevo, točan i
   expect(mjere.klizac, 'rešetka ne smije stvoriti vodoravni klizač').toBeLessThanOrEqual(0);
   expect(mjere.najuze, 'ćelija rezultata je najmanje 36 px').toBeGreaterThanOrEqual(35.5);
 
+  // cijelo pitanje (naslov, rešetka, cijeli brojčanik) stoji iznad ljepljive ploče bez skrolanja, i na 375 × 667 i na 320 × 568
+  for (const [sirina, visina] of [[375, 667], [320, 568]]) {
+    await page.setViewportSize({ width: sirina, height: visina });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const kutije = await page.evaluate(() => {
+      const ploca = document.querySelector('.vj-ploca').getBoundingClientRect();
+      return { ploca: ploca.top, vh: window.innerHeight, sy: window.scrollY,
+        tipke: [...document.querySelectorAll('.vj-brojcanik .vj-tipka')].map((k) => { const r = k.getBoundingClientRect(); return { t: r.top, b: r.bottom, h: r.height }; }) };
+    });
+    expect(kutije.tipke).toHaveLength(11);
+    for (const k of kutije.tipke) {
+      expect(k.t, sirina + ': tipka ispod gornjeg ruba').toBeGreaterThanOrEqual(0);
+      expect(k.b, sirina + ': tipka ispod ljepljive ploče (' + k.b + ' > ' + kutije.ploca + ')').toBeLessThanOrEqual(kutije.ploca + 0.5);
+      expect(k.b, sirina + ': tipka izvan ekrana').toBeLessThanOrEqual(kutije.vh);
+      expect(k.h, sirina + ': tipka niža od 44 px').toBeGreaterThanOrEqual(43.5);
+    }
+  }
+  await page.setViewportSize({ width: 375, height: 667 });
+
   // 2) zadatak 1: samo brojčanik, bez dodirivanja polja; fokus sam ide ulijevo; jedna bilješka (prijenos/posudba) upisana dodirom
   const t = plan[0].tocan;
   const upisano = t.digits.filter((d) => d !== '');
@@ -251,6 +270,11 @@ test('škola: pisano zbrajanje u stupcima — tipkanje zdesna nalijevo, točan i
   await expect(prikaz.locator('.je-stupac')).not.toHaveCount(0);
   for (const e of await prikaz.locator('.je-stupac').all()) await expect(e).toHaveAttribute('data-p', '1');
   await expect(page.locator('.vj-dijagnoza')).toContainText('desetica');
+  // na kraju skrola kartica dijagnoze je cijela iznad ljepljivog „Dalje"
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, document.documentElement.scrollHeight); });
+  await page.waitForTimeout(250);
+  const kraj = await page.evaluate(() => ({ kartica: document.querySelector('.vj-dijagnoza').getBoundingClientRect().bottom, traka: document.querySelector('.vj-dno').getBoundingClientRect().top }));
+  expect(kraj.kartica, 'kartica dijagnoze ostaje ispod trake „Dalje"').toBeLessThanOrEqual(kraj.traka + 0.5);
   let korak = 0;
   while (!(await page.locator('.vj-pitanje').count()) && korak++ < 8) await page.locator('[data-lekcija-dalje]').click();
   await expect(page.locator('.vj-oznaka-koraka')).toHaveText('Sad ti!');
