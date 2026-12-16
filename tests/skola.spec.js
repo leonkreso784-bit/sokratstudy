@@ -238,9 +238,16 @@ test('škola: put naslovnica → Škola uz raniju privolu ponovno učita stranic
   await page.waitForTimeout(800);
   // Na naslovnici je GA ucitan (privola je dana).
   expect(await page.evaluate(() => !!document.querySelector('script[src*="googletagmanager"]'))).toBe(true);
-  const nakon = [];
-  page.on('request', (r) => nakon.push(r.url()));
+  // Dvije mjere: (1) nijedan zahtjev prema GA/Sentryju ne nosi adresu Skole; (2) nakon ponovnog ucitavanja
+  // u Skolu ne ide nijedan. GA skuplja dogadaje u paket (~1 s), pa paket s NASLOVNICE (dl=/, privola odrasle
+  // osobe) smije otici u trenutku klika: to nisu podaci iz Skole (CI #64, dogadaj `povratak`).
+  const sviNakonKlika = [];
+  const nakonUcitavanja = [];
+  let ucitano = false;
+  const prati = (u) => /google-analytics\.com\/g\/collect|googletagmanager|sentry/.test(u);
+  page.on('request', (r) => { const u = r.url(); if (!prati(u)) return; sviNakonKlika.push(u); if (ucitano) nakonUcitavanja.push(u); });
   await Promise.all([page.waitForEvent('load'), page.locator('#landingSkola').click()]);
+  ucitano = true;
   await expect(page).toHaveURL(/#\/skola$/);
   await page.evaluate(() => { setTimeout(() => { throw new Error('test-greska-u-skoli'); }, 0); });
   await page.waitForTimeout(1200);
@@ -250,7 +257,8 @@ test('škola: put naslovnica → Škola uz raniju privolu ponovno učita stranic
     banner: !!document.getElementById('cookieBanner'),
   }));
   expect(s).toEqual({ gaSkripta: false, sentry: false, banner: false });
-  expect(nakon.filter((u) => /google-analytics\.com\/g\/collect|googletagmanager|sentry/.test(u))).toEqual([]);
+  expect(sviNakonKlika.filter((u) => /skola|%73kola/i.test(decodeURIComponent(u)))).toEqual([]);
+  expect(nakonUcitavanja).toEqual([]);
   // Izlaz iz Skole vraca analitiku prema spremljenoj privoli.
   await page.evaluate(() => { location.hash = '#/'; });
   await page.waitForTimeout(800);
