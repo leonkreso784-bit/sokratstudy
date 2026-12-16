@@ -275,6 +275,12 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
                 await page.waitForSelector('.vj-lekcija-tijelo', { timeout: 15000 });
             }
         }
+    } else if (ime === 'igra') {
+        // Izbor stize s paketom `igra` (asinkrono). Bez cekanja se mjerilo prije prvog gumba, pa je ④ ponekad
+        // javila „nista dohvatljivo" (CI #63, lokalno 1 od 5 na 320 px).
+        await page.evaluate(() => navigateTo('igra'));
+        await page.waitForFunction(() => AppState.nav.page === 'igra');
+        await page.waitForSelector('#igraRoot .igra-predmet', { timeout: 30000 });
     } else if (ime === 'igra:pitanje') {
         // Predmet iz KATALOGA, ne zakucan: prvi koji ima dovoljno pitanja za igru (ostali
         // pokažu „premalo pitanja", što je drugi ekran). Najviše šest pokušaja.
@@ -287,6 +293,9 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
             if (await page.$('.igra-opcija')) { nasao = true; break; }
         }
         if (!nasao) throw new Error('igra: nijedan od prvih predmeta nema dovoljno pitanja');
+        // Ploca s pitanjem ulazi animacijom; mjeri se tek kad stane (inace ④ ponekad vidi gumbe ispod ruba).
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'
+            || (a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming().iterations === Infinity)), null, { timeout: 10000 }).catch(() => {});
     } else if (ime === 'lessons' || ime === 'study' || ime.indexOf('study@') === 0) {
         // MREZA-E4: 'study@<feature>' bira PRVI predmet koji značajku ima (`features.exercises`
         // / `features.blindMap`) — na prvom predmetu subjectDataMap uvjetni tab ne postoji,
