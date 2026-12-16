@@ -1,6 +1,6 @@
 /* GENERATED FILE, DO NOT EDIT BY HAND.
  * Practice engine for Sokrat Study "Vježbaj" (primary-school practice), bundled as one ES module.
- * Source:   platform/packages/practice/src  (source hash a78b437cf73430e5)
+ * Source:   platform/packages/practice/src  (source hash 9542f151527e959b)
  * Rebuild:  cd platform && pnpm --filter @sokrat/practice build
  * Drift:    cd platform && pnpm --filter @sokrat/practice build:check   (also run by npm run check:practice)
  * Bundler:  esbuild 0.28.2
@@ -92,6 +92,120 @@ function zeroy(rng, opts = {}) {
   }
 }
 
+// src/written.ts
+var COLN = ["jedinica", "desetica", "stotica", "tisu\u0107ica", "desettisu\u0107ica", "stotisu\u0107ica", "milijuna"];
+var digitAt = (n, p) => Math.floor(n / 10 ** p) % 10;
+var len = (n) => String(n).length;
+function addCols(a, b, lost = []) {
+  const out = [];
+  let cin = 0;
+  for (let p = 0; p < Math.max(len(a), len(b)); p++) {
+    const x = p < len(a) ? digitAt(a, p) : null, y = p < len(b) ? digitAt(b, p) : null;
+    const sum = (x ?? 0) + (y ?? 0) + cin;
+    const cout = sum >= 10 ? 1 : 0;
+    out.push({ p, x, y, cin, sum, r: sum % 10, cout });
+    cin = lost.includes(p) ? 0 : cout;
+  }
+  return out;
+}
+function subCols(a, b, lost = []) {
+  const out = [];
+  let bin = 0;
+  for (let p = 0; p < len(a); p++) {
+    const t = digitAt(a, p), s = p < len(b) ? digitAt(b, p) : null;
+    const eff = t - bin;
+    const bout = eff < (s ?? 0) ? 1 : 0;
+    out.push({ p, t, s, bin, eff, r: eff + 10 * bout - (s ?? 0), bout });
+    bin = lost.includes(p) ? 0 : bout;
+  }
+  return out;
+}
+function fromCols(rs, top) {
+  let v = 0;
+  rs.forEach((r, p) => {
+    v += r * 10 ** p;
+  });
+  return v + top * 10 ** rs.length;
+}
+var addValue = (a, b, lost = []) => {
+  const c = addCols(a, b, lost);
+  return fromCols(c.map((x) => x.r), lost.includes(c.length - 1) ? 0 : c[c.length - 1].cout);
+};
+var subValue = (a, b, lost = []) => fromCols(subCols(a, b, lost).map((x) => x.r), 0);
+var carryCount = (a, b) => addCols(a, b).filter((c) => c.cout).length;
+var borrowCount = (a, b) => subCols(a, b).filter((c) => c.bout).length;
+function masks(n) {
+  const all = [];
+  for (let m = 1; m < 1 << n; m++) all.push([...Array(n).keys()].filter((i) => m & 1 << i));
+  return all.sort((u, v) => u.length - v.length);
+}
+function lostCarry(op, a, b, k) {
+  const n = op === "+" ? a + b : a - b;
+  const L = len(a) > len(b) ? len(a) : len(b);
+  for (const m of masks(L)) {
+    const v = op === "+" ? addValue(a, b, m) : subValue(a, b, m);
+    if (v !== k || v === n) continue;
+    const cols = op === "+" ? addCols(a, b, m) : subCols(a, b, m);
+    const real = m.filter((p2) => op === "+" ? cols[p2].cout : cols[p2].bout);
+    if (!real.length) continue;
+    const p = real[0], c = cols[p];
+    return { column: p, sum: op === "+" ? c.sum : c.t, many: real.length > 1 };
+  }
+  return null;
+}
+function swappedDigits(a, b) {
+  let v = 0, first = -1;
+  for (let p = 0; p < len(a); p++) {
+    const t = digitAt(a, p), s = p < len(b) ? digitAt(b, p) : 0;
+    if (t < s && first < 0) first = p;
+    v += Math.abs(t - s) * 10 ** p;
+  }
+  return first < 0 ? null : { value: v, column: first };
+}
+function walk(op, a, b) {
+  const lines = [];
+  if (op === "+") {
+    const cols = addCols(a, b);
+    for (const c of cols) {
+      const terms = [c.x, c.y].filter((v) => v !== null).map(String);
+      if (c.cin) terms.push("1");
+      const head = `Stupac ${COLN[c.p]}: `;
+      if (terms.length === 1) lines.push(`${head}ostaje ${c.r}. Pi\u0161i ${c.r}.`);
+      else lines.push(`${head}${terms.join(" + ")} = ${c.sum}. Pi\u0161i ${c.r}${c.cout ? ", **prenosi 1**" : ""}.`);
+    }
+    if (cols[cols.length - 1].cout) lines.push("Na kraju je ostala prenesena 1. Pi\u0161i je ispred ostalih znamenaka.");
+    return lines;
+  }
+  for (const c of subCols(a, b)) {
+    const head = `Stupac ${COLN[c.p]}: `;
+    const s = c.s;
+    if (c.bout === 0) {
+      if (s === null) lines.push(c.bin ? `${head}${c.t} \u2212 1 = ${c.eff}. Pi\u0161i ${c.r}.` : `${head}dolje nema znamenke. Pi\u0161i ${c.r}.`);
+      else lines.push(`${head}${c.bin ? `${c.t} \u2212 1 = ${c.eff}, pa ` : ""}${c.eff} \u2212 ${s} = ${c.r}.`);
+    } else if (c.t === 0 && c.bin) {
+      lines.push(`${head}gore je 0, a prethodni stupac je posudio 1. **Posudi** 1 iz sljede\u0107eg stupca: 10 \u2212 1 = 9${s === null ? `. Pi\u0161i ${c.r}.` : `, pa 9 \u2212 ${s} = ${c.r}.`}`);
+    } else {
+      lines.push(`${head}${c.bin ? `${c.t} \u2212 1 = ${c.eff}, a to je` : `${c.t} je`} manje od ${s}. **Posudi** 1 iz sljede\u0107eg stupca: ${c.eff + 10} \u2212 ${s} = ${c.r}.`);
+    }
+  }
+  return lines;
+}
+function checkText(op, a, b) {
+  return op === "+" ? `${fmt(a + b)} \u2212 ${fmt(b)} = ${fmt(a)}` : `${fmt(a - b)} + ${fmt(b)} = ${fmt(a)}`;
+}
+function columnMarks(op, a, b, width) {
+  const marks = Array(width).fill(null);
+  if (op === "+") {
+    for (const c of addCols(a, b)) if (c.cout && c.p + 1 < width) marks[c.p + 1] = 1;
+  } else {
+    for (const c of subCols(a, b)) if (c.bin && c.p < width) marks[c.p] = (c.t - 1 + 10) % 10;
+  }
+  return marks;
+}
+function columnWidth(a, b, answer) {
+  return Math.max(len(a), len(b), len(answer));
+}
+
 // src/check.ts
 function emptyResponse(q) {
   const b = q.body;
@@ -106,9 +220,31 @@ function emptyResponse(q) {
       return { kind: "order", picked: [] };
     case "pv":
       return { kind: "pv", cells: ["", "", "", "", "", ""] };
+    case "column":
+      return { kind: "column", digits: b.carries.map(() => ""), carries: b.carries.map(() => "") };
   }
 }
-var uniqueInRange = (idx, len) => new Set(idx).size === idx.length && idx.every((i) => Number.isInteger(i) && i >= 0 && i < len);
+var isDigit = (s) => typeof s === "string" && /^\d$/.test(s);
+var colLen = (n) => String(n).length;
+function columnCheck(q, r) {
+  const b = q.body;
+  if (b.kind !== "column" || r.kind !== "column") return { digits: [], carries: [], firstWrong: -1 };
+  const w = b.carries.length, n = colLen(b.answer);
+  const digits = [], carries = [];
+  for (let p = 0; p < w; p++) {
+    const d = r.digits[p];
+    digits.push(p < n ? isDigit(d) && Number(d) === digitAt(b.answer, p) : d === void 0 || d === "" || d === "0");
+    const c = r.carries[p], want = b.carries[p] ?? null;
+    carries.push(c === void 0 || c === "" || c === "0" && want === null ? null : isDigit(c) && want !== null && Number(c) === want);
+  }
+  return { digits, carries, firstWrong: digits.indexOf(false) };
+}
+function columnComplete(b, r) {
+  const w = b.carries.length, n = colLen(b.answer);
+  if (r.digits.length !== w || r.carries.length !== w) return false;
+  return r.digits.every((d, p) => p < n ? isDigit(d) : d === "" || isDigit(d));
+}
+var uniqueInRange = (idx, len2) => new Set(idx).size === idx.length && idx.every((i) => Number.isInteger(i) && i >= 0 && i < len2);
 function isComplete(q, r) {
   const b = q.body;
   if (b.kind !== r.kind) return false;
@@ -128,6 +264,8 @@ function isComplete(q, r) {
       const first = c.findIndex((s) => s !== "");
       return c.length === 6 && first >= 0 && c[5] !== "" && c.slice(first).every((s) => s !== "");
     }
+    case "column":
+      return columnComplete(b, r);
   }
 }
 function check(q, r) {
@@ -156,6 +294,8 @@ function check(q, r) {
       const d = digitsOf(b.answer);
       return c.every((s, i) => (s === "" ? 0 : Number(s)) === d[i] && (s === "" || /^\d$/.test(s)));
     }
+    case "column":
+      return columnCheck(q, r).digits.every(Boolean);
   }
 }
 function correctResponse(q) {
@@ -184,6 +324,10 @@ function correctResponse(q) {
       const first = d.findIndex((x) => x !== 0);
       return { kind: "pv", cells: d.map((x, i) => i < first ? "" : String(x)) };
     }
+    case "column": {
+      const n = colLen(b.answer);
+      return { kind: "column", digits: b.carries.map((_, p) => p < n ? String(digitAt(b.answer, p)) : ""), carries: b.carries.map((c) => c === null ? "" : String(c)) };
+    }
   }
 }
 var fmtTyped = (s) => {
@@ -207,12 +351,16 @@ function responseText(q, r) {
       const s = r.cells.map((c) => c || "0").join("");
       return fmtTyped(s);
     }
+    case "column": {
+      const s = r.digits.slice().reverse().map((c) => isDigit(c) ? c : c === "" ? "" : "?").join("").replace(/^0+(?=.)/, "");
+      return s.includes("?") ? s.replace(/\?/g, "_") : s === "" ? "" : fmtTyped(s);
+    }
   }
 }
 function correctText(q) {
   const b = q.body;
   if (b.kind === "blanks") return b.answers.map(fmt).join(", ");
-  if (b.kind === "pv") return fmt(b.answer);
+  if (b.kind === "pv" || b.kind === "column") return fmt(b.answer);
   return responseText(q, correctResponse(q));
 }
 
@@ -751,9 +899,9 @@ var niz = {
 var calcValue = (c) => c.ops.reduce((acc, op, i) => op === "+" ? acc + c.nums[i + 1] : acc - c.nums[i + 1], c.nums[0]);
 var calcText = (c) => c.nums.map((n, i) => i === 0 ? fmt(n) : `${c.ops[i - 1] === "+" ? "+" : "\u2212"} ${fmt(n)}`).join(" ");
 var B = (n) => `**${fmt(n)}**`;
-function rn(rng, lo, hi) {
+function rn(rng, lo2, hi2) {
   for (; ; ) {
-    const n = rnd(rng, lo, hi), l = n % 10, l2 = n % 100;
+    const n = rnd(rng, lo2, hi2), l = n % 10, l2 = n % 100;
     if (l === 0 || l >= 5 || l2 >= 11 && l2 <= 14) return n;
   }
 }
@@ -769,10 +917,10 @@ function wp(story, question, c, answer) {
     solution: sol(`${calcText(calc)} = **${fmt(v)}**. ${calc.answer}`)
   };
 }
-var two = (rng, lo, hi) => {
-  const a = rn(rng, lo, hi);
-  let b = rn(rng, lo, hi);
-  while (Math.abs(a - b) < (hi - lo) / 20) b = rn(rng, lo, hi);
+var two = (rng, lo2, hi2) => {
+  const a = rn(rng, lo2, hi2);
+  let b = rn(rng, lo2, hi2);
+  while (Math.abs(a - b) < (hi2 - lo2) / 20) b = rn(rng, lo2, hi2);
   return [a, b];
 };
 var zbr = {
@@ -975,10 +1123,538 @@ var dva = {
   ]
 };
 
+// src/topics/pisano.ts
+function until(make, ok) {
+  for (let i = 0; i < 2e4; i++) {
+    const t = make();
+    if (ok(t)) return t;
+  }
+  throw new Error("generator found no valid draw");
+}
+var sign = (op) => op === "+" ? "+" : "\u2212";
+var expr = (a, op, b) => `${fmt(a)} ${sign(op)} ${fmt(b)}`;
+function writtenQ(op, a, b) {
+  const v = op === "+" ? a + b : a - b;
+  const width = columnWidth(a, b, v);
+  if (width > 7 || v < 0 || v > 1e6) throw new Error(`written ${a} ${op} ${b} does not fit the grid`);
+  return {
+    n: v,
+    prompt: op === "+" ? "Zbroji pisano." : "Oduzmi pisano.",
+    body: { kind: "column", op, rows: [a, b], answer: v, carries: columnMarks(op, a, b, width) },
+    written: { op, a, b },
+    solution: sol(`${expr(a, op, b)} = **${fmt(v)}**`, void 0, true, `Provjera: ${checkText(op, a, b)}.`)
+  };
+}
+function noCarryPair(rng, n, m) {
+  let a = 0, b = 0;
+  for (let p = n - 1; p >= 0; p--) {
+    const lead = p === n - 1, hasB = p < m, bLead = p === m - 1;
+    const x = rnd(rng, lead ? 1 : 0, hasB && bLead ? 8 : 9);
+    const y = hasB ? rnd(rng, bLead ? 1 : 0, 9 - x) : 0;
+    a = a * 10 + x;
+    b = b * 10 + y;
+  }
+  return [a, b];
+}
+function noBorrowPair(rng, n, m) {
+  return until(() => {
+    let a = 0, b = 0;
+    for (let p = n - 1; p >= 0; p--) {
+      const x = rnd(rng, p === n - 1 ? 2 : p === m - 1 ? 1 : 0, 9);
+      const y = p < m ? rnd(rng, p === m - 1 ? 1 : 0, x) : 0;
+      a = a * 10 + x;
+      b = b * 10 + y;
+    }
+    return [a, b];
+  }, ([a, b]) => a > b && String(b).length === m);
+}
+var lo = (d) => 10 ** (d - 1);
+var hi = (d) => 10 ** d - 1;
+var sumPair = (rng, n, m, carries) => until(
+  () => [rnd(rng, lo(n), hi(n)), rnd(rng, lo(m), hi(m))],
+  ([a, b]) => a + b <= 999999 && carryCount(a, b) >= carries[0] && carryCount(a, b) <= carries[1] && (a % 10 !== 0 || b % 10 !== 0)
+);
+var diffPair = (rng, n, m, borrows) => until(
+  () => [rnd(rng, lo(n), hi(n)), rnd(rng, lo(m), hi(m))],
+  ([a, b]) => a > b && borrowCount(a, b) >= borrows[0] && borrowCount(a, b) <= borrows[1] && (a % 10 !== 0 || b % 10 !== 0)
+);
+function resultOptions(rng, op, a, b, extra = []) {
+  const v = op === "+" ? a + b : a - b;
+  const L = Math.max(String(a).length, String(b).length);
+  const lost = /* @__PURE__ */ new Set();
+  for (let p = 0; p < L; p++) {
+    const w = op === "+" ? addValue(a, b, [p]) : subValue(a, b, [p]);
+    if (w !== v) lost.add(w);
+  }
+  const sw = op === "-" ? swappedDigits(a, b) : null;
+  if (sw && sw.value !== v && sw.value > 0) lost.add(sw.value);
+  const wrong = new Set(extra.filter((w) => w > 0 && w <= 999999 && w !== v));
+  for (const w of shuffle(rng, [...lost])) if (wrong.size < 3) wrong.add(w);
+  for (let i = 0; wrong.size < 3 && i < 200; i++) {
+    const w = v + pick(rng, [-1, 1]) * pick(rng, [10, 100, 1e3]) * (i > 100 ? 10 : 1);
+    if (w > 0 && w <= 999999 && w !== v) wrong.add(w);
+  }
+  const all = shuffle(rng, [v, ...wrong]);
+  return { options: all.map(fmt), correct: all.indexOf(v) };
+}
+function pickResult(rng, op, a, b) {
+  const v = op === "+" ? a + b : a - b;
+  const { options, correct } = resultOptions(rng, op, a, b);
+  return {
+    n: v,
+    prompt: op === "+" ? "Koji je zbroj to\u010Dan?" : "Koja je razlika to\u010Dna?",
+    visual: { type: "big", text: expr(a, op, b) },
+    body: { kind: "mc", options, correct },
+    written: { op, a, b },
+    solution: sol(`${expr(a, op, b)} = **${fmt(v)}**`, void 0, true, `Provjera: ${checkText(op, a, b)}.`)
+  };
+}
+var pzb = {
+  id: "pzb",
+  title: "Pisano zbrajanje",
+  gens: [
+    gen("noCarry4", (rng) => {
+      const [a, b] = noCarryPair(rng, 4, 4);
+      return writtenQ("+", a, b);
+    }),
+    gen("carry4", (rng) => {
+      const [a, b] = sumPair(rng, 4, 4, [1, 3]);
+      return writtenQ("+", a, b);
+    }),
+    gen("noCarryBig", (rng) => {
+      const n = rnd(rng, 5, 6);
+      const [a, b] = noCarryPair(rng, n, rnd(rng, 4, n));
+      return writtenQ("+", a, b);
+    }),
+    gen("carryBig", (rng) => {
+      const n = rnd(rng, 5, 6);
+      const [a, b] = sumPair(rng, n, rnd(rng, 4, n), [2, 5]);
+      return writtenQ("+", a, b);
+    }),
+    gen("chain", (rng) => {
+      const k = rnd(rng, 2, 3), n = rnd(rng, 4, 6);
+      const a = until(() => rnd(rng, lo(n - k), hi(n - k)) * 10 ** k + (10 ** k - 1), (a0) => digitAt(a0, k) !== 9);
+      const b = until(() => rnd(rng, 10 ** (k - 1), Math.min(10 ** (k + 1) - 1, 999999 - a)), (b0) => b0 % 10 !== 0 && a + b0 <= 999999);
+      return writtenQ("+", a, b);
+    }),
+    gen("pickSum", (rng) => {
+      const [a, b] = sumPair(rng, rnd(rng, 4, 5), 4, [1, 4]);
+      return pickResult(rng, "+", a, b);
+    })
+  ],
+  fixed: fixedGens([
+    () => writtenQ("+", 99999, 1),
+    () => writtenQ("+", 457289, 342711),
+    () => writtenQ("+", 9876, 1234)
+  ])
+};
+var poo = {
+  id: "poo",
+  title: "Pisano oduzimanje",
+  gens: [
+    gen("noBorrow4", (rng) => {
+      const [a, b] = noBorrowPair(rng, 4, 4);
+      return writtenQ("-", a, b);
+    }),
+    gen("borrow4", (rng) => {
+      const [a, b] = diffPair(rng, 4, 4, [1, 3]);
+      return writtenQ("-", a, b);
+    }),
+    gen("noBorrowBig", (rng) => {
+      const n = rnd(rng, 5, 6);
+      const [a, b] = noBorrowPair(rng, n, rnd(rng, 4, n));
+      return writtenQ("-", a, b);
+    }),
+    gen("borrowBig", (rng) => {
+      const n = rnd(rng, 5, 6);
+      const [a, b] = diffPair(rng, n, rnd(rng, 4, n), [2, 5]);
+      return writtenQ("-", a, b);
+    }),
+    gen("zeros", (rng) => {
+      const [a, b] = until(() => {
+        const k = rnd(rng, 3, 5);
+        const a0 = rnd(rng, 1, 9) * 10 ** k + (rng() < 0.5 ? 0 : rnd(rng, 1, 9) * 10 ** rnd(rng, 0, 1));
+        return [a0, rnd(rng, 10 ** (k - 1), a0 - 1)];
+      }, ([a0, b0]) => a0 > b0 && borrowCount(a0, b0) >= 2 && b0 % 10 !== 0);
+      return writtenQ("-", a, b);
+    }),
+    gen("pickDiff", (rng) => {
+      const [a, b] = diffPair(rng, rnd(rng, 4, 5), 4, [1, 4]);
+      return pickResult(rng, "-", a, b);
+    })
+  ],
+  fixed: fixedGens([
+    () => writtenQ("-", 5e4, 23476),
+    () => writtenQ("-", 7e5, 345678),
+    () => writtenQ("-", 1e4, 1)
+  ])
+};
+function subPair(rng) {
+  return until(() => {
+    const big = rng() < 0.6 ? rnd(rng, 2, 99) * 1e3 : rnd(rng, 2e3, 99999);
+    return [big, rnd(rng, 500, big - 500)];
+  }, ([a, b]) => a - b >= 500 && b % 10 !== 0 && (a - b) % 10 !== 0);
+}
+var blankQ = (parts, x, prompt, rel, text, tip) => ({
+  n: x,
+  prompt,
+  body: { kind: "blanks", parts, answers: [x] },
+  rel,
+  solution: sol(text, void 0, true, tip)
+});
+var MISSING = "Koji broj nedostaje?";
+var veza = {
+  id: "veza",
+  title: "Veza zbrajanja i oduzimanja",
+  gens: [
+    gen("addend", (rng) => {
+      const [b, a] = subPair(rng), x = b - a;
+      const left = rng() < 0.5;
+      return blankQ(
+        left ? [null, ` + ${fmt(a)} = ${fmt(b)}`] : [`${fmt(a)} + `, null, ` = ${fmt(b)}`],
+        x,
+        MISSING,
+        { kind: "add", a, b },
+        `Nepoznati pribrojnik je zbroj \u2212 poznati pribrojnik: ${fmt(b)} \u2212 ${fmt(a)} = **${fmt(x)}**.
+Provjera: ${fmt(x)} + ${fmt(a)} = ${fmt(b)}.`
+      );
+    }),
+    gen("minuend", (rng) => {
+      const [bigger, a] = subPair(rng), b = bigger - a, x = a + b;
+      return blankQ(
+        [null, ` \u2212 ${fmt(a)} = ${fmt(b)}`],
+        x,
+        MISSING,
+        { kind: "minuend", a, b },
+        `Umanjenik je razlika + umanjitelj: ${fmt(b)} + ${fmt(a)} = **${fmt(x)}**.
+Provjera: ${fmt(x)} \u2212 ${fmt(a)} = ${fmt(b)}.`
+      );
+    }),
+    gen("subtrahend", (rng) => {
+      const [a, x] = subPair(rng), b = a - x;
+      return blankQ(
+        [`${fmt(a)} \u2212 `, null, ` = ${fmt(b)}`],
+        x,
+        MISSING,
+        { kind: "subtrahend", a, b },
+        `Umanjitelj je umanjenik \u2212 razlika: ${fmt(a)} \u2212 ${fmt(b)} = **${fmt(x)}**.
+Provjera: ${fmt(a)} \u2212 ${fmt(x)} = ${fmt(b)}.`
+      );
+    }),
+    gen("checkSub", (rng) => {
+      const [a, b] = subPair(rng), c = a - b;
+      const good = rng() < 0.5 ? expr(c, "+", b) : expr(b, "+", c);
+      const wrong = [expr(a, "+", b), expr(a, "+", c), expr(c, "-", b)];
+      const options = shuffle(rng, [good, ...wrong]);
+      return {
+        prompt: "Oduzimanje provjeravamo zbrajanjem. Koji ra\u010Dun provjerava ovo oduzimanje?",
+        visual: { type: "big", text: `${expr(a, "-", b)} = ${fmt(c)}` },
+        body: { kind: "mc", options, correct: options.indexOf(good), layout: "wide" },
+        solution: sol(`Razlika i umanjitelj zbrojeni daju umanjenik: ${good} = **${fmt(a)}**.`, void 0, true, "Provjera oduzimanja: razlika + umanjitelj = umanjenik.")
+      };
+    }),
+    gen("checkAdd", (rng) => {
+      const [c, a] = subPair(rng), b = c - a;
+      const used = rng() < 0.5 ? a : b, other = used === a ? b : a;
+      const good = expr(c, "-", used);
+      const wrong = [expr(c, "+", a), expr(a, "-", b), expr(a, "+", c)];
+      const options = shuffle(rng, [good, ...wrong]);
+      return {
+        prompt: "Zbrajanje provjeravamo oduzimanjem. Koji ra\u010Dun provjerava ovo zbrajanje?",
+        visual: { type: "big", text: `${expr(a, "+", b)} = ${fmt(c)}` },
+        body: { kind: "mc", options, correct: options.indexOf(good), layout: "wide" },
+        solution: sol(`Od zbroja oduzmemo jedan pribrojnik i moramo dobiti drugi: ${good} = **${fmt(other)}**.`, void 0, true, "Provjera zbrajanja: zbroj \u2212 pribrojnik = drugi pribrojnik.")
+      };
+    }),
+    gen("verdict", (rng) => {
+      const [a, b] = subPair(rng), c = a - b;
+      const right = rng() < 0.34;
+      const shown = right ? c : until(() => c + pick(rng, [-1, 1]) * pick(rng, [10, 100, 1e3]), (w) => w > 0 && w !== c);
+      const total = shown + b;
+      const options = ["Ra\u010Dun je to\u010Dan.", "Ra\u010Dun nije to\u010Dan: razlika mora biti ve\u0107a.", "Ra\u010Dun nije to\u010Dan: razlika mora biti manja."];
+      const correct = total === a ? 0 : total < a ? 1 : 2;
+      const why = total === a ? `${fmt(shown)} + ${fmt(b)} = ${fmt(total)}, a to je umanjenik. Ra\u010Dun je **to\u010Dan**.` : `${fmt(shown)} + ${fmt(b)} = ${fmt(total)}, a umanjenik je ${fmt(a)}. Ra\u010Dun **nije to\u010Dan**: razlika mora biti ${total < a ? "ve\u0107a" : "manja"}. To\u010Dno je ${expr(a, "-", b)} = **${fmt(c)}**.`;
+      return {
+        prompt: "Je li oduzimanje to\u010Dno? Provjeri ga zbrajanjem.",
+        visual: { type: "big", text: `${expr(a, "-", b)} = ${fmt(shown)}` },
+        body: { kind: "mc", options, correct, layout: "wide" },
+        solution: sol(why, void 0, true, "Ako razlika + umanjitelj nije umanjenik, negdje je pogre\u0161ka.")
+      };
+    })
+  ],
+  fixed: fixedGens([
+    () => blankQ(
+      [null, " + 3\xA0456 = 9\xA0000"],
+      9e3 - 3456,
+      MISSING,
+      { kind: "add", a: 3456, b: 9e3 },
+      `Nepoznati pribrojnik je zbroj \u2212 poznati pribrojnik: ${fmt(9e3)} \u2212 ${fmt(3456)} = **${fmt(9e3 - 3456)}**.
+Provjera: ${fmt(9e3 - 3456)} + ${fmt(3456)} = ${fmt(9e3)}.`
+    ),
+    () => blankQ(
+      [null, ` \u2212 ${fmt(2718)} = ${fmt(6282)}`],
+      2718 + 6282,
+      MISSING,
+      { kind: "minuend", a: 2718, b: 6282 },
+      `Umanjenik je razlika + umanjitelj: ${fmt(6282)} + ${fmt(2718)} = **${fmt(2718 + 6282)}**.
+Provjera: ${fmt(2718 + 6282)} \u2212 ${fmt(2718)} = ${fmt(6282)}.`
+    ),
+    () => blankQ(
+      [`${fmt(12e3)} \u2212 `, null, ` = ${fmt(4350)}`],
+      12e3 - 4350,
+      MISSING,
+      { kind: "subtrahend", a: 12e3, b: 4350 },
+      `Umanjitelj je umanjenik \u2212 razlika: ${fmt(12e3)} \u2212 ${fmt(4350)} = **${fmt(12e3 - 4350)}**.
+Provjera: ${fmt(12e3)} \u2212 ${fmt(12e3 - 4350)} = ${fmt(4350)}.`
+    )
+  ])
+};
+
+// src/topics/jednakost.ts
+var LETTERS = ["x", "y", "n", "m", "a", "b", "c"];
+var letter = (rng) => pick(rng, LETTERS);
+function equationQ(form, L, a, b, rhs, swap = false) {
+  const x = form === "minuend" ? a + b : form === "subtrahend" ? a - b : b - a;
+  const left = form === "add" ? `${L} + ${fmt(a)}` : form === "plusFirst" ? `${fmt(a)} + ${L}` : form === "minuend" ? `${L} \u2212 ${fmt(a)}` : `${fmt(a)} \u2212 ${L}`;
+  const right = rhs ?? fmt(b);
+  const text = swap ? `${right} = ${left}` : `${left} = ${right}`;
+  const kind = form === "minuend" ? "minuend" : form === "subtrahend" ? "subtrahend" : "add";
+  const how = form === "minuend" ? `Nepoznati umanjenik: ${fmt(b)} + ${fmt(a)} = **${fmt(x)}**.` : form === "subtrahend" ? `Nepoznati umanjitelj: ${fmt(a)} \u2212 ${fmt(b)} = **${fmt(x)}**.` : `Nepoznati pribrojnik: ${fmt(b)} \u2212 ${fmt(a)} = **${fmt(x)}**.`;
+  const check2 = form === "minuend" ? `${fmt(x)} \u2212 ${fmt(a)}` : form === "subtrahend" ? `${fmt(a)} \u2212 ${fmt(x)}` : form === "add" ? `${fmt(x)} + ${fmt(a)}` : `${fmt(a)} + ${fmt(x)}`;
+  return {
+    n: x,
+    prompt: `Slovo **${L}** zna\u010Di neki broj. Koliki je ${L}?`,
+    visual: { type: "big", text },
+    body: { kind: "blanks", parts: [`${L} = `, null], answers: [x] },
+    rel: { kind, a, b },
+    solution: sol(
+      `${rhs ? `Desna strana: ${rhs} = ${fmt(b)}.
+` : ""}${how}
+Provjera: ${check2} = ${fmt(b)}.`,
+      void 0,
+      true,
+      "Slovo je samo mjesto za broj. Kad ga zamijeni\u0161 brojem, jednakost mora biti to\u010Dna."
+    )
+  };
+}
+function rhsOf(rng, v) {
+  if (rng() < 0.5) {
+    const c = rnd(rng, 200, v - 200);
+    return expr(c, "+", v - c);
+  }
+  const d = rnd(rng, 200, 9e3);
+  return expr(v + d, "-", d);
+}
+function pickRoot(rng) {
+  const L = letter(rng);
+  const form = pick(rng, ["add", "minuend", "subtrahend"]);
+  let a, b, x, r;
+  if (form === "add") {
+    [b, a] = subPair(rng);
+    x = b - a;
+    r = resultOptions(rng, "-", b, a, [a + b]);
+  } else if (form === "minuend") {
+    const [big, s] = subPair(rng);
+    a = s;
+    b = big - s;
+    x = a + b;
+    r = resultOptions(rng, "+", a, b, [Math.abs(a - b)]);
+  } else {
+    [a, x] = subPair(rng);
+    b = a - x;
+    r = resultOptions(rng, "-", a, b, [a + b]);
+  }
+  const q = equationQ(form, L, a, b);
+  return {
+    n: x,
+    prompt: "Koji je od ovih brojeva rje\u0161enje jednakosti? Zamijeni slovo brojem i provjeri.",
+    visual: q.visual,
+    body: { kind: "mc", options: r.options, correct: r.correct },
+    rel: q.rel,
+    solution: q.solution
+  };
+}
+var jed = {
+  id: "jed",
+  title: "Nepoznati broj u jednakosti",
+  gens: [
+    gen("xPlus", (rng) => {
+      const [b, a] = subPair(rng);
+      return equationQ("add", letter(rng), a, b);
+    }),
+    gen("plusX", (rng) => {
+      const [b, a] = subPair(rng);
+      return equationQ("plusFirst", letter(rng), a, b);
+    }),
+    gen("xMinus", (rng) => {
+      const [big, a] = subPair(rng);
+      return equationQ("minuend", letter(rng), a, big - a);
+    }),
+    gen("minusX", (rng) => {
+      const [a, x] = subPair(rng);
+      return equationQ("subtrahend", letter(rng), a, a - x);
+    }),
+    gen("bothSides", (rng) => {
+      const [b, a] = until(() => subPair(rng), ([b0]) => b0 >= 2e3);
+      const form = pick(rng, ["add", "minuend"]);
+      if (form === "add") return equationQ("add", letter(rng), a, b, rhsOf(rng, b), rng() < 0.3);
+      const v = until(() => rnd(rng, 1e3, 6e4), (w) => w % 10 !== 0 && w > 0);
+      return equationQ("minuend", letter(rng), a, v, rhsOf(rng, v), rng() < 0.3);
+    }),
+    gen("pickRoot", pickRoot)
+  ],
+  fixed: fixedGens([
+    () => equationQ("add", "x", 1250, 4e3),
+    () => equationQ("subtrahend", "n", 7600, 2950),
+    () => equationQ("minuend", "y", 3500, 6500)
+  ])
+};
+function ineq(kind, a, b) {
+  const plus = kind.startsWith("plus"), dir = kind.endsWith("Less") ? "<" : ">";
+  const left = (x) => plus ? x + a : x - a;
+  return {
+    plus,
+    dir,
+    a,
+    b,
+    g: plus ? b - a : a + b,
+    lo: plus ? 1 : a,
+    left,
+    holds: (x) => dir === "<" ? left(x) < b : left(x) > b,
+    text: (L) => `${L} ${plus ? "+" : "\u2212"} ${fmt(a)} ${dir} ${fmt(b)}`
+  };
+}
+function ineqParams(rng, kind) {
+  if (kind.startsWith("plus")) {
+    const b = rng() < 0.6 ? rnd(rng, 2, 99) * 1e3 : rnd(rng, 2e3, 99999);
+    return [until(() => rnd(rng, 300, b - 300), (a) => a % 10 !== 0 || rng() < 0.3), b];
+  }
+  return [rnd(rng, 500, 6e4), rnd(rng, 300, 4e4)];
+}
+var IKINDS = ["plusLess", "plusMore", "minusMore", "minusLess"];
+var boundaryCalc = (q) => q.plus ? expr(q.b, "-", q.a) : expr(q.a, "+", q.b);
+var moreLess = (q) => q.dir === "<" ? "manji" : "ve\u0107i";
+function pickIneq(rng, q, L) {
+  const { holds, g, lo: lo2 } = q;
+  const opts = until(() => {
+    const ok = q.dir === "<" ? rnd(rng, Math.max(lo2, g - 4e3), g - 1) : rnd(rng, g + 1, g + 4e3);
+    const wrongs = /* @__PURE__ */ new Set([g]);
+    for (let i = 0; i < 40 && wrongs.size < 3; i++) wrongs.add(q.dir === "<" ? g + rnd(rng, 1, 4e3) : g - rnd(rng, 1, Math.min(4e3, g - lo2)));
+    return { ok, all: shuffle(rng, [ok, ...wrongs]) };
+  }, ({ ok, all }) => new Set(all).size === all.length && all.length === 4 && all.every((v) => v >= lo2 && v >= 1 && v <= 999999) && all.filter(holds).length === 1 && holds(ok));
+  const rel = { kind: q.dir === "<" ? "max" : "min", a: q.a, b: q.g };
+  return {
+    n: opts.ok,
+    prompt: "Za koji od ovih brojeva vrijedi nejednakost? Zamijeni slovo brojem.",
+    visual: { type: "big", text: q.text(L) },
+    body: { kind: "mc", options: opts.all.map(fmt), correct: opts.all.indexOf(opts.ok) },
+    rel,
+    solution: sol(
+      `Granica je ${boundaryCalc(q)} = ${fmt(g)}: ${L} mora biti ${moreLess(q)} od ${fmt(g)}.
+Od ponu\u0111enih brojeva to vrijedi samo za **${fmt(opts.ok)}**. Broj ${fmt(g)} nije rje\u0161enje.`,
+      void 0,
+      true,
+      "Znak < ili > ne uklju\u010Duje granicu."
+    )
+  };
+}
+function extremeQ(q, L) {
+  const min = q.dir === ">";
+  const x = min ? q.g + 1 : q.g - 1;
+  return {
+    n: x,
+    prompt: `Koji je **${min ? "najmanji" : "najve\u0107i"} prirodni broj** ${L} za koji vrijedi ova nejednakost?`,
+    visual: { type: "big", text: q.text(L) },
+    body: { kind: "blanks", parts: [`${L} = `, null], answers: [x] },
+    rel: { kind: min ? "min" : "max", a: q.a, b: q.g },
+    solution: sol(
+      `Granica je ${boundaryCalc(q)} = ${fmt(q.g)}: ${L} mora biti ${moreLess(q)} od ${fmt(q.g)}.
+${min ? "Najmanji" : "Najve\u0107i"} prirodni broj ${moreLess(q)} od ${fmt(q.g)} je **${fmt(x)}**.`,
+      void 0,
+      true,
+      `Sam broj ${fmt(q.g)} nije rje\u0161enje: ${q.plus ? expr(q.g, "+", q.a) : expr(q.g, "-", q.a)} = ${fmt(q.left(q.g))}, a to nije ${min ? "ve\u0107e" : "manje"} od ${fmt(q.b)}.`
+    )
+  };
+}
+function exprOf(rng, v) {
+  if (v >= 2e3 && rng() < 0.5) {
+    const c = rnd(rng, 300, v - 300);
+    return expr(c, "+", v - c);
+  }
+  const d = rnd(rng, 100, 9e3);
+  return expr(v + d, "-", d);
+}
+function cmpExprQ(left, right) {
+  const r = left.v < right.v ? "<" : left.v > right.v ? ">" : "=";
+  const options = ["<", "=", ">"];
+  const plain = (t) => /^[\d ]+$/.test(t);
+  const shown = [left, right].filter((e) => !plain(e.text));
+  const calc = shown.map((e) => `${e.text} = ${fmt(e.v)}`).join("\n");
+  return {
+    prompt: "Usporedi izraze.",
+    visual: { type: "compare", left: left.text, right: right.text },
+    body: { kind: "mc", options, correct: options.indexOf(r), layout: "cmp" },
+    solution: sol(
+      `Prvo izra\u010Dunaj ${shown.length === 2 ? "oba izraza" : "izraz"}:
+${calc}
+${fmt(left.v)} ${r} ${fmt(right.v)}, zato je ${left.text} **${r}** ${right.text}.`,
+      void 0,
+      true,
+      "Prvo izra\u010Dunaj svaki izraz, pa tek onda usporedi."
+    )
+  };
+}
+var nej = {
+  id: "nej",
+  title: "Nejednakosti",
+  gens: [
+    gen("cmpExpr", (rng) => {
+      const mode = rng();
+      const v = rnd(rng, 3e3, 8e4);
+      const near = pick(rng, [1, 10, 100, 1e3, rnd(rng, 2, 99)]);
+      const w = mode < 0.3 ? v : mode < 0.8 ? v + pick(rng, [-1, 1]) * near : rnd(rng, 3e3, 8e4);
+      const lt = exprOf(rng, v);
+      const rt = rng() < 0.2 ? fmt(w) : exprOf(rng, w);
+      return lt === rt ? cmpExprQ({ text: lt, v }, { text: fmt(w), v: w }) : cmpExprQ({ text: lt, v }, { text: rt, v: w });
+    }),
+    gen("pickIneq", (rng) => {
+      const k = pick(rng, IKINDS);
+      return pickIneq(rng, ineq(k, ...ineqParams(rng, k)), letter(rng));
+    }),
+    gen("smallest", (rng) => {
+      const k = pick(rng, ["plusMore", "minusMore"]);
+      return extremeQ(ineq(k, ...ineqParams(rng, k)), letter(rng));
+    }),
+    gen("largest", (rng) => {
+      const k = pick(rng, ["plusLess", "minusLess"]);
+      return extremeQ(ineq(k, ...ineqParams(rng, k)), letter(rng));
+    }),
+    gen("howMany", (rng) => {
+      const L = letter(rng), m = rnd(rng, 3, 9);
+      const a = rnd(rng, 2, 99) * 1e3 - rnd(rng, 1, m), b = a + m + 1;
+      const list = Array.from({ length: m }, (_, i) => fmt(a + 1 + i)).join(", ");
+      return {
+        n: m,
+        prompt: `Koliko ima prirodnih brojeva ${L} za koje vrijedi ova nejednakost?`,
+        visual: { type: "big", text: `${fmt(a)} < ${L} < ${fmt(b)}` },
+        body: one(m),
+        solution: sol(`To su brojevi ${list}.
+Ukupno ih je **${m}**.`, void 0, true, `Ni ${fmt(a)} ni ${fmt(b)} nisu me\u0111u njima: znak < ne uklju\u010Duje granicu.`)
+      };
+    })
+  ],
+  fixed: fixedGens([
+    () => cmpExprQ({ text: expr(3999, "+", 1), v: 4e3 }, { text: expr(4001, "-", 2), v: 3999 }),
+    () => extremeQ(ineq("plusMore", 4500, 1e4), "x"),
+    () => extremeQ(ineq("plusLess", 3800, 9e3), "x")
+  ])
+};
+
 // src/units.ts
 var UNITS = [
   { id: "brojevi-do-milijun", grade: 4, title: "Brojevi do milijun", topics: [dek, rijeci, mv, usp, niz] },
-  { id: "zadatci-rijecima", grade: 4, title: "Zadatci rije\u010Dima", topics: [zbr, odu, raz, nep, dva] }
+  { id: "zadatci-rijecima", grade: 4, title: "Zadatci rije\u010Dima", topics: [zbr, odu, raz, nep, dva] },
+  { id: "pisano-zbrajanje-oduzimanje", grade: 4, title: "Pisano zbrajanje i oduzimanje", topics: [pzb, poo, veza, jed, nej] }
 ];
 
 // src/round.ts
@@ -1066,7 +1742,7 @@ function zerosDropped(n, k) {
 function rightNumber(q) {
   const b = q.body;
   if (b.kind === "blanks" && b.answers.length === 1) return b.answers[0];
-  if (b.kind === "pv") return b.answer;
+  if (b.kind === "pv" || b.kind === "column") return b.answer;
   if (b.kind === "mc" && b.layout !== "cmp") return parseNum(b.options[b.correct]) ?? q.n ?? null;
   return null;
 }
@@ -1076,6 +1752,12 @@ function kidNumber(q, r) {
   if (b.kind === "pv" && r.kind === "pv") {
     if (!r.cells.some((c) => c !== "")) return null;
     return parseNum(r.cells.map((c) => c === "" ? "0" : c).join(""));
+  }
+  if (b.kind === "column" && r.kind === "column") {
+    const ds = r.digits.slice().reverse(), first = ds.findIndex((c) => c !== "");
+    if (first < 0) return null;
+    const rest = ds.slice(first);
+    return rest.every((c) => /^\d$/.test(c)) ? Number(rest.join("")) : null;
   }
   if (b.kind === "mc" && r.kind === "mc" && b.layout !== "cmp" && r.choice !== null) {
     const opt = b.options[r.choice];
@@ -1157,9 +1839,15 @@ function numberMistake(q, n, k) {
 }
 function diagnose(q, r) {
   const b = q.body;
+  if (b.kind === "column") return r.kind === "column" ? columnMistake(q, r) : null;
   if (q.calc && b.kind === "blanks" && r.kind === "blanks") {
     const k2 = parseNum(r.values[0] ?? "");
     return k2 === null ? null : calcMistake(q.calc, b.answers[0], k2);
+  }
+  if ((q.written || q.rel) && b.kind === "mc" && r.kind === "mc" && r.choice !== null && r.choice !== b.correct) {
+    const n0 = rightNumber(q), k0 = kidNumber(q, r);
+    const d = n0 !== null && k0 !== null ? q.written ? writtenMistake(q.written, n0, k0) : relMistake(q.rel, n0, k0) : null;
+    if (d) return d;
   }
   if (b.kind === "mc" && r.kind === "mc" && r.choice !== null && r.choice !== b.correct) {
     if (b.layout === "cmp" && q.visual?.type === "compare") {
@@ -1208,6 +1896,10 @@ function diagnose(q, r) {
     return i >= 0 && k2 !== null ? numberMistake(q, b.answers[i], k2) : null;
   }
   const n = rightNumber(q), k = kidNumber(q, r);
+  if ((q.written || q.rel) && n !== null && k !== null) {
+    const d = q.written ? writtenMistake(q.written, n, k) : relMistake(q.rel, n, k);
+    if (d) return d;
+  }
   return n !== null && k !== null ? numberMistake(q, n, k) : null;
 }
 var opWord = (op) => op === "+" ? "zbrojiti" : "oduzeti";
@@ -1249,6 +1941,119 @@ function calcMistake(c, n, k) {
     text: `Sve je dobro osim stupca **${PLACES[marks[0]]}**. Izra\u010Dunaj taj stupac jo\u0161 jednom, zajedno s prijenosom ili posudbom.`
   };
   return null;
+}
+var cell = (p) => p >= 0 && p <= 5 ? [5 - p] : [];
+function writtenMistake(w, n, k) {
+  if (k === n) return null;
+  const { op, a, b } = w;
+  const lost = lostCarry(op, a, b, k);
+  if (lost) {
+    const p = lost.column, next = COLN[p + 1];
+    const more = lost.many ? " (i jo\u0161 jedan koji je izostao)" : "";
+    if (op === "+") return {
+      id: "carry",
+      title: "Zaboravljen je prijenos.",
+      marks: cell(p + 1),
+      text: `U stupcu ${COLN[p]} zbroj je ${lost.sum}. To je 10 ili vi\u0161e, pa se 1 **prenosi** u stupac ${next}. U tvom ra\u010Dunu taj prijenos nedostaje${more}, zato je tvoj zbroj ${fmt(k)}, a to\u010Dan je ${fmt(n)}.`
+    };
+    if (digitAt(a, p + 1) === 0) return {
+      id: "zeroBorrow",
+      title: "Posu\u0111ivanje preko nule.",
+      marks: cell(p + 1),
+      text: `U stupcu ${COLN[p]} gornja znamenka je premala, pa treba posuditi. U stupcu ${next} gore je 0, a iz nule se ne mo\u017Ee posuditi. Posudi iz prvog stupca slijeva koji nije 0: on postane za 1 manji, nule izme\u0111u postanu **9**. U tvom ra\u010Dunu to je izostalo${more}, zato je tvoja razlika ${fmt(k)}, a to\u010Dna je ${fmt(n)}.`
+    };
+    return {
+      id: "borrow",
+      title: "Zaboravljeno je posu\u0111ivanje.",
+      marks: cell(p + 1),
+      text: `U stupcu ${COLN[p]} gornja znamenka (${lost.sum}) je premala, pa se posudi 1 iz stupca ${next}. Taj stupac zato postane **za 1 manji**. U tvom ra\u010Dunu to je izostalo${more}, zato je tvoja razlika ${fmt(k)}, a to\u010Dna je ${fmt(n)}.`
+    };
+  }
+  if (op === "-") {
+    const sw = swappedDigits(a, b);
+    if (sw && sw.value === k) {
+      const t = digitAt(a, sw.column), s = digitAt(b, sw.column);
+      return {
+        id: "subSwap",
+        title: "Manja znamenka je oduzeta od ve\u0107e.",
+        marks: cell(sw.column),
+        text: `U stupcu ${COLN[sw.column]} gore je ${t}, a dolje ${s}. Gornja znamenka je manja, pa se ne ra\u010Duna ${s} \u2212 ${t}. Treba posuditi 1 iz sljede\u0107eg stupca: ${t + 10} \u2212 ${s} = **${t + 10 - s}**.`
+      };
+    }
+  }
+  const marks = differing(n, k);
+  if (marks.length === 1) return {
+    id: "columnSlip",
+    title: "Gre\u0161ka u jednom stupcu.",
+    marks,
+    text: `Sve je dobro osim stupca **${COLN[5 - marks[0]]}**. Izra\u010Dunaj taj stupac jo\u0161 jednom, zajedno s prijenosom ili posudbom.`
+  };
+  return null;
+}
+function relMistake(r, n, k) {
+  if (k === n) return null;
+  const { kind, a, b } = r;
+  if (kind === "add" && k === a + b) return {
+    id: "wrongOperation",
+    title: "Ovdje treba oduzeti.",
+    marks: [],
+    text: `Tvoj odgovor ${fmt(k)} dobije se zbrajanjem ${fmt(b)} + ${fmt(a)}. Ovdje je poznat zbroj ${fmt(b)}, a tra\u017Ei se jedan pribrojnik, pa se **oduzima**: ${fmt(b)} \u2212 ${fmt(a)} = **${fmt(n)}**.`
+  };
+  if (kind === "minuend" && k === Math.abs(b - a)) return {
+    id: "wrongOperation",
+    title: "Ovdje treba zbrojiti.",
+    marks: [],
+    text: `Nepoznati umanjenik je ve\u0107i od razlike. Razlika ${fmt(b)} i umanjitelj ${fmt(a)} se **zbrajaju**: ${fmt(b)} + ${fmt(a)} = **${fmt(n)}**.`
+  };
+  if (kind === "subtrahend" && k === a + b) return {
+    id: "wrongOperation",
+    title: "Ovdje treba oduzeti.",
+    marks: [],
+    text: `Tvoj odgovor ${fmt(k)} dobije se zbrajanjem ${fmt(a)} + ${fmt(b)}. Umanjitelj se dobije oduzimanjem: umanjenik \u2212 razlika, ${fmt(a)} \u2212 ${fmt(b)} = **${fmt(n)}**.`
+  };
+  if ((kind === "min" || kind === "max") && k === b) return {
+    id: "boundary",
+    title: "Granica nije rje\u0161enje.",
+    marks: [],
+    text: `Broj ${fmt(k)} je granica: za njega se dobije jednakost, a ne nejednakost. Znak ${kind === "min" ? ">" : "<"} granicu ne uklju\u010Duje. ${kind === "min" ? "Najmanji prirodni broj ve\u0107i od" : "Najve\u0107i prirodni broj manji od"} ${fmt(b)} je **${fmt(n)}**.`
+  };
+  return null;
+}
+function columnMistake(q, r) {
+  const b = q.body;
+  if (b.kind !== "column") return null;
+  const cc = columnCheck(q, r), p = cc.firstWrong;
+  if (p < 0) return null;
+  const place = p < COLN.length ? COLN[p] : `${p + 1}. mjesta`;
+  const kid = r.digits[p] !== void 0 && /^\d$/.test(r.digits[p]) ? Number(r.digits[p]) : null;
+  const want = digitAt(b.answer, p);
+  const marks = p <= 5 ? [5 - p] : [];
+  const out = (d2) => ({ ...d2, marks, column: p });
+  const w = q.written ?? { op: b.op, a: b.rows[0], b: b.rows[1] };
+  const written = r.carries[p] !== void 0 && /^\d$/.test(r.carries[p]);
+  if (kid !== null && p >= 1) {
+    const before = COLN[p - 1];
+    if (b.op === "+") {
+      if (b.carries[p] === 1 && kid === (want + 9) % 10) return out(written && r.carries[p] === "1" ? { id: "carry", title: "Prijenos je napisan, ali nije zbrojen.", text: `Iznad stupca ${place} stoji prijenos 1. Treba ga **zbrojiti** s ostalim znamenkama tog stupca, a ti si ga presko\u010Dio. To\u010Dna znamenka ovdje je **${want}**.` } : { id: "carry", title: "Zaboravljen je prijenos.", text: `Zbroj u stupcu ${before} je 10 ili vi\u0161e, pa se 1 **prenosi** u stupac ${place}. U tvom ra\u010Dunu taj prijenos nedostaje. To\u010Dna znamenka u stupcu ${place} je **${want}**.` });
+      if (b.carries[p] === null && kid === (want + 1) % 10) return out({
+        id: "carryExtra",
+        title: "Prijenos bez potrebe.",
+        text: `Zbroj u stupcu ${before} je manji od 10, pa se ni\u0161ta **ne prenosi**. U stupcu ${place} se zbrajaju samo znamenke tog stupca, a to\u010Dna znamenka je **${want}**.`
+      });
+    } else if (b.carries[p] === null && kid === (want + 9) % 10) return out({
+      id: "carryExtra",
+      title: "Posu\u0111eno je bez potrebe.",
+      text: `U stupcu ${before} gornja znamenka nije manja od donje, pa se **ne posu\u0111uje**. Stupac ${place} ostaje kakav jest, a to\u010Dna znamenka je **${want}**.`
+    });
+  }
+  const k = kidNumber(q, r);
+  const d = k !== null ? writtenMistake(w, b.answer, k) : null;
+  if (d) return { ...d, marks, column: p };
+  return out({
+    id: "columnSlip",
+    title: `Gre\u0161ka je u stupcu ${place}.`,
+    text: `Ra\u010Dunaj stupac po stupac, zdesna. Prva gre\u0161ka je u stupcu **${place}**. Izra\u010Dunaj taj stupac jo\u0161 jednom, zajedno s prijenosom ili posudbom.`
+  });
 }
 
 // src/theory.ts
@@ -1385,6 +2190,85 @@ var REMINDERS = [
     title: "Zadatak u dva koraka",
     rule: "Rastavi pri\u010Du na **dva dijela** i ra\u010Dunaj redom: prvo ono \u0161to se dogodilo prvo, pa ono drugo. Svaki me\u0111urezultat zapi\u0161i.",
     example: "8\xA0000 kg + 1\xA0500 kg = 9\xA0500 kg, pa 9\xA0500 kg \u2212 2\xA0700 kg = **6\xA0800 kg**"
+  },
+  {
+    id: "zbrojStupci",
+    topic: "pzb",
+    title: "Pisano zbrajanje po stupcima",
+    rule: "Brojeve potpi\u0161i tako da su **jedinice ispod jedinica**, desetice ispod desetica i tako dalje. Zbrajaj **zdesna**. Ako je zbroj u stupcu 10 ili vi\u0161e, napi\u0161i samo jedinice, a **1 prenesi** u sljede\u0107i stupac i ondje je pribroji.",
+    example: `${fmt(4835)} + ${fmt(2678)} = **${fmt(7513)}**`,
+    tip: "Prenesenu 1 ne zaboravi: u stupcu desetica ovdje je 3 + 7 + 1 = 11."
+  },
+  {
+    id: "zbrojDevetke",
+    topic: "pzb",
+    title: "Prijenos kroz devetke",
+    rule: "Kad je u brojevima mnogo devetki, prijenos putuje **dalje, stupac po stupac**: 9 + 1 = 10, napi\u0161i 0, a 1 opet prenesi. Zato se kraj broja \u010Desto pretvori u nule.",
+    example: `${fmt(48999)} + ${fmt(1347)} = **${fmt(50346)}**`,
+    tip: `Provjeri oduzimanjem: ${fmt(50346)} \u2212 ${fmt(1347)} = ${fmt(48999)}.`
+  },
+  {
+    id: "razlikaStupci",
+    topic: "poo",
+    title: "Pisano oduzimanje po stupcima",
+    rule: "Ve\u0107i broj ide gore, manji ispod, **jedinice ispod jedinica**. Oduzimaj **zdesna**. Ako je gornja znamenka manja od donje, **posudi** 1 iz sljede\u0107eg stupca: gornja znamenka dobije 10 vi\u0161e, a sljede\u0107i stupac postane **za 1 manji**.",
+    example: `${fmt(7513)} \u2212 ${fmt(2678)} = **${fmt(4835)}**`,
+    tip: `Provjeri zbrajanjem: ${fmt(4835)} + ${fmt(2678)} = ${fmt(7513)}.`
+  },
+  {
+    id: "razlikaNule",
+    topic: "poo",
+    title: "Posu\u0111ivanje preko nule",
+    rule: "Iz nule se ne mo\u017Ee posuditi. Posudi iz **prvog stupca slijeva koji nije 0**: on postane za 1 manji, nule izme\u0111u njega i tvog stupca postanu **9**, a tvoj stupac dobije 10.\nU broju 50\xA0000 prva znamenka 5 postane 4, tri nule postanu 9, a zadnja nula postane 10.",
+    example: `${fmt(5e4)} \u2212 ${fmt(23476)} = **${fmt(26524)}**`,
+    tip: `Provjeri zbrajanjem: ${fmt(26524)} + ${fmt(23476)} = ${fmt(5e4)}.`
+  },
+  {
+    id: "nepoznatiClan",
+    topic: "veza",
+    title: "Nepoznati pribrojnik, umanjenik i umanjitelj",
+    rule: "**Pribrojnik** = zbroj \u2212 poznati pribrojnik.\n**Umanjenik** = razlika + umanjitelj.\n**Umanjitelj** = umanjenik \u2212 razlika.",
+    example: `\u25A1 + ${fmt(3456)} = ${fmt(9e3)}, pa je \u25A1 = ${fmt(9e3)} \u2212 ${fmt(3456)} = **${fmt(5544)}**`,
+    tip: "Upi\u0161i broj na mjesto kvadrati\u0107a i provjeri je li jednakost to\u010Dna."
+  },
+  {
+    id: "provjera",
+    topic: "veza",
+    title: "Provjera zbrajanjem i oduzimanjem",
+    rule: "Zbrajanje i oduzimanje su **obrnute radnje**.\nOduzimanje provjeravamo zbrajanjem: **razlika + umanjitelj = umanjenik**.\nZbrajanje provjeravamo oduzimanjem: **zbroj \u2212 pribrojnik = drugi pribrojnik**.",
+    example: `${fmt(9e3)} \u2212 ${fmt(3456)} = ${fmt(5544)}, jer je ${fmt(5544)} + ${fmt(3456)} = **${fmt(9e3)}**`,
+    tip: "Ako provjera ne vrati prvi broj, negdje je pogre\u0161ka."
+  },
+  {
+    id: "slovoBroj",
+    topic: "jed",
+    title: "Slovo je broj",
+    rule: "U jednakosti **slovo** (x, n, a \u2026) zna\u010Di broj koji tra\u017Eimo. Rje\u0161ava se kao zadatak s kvadrati\u0107em: odlu\u010Di koja je radnja potrebna, pa izra\u010Dunaj. Obje strane jednakosti moraju imati **istu vrijednost**.",
+    example: `x + ${fmt(1250)} = ${fmt(4e3)}, pa je x = ${fmt(4e3)} \u2212 ${fmt(1250)} = **${fmt(2750)}**`,
+    tip: `Zamijeni slovo brojem: ${fmt(2750)} + ${fmt(1250)} = ${fmt(4e3)}. To\u010Dno!`
+  },
+  {
+    id: "objeStrane",
+    topic: "jed",
+    title: "Prvo izra\u010Dunaj stranu s ra\u010Dunom",
+    rule: "Ako je s jedne strane jednakosti **ra\u010Dun**, prvo ga izra\u010Dunaj. To je vrijednost cijele strane. Zatim tra\u017Ei nepoznati broj kao i prije.",
+    example: `x + ${fmt(1250)} = ${fmt(3e3)} + ${fmt(1e3)}, ${fmt(3e3)} + ${fmt(1e3)} = ${fmt(4e3)}, pa je x = ${fmt(4e3)} \u2212 ${fmt(1250)} = **${fmt(2750)}**`
+  },
+  {
+    id: "usporediIzraze",
+    topic: "nej",
+    title: "Usporedi izraze",
+    rule: "Prvo **izra\u010Dunaj** svaki izraz, pa usporedi dobivene brojeve. Znak <, = ili > stavlja se tek na kraju.",
+    example: `${fmt(4500)} + ${fmt(3200)} < ${fmt(9e3)} \u2212 ${fmt(1e3)}, jer je ${fmt(7700)} < ${fmt(8e3)}`,
+    tip: "Otvorena strana znaka uvijek gleda prema ve\u0107em broju."
+  },
+  {
+    id: "nejednadzba",
+    topic: "nej",
+    title: "Najmanji i najve\u0107i broj u nejednakosti",
+    rule: "Izra\u010Dunaj **granicu**. Znak < ili > granicu **ne uklju\u010Duje**. Prirodni brojevi su 1, 2, 3 \u2026\nKad x mora biti **ve\u0107i** od granice g, najmanji je **g + 1**. Kad mora biti **manji** od g, najve\u0107i je **g \u2212 1**.",
+    example: `x + ${fmt(2300)} > ${fmt(5e3)}, granica je ${fmt(2700)}, pa je najmanji x = **${fmt(2701)}**`,
+    tip: `Sam broj ${fmt(2700)} nije rje\u0161enje: ${fmt(2700)} + ${fmt(2300)} = ${fmt(5e3)}, a to nije ve\u0107e od ${fmt(5e3)}.`
   }
 ];
 var SKILL_REMINDER = {
@@ -1412,7 +2296,51 @@ var SKILL_REMINDER = {
   "niz:neighbours": "susjedi",
   "niz:numberLine": "pravac",
   "niz:fixed-1": "pravac",
-  "niz:fixed-2": "pravac"
+  "niz:fixed-2": "pravac",
+  "pzb:noCarry4": "zbrojStupci",
+  "pzb:carry4": "zbrojStupci",
+  "pzb:noCarryBig": "zbrojStupci",
+  "pzb:carryBig": "zbrojStupci",
+  "pzb:pickSum": "zbrojStupci",
+  "pzb:chain": "zbrojDevetke",
+  "pzb:fixed-1": "zbrojDevetke",
+  "pzb:fixed-2": "zbrojStupci",
+  "pzb:fixed-3": "zbrojStupci",
+  "poo:noBorrow4": "razlikaStupci",
+  "poo:borrow4": "razlikaStupci",
+  "poo:noBorrowBig": "razlikaStupci",
+  "poo:borrowBig": "razlikaStupci",
+  "poo:pickDiff": "razlikaStupci",
+  "poo:zeros": "razlikaNule",
+  "poo:fixed-1": "razlikaNule",
+  "poo:fixed-2": "razlikaStupci",
+  "poo:fixed-3": "razlikaNule",
+  "veza:addend": "nepoznatiClan",
+  "veza:minuend": "nepoznatiClan",
+  "veza:subtrahend": "nepoznatiClan",
+  "veza:fixed-1": "nepoznatiClan",
+  "veza:fixed-2": "nepoznatiClan",
+  "veza:fixed-3": "nepoznatiClan",
+  "veza:checkSub": "provjera",
+  "veza:checkAdd": "provjera",
+  "veza:verdict": "provjera",
+  "jed:xPlus": "slovoBroj",
+  "jed:plusX": "slovoBroj",
+  "jed:xMinus": "slovoBroj",
+  "jed:minusX": "slovoBroj",
+  "jed:pickRoot": "slovoBroj",
+  "jed:fixed-1": "slovoBroj",
+  "jed:fixed-2": "slovoBroj",
+  "jed:fixed-3": "slovoBroj",
+  "jed:bothSides": "objeStrane",
+  "nej:cmpExpr": "usporediIzraze",
+  "nej:fixed-1": "usporediIzraze",
+  "nej:pickIneq": "nejednadzba",
+  "nej:smallest": "nejednadzba",
+  "nej:largest": "nejednadzba",
+  "nej:howMany": "nejednadzba",
+  "nej:fixed-2": "nejednadzba",
+  "nej:fixed-3": "nejednadzba"
 };
 var theoryFor = (topic) => REMINDERS.filter((r) => r.topic === topic);
 function reminderFor(skill) {
@@ -1511,6 +2439,22 @@ ${c.answer}`,
     }
     hs = [know, calcStep];
   }
+  if (!hs && q.written) {
+    const { op, a, b: bb } = q.written, v = op === "+" ? a + bb : a - bb;
+    hs = [
+      {
+        title: `Potpi\u0161i brojeve i ${op === "+" ? "zbrajaj" : "oduzimaj"} zdesna.`,
+        text: `Jedinice idu ispod jedinica, desetice ispod desetica.
+${walk(op, a, bb).join("\n")}`
+      },
+      {
+        title: "Pro\u010Ditaj rezultat i provjeri.",
+        text: `${fmt(a)} ${op === "+" ? "+" : "\u2212"} ${fmt(bb)} = **${fmt(v)}**
+Provjera: ${checkText(op, a, bb)}.`,
+        visual: { type: "column", top: a, bottom: bb, op, result: v }
+      }
+    ];
+  }
   if (hs) {
   } else if (q.topic === "rijeci" && n !== null) hs = wordsSteps(n, name === "numToTiles" || name === "pickWords");
   else if (q.topic === "dek" && n !== null && name !== "decompose" && name !== "fillUnits")
@@ -1579,9 +2523,10 @@ function similar(q, rng) {
 }
 function buildLesson(q, r, rng) {
   const diagnosis = diagnose(q, r);
+  const column = diagnosis?.column ?? (q.body.kind === "column" ? columnCheck(q, r).firstWrong : -1);
   return {
     steps: [
-      { kind: "mistake", prompt: q.prompt, ...q.visual ? { visual: q.visual } : {}, your: responseText(q, r), correct: correctText(q), marks: diagnosis?.marks ?? [], diagnosis },
+      { kind: "mistake", prompt: q.prompt, ...q.visual ? { visual: q.visual } : {}, your: responseText(q, r), correct: correctText(q), marks: diagnosis?.marks ?? [], diagnosis, ...column >= 0 ? { column } : {} },
       ...howSteps(q),
       { kind: "reminder", reminder: reminderFor(q.skill) }
     ],
@@ -1613,6 +2558,8 @@ function validBody(b, r) {
       return allOf(b.items, isNum) && (b.dir === "asc" || b.dir === "desc") && allOf(r.picked, isNum);
     case "pv":
       return isNum(b.answer) && allOf(r.cells, isStr);
+    case "column":
+      return (b.op === "+" || b.op === "-") && allOf(b.rows, isNum) && b.rows.length === 2 && isNum(b.answer) && allOf(b.carries, (v) => v === null || isNum(v)) && allOf(r.digits, isStr) && allOf(r.carries, isStr) && r.digits.length === b.carries.length && r.carries.length === b.carries.length;
     default:
       return false;
   }
@@ -1681,6 +2628,7 @@ export {
   calcText,
   calcValue,
   check,
+  columnCheck,
   correctResponse,
   correctText,
   createRng,
@@ -1715,4 +2663,4 @@ export {
   words,
   zeroy
 };
-/* body hash 091ac219c0ff8d11 */
+/* body hash df55cee3a9f0d59f */

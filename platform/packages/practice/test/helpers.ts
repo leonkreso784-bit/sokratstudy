@@ -1,6 +1,7 @@
 import { UNITS } from '../src/units';
 import { createRng } from '../src/rng';
 import type { Question, Response } from '../src/question';
+import { correctResponse } from '../src/check';
 
 /** Every generator × seeds, as full questions (skill and topic set like buildRound does). */
 export function* allQuestions(seeds: number): Generator<Question> {
@@ -25,6 +26,11 @@ export function wrongResponse(q: Question): Response {
     case 'pv': {
       const d = String(b.answer).padStart(6, '0').split('');
       return { kind: 'pv', cells: [...d.slice(1), d[0]] };
+    }
+    case 'column': {
+      // The units digit one too high.
+      const ok = correctResponse(q) as Extract<Response, { kind: 'column' }>;
+      return { kind: 'column', digits: ok.digits.map((x, i) => (i === 0 ? String((Number(x) + 1) % 10) : x)), carries: ok.carries };
     }
   }
 }

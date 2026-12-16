@@ -123,7 +123,7 @@ test('škola: svaki oblik zadatka i svaka slika rješivi su dodirima', async ({ 
   test.setTimeout(240000);
   await S.udiUHub(page);
   const slucajevi = [
-    [0, 'mc'], [0, 'order'], [0, 'tiles'], [0, 'pv'], [0, 'compare'], [0, 'numberLine'], [0, 'digitCards'], [0, 'placeCards'], [0, 'big'], [1, 'calc']
+    [0, 'mc'], [0, 'order'], [0, 'tiles'], [0, 'pv'], [0, 'compare'], [0, 'numberLine'], [0, 'digitCards'], [0, 'placeCards'], [0, 'big'], [1, 'calc'], [2, 'compare'], [2, 'column']
   ];
   for (const [jedinica, ima] of slucajevi) {
     const sjeme = await S.nadjiSjeme(page, { jedinica, n: 5, ima });
@@ -142,6 +142,163 @@ test('škola: svaki oblik zadatka i svaka slika rješivi su dodirima', async ({ 
     await page.getByRole('button', { name: 'Početna' }).click();
     await page.waitForSelector('.vj-jedinica');
   }
+});
+
+test('škola: treća jedinica „Pisano zbrajanje i oduzimanje" se otvara, runda se rješava, teorija je tu', async ({ page }) => {
+  test.setTimeout(120000);
+  await S.udiUHub(page);
+  await expect(page.locator('.vj-jedinica')).toHaveCount(3);
+  await expect(page.locator('[data-jedinica="pisano-zbrajanje-oduzimanje"] .vj-jedinica-ime')).toHaveText('Pisano zbrajanje i oduzimanje');
+  const sjeme = await S.nadjiSjeme(page, { jedinica: 2, n: 5, ima: 'big' });
+  expect(sjeme, 'nema runde s računom u prvih 500 sjemena').not.toBeNull();
+  await S.postaviSjeme(page, sjeme);
+  const plan = await S.planRunde(page, { jedinica: 2, n: 5, sjeme });
+  await page.locator('[data-jedinica="pisano-zbrajanje-oduzimanje"]').click();
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('.vj-brojac')).toContainText('Zadatak ' + (i + 1) + ' od 5');
+    await S.unesi(page, plan[i], plan[i].tocan);
+    await page.getByRole('button', { name: 'Provjeri' }).click();
+    await expect(page.locator('.vj-povrat.je-tocno'), 'zadatak ' + (i + 1) + ' (' + plan[i].kind + ')').toBeVisible();
+    await iza(page, i === 4 ? 'Rezultat' : 'Dalje');
+  }
+  await expect(page.locator('#skola-page h1')).toContainText('5 od 5');
+  await page.getByRole('button', { name: 'Početna' }).click();
+  await page.locator('[data-teorija]').click();
+  for (const tema of ['pzb', 'poo', 'veza', 'jed', 'nej']) await expect(page.locator('[data-tema="' + tema + '"]')).toBeVisible();
+});
+
+test('škola: pisano zbrajanje u stupcima — tipkanje zdesna nalijevo, točan i kriv stupac, lekcija imenuje stupac', async ({ page }) => {
+  test.setTimeout(120000);
+  await S.udiUHub(page);
+  const sjeme = await S.nadjiSjeme(page, { jedinica: 2, n: 5, ima: 'column', prvih: 2 });
+  expect(sjeme, 'nema runde kojoj su prva dva zadatka u stupcima (prvih 500 sjemena)').not.toBeNull();
+  await S.postaviSjeme(page, sjeme);
+  const plan = await S.planRunde(page, { jedinica: 2, n: 5, sjeme });
+  await page.locator('[data-jedinica="pisano-zbrajanje-oduzimanje"]').click();
+
+  // 1) rešetka: skupina s natpisom, fokus na jedinicama, nema sistemske tipkovnice, stane na ekran bez vodoravnog klizača
+  const mreza = page.locator('.vj-pitanje .vj-stupci');
+  await expect(mreza).toBeVisible();
+  await expect(mreza).toHaveAttribute('role', 'group');
+  await expect(mreza).toHaveAttribute('aria-label', 'Pisano računanje u stupcima');
+  const w = plan[0].tocan.digits.length;
+  await expect(page.locator('.vj-polje--stupac')).toHaveCount(w);
+  await expect(page.locator('.vj-polje--bilj')).toHaveCount(w);
+  await expect(page.locator('.vj-polje--stupac[data-i="0"]')).toHaveClass(/je-aktivno/);
+  await expect(page.locator('.vj-polje--stupac[data-i="0"]')).toHaveAttribute('aria-label', 'jedinice, rezultat: prazno');
+  await expect(page.locator('#skola-page input, #skola-page textarea, #skola-page [contenteditable]')).toHaveCount(0);
+  const mjere = await page.evaluate(() => ({
+    klizac: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    najuze: Math.min(...[...document.querySelectorAll('.vj-polje--stupac')].map((e) => e.getBoundingClientRect().width)),
+  }));
+  expect(mjere.klizac, 'rešetka ne smije stvoriti vodoravni klizač').toBeLessThanOrEqual(0);
+  expect(mjere.najuze, 'ćelija rezultata je najmanje 36 px').toBeGreaterThanOrEqual(35.5);
+
+  // cijelo pitanje (naslov, rešetka, cijeli brojčanik) stoji iznad ljepljive ploče bez skrolanja, i na 375 × 667 i na 320 × 568
+  for (const [sirina, visina] of [[375, 667], [320, 568]]) {
+    await page.setViewportSize({ width: sirina, height: visina });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const kutije = await page.evaluate(() => {
+      const ploca = document.querySelector('.vj-ploca').getBoundingClientRect();
+      return { ploca: ploca.top, vh: window.innerHeight, sy: window.scrollY,
+        tipke: [...document.querySelectorAll('.vj-brojcanik .vj-tipka')].map((k) => { const r = k.getBoundingClientRect(); return { t: r.top, b: r.bottom, h: r.height }; }) };
+    });
+    expect(kutije.tipke).toHaveLength(11);
+    for (const k of kutije.tipke) {
+      expect(k.t, sirina + ': tipka ispod gornjeg ruba').toBeGreaterThanOrEqual(0);
+      expect(k.b, sirina + ': tipka ispod ljepljive ploče (' + k.b + ' > ' + kutije.ploca + ')').toBeLessThanOrEqual(kutije.ploca + 0.5);
+      expect(k.b, sirina + ': tipka izvan ekrana').toBeLessThanOrEqual(kutije.vh);
+      expect(k.h, sirina + ': tipka niža od 44 px').toBeGreaterThanOrEqual(43.5);
+    }
+  }
+  await page.setViewportSize({ width: 375, height: 667 });
+
+  // 2) zadatak 1: samo brojčanik, bez dodirivanja polja; fokus sam ide ulijevo; jedna bilješka (prijenos/posudba) upisana dodirom
+  const t = plan[0].tocan;
+  const upisano = t.digits.filter((d) => d !== '');
+  for (let p = 0; p < upisano.length; p++) {
+    await expect(page.locator('.vj-polje--stupac[data-i="' + p + '"]')).toHaveClass(/je-aktivno/);
+    await page.locator('.vj-brojcanik .vj-tipka', { hasText: new RegExp('^' + upisano[p] + '$') }).click();
+    await expect(page.locator('.vj-polje--stupac[data-i="' + p + '"]')).toHaveText(upisano[p]);
+  }
+  const bilj = t.carries.findIndex((c) => c !== '');
+  if (bilj >= 0) {
+    await page.locator('.vj-polje--bilj[data-i="' + (w + bilj) + '"]').click();
+    await expect(page.locator('.vj-polje--bilj[data-i="' + (w + bilj) + '"]')).toHaveClass(/je-aktivno/);
+    await page.locator('.vj-brojcanik .vj-tipka', { hasText: new RegExp('^' + t.carries[bilj] + '$') }).click();
+    await expect(page.locator('.vj-polje--bilj[data-i="' + (w + bilj) + '"]')).toHaveText(t.carries[bilj]);
+    await expect(page.locator('.vj-polje--stupac[data-i="' + bilj + '"]')).toHaveClass(/je-aktivno/);   // fokus se vraća na znamenku ispod bilješke
+  }
+  await page.getByRole('button', { name: 'Provjeri' }).click();
+  await expect(page.locator('.vj-povrat.je-tocno')).toContainText('Točno!');
+  await expect(page.locator('.vj-polje--stupac.je-tocno')).toHaveCount(w);
+  await expect(page.locator('.vj-polje--stupac.je-krivo')).toHaveCount(0);
+  await iza(page, 'Dalje');
+
+  // 3) tipkovnica na računalu: strelica gore ide u bilješku, ⌫ briše, Delete isto, znamenke upisuju
+  await expect(page.locator('.vj-brojac')).toContainText('Zadatak 2 od 5');
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('.vj-polje--bilj[data-i="' + (plan[1].tocan.digits.length) + '"]')).toHaveClass(/je-aktivno/);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.vj-polje--stupac[data-i="1"]')).toHaveClass(/je-aktivno/);
+  await page.keyboard.press('7');
+  await expect(page.locator('.vj-polje--stupac[data-i="1"]')).toHaveText('7');
+  await page.keyboard.press('Backspace');
+  await expect(page.locator('.vj-polje--stupac[data-i="1"]')).toHaveText('');
+
+  // 4) zadatak 2: kriva znamenka desetica → samo taj stupac je označen, ostali su točni; poruka „Točno je", ne crveno
+  await S.unesi(page, plan[1], plan[1].kriv);
+  await page.getByRole('button', { name: 'Provjeri' }).click();
+  const w2 = plan[1].tocan.digits.length;
+  await expect(page.locator('.vj-povrat.je-netocno')).toContainText('Točno je:');
+  await expect(page.locator('.vj-polje--stupac.je-krivo')).toHaveCount(1);
+  await expect(page.locator('.vj-polje--stupac[data-i="1"]')).toHaveClass(/je-krivo/);
+  await expect(page.locator('.vj-polje--stupac.je-tocno')).toHaveCount(w2 - 1);
+  await expect(page.locator('.vj-polje--stupac[data-i="1"]')).toHaveAttribute('aria-label', /^desetice, rezultat: \d, netočno$/);
+  const boja = await page.locator('.vj-polje--stupac[data-i="1"]').evaluate((e) => getComputedStyle(e).backgroundColor);
+  const [r, g, b] = boja.match(/\d+(\.\d+)?/g).map(Number);
+  expect(r > 200 && g < 90 && b < 90, 'kriva ćelija se ne smije bojati alarmno crveno (' + boja + ')').toBe(false);
+
+  // 5) lekcija: tvoj račun s istim stupcem označenim, dijagnoza imenuje stupac desetica
+  await page.getByRole('button', { name: 'Objasni mi' }).click();
+  await expect(page.locator('.vj-oznaka-koraka')).toHaveText('Tvoja greška');
+  const prikaz = page.locator('.vj-stupci.je-prikaz');
+  await expect(prikaz).toBeVisible();
+  await expect(prikaz.locator('.vj-stupci-rez.je-krivo')).toHaveCount(1);
+  await expect(prikaz.locator('.vj-stupci-rez.je-krivo')).toHaveAttribute('data-p', '1');
+  await expect(prikaz.locator('.je-stupac')).not.toHaveCount(0);
+  for (const e of await prikaz.locator('.je-stupac').all()) await expect(e).toHaveAttribute('data-p', '1');
+  await expect(page.locator('.vj-dijagnoza')).toContainText('desetica');
+  // na kraju skrola kartica dijagnoze je cijela iznad ljepljivog „Dalje"
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, document.documentElement.scrollHeight); });
+  await page.waitForTimeout(250);
+  const kraj = await page.evaluate(() => ({ kartica: document.querySelector('.vj-dijagnoza').getBoundingClientRect().bottom, traka: document.querySelector('.vj-dno').getBoundingClientRect().top }));
+  expect(kraj.kartica, 'kartica dijagnoze ostaje ispod trake „Dalje"').toBeLessThanOrEqual(kraj.traka + 0.5);
+  let korak = 0;
+  while (!(await page.locator('.vj-pitanje').count()) && korak++ < 8) await page.locator('[data-lekcija-dalje]').click();
+  await expect(page.locator('.vj-oznaka-koraka')).toHaveText('Sad ti!');
+
+  // „Sad ti!" je nov račun u stupcima, rješiv istim sučeljem
+  const sadTi = await S.planSadTi(page, { jedinica: 2, n: 5, sjeme, i: 1, odgovor: plan[1].kriv });
+  expect(sadTi.kind).toBe('column');
+  await S.unesi(page, sadTi, sadTi.tocan, { biljeske: true });
+  await page.getByRole('button', { name: 'Provjeri' }).click();
+  await expect(page.locator('.vj-povrat.je-tocno')).toBeVisible();
+  await iza(page, 'Gotovo');
+  await expect(page.locator('.vj-brojac')).toContainText('Zadatak 2 od 5');
+  await expect(page.locator('.vj-polje--stupac[data-i="1"]')).toHaveClass(/je-krivo/);
+  await iza(page, 'Dalje');
+
+  // zadatci 3–5: točno (uz sve bilješke gdje je račun u stupcima); sažetak pokazuje račun s pogrešnim stupcem
+  for (let i = 2; i < 5; i++) {
+    await S.unesi(page, plan[i], plan[i].tocan, { biljeske: true });
+    await page.getByRole('button', { name: 'Provjeri' }).click();
+    await expect(page.locator('.vj-povrat.je-tocno'), 'zadatak ' + (i + 1) + ' (' + plan[i].kind + ')').toBeVisible();
+    await iza(page, i === 4 ? 'Rezultat' : 'Dalje');
+  }
+  await expect(page.locator('#skola-page h1')).toContainText('4 od 5');
+  await expect(page.locator('.vj-greska .vj-stupci.je-prikaz .vj-stupci-rez.je-krivo')).toHaveCount(1);
 });
 
 test('škola: mete su najmanje 48 px, a unos nikad ne otvara sistemsku tipkovnicu', async ({ page }) => {
