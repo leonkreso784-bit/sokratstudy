@@ -48,7 +48,7 @@ export interface Deps {
   };
 }
 
-type Vars = { Variables: { accountId: string; tokenHash: string; merlinEnabled: boolean; viaStudy: boolean; cid: string } };
+type Vars = { Variables: { accountId: string; tokenHash: string; merlinEnabled: boolean; viaStudy: boolean; cid: string; studyExp: number | null } };
 
 export const WEB_ORIGINS = ['https://sokrat.sokrat-api.workers.dev', 'https://www.sokratstudy.com'];
 /** Only added when the Worker var DEV_CORS is "1" (local development). */
@@ -97,6 +97,7 @@ export function createApp(deps: Deps) {
     let viaStudy = false;
     let sub: string | null = null;
     let cid = 'first-party';
+    let studyExp: number | null = null;
     if (token.startsWith(SESSION_PREFIX)) {
       // Our own short-lived token. It can never renew itself: /v1/session wants the Supabase token.
       const key = deps.sessionKey?.(c);
@@ -104,7 +105,7 @@ export function createApp(deps: Deps) {
       if (s) ({ sub, cid } = s);
     } else if (looksLikeJwt(token)) {
       const v = study.verifyClaims ? await study.verifyClaims(token) : null;
-      if (v) ({ sub, cid } = v);
+      if (v) ({ sub, cid, exp: studyExp } = v);
       else if (!study.verifyClaims) sub = await study.verify(token);
     }
     if (sub) {
@@ -142,6 +143,7 @@ export function createApp(deps: Deps) {
     c.set('merlinEnabled', row.merlin_enabled);
     c.set('viaStudy', viaStudy);
     c.set('cid', cid);
+    c.set('studyExp', studyExp);
     await next();
   };
 
@@ -158,7 +160,10 @@ export function createApp(deps: Deps) {
     if (!c.get('viaStudy')) return c.json({ error: 'study_account' }, 403);
     const [row] = await deps.db(c).query<{ study_user_id: string | null }>('SELECT study_user_id FROM account WHERE id = $1', [c.get('accountId')]);
     if (!row?.study_user_id) return c.json({ error: 'unauthorized' }, 401);
-    return c.json(await issueSessionToken(key, row.study_user_id, c.get('cid')));
+    // Only a Supabase token with a known expiry, still valid now (no leeway), can be exchanged.
+    const studyExp = c.get('studyExp');
+    if (studyExp === null || studyExp * 1000 <= Date.now()) return c.json({ error: 'unauthorized' }, 401);
+    return c.json(await issueSessionToken(key, row.study_user_id, c.get('cid'), Date.now(), studyExp));
   });
 
   app.get('/v1/status', (c) => c.json({ ok: true }));

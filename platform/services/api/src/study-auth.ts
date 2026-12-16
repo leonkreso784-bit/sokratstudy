@@ -32,7 +32,7 @@ export interface StudyVerifier {
   /** The Supabase user id (`sub`) for a valid token, otherwise null. */
   verify(token: string): Promise<string | null>;
   /** Like verify, but also the OAuth client id ("first-party" for the site's own login). */
-  verifyClaims?(token: string): Promise<{ sub: string; cid: string } | null>;
+  verifyClaims?(token: string): Promise<{ sub: string; cid: string; exp: number } | null>;
 }
 
 /** Cheap shape test: three non-empty dot separated base64url parts. Session tokens never contain a dot. */
@@ -86,7 +86,7 @@ export function createStudyVerifier(opts: StudyVerifierOptions = {}): StudyVerif
     return keys.byKid.get(kid) ?? null;
   }
 
-  async function check(token: string): Promise<{ sub: string; cid: string } | null> {
+  async function check(token: string): Promise<{ sub: string; cid: string; exp: number } | null> {
     {
       try {
         const parts = token.split('.');
@@ -124,7 +124,7 @@ export function createStudyVerifier(opts: StudyVerifierOptions = {}): StudyVerif
           return null;
         }
         return typeof payload.sub === 'string' && payload.sub.length > 0
-          ? { sub: payload.sub, cid: typeof cid === 'string' ? cid : 'first-party' }
+          ? { sub: payload.sub, cid: typeof cid === 'string' ? cid : 'first-party', exp: payload.exp }
           : null;
       } catch {
         // JWKS unreachable or malformed input: not verified.
