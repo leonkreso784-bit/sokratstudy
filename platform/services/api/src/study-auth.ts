@@ -104,15 +104,20 @@ export function createStudyVerifier(opts: StudyVerifierOptions = {}): StudyVerif
         if (payload.iss !== issuer) return null;
         if (typeof payload.exp !== 'number' || payload.exp + LEEWAY_S < now() / 1000) return null;
         if (typeof payload.nbf === 'number' && payload.nbf - LEEWAY_S > now() / 1000) return null;
-        // Accepted: tokens issued to OUR OAuth clients (web app, phone app), and first-party sokratstudy.com sessions,
-        // which carry aud "authenticated" and no client_id (Leon's own login; same power as the password itself).
-        // Refused: tokens issued to any OTHER OAuth client. Supabase's DCR is open, so a third-party app the student
-        // signed in to must not read their Merlin data here. Rejections log claim NAMES only, never values.
+        // Accepted, as explicit branches:
+        //  1. An OAuth token: client_id is present and is one of OUR clients (web app, phone app).
+        //  2. A token with no client_id whose aud is one of our client ids.
+        //  3. First-party sokratstudy.com session (Leon's own login): aud "authenticated", no client_id, and a
+        //     session_id claim, which Supabase writes into every user session token.
+        // Refused: any token with a client_id that is not ours. Supabase's DCR is open, so a third-party app the
+        // student signed in to must not read their Merlin data here. Rejections log claim NAMES only, never values.
         const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
         const cid = payload.client_id;
-        const ours = (typeof cid === 'string' && clientIds.includes(cid)) || aud.some((a) => typeof a === 'string' && clientIds.includes(a));
-        const firstParty = cid === undefined && aud.includes('authenticated');
-        if (!ours && !firstParty) {
+        let ours: boolean;
+        if (cid !== undefined) ours = typeof cid === 'string' && clientIds.includes(cid);
+        else if (aud.some((a) => typeof a === 'string' && clientIds.includes(a))) ours = true;
+        else ours = aud.includes('authenticated') && typeof payload.session_id === 'string' && payload.session_id.length > 0;
+        if (!ours) {
           console.error('study token: not our client', Object.keys(payload).sort().join(','));
           return null;
         }

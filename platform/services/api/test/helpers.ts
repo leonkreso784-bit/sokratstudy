@@ -8,13 +8,13 @@ import type { StudyVerifier } from '../src/study-auth';
 /** A fixed test key: 32 bytes, base64. */
 export const TEST_KEK = Buffer.alloc(32, 7).toString('base64');
 
-export async function setup(courseIds = ['fmtu-pi-m1', 'fmtu-te2-m1'], opts: { invitesRequired?: boolean; merlinFetch?: FetchFn; kek?: string | null; study?: StudyVerifier } = {}) {
+export async function setup(courseIds = ['fmtu-pi-m1', 'fmtu-te2-m1'], opts: { invitesRequired?: boolean; merlinFetch?: FetchFn; kek?: string | null; study?: StudyVerifier; internalSecret?: string; devCors?: boolean } = {}) {
   const pg = new PGlite();
   // Every migration in order, as production gets them.
   const dir = new URL('../migrations/', import.meta.url);
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) await pg.exec(readFileSync(new URL(f, dir), 'utf8'));
   const db: Db = { query: async <T>(q: string, p: unknown[] = []) => (await pg.query<T>(q, p)).rows };
-  const app = createApp({ db: () => db, courseIds: async () => new Set(courseIds), invitesRequired: () => !!opts.invitesRequired, ...(opts.study ? { study: opts.study } : {}),
+  const app = createApp({ db: () => db, courseIds: async () => new Set(courseIds), invitesRequired: () => !!opts.invitesRequired, ...(opts.study ? { study: opts.study } : {}), internalDeleteSecret: () => opts.internalSecret, devCors: () => !!opts.devCors,
     merlin: {
       kek: () => (opts.kek === null ? undefined : (opts.kek ?? TEST_KEK)),
       sitting: () => '1',
@@ -22,10 +22,10 @@ export async function setup(courseIds = ['fmtu-pi-m1', 'fmtu-te2-m1'], opts: { i
       gapMs: 0,
     },
   });
-  const call = async (method: string, path: string, body?: unknown, token?: string) => {
+  const call = async (method: string, path: string, body?: unknown, token?: string, extra?: Record<string, string>) => {
     const res = await app.request(path, {
       method,
-      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(extra ?? {}) },
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
     const text = await res.text();

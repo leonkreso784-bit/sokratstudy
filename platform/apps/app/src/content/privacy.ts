@@ -90,7 +90,7 @@ const HR: Policy = {
         {
           ul: [
             'Link i ključ čuvaju se šifrirani (AES-256). Ključ za šifriranje nije u bazi podataka, nego samo u tajnim postavkama poslužitelja. Nikad ih ne vraćamo ni prikazujemo, ni tebi ni drugima.',
-            'Poslužitelj iz Merlina samo čita: rokove te popis kolegija, fakultet i studij. Ništa ne šalje u Merlin i ne preuzima datoteke, poruke ni ocjene.',
+            'Naš poslužitelj iz Merlina samo čita: rokove te popis kolegija, fakultet i studij. Ništa ne šalje u Merlin i ne preuzima datoteke, poruke ni ocjene. Sam pristupni ključ dopušta i više; tu granicu postavlja naš kod, koji poziva samo Merlinove funkcije za čitanje.',
             'Spremamo samo rezultate: rokove (predmet, naslov, vrijeme roka, poveznica) i Moj studij (sveučilište, fakultet, studij, kolegiji).',
             'Popis grupa za kolokvij: ako ga nastavnik objavi u Merlinu, poslužitelj ga pročita samo u memoriji da u njemu nađe tvoje ime i spremi tvoju grupu, vrijeme i dvoranu. Sama datoteka i imena drugih studenata nikad se ne spremaju ni bilježe.',
             'Lozinku za AAI@EduHr nikad ne vidimo ni ne čuvamo.',
@@ -316,7 +316,7 @@ const EN: Policy = {
         {
           ul: [
             'The link and key are stored encrypted (AES-256). The encryption key is not in the database, only in the server’s secret settings. We never return or show them, to you or anyone else.',
-            'The server only reads from Merlin: deadlines and the list of courses, faculty and programme. It sends nothing to Merlin and does not download files, messages or grades.',
+            'Our server only reads from Merlin: deadlines and the list of courses, faculty and programme. It sends nothing to Merlin and does not download files, messages or grades. The access key itself would allow more; this limit is set by our code, which only calls Merlin\'s read functions.',
             'We keep only the results: deadlines (course, title, due time, link) and Moj studij (university, faculty, programme, courses).',
             'Exam group lists: if a teacher posts one in Merlin, the server reads it in memory only, to find your name and keep your group, time and room. The file itself and other students’ names are never stored or logged.',
             'We never see or keep your AAI@EduHr password.',

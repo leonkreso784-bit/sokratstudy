@@ -29,6 +29,10 @@ export interface Deps {
   invitesRequired?: (c: Context) => boolean;
   /** Verifies Sokrat Study (Supabase) access tokens. Defaults to the real issuer with the global fetch. */
   study?: StudyVerifier;
+  /** True when localhost:5173 may call the API (Worker var DEV_CORS = "1"). Never in production. */
+  devCors?: (c: Context) => boolean;
+  /** Shared secret for POST /internal/account/delete (Worker secret INTERNAL_DELETE_SECRET). Unset: the route answers 503. */
+  internalDeleteSecret?: (c: Context) => string | undefined;
   /** Cloud Merlin sync. Without a key (Worker secret MERLIN_KEK) the Merlin routes answer 503. */
   merlin?: {
     kek: (c: Context) => string | undefined;
@@ -43,7 +47,9 @@ export interface Deps {
 
 type Vars = { Variables: { accountId: string; tokenHash: string; merlinEnabled: boolean; viaStudy: boolean } };
 
-export const WEB_ORIGINS = ['https://sokrat.sokrat-api.workers.dev', 'https://www.sokratstudy.com', 'http://localhost:5173'];
+export const WEB_ORIGINS = ['https://sokrat.sokrat-api.workers.dev', 'https://www.sokratstudy.com'];
+/** Only added when the Worker var DEV_CORS is "1" (local development). */
+export const DEV_ORIGIN = 'http://localhost:5173';
 
 const ip = (c: Context) => c.req.header('cf-connecting-ip') ?? 'local';
 
@@ -54,7 +60,7 @@ export function createApp(deps: Deps) {
   // The Sokrat web app (apps/web, served at /app/ on the site) calls this API from another origin. Bearer tokens, no
   // cookies, so no credentials. The phone app sends no Origin and is unaffected.
   app.use('*', cors({
-    origin: (o) => (WEB_ORIGINS.includes(o) ? o : null),
+    origin: (o, c) => (WEB_ORIGINS.includes(o) || (o === DEV_ORIGIN && deps.devCors?.(c) === true) ? o : null),
     allowMethods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowHeaders: ['Authorization', 'Content-Type'],
     maxAge: 86400,
@@ -239,6 +245,23 @@ export function createApp(deps: Deps) {
 
   app.delete('/v1/account', auth, async (c) => {
     await deps.db(c).query('DELETE FROM account WHERE id = $1', [c.get('accountId')]);
+    return c.body(null, 204);
+  });
+
+  // Called by the Supabase Edge Function delete-account, never by a browser. Erases exactly what DELETE /v1/account
+  // erases (the account row; every Merlin table cascades from it), found by the Sokrat Study user id.
+  app.post('/internal/account/delete', async (c) => {
+    const secret = deps.internalDeleteSecret?.(c);
+    if (!secret) return c.json({ error: 'unavailable' }, 503);
+    const given = c.req.header('x-internal-secret') ?? '';
+    // Compare SHA-256 digests so the comparison is constant-time and independent of the lengths.
+    const [a, b] = await Promise.all([sha256Hex(given), sha256Hex(secret)]);
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    if (diff !== 0 || a.length !== b.length) return c.json({ error: 'unauthorized' }, 401);
+    const body = await c.req.json().catch(() => null) as { sub?: unknown } | null;
+    if (!body || typeof body.sub !== 'string' || body.sub.length === 0 || body.sub.length > 200) throw new BadRequest('sub');
+    await deps.db(c).query('DELETE FROM account WHERE study_user_id = $1', [body.sub]);
     return c.body(null, 204);
   });
 

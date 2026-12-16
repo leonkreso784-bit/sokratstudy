@@ -12,13 +12,16 @@ export type Reply = { status: number; body: unknown };
 const MAX_BODY = Math.ceil((MAX_PDF_BYTES * 4) / 3) + 4096;
 export { MAX_BODY };
 
+/** A PDF that takes longer than this to parse is abandoned (a hostile or broken file must not pin the CPU). */
+export const PARSE_TIMEOUT_MS = 20_000;
+
 const sameSecret = (given: string, secret: string) => {
   const a = Buffer.from(given);
   const b = Buffer.from(secret);
   return a.length === b.length && timingSafeEqual(a, b);
 };
 
-export async function handle(method: string, path: string, auth: string | undefined, raw: string, secret: string): Promise<Reply> {
+export async function handle(method: string, path: string, auth: string | undefined, raw: string, secret: string, timeoutMs = PARSE_TIMEOUT_MS): Promise<Reply> {
   if (method === 'GET' && path === '/health') return { status: 200, body: { ok: true } };
   if (method !== 'POST' || path !== '/read') return { status: 404, body: { error: 'not_found' } };
   if (!secret || !auth?.startsWith('Bearer ') || !sameSecret(auth.slice(7), secret)) return { status: 401, body: { error: 'unauthorized' } };
@@ -34,7 +37,11 @@ export async function handle(method: string, path: string, auth: string | undefi
   }
   let bytes: Uint8Array | null = new Uint8Array(Buffer.from(req.pdf, 'base64'));
   if (bytes.length === 0 || bytes.length > MAX_PDF_BYTES) return { status: 200, body: { unreadable: true } };
-  const result = await readSitting(bytes, { firstName: req.firstName, lastName: req.lastName });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<'timeout'>((resolve) => { timer = setTimeout(() => resolve('timeout'), timeoutMs); });
+  const result = await Promise.race([readSitting(bytes, { firstName: req.firstName, lastName: req.lastName }), timeout]);
+  clearTimeout(timer);
   bytes = null;
+  if (result === 'timeout') return { status: 504, body: { error: 'timeout' } };
   return { status: 200, body: result };
 }

@@ -12,6 +12,10 @@ export interface Env {
   INVITES_REQUIRED?: string;
   /** Cloud Merlin: AES-256 key, base64 of 32 random bytes (wrangler secret put MERLIN_KEK). */
   MERLIN_KEK?: string;
+  /** Shared secret for POST /internal/account/delete (wrangler secret put INTERNAL_DELETE_SECRET). */
+  INTERNAL_DELETE_SECRET?: string;
+  /** "1" lets http://localhost:5173 call the API (local dev only). */
+  DEV_CORS?: string;
   /** "1" turns on Tvoj termin (group-list PDFs). Needs Workers Paid for pdf.js CPU. */
   MERLIN_SITTING?: string;
   /** Railway pdf-reader (services/pdf-reader): its URL (var) and shared secret (secret). Both set: PDFs are read there. */
@@ -43,6 +47,8 @@ const app = createApp({
   ipLimit: (c: Context) => (c.env as Env).RL_IP,
   accountLimit: (c: Context) => (c.env as Env).RL_ACCOUNT,
   invitesRequired: (c: Context) => (c.env as Env).INVITES_REQUIRED === '1',
+  devCors: (c: Context) => (c.env as Env).DEV_CORS === '1',
+  internalDeleteSecret: (c: Context) => (c.env as Env).INTERNAL_DELETE_SECRET,
   merlin: { kek: (c: Context) => (c.env as Env).MERLIN_KEK },
 });
 

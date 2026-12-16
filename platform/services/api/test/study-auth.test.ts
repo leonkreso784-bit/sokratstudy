@@ -30,7 +30,12 @@ describe('study token verification', () => {
     // Another app's token with the generic Supabase audience must not work here (open DCR).
     expect(await v.verify(await sign(k, goodClaims({ aud: 'authenticated', client_id: 'someone-elses-app' })))).toBeNull();
     // A first-party sokratstudy.com session (no client_id) is accepted; another OAuth client's token is not.
-    expect(await v.verify(await sign(k, goodClaims({ aud: 'authenticated', client_id: undefined })))).toBe('user-1');
+    expect(await v.verify(await sign(k, goodClaims({ aud: 'authenticated', client_id: undefined, session_id: 'sess-1' })))).toBe('user-1');
+    // First-party needs a session_id; without it a token with no client_id is refused.
+    expect(await v.verify(await sign(k, goodClaims({ aud: 'authenticated', client_id: undefined })))).toBeNull();
+    expect(await v.verify(await sign(k, goodClaims({ aud: 'authenticated', client_id: undefined, session_id: '' })))).toBeNull();
+    // A foreign client_id is refused even with a session_id.
+    expect(await v.verify(await sign(k, goodClaims({ aud: 'authenticated', client_id: 'someone-elses-app', session_id: 'sess-1' })))).toBeNull();
     expect(await v.verify(await sign(k, goodClaims({ aud: 'authenticated', client_id: 'fe49bcb1-0026-4aba-a0e5-baced50ea738' })))).toBe('user-1');
     expect(await v.verify(await sign(k, goodClaims({ aud: undefined, client_id: undefined })))).toBeNull();
     expect(await v.verify(await sign(k, goodClaims({ sub: '' })))).toBeNull();
