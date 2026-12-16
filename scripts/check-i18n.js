@@ -114,6 +114,36 @@ if (fs.existsSync(DICT_PUT)) {
   console.log('[check:i18n] ⚠️ js/i18n.js ne postoji — presuda „ključ bez rječnika" preskočena.');
 }
 
+// ── Jezična polja rječnika (issue #65) ─────────────────────────────────────────────────
+// `en` i `hr` su obvezni; dodatni jezici (`it`, kasnije `de`) su NEOBVEZNI po ključu — ključ
+// bez njih pada na engleski (`t()` u `js/i18n.js`). Pravilo je jedno: polje smije FALIRATI, ali
+// ako postoji, ne smije biti PRAZNO (prazan niz = prazan ekran za korisnika tog jezika) ni
+// ne-niz. Nepoznata šifra jezika (tipfeler `ti`, `iy`) je također nalaz. Ovo se NE broji u
+// osnovicu: dug ne postoji, pa nema što čuvati — svaki nalaz ruši odmah.
+const JEZICI_OBVEZNI = ['en', 'hr'];
+const JEZICI_NEOBVEZNI = ['it'];
+const nalaziJezika = [];
+if (fs.existsSync(DICT_PUT)) {
+  const izvor = fs.readFileSync(DICT_PUT, 'utf8');
+  const od = izvor.indexOf('const DICT = {');
+  const doKraja = izvor.indexOf('\n  };', od);
+  if (od >= 0 && doKraja > od) {
+    let rjecnik = null;
+    try { rjecnik = require('vm').runInNewContext('(' + izvor.slice(od + 'const DICT = '.length, doKraja + 4) + ')'); }
+    catch (e) { nalaziJezika.push('rječnik se ne da pročitati (' + e.message + ')'); }
+    for (const [kljuc, unos] of Object.entries(rjecnik || {})) {
+      for (const j of JEZICI_OBVEZNI) {
+        if (typeof unos[j] !== 'string') nalaziJezika.push(kljuc + ': obvezni jezik „' + j + '" nije niz');
+      }
+      for (const j of Object.keys(unos)) {
+        if (JEZICI_OBVEZNI.includes(j)) continue;
+        if (!JEZICI_NEOBVEZNI.includes(j)) nalaziJezika.push(kljuc + ': nepoznat jezik „' + j + '"');
+        else if (typeof unos[j] !== 'string' || unos[j].trim() === '') nalaziJezika.push(kljuc + ': „' + j + '" je prazan (smije faliti, ne smije biti prazan)');
+      }
+    }
+  }
+}
+
 // Kućni helperi „ključ (+ rezerva)" — IZMJERENO u js/ 2026-09-17 (F3/2 cigla 4b), ne po sjećanju:
 // `t` · `mt` (my-materials, mail-admin) · `tt` (sokrat-confirm) · `pt` (profile) · `at` (auth) ·
 // `ct` (image-crop) · `tr` (flashcards, fill-blanks, quiz, odjava, offline-store) · `T` (consent) ·
@@ -639,6 +669,13 @@ if (ISPISI_SVE) {
   for (const n of nalazi) {
     console.log('  ' + n.datoteka + ':' + n.redak + '  [' + n.vrsta + ']  "' + n.tekst + '"');
   }
+}
+
+if (nalaziJezika.length) {
+  console.error('\n[check:i18n] ✗ jezična polja rječnika (' + nalaziJezika.length + '):');
+  for (const n of nalaziJezika.slice(0, 20)) console.error('    ' + n);
+  if (nalaziJezika.length > 20) console.error('    … (' + (nalaziJezika.length - 20) + ' više)');
+  process.exit(1);
 }
 
 if (ZA_UPDATE) {

@@ -5,15 +5,33 @@
 // Korištenje:
 //   - statički HTML: <span data-i18n="nav.flashcards">Flashcards</span>  → applyTranslations() postavi tekst
 //   - iz JS-a: t('quiz.correct')  → vrati string na trenutnom jeziku (fallback en → ključ)
-//   - prebacivanje: setUiLang('hr'|'en') ili setUiLangForSubject(subjectId)
+//   - prebacivanje: setUiLang('hr'|'en'|'it') ili setUiLangForSubject(subjectId)
 //
 // Engine sadržaja se NE dira. Default je 'en' → EN iskustvo nepromijenjeno.
+//
+// JEZICI (issue #65): popis `LANGS` niže je JEDINI izvor „koji jezici sučelja postoje".
+// `en` i `hr` su obvezni na svakom ključu; ostali (`it`, kasnije `de`) su NEOBVEZNO polje —
+// ključ bez njega pada na `en`, pa na `hr`, a nikad ne ostaje prazan. Šifre koje boot.js
+// zna prije prvog crtanja (`JEZICI`) moraju biti isti popis (čuva `tests/unit/jezik-boot.test.js`).
 
 (function () {
   'use strict';
 
-  // ---- Rječnik (en je izvor; hr je prijevod). Ključevi su točkasti za grupiranje. ----
-  /** @type {Record<string, { en: string, hr: string }>} */
+  // ---- Jezici sučelja. Redoslijed = redoslijed u izborniku. `beta` = nacrt, čeka recenziju. ----
+  /** @type {ReadonlyArray<{ code: string, name: string, beta?: boolean }>} */
+  const LANGS = [
+    { code: 'hr', name: 'Hrvatski' },
+    { code: 'en', name: 'English' },
+    { code: 'it', name: 'Italiano', beta: true },
+  ];
+  const CODES = LANGS.map(function (l) { return l.code; });
+  /** @param {unknown} v */
+  const isLang = function (v) { return typeof v === 'string' && CODES.indexOf(v) >= 0; };
+  // Kojim redom se traži prijevod kad trenutni jezik nema ključ (iza samog jezika).
+  const FALLBACK = ['en', 'hr'];
+
+  // ---- Rječnik (en je izvor; hr je prijevod; ostali jezici su neobvezni). Ključevi su točkasti za grupiranje. ----
+  /** @type {Record<string, { en: string, hr: string, it?: string }>} */
   const DICT = {
     // Study navigacija (tabovi) + home kartice
     'nav.home': { en: 'Home', hr: 'Početna' },
@@ -712,7 +730,7 @@
     'oauth.denied': { en: 'Not connected — returning to your AI app…', hr: 'Nije povezano — vraćamo te u tvoju AI aplikaciju…' },
     // F3/1: pravne stranice (contact/faq/privacy/terms) i odjava dijele zaglavlje — tekst TIJELA
     // pravnih stranica NIJE ovdje nego u jezičnim blokovima same stranice (`.jezik[lang]`).
-    'legal.lang': { en: 'Language: English / Croatian', hr: 'Jezik: hrvatski / engleski' },
+    'legal.lang': { en: 'Language: English / Croatian / Italian', hr: 'Jezik: hrvatski / engleski / talijanski' },
     'legal.back': { en: '← Back to app', hr: '← Natrag u aplikaciju' },
     'legal.title.contact': { en: 'Contact — Sokrat Study', hr: 'Kontakt — Sokrat Study' },
     'legal.title.faq': { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' },
@@ -760,7 +778,12 @@
     // F3/2 (Leon, 16.09.): ime prekidača je NAMJERNO dvojezično u oba jezika — tko ne razumije
     // trenutni jezik, mora ipak naći gumb koji ga mijenja. Oznaka na gumbu = trenutni jezik.
     'topbar.lang': { en: 'Language / Jezik', hr: 'Jezik / Language' },
-    'topbar.langCode': { en: 'EN', hr: 'HR' },
+    'topbar.langCode': { en: 'EN', hr: 'HR', it: 'IT' },
+    // Nazivi godina studija ({n} = broj, {ord} = engleski redni broj) — prije zakucani u navigation.js / studio.js
+    'year.name': { en: 'Year {n}', hr: '{n}. godina' },
+    'year.ordinal': { en: '{ord} Year', hr: '{n}. godina' },
+    'year.subjects': { en: 'Year {n} subjects', hr: 'Predmeti {n}. godine' },
+    'lang.beta': { en: 'beta', hr: 'beta', it: 'beta' },
 
     // „Moji materijali" (F2) — osobni UGC-graditelj
     'materials.title': { en: 'My materials', hr: 'Moji materijali' },
@@ -1182,19 +1205,27 @@
   const LS_KEY = 'sokrat-ui-lang';   // GLOBALNI izbor jezika sučelja (master); sadržaj se NE dira
 
   function readStored() {
-    try { const v = localStorage.getItem(LS_KEY); return (v === 'hr' || v === 'en') ? v : null; } catch (_) { return null; }
+    try { const v = localStorage.getItem(LS_KEY); return isLang(v) ? v : null; } catch (_) { return null; }
   }
   // Početni jezik = spremljeni izbor korisnika, inače jezik UREĐAJA (F3/2 cigla 3). Pravilo „koji
   // uređaj je hrvatski" zna samo `boot.js`; bez boota (sandbox) ostaje engleski.
-  /** @type {'en' | 'hr'} */
+  /** @type {string} */
   let uiLang = readStored()
     || (typeof window.__sokratJezikUredjaja === 'function' ? window.__sokratJezikUredjaja() : 'en');
 
   /** @param {string} key @returns {string} */
   function t(key) {
+    /** @type {Record<string, string | undefined> | undefined} */
     const e = DICT[key];
     if (!e) return key;                       // nepoznat ključ → vrati ključ (vidljivo u dev-u)
-    return e[uiLang] != null ? e[uiLang] : (e.en != null ? e.en : key);
+    // Trenutni jezik, pa en, pa hr. Prazan niz se računa kao „nema" (nikad prazan ekran);
+    // samo ako SVI jezici nemaju ništa, vraća se ključ.
+    const chain = [uiLang].concat(FALLBACK);
+    for (let i = 0; i < chain.length; i++) {
+      const v = e[chain[i]];
+      if (v != null && v !== '') return v;
+    }
+    return key;
   }
 
   // Postavi tekst svih [data-i18n] / [data-i18n-placeholder|-value|-aria|-title] + precrtaj liste.
@@ -1235,6 +1266,7 @@
     // rječnika; sad nosi `data-i18n="topbar.langCode"` kao svaki drugi tekst.
     // auth nav-gumb ima dinamičan tekst (ime / „Sign in") → prepusti njemu da se osvježi
     if (typeof window.refreshAuthNav === 'function') window.refreshAuthNav();
+    enhanceLangButtons();
     // Liste renderirane iz catalog-a (innerHTML) ne hvataju [data-i18n] → re-renderiraj ih na promjenu jezika.
     if (typeof window.renderSubjectsSidebar === 'function') window.renderSubjectsSidebar();
     // Gumbi filtra nose ime programa i riječ „Svi" → i oni se moraju precrtati na
@@ -1267,7 +1299,8 @@
   // Postavi jezik sučelja. persist=true → zapamti kao globalni izbor (default).
   /** @param {string} lang @param {boolean} [persist] @returns {boolean} */
   function setUiLang(lang, persist) {
-    const next = lang === 'hr' ? 'hr' : 'en';
+    if (!isLang(lang)) return false;          // nepoznata šifra se ignorira, ne pretvara u en
+    const next = /** @type {string} */ (lang);
     const changed = next !== uiLang;
     uiLang = next;
     // F3/1: `lang` + `data-ui-lang` postavlja `boot.js` (jedno mjesto; `data-ui-lang` bira blok
@@ -1280,8 +1313,127 @@
     return changed;
   }
 
-  // Globalni toggle: HR ↔ EN (korisnikov eksplicitni izbor → pamti se).
+  // Programski alias iz doba dvaju jezika: HR ↔ EN (korisnikov eksplicitni izbor → pamti se).
+  // Iz bilo kojeg trećeg jezika vodi na hr. KLIK na gumb `[data-action="toggleUiLang"]` više
+  // ne prebacuje nego otvara izbornik jezika (dolje).
   function toggleUiLang() { setUiLang(uiLang === 'hr' ? 'en' : 'hr', true); }
+
+  // ---- Izbornik jezika (zamjena za dvostrani prekidač) ----
+  // Gumb ostaje isti (`data-action="toggleUiLang"`, oznaka = šifra jezika); klik otvara mali
+  // izbornik `role="menu"` s `menuitemradio` stavkama. Tipkovnica: ↑ ↓ Home End kreću se po
+  // stavkama, Enter/razmak bira, Esc zatvara i vraća fokus na gumb, Tab zatvara. Stavke su
+  // ≥ 44 px, a položaj se stežu u vidljivo područje (radi i na 320 px). Stil: css/lang-picker.css.
+  /** @type {HTMLElement | null} */
+  let menuEl = null;
+  /** @type {HTMLElement | null} */
+  let menuOwner = null;
+
+  function menuItems() {
+    return menuEl ? Array.prototype.slice.call(menuEl.querySelectorAll('[role="menuitemradio"]')) : [];
+  }
+
+  function positionMenu() {
+    if (!menuEl || !menuOwner) return;
+    const r = menuOwner.getBoundingClientRect();
+    const w = menuEl.offsetWidth, h = menuEl.offsetHeight;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const left = Math.max(8, Math.min(r.right - w, vw - w - 8));
+    let top = r.bottom + 6;
+    if (top + h + 8 > vh && r.top - h - 6 >= 8) top = r.top - h - 6;   // nema mjesta dolje → iznad
+    menuEl.style.left = left + 'px';
+    menuEl.style.top = Math.max(8, top) + 'px';
+  }
+
+  /** @param {boolean} [vratiFokus] */
+  function closeLangPicker(vratiFokus) {
+    if (!menuEl || menuEl.hidden) return;
+    menuEl.hidden = true;
+    const owner = menuOwner;
+    menuOwner = null;
+    if (owner) {
+      owner.setAttribute('aria-expanded', 'false');
+      if (vratiFokus) owner.focus();
+    }
+  }
+
+  /** @param {HTMLElement} btn */
+  function openLangPicker(btn) {
+    if (!menuEl) {
+      menuEl = document.createElement('div');
+      menuEl.id = 'lang-menu';
+      menuEl.className = 'lang-menu';
+      menuEl.setAttribute('role', 'menu');
+      menuEl.hidden = true;
+      document.body.appendChild(menuEl);
+    }
+    closeLangPicker(false);
+    const menu = menuEl;
+    menu.setAttribute('aria-label', t('topbar.lang'));
+    menu.textContent = '';
+    LANGS.forEach(function (l) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lang-menu-item';
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', l.code === uiLang ? 'true' : 'false');
+      b.setAttribute('data-lang', l.code);
+      b.setAttribute('lang', l.code);     // čitač ekrana izgovara ime jezika njegovim glasom
+      b.tabIndex = -1;
+      const ime = document.createElement('span');
+      ime.textContent = l.name;
+      b.appendChild(ime);
+      if (l.beta) {
+        const tag = document.createElement('span');
+        tag.className = 'lang-menu-beta';
+        tag.textContent = t('lang.beta');
+        b.appendChild(tag);
+      }
+      menu.appendChild(b);
+    });
+    slusajMenu();
+    menuOwner = btn;
+    menuEl.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-controls', 'lang-menu');
+    positionMenu();
+    const aktivna = menuEl.querySelector('[aria-checked="true"]') || menuEl.querySelector('[role="menuitemradio"]');
+    if (aktivna) /** @type {HTMLElement} */ (aktivna).focus();
+  }
+
+  // Gumbi za jezik su u markupu bez ARIA-e izbornika (stari markup, 8 stranica); JS im je dodaje.
+  function enhanceLangButtons() {
+    document.querySelectorAll('[data-action="toggleUiLang"]').forEach(function (b) {
+      if (!b.hasAttribute('aria-haspopup')) b.setAttribute('aria-haspopup', 'menu');
+      if (!b.hasAttribute('aria-expanded')) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    const btn = e.target instanceof Element ? e.target.closest('[data-action="toggleUiLang"]') : null;
+    if (btn && !(menuEl && !menuEl.hidden) && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      openLangPicker(/** @type {HTMLElement} */ (btn));
+      return;
+    }
+    if (!menuEl || menuEl.hidden) return;
+    const items = menuItems();
+    const i = items.indexOf(/** @type {any} */ (document.activeElement));
+    if (e.key === 'Escape') { e.preventDefault(); closeLangPicker(true); }
+    else if (e.key === 'Tab') closeLangPicker(false);
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i <= 0 ? items.length : i) - 1].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  });
+  // Preglednik promijeni veličinu / stranica se pomakne → izbornik bi ostao na starom mjestu; zatvori ga.
+  // Veže se tek pri prvom otvaranju (sandbox bez `window.addEventListener` ne smije pasti pri učitavanju).
+  let menuSlusa = false;
+  function slusajMenu() {
+    if (menuSlusa || typeof window.addEventListener !== 'function') return;
+    menuSlusa = true;
+    window.addEventListener('resize', function () { closeLangPicker(false); });
+    window.addEventListener('scroll', function () { closeLangPicker(false); }, true);
+  }
 
   // Blagi prijedlog: ako korisnik NIJE eksplicitno birao jezik, a otvara HR program →
   // predloži hrvatsko sučelje (i zapamti). Ako je već birao, toggle je gospodar → ništa.
@@ -1315,10 +1467,19 @@
   // Jezični gumb je nosio onclick atribut; CSP (D1) ga zabranjuje. Vezan OVDJE (ne u
   // navigation.js) jer editor.html nema navigation.js, a i18n.js je na objema stranicama.
   document.addEventListener('click', function (e) {
-    var btn = e.target instanceof Element ? e.target.closest('[data-action="toggleUiLang"]') : null;
-    if (!btn) return;
+    var el = e.target instanceof Element ? e.target : null;
+    var stavka = el ? el.closest('.lang-menu-item') : null;
+    if (stavka) {
+      e.preventDefault();
+      setUiLang(stavka.getAttribute('data-lang') || '', true);
+      closeLangPicker(true);
+      return;
+    }
+    var btn = el ? el.closest('[data-action="toggleUiLang"]') : null;
+    if (!btn) { closeLangPicker(false); return; }   // klik izvan izbornika zatvara ga
     e.preventDefault();
-    toggleUiLang();
+    if (menuEl && !menuEl.hidden && menuOwner === btn) closeLangPicker(false);
+    else openLangPicker(/** @type {HTMLElement} */ (btn));
   });
 
   // Globalno
@@ -1330,4 +1491,5 @@
   // natrag-kompatibilnost: stari poziv setUiLangForSubject sad samo „predloži"
   window.setUiLangForSubject = suggestLangForSubject;
   window.getUiLang = function () { return uiLang; };
+  window.getUiLangs = function () { return CODES.slice(); };
 })();

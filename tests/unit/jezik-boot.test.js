@@ -66,7 +66,11 @@ function svijet(o) {
     vm.createContext(ctx);
     vm.runInContext(BOOT, ctx, { filename: 'boot.js' });
     const poslijeBoota = zapisi.slice();
-    if (o.i18n) vm.runInContext(I18N, ctx, { filename: 'i18n.js' });
+    // Probni ključevi (bez „it" / s praznim „it") ubacuju se u rječnik SAMO u sandboxu: pravi ključevi
+    // dobiju „it" s prijevodom, pa se pad na engleski ne bi imalo na čemu mjeriti.
+    const PROBNI = "'probni.bezIt': { en: 'English only', hr: 'Samo hrvatski' },\n"
+        + "    'probni.praznoIt': { en: 'Fallback', hr: 'Rezerva', it: '' },\n    ";
+    if (o.i18n) vm.runInContext(I18N.replace('const DICT = {', 'const DICT = {\n    ' + PROBNI), ctx, { filename: 'i18n.js' });
     return { ctx, store, attrs, zapisi, poslijeBoota };
 }
 
@@ -177,6 +181,42 @@ for (const [uredjaj, ocekivano] of [
 {
     const s = svijet({ spremljeno: {} });
     tvrdi(typeof s.ctx.__sokratJezikUredjaja === 'function', '④ boot izlaže window.__sokratJezikUredjaja (jedno mjesto)');
+}
+
+console.log('\n--- ⑤ više jezika sučelja (issue #65) ---\n');
+{
+    // popis šifri u boot.js i i18n.js je isti (dvije kopije, jedna istina — ovo ih veže)
+    const boot = /var JEZICI = \[([^\]]*)\]/.exec(BOOT)[1].match(/'(\w+)'/g).map((x) => x.replace(/'/g, '')).sort();
+    const i18n = /code: '(\w+)'/g;
+    const kodovi = []; let m;
+    while ((m = i18n.exec(I18N)) !== null) kodovi.push(m[1]);
+    tvrdi(JSON.stringify(boot) === JSON.stringify(kodovi.slice().sort()), '⑤ boot.js JEZICI = LANGS u i18n.js', { boot, kodovi });
+}
+{
+    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' }, i18n: true });
+    tvrdi(s.attrs.lang === 'it' && s.attrs['data-ui-lang'] === 'it', '⑤ spremljen „it" → lang i data-ui-lang = it', s.attrs);
+    tvrdi(s.ctx.getUiLang() === 'it', '⑤ getUiLang() = it');
+    tvrdi(s.ctx.t('topbar.langCode') === 'IT', '⑤ oznaka u gumbu = IT');
+    tvrdi(s.ctx.t('probni.bezIt') === 'English only', '⑤ ključ bez „it" pada na engleski, nikad prazan', s.ctx.t('probni.bezIt'));
+    tvrdi(s.ctx.t('probni.praznoIt') === 'Fallback', '⑤ prazan „it" se računa kao da fali (engleski)', s.ctx.t('probni.praznoIt'));
+    s.ctx.setUiLang('hr');
+    tvrdi(s.ctx.getUiLang() === 'hr' && s.store['sokrat-ui-lang'] === 'hr', '⑤ setUiLang("hr") radi iz „it"');
+    s.ctx.setUiLang('xx');
+    tvrdi(s.ctx.getUiLang() === 'hr', '⑤ nepoznata šifra se ignorira (jezik ostaje hr)', s.ctx.getUiLang());
+    tvrdi(s.ctx.getUiLangs().join() === 'hr,en,it', '⑤ popis jezika hr,en,it', s.ctx.getUiLangs());
+}
+{
+    const s = svijet({ spremljeno: {}, uredjaj: ['it-IT'] });
+    tvrdi(s.attrs.lang === 'it', '⑤ talijanski uređaj → it', s.attrs);
+    const s2 = svijet({ spremljeno: {}, uredjaj: ['en-US', 'it-IT'] });
+    tvrdi(s2.attrs.lang === 'en', '⑤ talijanski kao DRUGI jezik uređaja nije jezik uređaja', s2.attrs);
+}
+{
+    // prazan „it" nikad ne smije izaći na ekran: t() preskače prazan niz
+    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' }, i18n: true });
+    tvrdi(s.ctx.t('nav.home') !== '' && s.ctx.t('nav.quiz') !== '', '⑤ t() ne vraća prazno za „it"');
+    s.ctx.setUiLang('hr');
+    tvrdi(s.ctx.t('probni.bezIt') === 'Samo hrvatski', '⑤ hr i dalje vraća svoj prijevod');
 }
 
 if (pao) { console.log('\n❌ ' + pao + ' pad(ova)\n'); process.exit(1); }

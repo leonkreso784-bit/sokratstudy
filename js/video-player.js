@@ -68,6 +68,8 @@
     function glas() {
         var g = imaSintezu() ? window.speechSynthesis.getVoices() : [];
         var jezik = (document.documentElement.lang || 'hr').slice(0, 2);
+        // Govor prati jezik GRADIVA, ne sučelja: gradivo je hr ili en, pa talijansko sučelje ne smije tražiti talijanski glas.
+        if (jezik !== 'hr') jezik = 'en';
         var po = function (pref) { return g.filter(function (v) { return String(v.lang).toLowerCase().indexOf(pref) === 0; })[0]; };
         return po(jezik) || (jezik === 'hr' ? (po('bs') || po('sr')) : null) || null;
     }

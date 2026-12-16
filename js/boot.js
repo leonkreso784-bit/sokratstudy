@@ -82,7 +82,11 @@
        ⚠️ `i18n.js` pri prebacivanju zove OVU funkciju — jedno mjesto koje zna što „primijeniti
        jezik na <html>" znači. Izbor (ključ `sokrat-ui-lang`) i dalje upisuje samo `i18n.js`.
        Čuva `tests/unit/jezik-boot.test.js`. */
-    var JEZICI = ['en', 'hr'];
+    /* Šifre jezika sučelja. MORA biti isti popis kao `LANGS` u `js/i18n.js` (čuva ga
+       `tests/unit/jezik-boot.test.js`). `data-ui-lang` nosi stvarni jezik; pravne stranice
+       za jezike bez pravnog teksta (`it`) pokazuju engleski blok — to je pravilo CSS-a
+       (`css/legal.css`: sve osim `hr` vidi `en`), ne ovdje. */
+    var JEZICI = ['en', 'hr', 'it'];
 
     function primijeniJezik(jezik) {
         var j = JEZICI.indexOf(jezik) >= 0 ? jezik : 'en';
@@ -105,11 +109,14 @@
        niti crnogorskim niti bosanskim, eng i hrvatski su jednako bitni"*). Gleda se PRVI jezik
        uređaja: hrvatski kao drugi na popisu je rezerva, ne jezik uređaja. Jezik uređaja se NE
        zapisuje — izbor nastaje tek na prekidaču. Mijenja SAMO sučelje; gradivo ostaje na jeziku
-       na kojem je napravljeno (ADR-012). `i18n.js` pita ovu funkciju, ne nosi svoju kopiju. */
+       na kojem je napravljeno (ADR-012). `i18n.js` pita ovu funkciju, ne nosi svoju kopiju.
+       Isto pravilo vrijedi za talijanski (issue #65): samo talijanski uređaj dobiva `it`. */
     function jezikUredjaja() {
         var n = window.navigator;
-        var prvi = n ? ((n.languages && n.languages[0]) || n.language) : '';
-        return /^hr(-|$)/i.test(String(prvi || '')) ? 'hr' : 'en';
+        var prvi = String((n ? ((n.languages && n.languages[0]) || n.language) : '') || '');
+        if (/^hr(-|$)/i.test(prvi)) return 'hr';
+        if (/^it(-|$)/i.test(prvi)) return 'it';
+        return 'en';
     }
 
     var spremljeniJezik = null;

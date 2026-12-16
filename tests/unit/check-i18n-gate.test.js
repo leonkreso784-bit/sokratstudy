@@ -27,12 +27,12 @@ const MINI_DICT = "(function () {\n  const DICT = {\n"
   + "    'msg.saved': { en: 'Saved', hr: 'Spremljeno' },\n"
   + "  };\n})();\n";
 
-function stablo({ html, js, osnovica }) {
+function stablo({ html, js, osnovica, dict }) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'checki18n-'));
   fs.mkdirSync(path.join(d, 'scripts'));
   fs.mkdirSync(path.join(d, 'js'));
   fs.copyFileSync(IZVOR, path.join(d, 'scripts', 'check-i18n.js'));
-  fs.writeFileSync(path.join(d, 'js', 'i18n.js'), MINI_DICT);
+  fs.writeFileSync(path.join(d, 'js', 'i18n.js'), dict || MINI_DICT);
   for (const [ime, sadrzaj] of Object.entries(html || {})) {
     fs.writeFileSync(path.join(d, ime), '<html><head><title>Skip me</title></head><body>' + sadrzaj + '</body></html>');
   }
@@ -270,6 +270,21 @@ slucaj('`lang` bez klase `jezik` (npr. citat) NIJE blok → tekst se sudi normal
   html: { 'citat.html': '<p lang="en">Quoted text</p>' },
   osnovica: {},
 })), (o) => o.includes('Quoted text'));
+
+// ⑬ Jezična polja (issue #65): `it` smije FALITI, ne smije biti PRAZAN; nepoznata šifra je nalaz.
+const rj = (redak) => "(function () {\n  const DICT = {\n" + redak + "\n  };\n})();\n";
+slucaj('ključ bez „it" → zeleno (pada na en)', 0, vrti(stablo({
+  dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu' },"), osnovica: {},
+})));
+slucaj('ključ s „it" → zeleno', 0, vrti(stablo({
+  dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', it: 'Va bene' },"), osnovica: {},
+})));
+slucaj('„it" prazan niz → PAD', 1, vrti(stablo({
+  dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', it: '' },"), osnovica: {},
+})), (o) => o.includes('nav.ok') && o.includes('prazan'));
+slucaj('nepoznata šifra jezika → PAD', 1, vrti(stablo({
+  dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', ti: 'Va bene' },"), osnovica: {},
+})), (o) => o.includes('nepoznat jezik'));
 
 // ⑭ Mjerač kaže koliko je dotaknuo.
 slucaj('ispisuje „dotaknuto"', 0, vrti(stablo({
