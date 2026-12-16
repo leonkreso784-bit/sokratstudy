@@ -301,7 +301,23 @@
     return p && typeof p.at === 'number' && (now == null ? Date.now() : now) - p.at < PENDING_MS ? p : null;
   }
 
+  /**
+   * Sokratov kratkotrajni API token (sa1.): služi dok ne istekne za manje od 60 s, pa se mijenja za novi.
+   * `kes` = { token, expiresAt (ms) } ili null; `now` je neobavezan (testovi).
+   */
+  var SESSION_MARGIN_MS = 60000;
+  function sessionUsable(kes, now) {
+    return !!(kes && typeof kes.token === 'string' && kes.token && typeof kes.expiresAt === 'number' &&
+      kes.expiresAt - (now == null ? Date.now() : now) > SESSION_MARGIN_MS);
+  }
+  /** Odgovor POST /v1/session -> { token, expiresAt } ili null ako oblik nije ispravan. */
+  function parseSession(j) {
+    if (!j || typeof j.token !== 'string' || j.token.indexOf('sa1.') !== 0 || typeof j.expiresAt !== 'number') return null;
+    return { token: j.token, expiresAt: j.expiresAt };
+  }
+
   var api = {
+    SESSION_MARGIN_MS: SESSION_MARGIN_MS, sessionUsable: sessionUsable, parseSession: parseSession,
     TZ: TZ, MERLIN_ORIGIN: MERLIN_ORIGIN, PENDING_KEY: PENDING_KEY, URL_SCHEME: URL_SCHEME,
     zagrebDay: zagrebDay, weekEnd: weekEnd, dueParts: dueParts, formatClock: formatClock,
     shortDateParts: shortDateParts, agoParts: agoParts,

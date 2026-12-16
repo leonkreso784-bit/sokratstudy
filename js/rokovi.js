@@ -1,9 +1,10 @@
 // ===== SOKRAT STUDY — ROKOVI / MOJ STUDIJ / MERLIN (sučelje; pravila su u js/rokovi-jezgra.js) =====
 //
 // Jedna stranica (`#/rokovi`, `#/rokovi/studij`, `#/rokovi/merlin`) za prijavljene korisnike. Podatke daje
-// Sokratov API (GET /v1/merlin) koji prima ISTI Supabase pristupni token kao ostatak platforme
-// (`Authorization: Bearer`). Token se čita iz sesije tek pri pozivu, ide samo u zaglavlje i nikad se ne
-// zapisuje, ne logira ni ne stavlja u adresu.
+// Sokratov API (GET /v1/merlin). Supabase pristupni token ide API-ju samo jednom, na POST /v1/session,
+// koji ga mijenja za vlastiti 15-minutni token (sa1.) što Supabase nikad ne bi prihvatio; dalje ide samo on.
+// Tokeni se čitaju tek pri pozivu, idu samo u zaglavlje, kes je samo u memoriji i nikad se ne zapisuje,
+// ne logira ni ne stavlja u adresu.
 //
 // ⚠️ Sav tekst iz podataka (naslovi, kolegiji, grupe) ide ISKLJUČIVO kroz `textContent`; adrese kroz
 // `SokratBlocks.safeUrl` (jezgra ih već suzi na https://moodle.srce.hr/). Nigdje `innerHTML`.
@@ -45,6 +46,41 @@
     return p.then(function (s) { return s ? s.access_token : null; }, function () { return null; });
   }
 
+  // Kratkotrajni API token (sa1.), samo u memoriji. Supabase token ide API-ju samo na POST /v1/session.
+  // `kes` = { token, expiresAt } | null; `bezKljuca` = API još nema SESSION_KEY (503), pa se šalje Supabase token.
+  var kes = null;
+  var bezKljuca = false;
+  var traziSesiju = null;
+
+  function dohvatiSesiju(supa) {
+    if (traziSesiju) return traziSesiju;
+    traziSesiju = fetch(API + '/v1/session', { method: 'POST', headers: { Authorization: 'Bearer ' + supa } })
+      .catch(function () { throw new ApiError(0, 'offline'); })
+      .then(function (res) {
+        if (res.status === 503) { bezKljuca = true; return supa; }
+        if (!res.ok) throw new ApiError(res.status, 'error');
+        return res.json().catch(function () { return null; }).then(function (j) {
+          var s = R.parseSession(j);
+          if (!s) throw new ApiError(res.status, 'error');
+          kes = s;
+          return s.token;
+        });
+      })
+      .then(function (tok) { traziSesiju = null; return tok; }, function (e) { traziSesiju = null; throw e; });
+    return traziSesiju;
+  }
+
+  /** Token za API: kesirani sa1. dok vrijedi, inače nova razmjena; `osvjezi` ga baca i traži novu Supabase sesiju. */
+  function apiToken(osvjezi) {
+    if (osvjezi) kes = null;
+    if (!osvjezi && R.sessionUsable(kes)) return Promise.resolve(kes.token);
+    return pristup(!!osvjezi).then(function (supa) {
+      if (!supa) return null;
+      if (bezKljuca) return supa;
+      return dohvatiSesiju(supa);
+    });
+  }
+
   function posalji(method, put, body, token) {
     var h = { Authorization: 'Bearer ' + token };
     if (body !== undefined) h['Content-Type'] = 'application/json';
@@ -52,14 +88,14 @@
       .catch(function () { throw new ApiError(0, 'offline'); });
   }
 
-  /** Jedan poziv; na 401 jednom osvježi sesiju. Greška je ApiError s kodom API-ja. */
+  /** Jedan poziv; na 401 jednom baci kes i osvježi sesiju. Greška je ApiError s kodom API-ja. */
   function api(method, put, body) {
-    return pristup(false).then(function (token) {
+    return apiToken(false).then(function (token) {
       if (!token) throw new ApiError(401, 'unauthorized');
       return posalji(method, put, body, token);
     }).then(function (res) {
       if (res.status !== 401) return res;
-      return pristup(true).then(function (token) {
+      return apiToken(true).then(function (token) {
         if (!token) return res;
         return posalji(method, put, body, token);
       });
