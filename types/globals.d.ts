@@ -43,6 +43,7 @@ declare global {
     suggestLangForSubject?: (subjectId?: string) => void;
     setUiLangForSubject?: (subjectId?: string) => void;
     getUiLang?: () => string;
+    getUiLangs?: () => string[];
     // js/boot.js (F3/1): primjena jezika na <html> (lang + data-ui-lang) prije prvog crtanja; i18n.js je zove pri prebacivanju
     __sokratPrimijeniJezik?: (lang: string | null) => string;
     // js/boot.js (F3/2): jezik uređaja kad nema izbora — jedino mjesto koje zna koji je uređaj hrvatski

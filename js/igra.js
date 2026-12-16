@@ -24,7 +24,8 @@
   /** Decimalni broj po jeziku sučelja (×1,3 / ×1.3). */
   var dec = function (n, d) {
     var s = Number(n).toFixed(d == null ? 1 : d);
-    return (typeof window.getUiLang === 'function' && window.getUiLang() === 'hr') ? s.replace('.', ',') : s;
+    var l = typeof window.getUiLang === 'function' ? window.getUiLang() : 'en';
+    return (l === 'hr' || l === 'it' || l === 'de') ? s.replace('.', ',') : s;   // hr, it i de pišu decimalni zarez
   };
   var el = function (tag, cls, tekst) {
     var e = document.createElement(tag);

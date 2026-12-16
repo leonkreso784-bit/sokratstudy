@@ -22,7 +22,7 @@
 
   var str = function (v) { return typeof v === 'string' ? v : ''; };
   var rec = function (v) { return v && typeof v === 'object' ? v : {}; };
-  var locale = function (lang) { return lang === 'en' ? 'en-GB' : 'hr-HR'; };
+  var locale = function (lang) { return lang === 'en' ? 'en-GB' : (lang === 'it' ? 'it-IT' : (lang === 'de' ? 'de-DE' : 'hr-HR')); };
 
   // ── vrijeme (Zagreb) ───────────────────────────────────────────────────────────────────────
   var dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });

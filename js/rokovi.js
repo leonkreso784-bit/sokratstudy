@@ -18,7 +18,7 @@
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
   var fmt = function (k, o) { return t(k).replace(/\{(\w+)\}/g, function (_, x) { return o[x] != null ? o[x] : ''; }); };
-  var lang = function () { return (typeof window.getUiLang === 'function' && window.getUiLang() === 'hr') ? 'hr' : 'en'; };
+  var lang = function () { var l = typeof window.getUiLang === 'function' ? window.getUiLang() : 'en'; return (l === 'hr' || l === 'it' || l === 'de') ? l : 'en'; };
   var el = function (tag, cls, tekst) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;

@@ -1,5 +1,6 @@
 // Google Ads / pravne stranice: statične, crawlable, bez overflowa.
 const { test, expect } = require('@playwright/test');
+const { odaberiJezik } = require('./helpers/jezik');
 
 const PAGES = [
   { url: '/privacy.html', h1: 'Privacy Policy' },
@@ -108,7 +109,7 @@ for (const p of DVOJEZICNE) {
     // Najuža širina (spec §2): hrvatsko zaglavlje je dulje od engleskog.
     await page.setViewportSize({ width: 320, height: 568 });
     for (const jezik of ['hr', 'en']) {
-      if (jezik === 'en') await page.locator('.legal-lang').click();
+      if (jezik === 'en') await odaberiJezik(page, '.legal-lang', 'en');
       const sirina = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(sirina, jezik + ': nema vodoravnog pomaka na 320 px').toBeLessThanOrEqual(321);
     }
@@ -118,15 +119,35 @@ for (const p of DVOJEZICNE) {
     await page.goto(p.url);
     await expect(page.locator('h1:visible')).toHaveText(p.h1.en);
     await expect(page.locator('.legal-lang .jezik:visible')).toHaveText('EN');
-    await page.locator('.legal-lang').click();
+    await odaberiJezik(page, '.legal-lang', 'hr');
     await expect(page.locator('h1:visible')).toHaveText(p.h1.hr);
-    await expect(page.locator('.legal-lang')).toHaveAccessibleName('Jezik: hrvatski / engleski');
+    await expect(page.locator('.legal-lang')).toHaveAccessibleName('Jezik: hrvatski / engleski / talijanski');
     expect(await page.evaluate(() => localStorage.getItem('sokrat-ui-lang'))).toBe('hr');
     await page.reload();
     await expect(page.locator('h1:visible')).toHaveText(p.h1.hr);
-    await page.locator('.legal-lang').click();
+    await odaberiJezik(page, '.legal-lang', 'en');
     await expect(page.locator('h1:visible')).toHaveText(p.h1.en);
     expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+  });
+
+  // Issue #65: za `it` nema talijanskog pravnog teksta → vidi se ENGLESKI blok, oznaka u gumbu je IT.
+  test(`${p.url}: talijansko sučelje pokazuje engleski pravni tekst, a gumb kaže IT`, async ({ page }) => {
+    await page.goto(p.url);
+    await odaberiJezik(page, '.legal-lang', 'it');
+    await expect(page.locator('h1:visible')).toHaveText(p.h1.en);
+    await expect(page.locator('.legal-lang .jezik:visible')).toHaveText('IT');
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('it');
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-ui-lang'))).toBe('it');
+  });
+
+  // Njemački isto kao talijanski: engleski pravni blok, oznaka u gumbu je DE.
+  test(`${p.url}: njemačko sučelje pokazuje engleski pravni tekst, a gumb kaže DE`, async ({ page }) => {
+    await page.goto(p.url);
+    await odaberiJezik(page, '.legal-lang', 'de');
+    await expect(page.locator('h1:visible')).toHaveText(p.h1.en);
+    await expect(page.locator('.legal-lang .jezik:visible')).toHaveText('DE');
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('de');
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-ui-lang'))).toBe('de');
   });
 }
 
