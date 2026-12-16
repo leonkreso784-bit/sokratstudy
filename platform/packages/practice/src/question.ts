@@ -1,6 +1,7 @@
 // Structured questions: no HTML, the app renders them. Text fields use **bold** markup.
 
-export type TopicId = 'dek' | 'rijeci' | 'mv' | 'usp' | 'niz' | 'zbr' | 'odu' | 'raz' | 'nep' | 'dva';
+export type TopicId = 'dek' | 'rijeci' | 'mv' | 'usp' | 'niz' | 'zbr' | 'odu' | 'raz' | 'nep' | 'dva'
+  | 'pzb' | 'poo' | 'veza' | 'jed' | 'nej';
 
 /** The calculation behind a word problem: nums[0] op[0] nums[1] op[1] nums[2] … */
 export interface Calc {
@@ -15,6 +16,16 @@ export interface Calc {
   /** The answer as a full sentence. */
   answer: string;
 }
+
+/** A written calculation a ± b done column by column (a ≥ b for "-"). Lets the lesson and the diagnosis see the columns. */
+export interface Written { op: '+' | '-'; a: number; b: number }
+
+/**
+ * How the unknown relates to the numbers in the task, so a wrong answer can be named.
+ * add: x + a = b · minuend: x − a = b · subtrahend: a − x = b · min / max: the smallest / largest natural x
+ * of an inequality whose boundary (x > b or x < b) is `b`.
+ */
+export interface Rel { kind: 'add' | 'minuend' | 'subtrahend' | 'min' | 'max'; a: number; b: number }
 
 export type Visual =
   | { type: 'big'; text: string; words?: boolean }
@@ -46,6 +57,8 @@ export interface Question {
   body: Body;
   solution: Solution;
   calc?: Calc;
+  written?: Written;
+  rel?: Rel;
   /** Set on a review question: the id of the old mistake it brings back. */
   review?: string;
 }

@@ -9,6 +9,7 @@ import { reminderFor, type Reminder } from './theory';
 import { digitsOf, fmt, parseNum, PLACE_NAMES, PLACE_VAL, PLACES, wordTokens, words } from './numbers';
 import { unitsTerms } from './topics/common';
 import { calcText, calcValue } from './topics/zadatci';
+import { checkText, walk } from './written';
 
 export type LessonVisual =
   | Visual
@@ -122,7 +123,22 @@ export function howSteps(q: Question): LessonStep[] {
     hs = [know, calcStep];
   }
 
-  if (hs) { /* word problem, done above */ }
+  if (!hs && q.written) {
+    const { op, a, b: bb } = q.written, v = op === '+' ? a + bb : a - bb;
+    hs = [
+      {
+        title: `Potpiši brojeve i ${op === '+' ? 'zbrajaj' : 'oduzimaj'} zdesna.`,
+        text: `Jedinice idu ispod jedinica, desetice ispod desetica.\n${walk(op, a, bb).join('\n')}`,
+      },
+      {
+        title: 'Pročitaj rezultat i provjeri.',
+        text: `${fmt(a)} ${op === '+' ? '+' : '−'} ${fmt(bb)} = **${fmt(v)}**\nProvjera: ${checkText(op, a, bb)}.`,
+        visual: { type: 'column', top: a, bottom: bb, op, result: v },
+      },
+    ];
+  }
+
+  if (hs) { /* word problem or written calculation, done above */ }
   else if (q.topic === 'rijeci' && n !== null) hs = wordsSteps(n, name === 'numToTiles' || name === 'pickWords');
   else if (q.topic === 'dek' && n !== null && name !== 'decompose' && name !== 'fillUnits')
     hs = [

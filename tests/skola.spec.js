@@ -123,7 +123,7 @@ test('škola: svaki oblik zadatka i svaka slika rješivi su dodirima', async ({ 
   test.setTimeout(240000);
   await S.udiUHub(page);
   const slucajevi = [
-    [0, 'mc'], [0, 'order'], [0, 'tiles'], [0, 'pv'], [0, 'compare'], [0, 'numberLine'], [0, 'digitCards'], [0, 'placeCards'], [0, 'big'], [1, 'calc']
+    [0, 'mc'], [0, 'order'], [0, 'tiles'], [0, 'pv'], [0, 'compare'], [0, 'numberLine'], [0, 'digitCards'], [0, 'placeCards'], [0, 'big'], [1, 'calc'], [2, 'compare']
   ];
   for (const [jedinica, ima] of slucajevi) {
     const sjeme = await S.nadjiSjeme(page, { jedinica, n: 5, ima });
@@ -142,6 +142,29 @@ test('škola: svaki oblik zadatka i svaka slika rješivi su dodirima', async ({ 
     await page.getByRole('button', { name: 'Početna' }).click();
     await page.waitForSelector('.vj-jedinica');
   }
+});
+
+test('škola: treća jedinica „Pisano zbrajanje i oduzimanje" se otvara, runda se rješava, teorija je tu', async ({ page }) => {
+  test.setTimeout(120000);
+  await S.udiUHub(page);
+  await expect(page.locator('.vj-jedinica')).toHaveCount(3);
+  await expect(page.locator('[data-jedinica="pisano-zbrajanje-oduzimanje"] .vj-jedinica-ime')).toHaveText('Pisano zbrajanje i oduzimanje');
+  const sjeme = await S.nadjiSjeme(page, { jedinica: 2, n: 5, ima: 'big' });
+  expect(sjeme, 'nema runde s računom u prvih 500 sjemena').not.toBeNull();
+  await S.postaviSjeme(page, sjeme);
+  const plan = await S.planRunde(page, { jedinica: 2, n: 5, sjeme });
+  await page.locator('[data-jedinica="pisano-zbrajanje-oduzimanje"]').click();
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('.vj-brojac')).toContainText('Zadatak ' + (i + 1) + ' od 5');
+    await S.unesi(page, plan[i], plan[i].tocan);
+    await page.getByRole('button', { name: 'Provjeri' }).click();
+    await expect(page.locator('.vj-povrat.je-tocno'), 'zadatak ' + (i + 1) + ' (' + plan[i].kind + ')').toBeVisible();
+    await iza(page, i === 4 ? 'Rezultat' : 'Dalje');
+  }
+  await expect(page.locator('#skola-page h1')).toContainText('5 od 5');
+  await page.getByRole('button', { name: 'Početna' }).click();
+  await page.locator('[data-teorija]').click();
+  for (const tema of ['pzb', 'poo', 'veza', 'jed', 'nej']) await expect(page.locator('[data-tema="' + tema + '"]')).toBeVisible();
 });
 
 test('škola: mete su najmanje 48 px, a unos nikad ne otvara sistemsku tipkovnicu', async ({ page }) => {
