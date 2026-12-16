@@ -26,10 +26,11 @@ const importKey = (secret: string, usage: 'sign' | 'verify') =>
   crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [usage]);
 
 export async function issueSessionToken(
-  secret: string, sub: string, cid: string, nowMs: number = Date.now(),
+  secret: string, sub: string, cid: string, nowMs: number = Date.now(), maxExp?: number,
 ): Promise<{ token: string; expiresAt: number }> {
   const iat = Math.floor(nowMs / 1000);
-  const exp = iat + SESSION_TTL_S;
+  // Never outlives the Supabase token it was exchanged for.
+  const exp = Math.min(iat + SESSION_TTL_S, typeof maxExp === 'number' ? Math.floor(maxExp) : Infinity);
   const p = b64u(enc.encode(JSON.stringify({ sub, aud: SESSION_AUD, iat, exp, cid })));
   const mac = await crypto.subtle.sign('HMAC', await importKey(secret, 'sign'), enc.encode(p));
   return { token: `${SESSION_PREFIX}${p}.${b64u(new Uint8Array(mac))}`, expiresAt: exp * 1000 };
