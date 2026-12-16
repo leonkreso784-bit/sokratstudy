@@ -157,6 +157,17 @@ jednako(R.yearOptions(new Date(2026, 11, 15)), ['2026-2027', '2025-2026', '2024-
   jednako(R.pendingFresh(p, 1000 + 16 * 60000), null, '... a 16 više ne');
   jednako(R.pendingFresh(null), null, 'bez zapisa = null');
 }
+{
+  const kes = { token: 'sa1.a.b', expiresAt: 1000000 };
+  tvrdi(R.sessionUsable(kes, 1000000 - 61000), 'API token vrijedi dok ima više od 60 s');
+  tvrdi(!R.sessionUsable(kes, 1000000 - 59000), '... a s manje od 60 s se mijenja');
+  tvrdi(!R.sessionUsable(kes, 1000000 + 1), '... istekao se ne koristi');
+  tvrdi(!R.sessionUsable(null, 0) && !R.sessionUsable({ token: '', expiresAt: 9e12 }, 0) && !R.sessionUsable({ token: 'sa1.x.y' }, 0), 'prazan ili nepotpun kes se ne koristi');
+  jednako(R.parseSession({ token: 'sa1.a.b', expiresAt: 5, x: 1 }), { token: 'sa1.a.b', expiresAt: 5 }, 'odgovor /v1/session se čita');
+  jednako(R.parseSession({ token: 'eyJ.a.b', expiresAt: 5 }), null, 'token bez sa1. prefiksa se odbija');
+  jednako(R.parseSession({ token: 'sa1.a.b' }), null, 'bez expiresAt se odbija');
+  jednako(R.parseSession(null), null, 'null se odbija');
+}
 
 console.log('\n' + (ukupno - failed) + '/' + ukupno + ' prošlo');
 process.exit(failed ? 1 : 0);

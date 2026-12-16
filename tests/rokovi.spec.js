@@ -69,6 +69,11 @@ async function otvori(browser, opts, stanje) {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     const json = (status, b) => route.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(b) });
+    if (u.pathname === '/v1/session' && r.method() === 'POST') {
+      if (stanje.sesija === 503) return json(503, { error: 'session_unavailable' });
+      if (r.headers()['authorization'] !== 'Bearer ' + TOKEN) return json(401, { error: 'unauthorized' });
+      return json(200, { token: 'sa1.eyJ0ZXN0Ijp0cnVlfQ.c2ln', expiresAt: Date.now() + 900000 });
+    }
     if (u.pathname === '/v1/merlin' && r.method() === 'GET') {
       if (stanje.merlin === 403) return json(403, { error: 'merlin_not_enabled' });
       if (stanje.merlin === 500) return json(500, { error: 'error' });
@@ -114,7 +119,10 @@ test('rokovi: skupine, zagrebačko vrijeme, grupe, termin, hitno samo prvi dana�
 
   // zaglavlje: samo Bearer sesije; token nikad u adresi
   const get = st.pozivi.find((p) => p.metoda === 'GET' && p.put === '/v1/merlin');
-  expect(get.auth).toBe('Bearer ' + TOKEN);
+  expect(get.auth).toMatch(/^Bearer sa1\./);
+  // Supabase token ide samo na /v1/session, i to jednom; svi /v1/merlin* pozivi nose sa1. token
+  expect(st.pozivi.filter((p) => p.metoda !== 'OPTIONS' && p.auth === 'Bearer ' + TOKEN).map((p) => p.put)).toEqual(['/v1/session']);
+  expect(st.pozivi.filter((p) => p.put.indexOf('/v1/merlin') === 0 && p.metoda !== 'OPTIONS').every((p) => /^Bearer sa1\./.test(p.auth))).toBe(true);
   expect(st.pozivi.every((p) => p.put.indexOf(TOKEN) < 0)).toBe(true);
 
   const ocekivano = R.groupDeadlines(R.normalizeMerlin(st.merlin).deadlines);
@@ -263,3 +271,13 @@ for (const e of G.EKRANI.slice(0, 3)) {
     }
   }
 }
+
+test('API još bez ključa (503 na /v1/session): šalje se Supabase token kao prije', async ({ browser, baseURL }) => {
+  const st = { pozivi: [], merlin: podaci(), sesija: 503 };
+  const { ctx, page } = await otvori(browser, { baseURL }, st);
+  await idiNaRokove(page);
+  await page.waitForSelector('.rokovi-stavka');
+  const get = st.pozivi.find((p) => p.metoda === 'GET' && p.put === '/v1/merlin');
+  expect(get.auth).toBe('Bearer ' + TOKEN);
+  await ctx.close();
+});

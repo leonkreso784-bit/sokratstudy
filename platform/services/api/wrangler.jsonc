@@ -13,7 +13,8 @@
     { "name": "RL_ACCOUNT", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } }
   ],
   // Closed beta: only accounts created with an invite code. Set to "0" (or remove) to open signup.
-  "vars": { "INVITES_REQUIRED": "1" },
+  // Tvoj termin: reader on Railway (EU, Amsterdam). Switch on with "MERLIN_SITTING": "1" only once privacy.html naming Railway is live.
+  "vars": { "INVITES_REQUIRED": "1", "SITTING_READER_URL": "https://pdf-reader-production.up.railway.app" },
   // No Workers Logs: the privacy policy promises no request logs beyond Cloudflare's own edge handling.
   // Daily at 03:30 UTC: erase accounts unused for 12 months.
   "triggers": { "crons": ["30 3 * * *", "*/15 * * * *"] },

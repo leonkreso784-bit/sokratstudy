@@ -24,28 +24,28 @@
     <meta name="twitter:title" content="Privacy Policy — Sokrat Study">
     <meta name="twitter:description" content="Privacy Policy for Sokrat Study — what data we collect, how we use it, and your rights (GDPR).">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261216152512">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261216155728">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261216152512">
-    <link rel="stylesheet" href="css/legal.css?v=20261216152512">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261216155728">
+    <link rel="stylesheet" href="css/legal.css?v=20261216155728">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261216152512">
+    <link rel="stylesheet" href="css/consent.css?v=20261216155728">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261216152512" defer></script>
-    <script src="js/consent.js?v=20261216152512" defer></script>
+    <script src="js/i18n.js?v=20261216155728" defer></script>
+    <script src="js/consent.js?v=20261216155728" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261216152512" defer></script>
+    <script src="js/no-zoom.js?v=20261216155728" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261216152512"></script>
+<script src="js/boot.js?v=20261216155728"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261216152512" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261216155728" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span>
@@ -163,7 +163,10 @@
             deadlines and study data. Deleting your account deletes them too. This part of Sokrat Study is processed for us by
             two service providers: <strong>Cloudflare, Inc.</strong> (the server and the network the requests travel through) and
             <strong>Neon</strong> (the database, in Frankfurt, Germany). Both are US companies; where data leaves the European
-            Economic Area, the transfer is covered by the European Commission&rsquo;s standard contractual clauses.</p>
+            Economic Area, the transfer is covered by the European Commission&rsquo;s standard contractual clauses. A group list is
+            read by a small service of ours at <strong>Railway Corp.</strong> (US company, server in the Netherlands, EU): it
+            receives the file over an encrypted connection, reads it in memory, returns only your group, time and room, and
+            keeps and logs nothing.</p>
 
             <h2>5. Cookies and analytics</h2>
             <p><strong>Essential local storage (always on):</strong> we use your browser's local storage
@@ -354,7 +357,9 @@
             studiju. Brisanje računa briše i njih. Ovaj dio Sokrat Studyja za nas obrađuju dva pružatelja usluga:
             <strong>Cloudflare, Inc.</strong> (poslužitelj i mreža preko koje zahtjevi stižu) i <strong>Neon</strong> (baza
             podataka u Frankfurtu, Njemačka). Obje su tvrtke iz SAD-a; ako podaci pritom napuste Europski gospodarski
-            prostor, prijenos je pokriven standardnim ugovornim klauzulama Europske komisije.</p>
+            prostor, prijenos je pokriven standardnim ugovornim klauzulama Europske komisije. Popis grupa čita naša mala usluga
+            kod <strong>Railway Corp.</strong> (tvrtka iz SAD-a, poslužitelj u Nizozemskoj, EU): datoteku prima šifriranom vezom,
+            čita je u memoriji, vraća samo tvoju grupu, vrijeme i dvoranu te ništa ne sprema ni ne bilježi.</p>
 
             <h2>5. Kolačići i analitika</h2>
             <p><strong>Nužna lokalna pohrana (uvijek uključena):</strong> lokalnu pohranu tvog preglednika koristimo

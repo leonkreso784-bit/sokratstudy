@@ -14,6 +14,8 @@ export interface Env {
   MERLIN_KEK?: string;
   /** Shared secret for POST /internal/account/delete (wrangler secret put INTERNAL_DELETE_SECRET). */
   INTERNAL_DELETE_SECRET?: string;
+  /** HMAC key for API session tokens (wrangler secret put SESSION_KEY, e.g. openssl rand -base64 32). */
+  SESSION_KEY?: string;
   /** "1" lets http://localhost:5173 call the API (local dev only). */
   DEV_CORS?: string;
   /** "1" turns on Tvoj termin (group-list PDFs). Needs Workers Paid for pdf.js CPU. */
@@ -47,6 +49,7 @@ const app = createApp({
   ipLimit: (c: Context) => (c.env as Env).RL_IP,
   accountLimit: (c: Context) => (c.env as Env).RL_ACCOUNT,
   invitesRequired: (c: Context) => (c.env as Env).INVITES_REQUIRED === '1',
+  sessionKey: (c: Context) => (c.env as Env).SESSION_KEY,
   devCors: (c: Context) => (c.env as Env).DEV_CORS === '1',
   internalDeleteSecret: (c: Context) => (c.env as Env).INTERNAL_DELETE_SECRET,
   merlin: { kek: (c: Context) => (c.env as Env).MERLIN_KEK },
