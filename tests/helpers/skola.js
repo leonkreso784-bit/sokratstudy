@@ -38,12 +38,18 @@ async function planRunde(page, { jedinica = 0, n = 5, sjeme = SJEME } = {}) {
       else if (b.kind === 'mc') r = { kind: 'mc', choice: (b.correct + 1) % b.options.length };
       else if (b.kind === 'tiles') r = { kind: 'tiles', picked: m.correctResponse(q).picked.slice().reverse() };
       else if (b.kind === 'order') r = { kind: 'order', picked: m.correctResponse(q).picked.slice().reverse() };
+      else if (b.kind === 'column') {
+        // Zasađena greška: jedna znamenka rezultata u stupcu desetica je za 1 veća (nikad vodeće mjesto).
+        const ok = m.correctResponse(q);
+        r = { kind: 'column', digits: ok.digits.map((d, i) => (i === 1 ? String((Number(d) + 1) % 10) : d)), carries: ok.carries.map(() => '') };
+      }
       else { const d = String(b.answer).padStart(6, '0').split(''); r = { kind: 'pv', cells: [...d.slice(1), d[0]] }; }
       if (m.check(q, r)) {
         // Rubni slučaj (npr. palindrom): pomakni prvo polje/izbor na sigurno krivo.
         if (r.kind === 'blanks') r.values[0] = String(Number(r.values[0]) + 7);
         else if (r.kind === 'mc') r.choice = (r.choice + 1) % b.options.length;
         else if (r.kind === 'pv') r.cells = ['', '', '', '', '', '9'];
+        else if (r.kind === 'column') r.digits = r.digits.map((d, i) => (i === 0 ? String((Number(d) + 1) % 10) : d));
         else r.picked = r.picked.slice(0, 1);
       }
       return r;
@@ -53,16 +59,22 @@ async function planRunde(page, { jedinica = 0, n = 5, sjeme = SJEME } = {}) {
   }, { jedinica, n, sjeme });
 }
 
-/** Prvo sjeme (1…500) čija runda od `n` zadataka u `jedinica` sadrži zadatak tog oblika (`body.kind`) ili slike (`visual.type`). */
-async function nadjiSjeme(page, { jedinica = 0, n = 5, ima }) {
+/**
+ * Prvo sjeme (1…500) čija runda od `n` zadataka u `jedinica` sadrži zadatak tog oblika (`body.kind`) ili slike (`visual.type`).
+ * Uz `prvih: k` tog oblika moraju biti baš PRVIH k zadataka runde (test koji ide od zadatka do zadatka);
+ * uz `sirina: w` račun u stupcima ima najmanje w stupaca (najšira rešetka za mjerenje na 320 px).
+ */
+async function nadjiSjeme(page, { jedinica = 0, n = 5, ima, prvih = 0, sirina = 0 }) {
   return page.evaluate(async (a) => {
     const m = await import('/js/vendor/practice-engine.js');
+    const je = (q) => (q.body.kind === a.ima || (q.visual && q.visual.type === a.ima) || (a.ima === 'calc' && q.calc))
+      && (!a.sirina || (q.body.carries && q.body.carries.length >= a.sirina));
     for (let s = 1; s <= 500; s++) {
       const qs = m.buildRound(m.UNITS[a.jedinica], a.n, m.createRng(s), []);
-      if (qs.some((q) => q.body.kind === a.ima || (q.visual && q.visual.type === a.ima) || (a.ima === 'calc' && q.calc))) return s;
+      if (a.prvih ? qs.slice(0, a.prvih).every(je) : qs.some(je)) return s;
     }
     return null;
-  }, { jedinica, n, ima });
+  }, { jedinica, n, ima, prvih, sirina });
 }
 
 /** Postavi sjeme za SLJEDEĆU rundu (stranica ga čita pri početku runde). */
@@ -80,8 +92,12 @@ async function planSadTi(page, { jedinica = 0, n = 5, sjeme = SJEME, i, odgovor 
   }, { jedinica, n, sjeme, i, odgovor });
 }
 
-/** Upiši odgovor dodirima po sučelju (nikad izravno u stanje). */
-async function unesi(page, zadatak, odgovor) {
+/**
+ * Upiši odgovor dodirima po sučelju (nikad izravno u stanje).
+ * Račun u stupcima: dodirne se polje znamenke stupca p (`data-i` = p), a bilješka iznad stupca (prijenos ili posuđena
+ * znamenka) ima `data-i` = širina + p; bilješke se upisuju samo uz `{ biljeske: true }`.
+ */
+async function unesi(page, zadatak, odgovor, { biljeske = false } = {}) {
   const q = page.locator('.vj-pitanje');
   const pad = (znamenke) => znamenke.split('').reduce(async (p, z) => {
     await p;
@@ -98,6 +114,17 @@ async function unesi(page, zadatak, odgovor) {
       if (odgovor.cells[i] === '') continue;
       await q.locator('.vj-polje[data-i="' + i + '"]').click();
       await pad(odgovor.cells[i]);
+    }
+  } else if (odgovor.kind === 'column') {
+    const w = odgovor.digits.length;
+    for (let p = 0; p < w; p++) {
+      if (biljeske && odgovor.carries[p] !== '') {
+        await q.locator('.vj-polje[data-i="' + (w + p) + '"]').click();
+        await pad(odgovor.carries[p]);
+      }
+      if (odgovor.digits[p] === '') continue;
+      await q.locator('.vj-polje[data-i="' + p + '"]').click();
+      await pad(odgovor.digits[p]);
     }
   } else if (odgovor.kind === 'mc') {
     await q.locator('.vj-odabir[data-k="' + odgovor.choice + '"]').click();

@@ -1,6 +1,7 @@
 // Structured questions: no HTML, the app renders them. Text fields use **bold** markup.
 
-export type TopicId = 'dek' | 'rijeci' | 'mv' | 'usp' | 'niz' | 'zbr' | 'odu' | 'raz' | 'nep' | 'dva';
+export type TopicId = 'dek' | 'rijeci' | 'mv' | 'usp' | 'niz' | 'zbr' | 'odu' | 'raz' | 'nep' | 'dva'
+  | 'pzb' | 'poo' | 'veza' | 'jed' | 'nej';
 
 /** The calculation behind a word problem: nums[0] op[0] nums[1] op[1] nums[2] … */
 export interface Calc {
@@ -16,6 +17,16 @@ export interface Calc {
   answer: string;
 }
 
+/** A written calculation a ± b done column by column (a ≥ b for "-"). Lets the lesson and the diagnosis see the columns. */
+export interface Written { op: '+' | '-'; a: number; b: number }
+
+/**
+ * How the unknown relates to the numbers in the task, so a wrong answer can be named.
+ * add: x + a = b · minuend: x − a = b · subtrahend: a − x = b · min / max: the smallest / largest natural x
+ * of an inequality whose boundary (x > b or x < b) is `b`.
+ */
+export interface Rel { kind: 'add' | 'minuend' | 'subtrahend' | 'min' | 'max'; a: number; b: number }
+
 export type Visual =
   | { type: 'big'; text: string; words?: boolean }
   | { type: 'placeCards'; values: number[] }
@@ -28,7 +39,19 @@ export type Body =
   | { kind: 'mc'; options: string[]; correct: number; layout?: 'cmp' | 'wide' }
   | { kind: 'tiles'; tiles: string[]; answer: string[] }
   | { kind: 'order'; items: number[]; dir: 'asc' | 'desc' }
-  | { kind: 'pv'; answer: number };
+  | { kind: 'pv'; answer: number }
+  | ColumnBody;
+
+/**
+ * Written addition or subtraction in columns, as in the exercise book. Everything is indexed RIGHT TO LEFT:
+ * index 0 = units, 1 = tens, ... The grid has `carries.length` columns (the widest of the operands and the answer, at most 7).
+ * `carries[p]` is the small digit written ABOVE column p, or null when none is needed:
+ *  - '+': the carry (always 1) that column p - 1 passes on to column p;
+ *  - '-': the borrow shown as the REDUCED top digit. When column p - 1 borrows, the top digit of column p is crossed out and the
+ *    smaller one written above it (7 becomes 6; a 0 that lends on becomes 9). Column p - 1 itself just reads "10 + its top digit".
+ * The marks are optional help for the pupil: a wrong or missing one is never an error by itself, only a clue for the diagnosis.
+ */
+export interface ColumnBody { kind: 'column'; op: '+' | '-'; rows: [number, number]; answer: number; carries: (number | null)[] }
 
 export interface Solution {
   pvTable?: { n: number; highlightZeros: boolean };
@@ -46,6 +69,8 @@ export interface Question {
   body: Body;
   solution: Solution;
   calc?: Calc;
+  written?: Written;
+  rel?: Rel;
   /** Set on a review question: the id of the old mistake it brings back. */
   review?: string;
 }
@@ -55,4 +80,6 @@ export type Response =
   | { kind: 'mc'; choice: number | null }
   | { kind: 'tiles'; picked: number[] }
   | { kind: 'order'; picked: number[] }
-  | { kind: 'pv'; cells: string[] };
+  | { kind: 'pv'; cells: string[] }
+  /** `digits[p]` is the result digit of column p, `carries[p]` the small mark above it ('' = nothing). Right to left, like the body. */
+  | { kind: 'column'; digits: string[]; carries: string[] };

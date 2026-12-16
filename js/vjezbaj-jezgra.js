@@ -30,7 +30,7 @@
 
   /**
    * Znamenka s brojčanika u odgovor. `odgovor.kind` je 'blanks' (više polja, `values[i]` je tekst)
-   * ili 'pv' (šest ćelija mjesne tablice, po jedna znamenka). Vraća NOVI odgovor i polje u fokusu;
+   * 'pv' (šest ćelija mjesne tablice, po jedna znamenka) ili 'column' (račun u stupcima, v. dolje). Vraća NOVI odgovor i polje u fokusu;
    * ulaz se ne mijenja. Pitanja s gumbima (mc, tiles, order) ovdje ne ulaze.
    */
   function upisi(pitanje, odgovor, fokus, d) {
@@ -53,7 +53,59 @@
       cells[fokus] = d;
       return { response: { kind: 'pv', cells: cells }, focus: Math.min(fokus + 1, 5) };
     }
+    if (b.kind === 'column' && odgovor.kind === 'column') return upisiStupac(odgovor, fokus, d);
     return { response: odgovor, focus: fokus };
+  }
+
+  // Pisano zbrajanje/oduzimanje u stupcima. Polje u fokusu je JEDAN broj: 0…w-1 = znamenka rezultata stupca p (0 = jedinice,
+  // zdesna nalijevo), w…2w-1 = mala bilješka iznad stupca p = f - w (prijenos ili posuđena znamenka). Polje drži jednu znamenku
+  // (nova zamjenjuje staru), jer je stupac jedna znamenka, a ne broj.
+  function stupac(odgovor, f) {
+    var w = odgovor.digits.length;
+    return { w: w, p: f >= w ? f - w : f, bilj: f >= w };
+  }
+
+  function upisiStupac(odgovor, fokus, d) {
+    var s = stupac(odgovor, fokus);
+    if (fokus < 0 || fokus >= 2 * s.w) return { response: odgovor, focus: fokus };
+    var digits = odgovor.digits.slice(), carries = odgovor.carries.slice();
+    if (s.bilj) {
+      carries[s.p] = d;
+      // Bilješka je napisana: dalje se računa stupac ispod nje.
+      return { response: { kind: 'column', digits: digits, carries: carries }, focus: s.p };
+    }
+    digits[s.p] = d;
+    return { response: { kind: 'column', digits: digits, carries: carries }, focus: Math.min(s.p + 1, s.w - 1) };
+  }
+
+  function obrisiStupac(odgovor, fokus) {
+    var s = stupac(odgovor, fokus);
+    if (fokus < 0 || fokus >= 2 * s.w) return { response: odgovor, focus: fokus };
+    var digits = odgovor.digits.slice(), carries = odgovor.carries.slice(), f = fokus;
+    if (s.bilj) {
+      if (carries[s.p] === '') f = s.p;            // prazna bilješka: natrag na znamenku ispod nje
+      else carries[s.p] = '';
+    } else {
+      if (digits[s.p] === '' && s.p > 0) f = s.p - 1;   // prazno polje: korak udesno, pa briši ondje
+      digits[stupac(odgovor, f).p] = '';
+    }
+    return { response: { kind: 'column', digits: digits, carries: carries }, focus: f };
+  }
+
+  /**
+   * Strelice na računalu. 'lijevo'/'desno' = sljedeći/prethodni stupac u istom redu, 'gore' = iz znamenke u bilješku iznad nje,
+   * 'dolje' = obratno. Na rubu ostaje gdje jest. Za pitanja koja nisu stupci vraća isti fokus.
+   */
+  function kreni(pitanje, odgovor, fokus, smjer) {
+    if (pitanje.body.kind !== 'column' || odgovor.kind !== 'column') return fokus;
+    var s = stupac(odgovor, fokus);
+    if (fokus < 0 || fokus >= 2 * s.w) return fokus;
+    var red = s.bilj ? s.w : 0;
+    if (smjer === 'lijevo') return red + Math.min(s.p + 1, s.w - 1);
+    if (smjer === 'desno') return red + Math.max(s.p - 1, 0);
+    if (smjer === 'gore') return s.w + s.p;
+    if (smjer === 'dolje') return s.p;
+    return fokus;
   }
 
   /** ⌫: briše zadnju znamenku u polju; ako je polje prazno, vraća se na prethodno. */
@@ -71,11 +123,12 @@
       cells[f] = '';
       return { response: { kind: 'pv', cells: cells }, focus: f };
     }
+    if (odgovor.kind === 'column') return obrisiStupac(odgovor, f);
     return { response: odgovor, focus: f };
   }
 
   /** Koristi li pitanje brojčanik (polja za brojeve), a ne gumbe. */
-  function trebaBrojcanik(pitanje) { return pitanje.body.kind === 'blanks' || pitanje.body.kind === 'pv'; }
+  function trebaBrojcanik(pitanje) { var k = pitanje.body.kind; return k === 'blanks' || k === 'pv' || k === 'column'; }
 
   /** `**podebljano**` → [{ text, bold }]. Neparan broj oznaka = sve je običan tekst (kao u aplikaciji). */
   function komadi(s) {
@@ -123,7 +176,7 @@
 
   var api = {
     MAX_ZNAMENAKA: MAX_ZNAMENAKA, VELICINE: VELICINE, KLJUC_VELICINE: KLJUC_VELICINE,
-    velicina: velicina, upisi: upisi, obrisi: obrisi, trebaBrojcanik: trebaBrojcanik, komadi: komadi,
+    velicina: velicina, upisi: upisi, obrisi: obrisi, kreni: kreni, trebaBrojcanik: trebaBrojcanik, komadi: komadi,
     oblik: oblik, ponedjeljak: ponedjeljak, ucitajNapredak: ucitajNapredak, spremiNapredak: spremiNapredak,
     ucitajVelicinu: ucitajVelicinu, spremiVelicinu: spremiVelicinu
   };

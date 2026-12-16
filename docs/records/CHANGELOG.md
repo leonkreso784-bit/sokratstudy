@@ -5,6 +5,13 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🏫 ŠKOLA › pisano zbrajanje i oduzimanje u STUPCIMA (grana `feat/skola-pisano-zbrajanje`, 17.12.)** — nov oblik odgovora `column`
+  (rešetka kao u bilježnici: mala bilješka iznad, dva broja, crta, rezultat po znamenkama; unos brojčanikom, fokus ide zdesna nalijevo, strelice i ⌫ na računalu).
+  Bilješka iznad stupca: kod zbrajanja prijenos 1, kod oduzimanja **umanjena gornja znamenka** (7 postaje 6, nula koja posuđuje dalje postaje 9); neobavezna, kriva
+  bilješka nije greška nego trag za dijagnozu. Poslije „Provjeri" je označen svaki stupac rezultata, lekcija o grešci ističe prvi pogrešan stupac i imenuje uzrok
+  (zaboravljen prijenos, prijenos napisan a ne zbrojen, prijenos/posudba bez potrebe, posudba preko nule, manja od veće). `pzb`/`poo`: pisani zadatci su `column`,
+  `pick*` ostaju `mc`. Testovi: `column.test.ts` (fuzz), `skola.spec.js`, ekran `skola:stupac` u phone-gateu.
+
 - **🏫 ŠKOLA › VJEŽBAJ — osnovna škola, 4. razred, Matematika, bez računa (grana `feat/skola-vjezbaj`, 16.12., [ADR-049](DECISIONS.md))** —
   ruta `#/skola[/4[/matematika]]`, ulaz na naslovnici i uz fakultete u katalogu; motor vježbi (`platform/packages/practice`, 119 vitest
   testova) pakiran esbuildom u JEDAN ES modul `js/vendor/practice-engine.js` (vendoran, zaglavlje „GENERATED", drift-brana `check:practice`).

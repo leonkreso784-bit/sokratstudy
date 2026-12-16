@@ -1,15 +1,19 @@
 // What exactly went wrong: names the misconception behind a wrong answer, so the lesson can start from it.
 // Texts describe the answer, never the kid (gender-neutral, DECISIONS D10).
-import type { Question, Response } from './question';
+import type { Question, Rel, Response, Written } from './question';
 import { calcText, calcValue } from './topics/zadatci';
 import type { Calc } from './question';
 import { digitsOf, fmt, parseNum, PLACE_NAMES, PLACE_VAL, PLACES, wordTokens, words } from './numbers';
+import { columnCheck } from './check';
+import { COLN, digitAt, lostCarry, swappedDigits } from './written';
 
 export type MisconceptionId =
   | 'swap' | 'zeroMissing' | 'zeroShift' | 'digitNotValue' | 'valueOffTen' | 'tisuca'
-  | 'cmpFromEnd' | 'cmpLength' | 'offByStep' | 'wrongDirection' | 'wrongOperation' | 'carry' | 'columnSlip';
+  | 'cmpFromEnd' | 'cmpLength' | 'offByStep' | 'wrongDirection' | 'wrongOperation' | 'carry' | 'columnSlip'
+  | 'borrow' | 'zeroBorrow' | 'subSwap' | 'boundary' | 'carryExtra';
 
-export interface Diagnosis { id: MisconceptionId; title: string; text: string; marks: number[] }
+/** `column`: for a task in columns, the column (right to left, 0 = units) where the first wrong digit is. */
+export interface Diagnosis { id: MisconceptionId; title: string; text: string; marks: number[]; column?: number }
 
 const MAX = 999999;
 const nDigits = (n: number) => String(n).length;
@@ -54,7 +58,7 @@ function zerosDropped(n: number, k: number): boolean {
 export function rightNumber(q: Question): number | null {
   const b = q.body;
   if (b.kind === 'blanks' && b.answers.length === 1) return b.answers[0];
-  if (b.kind === 'pv') return b.answer;
+  if (b.kind === 'pv' || b.kind === 'column') return b.answer;
   if (b.kind === 'mc' && b.layout !== 'cmp') return parseNum(b.options[b.correct]) ?? q.n ?? null;
   return null;
 }
@@ -66,6 +70,13 @@ export function kidNumber(q: Question, r: Response): number | null {
   if (b.kind === 'pv' && r.kind === 'pv') {
     if (!r.cells.some(c => c !== '')) return null;
     return parseNum(r.cells.map(c => (c === '' ? '0' : c)).join(''));
+  }
+  if (b.kind === 'column' && r.kind === 'column') {
+    // Leading empty cells are no digits; an empty cell between digits or anything that is not a digit means "no number".
+    const ds = r.digits.slice().reverse(), first = ds.findIndex(c => c !== '');
+    if (first < 0) return null;
+    const rest = ds.slice(first);
+    return rest.every(c => /^\d$/.test(c)) ? Number(rest.join('')) : null;
   }
   if (b.kind === 'mc' && r.kind === 'mc' && b.layout !== 'cmp' && r.choice !== null) {
     const opt = b.options[r.choice];
@@ -134,9 +145,16 @@ function numberMistake(q: Question, n: number, k: number): Diagnosis | null {
 
 export function diagnose(q: Question, r: Response): Diagnosis | null {
   const b = q.body;
+  if (b.kind === 'column') return r.kind === 'column' ? columnMistake(q, r) : null;
   if (q.calc && b.kind === 'blanks' && r.kind === 'blanks') {
     const k = parseNum(r.values[0] ?? '');
     return k === null ? null : calcMistake(q.calc, b.answers[0], k);
+  }
+
+  if ((q.written || q.rel) && b.kind === 'mc' && r.kind === 'mc' && r.choice !== null && r.choice !== b.correct) {
+    const n0 = rightNumber(q), k0 = kidNumber(q, r);
+    const d = n0 !== null && k0 !== null ? (q.written ? writtenMistake(q.written, n0, k0) : relMistake(q.rel!, n0, k0)) : null;
+    if (d) return d;
   }
 
   if (b.kind === 'mc' && r.kind === 'mc' && r.choice !== null && r.choice !== b.correct) {
@@ -181,6 +199,10 @@ export function diagnose(q: Question, r: Response): Diagnosis | null {
   }
 
   const n = rightNumber(q), k = kidNumber(q, r);
+  if ((q.written || q.rel) && n !== null && k !== null) {
+    const d = q.written ? writtenMistake(q.written, n, k) : relMistake(q.rel!, n, k);
+    if (d) return d;
+  }
   return n !== null && k !== null ? numberMistake(q, n, k) : null;
 }
 
@@ -217,4 +239,111 @@ function calcMistake(c: Calc, n: number, k: number): Diagnosis | null {
     text: `Sve je dobro osim stupca **${PLACES[marks[0]]}**. Izračunaj taj stupac još jednom, zajedno s prijenosom ili posudbom.`,
   };
   return null;
+}
+
+/** The column of place value p (0 = jedinice) as an index into the six place-value cells (ST…J), or none. */
+const cell = (p: number) => (p >= 0 && p <= 5 ? [5 - p] : []);
+
+/** Written addition or subtraction: a forgotten carry or borrow, a borrow across a zero, digits turned round, or one column. */
+function writtenMistake(w: Written, n: number, k: number): Diagnosis | null {
+  if (k === n) return null;
+  const { op, a, b } = w;
+  const lost = lostCarry(op, a, b, k);
+  if (lost) {
+    const p = lost.column, next = COLN[p + 1];
+    const more = lost.many ? ' (i još jedan koji je izostao)' : '';
+    if (op === '+') return {
+      id: 'carry', title: 'Zaboravljen je prijenos.', marks: cell(p + 1),
+      text: `U stupcu ${COLN[p]} zbroj je ${lost.sum}. To je 10 ili više, pa se 1 **prenosi** u stupac ${next}. U tvom računu taj prijenos nedostaje${more}, zato je tvoj zbroj ${fmt(k)}, a točan je ${fmt(n)}.`,
+    };
+    if (digitAt(a, p + 1) === 0) return {
+      id: 'zeroBorrow', title: 'Posuđivanje preko nule.', marks: cell(p + 1),
+      text: `U stupcu ${COLN[p]} gornja znamenka je premala, pa treba posuditi. U stupcu ${next} gore je 0, a iz nule se ne može posuditi. Posudi iz prvog stupca slijeva koji nije 0: on postane za 1 manji, nule između postanu **9**. U tvom računu to je izostalo${more}, zato je tvoja razlika ${fmt(k)}, a točna je ${fmt(n)}.`,
+    };
+    return {
+      id: 'borrow', title: 'Zaboravljeno je posuđivanje.', marks: cell(p + 1),
+      text: `U stupcu ${COLN[p]} gornja znamenka (${lost.sum}) je premala, pa se posudi 1 iz stupca ${next}. Taj stupac zato postane **za 1 manji**. U tvom računu to je izostalo${more}, zato je tvoja razlika ${fmt(k)}, a točna je ${fmt(n)}.`,
+    };
+  }
+  if (op === '-') {
+    const sw = swappedDigits(a, b);
+    if (sw && sw.value === k) {
+      const t = digitAt(a, sw.column), s = digitAt(b, sw.column);
+      return {
+        id: 'subSwap', title: 'Manja znamenka je oduzeta od veće.', marks: cell(sw.column),
+        text: `U stupcu ${COLN[sw.column]} gore je ${t}, a dolje ${s}. Gornja znamenka je manja, pa se ne računa ${s} − ${t}. Treba posuditi 1 iz sljedećeg stupca: ${t + 10} − ${s} = **${t + 10 - s}**.`,
+      };
+    }
+  }
+  const marks = differing(n, k);
+  if (marks.length === 1) return {
+    id: 'columnSlip', title: 'Greška u jednom stupcu.', marks,
+    text: `Sve je dobro osim stupca **${COLN[5 - marks[0]]}**. Izračunaj taj stupac još jednom, zajedno s prijenosom ili posudbom.`,
+  };
+  return null;
+}
+
+/** Equations and inequalities: the wrong operation for the unknown, or the boundary taken as an answer. */
+function relMistake(r: Rel, n: number, k: number): Diagnosis | null {
+  if (k === n) return null;
+  const { kind, a, b } = r;
+  if (kind === 'add' && k === a + b) return {
+    id: 'wrongOperation', title: 'Ovdje treba oduzeti.', marks: [],
+    text: `Tvoj odgovor ${fmt(k)} dobije se zbrajanjem ${fmt(b)} + ${fmt(a)}. Ovdje je poznat zbroj ${fmt(b)}, a traži se jedan pribrojnik, pa se **oduzima**: ${fmt(b)} − ${fmt(a)} = **${fmt(n)}**.`,
+  };
+  if (kind === 'minuend' && (k === Math.abs(b - a))) return {
+    id: 'wrongOperation', title: 'Ovdje treba zbrojiti.', marks: [],
+    text: `Nepoznati umanjenik je veći od razlike. Razlika ${fmt(b)} i umanjitelj ${fmt(a)} se **zbrajaju**: ${fmt(b)} + ${fmt(a)} = **${fmt(n)}**.`,
+  };
+  if (kind === 'subtrahend' && k === a + b) return {
+    id: 'wrongOperation', title: 'Ovdje treba oduzeti.', marks: [],
+    text: `Tvoj odgovor ${fmt(k)} dobije se zbrajanjem ${fmt(a)} + ${fmt(b)}. Umanjitelj se dobije oduzimanjem: umanjenik − razlika, ${fmt(a)} − ${fmt(b)} = **${fmt(n)}**.`,
+  };
+  if ((kind === 'min' || kind === 'max') && k === b) return {
+    id: 'boundary', title: 'Granica nije rješenje.', marks: [],
+    text: `Broj ${fmt(k)} je granica: za njega se dobije jednakost, a ne nejednakost. Znak ${kind === 'min' ? '>' : '<'} granicu ne uključuje. ${kind === 'min' ? 'Najmanji prirodni broj veći od' : 'Najveći prirodni broj manji od'} ${fmt(b)} je **${fmt(n)}**.`,
+  };
+  return null;
+}
+
+/**
+ * A task in columns: the first wrong column, and the likely cause there. The small marks the pupil wrote above the columns are a clue
+ * (a carry that was written but not added), never a reason to blame the pupil. Never null for a wrong answer, never throws.
+ */
+function columnMistake(q: Question, r: Extract<Response, { kind: 'column' }>): Diagnosis | null {
+  const b = q.body;
+  if (b.kind !== 'column') return null;
+  const cc = columnCheck(q, r), p = cc.firstWrong;
+  if (p < 0) return null;
+  const place = p < COLN.length ? COLN[p] : `${p + 1}. mjesta`;
+  const kid = r.digits[p] !== undefined && /^\d$/.test(r.digits[p]) ? Number(r.digits[p]) : null;
+  const want = digitAt(b.answer, p);
+  const marks = p <= 5 ? [5 - p] : [];
+  const out = (d: Omit<Diagnosis, 'column' | 'marks'>): Diagnosis => ({ ...d, marks, column: p });
+  const w = q.written ?? { op: b.op, a: b.rows[0], b: b.rows[1] };
+  const written = r.carries[p] !== undefined && /^\d$/.test(r.carries[p]);
+
+  if (kid !== null && p >= 1) {
+    const before = COLN[p - 1];
+    if (b.op === '+') {
+      if (b.carries[p] === 1 && kid === (want + 9) % 10) return out(written && r.carries[p] === '1'
+        ? { id: 'carry', title: 'Prijenos je napisan, ali nije zbrojen.', text: `Iznad stupca ${place} stoji prijenos 1. Treba ga **zbrojiti** s ostalim znamenkama tog stupca, a ti si ga preskočio. Točna znamenka ovdje je **${want}**.` }
+        : { id: 'carry', title: 'Zaboravljen je prijenos.', text: `Zbroj u stupcu ${before} je 10 ili više, pa se 1 **prenosi** u stupac ${place}. U tvom računu taj prijenos nedostaje. Točna znamenka u stupcu ${place} je **${want}**.` });
+      if (b.carries[p] === null && kid === (want + 1) % 10) return out({
+        id: 'carryExtra', title: 'Prijenos bez potrebe.',
+        text: `Zbroj u stupcu ${before} je manji od 10, pa se ništa **ne prenosi**. U stupcu ${place} se zbrajaju samo znamenke tog stupca, a točna znamenka je **${want}**.`,
+      });
+    } else if (b.carries[p] === null && kid === (want + 9) % 10) return out({
+      id: 'carryExtra', title: 'Posuđeno je bez potrebe.',
+      text: `U stupcu ${before} gornja znamenka nije manja od donje, pa se **ne posuđuje**. Stupac ${place} ostaje kakav jest, a točna znamenka je **${want}**.`,
+    });
+  }
+
+  const k = kidNumber(q, r);
+  const d = k !== null ? writtenMistake(w, b.answer, k) : null;
+  if (d) return { ...d, marks, column: p };
+  return out({
+    id: 'columnSlip', title: `Greška je u stupcu ${place}.`,
+    text: `Računaj stupac po stupac, zdesna. Prva greška je u stupcu **${place}**. Izračunaj taj stupac još jednom, zajedno s prijenosom ili posudbom.`,
+  });
 }

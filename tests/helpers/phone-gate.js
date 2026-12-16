@@ -77,9 +77,10 @@ const EKRANI = [
 /** IGRA (plan/IGRA.md): `igra` = izbor predmeta, `igra:pitanje` = karta + ploča s pitanjem (cijeli ekran,
  *  vlastita visina iz JS-a — upravo ono što se na telefonu zna preliti). */
 /** ŠKOLA › VJEŽBAJ (dječje područje, bez računa): `skola` = izbor razreda, `skola:predmet` = početna vježbanja,
- *  `skola:pitanje` = zadatak s brojčanikom (ljepljiva ploča pri dnu), `skola:lekcija` = lekcija o grešci. */
+ *  `skola:pitanje` = zadatak s brojčanikom (ljepljiva ploča pri dnu), `skola:lekcija` = lekcija o grešci,
+ *  `skola:stupac` = pisano zbrajanje u stupcima, najšira rešetka (6 stupaca), na pola upisana: jedina površina sa 6+ malih ćelija u retku. */
 const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'rokovi',
-    'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija'];
+    'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija', 'skola:stupac'];
 /** ⚠️ `progress` je dodan u C5a/4 (2026-08-30). Do tada je bio JEDINA C5a površina bez mjere
  *  na telefonu — a nije „samo još jedan tab": nosi jedini SVG koji se skalira (`.big-progress-circle`)
  *  i jedini popis koji crta JavaScript iz sadržaja (`.category-bar`, boja iz kataloga). */
@@ -260,11 +261,26 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
         // za lekciju upisuje se dodirima po brojčaniku, kao dijete (v. tests/helpers/skola.js).
         const Sk = require('./skola');
         await page.evaluate((s) => { try { sessionStorage.setItem('sokrat-vjezbaj-sjeme', String(s)); } catch (e) { /* ništa */ } }, Sk.SJEME);
-        const rute = { skola: {}, 'skola:predmet': { grade: '4', slug: 'matematika' }, 'skola:pitanje': { grade: '4', slug: 'matematika' }, 'skola:lekcija': { grade: '4', slug: 'matematika' } };
+        const rute = { skola: {}, 'skola:predmet': { grade: '4', slug: 'matematika' }, 'skola:pitanje': { grade: '4', slug: 'matematika' }, 'skola:lekcija': { grade: '4', slug: 'matematika' }, 'skola:stupac': { grade: '4', slug: 'matematika' } };
         await page.evaluate((d) => navigateTo('skola', d), rute[ime]);
         await page.waitForFunction(() => AppState.nav.page === 'skola');
         await page.waitForSelector(ime === 'skola' ? '.vj-kartica' : '.vj-jedinica', { timeout: 30000 });
-        if (ime === 'skola:pitanje' || ime === 'skola:lekcija') {
+        if (ime === 'skola:stupac') {
+            // Prvi zadatak runde je račun u stupcima s najviše stupaca; upisane su prve tri znamenke, ostalo je prazno.
+            const sj = await Sk.nadjiSjeme(page, { jedinica: 2, n: 5, ima: 'column', prvih: 1, sirina: 6 });
+            if (sj === null) throw new Error('skola:stupac: nijedna runda u prvih 500 sjemena ne počinje računom od 6 stupaca');
+            await Sk.postaviSjeme(page, sj);
+            const plan = await Sk.planRunde(page, { jedinica: 2, n: 5, sjeme: sj });
+            await page.locator('.vj-jedinica').nth(2).click();
+            await page.waitForSelector('.vj-stupci', { timeout: 15000 });
+            const t = plan[0].tocan;
+            for (let p = 0; p < 3; p++) {
+                await page.locator('.vj-pitanje .vj-brojcanik .vj-tipka', { hasText: new RegExp('^' + t.digits[p] + '$') }).click();
+            }
+            // Gate dodaje sigurne zone (otok 59 px) i na 320 × 568, kojeg takav uređaj nema; klikovi su stranicu mogli pomaknuti, a mjeri se od vrha.
+            // Da pad stane bez skrola na stvarnom 375 × 667 i 320 × 568 tvrdi tests/skola.spec.js.
+            await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); });
+        } else if (ime === 'skola:pitanje' || ime === 'skola:lekcija') {
             const plan = await Sk.planRunde(page, { jedinica: 0, n: 5 });
             await page.locator('.vj-jedinica').first().click();
             await page.waitForSelector('.vj-pitanje', { timeout: 15000 });
