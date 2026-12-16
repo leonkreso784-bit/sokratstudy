@@ -278,7 +278,7 @@
   /** Adresa prijave u Merlin; `passport` izdaje poslužitelj (POST /v1/merlin/passport), nikad ova stranica. */
   function launchUrl(year, passport, scheme) {
     return MERLIN_ORIGIN + '/' + year + '/admin/tool/mobile/launch.php?service=moodle_mobile_app&passport=' +
-      passport + '&urlscheme=' + encodeURIComponent(scheme || URL_SCHEME);
+      encodeURIComponent(passport) + '&urlscheme=' + encodeURIComponent(scheme || URL_SCHEME);
   }
 
   /**

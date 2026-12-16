@@ -1126,7 +1126,7 @@
     'rokovi.course.isvu': { en: 'ISVU {code}', hr: 'ISVU {code}' },
     'rokovi.course.hasSet': { en: 'Set on Sokrat Study', hr: 'Set u Sokrat Studyju' },
     'rokovi.course.noSet': { en: 'No set yet', hr: 'Još nema seta' },
-    'rokovi.merlin.notice': { en: 'Sokrat Study stores this access encrypted, only reads from Merlin and sends nothing into it. You can remove it whenever you like.', hr: 'Sokrat Study sprema ovaj pristup šifriran, samo čita iz Merlina i ništa ne šalje u njega. Možeš ga ukloniti kad god želiš.' },
+    'rokovi.merlin.notice': { en: 'Sokrat Study stores this access encrypted, uses it only to read from Merlin and never sends anything into it. You can remove it whenever you like.', hr: 'Sokrat Study sprema ovaj pristup šifriran, koristi ga samo za čitanje iz Merlina i ništa ne šalje u njega. Možeš ga ukloniti kad god želiš.' },
     'rokovi.cal.title': { en: 'Calendar link', hr: 'Link kalendara' },
     'rokovi.cal.rec': { en: 'Recommended', hr: 'Preporučeno' },
     'rokovi.cal.d': { en: 'Enough for deadlines, and it reveals nothing to Merlin except the calendar.', hr: 'Dovoljan je za rokove, a Merlinu ne otkriva ništa osim kalendara.' },

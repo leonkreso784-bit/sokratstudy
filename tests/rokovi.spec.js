@@ -164,7 +164,7 @@ test('merlin: napomena, kalendar (poveži), status, osvježi (429), odspoji, pun
   const { ctx, page } = await otvori(browser, { baseURL }, st);
   await idiNaRokove(page, '#/rokovi/merlin');
   await page.waitForSelector('.rokovi-veza');
-  await expect(page.locator('.rokovi-napomena')).toHaveText('Sokrat Study sprema ovaj pristup šifriran, samo čita iz Merlina i ništa ne šalje u njega. Možeš ga ukloniti kad god želiš.');
+  await expect(page.locator('.rokovi-napomena')).toHaveText('Sokrat Study sprema ovaj pristup šifriran, koristi ga samo za čitanje iz Merlina i ništa ne šalje u njega. Možeš ga ukloniti kad god želiš.');
   await expect(page.locator('.rokovi-veza-stanje')).toContainText('Povezano, osvježeno prije 2 h');
 
   // krivi link kalendara: poruka, bez poziva
