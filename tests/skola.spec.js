@@ -279,3 +279,11 @@ test('škola: ulaz kroz ruter (pushState, bez hashchange) uz raniju privolu isto
     sentry: typeof window.Sentry !== 'undefined',
   }))).toEqual({ ga: false, sentry: false });
 });
+
+test('škola: postavke kolačića u Školi ne otvaraju banner niti uključuju Sentry', async ({ page }) => {
+  await page.goto('/#/skola');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { window.openCookieSettings(); });
+  await expect(page.locator('#cookieBanner')).toHaveCount(0);
+  expect(await page.evaluate(() => typeof window.Sentry)).toBe('undefined');
+});

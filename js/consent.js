@@ -97,7 +97,7 @@
         // Faza 2 (2E): praćenje grešaka (Sentry) slijedi ISTI gate pristanka. No-op ako modul
         // nije učitan (npr. pravne stranice) ili DSN nije konfiguriran.
         if (window.SokratMonitor) {
-            if (granted) window.SokratMonitor.enable();
+            if (granted && !naSkoli()) window.SokratMonitor.enable();
             else window.SokratMonitor.disable();
         }
         // Tek SADA brojanje dana: `loadGoogleAnalytics()` je gore vec gurnuo `config` u
@@ -331,6 +331,7 @@
     }
 
     function showBanner() {
+        if (naSkoli()) return;   // u Skoli nema bannera ni izbora (dijete ne moze dati privolu)
         if (document.getElementById('cookieBanner')) return;
 
         var banner = document.createElement('div');
@@ -457,6 +458,7 @@
 
     // Let users re-open the choice later (e.g. a "Cookie settings" footer link).
     window.openCookieSettings = function () {
+        if (naSkoli()) return;
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
         gaLoaded = false;
         showBanner();
