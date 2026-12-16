@@ -1,6 +1,6 @@
 /* GENERATED FILE, DO NOT EDIT BY HAND.
  * Practice engine for Sokrat Study "Vježbaj" (primary-school practice), bundled as one ES module.
- * Source:   platform/packages/practice/src  (source hash 8e80a5b3cc36e8bf)
+ * Source:   platform/packages/practice/src  (source hash 32aea53e3046eb92)
  * Rebuild:  cd platform && pnpm --filter @sokrat/practice build
  * Drift:    cd platform && pnpm --filter @sokrat/practice build:check   (also run by npm run check:practice)
  * Bundler:  esbuild 0.28.2
@@ -1420,7 +1420,7 @@ function pickRoot(rng) {
   const q = equationQ(form, L, a, b);
   return {
     n: x,
-    prompt: "Koji je od ovih brojeva rje\u0161enje jednad\u017Ebe? Zamijeni slovo brojem i provjeri.",
+    prompt: "Koji je od ovih brojeva rje\u0161enje jednakosti? Zamijeni slovo brojem i provjeri.",
     visual: q.visual,
     body: { kind: "mc", options: r.options, correct: r.correct },
     rel: q.rel,
@@ -2569,4 +2569,4 @@ export {
   words,
   zeroy
 };
-/* body hash e282f8e1b3a46829 */
+/* body hash 038c74d29ac15231 */

@@ -11,7 +11,7 @@ import { expr, resultOptions, subPair, until } from './pisano';
 const LETTERS = ['x', 'y', 'n', 'm', 'a', 'b', 'c'];
 const letter = (rng: Rng) => pick(rng, LETTERS);
 
-// ---------- jednadžbe ----------
+// ---------- jednakosti s nepoznatim brojem ----------
 
 type EqForm = 'add' | 'plusFirst' | 'minuend' | 'subtrahend';
 
@@ -52,7 +52,7 @@ function pickRoot(rng: Rng): Made {
   else { [a, x] = subPair(rng); b = a - x; r = resultOptions(rng, '-', a, b, [a + b]); }
   const q = equationQ(form, L, a, b);
   return {
-    n: x, prompt: 'Koji je od ovih brojeva rješenje jednadžbe? Zamijeni slovo brojem i provjeri.',
+    n: x, prompt: 'Koji je od ovih brojeva rješenje jednakosti? Zamijeni slovo brojem i provjeri.',
     visual: q.visual, body: { kind: 'mc', options: r.options, correct: r.correct }, rel: q.rel, solution: q.solution,
   };
 }
