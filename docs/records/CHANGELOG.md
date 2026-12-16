@@ -12,6 +12,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   (nikad alarmno crveno), lekcija o grešci korak po korak + „Sad ti!", teorija po temi, sažetak i „Popravi greške". Napredak u `localStorage`
   (`sokrat-vjezbaj:<predmet>`), bez računa i bez poslužitelja; u traci nema prijave. Katalog: novi ključ `schools[]` (v. CONTENT_SCHEMA §Škole).
   `privacy.html` §8a (HR+EN) **čeka Leonov pregled**. Brane: 12 unit tvrdnji · `tests/skola.spec.js` · 4 ekrana u `phone.spec` · `check:contrast:live`.
+- **🔌 MCP: claude.ai prepoznaje OAuth sam (grana `feat/mcp-well-known`, 16.12., issue #58)** — `/.well-known/oauth-protected-resource`
+  i `/.well-known/oauth-protected-resource/mcp` vraćali su **404**, pa je claude.ai kod „Add custom connector" nudio **API key**
+  umjesto OAuth-a. Dva nova rewritea u `vercel.json` (prod `www` + staging preview) vode na dokument koji već poslužuje
+  `/mcp/oauth-protected-resource`; `resource` ostaje `https://www.sokratstudy.com/mcp`. `check:mcp-rewrite` zna nove adrese
+  (T2/T5/T6 offline, **Z8** živo); četiri mutacije (maknuto pravilo, krivi ref, `delete-account`, bez repa) sve crvene.
 
 - **🗺️ IGRA „Od Lovrana do Dubrovnika" — faza 1 „Igra sam" (grana `feat/igra-faza-1`, 15.12., [ADR-048](DECISIONS.md))** —
   ruta `#/igra[/<predmet>]` i gumb „Igraj" na predmetu: ispitna pitanja iz gradiva, 3 života, 20 s, težina po dionicama,
