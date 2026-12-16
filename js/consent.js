@@ -38,10 +38,35 @@
 
     // Podrucje Skola (#/skola) je za djecu: dijete ispod 16 ne moze dati privolu (GDPR cl. 8), pa ondje nema
     // ni GA ni Sentryja ni bannera, bez obzira na to sto je netko ranije prihvatio na istom pregledniku.
-    function naSkoli() { return typeof location !== 'undefined' && /^#\/skola(\/|$)/.test(location.hash || ''); }
+    function naSkoli() {
+        if (typeof location === 'undefined') return false;
+        // Isto rastavljanje kao parseRoute u navigation.js (dijeli na '/', bez praznih dijelova, decodeURIComponent),
+        // da ruter i ova odluka nikad ne vide razlicitu adresu. Svaka adresa ciji je prvi dio "skola" racuna se kao
+        // Skola, i kad je ruter odbije (sigurnija strana).
+        var h = location.hash || '';
+        if (h.indexOf('#/') !== 0) return false;
+        var prvi = h.slice(2).split('/').filter(Boolean)[0];
+        if (prvi === undefined) return false;
+        try { prvi = decodeURIComponent(prvi); } catch (e) { /* ostaje kakav jest */ }
+        return prvi === 'skola';
+    }
+
+    /** U Skoli: Consent Mode odbijen i GA ugasen, cak i ako je ucitan ranije na istom pregledniku; izvan Skole vraca se izbor posjetitelja. */
+    function postaviSkolu(uSkoli) {
+        var dopusti = !uSkoli && pristanak;
+        window['ga-disable-' + GA_MEASUREMENT_ID] = !dopusti;
+        if (typeof window.gtag === 'function' && (uSkoli || pristanak)) {
+            var v = dopusti ? 'granted' : 'denied';
+            window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+        }
+        if (window.SokratMonitor) {
+            if (dopusti) window.SokratMonitor.enable();
+            else window.SokratMonitor.disable();
+        }
+    }
 
     function loadGoogleAnalytics() {
-        if (gaLoaded) return;
+        if (gaLoaded || naSkoli()) return;
         gaLoaded = true;
         if (!hasRealId()) {
             // No real Measurement ID yet — consent is recorded, but nothing is loaded.
@@ -393,10 +418,10 @@
     if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
         if (naSkoli()) {
             removeBanner();
-            if (window.SokratMonitor) window.SokratMonitor.disable();
+            postaviSkolu(true);
         } else {
             if (!inicijaliziran) init();
-            else if (pristanak && window.SokratMonitor) window.SokratMonitor.enable();
+            else postaviSkolu(false);
         }
     });
 

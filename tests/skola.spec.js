@@ -230,3 +230,23 @@ test('škola: nema analitike ni bannera za kolačiće, ni uz ranije prihvaćenu 
   await p2.waitForTimeout(1000);
   await expect(p2.locator('#cookieBanner')).toHaveCount(0);
 });
+
+test('škola: GA učitan ranije na istom pregledniku gasi se pri ulasku u Školu i vraća pri izlasku; kodirana adresa je ista Škola', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'granted'); } catch (e) { /* */ } });
+  await page.goto('/');
+  await page.waitForTimeout(800);
+  const stanje = () => page.evaluate(() => {
+    const zadnji = (window.dataLayer || []).filter((a) => a && a[0] === 'consent' && a[1] === 'update').pop();
+    return { ugasen: window['ga-disable-G-ME0V58NJ1Z'] === true, analitika: zadnji ? zadnji[2].analytics_storage : null };
+  });
+  await page.evaluate(() => { location.hash = '#/skola'; });
+  await page.waitForTimeout(300);
+  expect(await stanje()).toEqual({ ugasen: true, analitika: 'denied' });
+  await page.evaluate(() => { location.hash = '#/'; });
+  await page.waitForTimeout(300);
+  expect(await stanje()).toEqual({ ugasen: false, analitika: 'granted' });
+  // "%73kola" je "skola" nakon decodeURIComponent, kao u parseRoute: i ona gasi analitiku.
+  await page.evaluate(() => { location.hash = '#/%73kola/4'; });
+  await page.waitForTimeout(300);
+  expect((await stanje()).ugasen).toBe(true);
+});
