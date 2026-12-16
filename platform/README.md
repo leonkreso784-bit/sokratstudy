@@ -5,7 +5,7 @@ The native side of Sokrat Study, in one pnpm workspace:
 - `apps/app`: the Sokrat Study phone app (Expo, React Native).
 - `services/api`: the Merlin API, a Cloudflare Worker with a Neon (Postgres) database. It reads a student's deadlines and courses from Merlin and serves the course catalogue.
 - `services/pdf-reader`: the PDF reader used by the API.
-- `packages/*`: shared code (`core`, `study`, `connectors`).
+- `packages/*`: shared code (`core`, `study`, `connectors`, `practice`). `practice` is the primary-school practice engine; `pnpm --filter @sokrat/practice build` bundles it into the site's `js/vendor/practice-engine.js` (a generated, committed file; drift is gated by `npm run check:practice` at the repo root).
 
 This folder is separate from the website in the repo root: it uses pnpm (not npm), it is listed in `.vercelignore` so it never deploys with the site, and the site's checks and tests do not look at it.
 
