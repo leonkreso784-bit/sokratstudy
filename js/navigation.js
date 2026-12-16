@@ -129,6 +129,9 @@ function navigateTo(page, data = {}) {
         data = {};
     }
     AppState.nav.page = page;
+    // Privola: ulazak u Školu ili izlazak iz nje mora proći kroz consent.js i kad ruter mijenja adresu
+    // `pushState`-om (koji ne okida `hashchange`). Vidi `SokratConsent.uskladiSkolu`.
+    if (window.SokratConsent) window.SokratConsent.uskladiSkolu(page === 'skola', page === 'skola' ? routeFor(page, data) : null);
     // Profile/Admin/Editor/Materials se NE spremaju kao "last position" (ovise o auth sesiji / admin
     // statusu koji na reloadu još nisu spremni — obnova bi otvorila prazan ekran; usp. BUG-023).
     // T6: editor i admin-preglednik više nisu stranice ove aplikacije (v. `editor.html`).

@@ -265,3 +265,17 @@ test('škola: kodirana adresa (#/%73kola) je ista Škola, a banner se vraća pri
   await page.evaluate(() => { location.hash = '#/'; });
   await expect(page.locator('#cookieBanner')).toHaveCount(1);
 });
+
+test('škola: ulaz kroz ruter (pushState, bez hashchange) uz raniju privolu isto ponovno učita stranicu bez GA i Sentryja', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'granted'); } catch (e) { /* */ } });
+  await page.goto('/');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => !!document.querySelector('script[src*="googletagmanager"]'))).toBe(true);
+  await Promise.all([page.waitForEvent('load'), page.evaluate(() => navigateTo('skola', {}))]);
+  await expect(page).toHaveURL(/#\/skola$/);
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => ({
+    ga: !!document.querySelector('script[src*="googletagmanager"]'),
+    sentry: typeof window.Sentry !== 'undefined',
+  }))).toEqual({ ga: false, sentry: false });
+});
