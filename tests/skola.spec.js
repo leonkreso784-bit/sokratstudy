@@ -211,3 +211,22 @@ test('škola: engleski nikad ne dira zadatke, a sučelje se prebacuje bez gubitk
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
   expect(await page.locator('.vj-zadatak').first().textContent()).toBe(prompt);
 });
+
+test('škola: nema analitike ni bannera za kolačiće, ni uz ranije prihvaćenu privolu na istom pregledniku', async ({ page }) => {
+  const zahtjevi = [];
+  page.on('request', (r) => zahtjevi.push(r.url()));
+  // Odrasla osoba je na ovom pregledniku ranije prihvatila kolačiće; dijete otvara Školu.
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'granted'); } catch (e) { /* */ } });
+  await page.goto('/#/skola');
+  await page.waitForTimeout(1500);
+  expect(zahtjevi.some((u) => /googletagmanager|google-analytics|sentry/.test(u))).toBe(false);
+  await expect(page.locator('#cookieBanner')).toHaveCount(0);
+
+  // Bez ikakve odluke: u Školi se banner ne pokazuje.
+  const p2 = await page.context().newPage();
+  await p2.goto('/#/skola');
+  await p2.evaluate(() => { try { localStorage.removeItem('sokrat-cookie-consent'); } catch (e) { /* */ } });
+  await p2.reload();
+  await p2.waitForTimeout(1000);
+  await expect(p2.locator('#cookieBanner')).toHaveCount(0);
+});

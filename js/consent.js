@@ -36,6 +36,10 @@
         return /^G-[A-Z0-9]{6,}$/.test(GA_MEASUREMENT_ID);
     }
 
+    // Podrucje Skola (#/skola) je za djecu: dijete ispod 16 ne moze dati privolu (GDPR cl. 8), pa ondje nema
+    // ni GA ni Sentryja ni bannera, bez obzira na to sto je netko ranije prihvatio na istom pregledniku.
+    function naSkoli() { return typeof location !== 'undefined' && /^#\/skola(\/|$)/.test(location.hash || ''); }
+
     function loadGoogleAnalytics() {
         if (gaLoaded) return;
         gaLoaded = true;
@@ -147,7 +151,7 @@
      */
     window.SokratMetrika = {
         dogadaj: function (ime, params) {
-            if (!pristanak || !ime) return false;
+            if (!pristanak || !ime || naSkoli()) return false;
             window.gtag('event', ime, params || {});
             return true;
         }
@@ -368,7 +372,12 @@
         });
     }
 
+    var inicijaliziran = false;
     function init() {
+        // U Skoli se nista ne ucitava i banner se ne pokazuje; odluka se primijeni tek kad posjetitelj izide iz nje.
+        if (naSkoli()) return;
+        if (inicijaliziran) return;
+        inicijaliziran = true;
         var saved = null;
         try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) { /* private mode */ }
 
@@ -380,6 +389,16 @@
             showBanner();
         }
     }
+
+    if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
+        if (naSkoli()) {
+            removeBanner();
+            if (window.SokratMonitor) window.SokratMonitor.disable();
+        } else {
+            if (!inicijaliziran) init();
+            else if (pristanak && window.SokratMonitor) window.SokratMonitor.enable();
+        }
+    });
 
     // Let users re-open the choice later (e.g. a "Cookie settings" footer link).
     window.openCookieSettings = function () {
