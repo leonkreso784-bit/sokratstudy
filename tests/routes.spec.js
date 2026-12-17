@@ -58,7 +58,8 @@ test('ruta: svaka stranica ima adresu, a mod lekcije je dio nje', async ({ page 
 
   test.skip(!lesson, 'katalog nema nijednu lekciju za probu');
   await page.evaluate(([s, l]) => navigateTo('study', { subject: s, lesson: l }), [subject, lesson]);
-  await page.evaluate(() => switchSection('quiz'));
+  await expect(page.locator('#home')).toBeVisible();
+  await page.locator('button[data-section="quiz"]:visible').first().click();
   const s = await stanje(page);
   expect(s.hash).toContain(lesson);
   expect(s.hash).toContain('quiz');   // mod je dio adrese → dijeljen link vodi u TAJ mod

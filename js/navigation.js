@@ -42,6 +42,7 @@ async function isSubjectOpenable(subjectId) {
 // promijenio dok je čekala mrežu — korisnik je u međuvremenu sam negdje otišao, a njegov izbor
 // pobjeđuje spremljenu poziciju. Do BUG-060 je obnova navigirala bezuvjetno i odbacivala ga.
 let brojNavigacija = 0;
+let ucitanaStudijskaNavigacija = -1;
 
 async function restoreLastPosition() {
     const pocetak = brojNavigacija;
@@ -164,8 +165,12 @@ function navigateTo(page, data = {}) {
             break;
         case 'study':
             if (data.subject && data.lesson) {
+                // Ne prikazuj prethodnu lekciju dok se nova učitava ili ako učitavanje padne.
+                AppState.nav.data = getStudyData(null);
+                document.querySelectorAll('#study-page .section.active').forEach(el => el.classList.remove('active'));
                 AppState.nav.subject = data.subject;
                 AppState.nav.lesson = data.lesson;
+                AppState.nav.section = data.section || 'home';
                 if (typeof suggestLangForSubject === 'function') suggestLangForSubject(data.subject);  // prvi put HR program → predloži hrvatski
                 initStudyPage(data.subject, data.lesson, data.section);
             }
@@ -373,15 +378,14 @@ function syncRoute(page, data) {
     gurniUnos(want);
 }
 
-/**
- * Promjena moda unutar lekcije mijenja adresu, ali NE gura u povijest.
- * Inače bi „natrag" prolazio kroz svaki klik na tab umjesto da napusti lekciju.
- */
-function syncSectionRoute() {
-    if (!history || !history.replaceState) return;
+/** Ulazak s početne stranice lekcije otvara novi unos; promjena moda ga zamjenjuje. */
+function syncSectionRoute(prethodnaSekcija) {
+    if (!history || !history.pushState) return;
     if (AppState.nav.page !== 'study') return;
     const want = routeFor('study', {});
-    if (want && location.hash !== want) history.replaceState(null, '', want);
+    if (!want || location.hash === want) return;
+    if (prethodnaSekcija === 'home' && AppState.nav.section !== 'home') gurniUnos(want);
+    else history.replaceState(history.state, '', want);
 }
 
 /**
@@ -694,6 +698,12 @@ async function applyRoute(route) {
     if (route.page === 'study' && d.section && d.section !== 'home') {
         const modovi = Array.prototype.slice.call(document.querySelectorAll('.study-nav-btn'));
         if (!modovi.some(function (b) { return b.dataset.section === d.section; })) d.section = 'home';
+    }
+    // Povratak unutar već učitane lekcije čuva započeti kviz.
+    if (route.page === 'study' && AppState.nav.page === 'study' &&
+        ucitanaStudijskaNavigacija === brojNavigacija && AppState.nav.subject === d.subject && AppState.nav.lesson === d.lesson) {
+        switchSection(d.section || 'home');
+        return true;
     }
     navigateTo(route.page, d);
     return true;
@@ -1476,6 +1486,7 @@ function applyFeatureNav(subjectId) {
 }
 
 async function initStudyPage(subjectId, lessonId, targetSection) {
+    const pocetak = brojNavigacija;
     const subject = subjectDataMap[subjectId];
     if (!subject) {
         console.error('Subject not found:', subjectId);
@@ -1506,11 +1517,14 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
             fullData = getSubjectData(subjectId, lessonId);
         }
     } catch (e) {
+        if (pocetak !== brojNavigacija) return;
         showStudyLoading(false);
         console.error(e);
         if (typeof showToast === 'function') showToast(window.t ? t('toast.loadError') : 'Could not load this subject. Please try again.');
         return;
     }
+    // Zakašnjeli odgovor ne smije prepisati sadržaj novije navigacije.
+    if (pocetak !== brojNavigacija) return;
     showStudyLoading(false);
 
     // BUG-055: `nav.data` puni SAMO `getStudyData` — samo lekcije, svaka s nizovima (meta-ključ v2
@@ -1576,6 +1590,7 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     // Data-driven optional tabs (blind map, exercises, …) from catalog `features`.
     applyFeatureNav(subjectId);
 
+    ucitanaStudijskaNavigacija = pocetak;
     switchSection(targetSection || 'home');
 }
 
@@ -1644,6 +1659,8 @@ function switchSection(section) {
         return;
     }
 
+    if (AppState.nav.page === 'study' && ucitanaStudijskaNavigacija !== brojNavigacija) return;
+
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
     const targetSection = document.getElementById(section);
@@ -1651,6 +1668,7 @@ function switchSection(section) {
         targetSection.classList.add('active');
     }
 
+    const prethodnaSekcija = AppState.nav.section;
     AppState.nav.section = section;
 
     // AKTIVACIJA: ovo je jedino grlo kroz koje se ulazi u SVAKI nacin ucenja, pa je i jedino
@@ -1668,7 +1686,7 @@ function switchSection(section) {
     });
 
     saveCurrentPosition(AppState.nav.page, { subject: AppState.nav.subject, lesson: AppState.nav.lesson });
-    syncSectionRoute();   // K1: mod je dio adrese → dijeljen link vodi točno u taj mod
+    syncSectionRoute(prethodnaSekcija);   // K1: mod je dio adrese → dijeljen link vodi točno u taj mod
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     if (section === 'flashcards') {
