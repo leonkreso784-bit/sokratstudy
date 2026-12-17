@@ -43,7 +43,7 @@ export function CourseRow({ course, summary }: { course: CourseRowData; summary:
       {noDate ? (
         <View style={{ gap: 2 }}>
           <Text style={{ fontSize: type.subheadline.size, color: c.secondary }}>
-            {exam?.past ? 'Kolokvij je prošao. Dodaj novi datum.' : 'Nema datuma kolokvija. Dodaj datum i Sokrat Study složi plan.'}
+            {exam?.past ? 'Ispit je prošao. Dodaj novi datum.' : 'Nema datuma ispita. Dodaj datum i Sokrat Study složi plan.'}
           </Text>
           <Pressable testID={`add-date-${course.id}`} accessibilityRole="button" onPress={() => router.push(examHref(course.id))} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
             <Text style={{ fontSize: type.subheadline.size, fontWeight: '600', color: c.primary }}>Dodaj datum</Text>
