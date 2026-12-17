@@ -66,6 +66,8 @@
     outline-offset: -2px;
 }
 
+/* `:hover` samo gdje hover postoji + prefiks koji `pauzirajHover()` gasi dok se mijenja ono pod
+   mišem (F1/8 ①②). Datoteka nije u bundleu, pa omot ide ručno — čuva ga `npm run check:hover`. */
 @media (hover: hover) {
-    .lang-menu-item:hover { background: var(--color-surface-2); }
+    :where(:root:not([data-hover-paused])) .lang-menu-item:hover { background: var(--color-surface-2); }
 }

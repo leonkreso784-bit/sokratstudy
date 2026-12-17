@@ -133,3 +133,62 @@ test('stari alias: window.toggleUiLang() i dalje prebacuje HR ↔ EN', async ({ 
   await page.evaluate(() => window.toggleUiLang());
   expect(await page.evaluate(() => window.getUiLang())).toBe('en');
 });
+
+// ADR-050: it/de su LIJENI paketi (`js/i18n-it.js`, `js/i18n-de.js`) i biraju se samo izričito.
+test.describe('lijeni paketi jezika (ADR-050)', () => {
+  const paketZahtjevi = (page) => {
+    const url = [];
+    page.on('request', (r) => { if (/\/js\/i18n-(it|de)\.js/.test(r.url())) url.push(r.url()); });
+    return url;
+  };
+
+  for (const [uredjaj, ime] of [['it-IT', 'talijanski'], ['de-DE', 'njemački']]) {
+    test.describe(`uređaj ${ime}`, () => {
+      test.use({ locale: uredjaj });
+      test(`${ime} uređaj bez izbora → englesko sučelje i NIJEDAN paket se ne skida`, async ({ page }) => {
+        const zahtjevi = paketZahtjevi(page);
+        await page.goto('/');
+        await page.waitForFunction(() => window.getUiLang);
+        expect(await page.evaluate(() => window.getUiLang())).toBe('en');
+        expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+        await expect(page.locator('[data-i18n="door.study.t"]').first()).toHaveText('Start studying');
+        expect(zahtjevi, 'paket jezika na posjetiteljevu putu').toEqual([]);
+      });
+    });
+  }
+
+  test('paket stiže tek na izbor, nosi isti ?v= token kao i18n.js, i nakon reloada kreće sam', async ({ page }) => {
+    const zahtjevi = paketZahtjevi(page);
+    await page.goto('/');
+    await page.evaluate(() => localStorage.removeItem('sokrat-ui-lang'));
+    await page.reload();
+    await page.waitForFunction(() => window.getUiLang);
+    expect(zahtjevi).toEqual([]);
+    const token = await page.evaluate(() => {
+      const s = document.querySelector('script[src*="i18n.js"]');
+      return s ? new URL(s.src).search : '';
+    });
+    await odaberiJezik(page, GUMB, 'de');
+    await expect(page.locator('[data-i18n="door.study.t"]').first()).toHaveText('Jetzt lernen');
+    expect(zahtjevi.length).toBe(1);
+    expect(zahtjevi[0]).toMatch(/i18n-de\.js/);
+    if (token) expect(zahtjevi[0]).toContain(token);
+    await page.reload();
+    await expect(page.locator('[data-i18n="door.study.t"]').first()).toHaveText('Jetzt lernen');
+  });
+
+  test('paket ne stigne (offline) → sučelje ostaje englesko, izbor ostaje spremljen, bez petlje', async ({ page }) => {
+    let pokusaja = 0;
+    await page.route('**/js/i18n-it.js*', (route) => { pokusaja++; route.abort(); });
+    await page.goto('/');
+    await page.waitForFunction(() => window.getUiLang);
+    await odaberiJezik(page, GUMB, 'it');
+    await expect(page.locator(GUMB + ' .lang-toggle-label')).toHaveText('IT');
+    await expect(page.locator('[data-i18n="door.study.t"]').first()).toHaveText('Start studying');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.applyTranslations());
+    await page.waitForTimeout(300);
+    expect(pokusaja, 'jedan pokušaj, ne petlja').toBe(1);
+    expect(await page.evaluate(() => localStorage.getItem('sokrat-ui-lang'))).toBe('it');
+  });
+});

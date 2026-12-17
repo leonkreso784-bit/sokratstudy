@@ -121,7 +121,7 @@ for (const p of DVOJEZICNE) {
     await expect(page.locator('.legal-lang .jezik:visible')).toHaveText('EN');
     await odaberiJezik(page, '.legal-lang', 'hr');
     await expect(page.locator('h1:visible')).toHaveText(p.h1.hr);
-    await expect(page.locator('.legal-lang')).toHaveAccessibleName('Jezik: hrvatski / engleski / talijanski');
+    await expect(page.locator('.legal-lang')).toHaveAccessibleName('Jezik: hrvatski / engleski / talijanski / njemački');
     expect(await page.evaluate(() => localStorage.getItem('sokrat-ui-lang'))).toBe('hr');
     await page.reload();
     await expect(page.locator('h1:visible')).toHaveText(p.h1.hr);

@@ -206,14 +206,18 @@ console.log('\n--- ⑤ više jezika sučelja (issue #65) ---\n');
     tvrdi(s.ctx.getUiLangs().join() === 'hr,en,it,de', '⑤ popis jezika hr,en,it,de', s.ctx.getUiLangs());
 }
 {
-    const s = svijet({ spremljeno: {}, uredjaj: ['it-IT'] });
-    tvrdi(s.attrs.lang === 'it', '⑤ talijanski uređaj → it', s.attrs);
-    const s2 = svijet({ spremljeno: {}, uredjaj: ['en-US', 'it-IT'] });
-    tvrdi(s2.attrs.lang === 'en', '⑤ talijanski kao DRUGI jezik uređaja nije jezik uređaja', s2.attrs);
-    const s3 = svijet({ spremljeno: {}, uredjaj: ['de-AT'] });
-    tvrdi(s3.attrs.lang === 'de' && s3.attrs['data-ui-lang'] === 'de', '⑤ njemački uređaj → de', s3.attrs);
-    const s4 = svijet({ spremljeno: {}, uredjaj: ['en-US', 'de-DE'] });
-    tvrdi(s4.attrs.lang === 'en', '⑤ njemački kao DRUGI jezik uređaja nije jezik uređaja', s4.attrs);
+    // ADR-049 (Leon, 2026-12-17): it/de se NIKAD ne biraju po uređaju — uređaj bez izbora dobiva engleski.
+    for (const uredjaj of [['it-IT'], ['de-AT'], ['de'], ['it'], ['en-US', 'it-IT'], ['en-US', 'de-DE']]) {
+        const s = svijet({ spremljeno: {}, uredjaj });
+        tvrdi(s.attrs.lang === 'en' && !('data-ui-lang' in s.attrs),
+            `⑤ bez izbora, uređaj ${JSON.stringify(uredjaj)} → engleski (it/de samo na izričit izbor)`, s.attrs);
+    }
+    const s = svijet({ spremljeno: {}, uredjaj: ['de-DE'], i18n: true });
+    tvrdi(s.ctx.getUiLang() === 'en', '⑤ i18n.js: njemački uređaj bez izbora → en', s.ctx.getUiLang());
+    const s2 = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' }, uredjaj: ['en-US'] });
+    tvrdi(s2.attrs.lang === 'it' && s2.attrs['data-ui-lang'] === 'it', '⑤ SPREMLJEN it vrijedi i na engleskom uređaju', s2.attrs);
+    const s3 = svijet({ spremljeno: { 'sokrat-ui-lang': 'de' }, uredjaj: ['hr-HR'] });
+    tvrdi(s3.attrs.lang === 'de' && s3.attrs['data-ui-lang'] === 'de', '⑤ SPREMLJEN de pobjeđuje hrvatski uređaj', s3.attrs);
 }
 {
     // prazan „it" nikad ne smije izaći na ekran: t() preskače prazan niz
@@ -221,6 +225,76 @@ console.log('\n--- ⑤ više jezika sučelja (issue #65) ---\n');
     tvrdi(s.ctx.t('nav.home') !== '' && s.ctx.t('nav.quiz') !== '', '⑤ t() ne vraća prazno za „it"');
     s.ctx.setUiLang('hr');
     tvrdi(s.ctx.t('probni.bezIt') === 'Samo hrvatski', '⑤ hr i dalje vraća svoj prijevod');
+}
+
+console.log('\n--- ⑥ lijeni paketi jezika (ADR-049) ---\n');
+const PAKET = { it: fs.readFileSync(path.join(KORIJEN, 'js', 'i18n-it.js'), 'utf8'), de: fs.readFileSync(path.join(KORIJEN, 'js', 'i18n-de.js'), 'utf8') };
+{
+    // jezgra NE nosi prijevode it/de (osim oznake u gumbu) — to je cijela poanta lazy-loada
+    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' }, i18n: true });
+    tvrdi(s.ctx.t('door.study.t') === 'Start studying', '⑥ prije paketa „it" pada na engleski', s.ctx.t('door.study.t'));
+    vm.runInContext(PAKET.it, s.ctx, { filename: 'i18n-it.js' });
+    tvrdi(s.ctx.t('door.study.t') === 'Inizia a studiare', '⑥ poslije paketa „it" je talijanski', s.ctx.t('door.study.t'));
+    s.ctx.setUiLang('en');
+    tvrdi(s.ctx.t('door.study.t') === 'Start studying', '⑥ paket ne mijenja en');
+    s.ctx.setUiLang('de');
+    tvrdi(s.ctx.t('door.study.t') === 'Start studying', '⑥ „de" bez svog paketa → engleski (talijanski ne curi)');
+    vm.runInContext(PAKET.de, s.ctx, { filename: 'i18n-de.js' });
+    tvrdi(s.ctx.t('door.study.t') === 'Jetzt lernen', '⑥ poslije paketa „de" je njemački', s.ctx.t('door.study.t'));
+}
+{
+    // paket koji stigne dok je aktivan taj jezik ponovno prevodi stranicu
+    let prevoda = 0;
+    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' } });
+    s.ctx.document.querySelectorAll = () => { prevoda++; return []; };
+    vm.runInContext(I18N, s.ctx, { filename: 'i18n.js' });
+    const prije = prevoda;
+    vm.runInContext(PAKET.it, s.ctx, { filename: 'i18n-it.js' });
+    tvrdi(prevoda > prije, '⑥ paket koji stigne za aktivan jezik zove applyTranslations', { prije, poslije: prevoda });
+    // nepoznat ključ i tuđi jezik se ignoriraju, ne ruše
+    let ok = true;
+    try {
+        s.ctx.SokratI18nPaket('it', { 'nema.takvog.kljuca': 'x' });
+        s.ctx.SokratI18nPaket('hr', { 'nav.home': 'PREGAZENO' });
+        s.ctx.SokratI18nPaket('fr', { 'nav.home': 'x' });
+    } catch (e) { ok = false; }
+    s.ctx.setUiLang('hr');
+    tvrdi(ok && s.ctx.t('nav.home') !== 'PREGAZENO' && s.ctx.t('nema.takvog.kljuca') === 'nema.takvog.kljuca', '⑥ nepoznat ključ / „hr" / „fr" paket se ignoriraju');
+}
+{
+    // dinamično učitavanje: lažni DOM bilježi ubačene <script>
+    const ubaceno = [];
+    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' } });
+    const sluh = [];
+    s.ctx.document.createElement = () => { const el = { addEventListener: (n, f) => sluh.push([n, f]), remove() {} }; return el; };
+    s.ctx.document.head = { appendChild: (el) => ubaceno.push(el) };
+    s.ctx.document.currentScript = { src: 'https://x.test/js/i18n.js?v=123' };
+    vm.runInContext(I18N, s.ctx, { filename: 'i18n.js' });
+    tvrdi(ubaceno.length === 1 && ubaceno[0].src === 'https://x.test/js/i18n-it.js?v=123',
+        '⑥ spremljen „it" → paket kreće odmah, s istim ?v= tokenom', ubaceno.map((e) => e.src));
+    s.ctx.setUiLang('it', false);
+    tvrdi(ubaceno.length === 1, '⑥ drugi poziv za isti jezik ne skida ponovno');
+    s.ctx.setUiLang('hr');
+    tvrdi(ubaceno.length === 1, '⑥ hr i en nikad ne pokreću paket');
+    // pad (offline): jedan pokušaj, nikad petlja; izbor ostaje; izričit klik smije ponoviti
+    sluh.filter(([n]) => n === 'error').forEach(([, f]) => f());
+    s.ctx.setUiLang('it', false);
+    tvrdi(ubaceno.length === 1, '⑥ nakon pada automatska primjena NE ponavlja pokušaj (nema petlje)');
+    s.ctx.setUiLang('en', true);
+    s.ctx.setUiLang('it', true);
+    tvrdi(ubaceno.length === 2 && s.store['sokrat-ui-lang'] === 'it', '⑥ izričit klik poslije pada smije ponoviti; izbor ostaje spremljen', { n: ubaceno.length, izbor: s.store });
+    tvrdi(s.ctx.t('door.study.t') === 'Start studying', '⑥ bez paketa sučelje ostaje engleski (bez rušenja)');
+}
+{
+    // hr korisnik i engleski posjetitelj ne dobivaju NIJEDAN paket
+    for (const spremljeno of [{}, { 'sokrat-ui-lang': 'hr' }, { 'sokrat-ui-lang': 'en' }]) {
+        const ubaceno = [];
+        const s = svijet({ spremljeno, uredjaj: ['de-DE'] });
+        s.ctx.document.createElement = () => ({ addEventListener() {}, remove() {} });
+        s.ctx.document.head = { appendChild: (el) => ubaceno.push(el) };
+        vm.runInContext(I18N, s.ctx, { filename: 'i18n.js' });
+        tvrdi(ubaceno.length === 0, '⑥ bez izbora it/de (' + JSON.stringify(spremljeno) + ') nijedan paket se ne dira');
+    }
 }
 
 if (pao) { console.log('\n❌ ' + pao + ' pad(ova)\n'); process.exit(1); }

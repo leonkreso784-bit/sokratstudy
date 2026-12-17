@@ -298,6 +298,24 @@ slucaj('nepoznata šifra jezika → PAD', 1, vrti(stablo({
   dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', ti: 'Va bene' },"), osnovica: {},
 })), (o) => o.includes('nepoznat jezik'));
 
+// ⑬b Lijeni paketi jezika (ADR-049): `js/i18n-<šifra>.js`.
+const paket = (sad) => ({ 'i18n-it.js': "(function () { window.SokratI18nPaket('it', {\n" + sad + "\n}); })();\n" });
+slucaj('paket: ključ koji postoji u DICT-u → zeleno', 0, vrti(stablo({
+  js: paket("  'nav.ok': 'Va bene',"), osnovica: {},
+})), (o) => o.includes('it=1'));
+slucaj('paket: ključ kojeg NEMA u DICT-u → PAD (mrtav prijevod)', 1, vrti(stablo({
+  js: paket("  'nav.nema': 'Va bene',"), osnovica: {},
+})), (o) => o.includes('ne postoji u DICT-u'));
+slucaj('paket: prazna vrijednost → PAD', 1, vrti(stablo({
+  js: paket("  'nav.ok': '  ',"), osnovica: {},
+})), (o) => o.includes('prazan'));
+slucaj('paket: druga mjesta za vrijednosti nego en → PAD', 1, vrti(stablo({
+  js: paket("  'nav.ok': 'Va {x} bene',"), osnovica: {},
+})), (o) => o.includes('druga mjesta'));
+slucaj('paket: ne zove SokratI18nPaket → PAD', 1, vrti(stablo({
+  js: { 'i18n-it.js': '/* prazno */\n' }, osnovica: {},
+})), (o) => o.includes('SokratI18nPaket'));
+
 // ⑭ Mjerač kaže koliko je dotaknuo.
 slucaj('ispisuje „dotaknuto"', 0, vrti(stablo({
   html: { 'x.html': '<p data-i18n="nav.ok">t</p>' },

@@ -1,7 +1,7 @@
 # Italian interface: review list (DRAFT)
 
 **Status: machine-drafted DRAFT, pending native-speaker review.** The Italian text in
-`js/i18n.js` (the `it:` field on every key) was drafted by an AI model from the English and
+`js/i18n-it.js` (a lazy package, loaded only when Italian is chosen; ADR-050) was drafted by an AI model from the English and
 Croatian strings. No native speaker has read it yet. Do not present it as finished and do not
 remove the "beta" tag in the language picker until the review below is done.
 
@@ -60,7 +60,7 @@ Issue: https://github.com/leonkreso784-bit/sokratstudy/issues/65
 
 ## How to review and hand back
 
-Edit the `it:` values in `js/i18n.js` directly (keep placeholders such as `{n}`, HTML tags and
+Edit the values in `js/i18n-it.js` directly (`'key': 'text'`; a key that does not exist in `js/i18n.js` is an error) (keep placeholders such as `{n}`, HTML tags and
 entities exactly as they are, and use no em or en dashes), or reply with a list of
 `key: corrected text`. Then run `npm run check:i18n` and `npm run test:unit`.
 

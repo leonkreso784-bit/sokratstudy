@@ -25,10 +25,10 @@ formal address anywhere else.
 
 ## What is covered / not covered
 
-Same as Italian (see `IT-REVIEW.md`): all keys in `js/i18n.js` are covered. Legal pages (`privacy.html`,
+Same as Italian (see `IT-REVIEW.md`): all keys of `js/i18n.js` are covered; the German text lives in `js/i18n-de.js`, a lazy package loaded only when German is chosen (ADR-050). Legal pages (`privacy.html`,
 `terms.html`, `faq.html`, `contact.html`) show the English block for German. Catalogue content stays in the
 language it was written in. Škola task text (generated maths prompts) is still Croatian. Dates use
-`de-DE`, decimals use a comma, the device language `de-*` selects German as first-time default.
+`de-DE`, decimals use a comma, German is never picked from the device language: it is used only after an explicit choice in the language menu (ADR-050).
 
 ## Terminology used (please confirm or change)
 

@@ -68,7 +68,9 @@
     function glas() {
         var g = imaSintezu() ? window.speechSynthesis.getVoices() : [];
         var jezik = (document.documentElement.lang || 'hr').slice(0, 2);
-        // Govor prati jezik GRADIVA, ne sučelja: gradivo je hr ili en, pa talijansko sučelje ne smije tražiti talijanski glas.
+        // Glas se bira po `<html lang>` (jezik SUČELJA; na generiranim stranicama predmeta `data-lang-fixed` ga drži
+        // na jeziku sadržaja), ne po jeziku gradiva. Tekstovi videa postoje samo na hr i en, pa sve što nije
+        // `hr` (en, it, de) dobiva ENGLESKI glas — talijansko/njemačko sučelje ne traži talijanski/njemački glas.
         if (jezik !== 'hr') jezik = 'en';
         var po = function (pref) { return g.filter(function (v) { return String(v.lang).toLowerCase().indexOf(pref) === 0; })[0]; };
         return po(jezik) || (jezik === 'hr' ? (po('bs') || po('sr')) : null) || null;
