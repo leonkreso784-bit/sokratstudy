@@ -42,7 +42,7 @@
 - [ ] `npm run test:responsive` → Playwright, default (odjavljena) suita na iPhone profilima.
       ⚠️ **Puni skup lokalno samo prije `main`-a** — po cigli ciljano, v. [Koji testovi kada](#koji-testovi-kada-leon-2026-10-11).
 - [ ] `npm run test:authed` → pozitivan admin-put (v. odjeljak niže).
-- [ ] `npm run check:contrast:live` → kontrast kakav se STVARNO iscrta (4 teme × **13** ruta;
+- [ ] `npm run check:contrast:live` → kontrast kakav se STVARNO iscrta (4 teme × **19** ruta;
       `exercises` i `blind-map` dodani u C5b/0 — `te2` ih nema, pa ih brana dotad nije vidjela).
       ⚠️ Nije isto što i `check:contrast`: onaj čita **parove tokena** i ne zna KORISTI li ih CSS.
       Povod (BUG-035): `color: white` zakucan u modulu davao je **1.13** u zadanoj temi, a
@@ -118,7 +118,7 @@
 
 ## CI/CD — automatski gate (od 2026-06-29, FOUNDATION_PLAN F1)
 > Iste provjere gore vrte se **automatski na svaki push/PR** preko GitHub Actions (`.github/workflows/ci.yml`).
-- **Jobovi (4):** `build` (brze brane bez preglednika, fail-fast) · `playwright` (2 sharda, `needs: build`) · `authed` (prijavljeni put) · **`gate` (roll-up)**.
+- **Jobovi (4):** `build` (brze brane bez preglednika, fail-fast) · `playwright` (3 sharda od 15.12.2026, `needs: build`) · `authed` (prijavljeni put) · **`gate` (roll-up)**.
 - **`gate` job (S1, 2026-09-24) = JEDINA provjera koju označavaš kao required.** `needs: [build, playwright, authed]`, `if: always()`, i **sudi** `needs.<job>.result != success` (dakle `cancelled`/`skipped` ne prolaze). Zašto roll-up a ne „označi svaki job": required-popis živi u GitHub postavkama, **izvan repozitorija**, i stari kao svaki ručni popis — a broj jobova raste. Ovako koje jobove pokriva piše u `ci.yml`, i brana traži da `needs` nabraja **sve** ostale.
 - **⚠️ `Gate` se u popis required-provjera pojavljuje SAMO nakon što se barem jednom izvrti** (GitHub nudi provjere koje je nedavno vidio) → redoslijed je **tajne → push → CI → pa onda required**.
 - **`npm run test:authed:mjeri`** (`scripts/authed-mjera.js`) — **ovo vrte CI i pre-push hook**, ne goli `test:authed`. Vrti suite pa **sudi statistiku**: `expected` ≥ **154** · `skipped` ≤ **granica koja se IZVODI iz imenovanih iznimki** (`preskocenihPoIznimkama()`, danas **0**) · `unexpected` = 0 · nečitljiv izvještaj ili Playwright koji se ne pokrene = **pad**. I **ispisuje koliko je dotaknuo**.
@@ -146,7 +146,7 @@
 
 **Zašto:** puni `test:responsive` traje **~40 min** i na razvojnom stroju (2 GB slobodnog RAM-a) guši
 sve ostalo; 10.10. je prekinut na **453/954** (0 palo). Isti skup CI ionako vrti na svaki push grane,
-u dva sharda, na Linuxu — koji je i jedini sudac za mjere ovisne o crtaču (odjeljak ispod).
+u tri sharda, na Linuxu — koji je i jedini sudac za mjere ovisne o crtaču (odjeljak ispod).
 
 | kada | što se vrti lokalno | tko vrti puni skup |
 |---|---|---|

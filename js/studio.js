@@ -63,7 +63,7 @@ const SokratStudio = (function () {
 
   // ---- STABLO (iz kataloga) ----
   function buildTree() {
-    if (typeof SokratCatalog === 'undefined') return '<p class="st-hint" style="padding:12px">Katalog nije učitan.</p>';
+    if (typeof SokratCatalog === 'undefined') return '<p class="st-hint" style="padding:12px">' + esc(t('studio.catalogNotLoaded', 'Katalog nije učitan.')) + '</p>';
     var facs = SokratCatalog.faculties();
     var html = '';
     facs.forEach(function (f) {
@@ -104,7 +104,7 @@ const SokratStudio = (function () {
         '<span class="st-lbl">🏛️ ' + esc(f.name) + '</span></div>' +
         '<div class="st-kids">' + progHtml + '</div></div>';
     });
-    return html || '<p class="st-hint" style="padding:12px">Nema predmeta u katalogu.</p>';
+    return html || '<p class="st-hint" style="padding:12px">' + esc(t('studio.catalogEmpty', 'Nema predmeta u katalogu.')) + '</p>';
   }
 
   // ---- SHELL ----
@@ -134,7 +134,7 @@ const SokratStudio = (function () {
       '  <span class="st-chip" id="stDraftChip">—</span>' +
       '  <button class="st-btn ghost" id="stDiscard" hidden>' + esc(t('admin.discard', 'Odbaci')) + '</button>' +
       '  <button class="st-btn primary" id="stPublish" hidden>⬆ ' + esc(t('admin.publish', 'Objavi')) + '</button>' +
-      '  <button class="st-iconbtn" id="stOldEditor" title="Stari editor" aria-label="Stari editor">⚙</button>' +
+      '  <button class="st-iconbtn" id="stOldEditor" title="' + esc(t('studio.oldEditor', 'Stari editor')) + '" aria-label="' + esc(t('studio.oldEditor', 'Stari editor')) + '">⚙</button>' +
       '</div>' +
       '<div class="st-layout">' +
       // F3: u osobnom čvoru katalog-stablo nema smisla (čvor NIJE u katalogu) → panel čvora.
@@ -264,7 +264,7 @@ const SokratStudio = (function () {
       : '<div class="st-icard"><h3>✏️ ' + esc(t('studio.howEdit', 'Kako urediti')) + '</h3>' +
         '<p>' + esc(t('studio.howEditHint', 'Klikni „Uredi" (gore desno) pa mijenjaj naslove, tekst i boje. Povuci ⣿ ručku za preslagivanje blokova i sekcija.')) + '</p></div>';
     return top +
-      '<div class="st-icard"><h3>⬆ Publish</h3><p>' +
+      '<div class="st-icard"><h3>⬆ ' + esc(t('admin.publish', 'Objavi')) + '</h3><p>' +
       esc(t('studio.publishHint', 'Objava = publish-RPC: atomično, verzija, konflikt se ne gazi.')) + '</p></div>' +
       // M4 → F6 ②/5.1: AI dolazi s KORISNIKOVE strane (ADR-026) — gumb ga spaja kroz MCP. Gumb crta
       // `SokratConnectAi.ugradi` (isti kao na „Mojim materijalima"); dok konektor ovdje ne radi
@@ -756,7 +756,7 @@ const SokratStudio = (function () {
     var opts = Array.isArray(qz.options) ? qz.options : [];
     return '<div class="st-qtext">' + esc(qz.question || '') + '</div>' + opts.map(function (o, oi) {
       var ok = (oi === qz.correct);
-      return '<div class="st-opt' + (ok ? ' correct' : '') + '">' + esc(o) + (ok ? '<span class="st-ok">TOČAN</span>' : '') + '</div>';
+      return '<div class="st-opt' + (ok ? ' correct' : '') + '">' + esc(o) + (ok ? '<span class="st-ok">' + esc(t('admin.correct', 'Točan')) + '</span>' : '') + '</div>';
     }).join('');
   }
   // D2: rečenica smije imati više praznina → pločica pokazuje SVE odgovore, ne samo prvi.
@@ -766,9 +766,9 @@ const SokratStudio = (function () {
   }
 
   var PANE_MAP = {
-    cards: { arr: 'flashcards', type: 'flashcard', body: cardBody, add: 'Dodaj karticu' },
-    quiz:  { arr: 'quiz',       type: 'quiz',      body: quizBody, add: 'Dodaj pitanje' },
-    fill:  { arr: 'fillBlanks', type: 'fill',      body: fillBody, add: 'Dodaj dopunu' }
+    cards: { arr: 'flashcards', type: 'flashcard', body: cardBody, add: function () { return t('admin.addCardBtn', 'Dodaj karticu'); } },
+    quiz:  { arr: 'quiz',       type: 'quiz',      body: quizBody, add: function () { return t('admin.addQuizBtn', 'Dodaj pitanje'); } },
+    fill:  { arr: 'fillBlanks', type: 'fill',      body: fillBody, add: function () { return t('admin.addFillBtn', 'Dodaj dopunu'); } }
   };
 
   // U8.3: uređivanje kartica/kviza/fill-a REUSE-a admin modal-editore + kontrole (data-admin-*),
@@ -814,7 +814,7 @@ const SokratStudio = (function () {
           itemColorDots(m.type, catId, it, i) +
           (hasCtrls ? _adminItemControls(true, m.type, catId, i, arr.length) : '') + '</div>';
       });
-      if (hasCtrls) out += '<div class="st-addwrap">' + _adminAddBtn(true, m.type, catId, m.add) + '</div>';
+      if (hasCtrls) out += '<div class="st-addwrap">' + _adminAddBtn(true, m.type, catId, esc(m.add())) + '</div>';
     });
     if (!out) return '<p class="st-hint">' + esc(t('studio.paneEmpty', 'Nema sadržaja u ovom modu.')) + '</p>';
     if (isEd) out += addCatFootHtml(); // U1: isti razlog kao u learn paneu (vidi gore)
@@ -942,7 +942,7 @@ const SokratStudio = (function () {
     if (!hasLesson) { chip.textContent = '—'; chip.classList.remove('dirty'); return; }
     var d = currentDraft();
     if (d && d.dirty) {
-      chip.textContent = '✏️ ' + d.ops.length + ' ' + t('studio.changes', 'izmjena');
+      chip.textContent = '✏️ ' + d.ops.length + ' ' + (d.ops.length === 1 ? t('studio.oneChange', 'izmjena') : t('studio.changes', 'izmjena'));
       chip.classList.add('dirty');
     } else {
       chip.textContent = '✓ ' + t('studio.published', 'objavljeno');

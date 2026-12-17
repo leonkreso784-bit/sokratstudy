@@ -120,6 +120,7 @@
 /* P1: kontrola skidanja na stranici lekcija (faza POLICA). */
 @import "./offline.css";
 @import "./math.css";
+@import "./igra.css";
 
 /* F1/7 ② · `?bez=…` prekidači za mjerenje na PRAVOM uređaju (zabrane s namjernim `!important`,
    inertne bez atributa `data-bez`). ZADNJI među našim modulima: mora pobijediti sve iznad. */

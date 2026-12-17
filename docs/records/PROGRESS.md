@@ -5,6 +5,101 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-16 — MCP: `/.well-known` adrese za otkrivanje prijave (issue #58)
+
+- Izmjereno uživo: obje `/.well-known/oauth-protected-resource[/mcp]` adrese na `www` → **404**, a dokument postoji samo na
+  `/mcp/oauth-protected-resource`. Klijenti (claude.ai) traže RFC 9728 dokument na `.well-known` PRIJE prvog zahtjeva, pa je
+  bez njega prijava ispadala „API key".
+- `vercel.json`: 4 nova rewritea (2 adrese × prod/staging), isti host-uvjeti kao `/mcp`, destination `…/mcp/oauth-protected-resource`.
+- `check:mcp-rewrite`: `OTKRIVANJE` popis; T2 za njih traži rep = METAPODACI, T4 ih ne sudi kao par, T5/T6 ih usmjeravaju
+  (28 slučajeva umjesto 14), živi **Z8** traži RFC 9728 tijelo našeg resursa (`OCEKIVANO_ZIVO` 7 → 8). Mutacije: 4/4 crvene.
+- Preflight EXIT 0. ⏳ Živa mjera (`--zivo`) na previewu i na `www` nakon deploya.
+
+## 2026-12-15 — IGRA: izbor fakulteta prije predmeta
+
+- Ulaz u igru bez predmeta (`#/igra`) sada vodi **fakultet → studij → godina/predmet**; fakultet s jednim studijem
+  preskače korak studija, svaki korak ima traku `.igra-put` s gumbom „Natrag". `<select>` programa maknut; izbor se ne
+  pamti između posjeta; ulaz s predmeta (`#/igra/<predmet>`) ide ravno u igru.
+
+## 2026-12-15 (OPUS, dan) — IGRA: Leonov pregled preview-a
+
+- **Kamera uvijek drži putnika u fokusu:** pogled se više ne steže na okvir karte (na računalu je Lovran stajao u kutu,
+  a kamera se nije micala). Okvir karte proširen na 13,45° / 45,8° (cijela Istra, Gorski kotar), da se iza ruba ne
+  crta more; mjerilo ostaje 1 jedinica ≈ 1 km. **Let traje po prijeđenom putu** (1,4 s + 55 ms/km, najviše 4,2 s).
+- **Pitanja s računanjem izbačena** (`SokratIgra.jeRacun`, 7 unit tvrdnji): glagol računa, ili svi odgovori brojke uz
+  ≥ 2 podatka-broja u pitanju (godine se ne broje). Nad cijelim gradivom 883 izbačeno; najmanji bazen ostaje 101.
+- **Ulaz na naslovnici** (`#landingIgra`, ispod „Poveži AI") + test u `tests/igra.spec.js`.
+- **Plan faze 3 dopunjen (Leon):** gost se natječe i vidi „bio bi N.", ne ulazi na ljestvicu, ništa na serveru;
+  prijavljenom se sprema cijeli napredak; ljestvica po predmetu dan · tjedan · svih vremena; GA4 događaji igre.
+
+## 2026-12-15 (OPUS) — IGRA faza 1 dovršena (grana `feat/igra-faza-1`)
+
+- **Karta 860 → 211 KB** (`build-karta.py`): OSM ceste dolaze u ~22 000 komadića, svaki je bio zaseban `M` →
+  spajaju se u lance preko zajedničkog čvora pa tek onda Douglas–Peucker; put se piše relativnim pomacima na mreži
+  0,05 (obala 0,01). Ceste 650 → 75 KB, obala 222 → 133 KB. Snimke prije/poslije na 393 px (Rijeka, Split,
+  Dubrovnik, pregled rute) istovjetne. ⚠️ Izbacivanje drugog kolnika autoceste ISPROBANO i ODBAČENO: kolnici se lome
+  na različitim mjestima, pa su na preklopu ispadala oba → isprekidana A1 na snimci; uz spajanje u lance ušteda ~2 KB.
+- **`tests/igra.spec.js`** — cijeli tok kroz sučelje (točan odgovor se traži u gradivu, ne pogađa); signal da je
+  putnik stigao = fokus na „Sljedeće pitanje", ne vrijeme. Obrnuto: bez „Ponovi put" pada, nepomičan putnik pada.
+- **`check:contrast:live`** zna `#/igra` + `#/igra/te2` (19 ruta) → 0 nalaza u 4 teme.
+
+## 2026-12-15 (OPUS, noć) — IGRA faza 1 „Igra sam" (grana `feat/igra-faza-1`)
+
+- **Karta:** `scripts/build-karta.py` iz OSM-a (obala 450 poligona, autoceste + glavne ceste, imena) i AWS reljefa →
+  `assets/igra/karta.json` (~860 KB) + `reljef.png` (~300 KB); ruta `data/igra/ruta.json` Lovran → Dubrovnik (556 km) →
+  Prevlaka. Iza okvira podataka sjever/istok se crtaju kao kopno, rubovi isječka se ne crtaju kao obala.
+- **Jezgra** `js/igra-jezgra.js` (`SokratIgra`, čista, 22 unit tvrdnje) i **sučelje** `js/igra.js`: izbor iz kataloga,
+  3 života, 20 s, težina po dionicama, kamera prati putnika, oblačić uz putnika, odmak na cijelu rutu, „Ponovi put",
+  rekord + nedavna pitanja u `localStorage`, HR/EN.
+- **Telefon (Leon: „karta ne paše na mobitelu")**: visina polja = stvarni slobodni prostor (uklj. traku kolačića
+  preko `--bottom-inset`), kratki odgovori 2×2, polegnuto ploča desno; traka roka se skupljala na 0 u flex-stupcu.
+  `phone.spec` mjeri `igra` + `igra:pitanje` (prvo je pao na 320 px s trakom kolačića → popravljeno).
+- Preflight zelen. **Nije pushano.**
+
+## 2026-12-15 (OPUS) — IGRA: odluke faze 0 (dio)
+
+- Leon: ime ostaje · **cilj Dubrovnik** · ~~8 pitanja po 20 s~~ → isti dan: **bez ograničenja, 3 života, 20 s;
+  Dubrovnik je cilj, km se broje i dalje; težina raste po dionicama rute** (anketa) · *„svaki put pitanja druga, da ih generator generira"*
+  → plan IGRA §2 t.3 (generator seta sa sjemenom, bez ponavljanja). Isti dan zatvoreno: ime **„Od Lovrana do Dubrovnika"**,
+  generator = nasumičan izbor + AI dopuna malih predmeta **unaprijed** (ne uživo).
+
+## 2026-12-14 (OPUS, večer) — plan IGRA (ADR-048): igra po predmetu, pa natjecanje
+
+- Leon: igra unutar Sokrata po uzoru na mehaniku Dokle? — izbor predmeta, ispitna pitanja, putovanje kartom; zatim
+  prijava i natjecanje (*„kao socijalna mreža"*). Odluke u anketi: ponuđeni odgovori · igraj kad hoćeš · prvo bez
+  ljestvice · prvo nacrt.
+- **Nacrt** (Claude artefakt „Sokrat igra po predmetu — nacrt"): izbor godine/predmeta → pitanje → karta s kamerom
+  koja prati putnika, iscrtavanjem rute, oblačićem po odgovoru, odmakom na kraju i „Ponovi put". Karta je **prava**:
+  obala i ceste iz OpenStreetMapa (Overpass), reljef iz AWS Terrain Tiles, ruta Lovran → Krčki most → trajekti
+  Baška–Lopar i Rab–Lun → Paški most → Zadar → Split (~364 km).
+- **Plan** `docs/plan/IGRA.md` (6 faza, ~9–10 sesija), **ADR-048**; `VIDEO.md` ⏸️. Otvorena pitanja za Leona u §3.
+
+## 2026-12-14 (OPUS) — dodjele issueova; `preflight` prohodan i vanjskom suradniku
+
+- **Dodijeljeno:** #18 → Dkhub23, #19 → arpitpatel460606. #23 mu je obećan kad otvori PR za #19 (jedan po jedan).
+  arpit je ispravno primijetio da je dio #19 za `fill-blanks.js` već riješen u #42 → ostaju `learn.js` i `progress.js`.
+- **`check:names` je vanjskom suradniku rušio cijeli `preflight`** (#19): popis imena je namjerno izvan gita, a issueovi
+  traže „`npm run preflight` passes". Dodan izričit izlaz `CHECK_NAMES_SKIP=1` koji vrijedi **samo kad popisa nema**: na
+  stroju s popisom brana uvijek mjeri, pa zaostala varijabla ne gasi mjerenje pred push na `main`. Obrnuta provjera u
+  `tests/unit/check-names-gate.test.js` (bez popisa → pad; s izlazom → 0; popis postoji → izlaz se ignorira). Upisano u
+  `CONTRIBUTING.md` §Checks.
+
+## 2026-12-13 (OPUS) — PR #30 (prop `knjiga`) na produkciji; povratna informacija korisnika → issueovi #31–#35
+
+- **Dkhub23:** PR #30 (prop `knjiga`, zatvara #21) mergan i živ (`5ae1c46d`, Vercel ✓, `knjiga` u produkcijskom
+  `video-likovi.js`); zahvaljeno na PR-u.
+- **`studio-mobile.authed:112` više nije „nestabilan":** pada 2/3 na čistom `main`-u (`7a2675fa`), 3/3 na PR-u. Dosad je
+  vođen kao povremen (12.12. 3/3 zelen). Treba istražiti zasebno — nije od PR-a #30.
+  **Istraženo isti dan → kvar je u TESTU, ne u proizvodu.** Zatvaranje ladice je animirano: `.is-open` i `aria-expanded`
+  padaju odmah, a `visibility` tek nakon 220 ms (`css/studio.css`, namjerno). Test je mjerio jednom, odmah poslije `h1`
+  lekcije → pada kad se lekcija učita brže od 220 ms (sonda: klasa skinuta, `visibility` još `visible`, 300 ms kasnije
+  `hidden`). Popravak: odluka (klasa + `aria-expanded`) tvrdi se odmah, vidljivost kroz `expect.poll`. 18/18 u 6 krugova;
+  obrat — s isključenim `toggleTree(false)` u `selectLesson` test pada na prvoj tvrdnji.
+- **Povratna informacija korisnika (mejl, s Reddita):** 5 točaka → issueovi #31 (editor ne prati jezik sučelja) · #32
+  (NaN% kad kviz nema pitanja, `quiz.js` `endQuiz` 0/0) · #33 (materijal s nacrtom prazan nakon reloada) · #34 (Back u
+  kvizu vodi na landing i resetira) · #35 (krivi odgovor prelazi nakon fiksnih 1,5 s). #32 i #35 = good first issue.
+  Korisniku zahvaljeno mejlom.
+
 ## 2026-12-12 (OPUS, večer) — prvi vanjski doprinosi na produkciji; jsonreel objavljen
 
 - **Mugunth007:** PR #24 (`.topbar-iconbtn` maknut) i #25 („Tap for answer" na dodir, `data-i18n-touch`) mergani i živi;

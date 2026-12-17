@@ -33,5 +33,26 @@ tvrdi(nadji(popis, d('čisto\nčisto\nTestić')).map((n) => n.redak).join() === 
 tvrdi(nadji([], d('Testić')).length === 0 && parsirajPopis('# samo komentar\n').length === 0,
   'prazan popis daje nula stavki (CLI to tretira kao PAD, ne kao „čisto")');
 
+// CLI: izlaz za vanjskog suradnika vrijedi SAMO kad popisa nema (#19).
+const { spawnSync } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const SKRIPTA = path.join(__dirname, '../../scripts/check-names.js');
+const vrti = (env) => {
+  const e = { ...process.env, ...env };
+  delete e.CI;
+  return spawnSync(process.execPath, [SKRIPTA], { env: e, encoding: 'utf8' });
+};
+const nema = path.join(os.tmpdir(), 'nema-popisa-' + process.pid + '.txt');
+tvrdi(vrti({ IMENA_ZABRANA: nema, CHECK_NAMES_SKIP: '' }).status === 1, 'bez popisa i bez izlaza → PAD (zatvoreno)');
+const sIzlazom = vrti({ IMENA_ZABRANA: nema, CHECK_NAMES_SKIP: '1' });
+tvrdi(sIzlazom.status === 0 && /NIJE MJERENO/.test(sIzlazom.stdout), 'bez popisa + CHECK_NAMES_SKIP=1 → 0 i piše „NIJE MJERENO"');
+const prazan = path.join(os.tmpdir(), 'prazan-popis-' + process.pid + '.txt');
+fs.writeFileSync(prazan, '# samo komentar\n');
+tvrdi(vrti({ IMENA_ZABRANA: prazan, CHECK_NAMES_SKIP: '1' }).status === 1,
+  'popis POSTOJI (makar prazan) → CHECK_NAMES_SKIP se ignorira, brana mjeri i pada');
+fs.unlinkSync(prazan);
+
 console.log(`\n${failed ? '❌' : '✅'} ${ukupno - failed}/${ukupno} prošlo`);
 process.exit(failed ? 1 : 0);

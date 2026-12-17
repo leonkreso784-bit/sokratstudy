@@ -16,12 +16,34 @@ function qEsc(s) {
     return (window.SokratBlocks && typeof SokratBlocks.esc === 'function') ? SokratBlocks.esc(s) : '';
 }
 
+// Shared by the two study modes in the study package.
+function showEmptyStudyMessage(container, key) {
+    container.replaceChildren();
+    const message = document.createElement('p');
+    message.textContent = t(key);
+    container.appendChild(message);
+    const subject = AppState.nav.subject || '';
+    if (subject.startsWith('node:')) {
+        const link = document.createElement('a');
+        link.href = 'editor.html?node=' + encodeURIComponent(subject.slice(5));
+        link.textContent = t('study.emptyEdit');
+        container.appendChild(link);
+    }
+    container.hidden = false;
+}
+
 function startQuiz() {
     const quiz = AppState.quiz;
     const count = document.getElementById('questionCount').value;
     const category = document.getElementById('quizCategory').value;
 
     quiz.questions = getQuizQuestions(category, count);
+    if (!quiz.questions.length) {
+        showQuizSetup();
+        showEmptyStudyMessage(document.getElementById('quizEmpty'), 'quiz.empty');
+        return;
+    }
+    document.getElementById('quizEmpty').hidden = true;
     shuffleArray(quiz.questions);
 
     quiz.index = 0;
@@ -176,9 +198,9 @@ function updateQuizNavButtons() {
     // Show prev if not on first question
     prevBtn.style.display = quiz.index > 0 ? '' : 'none';
 
-    // Show next only if current question is answered and there are more questions
+    // Show next if current question is answered
     const answered = quiz.answers[quiz.index];
-    if (answered && quiz.index < quiz.questions.length - 1) {
+    if (answered) {
         nextBtn.style.display = '';
     } else {
         nextBtn.style.display = 'none';
@@ -195,7 +217,7 @@ function quizPrev() {
 
 function quizNext() {
     const quiz = AppState.quiz;
-    if (quiz.index < quiz.questions.length - 1) {
+    if (quiz.index < quiz.questions.length) {
         quiz.index++;
         showQuestion();
     }
@@ -237,11 +259,17 @@ function selectAnswer(selected) {
     document.getElementById('correctCount').textContent = quiz.correct;
     document.getElementById('wrongCount').textContent = quiz.wrong;
 
-    // Auto-advance after delay
-    setTimeout(() => {
-        quiz.index++;
-        showQuestion();
-    }, 1500);
+    if (isCorrect) {
+        // Auto-advance after delay
+        setTimeout(() => {
+            quiz.index++;
+            showQuestion();
+        }, 1500);
+    } else {
+        updateQuizNavButtons();
+        const nextBtn = document.getElementById('quizNextBtn');
+        if (nextBtn && nextBtn.style.display !== 'none') nextBtn.focus();
+    }
 }
 
 function endQuiz() {
@@ -286,9 +314,9 @@ function endQuiz() {
             const div = document.createElement('div');
             div.className = 'wrong-answer-item';
             div.innerHTML = `
-                <p><strong>Question:</strong> ${qEsc(item.question)}</p>
-                <p class="your-answer"><strong>Your answer:</strong> ${qEsc(item.yourAnswer)}</p>
-                <p class="correct-answer-review"><strong>Correct answer:</strong> ${qEsc(item.correctAnswer)}</p>
+                <p><strong>${tr('quiz.review.question', 'Question:')}</strong> ${qEsc(item.question)}</p>
+                <p class="your-answer"><strong>${tr('quiz.review.yourAnswer', 'Your answer:')}</strong> ${qEsc(item.yourAnswer)}</p>
+                <p class="correct-answer-review"><strong>${tr('quiz.review.correctAnswer', 'Correct answer:')}</strong> ${qEsc(item.correctAnswer)}</p>
             `;
             wrongList.appendChild(div);
         });
@@ -334,6 +362,7 @@ function retryQuiz() {
 }
 
 function showQuizSetup() {
+    document.getElementById('quizEmpty').hidden = true;
     document.getElementById('quizResults').classList.add('hidden');
     document.getElementById('quizGame').classList.add('hidden');
     document.getElementById('quizSetup').classList.remove('hidden');

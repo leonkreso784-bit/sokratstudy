@@ -42,6 +42,7 @@ async function isSubjectOpenable(subjectId) {
 // promijenio dok je čekala mrežu — korisnik je u međuvremenu sam negdje otišao, a njegov izbor
 // pobjeđuje spremljenu poziciju. Do BUG-060 je obnova navigirala bezuvjetno i odbacivala ga.
 let brojNavigacija = 0;
+let ucitanaStudijskaNavigacija = -1;
 
 async function restoreLastPosition() {
     const pocetak = brojNavigacija;
@@ -137,7 +138,8 @@ function navigateTo(page, data = {}) {
     // F1/8 ②: stranica se mijenja ispod nepomičnog miša → hover miruje do prvog pomaka (`utils.js`).
     pauzirajHover();
 
-    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page').forEach(p => {
+    if (typeof window.zaustaviIgru === 'function') window.zaustaviIgru();   // tajmer pitanja ne smije trčati iza druge stranice
+    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page').forEach(p => {
         p.classList.remove('active');
     });
 
@@ -163,6 +165,9 @@ function navigateTo(page, data = {}) {
             break;
         case 'study':
             if (data.subject && data.lesson) {
+                // Ne prikazuj prethodnu lekciju dok se nova učitava ili ako učitavanje padne.
+                AppState.nav.data = getStudyData(null);
+                document.querySelectorAll('#study-page .section.active').forEach(el => el.classList.remove('active'));
                 AppState.nav.subject = data.subject;
                 AppState.nav.lesson = data.lesson;
                 AppState.nav.section = data.section || 'home';
@@ -188,6 +193,14 @@ function navigateTo(page, data = {}) {
                 // ima svoje stanje (inače korisnik ne bi imao odakle saznati da skidanje postoji).
                 if (window.SokratOffline) window.SokratOffline.mountShelf(document.getElementById('shelfList'));
             }).catch(pakerPao);
+            break;
+        case 'igra':
+            // IGRA (plan/IGRA.md): bez predmeta = izbor, s predmetom = nova igra. Paket stiže na svoj događaj.
+            document.getElementById('igra-page').classList.add('active');
+            closeSidebar();
+            SokratLoad.paket('igra')
+                .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject); })
+                .catch(pakerPao);
             break;
         case 'profile':
             document.getElementById('profile-page').classList.add('active');
@@ -258,6 +271,7 @@ function routeFor(page, data) {
         case 'browse':    return '#/subjects';
         case 'about':     return '#/about';
         case 'materials': return MATERIALS_ROUTE;
+        case 'igra':      return d.subject ? '#/igra/' + enc(d.subject) : '#/igra';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
         case 'study': {
             if (!subject || !lesson) return null;
@@ -282,6 +296,7 @@ function parseRoute(hash) {
     if (parts[0] === 'subjects' && parts.length === 1) return { page: 'browse', data: {} };
     if (parts[0] === 'about' && parts.length === 1) return { page: 'about', data: {} };
     if (parts[0] === 'materials' && parts.length === 1) return { page: 'materials', data: {} };
+    if (parts[0] === 'igra' && parts.length <= 2) return { page: 'igra', data: parts[1] ? { subject: parts[1] } : {} };
 
     if (parts[0] === 'subject' && parts[1]) {
         if (parts.length === 2) return { page: 'lessons', data: { subject: parts[1] } };
@@ -363,12 +378,14 @@ function syncRoute(page, data) {
     gurniUnos(want);
 }
 
-/** Preserve a history entry for each study mode, so Back returns to the previous mode. */
-function syncSectionRoute() {
+/** Ulazak s početne stranice lekcije otvara novi unos; promjena moda ga zamjenjuje. */
+function syncSectionRoute(prethodnaSekcija) {
     if (!history || !history.pushState) return;
     if (AppState.nav.page !== 'study') return;
     const want = routeFor('study', {});
-    if (want && location.hash !== want) gurniUnos(want);
+    if (!want || location.hash === want) return;
+    if (prethodnaSekcija === 'home' && AppState.nav.section !== 'home') gurniUnos(want);
+    else history.replaceState(history.state, '', want);
 }
 
 /**
@@ -682,9 +699,9 @@ async function applyRoute(route) {
         const modovi = Array.prototype.slice.call(document.querySelectorAll('.study-nav-btn'));
         if (!modovi.some(function (b) { return b.dataset.section === d.section; })) d.section = 'home';
     }
-    // A history step within the same loaded lesson must keep its in-progress quiz.
-    if (route.page === 'study' && AppState.nav.page === 'study' && AppState.nav.data &&
-        AppState.nav.subject === d.subject && AppState.nav.lesson === d.lesson) {
+    // Povratak unutar već učitane lekcije čuva započeti kviz.
+    if (route.page === 'study' && AppState.nav.page === 'study' &&
+        ucitanaStudijskaNavigacija === brojNavigacija && AppState.nav.subject === d.subject && AppState.nav.lesson === d.lesson) {
         switchSection(d.section || 'home');
         return true;
     }
@@ -1354,6 +1371,14 @@ function renderLessonsPage(subjectId) {
         if (window.SokratOffline) window.SokratOffline.mount(document.getElementById('offlineControl'), subjectId);
     }).catch(function (e) { console.warn('[loader]', e); });
 
+    // IGRA: ulaz s predmeta (adresa je prava, pa radi i „otvori u novoj kartici").
+    const ulaz = document.getElementById('igraUlaz');
+    if (ulaz) {
+        ulaz.href = '#/igra/' + encodeURIComponent(subjectId);
+        ulaz.hidden = String(subjectId).indexOf('node:') === 0;
+        ulaz.onclick = function (e) { e.preventDefault(); navigateTo('igra', { subject: subjectId }); };
+    }
+
     const grid = document.getElementById('lessonsGrid');
     grid.innerHTML = '';
 
@@ -1461,6 +1486,7 @@ function applyFeatureNav(subjectId) {
 }
 
 async function initStudyPage(subjectId, lessonId, targetSection) {
+    const pocetak = brojNavigacija;
     const subject = subjectDataMap[subjectId];
     if (!subject) {
         console.error('Subject not found:', subjectId);
@@ -1491,11 +1517,14 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
             fullData = getSubjectData(subjectId, lessonId);
         }
     } catch (e) {
+        if (pocetak !== brojNavigacija) return;
         showStudyLoading(false);
         console.error(e);
         if (typeof showToast === 'function') showToast(window.t ? t('toast.loadError') : 'Could not load this subject. Please try again.');
         return;
     }
+    // Zakašnjeli odgovor ne smije prepisati sadržaj novije navigacije.
+    if (pocetak !== brojNavigacija) return;
     showStudyLoading(false);
 
     // BUG-055: `nav.data` puni SAMO `getStudyData` — samo lekcije, svaka s nizovima (meta-ključ v2
@@ -1561,6 +1590,7 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     // Data-driven optional tabs (blind map, exercises, …) from catalog `features`.
     applyFeatureNav(subjectId);
 
+    ucitanaStudijskaNavigacija = pocetak;
     switchSection(targetSection || 'home');
 }
 
@@ -1629,6 +1659,8 @@ function switchSection(section) {
         return;
     }
 
+    if (AppState.nav.page === 'study' && ucitanaStudijskaNavigacija !== brojNavigacija) return;
+
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 
     const targetSection = document.getElementById(section);
@@ -1636,6 +1668,7 @@ function switchSection(section) {
         targetSection.classList.add('active');
     }
 
+    const prethodnaSekcija = AppState.nav.section;
     AppState.nav.section = section;
 
     // AKTIVACIJA: ovo je jedino grlo kroz koje se ulazi u SVAKI nacin ucenja, pa je i jedino
@@ -1653,7 +1686,7 @@ function switchSection(section) {
     });
 
     saveCurrentPosition(AppState.nav.page, { subject: AppState.nav.subject, lesson: AppState.nav.lesson });
-    syncSectionRoute();   // K1: mod je dio adrese → dijeljen link vodi točno u taj mod
+    syncSectionRoute(prethodnaSekcija);   // K1: mod je dio adrese → dijeljen link vodi točno u taj mod
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     if (section === 'flashcards') {

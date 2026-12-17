@@ -102,7 +102,7 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 |---|---|---|
 | `npm run css:diff` | izračunati stilovi u pravom Chromiumu, radno stablo vs git-referencu kroz **`git worktree`**. ⚠️ **Doseg se PREDAJE:** `CSS_DIFF_RUTE` · `CSS_DIFF_SIRINE` · `CSS_DIFF_KLIK` (mjeri stanje POSLIJE klika) · `CSS_DIFF_ALL=1`. Oblik rute se od C5b/1 **provjerava i pada**. ⚠️ **NE dvije instance usporedo.** | preglednik + port |
 | `npm run blocks:diff` | isto za **blokove gradiva** kroz `window.renderBlocks`: katalog od `learn-blocks.css` crta **2 od 44 pravila**, pa `css:diff` ondje mjeri prazno. Dokazuje POKRIVENOST pa razliku. | preglednik + worktree |
-| `npm run check:contrast:live` | kontrast kakav se STVARNO iscrta: 4 teme × **13** ruta (`te2` NEMA `exercises`/`blind-map` → imenovani zasebno, inače ih brana ne vidi). `check:contrast` čita tokene i ne zna KORISTI li ih CSS — ovo mjeri ekran; iznimke u `scripts/contrast-live-allow.json` (**prazne**) | preglednik + poslužitelj |
+| `npm run check:contrast:live` | kontrast kakav se STVARNO iscrta: 4 teme × **19** ruta (`te2` NEMA `exercises`/`blind-map` → imenovani zasebno, inače ih brana ne vidi). `check:contrast` čita tokene i ne zna KORISTI li ih CSS — ovo mjeri ekran; iznimke u `scripts/contrast-live-allow.json` (**prazne**) | preglednik + poslužitelj |
 | `npm run build:og` | crta `og-cover.png` **1200×630** (boje iz tokena, tekst iz i18n) | preglednik; PNG se **commita**, dimenzije mjeri `check:seo` |
 | `node scripts/perf-probe.js` | hladan PRVI posjet, mobilni profil: FCP/LCP/CLS/TBT + bajti iz **CDP-a** (`transferSize` = 0 za CDN). **`--bez=…` = protučinjenični pokus** nad živom produkcijom · `--defer` uz obavezan `--kontrola` · `--vodopad` | mreža + preglednik |
 | `node scripts/hover-probe.js` | ljepljivi hover poslije prelaska (dodir · `prelaz` miš · `mis` netaknut) | WebKit + poslužitelj |
@@ -186,8 +186,7 @@ i dvaput vratio uvjerljiv krivi broj umjesto da padne.
 Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-028)** · **🚚 SEOBA OTKAZANA**
 (Leon, 01.09.) → `BACKLOG.md` §SELF-HOST = arhiv, ne plan.
 
-> **🎬 SMJER (ADR-045):** usporedo s HotelixSimom. **`docs/plan/VIDEO.md`** (video = PODATAK; EN živ,
-> HR čeka glas); `ZAVRSNICA.md` ⏸️. Zamrznuto: 035/036.
+> **🎮 SMJER (ADR-048):** **`docs/plan/IGRA.md`**. VIDEO i ZAVRSNICA ⏸️. Zamrznuto: 035/036.
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 
@@ -274,7 +273,8 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 > Samo ADR-ovi koji su **živa ograničenja**. Redak je kuka, ne zamjena: prije zahvata u tom području pročitaj ADR.
 
 - **044** Pomorski fakultet Rijeka = id/sufiks `pomfri` (`pfri` je već Pravni, ADR-042); živ id se ne preimenuje.
-- **047** cilj = društvena mreža za učenje · poslije feeda.
+- **048** igra = prvi društveni sloj · km računa baza · od Dokle samo mehanika.
+- **047** cilj: društvena mreža za učenje.
 - **046** kod AGPL-3.0; gradivo, mediji, marka NE (`NOTICE`).
 - **045** VIDEO: usporedo s HotelixSimom · videi iz gradiva u feedu · scenarij = podatak · pilot pa mjerenje · bez lažnih profila.
 - **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 66 stranica), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.

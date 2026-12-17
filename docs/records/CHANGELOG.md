@@ -5,6 +5,17 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🔌 MCP: claude.ai prepoznaje OAuth sam (grana `feat/mcp-well-known`, 16.12., issue #58)** — `/.well-known/oauth-protected-resource`
+  i `/.well-known/oauth-protected-resource/mcp` vraćali su **404**, pa je claude.ai kod „Add custom connector" nudio **API key**
+  umjesto OAuth-a. Dva nova rewritea u `vercel.json` (prod `www` + staging preview) vode na dokument koji već poslužuje
+  `/mcp/oauth-protected-resource`; `resource` ostaje `https://www.sokratstudy.com/mcp`. `check:mcp-rewrite` zna nove adrese
+  (T2/T5/T6 offline, **Z8** živo); četiri mutacije (maknuto pravilo, krivi ref, `delete-account`, bez repa) sve crvene.
+
+- **🗺️ IGRA „Od Lovrana do Dubrovnika" — faza 1 „Igra sam" (grana `feat/igra-faza-1`, 15.12., [ADR-048](DECISIONS.md))** —
+  ruta `#/igra[/<predmet>]` i gumb „Igraj" na predmetu: ispitna pitanja iz gradiva, 3 života, 20 s, težina po dionicama,
+  karta iz OSM-a i AWS reljefa (211 KB) s kamerom koja prati putnika, kraj puta s rekordom i „Ponovi put". Bez backenda
+  (rekord u `localStorage`). Ulaz i na naslovnici; pitanja s računanjem se ne pojavljuju (ne stignu se u 20 s). Brane: 22 unit tvrdnje jezgre · `tests/igra.spec.js` (cijeli tok) · `phone.spec` · `check:contrast:live`.
+
 - **👪 PFRI: Obiteljsko pravo (grana `feat/pravri`, 05.12.)** — `family-law-pfri`, 2. godina, semestar 1: 19 kategorija
   (11 međuispit + 8 završni) + examPractice · **435 kartica · 268 pitanja · 158 dopuna**, građeno protiv Obiteljskog zakona,
   Zakona o MPO, Zakona o životnom partnerstvu i Zakona o privremenom uzdržavanju (NN 145/24). Katalog 63 → 64.
@@ -68,14 +79,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
-## 2026-12-12 (OPUS) — 🚀 **REPO OTVOREN ZA DOPRINOSE + BUG-060 NA PRODUKCIJI** — PR #17 (`71181bcb`) i PR #26 (`f556b46b`), token `20261212042114`
+## 2026-12-13 (OPUS) — 🚀 **PROP `knjiga` U KNJIŽNICI VIDEA** — PR #30 (`5ae1c46d`, Dkhub23), token `20261213112842`
 
-- **Licenca:** kod AGPL-3.0 (`LICENSE`), gradivo, mediji i marka izvan nje (`NOTICE`), [ADR-046](DECISIONS.md). Stari README je tvrdio MIT, a licence nije bilo.
-- **Izlog za doprinositelje:** README na engleskom s naslovnom slikom (5 ekrana), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`
-  (Contributor Covenant 2.0), `SECURITY.md`, predlošci za issue (bug · ideja · greška u gradivu) i PR. Postavke repozitorija
-  (opis, teme, Discussions), oznake i issueovi #18–#23. Prvi vanjski doprinositelj isti dan (PR #24, #25 — u pregledu).
-- **BUG-060:** obnova zadnje pozicije više ne gazi ono što je korisnik u međuvremenu otvorio (`restoreLastPosition` broji
-  navigacije). Brana `check:orphan-css` prepoznaje klase sastavljene u kodu (osnovica 12 → 3) — stara osnovica poslala je
-  PR #24 brisati živi CSS. Čišćenje `profile-shelf ①` više ne može pasti preko testa. Brane: `tests/restore-race.spec.js`,
-  `tests/unit/check-orphan-css-gate.test.js`.
-- Maknuto mrtvo: `iw-*.png` i `spikes/`; `.github/` izvan deploya. Živo provjereno: `/` 200, `.github/` i `.md` 404.
+- Drugi vanjski doprinositelj: otvorena knjiga kao novi predmet u `js/video-likovi.js` (`PREDMETI.knjiga`, statični SVG)
+  i u enumu `prop.p` u `schema/subject-content.schema.json`. Knjižnica 16 → 17 predmeta. Zatvara issue #21.
+- Authed lokalno nad spojenim kodom: 155/156. Pad `studio-mobile.authed:112` (ladica se ne zatvara) **nije od PR-a**:
+  na čistom `main`-u pada 2/3, na PR-u 3/3 → kvar postoji na `main`-u, istražuje se zasebno.

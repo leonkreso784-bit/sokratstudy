@@ -100,7 +100,16 @@
         // tko svoj profil nikad ne otvori — a to je većina prijavljenih.
         sync: ['js/cloud-sync.js'],
         // „Poveži AI" iz heroa naslovnice — samo prozor s uputama, bez cijelih „Mojih materijala".
-        connect: ['js/connect-ai.js']
+        connect: ['js/connect-ai.js'],
+        // IGRA (plan/IGRA.md): pitanja mogu imati formule → KaTeX kao u `study`; karta je podatak (fetch), ne skripta.
+        igra: [
+            { src: KATEX_CSS_SRC, sri: KATEX_CSS_SRI, stil: true, neobavezno: true, usporedno: true },
+            { src: KATEX_SRC, sri: KATEX_SRI, neobavezno: true },
+            { src: KATEX_AUTORENDER_SRC, sri: KATEX_AUTORENDER_SRI, neobavezno: true },
+            'js/math.js',
+            'js/igra-jezgra.js',
+            'js/igra.js'
+        ]
     };
 
     /* Token iz vlastite adrese (v. upozorenje u zaglavlju). Prazan = razvojni poslužitelj bez

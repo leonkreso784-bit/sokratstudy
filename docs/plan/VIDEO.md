@@ -1,6 +1,6 @@
 # VIDEO — kratki edukativni videi iz gradiva, u feedu
 
-**Status:** 🟩 AKTIVAN · **Otvoren:** 2026-12-06 (Leon: *„usporedo s HotelixSimom, zamrzni završnicu, pilot
+**Status:** ⏸️ PAUZIRAN (2026-12-14, [ADR-048](../records/DECISIONS.md#adr-048); aktivan je [IGRA.md](./IGRA.md)) · **Otvoren:** 2026-12-06 (Leon: *„usporedo s HotelixSimom, zamrzni završnicu, pilot
 računovodstvo"*) · **Zašto:** [ADR-045](../records/DECISIONS.md#adr-045) · **Pauzira:** [ZAVRSNICA.md](./ZAVRSNICA.md)
 · **Mockup:** Claude artefakt „Sokrat Study — novi izgled (mockup)" (feed, player, scene, naslovnice)
 
@@ -23,7 +23,7 @@ računovodstvo"*) · **Zašto:** [ADR-045](../records/DECISIONS.md#adr-045) · *
 | # | faza | gotovo kad korisnik može… |
 |---|---|---|
 | 0 | **SLIJEPA ULICA** — prazan materijal | …napraviti materijal i odmah završiti u editoru, a ne na praznom ekranu za učenje |
-| 1 | **TEMELJ VIDEA** — shema scenarija + player | …pogledati jedan video lekcije koji je podatak, s titlovima, i na telefonu <br>➕ **Knjižnica likova i predmeta** (Leon 07.12., po uzoru na njegov Best Stay video): predložak `prizor` — 8 likova × 7 poza, 16 predmeta, 5 pozadina (`js/video-likovi.js`); scenarij samo imenuje |
+| 1 | **TEMELJ VIDEA** — shema scenarija + player | …pogledati jedan video lekcije koji je podatak, s titlovima, i na telefonu <br>➕ **Knjižnica likova i predmeta** (Leon 07.12., po uzoru na njegov Best Stay video): predložak `prizor` — 8 likova × 7 poza, 17 predmeta (+`knjiga`, PR #30), 5 pozadina (`js/video-likovi.js`); scenarij samo imenuje |
 | 2 | **PILOT SADRŽAJA** — Računovodstvo (MUH) | …kroz cijeli predmet učiti i iz kratkih videa <br>➕ **EN pilot (Leon 07.12.): Accounting Theory** — 55 kratkih videa, 14 kategorija, glas Kokoro `af_heart` (lokalno; mp3 još nije u Storageu). HR pilot čeka vlastiti glas (`Desktop/SokratGlas`)<br>➕ **Statistics** 38 · **Mathematics** 37 · **Microeconomics** 38 (EN) — ukupno **168 videa** u 4 predmeta |
 | 3 | **FEED** — ruta „Videi" | …otvoriti Sokrat i skrolati kratke videe svojih predmeta, pa iz videa skočiti u kartice |
 | 4 | **ODLUKA PO MJERENJU** (2–4 tjedna) | — gledaju li do kraja (≥ 60 % dovršenih) i prelaze li u kartice? da → 5; ne → video ostaje dodatak |

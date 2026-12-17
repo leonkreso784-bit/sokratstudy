@@ -146,6 +146,16 @@ you'll get answers in English.
 Everyone taking part is expected to follow the [Code of Conduct](./CODE_OF_CONDUCT.md). Found a security problem?
 Please read [SECURITY.md](./SECURITY.md) and report it privately.
 
+### Contributors
+
+Thank you to everyone who has helped build Sokrat! 💙
+
+<a href="https://github.com/leonkreso784-bit/sokratstudy/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=leonkreso784-bit/sokratstudy" alt="Contributors to Sokrat Study" />
+</a>
+
+New contributors show up here automatically once their first pull request is merged.
+
 ## License
 
 The **code** is licensed under the **GNU Affero General Public License v3.0**. See [LICENSE](./LICENSE). In short:
