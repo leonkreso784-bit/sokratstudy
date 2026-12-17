@@ -266,6 +266,9 @@
     'quiz.correct': { en: 'Correct!', hr: 'Točno!', it: 'Giusto!', de: 'Richtig!' },
     'quiz.incorrect': { en: 'Incorrect', hr: 'Netočno', it: 'Sbagliato', de: 'Falsch' },
     'quiz.question': { en: 'Question', hr: 'Pitanje', it: 'Domanda', de: 'Frage' },
+    'quiz.review.question': { en: 'Question:', hr: 'Pitanje:', it: 'Domanda:', de: 'Frage:' },
+    'quiz.review.yourAnswer': { en: 'Your answer:', hr: 'Tvoj odgovor:', it: 'La tua risposta:', de: 'Deine Antwort:' },
+    'quiz.review.correctAnswer': { en: 'Correct answer:', hr: 'Točan odgovor:', it: 'Risposta corretta:', de: 'Richtige Antwort:' },
     'quiz.time': { en: 'Time', hr: 'Vrijeme', it: 'Tempo', de: 'Zeit' },
     // Quiz rezultat — naslovi/poruke po postotku (EN = ORIGINALNI tekst → EN nepromijenjen)
     'quiz.res.perfect.t': { en: 'Excellent!', hr: 'Izvrsno!', it: 'Ottimo!', de: 'Ausgezeichnet!' },
