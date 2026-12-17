@@ -17,9 +17,13 @@ import { useTheme } from '@/theme/use-theme';
 // Dev only: defines the M0 background logger task. Release never loads it, so nothing is registered or fetched in the background.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 if (__DEV__) require('@/lib/bglog');
+// react-native-web (and the static render during a Release export) has no setColorScheme; there the CSS theme does the job.
+function setScheme(v: Parameters<typeof Appearance.setColorScheme>[0]) {
+  if (typeof Appearance.setColorScheme === 'function') Appearance.setColorScheme(v);
+}
 seedBundled();
 // Force the chosen scheme before the first render so native chrome (status and navigation bars, tab bar, Liquid Glass, headers) never flashes the system look.
-Appearance.setColorScheme(forcedScheme(normalizeTheme(getPref('theme'))));
+setScheme(forcedScheme(normalizeTheme(getPref('theme'))));
 forgetStaleTokenOnFreshInstall();
 
 export default function RootLayout() {
@@ -27,7 +31,7 @@ export default function RootLayout() {
   // Appearance.setColorScheme overrides the app's window: iOS overrideUserInterfaceStyle (Liquid Glass follows it),
   // Android AppCompat night mode (navigation bar and native tab bar follow). null hands control back to the phone.
   useEffect(() => {
-    Appearance.setColorScheme(forcedScheme(pref));
+    setScheme(forcedScheme(pref));
   }, [pref]);
   // The root view colour shows behind the keyboard and during overscroll; Noć is #090909, not the pure black of Tamno.
   useEffect(() => {
