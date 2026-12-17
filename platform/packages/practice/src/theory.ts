@@ -1,6 +1,7 @@
 // Short theory ("Podsjetnik") per kind of task, and the Teorija pages per topic.
 // Hand-written, ported from Otok brojeva's lessons.js. Numbers use non-breaking spaces.
 import type { TopicId } from './question';
+import { fmt } from './numbers';
 
 export interface Reminder {
   id: string;
@@ -116,6 +117,65 @@ export const REMINDERS: Reminder[] = [
     rule: 'Rastavi priču na **dva dijela** i računaj redom: prvo ono što se dogodilo prvo, pa ono drugo. Svaki međurezultat zapiši.',
     example: '8\u00a0000 kg + 1\u00a0500 kg = 9\u00a0500 kg, pa 9\u00a0500 kg − 2\u00a0700 kg = **6\u00a0800 kg**',
   },
+  {
+    id: 'zbrojStupci', topic: 'pzb', title: 'Pisano zbrajanje po stupcima',
+    rule: 'Brojeve potpiši tako da su **jedinice ispod jedinica**, desetice ispod desetica i tako dalje. Zbrajaj **zdesna**. Ako je zbroj u stupcu 10 ili više, napiši samo jedinice, a **1 prenesi** u sljedeći stupac i ondje je pribroji.',
+    example: `${fmt(4835)} + ${fmt(2678)} = **${fmt(7513)}**`,
+    tip: 'Prenesenu 1 ne zaboravi: u stupcu desetica ovdje je 3 + 7 + 1 = 11.',
+  },
+  {
+    id: 'zbrojDevetke', topic: 'pzb', title: 'Prijenos kroz devetke',
+    rule: 'Kad je u brojevima mnogo devetki, prijenos putuje **dalje, stupac po stupac**: 9 + 1 = 10, napiši 0, a 1 opet prenesi. Zato se kraj broja često pretvori u nule.',
+    example: `${fmt(48999)} + ${fmt(1347)} = **${fmt(50346)}**`,
+    tip: `Provjeri oduzimanjem: ${fmt(50346)} − ${fmt(1347)} = ${fmt(48999)}.`,
+  },
+  {
+    id: 'razlikaStupci', topic: 'poo', title: 'Pisano oduzimanje po stupcima',
+    rule: 'Veći broj ide gore, manji ispod, **jedinice ispod jedinica**. Oduzimaj **zdesna**. Ako je gornja znamenka manja od donje, **posudi** 1 iz sljedećeg stupca: gornja znamenka dobije 10 više, a sljedeći stupac postane **za 1 manji**.',
+    example: `${fmt(7513)} − ${fmt(2678)} = **${fmt(4835)}**`,
+    tip: `Provjeri zbrajanjem: ${fmt(4835)} + ${fmt(2678)} = ${fmt(7513)}.`,
+  },
+  {
+    id: 'razlikaNule', topic: 'poo', title: 'Posuđivanje preko nule',
+    rule: 'Iz nule se ne može posuditi. Posudi iz **prvog stupca slijeva koji nije 0**: on postane za 1 manji, nule između njega i tvog stupca postanu **9**, a tvoj stupac dobije 10.\nU broju 50 000 prva znamenka 5 postane 4, tri nule postanu 9, a zadnja nula postane 10.',
+    example: `${fmt(50000)} − ${fmt(23476)} = **${fmt(26524)}**`,
+    tip: `Provjeri zbrajanjem: ${fmt(26524)} + ${fmt(23476)} = ${fmt(50000)}.`,
+  },
+  {
+    id: 'nepoznatiClan', topic: 'veza', title: 'Nepoznati pribrojnik, umanjenik i umanjitelj',
+    rule: '**Pribrojnik** = zbroj − poznati pribrojnik.\n**Umanjenik** = razlika + umanjitelj.\n**Umanjitelj** = umanjenik − razlika.',
+    example: `□ + ${fmt(3456)} = ${fmt(9000)}, pa je □ = ${fmt(9000)} − ${fmt(3456)} = **${fmt(5544)}**`,
+    tip: 'Upiši broj na mjesto kvadratića i provjeri je li jednakost točna.',
+  },
+  {
+    id: 'provjera', topic: 'veza', title: 'Provjera zbrajanjem i oduzimanjem',
+    rule: 'Zbrajanje i oduzimanje su **obrnute radnje**.\nOduzimanje provjeravamo zbrajanjem: **razlika + umanjitelj = umanjenik**.\nZbrajanje provjeravamo oduzimanjem: **zbroj − pribrojnik = drugi pribrojnik**.',
+    example: `${fmt(9000)} − ${fmt(3456)} = ${fmt(5544)}, jer je ${fmt(5544)} + ${fmt(3456)} = **${fmt(9000)}**`,
+    tip: 'Ako provjera ne vrati prvi broj, negdje je pogreška.',
+  },
+  {
+    id: 'slovoBroj', topic: 'jed', title: 'Slovo je broj',
+    rule: 'U jednakosti **slovo** (x, n, a …) znači broj koji tražimo. Rješava se kao zadatak s kvadratićem: odluči koja je radnja potrebna, pa izračunaj. Obje strane jednakosti moraju imati **istu vrijednost**.',
+    example: `x + ${fmt(1250)} = ${fmt(4000)}, pa je x = ${fmt(4000)} − ${fmt(1250)} = **${fmt(2750)}**`,
+    tip: `Zamijeni slovo brojem: ${fmt(2750)} + ${fmt(1250)} = ${fmt(4000)}. Točno!`,
+  },
+  {
+    id: 'objeStrane', topic: 'jed', title: 'Prvo izračunaj stranu s računom',
+    rule: 'Ako je s jedne strane jednakosti **račun**, prvo ga izračunaj. To je vrijednost cijele strane. Zatim traži nepoznati broj kao i prije.',
+    example: `x + ${fmt(1250)} = ${fmt(3000)} + ${fmt(1000)}, ${fmt(3000)} + ${fmt(1000)} = ${fmt(4000)}, pa je x = ${fmt(4000)} − ${fmt(1250)} = **${fmt(2750)}**`,
+  },
+  {
+    id: 'usporediIzraze', topic: 'nej', title: 'Usporedi izraze',
+    rule: 'Prvo **izračunaj** svaki izraz, pa usporedi dobivene brojeve. Znak <, = ili > stavlja se tek na kraju.',
+    example: `${fmt(4500)} + ${fmt(3200)} < ${fmt(9000)} − ${fmt(1000)}, jer je ${fmt(7700)} < ${fmt(8000)}`,
+    tip: 'Otvorena strana znaka uvijek gleda prema većem broju.',
+  },
+  {
+    id: 'nejednadzba', topic: 'nej', title: 'Najmanji i najveći broj u nejednakosti',
+    rule: 'Izračunaj **granicu**. Znak < ili > granicu **ne uključuje**. Prirodni brojevi su 1, 2, 3 …\nKad x mora biti **veći** od granice g, najmanji je **g + 1**. Kad mora biti **manji** od g, najveći je **g − 1**.',
+    example: `x + ${fmt(2300)} > ${fmt(5000)}, granica je ${fmt(2700)}, pa je najmanji x = **${fmt(2701)}**`,
+    tip: `Sam broj ${fmt(2700)} nije rješenje: ${fmt(2700)} + ${fmt(2300)} = ${fmt(5000)}, a to nije veće od ${fmt(5000)}.`,
+  },
 ];
 
 const SKILL_REMINDER: Record<string, string> = {
@@ -125,6 +185,17 @@ const SKILL_REMINDER: Record<string, string> = {
   'usp:cmpSwap': 'usporedi', 'usp:cmpLen': 'usporedi', 'usp:cmpUnits': 'usporedi', 'usp:cmpClose': 'usporedi', 'usp:fixed-1': 'usporedi',
   'usp:order': 'poredaj', 'usp:between': 'poredaj', 'usp:fromDigits': 'znamenke', 'usp:fixed-2': 'znamenke',
   'niz:sequence': 'niz', 'niz:countBack': 'niz', 'niz:neighbours': 'susjedi', 'niz:numberLine': 'pravac', 'niz:fixed-1': 'pravac', 'niz:fixed-2': 'pravac',
+  'pzb:noCarry4': 'zbrojStupci', 'pzb:carry4': 'zbrojStupci', 'pzb:noCarryBig': 'zbrojStupci', 'pzb:carryBig': 'zbrojStupci', 'pzb:pickSum': 'zbrojStupci',
+  'pzb:chain': 'zbrojDevetke', 'pzb:fixed-1': 'zbrojDevetke', 'pzb:fixed-2': 'zbrojStupci', 'pzb:fixed-3': 'zbrojStupci',
+  'poo:noBorrow4': 'razlikaStupci', 'poo:borrow4': 'razlikaStupci', 'poo:noBorrowBig': 'razlikaStupci', 'poo:borrowBig': 'razlikaStupci', 'poo:pickDiff': 'razlikaStupci',
+  'poo:zeros': 'razlikaNule', 'poo:fixed-1': 'razlikaNule', 'poo:fixed-2': 'razlikaStupci', 'poo:fixed-3': 'razlikaNule',
+  'veza:addend': 'nepoznatiClan', 'veza:minuend': 'nepoznatiClan', 'veza:subtrahend': 'nepoznatiClan',
+  'veza:fixed-1': 'nepoznatiClan', 'veza:fixed-2': 'nepoznatiClan', 'veza:fixed-3': 'nepoznatiClan',
+  'veza:checkSub': 'provjera', 'veza:checkAdd': 'provjera', 'veza:verdict': 'provjera',
+  'jed:xPlus': 'slovoBroj', 'jed:plusX': 'slovoBroj', 'jed:xMinus': 'slovoBroj', 'jed:minusX': 'slovoBroj', 'jed:pickRoot': 'slovoBroj',
+  'jed:fixed-1': 'slovoBroj', 'jed:fixed-2': 'slovoBroj', 'jed:fixed-3': 'slovoBroj', 'jed:bothSides': 'objeStrane',
+  'nej:cmpExpr': 'usporediIzraze', 'nej:fixed-1': 'usporediIzraze',
+  'nej:pickIneq': 'nejednadzba', 'nej:smallest': 'nejednadzba', 'nej:largest': 'nejednadzba', 'nej:howMany': 'nejednadzba', 'nej:fixed-2': 'nejednadzba', 'nej:fixed-3': 'nejednadzba',
 };
 
 export const theoryFor = (topic: TopicId): Reminder[] => REMINDERS.filter(r => r.topic === topic);

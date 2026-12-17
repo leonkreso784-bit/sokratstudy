@@ -35,6 +35,8 @@ function validBody(b: unknown, r: unknown): boolean {
     case 'tiles': return allOf(b.tiles, isStr) && allOf(b.answer, isStr) && allOf(r.picked, isNum);
     case 'order': return allOf(b.items, isNum) && (b.dir === 'asc' || b.dir === 'desc') && allOf(r.picked, isNum);
     case 'pv': return isNum(b.answer) && allOf(r.cells, isStr);
+    case 'column': return (b.op === '+' || b.op === '-') && allOf(b.rows, isNum) && b.rows.length === 2 && isNum(b.answer) && allOf(b.carries, v => v === null || isNum(v))
+      && allOf(r.digits, isStr) && allOf(r.carries, isStr) && r.digits.length === b.carries.length && r.carries.length === b.carries.length;
     default: return false;
   }
 }

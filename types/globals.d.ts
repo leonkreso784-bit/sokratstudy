@@ -67,6 +67,7 @@ declare global {
     renderPathbar?: () => void;
     // F3/2: poruke slijepe karte ovise o stanju (koordinate, rezultat) — i18n ih precrta.
     renderBlindMapText?: () => void;
+    renderSkolaText?: () => void;
     initTopbar?: () => void;
   }
 }

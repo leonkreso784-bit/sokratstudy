@@ -3,12 +3,13 @@ import type { Question, Response, Visual } from './question';
 import type { Rng } from './rng';
 import { createRng } from './rng';
 import { UNITS } from './units';
-import { correctText, responseText } from './check';
+import { columnCheck, correctText, responseText } from './check';
 import { diagnose, rightNumber, type Diagnosis } from './diagnose';
 import { reminderFor, type Reminder } from './theory';
 import { digitsOf, fmt, parseNum, PLACE_NAMES, PLACE_VAL, PLACES, wordTokens, words } from './numbers';
 import { unitsTerms } from './topics/common';
 import { calcText, calcValue } from './topics/zadatci';
+import { checkText, walk } from './written';
 
 export type LessonVisual =
   | Visual
@@ -17,7 +18,9 @@ export type LessonVisual =
   | { type: 'column'; top: number; bottom: number; op: '+' | '-'; result: number };
 
 export type LessonStep =
-  | { kind: 'mistake'; prompt: string; visual?: Visual; your: string; correct: string; marks: number[]; diagnosis: Diagnosis | null }
+  | { kind: 'mistake'; prompt: string; visual?: Visual; your: string; correct: string; marks: number[]; diagnosis: Diagnosis | null;
+      /** A task in columns: the column (right to left, 0 = units) of the first wrong digit, for the screen to highlight. */
+      column?: number }
   | { kind: 'how'; label: string; title: string; text: string; visual?: LessonVisual }
   | { kind: 'reminder'; reminder: Reminder };
 
@@ -122,7 +125,22 @@ export function howSteps(q: Question): LessonStep[] {
     hs = [know, calcStep];
   }
 
-  if (hs) { /* word problem, done above */ }
+  if (!hs && q.written) {
+    const { op, a, b: bb } = q.written, v = op === '+' ? a + bb : a - bb;
+    hs = [
+      {
+        title: `Potpiši brojeve i ${op === '+' ? 'zbrajaj' : 'oduzimaj'} zdesna.`,
+        text: `Jedinice idu ispod jedinica, desetice ispod desetica.\n${walk(op, a, bb).join('\n')}`,
+      },
+      {
+        title: 'Pročitaj rezultat i provjeri.',
+        text: `${fmt(a)} ${op === '+' ? '+' : '−'} ${fmt(bb)} = **${fmt(v)}**\nProvjera: ${checkText(op, a, bb)}.`,
+        visual: { type: 'column', top: a, bottom: bb, op, result: v },
+      },
+    ];
+  }
+
+  if (hs) { /* word problem or written calculation, done above */ }
   else if (q.topic === 'rijeci' && n !== null) hs = wordsSteps(n, name === 'numToTiles' || name === 'pickWords');
   else if (q.topic === 'dek' && n !== null && name !== 'decompose' && name !== 'fillUnits')
     hs = [
@@ -196,9 +214,10 @@ export function similar(q: Question, rng: Rng): Question {
 
 export function buildLesson(q: Question, r: Response, rng: Rng): Lesson {
   const diagnosis = diagnose(q, r);
+  const column = diagnosis?.column ?? (q.body.kind === 'column' ? columnCheck(q, r).firstWrong : -1);
   return {
     steps: [
-      { kind: 'mistake', prompt: q.prompt, ...(q.visual ? { visual: q.visual } : {}), your: responseText(q, r), correct: correctText(q), marks: diagnosis?.marks ?? [], diagnosis },
+      { kind: 'mistake', prompt: q.prompt, ...(q.visual ? { visual: q.visual } : {}), your: responseText(q, r), correct: correctText(q), marks: diagnosis?.marks ?? [], diagnosis, ...(column >= 0 ? { column } : {}) },
       ...howSteps(q),
       { kind: 'reminder', reminder: reminderFor(q.skill) },
     ],

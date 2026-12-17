@@ -4,6 +4,26 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-049 — Osnovna škola u Sokratu: „Vježbaj", bez računa, motor vendoran u jedan ES modul
+
+**Datum:** 2026-12-16 · **Odlučio:** Leon (doprinos, 16.11.) · **Vezano:** [ADR-029](#adr-029) (račun od 16 godina),
+[ADR-018](#adr-018) (podaci, ne kod), [ADR-028](#adr-028) (bez build-koraka za stranicu)
+
+**Kontekst.** Postoji motor vježbi za 4. razred (generatori zadataka, provjera, lekcija o grešci, napredak) razvijen uz aplikaciju
+`matematika`. Dolazi na Sokrat kao zasebno područje za djecu: bez računa (račun je od 16), napredak na uređaju, bez oglasa i AI chata.
+
+**Odluka.** ① Izvor motora živi u `platform/packages/practice` (TypeScript, vitest u pnpm workspaceu) i **pakira se esbuildom (točna verzija)
+u JEDAN ES modul `js/vendor/practice-engine.js`**, commitan kao vendorana biblioteka — stranica i dalje nema build-korak. Drift čuva
+`npm run check:practice` (hash izvora u zaglavlju, bez pnpm-a) i `pnpm -r test` (bajt-usporedba). ② Katalog dobiva **zaseban ključ `schools[]`**
+(ustanova → program po razredu → predmet s `content.practice.units`), a ne novi fakultet: potrošači `faculties`/`subjects` pretpostavljaju špilove.
+③ Sučelje je paket `vjezbaj` (`#/skola…`), vidljivo gostima, bez poziva na prijavu; napredak u `localStorage` pod `sokrat-vjezbaj:<predmet>`.
+④ Sve što ide iz motora u DOM ide kroz `textContent`/`createElement`, nikad `innerHTML`.
+
+**Posljedice.** Novi razred/predmet = nova jedinica u motoru + redak u `schools[]` (verify pada ako jedinice nema u motoru). Privatnost §8a čeka
+Leonov pregled. U Školi (`#/skola`) nema analitike, Sentryja ni bannera za kolačiće, ni uz raniju privolu na istom pregledniku; ako su GA ili Sentry već učitani, ulazak u Školu ponovno učita stranicu (`js/consent.js`, Leonov pregled u #59). Ikone (cdnjs) i supabase-js (jsDelivr) navedeni su u privatnosti §8a.
+
+---
+
 ## ADR-048 — Igra po predmetu je prvi društveni sloj; aktivan plan prelazi s VIDEA na IGRU
 
 **Datum:** 2026-12-14 · **Odlučio:** Leon · **Vezano:** provodi [ADR-047](#adr-047) (natjecanje, učenje zajedno),
