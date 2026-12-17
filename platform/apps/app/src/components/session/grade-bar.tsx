@@ -1,18 +1,9 @@
-import { PixelRatio, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { Rating } from '@sokrat/study';
 
 import { useTheme } from '@/theme/use-theme';
 
-export const GRADES: { rating: Rating; label: string }[] = [
-  { rating: 1, label: 'Opet' },
-  { rating: 2, label: 'Teško' },
-  { rating: 3, label: 'Dobro' },
-  { rating: 4, label: 'Lako' },
-];
-
-/** From this font scale on, the four buttons wrap to a 2 x 2 grid (accessibility text sizes). */
-export const wrapAt = 1.5;
-export const useWrapGrades = () => PixelRatio.getFontScale() >= wrapAt;
+import { GRADES, useWrapGrades } from './grades';
 
 /**
  * Opet, Teško, Dobro, Lako: equal width, 8 apart, 20 side inset, one shared label size. The suggested rating gets a

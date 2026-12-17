@@ -5,7 +5,7 @@ import type { Rating } from '@sokrat/study';
 
 import { useTheme } from '@/theme/use-theme';
 
-import { GRADES, useWrapGrades } from './grade-bar';
+import { GRADES, useWrapGrades } from './grades';
 
 /** iOS: native .glass buttons, one shared headline size; labels in the navy tint (c.primary); the suggested one is a prominent fill. Written from the v58 docs; checked on the M3 later. */
 export function GradeBar({ suggested, onGrade }: { suggested: Rating | null; onGrade: (r: Rating) => void }) {
