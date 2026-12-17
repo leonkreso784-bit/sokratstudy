@@ -41,6 +41,7 @@ testirano, što slijedi.
 - `privacy.html`: nov odlomak "Merlin u oblaku" (HR i EN) uz obrađivače Cloudflare i Neon. **Pravni tekst čeka Leonov pregled.**
 
 ---
+
 ## 2026-12-16 — MCP: `/.well-known` adrese za otkrivanje prijave (issue #58)
 
 - Izmjereno uživo: obje `/.well-known/oauth-protected-resource[/mcp]` adrese na `www` → **404**, a dokument postoji samo na
