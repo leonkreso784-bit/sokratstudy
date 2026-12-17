@@ -27,7 +27,7 @@ export function ucitajDict(izvor = path.join(korijen, 'js/i18n.js')) {
     if (c === '{') depth++; else if (c === '}') { depth--; if (!depth) { end = j; break; } }
   }
   const dict = Function('return ' + text.slice(i, end + 1))();
-  // it/de žive u lijenim paketima (ADR-049) — spoji ih natrag da usporedba vidi puni rječnik.
+  // it/de žive u lijenim paketima (ADR-050) — spoji ih natrag da usporedba vidi puni rječnik.
   for (const j of ['it', 'de']) {
     const put = path.join(path.dirname(izvor), 'i18n-' + j + '.js');
     if (!fs.existsSync(put)) continue;

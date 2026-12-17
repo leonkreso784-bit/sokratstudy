@@ -114,7 +114,7 @@ if (fs.existsSync(DICT_PUT)) {
   console.log('[check:i18n] ⚠️ js/i18n.js ne postoji — presuda „ključ bez rječnika" preskočena.');
 }
 
-// ── Jezična polja rječnika (issue #65, ADR-049) ────────────────────────────────────────
+// ── Jezična polja rječnika (issue #65, ADR-050) ────────────────────────────────────────
 // `en` i `hr` su obvezni u JEZGRI (`js/i18n.js`). Dodatni jezici (`it`, `de`) žive u LIJENIM
 // PAKETIMA `js/i18n-<šifra>.js` (dovlače se tek na izbor korisnika) i NEOBVEZNI su po ključu:
 // ključ bez njih pada na engleski (`t()`). Pravila su tri:

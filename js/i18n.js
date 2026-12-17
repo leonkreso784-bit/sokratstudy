@@ -14,7 +14,7 @@
 // `docs/i18n/IT-REVIEW.md` i `docs/i18n/DE-REVIEW.md`. Izbornik jezika ih označava kao „beta", a pravne
 // stranice za njih pokazuju engleski tekst.
 //
-// JEZICI (issue #65, ADR-049): popis `LANGS` niže je JEDINI izvor „koji jezici sučelja postoje".
+// JEZICI (issue #65, ADR-050): popis `LANGS` niže je JEDINI izvor „koji jezici sučelja postoje".
 // Jezgra (ova datoteka) nosi SAMO `en` i `hr`. Ostali jezici (`it`, `de`) žive u LIJENIM PAKETIMA
 // `js/i18n-<šifra>.js` koji se dovlače tek kad ih korisnik IZABERE (spremljen izbor ili klik u izborniku)
 // i upisuju se u DICT kroz `window.SokratI18nPaket(šifra, { ključ: 'tekst' })`. Nikad se ne biraju po
@@ -1285,6 +1285,26 @@
     } catch (_) { paketStanje[lang] = 'pad'; }
   }
 
+  // `<html lang>` za trenutni jezik: za jezik iz paketa ostaje `en` DOK paket ne stigne (ili ako ne stigne),
+  // jer je tekst do tada engleski, a pogrešan `lang` čitaču ekrana daje krivi glas (WCAG 3.1.1).
+  // `data-ui-lang` (boot.js) i dalje nosi IZABRANI jezik.
+  function primijeniAtribute() {
+    const tekst = (jePaketni(uiLang) && paketStanje[uiLang] !== 'ok') ? 'en' : uiLang;
+    if (typeof window.__sokratPrimijeniJezik === 'function') window.__sokratPrimijeniJezik(uiLang, tekst);
+    else document.documentElement.setAttribute('lang', tekst);
+  }
+
+  // DOGAĐAJ `sokrat:lang` (document, `detail: { lang }`): okine se kad je jezik postavljen i kad
+  // lijeni paket stigne — moduli koji su već ispisali `t()` tekst mogu se po njemu precrtati.
+  // Nijedan modul ga još ne sluša (ADR-050); `applyTranslations()` pokriva ono što je već ožičeno.
+  function javiJezik() {
+    try {
+      if (typeof CustomEvent === 'function' && typeof document.dispatchEvent === 'function') {
+        document.dispatchEvent(new CustomEvent('sokrat:lang', { detail: { lang: uiLang } }));
+      }
+    } catch (_) { /* sandbox bez događaja */ }
+  }
+
   // Poziva ga SAM paket. Ključ kojeg nema u DICT-u se ignorira (statički ga lovi `check:i18n`).
   // Ako je taj jezik upravo aktivan, sve vidljivo se ponovno prevodi — time paket koji stigne
   // nakon prvog crtanja (uvijek tako) zamjenjuje engleski rezervni tekst.
@@ -1296,7 +1316,11 @@
       if (e && typeof rjecnik[k] === 'string') e[lang] = rjecnik[k];
     });
     paketStanje[lang] = 'ok';
-    if (uiLang === lang) applyTranslations();
+    if (uiLang === lang) {
+      primijeniAtribute();   // tek sad `<html lang>` smije reći it/de — tekst je doista na njemu
+      applyTranslations();
+      javiJezik();
+    }
   };
 
   /** @param {string} key @returns {string} */
@@ -1394,11 +1418,11 @@
     ucitajPaket(next, persist !== false);
     // F3/1: `lang` + `data-ui-lang` postavlja `boot.js` (jedno mjesto; `data-ui-lang` bira blok
     // pravne stranice). Bez boota (npr. test u sandboxu) ostaje barem `lang`.
-    if (typeof window.__sokratPrimijeniJezik === 'function') window.__sokratPrimijeniJezik(uiLang);
-    else document.documentElement.setAttribute('lang', uiLang);
+    primijeniAtribute();
     if (persist !== false) { try { localStorage.setItem(LS_KEY, uiLang); } catch (_) { /* ignore */ } }
     // uvijek primijeni (i kad nema promjene) — npr. inicijalno bojanje toggle-labela
     applyTranslations();
+    javiJezik();
     return changed;
   }
 

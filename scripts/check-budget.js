@@ -117,7 +117,7 @@ if (uljezi.length) {
   console.log('✅ sastav: nijedna editorska datoteka nije na posjetiteljevu putu.');
 }
 
-// ①b LIJENI JEZICI (ADR-049): paketi `js/i18n-<šifra>.js` (it, de) stižu SAMO kad ih korisnik izabere,
+// ①b LIJENI JEZICI (ADR-050): paketi `js/i18n-<šifra>.js` (it, de) stižu SAMO kad ih korisnik izabere,
 // kroz `js/i18n.js` — nikad u markupu ni u paketu loadera. Tvrdnja o SASTAVU, ista vrste kao ①:
 // brojka bi se mogla ispuniti i s paketom na putu (npr. nakon sljedećeg smanjenja), a to je baš
 // onaj kvar zbog kojeg su paketi izvučeni (+30 KiB gzip svakom posjetitelju).

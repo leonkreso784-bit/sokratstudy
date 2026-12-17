@@ -194,7 +194,9 @@ console.log('\n--- ⑤ više jezika sučelja (issue #65) ---\n');
 }
 {
     const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' }, i18n: true });
-    tvrdi(s.attrs.lang === 'it' && s.attrs['data-ui-lang'] === 'it', '⑤ spremljen „it" → lang i data-ui-lang = it', s.attrs);
+    tvrdi(s.attrs.lang === 'en' && s.attrs['data-ui-lang'] === 'it', '⑤ spremljen „it", paket još nije stigao → lang=en (tekst je engleski, WCAG 3.1.1), data-ui-lang=it', s.attrs);
+    vm.runInContext(fs.readFileSync(path.join(KORIJEN, 'js', 'i18n-it.js'), 'utf8'), s.ctx, { filename: 'i18n-it.js' });
+    tvrdi(s.attrs.lang === 'it' && s.attrs['data-ui-lang'] === 'it', '⑤ paket stigao → lang=it', s.attrs);
     tvrdi(s.ctx.getUiLang() === 'it', '⑤ getUiLang() = it');
     tvrdi(s.ctx.t('topbar.langCode') === 'IT', '⑤ oznaka u gumbu = IT');
     tvrdi(s.ctx.t('probni.bezIt') === 'English only', '⑤ ključ bez „it" pada na engleski, nikad prazan', s.ctx.t('probni.bezIt'));
@@ -206,7 +208,7 @@ console.log('\n--- ⑤ više jezika sučelja (issue #65) ---\n');
     tvrdi(s.ctx.getUiLangs().join() === 'hr,en,it,de', '⑤ popis jezika hr,en,it,de', s.ctx.getUiLangs());
 }
 {
-    // ADR-049 (Leon, 2026-12-17): it/de se NIKAD ne biraju po uređaju — uređaj bez izbora dobiva engleski.
+    // ADR-050 (Leon, 2026-12-17): it/de se NIKAD ne biraju po uređaju — uređaj bez izbora dobiva engleski.
     for (const uredjaj of [['it-IT'], ['de-AT'], ['de'], ['it'], ['en-US', 'it-IT'], ['en-US', 'de-DE']]) {
         const s = svijet({ spremljeno: {}, uredjaj });
         tvrdi(s.attrs.lang === 'en' && !('data-ui-lang' in s.attrs),
@@ -215,9 +217,9 @@ console.log('\n--- ⑤ više jezika sučelja (issue #65) ---\n');
     const s = svijet({ spremljeno: {}, uredjaj: ['de-DE'], i18n: true });
     tvrdi(s.ctx.getUiLang() === 'en', '⑤ i18n.js: njemački uređaj bez izbora → en', s.ctx.getUiLang());
     const s2 = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' }, uredjaj: ['en-US'] });
-    tvrdi(s2.attrs.lang === 'it' && s2.attrs['data-ui-lang'] === 'it', '⑤ SPREMLJEN it vrijedi i na engleskom uređaju', s2.attrs);
+    tvrdi(s2.attrs.lang === 'en' && s2.attrs['data-ui-lang'] === 'it', '⑤ SPREMLJEN it vrijedi i na engleskom uređaju (boot: lang=en do paketa)', s2.attrs);
     const s3 = svijet({ spremljeno: { 'sokrat-ui-lang': 'de' }, uredjaj: ['hr-HR'] });
-    tvrdi(s3.attrs.lang === 'de' && s3.attrs['data-ui-lang'] === 'de', '⑤ SPREMLJEN de pobjeđuje hrvatski uređaj', s3.attrs);
+    tvrdi(s3.attrs.lang === 'en' && s3.attrs['data-ui-lang'] === 'de', '⑤ SPREMLJEN de pobjeđuje hrvatski uređaj (data-ui-lang=de, lang=en do paketa)', s3.attrs);
 }
 {
     // prazan „it" nikad ne smije izaći na ekran: t() preskače prazan niz
@@ -227,7 +229,7 @@ console.log('\n--- ⑤ više jezika sučelja (issue #65) ---\n');
     tvrdi(s.ctx.t('probni.bezIt') === 'Samo hrvatski', '⑤ hr i dalje vraća svoj prijevod');
 }
 
-console.log('\n--- ⑥ lijeni paketi jezika (ADR-049) ---\n');
+console.log('\n--- ⑥ lijeni paketi jezika (ADR-050) ---\n');
 const PAKET = { it: fs.readFileSync(path.join(KORIJEN, 'js', 'i18n-it.js'), 'utf8'), de: fs.readFileSync(path.join(KORIJEN, 'js', 'i18n-de.js'), 'utf8') };
 {
     // jezgra NE nosi prijevode it/de (osim oznake u gumbu) — to je cijela poanta lazy-loada
@@ -297,5 +299,15 @@ const PAKET = { it: fs.readFileSync(path.join(KORIJEN, 'js', 'i18n-it.js'), 'utf
     }
 }
 
+{
+    // `sokrat:lang`: okine se pri postavljanju jezika i kad paket stigne
+    const s = svijet({ spremljeno: { 'sokrat-ui-lang': 'it' } });
+    const javljeno = [];
+    s.ctx.CustomEvent = function (n, o) { this.type = n; this.detail = o && o.detail; };
+    s.ctx.document.dispatchEvent = (e) => javljeno.push(e.type + ':' + e.detail.lang);
+    vm.runInContext(I18N, s.ctx, { filename: 'i18n.js' });
+    vm.runInContext(PAKET.it, s.ctx, { filename: 'i18n-it.js' });
+    tvrdi(javljeno.includes('sokrat:lang:it') && javljeno.length >= 2, '⑥ događaj sokrat:lang pri postavljanju i kad paket stigne', javljeno);
+}
 if (pao) { console.log('\n❌ ' + pao + ' pad(ova)\n'); process.exit(1); }
 console.log('\n✅ sve prolazi\n');

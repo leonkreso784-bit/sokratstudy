@@ -15,7 +15,7 @@ test('izbornik: Italiano se bira, preživi ponovno učitavanje i postavlja lang'
   await odaberiJezik(page, GUMB, 'it');
   expect(await page.evaluate(() => window.getUiLang())).toBe('it');
   await expect(page.locator(GUMB + ' .lang-toggle-label')).toHaveText('IT');
-  expect(await page.evaluate(() => document.documentElement.lang)).toBe('it');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
   expect(await page.evaluate(() => localStorage.getItem('sokrat-ui-lang'))).toBe('it');
   // nacrt talijanskog (commit 2): naslovni gumb je na talijanskom, ne na engleskom
   await expect(page.locator('.door-study-t, [data-i18n="door.study.t"]').first()).toHaveText('Inizia a studiare');
@@ -24,7 +24,7 @@ test('izbornik: Italiano se bira, preživi ponovno učitavanje i postavlja lang'
   await page.waitForFunction(() => window.getUiLang);
   expect(await page.evaluate(() => window.getUiLang())).toBe('it');
   await expect(page.locator(GUMB + ' .lang-toggle-label')).toHaveText('IT');
-  expect(await page.evaluate(() => document.documentElement.lang)).toBe('it');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
 });
 
 test('izbornik: Deutsch se bira, preživi ponovno učitavanje i postavlja lang', async ({ page }) => {
@@ -36,7 +36,7 @@ test('izbornik: Deutsch se bira, preživi ponovno učitavanje i postavlja lang',
   await odaberiJezik(page, GUMB, 'de');
   expect(await page.evaluate(() => window.getUiLang())).toBe('de');
   await expect(page.locator(GUMB + ' .lang-toggle-label')).toHaveText('DE');
-  expect(await page.evaluate(() => document.documentElement.lang)).toBe('de');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   expect(await page.evaluate(() => localStorage.getItem('sokrat-ui-lang'))).toBe('de');
   await expect(page.locator('.door-study-t, [data-i18n="door.study.t"]').first()).toHaveText('Jetzt lernen');
 
@@ -190,5 +190,31 @@ test.describe('lijeni paketi jezika (ADR-050)', () => {
     await page.waitForTimeout(300);
     expect(pokusaja, 'jedan pokušaj, ne petlja').toBe(1);
     expect(await page.evaluate(() => localStorage.getItem('sokrat-ui-lang'))).toBe('it');
+  });
+  test('<html lang> ne laže: spremljeni it + blokiran paket → lang=en; paket stigne → lang=it', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sokrat-ui-lang', 'it'));
+    let pusti;
+    const vrata = new Promise((r) => { pusti = r; });
+    await page.route('**/js/i18n-it.js*', async (route) => { await vrata; route.continue(); });
+    // ⚠️ `commit`, ne `load`: zadržan async paket drži `load` događaj pa bi goto čekao zauvijek
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.waitForFunction(() => window.getUiLang);
+    // paket je zadržan: tekst je engleski, pa i lang mora biti engleski; data-ui-lang nosi izbor
+    await expect(page.locator('html')).toHaveAttribute('data-ui-lang', 'it');
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+    await expect(page.locator('[data-i18n="door.study.t"]').first()).toHaveText('Start studying');
+    pusti();
+    await expect(page.locator('[data-i18n="door.study.t"]').first()).toHaveText('Inizia a studiare');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+  });
+
+  test('<html lang> ostaje en kad paket ne stigne (route abort)', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sokrat-ui-lang', 'it'));
+    await page.route('**/js/i18n-it.js*', (route) => route.abort());
+    await page.goto('/');
+    await page.waitForFunction(() => window.getUiLang);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-ui-lang'))).toBe('it');
   });
 });

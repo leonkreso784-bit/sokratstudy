@@ -136,7 +136,7 @@ for (const p of DVOJEZICNE) {
     await odaberiJezik(page, '.legal-lang', 'it');
     await expect(page.locator('h1:visible')).toHaveText(p.h1.en);
     await expect(page.locator('.legal-lang .jezik:visible')).toHaveText('IT');
-    expect(await page.evaluate(() => document.documentElement.lang)).toBe('it');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'it');
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-ui-lang'))).toBe('it');
   });
 
@@ -146,7 +146,7 @@ for (const p of DVOJEZICNE) {
     await odaberiJezik(page, '.legal-lang', 'de');
     await expect(page.locator('h1:visible')).toHaveText(p.h1.en);
     await expect(page.locator('.legal-lang .jezik:visible')).toHaveText('DE');
-    expect(await page.evaluate(() => document.documentElement.lang)).toBe('de');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-ui-lang'))).toBe('de');
   });
 }

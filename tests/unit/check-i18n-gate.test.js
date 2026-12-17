@@ -298,7 +298,7 @@ slucaj('nepoznata šifra jezika → PAD', 1, vrti(stablo({
   dict: rj("    'nav.ok': { en: 'OK', hr: 'U redu', ti: 'Va bene' },"), osnovica: {},
 })), (o) => o.includes('nepoznat jezik'));
 
-// ⑬b Lijeni paketi jezika (ADR-049): `js/i18n-<šifra>.js`.
+// ⑬b Lijeni paketi jezika (ADR-050): `js/i18n-<šifra>.js`.
 const paket = (sad) => ({ 'i18n-it.js': "(function () { window.SokratI18nPaket('it', {\n" + sad + "\n}); })();\n" });
 slucaj('paket: ključ koji postoji u DICT-u → zeleno', 0, vrti(stablo({
   js: paket("  'nav.ok': 'Va bene',"), osnovica: {},

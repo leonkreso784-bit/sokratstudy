@@ -88,8 +88,14 @@
        (`css/legal.css`: sve osim `hr` vidi `en`), ne ovdje. */
     var JEZICI = ['en', 'hr', 'it', 'de'];
 
-    function primijeniJezik(jezik) {
+    /* ⚠️ `<html lang>` smije reći `it`/`de` TEK kad je tekst doista na tom jeziku (WCAG 3.1.1: čitač
+       ekrana engleski tekst izgovara talijanskim glasom — isti kvar kao hrvatski 24.08.). Paket
+       it/de stiže asinkrono (ADR-050), pa ovdje `lang` ostaje `en`, a `data-ui-lang` nosi izabrani
+       jezik (pravne stranice, gumb). `i18n.js` zove ovo s drugim argumentom čim paket stigne. */
+    var PAKETNI = ['it', 'de'];
+    function primijeniJezik(jezik, jezikTeksta) {
         var j = JEZICI.indexOf(jezik) >= 0 ? jezik : 'en';
+        var l = JEZICI.indexOf(jezikTeksta) >= 0 ? jezikTeksta : (PAKETNI.indexOf(j) >= 0 ? 'en' : j);
         var html = document.documentElement;
         /* ⚠️ `data-lang-fixed` (stranice iz `scripts/build-seo-pages.js`): dokument je
            CIJEL na jeziku svog programa i nema para na drugom jeziku. Ondje `lang`
@@ -99,7 +105,7 @@
            se i dalje postavlja, pa cookie-traka i podnožje ostaju prevedeni. */
         var fiksan = html.hasAttribute('data-lang-fixed');
         // Samo stvarne promjene: `<html lang="en">` iz markupa bez atributa = engleski, bez zapisa.
-        if (!fiksan && (html.getAttribute('lang') || 'en') !== j) html.setAttribute('lang', j);
+        if (!fiksan && (html.getAttribute('lang') || 'en') !== l) html.setAttribute('lang', l);
         if ((html.getAttribute('data-ui-lang') || 'en') !== j) html.setAttribute('data-ui-lang', j);
         return j;
     }
@@ -110,7 +116,7 @@
        uređaja: hrvatski kao drugi na popisu je rezerva, ne jezik uređaja. Jezik uređaja se NE
        zapisuje — izbor nastaje tek na prekidaču. Mijenja SAMO sučelje; gradivo ostaje na jeziku
        na kojem je napravljeno (ADR-012). `i18n.js` pita ovu funkciju, ne nosi svoju kopiju.
-       ⚠️ Talijanski i njemački (beta, ADR-049) se NIKAD ne biraju po uređaju: uređaj `it`/`de` bez
+       ⚠️ Talijanski i njemački (beta, ADR-050) se NIKAD ne biraju po uređaju: uređaj `it`/`de` bez
        spremljenog izbora dobiva ENGLESKI. Ta dva jezika žive u lijenim paketima koje posjetitelj
        ne smije platiti ako ih nije sam izabrao (Leon, 2026-12-17). Vrijede samo kao spremljen izbor. */
     function jezikUredjaja() {

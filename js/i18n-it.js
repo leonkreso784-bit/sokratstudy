@@ -2,7 +2,7 @@
 // ⚠️ STROJNO IZRAĐEN NACRT, JOŠ GA NIJE PROČITAO IZVORNI GOVORNIK (docs/i18n/IT-REVIEW.md).
 // Ova datoteka se NE nalazi u markupu ni u paketima `js/loader.js`: `js/i18n.js` je dovlači SAMO kad je
 // it izabran (spremljen izbor pri pokretanju ili klik u izborniku jezika), pa posjetitelj koji
-// jezik ne bira ne plaća ni bajt (ADR-049, `check:budget`). Do dolaska paketa `t()` pada na engleski.
+// jezik ne bira ne plaća ni bajt (ADR-050, `check:budget`). Do dolaska paketa `t()` pada na engleski.
 // Ključ koji ne postoji u DICT-u `js/i18n.js` se ignorira (`check:i18n` ga prijavljuje kao grešku);
 // ključ koji ovdje nedostaje pada na engleski. Oznaka jezika u gumbu (`topbar.langCode`) ostaje u jezgri.
 (function () {

@@ -23,7 +23,11 @@ dobivao strojni, neprovjeren prijevod bez ijednog klika. Oba jezika su nacrt koj
 4. **Ključ bez prijevoda pada na `en`, pa na `hr`.** Dok paket putuje, ili ako ne stigne (offline), sučelje je englesko; jedan pokušaj po
    učitavanju stranice, nove pokušaje otvara samo izričit klik; izbor ostaje spremljen. Nema beskonačnih pokušaja.
 5. **Pravne stranice za beta jezike pokazuju ENGLESKI blok** (ADR-037 ostaje za `hr`/`en`); sadržaj kataloga se ne prevodi.
-6. **`check:i18n`:** ključ u paketu kojeg nema u DICT-u jezgre = greška (mrtav prijevod); ključ koji u paketu nedostaje je dopušten.
+6. **`<html lang>` ne laže (WCAG 3.1.1):** za jezik iz paketa `lang` ostaje `en` dok paket ne stigne (ili ako ne stigne); `data-ui-lang` nosi
+   izabrani jezik odmah. `lang` postaje `it`/`de` tek kad paket stigne (`boot.js` `primijeniJezik(jezik, jezikTeksta)`).
+7. **Događaj `sokrat:lang`** (`document`, `detail: { lang }`): okida se pri postavljanju jezika i kad lijeni paket stigne, da se moduli koji su već ispisali `t()`
+   tekst mogu precrtati. Za sada ga nijedan modul ne sluša (`applyTranslations()` pokriva postojeće kuke).
+8. **`check:i18n`:** ključ u paketu kojeg nema u DICT-u jezgre = greška (mrtav prijevod); ključ koji u paketu nedostaje je dopušten.
 
 **Posljedice.** Prvi kadar 188,8 → 164,2 KiB gzip (zaliha 11,2 → 35,8 KiB). Novi beta jezik = nova datoteka paketa + unos u `LANGS`
 (`paket: true`) i u `JEZICI` u `boot.js`; jezgra i posjetiteljev put ne rastu. Paket je u Service Workeru kao i svaka druga skripta
