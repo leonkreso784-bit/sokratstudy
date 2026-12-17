@@ -153,6 +153,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // Env nije postavljen → preskoči tiho (okolina bez Sokrat API-ja, npr. lokalni razvoj).
   const apiUrl = Deno.env.get('SOKRAT_API_URL');
   const apiSecret = Deno.env.get('SOKRAT_API_INTERNAL_SECRET');
+  if (!apiUrl !== !apiSecret) {
+    // Točno jedna od dvije postavljena = pogrešna konfiguracija: Merlin podaci bi tiho ostali
+    // kod Sokrat API-ja nakon brisanja računa (GDPR čl. 17). Ne blokiramo brisanje, ali se vidi u logu.
+    console.warn('delete-account: SOKRAT_API_URL i SOKRAT_API_INTERNAL_SECRET moraju biti postavljeni zajedno; Merlin brisanje preskočeno');
+  }
   if (apiUrl && apiSecret) {
     try {
       const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/internal/account/delete`, {
