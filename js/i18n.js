@@ -239,6 +239,9 @@
     'quiz.correct': { en: 'Correct!', hr: 'Točno!' },
     'quiz.incorrect': { en: 'Incorrect', hr: 'Netočno' },
     'quiz.question': { en: 'Question', hr: 'Pitanje' },
+    'quiz.review.question': { en: 'Question:', hr: 'Pitanje:' },
+    'quiz.review.yourAnswer': { en: 'Your answer:', hr: 'Tvoj odgovor:' },
+    'quiz.review.correctAnswer': { en: 'Correct answer:', hr: 'Točan odgovor:' },
     'quiz.time': { en: 'Time', hr: 'Vrijeme' },
     // Quiz rezultat — naslovi/poruke po postotku (EN = ORIGINALNI tekst → EN nepromijenjen)
     'quiz.res.perfect.t': { en: 'Excellent!', hr: 'Izvrsno!' },
