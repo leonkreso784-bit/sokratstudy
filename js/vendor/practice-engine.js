@@ -1,6 +1,6 @@
 /* GENERATED FILE, DO NOT EDIT BY HAND.
  * Practice engine for Sokrat Study "Vježbaj" (primary-school practice), bundled as one ES module.
- * Source:   platform/packages/practice/src  (source hash 9542f151527e959b)
+ * Source:   platform/packages/practice/src  (source hash 956c4b8f0b73b93f)
  * Rebuild:  cd platform && pnpm --filter @sokrat/practice build
  * Drift:    cd platform && pnpm --filter @sokrat/practice build:check   (also run by npm run check:practice)
  * Bundler:  esbuild 0.28.2
@@ -342,7 +342,7 @@ function responseText(q, r) {
     case "mc":
       return b.kind === "mc" && r.choice !== null ? b.options[r.choice] ?? "" : "";
     case "tiles":
-      return b.kind === "tiles" ? r.picked.map((i) => b.tiles[i]).join(" ") : "";
+      return b.kind === "tiles" ? r.picked.map((i) => b.tiles[i]).join(b.sep ?? " ") : "";
     case "order": {
       if (b.kind !== "order") return "";
       return r.picked.map((i) => fmt(b.items[i])).join(b.dir === "asc" ? " < " : " > ");
@@ -1650,11 +1650,249 @@ Ukupno ih je **${m}**.`, void 0, true, `Ni ${fmt(a)} ni ${fmt(b)} nisu me\u0111u
   ])
 };
 
+// src/topics/facts.ts
+var fact = (name, variants) => gen(name, (rng) => {
+  const i = rnd(rng, 0, variants.length - 1);
+  return { ...variants[i](rng), variant: i };
+});
+var choose = (prompt, right, wrong, why, tip) => (rng) => {
+  const options = shuffle(rng, [right, ...shuffle(rng, wrong).slice(0, Math.min(3, wrong.length))]);
+  const wide = options.some((o) => o.length > 14);
+  return { prompt, body: { kind: "mc", options, correct: options.indexOf(right), ...wide ? { layout: "wide" } : {} }, solution: sol(why, void 0, true, tip) };
+};
+var TRUE_FALSE = ["To\u010Dno", "Neto\u010Dno"];
+var trueFalse = (sentence, isTrue, why) => () => ({
+  prompt: `To\u010Dno ili neto\u010Dno? \u201E${sentence}\u201D`,
+  body: { kind: "mc", options: [...TRUE_FALSE], correct: isTrue ? 0 : 1 },
+  solution: sol(why)
+});
+var inOrder = (prompt, items, why) => (rng) => {
+  let tiles = shuffle(rng, items);
+  while (tiles.every((t, i) => t === items[i])) tiles = shuffle(rng, items);
+  return { prompt, body: { kind: "tiles", tiles, answer: items, sep: " \u2192 " }, solution: sol(why) };
+};
+var number = (prompt, parts, answer, why) => () => ({ prompt, body: { kind: "blanks", parts, answers: [answer] }, solution: sol(why) });
+
+// src/topics/proslost.ts
+var dom = {
+  id: "dom",
+  title: "Hrvati u novoj domovini",
+  gens: [
+    fact("doseljenje", [
+      number("U kojem su se stolje\u0107u Hrvati doselili u novu domovinu?", ["U ", null, ". stolje\u0107u."], 7, "Hrvati su se doselili u **7. stolje\u0107u**."),
+      choose("Kada su se Hrvati doselili u novu domovinu?", "u 7. stolje\u0107u", ["u 10. stolje\u0107u", "u 12. stolje\u0107u", "u 15. stolje\u0107u"], "Hrvati su se doselili u **7. stolje\u0107u**.")
+    ]),
+    fact("odakle", [
+      choose("Odakle su Hrvati do\u0161li u novu domovinu?", "iz Bijele Hrvatske", ["iz Italije", "iz Ugarske", "iz Venecije"], "Hrvati su do\u0161li iz **Bijele Hrvatske** i naselili se u **Dalmaciji**."),
+      choose("Gdje su se Hrvati naselili kad su stigli u novu domovinu?", "u Dalmaciji", ["u Istri", "u Ugarskoj", "u Italiji"], "Iz Bijele Hrvatske Hrvati su do\u0161li u **Dalmaciju**.")
+    ]),
+    fact("knez", [
+      choose("Tko je bio na \u010Delu kne\u017Eevine?", "knez", ["kralj", "ban", "papa"], "Prve hrvatske dr\u017Eave zovemo **kne\u017Eevine** jer su na njihovu \u010Delu bili **knezovi**."),
+      trueFalse("Na \u010Delu prvih hrvatskih dr\u017Eava bili su knezovi.", true, "To\u010Dno. Zato te dr\u017Eave zovemo **kne\u017Eevine**.")
+    ]),
+    fact("triKnezevine", [
+      choose("Koja od ovih NIJE bila hrvatska kne\u017Eevina?", "Bijela Hrvatska", ["kne\u017Eevina Hrvatska", "Donja Panonija", "Neretvanska kne\u017Eevina"], "Tri hrvatske kne\u017Eevine bile su **Hrvatska**, **Donja Panonija** i **Neretvanska kne\u017Eevina**. Bijela Hrvatska je kraj iz kojeg su Hrvati do\u0161li."),
+      choose("Koliko je bilo hrvatskih kne\u017Eevina?", "tri", ["dvije", "\u010Detiri", "pet"], "Bile su **tri**: Hrvatska, Donja Panonija i Neretvanska kne\u017Eevina.")
+    ]),
+    fact("najveca", [
+      choose("Koja je hrvatska kne\u017Eevina bila najve\u0107a?", "kne\u017Eevina Hrvatska", ["Donja Panonija", "Neretvanska kne\u017Eevina"], "Najve\u0107a je bila **kne\u017Eevina Hrvatska**, od Jadranskog mora do rijeke Kupe, sa sredi\u0161tem u Dalmaciji."),
+      trueFalse("Neretvanska kne\u017Eevina bila je najve\u0107a hrvatska kne\u017Eevina.", false, "Neto\u010Dno. Najve\u0107a je bila **kne\u017Eevina Hrvatska**. Neretvanska je bila na jugu, uz rijeku Neretvu.")
+    ]),
+    fact("panonija", [
+      choose(
+        "Izme\u0111u kojih se rijeka prostirala Donja Panonija?",
+        "izme\u0111u Kupe i Drave",
+        ["izme\u0111u Neretve i Cetine", "izme\u0111u Save i Dunava", "izme\u0111u Krke i Zrmanje"],
+        "**Donja Panonija** bila je izme\u0111u rijeka **Kupe i Drave**."
+      ),
+      trueFalse("Kne\u017Eevinu Hrvatsku i Donju Panoniju dijelila je rijeka Kupa.", true, "To\u010Dno. Kne\u017Eevina Hrvatska i\u0161la je do Kupe, a iza Kupe, do Drave, bila je **Donja Panonija**."),
+      trueFalse("Neretvanska kne\u017Eevina grani\u010Dila je s kne\u017Eevinom Hrvatskom na rijeci Kupi.", false, "Neto\u010Dno. Kupa je dijelila kne\u017Eevinu Hrvatsku i **Donju Panoniju**. Neretvanska kne\u017Eevina bila je na jugu.")
+    ]),
+    fact("neretva", [
+      choose("Gdje je bila Neretvanska kne\u017Eevina?", "na jugu, uz rijeku Neretvu", ["na sjeveru, uz Dravu", "u Istri", "oko Zagreba"], "**Neretvanska kne\u017Eevina** bila je na jugu dana\u0161nje Hrvatske, uz rijeku **Neretvu**."),
+      choose("Koja se kne\u017Eevina prostirala uz rijeku Neretvu?", "Neretvanska kne\u017Eevina", ["Donja Panonija", "kne\u017Eevina Hrvatska", "Bijela Hrvatska"], "Na jugu, uz rijeku **Neretvu**, bila je **Neretvanska kne\u017Eevina**. Ime je dobila po rijeci.")
+    ]),
+    fact("krscanstvo", [
+      choose("Gdje su Hrvati upoznali kr\u0161\u0107anstvo?", "u Dalmaciji", ["u Bijeloj Hrvatskoj", "u Ugarskoj", "u Donjoj Panoniji"], "Hrvati su kr\u0161\u0107anstvo upoznali u **Dalmaciji**."),
+      trueFalse("Hrvati su kr\u0161\u0107anstvo prihvatili u jednoj godini.", false, "Neto\u010Dno. Hrvati su kr\u0161\u0107ani postajali polako, **kroz nekoliko stolje\u0107a**. Do kraja 9. stolje\u0107a bila ih je kr\u0161\u0107ana ve\u0107ina."),
+      choose("\u0160to se \u0161irilo zajedno s kr\u0161\u0107anstvom?", "pismenost, umjetnost i kulturu", ["ratove i bolesti", "igre na sre\u0107u", "turske obi\u010Daje"], "Zajedno s novom vjerom ljudi su u\u010Dili \u010Ditati i pisati, a stizale su i nova **umjetnost i kultura**.")
+    ]),
+    fact("krstionica", [
+      choose("Po kome je dobila ime Vi\u0161eslavova krstionica?", "po knezu Vi\u0161eslavu", ["po kralju Tomislavu", "po banu Zrinskom", "po papi"], "Ime je dobila po **knezu Vi\u0161eslavu** jer je napravljena u njegovo vrijeme, po\u010Detkom 9. stolje\u0107a."),
+      choose("Za\u0161to su krstionice nekad bile tako velike?", "krstili su se odrasli ljudi", ["krstilo se vi\u0161e djece odjednom", "bile su ukras crkve", "u njima se \u010Duvala voda za grad"], "Kad su se Hrvati pokr\u0161tavali, krstili su se **odrasli**, pa je u krstionicu morala stati odrasla osoba.")
+    ])
+  ],
+  fixed: []
+};
+var kra = {
+  id: "kra",
+  title: "Doba knezova i kraljeva",
+  gens: [
+    fact("trpimir", [
+      choose("Po kojem su knezu hrvatski vladari nazvani Trpimirovi\u0107i?", "po Trpimiru", ["po Branimiru", "po Vi\u0161eslavu", "po Zvonimiru"], "Vladarska obitelj **Trpimirovi\u0107i** nazvana je po **knezu Trpimiru** iz 9. stolje\u0107a."),
+      choose("Kako se zvala obitelj hrvatskih vladara nazvana po knezu Trpimiru?", "Trpimirovi\u0107i", ["Habsburgovci", "Zrinski", "Frankopani"], "Po knezu Trpimiru ta se obitelj zove **Trpimirovi\u0107i**.")
+    ]),
+    fact("branimir", [
+      choose("Kojeg je kneza papa priznao kao samostalnog vladara?", "Branimira", ["Trpimira", "Vi\u0161eslava", "Kolomana"], "Papa je priznao **kneza Branimira** kao samostalnog vladara i nazvao ga \u201Edragim sinom\u201D. Tako se Hrvatska **prvi put osamostalila**."),
+      trueFalse("Papa je kneza Branimira nazvao \u201Edragim sinom\u201D.", true, "To\u010Dno. Papa je blagoslovio Branimira, hrvatski narod i dr\u017Eavu i priznao Branimira kao **samostalnog vladara**.")
+    ]),
+    fact("kamen", [
+      choose("Na natpisu kojeg je kneza hrvatsko ime prvi put uklesano u kamen?", "kneza Branimira", ["kneza Trpimira", "kralja Tomislava", "kralja Zvonimira"], "Na natpisu **kneza Branimira** (\u201EBranimir, knez Hrvata\u201D) hrvatsko je ime prvi put uklesano u kamen."),
+      choose("\u0160to pi\u0161e na kamenom natpisu kneza Branimira?", "Branimir, knez Hrvata", ["Zvonimir, kralj hrvatski", "Tomislav, prvi kralj", "Kre\u0161imirov grad"], "Pi\u0161e **\u201EBranimir, knez Hrvata\u201D**. Tu je hrvatsko ime prvi put uklesano u kamen.")
+    ]),
+    fact("nin", [
+      choose("Gdje je bilo sjedi\u0161te prvog hrvatskog biskupa?", "u Ninu", ["u Kninu", "u Zagrebu", "u Splitu"], "Prvi hrvatski biskup imao je sjedi\u0161te u **Ninu**."),
+      choose("Koji su ljudi iz Italije do\u0161li u Hrvatsku i gradili crkve?", "redovnici", ["vitezovi", "trgovci", "vojnici"], "Iz Italije su do\u0161li **redovnici**. \u017Divjeli su u samostanima, gradili crkve i \u0161irili kulturu, umjetnost i pismenost.")
+    ]),
+    fact("tomislav", [
+      choose("Tko je bio prvi hrvatski kralj?", "Tomislav", ["Zvonimir", "Branimir", "Petar Kre\u0161imir IV."], "Prvi hrvatski kralj bio je **Tomislav**, u 10. stolje\u0107u."),
+      number("U kojem je stolje\u0107u Hrvatska postala kraljevstvo?", ["U ", null, ". stolje\u0107u."], 10, "Hrvatska je postala kraljevstvo u **10. stolje\u0107u**, a prvi kralj bio je **Tomislav**."),
+      choose("\u010Cije je napade odbio kralj Tomislav?", "Ma\u0111ara i Bugara", ["Turaka i Venecije", "Austrijanaca i \u010Ceha", "Franaka i Rimljana"], "Sa svojom jakom vojskom Tomislav se obranio od **Ma\u0111ara i Bugara** i spojio ve\u0107inu hrvatskih krajeva, od Jadrana sve do Drave, u jednu dr\u017Eavu.")
+    ]),
+    fact("vrhunac", [
+      number("U kojem je stolje\u0107u Hrvatsko Kraljevstvo bilo na vrhuncu mo\u0107i?", ["U ", null, ". stolje\u0107u."], 11, "Na vrhuncu mo\u0107i bilo je u **11. stolje\u0107u**, za kraljeva **Petra Kre\u0161imira IV.** i **Zvonimira**."),
+      choose("Za koja je dva kralja Hrvatska bila na vrhuncu mo\u0107i?", "Petar Kre\u0161imir IV. i Zvonimir", ["Tomislav i Branimir", "Trpimir i Vi\u0161eslav", "Koloman i Ladislav"], "U 11. stolje\u0107u vladali su **Petar Kre\u0161imir IV.** i njegov nasljednik **Zvonimir**.")
+    ]),
+    fact("gradovi", [
+      choose("Koji grad \u010Desto zovemo \u201EKre\u0161imirov grad\u201D?", "\u0160ibenik", ["Knin", "Nin", "Zadar"], "U vrijeme Petra Kre\u0161imira IV. osnovani su Biograd i **\u0160ibenik**, pa \u0160ibenik zovemo \u201EKre\u0161imirov grad\u201D."),
+      choose("Koji grad zovemo \u201EZvonimirov grad\u201D?", "Knin", ["\u0160ibenik", "Biograd", "Split"], "Kralj Zvonimir imao je dvor u **Kninu**, pa Knin zovemo \u201EZvonimirov grad\u201D.")
+    ]),
+    fact("pisma", [
+      choose("Koje se pismo NIJE koristilo u Hrvatskoj u srednjem vijeku?", "arapsko pismo", ["glagoljica", "latinica", "\u0107irilica"], "U Hrvatskoj su se pisala tri pisma: **latinica**, **glagoljica** i, kasnije na jugu Dalmacije, **\u0107irilica**."),
+      choose("Kojim su se pismima pisali Hrvati u srednjem vijeku?", "latinicom, glagoljicom i \u0107irilicom", ["samo latinicom", "arapskim pismom i gr\u010Dkim", "samo \u0107irilicom"], "Prvo **latinicom i glagoljicom**, a kasnije se na jugu Dalmacije pisalo i **\u0107irilicom**.")
+    ]),
+    fact("bascanska", [
+      choose("Kojim je pismom napisana Ba\u0161\u0107anska plo\u010Da?", "glagoljicom", ["latinicom", "\u0107irilicom"], "Ba\u0161\u0107anska plo\u010Da napisana je **glagoljicom**, na hrvatskom jeziku."),
+      choose("Na kojem je otoku prona\u0111ena Ba\u0161\u0107anska plo\u010Da?", "na Krku", ["na Bra\u010Du", "na Rabu", "na Pagu"], "Prona\u0111ena je u Jurandvoru kod Ba\u0161ke, na otoku **Krku**."),
+      choose("O \u010Demu govori Ba\u0161\u0107anska plo\u010Da?", "kralj Zvonimir darovao je zemlju za crkvu", ["krunidba kralja Tomislava", "bitka s Turcima", "doseljenje Hrvata"], "Plo\u010Da govori o daru: **kralj Zvonimir** dao je zemlju na kojoj je podignuta crkva sv. Lucije."),
+      choose("\u010Cije se ime i titula prvi put spominju na hrvatskom jeziku na Ba\u0161\u0107anskoj plo\u010Di?", "Zvonimir, kralj hrvatski", ["Branimir, knez Hrvata", "Tomislav, prvi kralj", "Stjepan, kralj Dalmacije"], "Na Ba\u0161\u0107anskoj plo\u010Di prvi put na hrvatskom jeziku pi\u0161e ime i titula vladara: **\u201EZvonimir, kralj hrvatski\u201D**.")
+    ]),
+    fact("crkve", [
+      choose("U kojem se gradu nalazi crkva sv. Donata?", "u Zadru", ["u Ninu", "u Kninu", "u Splitu"], "Crkva **sv. Donata** nalazi se u **Zadru**. Sagra\u0111ena je po\u010Detkom 9. stolje\u0107a."),
+      choose("Koja je crkva u Ninu slu\u017Eila kao dvorska crkva hrvatskih vladara?", "crkva Sv. Kri\u017Ea", ["crkva sv. Donata", "crkva sv. Lucije", "zagreba\u010Dka katedrala"], "U Ninu je **crkva Sv. Kri\u017Ea**, dvorska crkva hrvatskih vladara.")
+    ]),
+    fact("redKnezKralj", [
+      inOrder("Slo\u017Ei redom, od najstarijeg prema najmla\u0111em.", ["knez Trpimir", "knez Branimir", "kralj Tomislav", "kralj Zvonimir"], "Trpimir i Branimir bili su **knezovi u 9. stolje\u0107u**, Tomislav je **prvi kralj u 10. stolje\u0107u**, a Zvonimir je vladao u **11. stolje\u0107u**."),
+      inOrder("Slo\u017Ei redom kako se doga\u0111alo.", ["Hrvatska se osamostaljuje", "Hrvatska postaje kraljevstvo", "Hrvatska na vrhuncu mo\u0107i"], "U 9. stolje\u0107u Branimir je osamostalio Hrvatsku, u 10. stolje\u0107u postala je **kraljevstvo**, a u 11. stolje\u0107u bila je **na vrhuncu mo\u0107i**.")
+    ])
+  ],
+  fixed: []
+};
+var eur = {
+  id: "eur",
+  title: "Hrvatska u europskom okru\u017Eenju",
+  gens: [
+    fact("madjari", [
+      choose("Tko je zavladao Hrvatskom po\u010Detkom 12. stolje\u0107a, nakon Zvonimira?", "ma\u0111arski kraljevi", ["Habsburgovci", "Turci", "Venecija"], "Zvonimir je umro bez sina nasljednika, a njegova \u017Eena Jelena Lijepa potjecala je iz ma\u0111arske kraljevske obitelji. Tako je po\u010Detkom 12. stolje\u0107a krunu preuzeo **ma\u0111arski kralj**."),
+      choose("Kako zovemo zajedni\u010Dku dr\u017Eavu Hrvata i Ma\u0111ara?", "Ugarsko-Hrvatsko Kraljevstvo", ["Habsbur\u0161ka Monarhija", "Neretvanska kne\u017Eevina", "Mleta\u010Dka Republika"], "Ta se zajedni\u010Dka dr\u017Eava zove **Ugarsko-Hrvatsko Kraljevstvo**. Ma\u0111arski kraljevi vladali su do 16. stolje\u0107a."),
+      trueFalse("Nakon Zvonimira na prijestolje je sjeo njegov sin.", false, "Neto\u010Dno. Zvonimir **nije ostavio sina nasljednika**, pa su vlast preuzeli ma\u0111arski kraljevi.")
+    ]),
+    fact("koloman", [
+      choose("Tko je bio prvi ma\u0111arski kralj na hrvatskom prijestolju?", "Koloman", ["Tomislav", "Zvonimir", "Petar Sva\u010Di\u0107"], "Prvi ma\u0111arski kralj na hrvatskom prijestolju bio je **Koloman**."),
+      choose("Koji se hrvatski kralj borio protiv ma\u0111arskog kralja Kolomana?", "Petar Sva\u010Di\u0107", ["Tomislav", "Branimir", "Nikola \u0160ubi\u0107 Zrinski"], "Kralj **Petar Sva\u010Di\u0107** borio se protiv Kolomanove vojske. Poginuo je, a mjesto njegove pogibije zove se **Petrova gora**.")
+    ]),
+    fact("habsburgovci", [
+      choose("Koje su kraljeve Hrvati izabrali u 16. stolje\u0107u?", "Habsburgovce", ["ma\u0111arske kraljeve", "turske sultane", "mleta\u010Dke du\u017Edeve"], "U 16. stolje\u0107u Hrvati su izabrali **Habsburgovce**, austrijsku vladarsku obitelj."),
+      choose("Kako se zvala dr\u017Eava kojom su vladali Habsburgovci?", "Habsbur\u0161ka Monarhija", ["Osmansko Carstvo", "Bijela Hrvatska", "Mleta\u010Dka Republika"], "Po Habsburgovcima ta se dr\u017Eava zvala **Habsbur\u0161ka Monarhija**. U njoj su uz Hrvate \u017Eivjeli Austrijanci, Ma\u0111ari, Slovenci, \u010Cesi, Slovaci i drugi."),
+      choose("Za\u0161to su Hrvati u 16. stolje\u0107u izabrali nove kraljeve?", "zbog turskih osvajanja", ["zbog velike poplave", "zbog gladi", "zbog smrti kralja Tomislava"], "Turci su osvajali i Ugarsku i Hrvatsku, pa su Hrvati **zbog turskih osvajanja** izabrali **Habsburgovce** da im pomognu.")
+    ]),
+    fact("razdoblja", [
+      inOrder("Tko je vladao Hrvatskom? Slo\u017Ei redom, od najranijeg.", ["hrvatski knezovi i kraljevi", "ma\u0111arski kraljevi", "Habsburgovci"], "Prvo su vladali **hrvatski knezovi i kraljevi**, od 12. stolje\u0107a Hrvatska je u **zajednici s Ma\u0111arima**, a od 16. stolje\u0107a u **zajednici s Habsburgovcima**."),
+      inOrder("Slo\u017Ei doga\u0111aje redom, od najranijeg.", ["1102. zajednica s Ma\u0111arima", "1493. Krbavska bitka", "1527. dolaze Habsburgovci", "1593. pobjeda kod Siska"], "**1102.** Ugarsko-Hrvatsko Kraljevstvo, **1493.** Krbavska bitka, **1527.** Hrvatska ulazi u Habsbur\u0161ku Monarhiju, **1593.** pobjeda kod Siska.")
+    ]),
+    fact("venecija", [
+      choose("Tko je po\u010Detkom 15. stolje\u0107a zavladao Istrom i Dalmacijom?", "Venecija", ["Habsburgovci", "Turci", "Dubrovnik"], "Po\u010Detkom 15. stolje\u0107a vlast u Istri i Dalmaciji preuzeli su Mle\u010Dani, odnosno **Venecija**."),
+      choose("Koji je grad bio samostalna dr\u017Eava sve do po\u010Detka 19. stolje\u0107a?", "Dubrovnik", ["Split", "Zadar", "\u0160ibenik"], "**Dubrovnik** je stolje\u0107ima bio slobodan i ostao je svoja dr\u017Eava sve do po\u010Detka 1800-ih.")
+    ]),
+    fact("ban", [
+      choose("Tko je bio ban?", "kraljev zamjenik u Hrvatskoj", ["papin izaslanik", "turski zapovjednik", "gradona\u010Delnik Zagreba"], "**Ban** je bio kraljev zamjenik. Upravljao je Hrvatskom, zapovijedao vojskom i predsjedao Saborom."),
+      choose("Koja NIJE bila banova du\u017Enost?", "biranje pape", ["zapovijedanje hrvatskom vojskom", "predsjedanje Saborom", "upravljanje Hrvatskom"], "Ban je **upravljao Hrvatskom**, bio **vrhovni zapovjednik vojske** i **predsjedao Saborom**. Papu nije birao.")
+    ]),
+    fact("sabor", [
+      choose("\u0160to je bio Sabor?", "sastanak plemi\u0107a koji su odlu\u010Divali o va\u017Enim stvarima", ["kraljeva vojska", "tvr\u0111ava na brdu", "crkva u Ninu"], "Na **Saboru** su se okupljali plemi\u0107i i dogovarali o va\u017Enim stvarima za cijelu zemlju. Vodio ga je ban."),
+      trueFalse("Saborom je predsjedao ban.", true, "To\u010Dno. **Ban** je predsjedao Saborom i zapovijedao vojskom.")
+    ]),
+    fact("obitelji", [
+      choose("Koje su dvije hrvatske plemi\u0107ke obitelji bile najmo\u0107nije?", "Zrinski i Frankopani", ["Arpadovi\u0107i i Habsburgovci", "Turci i Mle\u010Dani", "Ma\u0111ari i Bugari"], "Najmo\u0107nije plemi\u0107ke obitelji bile su **Zrinski i Frankopani**. Imale su mnoge jake utvrde."),
+      choose("Koja je od ovih bila mo\u0107na hrvatska plemi\u0107ka obitelj?", "Frankopani", ["Habsburgovci", "Arpadovi\u0107i", "Mle\u010Dani"], "**Frankopani** i **Zrinski** bili su najmo\u0107nije hrvatske plemi\u0107ke obitelji.")
+    ]),
+    fact("turci", [
+      choose("Gdje su Hrvati 1493. te\u0161ko pora\u017Eeni od Turaka?", "na Krbavskom polju", ["kod Siska", "kod Sigeta", "na Petrovoj gori"], "Na **Krbavskom polju** u Lici Turci su **1493.** pobijedili hrvatsku vojsku. Tada po\u010Dinje stogodi\u0161nji rat s Turcima."),
+      choose("Gdje su Hrvati 1593. pobijedili Turke i zaustavili njihova osvajanja?", "kod Siska", ["na Krbavskom polju", "kod Knina", "u Dubrovniku"], "Kad su Hrvati **1593.** pobijedili **kod Siska**, Turci vi\u0161e nisu mogli dalje osvajati."),
+      number("Koliko je otprilike godina trajao rat s Turcima, od Krbave do Siska?", ["Oko ", null, " godina."], 100, "Od 1493. do 1593. pro\u0161lo je **100 godina**, zato ga zovemo **stogodi\u0161nji rat**.")
+    ]),
+    fact("zrinski", [
+      choose("Tko je branio Siget od Turaka 1566.?", "Nikola \u0160ubi\u0107 Zrinski", ["Petar Zrinski", "Fran Krsto Frankopan", "kralj Zvonimir"], "**Nikola \u0160ubi\u0107 Zrinski** branio je Siget od velike turske vojske. Kad su ostali bez hrane, poveo je posljednji juri\u0161 i poginuo, 1566."),
+      choose("Koja se dvojica plemi\u0107a u 17. stolje\u0107u suprotstavila Habsburgovcima?", "Petar Zrinski i Fran Krsto Frankopan", ["Nikola \u0160ubi\u0107 Zrinski i ban Jela\u010Di\u0107", "Trpimir i Branimir", "Koloman i Petar Sva\u010Di\u0107"], "**Petar Zrinski i Fran Krsto Frankopan** smatrali su da Habsburgovci lo\u0161e vladaju Hrvatskom. Vladar ih je dao smaknuti, a pokopani su u zagreba\u010Dkoj katedrali.")
+    ])
+  ],
+  fixed: []
+};
+var svj = {
+  id: "svj",
+  title: "\u017Divot u srednjem vijeku",
+  gens: [
+    fact("srednjiVijek", [
+      choose("Izme\u0111u kojih je razdoblja srednji vijek?", "izme\u0111u antike i modernog doba", ["izme\u0111u kamenog doba i antike", "prije antike", "nakon modernog doba"], "**Srednji vijek** dolazi nakon **antike**, a prije **modernog doba**."),
+      choose("Gdje su u srednjem vijeku \u017Eivjeli vladari?", "u utvrdama i dvorcima", ["u seoskim ku\u0107ama", "u samostanima", "u \u0161atorima"], "Dom vladara bio je u **utvrdi ili dvorcu**.")
+    ]),
+    fact("seljaciHrana", [
+      choose("\u0160to su seljaci naj\u010De\u0161\u0107e jeli?", "povr\u0107e i \u017Eitarice, kao ka\u0161u ili varivo", ["meso svaki dan", "ribu i vo\u0107e", "kruh iz du\u0107ana"], "Na stolu su naj\u010De\u0161\u0107e bili **ka\u0161a ili varivo** od **povr\u0107a i \u017Eitarica**. Meso se jelo samo ponekad."),
+      choose("Za\u0161to je kod seljaka \u010Desto bilo gladi?", "urodi su bili mali, a alat lo\u0161", ["nisu htjeli raditi", "sve su prodavali u gradu", "zemlja je bila zabranjena"], "Alat nije bio dobar, pa su **urodi bili mali**. Kad bi urod bio slab, izbijala je **glad**."),
+      trueFalse("Seljaci su u srednjem vijeku meso jeli rijetko.", true, "To\u010Dno. Jeli su uglavnom povr\u0107e i \u017Eitarice, a meso **rijetko**.")
+    ]),
+    fact("seoskaKuca", [
+      choose("Za \u0161to su slu\u017Eile dvije prostorije seoske ku\u0107e?", "jedna za ljude, druga za stoku", ["jedna za kuhanje, druga za goste", "obje za spavanje", "jedna za \u0161kolu, druga za crkvu"], "U jednoj prostoriji \u017Eivjela je obitelj, a u drugoj **stoka**. Tako su ljudi i \u017Eivotinje bili pod istim krovom."),
+      choose("Od \u010Dega su naj\u010De\u0161\u0107e bile gra\u0111ene seoske ku\u0107e?", "od drva", ["od opeke", "od stakla", "od mramora"], "Seoske ku\u0107e naj\u010De\u0161\u0107e su bile **drvene**, a pod je bio od nabijene gline."),
+      choose("\u010Cemu je slu\u017Eilo ognji\u0161te u sredini ku\u0107e?", "za kuhanje i grijanje", ["za ukras", "za spremanje \u017Eita", "za pranje rublja"], "Na **ognji\u0161tu** se pripremala hrana, a ono je i **grijalo** ku\u0107u."),
+      choose("Na \u010Demu su seljaci spavali?", "na madracima od slame", ["na svilenim jastucima", "na tepisima", "na stolu"], "Spavali su na **madracima od slame**, naj\u010De\u0161\u0107e na podu.")
+    ]),
+    fact("selo", [
+      choose("Gdje su seljaci od \u017Eita dobivali bra\u0161no?", "u mlinu", ["u kova\u010Dnici", "u crkvi", "na pa\u0161njaku"], "\u017Dito se nosilo u **mlin**, gdje se mljelo u bra\u0161no."),
+      choose("Gdje su seljaci mogli napraviti ili popraviti alat?", "u kova\u010Dnici", ["u mlinu", "na groblju", "u vrtu"], "Alat se radio i popravljao u **seoskoj kova\u010Dnici**."),
+      choose("Koja se od ovih \u017Eitarica NIJE sijala u srednjovjekovnom selu?", "kukuruz", ["ra\u017E", "p\u0161enica", "zob"], "Najvi\u0161e su se sijali **ra\u017E, p\u0161enica, je\u010Dam i zob**. Kukuruz je u Europu stigao tek kasnije, iz Amerike.")
+    ]),
+    fact("gradBolesti", [
+      choose("Za\u0161to su u srednjovjekovnim gradovima \u010Desto izbijale zarazne bolesti?", "ulice su bile prljave, a otpad je tekao sredinom ulice", ["ljudi su jeli previ\u0161e mesa", "gradovi su bili na brdima", "nije bilo crkava"], "U blatu i otpadu na ulicama lako su se mno\u017Eile klice, pa su se brzo \u0161irile **zarazne bolesti**."),
+      trueFalse("\u017Divot u srednjovjekovnom gradu bio je ugodniji nego danas.", false, "Neto\u010Dno. Ulice su bile blatne i prljave, a \u010Deste su bile **zarazne bolesti** i **po\u017Eari**.")
+    ]),
+    fact("gradPozar", [
+      choose("Za\u0161to bi vatra u srednjovjekovnom gradu lako zahvatila cijelu ulicu?", "ku\u0107e su bile drvene i zbijene jedna uz drugu", ["nije bilo ki\u0161e", "ljudi su palili vatre na ulici", "ku\u0107e su bile od kamena"], "Ku\u0107e su bile **od drva** i **zbijene jedna uz drugu**, pa se vatra brzo \u0161irila cijelim gradom."),
+      trueFalse("Mnoge ku\u0107e u srednjovjekovnim gradovima bile su od drva.", true, "To\u010Dno. Drvene ku\u0107e zbijene jedna uz drugu lako su gorjele, pa su **po\u017Eari** bili velik problem.")
+    ]),
+    fact("gradjani", [
+      choose("\u010Cime su se gra\u0111ani naj\u010De\u0161\u0107e bavili?", "trgovinom i obrtom", ["lovom i gozbama", "ratovanjem", "uzgojem stoke"], "Gra\u0111ani su se bavili **trgovinom i obrtom**."),
+      choose("\u0160to se nalazilo u prizemlju ku\u0107e srednjovjekovnog gra\u0111anina?", "radnja ili du\u0107an", ["\u0161tala za stoku", "kapelica", "zatvor"], "Dolje je bio **du\u0107an ili radionica**, a gore, **na katu**, stanovala je obitelj.")
+    ]),
+    fact("plemici", [
+      choose("\u010Cime su se plemi\u0107i bavili u slobodno vrijeme?", "lovom i gozbama", ["radom u polju", "trgovinom na tr\u017Enici", "popravljanjem alata"], "Za zabavu su plemi\u0107i i\u0161li u **lov** i prire\u0111ivali velike **gozbe**."),
+      choose("Tko je plemi\u0107e zabavljao na gozbama?", "putuju\u0107i zabavlja\u010Di", ["seljaci iz polja", "redovnici", "turski vojnici"], "Na gozbe su dolazili **putuju\u0107i zabavlja\u010Di** koji su pjevali pjesme o ljubavi i juna\u010Dkim djelima."),
+      choose("Kakav je bio odnos plemi\u0107a i vladara?", "dobar, zajedno su upravljali dr\u017Eavom", ["vladar ih nije poznavao", "stalno su se borili protiv njega", "nisu smjeli s njim razgovarati"], "Plemi\u0107i su bili **bliski s vladarom** i zajedno s njim upravljali dr\u017Eavom.")
+    ]),
+    fact("utvrda", [
+      choose("Gdje su plemi\u0107i obi\u010Dno \u017Eivjeli?", "u utvrdama na vrhu brda", ["u seoskim ku\u0107ama", "u gradskim du\u0107anima", "u mlinovima"], "Plemi\u0107i su \u017Eivjeli u **utvrdama na vrhu brda**, a obitelj je stanovala u glavnoj kuli."),
+      choose("Za\u0161to su prostorije u utvrdi bile tamne i hladne?", "kroz male prozore ulazilo je malo svjetla, a kamina jo\u0161 nije bilo", ["zidovi su bili od drva", "nisu imali vrata", "utvrde su bile pod zemljom"], "Kroz **male prozore** ulazilo je malo svjetla, a toplinu su **kamini** po\u010Deli davati tek kasnije."),
+      choose("Za \u0161to je slu\u017Eila glavna dvorana u plemi\u0107evu stanu?", "za gozbe, zabave, primanje gostiju i sastanke", ["za spremanje \u017Eita", "za dr\u017Eanje stoke", "za kovanje alata"], "**Glavna dvorana** bila je mjesto za gozbe i zabave, za do\u010Deke gostiju, a tu su se plemi\u0107i i sastajali.")
+    ]),
+    fact("rat", [
+      choose("Koja je bila jedna od glavnih obveza plemi\u0107a?", "pomo\u0107i vladaru u ratu", ["obra\u0111ivati polje", "graditi seoske ku\u0107e", "prodavati na tr\u017Enici"], "Kad bi vladar ratovao, plemi\u0107 je morao i\u0107i s njim u boj. Zato mu je trebala dobra i skupa **ratna oprema**."),
+      choose("Za\u0161to je plemi\u0107 morao imati skupu i kvalitetnu ratnu opremu?", "da bude za\u0161ti\u0107en kad poma\u017Ee vladaru u ratu", ["da lak\u0161e ja\u0161e konja", "da ga seljaci ne prepoznaju", "jer ju je dobio od Turaka"], "Plemi\u0107 je morao **pomagati vladaru u ratu**, pa mu je trebala dobra oprema da bude \u0161to bolje **za\u0161ti\u0107en** u borbi.")
+    ]),
+    fact("usporedi", [
+      choose("\u0160to je bio najve\u0107i problem seljaka?", "glad", ["po\u017Eari u gradu", "previ\u0161e gozbi", "skupa ratna oprema"], "Na selu je zbog malih uroda nedostajalo hrane, pa je bilo **gladi**. U gradu su problem bile **zarazne bolesti**."),
+      choose("\u0160to je bio veliki problem u srednjovjekovnim gradovima?", "zarazne bolesti", ["glad zbog slabog uroda", "premalo crkava", "previ\u0161e lova"], "U gradovima su se zbog prljav\u0161tine \u0161irile **zarazne bolesti**, a drvene ku\u0107e \u010Desto su gorjele.")
+    ])
+  ],
+  fixed: []
+};
+
 // src/units.ts
 var UNITS = [
   { id: "brojevi-do-milijun", grade: 4, title: "Brojevi do milijun", topics: [dek, rijeci, mv, usp, niz] },
   { id: "zadatci-rijecima", grade: 4, title: "Zadatci rije\u010Dima", topics: [zbr, odu, raz, nep, dva] },
-  { id: "pisano-zbrajanje-oduzimanje", grade: 4, title: "Pisano zbrajanje i oduzimanje", topics: [pzb, poo, veza, jed, nej] }
+  { id: "pisano-zbrajanje-oduzimanje", grade: 4, title: "Pisano zbrajanje i oduzimanje", topics: [pzb, poo, veza, jed, nej] },
+  // Priroda i društvo
+  { id: "proslost-moje-domovine", grade: 4, title: "Pro\u0161lost moje domovine", topics: [dom, kra, eur, svj] }
 ];
 
 // src/round.ts
@@ -2269,6 +2507,74 @@ var REMINDERS = [
     rule: "Izra\u010Dunaj **granicu**. Znak < ili > granicu **ne uklju\u010Duje**. Prirodni brojevi su 1, 2, 3 \u2026\nKad x mora biti **ve\u0107i** od granice g, najmanji je **g + 1**. Kad mora biti **manji** od g, najve\u0107i je **g \u2212 1**.",
     example: `x + ${fmt(2300)} > ${fmt(5e3)}, granica je ${fmt(2700)}, pa je najmanji x = **${fmt(2701)}**`,
     tip: `Sam broj ${fmt(2700)} nije rje\u0161enje: ${fmt(2700)} + ${fmt(2300)} = ${fmt(5e3)}, a to nije ve\u0107e od ${fmt(5e3)}.`
+  },
+  // Priroda i društvo: Prošlost moje domovine (one card per big idea of each lesson).
+  {
+    id: "pid-doseljenje",
+    topic: "dom",
+    title: "Hrvati dolaze u novu domovinu",
+    rule: "Hrvati su se u **7. stolje\u0107u** doselili iz **Bijele Hrvatske** u **Dalmaciju**. Do po\u010Detka 9. stolje\u0107a osnovali su prve dr\u017Eave, **kne\u017Eevine**, a na njihovu \u010Delu bili su **knezovi**.",
+    example: "Tri kne\u017Eevine: **Hrvatska** (najve\u0107a, od mora do Kupe), **Donja Panonija** (izme\u0111u Kupe i Drave) i **Neretvanska** (na jugu, uz Neretvu).",
+    tip: "Kupa dijeli Hrvatsku i Donju Panoniju. Neretvanska je uz Neretvu, kako joj i ime ka\u017Ee."
+  },
+  {
+    id: "pid-krscanstvo",
+    topic: "dom",
+    title: "Hrvati postaju kr\u0161\u0107ani",
+    rule: "Hrvati su kr\u0161\u0107anstvo upoznali u **Dalmaciji**. Prelazak je trajao **nekoliko stolje\u0107a**, a ve\u0107ina ga je prihvatila do kraja 9. stolje\u0107a. S kr\u0161\u0107anstvom su do\u0161li pismenost, umjetnost i kultura.",
+    example: "**Vi\u0161eslavova krstionica** (po\u010Detak 9. stolje\u0107a) toliko je velika jer su se krstili odrasli."
+  },
+  {
+    id: "pid-knezovi",
+    topic: "kra",
+    title: "Knezovi i prvi kralj",
+    rule: "U 9. stolje\u0107u vladali su **knez Trpimir** (po njemu **Trpimirovi\u0107i**) i **knez Branimir**, kojeg je papa priznao kao samostalnog vladara. U **10. stolje\u0107u** Hrvatska postaje **kraljevstvo**, a prvi kralj je **Tomislav**.",
+    example: "Natpis \u201E**Branimir, knez Hrvata**\u201D: hrvatsko ime prvi put uklesano u kamen.",
+    tip: "Redom: knez Trpimir, knez Branimir, kralj Tomislav, kralj Zvonimir."
+  },
+  {
+    id: "pid-vrhunac",
+    topic: "kra",
+    title: "Vrhunac mo\u0107i i Ba\u0161\u0107anska plo\u010Da",
+    rule: "U **11. stolje\u0107u** Hrvatska je na vrhuncu mo\u0107i za **Petra Kre\u0161imira IV.** (\u0160ibenik je \u201EKre\u0161imirov grad\u201D) i **Zvonimira** (Knin je \u201EZvonimirov grad\u201D). Pisalo se **latinicom, glagoljicom i \u0107irilicom**.",
+    example: "**Ba\u0161\u0107anska plo\u010Da**, otok Krk: glagoljica, hrvatski jezik, \u201E**Zvonimir, kralj hrvatski**\u201D."
+  },
+  {
+    id: "pid-zajednice",
+    topic: "eur",
+    title: "Hrvatska u zajednici s drugima",
+    rule: "Zvonimir nije ostavio sina nasljednika, pa po\u010Detkom 12. stolje\u0107a vlast preuzimaju **ma\u0111arski kraljevi** (**Ugarsko-Hrvatsko Kraljevstvo**). U 16. stolje\u0107u Hrvati biraju **Habsburgovce** (**Habsbur\u0161ka Monarhija**). Istrom i Dalmacijom vlada **Venecija**, a **Dubrovnik** je samostalan.",
+    example: "Redom: hrvatski vladari, Ugarsko-Hrvatsko Kraljevstvo, Habsbur\u0161ka Monarhija.",
+    tip: "Godine: 1102. s Ma\u0111arima, 1527. s Habsburgovcima."
+  },
+  {
+    id: "pid-ban",
+    topic: "eur",
+    title: "Ban, Sabor i plemi\u0107i",
+    rule: "**Ban** je kraljev zamjenik: upravlja Hrvatskom, zapovijeda vojskom i predsjeda **Saborom**. Sabor je skup plemi\u0107a koji raspravlja o va\u017Enim pitanjima. Najmo\u0107nije obitelji su **Zrinski i Frankopani**.",
+    example: "Ban = kraljev zamjenik + zapovjednik vojske + predsjednik Sabora."
+  },
+  {
+    id: "pid-turci",
+    topic: "eur",
+    title: "Stogodi\u0161nji rat s Turcima",
+    rule: "Turci sti\u017Eu sredinom 15. stolje\u0107a. **1493.** Hrvati su pora\u017Eeni na **Krbavskom polju**, a **1593.** pobje\u0111uju **kod Siska** i zaustavljaju turska osvajanja.",
+    example: "**Nikola \u0160ubi\u0107 Zrinski** branio je **Siget** 1566. **Petar Zrinski i Fran Krsto Frankopan** u 17. stolje\u0107u suprotstavili su se Habsburgovcima.",
+    tip: "Od 1493. do 1593. je 100 godina, zato \u201Estogodi\u0161nji rat\u201D."
+  },
+  {
+    id: "pid-selo",
+    topic: "svj",
+    title: "\u017Divot na selu",
+    rule: "Seljaci rade u polju s lo\u0161im alatom, urodi su mali i \u010Desto je **glad**. Jedu **povr\u0107e i \u017Eitarice** (ka\u0161a, varivo), meso rijetko. Ku\u0107a je **drvena**, s **dvije prostorije**: za ljude i za stoku, a u sredini je **ognji\u0161te**.",
+    example: "U selu: imanje gospodara, crkva s grobljem, **kova\u010Dnica**, pa\u0161njaci, **mlin** za bra\u0161no."
+  },
+  {
+    id: "pid-grad",
+    topic: "svj",
+    title: "\u017Divot u gradu i \u017Eivot plemi\u0107a",
+    rule: "U gradu su ulice blatne, a kanalizacija te\u010De ulicom, pa se \u0161ire **zarazne bolesti**. Drvene, zbijene ku\u0107e \u010Desto **gore**. Gra\u0111ani se bave **trgovinom i obrtom**. **Plemi\u0107i** su bliski s vladarom, \u017Eive u **utvrdama na brdu**, a slobodno vrijeme provode u **lovu i gozbama**.",
+    example: "Selo: glad. Grad: bolesti i po\u017Eari. Plemi\u0107i: lov, gozbe, zabave."
   }
 ];
 var SKILL_REMINDER = {
@@ -2501,11 +2807,11 @@ Provjera: ${checkText(op, a, bb)}.`,
   }
   if (!hs) {
     const t = q.solution.pvTable;
-    hs = [{ title: "Ovako se rje\u0161ava.", text: q.solution.text, ...t ? { visual: pv(t.n, t.highlightZeros) } : {} }];
+    hs = [{ title: q.variant !== void 0 ? "Zapamti." : "Ovako se rje\u0161ava.", text: q.solution.text, ...t ? { visual: pv(t.n, t.highlightZeros) } : {} }];
   }
   return hs.map((h, i) => ({ kind: "how", label: `Pravi na\u010Din \xB7 korak ${i + 1} od ${hs.length}`, ...h }));
 }
-var sameTask = (a, b) => a.n !== void 0 && a.n === b.n || JSON.stringify([a.body, a.visual]) === JSON.stringify([b.body, b.visual]);
+var sameTask = (a, b) => a.n !== void 0 && a.n === b.n || a.variant !== void 0 && a.variant === b.variant || JSON.stringify([a.body, a.visual]) === JSON.stringify([b.body, b.visual]);
 function similar(q, rng) {
   const topic = UNITS.flatMap((u) => u.topics).find((t) => t.id === q.topic);
   if (!topic) throw new Error(`unknown topic ${q.topic}`);
@@ -2663,4 +2969,4 @@ export {
   words,
   zeroy
 };
-/* body hash df55cee3a9f0d59f */
+/* body hash e56bf999f71501d4 */
