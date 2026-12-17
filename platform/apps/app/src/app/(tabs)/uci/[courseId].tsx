@@ -55,7 +55,7 @@ export default function CourseDetail() {
         </>
       ) : (
         <Card testID="no-exam-card">
-          <Text style={ui.body}>{exam?.past ? 'Kolokvij je prošao. Dodaj novi datum.' : 'Nema datuma kolokvija. Dodaj datum i Sokrat Study složi plan.'}</Text>
+          <Text style={ui.body}>{exam?.past ? 'Ispit je prošao. Dodaj novi datum.' : 'Nema datuma ispita. Dodaj datum i Sokrat Study složi plan.'}</Text>
           <Text style={ui.bodySecondary}>Viđeno {summary.seen} od {summary.total}</Text>
           <Pressable testID="add-date" accessibilityRole="button" onPress={() => router.push(examHref(course.id))} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
             <Text style={{ fontSize: type.body.size, fontWeight: '600', color: c.primary }}>Dodaj datum</Text>
