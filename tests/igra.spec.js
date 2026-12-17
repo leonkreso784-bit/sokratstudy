@@ -299,3 +299,63 @@ test('igra: izbor: nakon klika na fakultet fokus ostaje unutar igre, ne na body'
     return !!a && a !== document.body && !!a.closest('#igraRoot');
   }), { message: 'fokus je unutar #igraRoot' }).toBe(true);
 });
+
+test('igra: izbor: nakon klika na program fokus ostaje unutar igre', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); } catch (e) {} });
+  await page.route('**/rpc/game_*', (route) => route.abort());
+  await page.goto('/#/igra');
+  await expect(page.locator('.igra-fakultet').first()).toBeVisible({ timeout: 20000 });
+  const cilj = await page.evaluate(() => {
+    for (const f of SokratCatalog.faculties()) {
+      const p = SokratCatalog.programsOf(f.id).find((program) => SokratCatalog.yearsOf(program.id).length);
+      if (p) return { fakultet: f.id, program: p.id };
+    }
+    return null;
+  });
+  test.skip(!cilj, 'katalog nema program s godinama');
+
+  await page.locator('.igra-fakultet[data-fakultet="' + cilj.fakultet + '"]').click();
+  await page.locator('.igra-program[data-program="' + cilj.program + '"]').click();
+  await expect.poll(() => page.evaluate(() => {
+    const a = document.activeElement;
+    return !!a && a !== document.body && !!a.closest('#igraRoot');
+  }), { message: 'fokus je unutar #igraRoot' }).toBe(true);
+});
+
+test('igra: izbor: nakon odabira godine fokus ostaje na odabranoj kartici', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); } catch (e) {} });
+  await page.route('**/rpc/game_*', (route) => route.abort());
+  await page.goto('/#/igra');
+  await expect(page.locator('.igra-fakultet').first()).toBeVisible({ timeout: 20000 });
+  const cilj = await page.evaluate(() => {
+    for (const f of SokratCatalog.faculties()) {
+      for (const p of SokratCatalog.programsOf(f.id)) {
+        if (SokratCatalog.yearsOf(p.id).length > 1) return { fakultet: f.id, program: p.id };
+      }
+    }
+    return null;
+  });
+  test.skip(!cilj, 'katalog nema program s više godina');
+
+  await page.locator('.igra-fakultet[data-fakultet="' + cilj.fakultet + '"]').click();
+  await page.locator('.igra-program[data-program="' + cilj.program + '"]').click();
+  const yearTab = page.locator('.igra-godina').nth(1);
+  await yearTab.click();
+  await expect(yearTab).toHaveAttribute('aria-selected', 'true');
+  await expect(yearTab).toBeFocused();
+});
+
+test('igra: izbor: nakon povratka fokus je na naslovu koraka', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); } catch (e) {} });
+  await page.route('**/rpc/game_*', (route) => route.abort());
+  await page.goto('/#/igra');
+  await expect(page.locator('.igra-fakultet').first()).toBeVisible({ timeout: 20000 });
+  const facultyId = await page.evaluate(() =>
+    SokratCatalog.faculties().find((f) => SokratCatalog.programsOf(f.id).length > 1)?.id || null
+  );
+  test.skip(!facultyId, 'katalog nema fakultet s više studija');
+
+  await page.locator('.igra-fakultet[data-fakultet="' + facultyId + '"]').click();
+  await page.locator('.igra-put-natrag').click();
+  await expect(page.locator('.igra-korak-naslov')).toBeFocused();
+});
