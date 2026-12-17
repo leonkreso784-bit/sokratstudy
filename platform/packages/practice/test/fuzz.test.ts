@@ -28,7 +28,8 @@ test(`every generator is sane over ${SEEDS} seeds`, () => {
         if (b.kind === 'pv' && !intOk(b.answer)) fail(where, `pv answer ${b.answer}`);
         if (b.kind === 'mc') {
           if (new Set(b.options).size !== b.options.length) fail(where, `dup options ${b.options}`);
-          if (b.options.length < 3 || b.options.length > 4) fail(where, `options ${b.options.length}`);
+          const tf = b.options.join('/') === 'Točno/Netočno';
+          if ((b.options.length < 3 && !tf) || b.options.length > 4) fail(where, `options ${b.options.length}`);
           if (!(b.correct >= 0 && b.correct < b.options.length)) fail(where, 'correct index');
         }
         if (b.kind === 'tiles') {

@@ -1,7 +1,9 @@
 // Structured questions: no HTML, the app renders them. Text fields use **bold** markup.
 
 export type TopicId = 'dek' | 'rijeci' | 'mv' | 'usp' | 'niz' | 'zbr' | 'odu' | 'raz' | 'nep' | 'dva'
-  | 'pzb' | 'poo' | 'veza' | 'jed' | 'nej';
+  | 'pzb' | 'poo' | 'veza' | 'jed' | 'nej'
+  /** Priroda i društvo, Prošlost moje domovine: the four lessons. */
+  | 'dom' | 'kra' | 'eur' | 'svj';
 
 /** The calculation behind a word problem: nums[0] op[0] nums[1] op[1] nums[2] … */
 export interface Calc {
@@ -37,7 +39,8 @@ export type Visual =
 export type Body =
   | { kind: 'blanks'; parts: (string | null)[]; answers: number[] }
   | { kind: 'mc'; options: string[]; correct: number; layout?: 'cmp' | 'wide' }
-  | { kind: 'tiles'; tiles: string[]; answer: string[] }
+  /** `sep` joins the picked tiles when the answer is read out (default a space; ' → ' for putting things in order). */
+  | { kind: 'tiles'; tiles: string[]; answer: string[]; sep?: string }
   | { kind: 'order'; items: number[]; dir: 'asc' | 'desc' }
   | { kind: 'pv'; answer: number }
   | ColumnBody;
@@ -71,6 +74,8 @@ export interface Question {
   calc?: Calc;
   written?: Written;
   rel?: Rel;
+  /** Fact questions: which way of asking the fact this is, so "Sad ti!" asks it another way. */
+  variant?: number;
   /** Set on a review question: the id of the old mistake it brings back. */
   review?: string;
 }

@@ -138,7 +138,7 @@ export function responseText(q: Question, r: Response): string {
   switch (r.kind) {
     case 'blanks': return r.values.map(fmtTyped).join(', ');
     case 'mc': return b.kind === 'mc' && r.choice !== null ? b.options[r.choice] ?? '' : '';
-    case 'tiles': return b.kind === 'tiles' ? r.picked.map(i => b.tiles[i]).join(' ') : '';
+    case 'tiles': return b.kind === 'tiles' ? r.picked.map(i => b.tiles[i]).join(b.sep ?? ' ') : '';
     case 'order': {
       if (b.kind !== 'order') return '';
       return r.picked.map(i => fmt(b.items[i])).join(b.dir === 'asc' ? ' < ' : ' > ');

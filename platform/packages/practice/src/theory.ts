@@ -176,6 +176,57 @@ export const REMINDERS: Reminder[] = [
     example: `x + ${fmt(2300)} > ${fmt(5000)}, granica je ${fmt(2700)}, pa je najmanji x = **${fmt(2701)}**`,
     tip: `Sam broj ${fmt(2700)} nije rješenje: ${fmt(2700)} + ${fmt(2300)} = ${fmt(5000)}, a to nije veće od ${fmt(5000)}.`,
   },
+
+  // Priroda i društvo: Prošlost moje domovine (one card per big idea of each lesson).
+  {
+    id: 'pid-doseljenje', topic: 'dom', title: 'Hrvati dolaze u novu domovinu',
+    rule: 'Hrvati su se u **7. stoljeću** doselili iz **Bijele Hrvatske** u **Dalmaciju**. Do početka 9. stoljeća osnovali su prve države, **kneževine**, a na njihovu čelu bili su **knezovi**.',
+    example: 'Tri kneževine: **Hrvatska** (najveća, od mora do Kupe), **Donja Panonija** (između Kupe i Drave) i **Neretvanska** (na jugu, uz Neretvu).',
+    tip: 'Kupa dijeli Hrvatsku i Donju Panoniju. Neretvanska je uz Neretvu, kako joj i ime kaže.',
+  },
+  {
+    id: 'pid-krscanstvo', topic: 'dom', title: 'Hrvati postaju kršćani',
+    rule: 'Hrvati su kršćanstvo upoznali u **Dalmaciji**. Prelazak je trajao **nekoliko stoljeća**, a većina ga je prihvatila do kraja 9. stoljeća. S kršćanstvom su došli pismenost, umjetnost i kultura.',
+    example: '**Višeslavova krstionica** (početak 9. stoljeća) toliko je velika jer su se krstili odrasli.',
+  },
+  {
+    id: 'pid-knezovi', topic: 'kra', title: 'Knezovi i prvi kralj',
+    rule: 'U 9. stoljeću vladali su **knez Trpimir** (po njemu **Trpimirovići**) i **knez Branimir**, kojeg je papa priznao kao samostalnog vladara. U **10. stoljeću** Hrvatska postaje **kraljevstvo**, a prvi kralj je **Tomislav**.',
+    example: 'Natpis „**Branimir, knez Hrvata**”: hrvatsko ime prvi put uklesano u kamen.',
+    tip: 'Redom: knez Trpimir, knez Branimir, kralj Tomislav, kralj Zvonimir.',
+  },
+  {
+    id: 'pid-vrhunac', topic: 'kra', title: 'Vrhunac moći i Bašćanska ploča',
+    rule: 'U **11. stoljeću** Hrvatska je na vrhuncu moći za **Petra Krešimira IV.** (Šibenik je „Krešimirov grad”) i **Zvonimira** (Knin je „Zvonimirov grad”). Pisalo se **latinicom, glagoljicom i ćirilicom**.',
+    example: '**Bašćanska ploča**, otok Krk: glagoljica, hrvatski jezik, „**Zvonimir, kralj hrvatski**”.',
+  },
+  {
+    id: 'pid-zajednice', topic: 'eur', title: 'Hrvatska u zajednici s drugima',
+    rule: 'Zvonimir nije ostavio sina nasljednika, pa početkom 12. stoljeća vlast preuzimaju **mađarski kraljevi** (**Ugarsko-Hrvatsko Kraljevstvo**). U 16. stoljeću Hrvati biraju **Habsburgovce** (**Habsburška Monarhija**). Istrom i Dalmacijom vlada **Venecija**, a **Dubrovnik** je samostalan.',
+    example: 'Redom: hrvatski vladari, Ugarsko-Hrvatsko Kraljevstvo, Habsburška Monarhija.',
+    tip: 'Godine: 1102. s Mađarima, 1527. s Habsburgovcima.',
+  },
+  {
+    id: 'pid-ban', topic: 'eur', title: 'Ban, Sabor i plemići',
+    rule: '**Ban** je kraljev zamjenik: upravlja Hrvatskom, zapovijeda vojskom i predsjeda **Saborom**. Sabor je skup plemića koji raspravlja o važnim pitanjima. Najmoćnije obitelji su **Zrinski i Frankopani**.',
+    example: 'Ban = kraljev zamjenik + zapovjednik vojske + predsjednik Sabora.',
+  },
+  {
+    id: 'pid-turci', topic: 'eur', title: 'Stogodišnji rat s Turcima',
+    rule: 'Turci stižu sredinom 15. stoljeća. **1493.** Hrvati su poraženi na **Krbavskom polju**, a **1593.** pobjeđuju **kod Siska** i zaustavljaju turska osvajanja.',
+    example: '**Nikola Šubić Zrinski** branio je **Siget** 1566. **Petar Zrinski i Fran Krsto Frankopan** u 17. stoljeću suprotstavili su se Habsburgovcima.',
+    tip: 'Od 1493. do 1593. je 100 godina, zato „stogodišnji rat”.',
+  },
+  {
+    id: 'pid-selo', topic: 'svj', title: 'Život na selu',
+    rule: 'Seljaci rade u polju s lošim alatom, urodi su mali i često je **glad**. Jedu **povrće i žitarice** (kaša, varivo), meso rijetko. Kuća je **drvena**, s **dvije prostorije**: za ljude i za stoku, a u sredini je **ognjište**.',
+    example: 'U selu: imanje gospodara, crkva s grobljem, **kovačnica**, pašnjaci, **mlin** za brašno.',
+  },
+  {
+    id: 'pid-grad', topic: 'svj', title: 'Život u gradu i život plemića',
+    rule: 'U gradu su ulice blatne, a kanalizacija teče ulicom, pa se šire **zarazne bolesti**. Drvene, zbijene kuće često **gore**. Građani se bave **trgovinom i obrtom**. **Plemići** su bliski s vladarom, žive u **utvrdama na brdu**, a slobodno vrijeme provode u **lovu i gozbama**.',
+    example: 'Selo: glad. Grad: bolesti i požari. Plemići: lov, gozbe, zabave.',
+  },
 ];
 
 const SKILL_REMINDER: Record<string, string> = {

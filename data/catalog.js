@@ -99,6 +99,20 @@ const SOKRAT_CATALOG = {
               content: {
                 practice: { units: ['brojevi-do-milijun', 'zadatci-rijecima', 'pisano-zbrajanje-oduzimanje'] }
               }
+            },
+            {
+              id: 'os-4-priroda-i-drustvo',
+              slug: 'priroda-i-drustvo',
+              name: 'Priroda i društvo',
+              shortName: 'PID',
+              icon: 'fa-landmark',
+              color: '#0f766e',
+              iconGradient: ['#0f766e', '#2dd4bf'],
+              description: 'Prošlost moje domovine: Hrvati u novoj domovini, knezovi i kraljevi, Hrvatska u Europi i život u srednjem vijeku.',
+              storageKey: 'sokrat-vjezbaj:os-4-priroda-i-drustvo',
+              content: {
+                practice: { units: ['proslost-moje-domovine'] }
+              }
             }
           ]
         }
