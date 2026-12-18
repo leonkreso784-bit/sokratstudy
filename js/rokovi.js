@@ -486,7 +486,7 @@
     var korijen = document.getElementById('rokoviRoot');
     if (!korijen) return;
     zapamtiUnos();
-    var potpis = JSON.stringify([S.tab, S.greska, prijavljen(), lang(), S.data]);
+    var potpis = JSON.stringify([S.tab, S.greska, prijavljen(), lang(), t('rokovi.signin.d'), S.data]);
     if (!sila && potpis === S.sig) return;
     S.sig = potpis;
     korijen.textContent = '';
@@ -532,6 +532,18 @@
 
     korijen.appendChild(okvir);
   }
+
+  // Jezik promijenjen ili je lijeni paket (it/de) stigao nakon crtanja: stranica se crta JS-om pa je
+  // `applyTranslations()` ne dohvaća. `lang()` je `it` i prije paketa, zato potpis nosi i jedan prevedeni tekst.
+  // Fokus se vraća na isto polje, jer paket može stići dok netko tipka.
+  document.addEventListener('sokrat:lang', function () {
+    var stranica = document.getElementById('rokovi-page');
+    if (!stranica || !stranica.classList.contains('active')) return;
+    var fokus = document.activeElement && stranica.contains(document.activeElement) ? document.activeElement.id : '';
+    crtaj();
+    var polje = fokus && document.getElementById(fokus);
+    if (polje && polje !== document.activeElement) polje.focus({ preventScroll: true });
+  });
 
   /** Ulaz s rute: `tab` iz adrese (rokovi | studij | merlin). */
   window.initRokovi = function (tab) {

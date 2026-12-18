@@ -696,6 +696,12 @@
     else { izbor = { fakultet: null, program: null, godina: null, preskocen: false }; izborIzPredmeta(); crtajIzbor(); }
   }
   window.addEventListener('resize', function () { if (dom.svg && root && root.isConnected) { prilagodiVisinu(); osvjeziKartu(); } });
+  // Jezik promijenjen ili je lijeni paket (it/de) stigao: izbor se precrta iz stanja. Igra u tijeku se NE dira
+  // (precrtavanje bi pojelo pitanje i sat); novi jezik vrijedi od sljedećeg pitanja.
+  document.addEventListener('sokrat:lang', function () {
+    if (!root || !root.isConnected || !root.querySelector('.igra-izbor .igra-korak-naslov')) return;
+    crtajIzbor(root.contains(document.activeElement) ? 'naslov' : undefined);
+  });
   window.initIgra = initIgra;
   window.zaustaviIgru = ocisti;
 })();

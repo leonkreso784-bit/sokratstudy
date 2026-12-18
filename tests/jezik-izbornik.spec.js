@@ -218,3 +218,27 @@ test.describe('lijeni paketi jezika (ADR-050)', () => {
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-ui-lang'))).toBe('it');
   });
 });
+
+// Rokovi i izbor u igri crtaju tekst JS-om, pa ih `applyTranslations()` ne dohvaća: slušaju `sokrat:lang`.
+for (const [ime, adresa, mjesto, en, it, hr] of [
+  ['rokovi', '/#/rokovi', '#rokoviRoot .rokovi-h2', 'Sign in to see your deadlines', 'rokovi.signin.t', 'Prijavi se da vidiš svoje rokove'],
+  ['igra', '/#/igra', '#igraRoot .igra-korak-naslov', 'Which faculty do you study at?', 'igra.stepFaculty', null],
+]) {
+  test('sokrat:lang: ' + ime + ' se precrta kad paket stigne NAKON crtanja i na promjenu jezika', async ({ page }) => {
+    let pusti;
+    const brana = new Promise((r) => { pusti = r; });
+    await page.route('**/js/i18n-it.js*', async (route) => { await brana; await route.continue(); });
+    await page.addInitScript(() => { if (!localStorage.getItem('sokrat-ui-lang')) localStorage.setItem('sokrat-ui-lang', 'it'); });
+    await page.goto(adresa, { waitUntil: 'commit' });
+    await expect(page.locator(mjesto)).toHaveText(en, { timeout: 20000 });   // paket još visi → engleski
+    pusti();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+    const ocekivano = await page.evaluate((k) => window.t(k), it);
+    expect(ocekivano).not.toBe(en);
+    await expect(page.locator(mjesto)).toHaveText(ocekivano);
+
+    await page.evaluate(() => window.setUiLang('hr', true));
+    await expect(page.locator(mjesto)).toHaveText(hr || (await page.evaluate((k) => window.t(k), it)));
+    await expect(page.locator(mjesto)).not.toHaveText(ocekivano);
+  });
+}
