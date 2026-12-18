@@ -103,6 +103,16 @@ main.legal {
 html:not([data-ui-lang="hr"]) .jezik[lang="hr"],
 html[data-ui-lang="hr"] .jezik[lang="en"] { display: none; }
 
+/* Talijanski i njemački (issue #65): pravnog teksta na tim jezicima još nema (čeka izvornog govornika),
+   pa za `it` vrijedi pravilo gore — sve osim `hr` vidi ENGLESKI blok. Jedina iznimka je oznaka
+   jezika u gumbu: ondje piše „IT", ne „EN", a stoji u trećem `.jezik[lang="it"]` rasponu. */
+.legal-lang .jezik[lang="it"],
+.legal-lang .jezik[lang="de"] { display: none; }
+html[data-ui-lang="it"] .legal-lang .jezik[lang="it"],
+html[data-ui-lang="de"] .legal-lang .jezik[lang="de"] { display: inline; }
+html[data-ui-lang="it"] .legal-lang .jezik[lang="en"],
+html[data-ui-lang="de"] .legal-lang .jezik[lang="en"] { display: none; }
+
 .legal-nav-actions {
     display: flex;
     align-items: center;

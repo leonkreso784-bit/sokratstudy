@@ -627,7 +627,7 @@ function _mrviceKataloga() {
     if (razina === 'years') return stavke;
 
     stavke.push({
-        naziv: _hr() ? (browseState.year + '. godina') : ('Year ' + browseState.year),
+        naziv: _yearFmt('year.name', browseState.year),
         razina: 'subjects'
     });
     return stavke;
@@ -902,7 +902,13 @@ function allReachableSubjects() {
 
 // i18n kratice za dinamički renderirane stringove (browse/landing kartice)
 function _t(key, fallback) { return (typeof t === 'function') ? t(key) : (fallback != null ? fallback : key); }
-function _hr() { return typeof getUiLang === 'function' && getUiLang() === 'hr'; }
+// Nazivi godina studija po jeziku sučelja (`year.*` u i18n.js). Prije je ovdje stajalo
+// `_hr()` — dvojezično grananje, koje bi svaki novi jezik tiho slalo na engleski.
+// `{ord}` = engleski redni broj (1st, 2nd …), `{n}` = broj.
+function _yearFmt(key, y) {
+    const ordinal = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
+    return _t(key).replace('{ord}', ordinal[y] || (y + '.')).replace('{n}', y);
+}
 // jezično ispravna jedinica (1 vs množina)
 function _unit(n, base) { return n + ' ' + _t('unit.' + base + (n === 1 ? '.1' : '.n')); }
 
@@ -1102,10 +1108,9 @@ function renderProgramCards(facultyId) {
 function renderYearCards(programId) {
     const years = SokratCatalog.yearsOf(programId);
     if (!years.length) return browseEmpty(_t('browse.empty.years', 'No years yet.'));
-    const ordinal = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
     return `<div class="${BROWSE_GRID}">` + years.map(y => {
         const subs = SokratCatalog.subjectsOf(programId, y).length;
-        const yearTitle = _hr() ? `${y}. godina` : `${ordinal[y] || (y + '.')} Year`;
+        const yearTitle = _yearFmt('year.ordinal', y);
         return `
             <button type="button" class="browse-card" data-browse="year" data-id="${y}">
                 <div class="browse-card-top">
@@ -1183,7 +1188,7 @@ function renderBrowse() {
         introText = _t('browse.i.year', 'Pick the study year you want to review.');
         html = renderYearCards(browseState.programId);
     } else if (browseState.level === 'subjects') {
-        title = _hr() ? `Predmeti ${browseState.year}. godine` : `Year ${browseState.year} subjects`;
+        title = _yearFmt('year.subjects', browseState.year);
         introText = '';
         html = renderSubjectCards(browseState.programId, browseState.year);
     } else {
@@ -1334,7 +1339,7 @@ function landingSubjectCard(s) {
             </div>
             <div class="landing-subject-info">
                 <h3>${browseEsc(s.name)}</h3>
-                <p>${_hr() ? `${browseEsc(s.year)}. godina` : `Year ${browseEsc(s.year)}`} &middot; ${_unit(lessonCount, 'lesson')}</p>
+                <p>${browseEsc(_yearFmt('year.name', s.year))} &middot; ${_unit(lessonCount, 'lesson')}</p>
             </div>
             <i class="fas fa-arrow-right landing-subject-arrow" aria-hidden="true"></i>
         </button>`;

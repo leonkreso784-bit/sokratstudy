@@ -4,6 +4,38 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-050 — N jezika sučelja: jezgra je EN+HR, ostali su beta-paketi koji se dovlače samo na izbor
+
+**Datum:** 2026-12-17 · **Odlučio:** Leon (recenzija PR-a „Languages: language picker, Italian and German (beta)") · **Vezano:**
+[ADR-037](#adr-037) (pravne stranice nose oba jezika), [ADR-012](#adr-012) (sadržaj po programu), [ADR-033](#adr-033) (dvojezičnost)
+
+**Kontekst.** PR #66 je uveo izbornik jezika i talijanski + njemački prijevod sučelja izravno u `js/i18n.js` (ključ `{en, hr, it, de}`).
+Mjereno: +30 KiB gzip svakom posjetitelju na prvom posjetu (prvi kadar 188,8 od 200 KiB budžeta), a uz to je uređaj s jezikom `it`/`de`
+dobivao strojni, neprovjeren prijevod bez ijednog klika. Oba jezika su nacrt koji izvorni govornik nije pročitao.
+
+**Odluka.**
+1. **Jezgra (`js/i18n.js`) nosi samo `en` i `hr`.** Svaki ostali jezik sučelja je beta-paket `js/i18n-<šifra>.js` koji se upisuje u DICT kroz
+   `window.SokratI18nPaket(šifra, { ključ: 'tekst' })`. Jedina iznimka u jezgri je `topbar.langCode` (oznaka u gumbu mora biti točna od prvog kadra).
+2. **Beta jezik se bira SAMO izričito** (klik u izborniku ili spremljen izbor) — **nikad po jeziku uređaja**. `boot.js`: bez spremljenog izbora
+   `hr` uređaj → `hr`, sve ostalo → `en`.
+3. **Paket je izvan posjetiteljeva puta:** nije u markupu ni u paketima `js/loader.js`; dovlači ga `i18n.js` (ona je na svim stranicama s prekidačem,
+   i na onima bez loadera), s `?v=` tokenom iz vlastite adrese. `check:budget` pada ako paket dospije u markup ili loader.
+4. **Ključ bez prijevoda pada na `en`, pa na `hr`.** Dok paket putuje, ili ako ne stigne (offline), sučelje je englesko; jedan pokušaj po
+   učitavanju stranice, nove pokušaje otvara samo izričit klik; izbor ostaje spremljen. Nema beskonačnih pokušaja.
+5. **Pravne stranice za beta jezike pokazuju ENGLESKI blok** (ADR-037 ostaje za `hr`/`en`); sadržaj kataloga se ne prevodi.
+6. **`<html lang>` ne laže (WCAG 3.1.1):** za jezik iz paketa `lang` ostaje `en` dok paket ne stigne (ili ako ne stigne); `data-ui-lang` nosi
+   izabrani jezik odmah. `lang` postaje `it`/`de` tek kad paket stigne (`boot.js` `primijeniJezik(jezik, jezikTeksta)`).
+7. **Događaj `sokrat:lang`** (`document`, `detail: { lang }`): okida se pri postavljanju jezika i kad lijeni paket stigne, da se moduli koji su već ispisali `t()`
+   tekst mogu precrtati. Za sada ga nijedan modul ne sluša (`applyTranslations()` pokriva postojeće kuke).
+8. **`check:i18n`:** ključ u paketu kojeg nema u DICT-u jezgre = greška (mrtav prijevod); ključ koji u paketu nedostaje je dopušten.
+
+**Posljedice.** Prvi kadar 188,8 → 164,2 KiB gzip (zaliha 11,2 → 35,8 KiB). Novi beta jezik = nova datoteka paketa + unos u `LANGS`
+(`paket: true`) i u `JEZICI` u `boot.js`; jezgra i posjetiteljev put ne rastu. Paket je u Service Workeru kao i svaka druga skripta
+(stale-while-revalidate), ali se u keš upiše tek kad ga netko prvi put izabere — offline je dostupan samo onome tko je jezik već koristio.
+Odbačeno: it/de po uređaju (ruši budžet i obećava neprovjeren prijevod), dodavanje paketa u `loader.js` (stranice bez loadera).
+
+---
+
 ## ADR-049 — Osnovna škola u Sokratu: „Vježbaj", bez računa, motor vendoran u jedan ES modul
 
 **Datum:** 2026-12-16 · **Odlučio:** Leon (doprinos, 16.11.) · **Vezano:** [ADR-029](#adr-029) (račun od 16 godina),
