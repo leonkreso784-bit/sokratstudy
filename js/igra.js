@@ -41,11 +41,15 @@
 
   // ── karta ──────────────────────────────────────────────────────────────────────────────────
   var karta = null;
-  function ucitajKartu() {
-    if (karta) return Promise.resolve(karta);
+  /** `?v=<token>` iz loadera (isti kao ostali asseti), da novi PNG/JSON ne ostane u starom kešu. */
+  function zig() {
     var v = (document.querySelector('script[src*="js/loader.js"]') || {}).src || '';
     var tok = (/[?&]v=(\d+)/.exec(v) || [])[1];
-    return fetch('assets/igra/karta.json' + (tok ? '?v=' + tok : '')).then(function (r) {
+    return tok ? '?v=' + tok : '';
+  }
+  function ucitajKartu() {
+    if (karta) return Promise.resolve(karta);
+    return fetch('assets/igra/karta.json' + zig()).then(function (r) {
       if (!r.ok) throw new Error('karta ' + r.status);
       return r.json();
     }).then(function (k) { karta = k; return k; });
@@ -107,8 +111,32 @@
   function ocisti() { cancelAnimationFrame(raf); if (igra && igra.tajmer) clearTimeout(igra.tajmer); }
 
   // ── 1) IZBOR PREDMETA ──────────────────────────────────────────────────────────────────────
-  var izbor = { program: null, godina: null };
-  function crtajIzbor() {
+  var izbor = { fakultet: null, program: null, godina: null, preskocen: false };
+  function fakultetPrograma(pid) {
+    var r = null;
+    SokratCatalog.faculties().forEach(function (f) {
+      SokratCatalog.programsOf(f.id).forEach(function (p) { if (p.id === pid) r = f; });
+    });
+    return r;
+  }
+  function kratko(f) { return f.shortName || f.id.toUpperCase(); }
+  function naslovKoraka(w, kljuc) { var h = el('h2', 'igra-korak-naslov', t(kljuc)); h.tabIndex = -1; w.appendChild(h); }
+  /** Poznat predmet (npr. povratak s karte) = ravno na korak 3 njegovog programa. SAMO pri ulazu, ne pri svakom crtanju. */
+  function izborIzPredmeta() {
+    var sid = AppState.nav && AppState.nav.subject;
+    if (!sid || !SokratCatalog.getSubject(sid)) return;
+    var mj = SokratCatalog.placementsOf(SokratCatalog.getSubject(sid))[0] || {};
+    var pl = mj.program;
+    var pf = pl && fakultetPrograma(pl);
+    if (pf) { izbor.fakultet = pf.id; izbor.program = pl; izbor.godina = mj.year == null ? null : mj.year; izbor.preskocen = SokratCatalog.programsOf(pf.id).length === 1; }
+  }
+  /** Fokus poslije prelaska koraka koji je izazvala korisnikova radnja (innerHTML='' ubija fokusirani gumb). */
+  function fokusiraj(kamo) {
+    if (!kamo) return;
+    var c = kamo === 'godina' ? root.querySelector('.igra-godina[aria-selected="true"]') : root.querySelector('.igra-korak-naslov');
+    if (c) c.focus({ preventScroll: true });
+  }
+  function crtajIzbor(fokus) {
     ocisti();
     root.innerHTML = '';
     var w = el('div', 'igra-izbor');
@@ -117,18 +145,65 @@
     glava.appendChild(el('h1', 'igra-naslov', t('igra.title')));
     w.appendChild(glava);
 
-    var programi = [];
-    SokratCatalog.faculties().forEach(function (f) {
-      SokratCatalog.programsOf(f.id).forEach(function (p) { programi.push({ id: p.id, ime: (f.shortName || f.id.toUpperCase()) + ' · ' + p.name }); });
-    });
-    if (!izbor.program) izbor.program = (AppState.nav.subject && (SokratCatalog.placementsOf(SokratCatalog.getSubject(AppState.nav.subject))[0] || {}).program) || (programi[0] && programi[0].id);
-    var lab = el('label', 'igra-polje');
-    lab.appendChild(el('span', 'igra-polje-naziv', t('igra.program')));
-    var sel = el('select', 'igra-odabir');
-    programi.forEach(function (p) { var o = el('option', null, p.ime); o.value = p.id; if (p.id === izbor.program) o.selected = true; sel.appendChild(o); });
-    sel.addEventListener('change', function () { izbor.program = sel.value; izbor.godina = null; crtajIzbor(); });
-    lab.appendChild(sel);
-    w.appendChild(lab);
+    var fakulteti = SokratCatalog.faculties();
+    var fak = fakulteti.filter(function (f) { return f.id === izbor.fakultet; })[0] || null;
+    if (!fak) { izbor.fakultet = null; izbor.program = null; }
+    var programiF = fak ? SokratCatalog.programsOf(fak.id) : [];
+    if (fak && !izbor.program && programiF.length === 1) { izbor.program = programiF[0].id; izbor.preskocen = true; }
+    var prog = programiF.filter(function (p) { return p.id === izbor.program; })[0] || null;
+    if (!prog) izbor.program = null;
+
+    function natrag() {
+      if (izbor.program && !izbor.preskocen) { izbor.program = null; }
+      else { izbor.fakultet = null; izbor.program = null; izbor.preskocen = false; }
+      izbor.godina = null;
+      crtajIzbor('naslov');
+    }
+    if (fak) {
+      var put = el('div', 'igra-put');
+      var nb = el('button', 'igra-put-natrag', t('igra.back'));
+      nb.type = 'button';
+      nb.addEventListener('click', natrag);
+      put.appendChild(nb);
+      put.appendChild(el('span', 'igra-put-tekst', kratko(fak) + (prog ? ' · ' + prog.name : '')));
+      w.appendChild(put);
+    }
+
+    if (!fak) {
+      naslovKoraka(w, 'igra.stepFaculty');
+      var lf = el('div', 'igra-predmeti');
+      fakulteti.forEach(function (f) {
+        var b = el('button', 'igra-predmet igra-fakultet');
+        b.type = 'button';
+        b.setAttribute('data-fakultet', f.id);
+        b.appendChild(el('span', 'igra-fakultet-kratko', kratko(f)));
+        b.appendChild(el('span', 'igra-fakultet-ime', f.name));
+        b.addEventListener('click', function () { izbor.fakultet = f.id; izbor.program = null; izbor.preskocen = false; izbor.godina = null; crtajIzbor('naslov'); });
+        lf.appendChild(b);
+      });
+      w.appendChild(lf);
+      w.appendChild(el('p', 'igra-uvod', t('igra.intro')));
+      root.appendChild(w);
+      fokusiraj(fokus);
+      return;
+    }
+    if (!prog) {
+      naslovKoraka(w, 'igra.stepProgram');
+      var lp = el('div', 'igra-predmeti');
+      programiF.forEach(function (p) {
+        var b = el('button', 'igra-predmet igra-program');
+        b.type = 'button';
+        b.setAttribute('data-program', p.id);
+        b.appendChild(el('span', 'igra-predmet-ime', p.name));
+        b.addEventListener('click', function () { izbor.program = p.id; izbor.godina = null; crtajIzbor('naslov'); });
+        lp.appendChild(b);
+      });
+      w.appendChild(lp);
+      root.appendChild(w);
+      fokusiraj(fokus);
+      return;
+    }
+    naslovKoraka(w, 'igra.stepSubject');
 
     var godine = SokratCatalog.yearsOf(izbor.program);
     if (izbor.godina == null || godine.indexOf(izbor.godina) < 0) izbor.godina = godine[0];
@@ -140,10 +215,10 @@
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(g === izbor.godina));
-      b.addEventListener('click', function () { izbor.godina = g; crtajIzbor(); });
+      b.addEventListener('click', function () { izbor.godina = g; crtajIzbor('godina'); });
       tabovi.appendChild(b);
     });
-    w.appendChild(tabovi);
+    if (godine.length) w.appendChild(tabovi);
 
     var popis = el('div', 'igra-predmeti');
     var pohrana = citaj();
@@ -160,6 +235,7 @@
     // pravila ispod popisa: na malom ekranu prvi dohvatljivi korak je IZBOR, ne čitanje
     w.appendChild(el('p', 'igra-uvod', t('igra.intro')));
     root.appendChild(w);
+    fokusiraj(fokus);
   }
 
   // ── 2) IGRA ────────────────────────────────────────────────────────────────────────────────
@@ -274,7 +350,7 @@
     dodaj('path', { d: karta.obala, class: 'igra-plicina', 'clip-path': 'url(#igra-unutra)' });
     dodaj('path', { d: karta.obala, class: 'igra-kopno', 'fill-rule': 'evenodd' });
     dodaj('path', { d: karta.obala, class: 'igra-obala', 'clip-path': 'url(#igra-unutra)' });
-    dodaj('image', { href: 'assets/igra/reljef.png', x: 0, y: 0, width: karta.W, height: karta.H, preserveAspectRatio: 'none' });
+    dodaj('image', { href: 'assets/igra/reljef.png' + zig(), x: 0, y: 0, width: karta.W, height: karta.H, preserveAspectRatio: 'none' });
     dodaj('path', { d: karta.ceste.glavne, class: 'igra-cesta-rub' });
     dodaj('path', { d: karta.ceste.glavne, class: 'igra-cesta' });
     dodaj('path', { d: karta.ceste.brze, class: 'igra-brza-rub' });
@@ -610,7 +686,7 @@
     root = document.getElementById('igraRoot');
     if (!root) return;
     if (sid && SokratCatalog.getSubject(sid)) zapocni(sid);
-    else crtajIzbor();
+    else { izbor = { fakultet: null, program: null, godina: null, preskocen: false }; izborIzPredmeta(); crtajIzbor(); }
   }
   window.addEventListener('resize', function () { if (dom.svg && root && root.isConnected) { prilagodiVisinu(); osvjeziKartu(); } });
   window.initIgra = initIgra;
