@@ -141,6 +141,15 @@ export function howSteps(q: Question): LessonStep[] {
   }
 
   if (hs) { /* word problem or written calculation, done above */ }
+  else if (q.visual?.type === 'dataTable' && q.look !== undefined) hs = [
+    { title: 'Nađi pravi redak.', text: `Traži se podatak za „${q.visual.rows[q.look].label}”.`, visual: { ...q.visual, mark: q.look } },
+    { title: 'Pročitaj broj u tom retku.', text: q.solution.text },
+  ];
+  else if (q.visual?.type === 'bars' && q.look !== undefined) hs = [
+    { title: 'Koliko vrijedi jedan razmak?', text: `Od 0 do ${fmt(2 * q.visual.step)} su 2 razmaka, pa jedan razmak vrijedi **${fmt(q.visual.step)}**.` },
+    { title: 'Pogledaj gdje završava stupac.', text: q.solution.text, visual: { ...q.visual, mark: q.look } },
+  ];
+  else if (q.visual?.type === 'bag') hs = [{ title: 'Prebroji kuglice svake boje.', text: q.solution.text, visual: q.visual }];
   else if (q.topic === 'rijeci' && n !== null) hs = wordsSteps(n, name === 'numToTiles' || name === 'pickWords');
   else if (q.topic === 'dek' && n !== null && name !== 'decompose' && name !== 'fillUnits')
     hs = [

@@ -10,7 +10,8 @@ import { COLN, digitAt, lostCarry, swappedDigits } from './written';
 export type MisconceptionId =
   | 'swap' | 'zeroMissing' | 'zeroShift' | 'digitNotValue' | 'valueOffTen' | 'tisuca'
   | 'cmpFromEnd' | 'cmpLength' | 'offByStep' | 'wrongDirection' | 'wrongOperation' | 'carry' | 'columnSlip'
-  | 'borrow' | 'zeroBorrow' | 'subSwap' | 'boundary' | 'carryExtra';
+  | 'borrow' | 'zeroBorrow' | 'subSwap' | 'boundary' | 'carryExtra'
+  | 'otherRow' | 'countedGaps' | 'betweenLines';
 
 /** `column`: for a task in columns, the column (right to left, 0 = units) where the first wrong digit is. */
 export interface Diagnosis { id: MisconceptionId; title: string; text: string; marks: number[]; column?: number }
@@ -203,7 +204,27 @@ export function diagnose(q: Question, r: Response): Diagnosis | null {
     const d = q.written ? writtenMistake(q.written, n, k) : relMistake(q.rel!, n, k);
     if (d) return d;
   }
-  return n !== null && k !== null ? numberMistake(q, n, k) : null;
+  if (n !== null && k !== null) return dataMistake(q, n, k) ?? numberMistake(q, n, k);
+  return null;
+}
+
+/** Reading a table or a bar chart: the neighbour's number, the gaps counted as ones, or the top of the bar read off the wrong line. */
+function dataMistake(q: Question, n: number, k: number): Diagnosis | null {
+  const v = q.visual;
+  if (k === n || (v?.type !== 'dataTable' && v?.type !== 'bars')) return null;
+  const out = (id: MisconceptionId, title: string, text: string): Diagnosis => ({ id, title, text, marks: [] });
+  if (v.type === 'bars' && q.look === undefined) return k === 2 * n
+    ? out('betweenLines', 'Između dva broja su dva razmaka.', `Brojevi na osi stoje uz svaku drugu crtu. Od 0 do ${fmt(k)} su **2 razmaka**, pa jedan vrijedi **${fmt(n)}**.`)
+    : null;
+  if (q.look === undefined) return null;
+  const items: { label: string; value: number | null }[] = v.type === 'bars' ? v.bars : v.rows;
+  const want = items[q.look].label;
+  const other = items.find((x, i) => i !== q.look && x.value === k);
+  if (other) return out('otherRow', 'Pročitan je drugi podatak.', `Broj ${fmt(k)} pripada podatku „${other.label}”, a traži se „${want}”. Ondje je **${fmt(n)}**.`);
+  if (v.type !== 'bars') return null;
+  if (v.step > 1 && k === n / v.step) return out('countedGaps', 'Izbrojeni su razmaci.', `Stupac „${want}” visok je ${k}\u00a0${k === 1 ? 'razmak' : 'razmaka'}, ali jedan razmak ne vrijedi 1, nego **${fmt(v.step)}**. Zato je to ${fmt(n)}.`);
+  if (Math.abs(k - n) <= v.step) return out('betweenLines', 'Vrh stupca je na drugom mjestu.', `Stupac „${want}” završava ${n % v.step ? `na pola puta između ${fmt(n - v.step / 2)} i ${fmt(n + v.step / 2)}` : `točno na crti ${fmt(n)}`}. Jedan razmak vrijedi ${fmt(v.step)}.`);
+  return null;
 }
 
 const opWord = (op: '+' | '-') => (op === '+' ? 'zbrojiti' : 'oduzeti');

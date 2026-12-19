@@ -317,9 +317,80 @@
     return s;
   }
 
+  /** Tablica s dva stupca; `null` = podatak koji nedostaje (crta se „?"), `mark` = redak istaknut u lekciji. */
+  function tablicaPodataka(v) {
+    var t = el('table', 'vj-tablica');
+    t.appendChild(el('caption', null, v.title));
+    var zag = el('thead'), tijelo = el('tbody'), r = el('tr');
+    v.head.forEach(function (h) { var th = el('th', null, h); th.setAttribute('scope', 'col'); r.appendChild(th); });
+    zag.appendChild(r);
+    v.rows.forEach(function (x, i) {
+      var tr1 = el('tr', i === v.mark ? 'je-oznaceno' : null);
+      var ime = el('th', null, x.label);
+      ime.setAttribute('scope', 'row');
+      tr1.appendChild(ime);
+      tr1.appendChild(el('td', x.value === null ? 'je-nepoznato' : null, x.value === null ? '?' : motor.fmt(x.value)));
+      tijelo.appendChild(tr1);
+    });
+    t.appendChild(zag);
+    t.appendChild(tijelo);
+    return t;
+  }
+
+  function svgEl(ime, atributi, tekst) {
+    var e = document.createElementNS(SVG, ime);
+    Object.keys(atributi).forEach(function (k) { e.setAttribute(k, String(atributi[k])); });
+    if (tekst !== undefined) e.textContent = tekst;
+    return e;
+  }
+
+  /** Stupčasti grafikon: crta za svaki razmak, broj uz svaku DRUGU crtu (dijete samo odredi koliko vrijedi razmak). */
+  function grafikon(v) {
+    var LIJEVO = 46, DNO = 152, VRH = 14, SIRINA = 340, korak = (DNO - VRH) / v.steps, polje = (SIRINA - LIJEVO - 4) / v.bars.length;
+    var f = el('figure', 'vj-grafikon');
+    f.appendChild(el('figcaption', null, v.title));
+    var s = svgEl('svg', { viewBox: '0 0 ' + SIRINA + ' 178', role: 'img' });
+    // Čitač ekrana dobiva iste podatke koje drugi vide u visini stupaca.
+    s.setAttribute('aria-label', v.title + ': ' + v.bars.map(function (b) { return b.label + ' ' + motor.fmt(b.value); }).join(', '));
+    for (var i = 0; i <= v.steps; i++) {
+      var y = DNO - i * korak;
+      s.appendChild(svgEl('line', { x1: LIJEVO, x2: SIRINA - 4, y1: y, y2: y, 'class': i ? 'vj-grafikon-crta' : 'vj-grafikon-os' }));
+      if (i % 2 === 0) s.appendChild(svgEl('text', { x: LIJEVO - 8, y: y + 5, 'text-anchor': 'end', 'class': 'vj-grafikon-broj' }, motor.fmt(i * v.step)));
+    }
+    v.bars.forEach(function (b, j) {
+      var h = b.value / v.step * korak, x = LIJEVO + j * polje + polje * 0.2;
+      s.appendChild(svgEl('rect', { x: x, y: DNO - h, width: polje * 0.6, height: h, 'class': 'vj-grafikon-stupac' + (j === v.mark ? ' je-oznaceno' : '') }));
+      s.appendChild(svgEl('text', { x: LIJEVO + (j + 0.5) * polje, y: 171, 'text-anchor': 'middle', 'class': 'vj-grafikon-ime' }, b.label));
+    });
+    f.appendChild(s);
+    return f;
+  }
+
+  // Boja kuglice je PODATAK zadatka („izvući crvenu"), ne tema sučelja, pa ne ide kroz tokene. Uz boju stoji i slovo: tko boje
+  // ne razlikuje, broji slova.
+  var KUGLICE = { crvena: ['#c62828', '#ffffff'], plava: ['#1e4fa8', '#ffffff'], zelena: ['#1b6e33', '#ffffff'], 'žuta': ['#ffd22e', '#2b2100'] };
+
+  function vrecica(v) {
+    var d = el('div', 'vj-vrecica');
+    d.setAttribute('role', 'img');
+    d.setAttribute('aria-label', v.balls.map(function (b) { return motor.ballText(b.color, b.count); }).join(', '));
+    v.balls.forEach(function (b) {
+      for (var i = 0; i < b.count; i++) {
+        var k = el('span', 'vj-kuglica', b.color.charAt(0).toUpperCase());
+        k.style.background = KUGLICE[b.color][0];
+        k.style.color = KUGLICE[b.color][1];
+        d.appendChild(k);
+      }
+    });
+    return d;
+  }
+
   function slika(v) {
     var d;
     switch (v.type) {
+      case 'dataTable': return tablicaPodataka(v);
+      case 'bars': return grafikon(v);
+      case 'bag': return vrecica(v);
       case 'big':
         d = el('div', 'vj-veliko' + (v.words ? ' je-rijecima' : ''), v.text);
         return d;

@@ -94,10 +94,10 @@ const SOKRAT_CATALOG = {
               icon: 'fa-calculator',
               color: '#4f46e5',
               iconGradient: ['#4f46e5', '#818cf8'],
-              description: 'Brojevi do milijun, zadatci riječima, pisano zbrajanje i oduzimanje: vježbaj, pogledaj gdje je greška i probaj opet.',
+              description: 'Brojevi do milijun, zadatci riječima, pisano zbrajanje i oduzimanje, podatci i vjerojatnost: vježbaj, pogledaj gdje je greška i probaj opet.',
               storageKey: 'sokrat-vjezbaj:os-4-matematika',
               content: {
-                practice: { units: ['brojevi-do-milijun', 'zadatci-rijecima', 'pisano-zbrajanje-oduzimanje'] }
+                practice: { units: ['brojevi-do-milijun', 'zadatci-rijecima', 'pisano-zbrajanje-oduzimanje', 'podatci-i-vjerojatnost'] }
               }
             },
             {

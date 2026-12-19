@@ -5,6 +5,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🏫 ŠKOLA › četvrta jedinica Matematike „Podatci i vjerojatnost" (grana `feat/skola-podatci`, 19.12.)** — MAT OŠ E.4.1 i E.4.2, četiri teme:
+  `tab` tablice, `gra` stupčasti grafikoni, `vje` sigurno/moguće/nemoguće, `vrj` što je vjerojatnije. Tri nove slike: `dataTable`, `bars` (broj uz svaku drugu crtu,
+  pa dijete samo odredi koliko vrijedi razmak) i `bag` (kuglice nose boju i slovo). Greške koje lekcija imenuje: pročitan drugi podatak, izbrojeni razmaci umjesto
+  vrijednosti, kriva crta, zbrojeno umjesto oduzeto. `podatci.test.ts` svaki odgovor računa iznova iz slike. Podatci su izmišljeni.
+
 - **🏫 ŠKOLA › pisano zbrajanje i oduzimanje u STUPCIMA (grana `feat/skola-pisano-zbrajanje`, 17.12.)** — nov oblik odgovora `column`
   (rešetka kao u bilježnici: mala bilješka iznad, dva broja, crta, rezultat po znamenkama; unos brojčanikom, fokus ide zdesna nalijevo, strelice i ⌫ na računalu).
   Bilješka iznad stupca: kod zbrajanja prijenos 1, kod oduzimanja **umanjena gornja znamenka** (7 postaje 6, nula koja posuđuje dalje postaje 9); neobavezna, kriva
