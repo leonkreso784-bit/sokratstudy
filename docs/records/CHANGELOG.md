@@ -5,6 +5,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **↩️ NATRAG usred kviza vodi na početnu lekcije, ne na naslovnicu (grana `fix/kviz-povijest`, 20.12., issue #34)** — ulazak u mod s početne
+  stranice lekcije gura jedan unos u povijest (`syncSectionRoute(prethodnaSekcija)`), prebacivanje između modova ga samo zamjenjuje (i čuva `history.state`,
+  inače bi se gubila `sokratDubina`). Natrag/Naprijed unutar već učitane lekcije samo prebacuje mod (`applyRoute` + `ucitanaLekcija`), pa `AppState.quiz`
+  i DOM kviza ostaju: nedovršeni kviz preživi, isto pitanje i isti rezultat. Bez čuvara koji guta klikove (razlika od zatvorenog PR-a #40).
+  Test: `tests/kviz-povijest.spec.js` (4 tvrdnje; na starom kodu padaju sve 4).
 - **🌐 JEZICI: it/de su lijeni beta-paketi i biraju se samo izričito (grana `fix/lanac-jezici`, 17.12., [ADR-050](DECISIONS.md))** — uređaj `it`/`de`
   bez spremljenog izbora dobiva engleski (kao prije PR-a #66); prijevodi su u `js/i18n-it.js` / `js/i18n-de.js` i dolaze tek kad korisnik izabere jezik
   (spremljen izbor ili klik u izborniku). Prvi kadar posjetitelja 188,8 → 164,2 KiB gzip. Dok paket putuje (ili offline) sučelje je englesko, bez petlje pokušaja.

@@ -43,6 +43,14 @@ async function isSubjectOpenable(subjectId) {
 // pobjeđuje spremljenu poziciju. Do BUG-060 je obnova navigirala bezuvjetno i odbacivala ga.
 let brojNavigacija = 0;
 
+/**
+ * Ključ lekcije (`predmet|lekcija`) koja je CIJELA učitana i prikazana; `null` dok se učitava,
+ * ako učitavanje padne i čim se napusti stranicu učenja. Služi samo `applyRoute`-u: povratak
+ * unutar iste učitane lekcije prebacuje mod, ne učitava lekciju ispočetka (inače bi
+ * nedovršeni kviz nakon Natrag/Naprijed bio resetiran). Ne guta ništa — tabovi ne ovise o njemu.
+ */
+let ucitanaLekcija = null;
+
 async function restoreLastPosition() {
     const pocetak = brojNavigacija;
     const preteknuta = () => brojNavigacija !== pocetak;
@@ -121,6 +129,7 @@ let dubinaPovijesti = 0;
 
 function navigateTo(page, data = {}) {
     brojNavigacija++;
+    ucitanaLekcija = null;
     // K2a — ČUVAR DVIJU HIJERARHIJA. Osobni materijal nema lekcijsku stranicu: ima točno
     // jednu lekciju i živi u polici, ne u katalogu. Čuvar stoji OVDJE, a ne u gumbu natrag,
     // jer je ruta od K1 dijeljiva — `#/subject/node%3A<uuid>` se da poslati i utipkati.
@@ -172,6 +181,7 @@ function navigateTo(page, data = {}) {
             if (data.subject && data.lesson) {
                 AppState.nav.subject = data.subject;
                 AppState.nav.lesson = data.lesson;
+                AppState.nav.section = data.section || 'home';   // ne naslijeđuj mod prethodne lekcije
                 if (typeof suggestLangForSubject === 'function') suggestLangForSubject(data.subject);  // prvi put HR program → predloži hrvatski
                 initStudyPage(data.subject, data.lesson, data.section);
             }
@@ -424,14 +434,18 @@ function syncRoute(page, data) {
 }
 
 /**
- * Promjena moda unutar lekcije mijenja adresu, ali NE gura u povijest.
- * Inače bi „natrag" prolazio kroz svaki klik na tab umjesto da napusti lekciju.
+ * Ulazak u mod s početne stranice lekcije gura JEDAN unos u povijest (pa „natrag" vodi na
+ * početnu lekcije, ne na naslovnicu); prebacivanje između modova ga samo zamjenjuje, da
+ * „natrag" ne prolazi kroz svaki klik na tab. Povratak na početnu također zamjenjuje.
+ * ⚠️ `replaceState` zadržava `history.state` — inače bi se izgubila `sokratDubina`.
  */
-function syncSectionRoute() {
+function syncSectionRoute(prethodnaSekcija) {
     if (!history || !history.replaceState) return;
     if (AppState.nav.page !== 'study') return;
     const want = routeFor('study', {});
-    if (want && location.hash !== want) history.replaceState(null, '', want);
+    if (!want || location.hash === want) return;
+    if (prethodnaSekcija === 'home' && AppState.nav.section !== 'home') gurniUnos(want);
+    else history.replaceState(history.state, '', want);
 }
 
 /**
@@ -764,6 +778,13 @@ async function applyRoute(route) {
     if (route.page === 'study' && d.section && d.section !== 'home') {
         const modovi = Array.prototype.slice.call(document.querySelectorAll('.study-nav-btn'));
         if (!modovi.some(function (b) { return b.dataset.section === d.section; })) d.section = 'home';
+    }
+    // Natrag/Naprijed unutar već učitane lekcije samo prebacuje mod: AppState.quiz i DOM kviza
+    // ostaju netaknuti, pa nedovršeni kviz preživi (nema reinicijalizacije lekcije).
+    if (route.page === 'study' && AppState.nav.page === 'study' && ucitanaLekcija &&
+        ucitanaLekcija === d.subject + '|' + d.lesson) {
+        switchSection(d.section || 'home');
+        return true;
     }
     navigateTo(route.page, d);
     return true;
@@ -1578,6 +1599,7 @@ function applyFeatureNav(subjectId) {
 }
 
 async function initStudyPage(subjectId, lessonId, targetSection) {
+    const pocetak = brojNavigacija;
     const subject = subjectDataMap[subjectId];
     if (!subject) {
         console.error('Subject not found:', subjectId);
@@ -1678,6 +1700,7 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     // Data-driven optional tabs (blind map, exercises, …) from catalog `features`.
     applyFeatureNav(subjectId);
 
+    if (pocetak === brojNavigacija) ucitanaLekcija = subjectId + '|' + lessonId;
     switchSection(targetSection || 'home');
 }
 
@@ -1753,6 +1776,7 @@ function switchSection(section) {
         targetSection.classList.add('active');
     }
 
+    const prethodnaSekcija = AppState.nav.section;
     AppState.nav.section = section;
 
     // AKTIVACIJA: ovo je jedino grlo kroz koje se ulazi u SVAKI nacin ucenja, pa je i jedino
@@ -1770,7 +1794,7 @@ function switchSection(section) {
     });
 
     saveCurrentPosition(AppState.nav.page, { subject: AppState.nav.subject, lesson: AppState.nav.lesson });
-    syncSectionRoute();   // K1: mod je dio adrese → dijeljen link vodi točno u taj mod
+    syncSectionRoute(prethodnaSekcija);   // K1: mod je dio adrese → dijeljen link vodi točno u taj mod
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     if (section === 'flashcards') {
