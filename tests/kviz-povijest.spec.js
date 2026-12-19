@@ -116,3 +116,22 @@ test('tab „Početna" iz moda: JEDAN Natrag napušta lekciju, povijest ne raste
   await page.waitForFunction(() => AppState.nav.page !== 'study');
   expect((await stanje(page)).page).not.toBe('study');
 });
+
+test('reload u modu pa tab „Početna": i dalje JEDAN Natrag napušta lekciju', async ({ page }) => {
+  // Preglednik čuva history.state kroz reload, a brojač dubine u JS-u ne — odluka mora čitati stanje.
+  await udiULekciju(page);
+  await page.evaluate(() => document.querySelector('.study-nav-btn[data-section="quiz"]').click());
+  await page.waitForFunction(() => AppState.nav.section === 'quiz');
+  const duljinaMod = await page.evaluate(() => history.length);
+  await page.reload();
+  await page.waitForFunction(() => AppState.nav.page === 'study' && AppState.nav.section === 'quiz', null, { timeout: 20000 });
+  await page.evaluate(() => document.querySelector('.study-nav-btn[data-section="home"]').click());
+  // povratak je history.back() preko granice dokumenta (reload ga je napravio novim) → čekaj da
+  // traversal STVARNO završi: unos početne nema oznaku moda, a AppState je opet podignut
+  await page.waitForFunction(() => typeof AppState !== 'undefined' && AppState.nav.section === 'home' && history.state && !history.state.sokratMod, null, { timeout: 20000 });
+  expect(await page.evaluate(() => history.length)).toBe(duljinaMod);
+  await page.goBack();
+  // povratak nakon reloada prelazi granicu dokumenta → stranica se učita iznova; čekaj da AppState postoji
+  await page.waitForFunction(() => typeof AppState !== 'undefined' && AppState.nav && AppState.nav.page !== 'study', null, { timeout: 20000 });
+  expect((await stanje(page)).page).not.toBe('study');
+});

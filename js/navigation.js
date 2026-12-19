@@ -446,7 +446,8 @@ function syncSectionRoute(prethodnaSekcija) {
     if (!want || location.hash === want) return;
     if (prethodnaSekcija === 'home' && AppState.nav.section !== 'home') {
         gurniUnos(want, true);
-    } else if (AppState.nav.section === 'home' && history.state && history.state.sokratMod && dubinaPovijesti > 0) {
+    } else if (AppState.nav.section === 'home' && history.state && history.state.sokratMod && (history.state.sokratDubina || 0) > 0) {
+        // dubina iz STANJA unosa, ne iz `dubinaPovijesti`: preglednik čuva state kroz reload, a brojač ne
         // Povratak na početnu iz unosa koji smo gurnuli pri ulasku u mod: vrati se KORAK NATRAG
         // umjesto replaceState-a, inače povijest ima dva jednaka unosa početne (treba dva Natrag).
         // `popstate` zatim zove `switchSection('home')`, a adresa je već jednaka → ništa se ne gura.
