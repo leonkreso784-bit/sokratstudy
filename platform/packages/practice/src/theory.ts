@@ -177,6 +177,37 @@ export const REMINDERS: Reminder[] = [
     tip: `Sam broj ${fmt(2700)} nije rješenje: ${fmt(2700)} + ${fmt(2300)} = ${fmt(5000)}, a to nije veće od ${fmt(5000)}.`,
   },
 
+  {
+    id: 'tablica', topic: 'tab', title: 'Kako čitamo tablicu',
+    rule: 'Prvo pročitaj **naslov** i **zaglavlje**: govore što brojevi znače. Zatim nađi **redak** koji se traži i pročitaj broj u njemu.',
+    example: 'Posuđene knjige: travanj **86**, svibanj **124**. U svibnju su posuđene **124** knjige.',
+    tip: 'Prstom prati redak slijeva nadesno, da oko ne skoči u susjedni.',
+  },
+  {
+    id: 'tablicaRacun', topic: 'tab', title: 'Računanje s podatcima',
+    rule: '**Koliko više?** Oduzmi manji broj od većeg. **Koliko zajedno?** Zbroji. Ako nedostaje jedan broj, od **zbroja svih** oduzmi brojeve koje znaš.',
+    example: `Travanj ${86}, svibanj ${124}: u svibnju je ${124} − ${86} = **${124 - 86}** više`,
+    tip: 'Riječ „više” u pitanju „koliko više” znači oduzimanje, ne zbrajanje.',
+  },
+  {
+    id: 'grafikon', topic: 'gra', title: 'Kako čitamo stupčasti grafikon',
+    rule: 'Što je **stupac viši**, to je broj veći. Od **vrha stupca** pogledaj ravno ulijevo, do osi s brojevima. Prvo odredi koliko vrijedi **jedan razmak**.',
+    example: 'Na osi piše 0, 20, 40, a između su po 2 razmaka. Jedan razmak vrijedi 20 : 2 = **10**.',
+    tip: 'Ako stupac završi na pola razmaka, uzmi broj točno u sredini.',
+  },
+  {
+    id: 'sigurno', topic: 'vje', title: 'Sigurno, moguće ili nemoguće',
+    rule: '**Siguran** događaj mora se dogoditi. **Nemoguć** događaj ne može se dogoditi. Ako se može dogoditi, ali i ne mora, događaj je **moguć, ali nije siguran**.',
+    example: 'Igraća kocka (1 do 6): broj manji od 7 je **sigurno**, broj 4 je **moguće**, broj 9 je **nemoguće**.',
+    tip: 'Pitaj se: mora li se dogoditi? Ako ne mora, može li se uopće dogoditi?',
+  },
+  {
+    id: 'vjerojatnije', topic: 'vrj', title: 'Što je vjerojatnije?',
+    rule: '**Prebroji**. Ono čega ima više, **vjerojatnije** je izvući. Ono čega ima manje, **manje je vjerojatno**. Ako ih je jednako, **jednako je vjerojatno**.',
+    example: 'U vrećici: 5 crvenih i 2 plave. **Vjerojatnije** je izvući crvenu.',
+    tip: 'Vjerojatnije ne znači sigurno: i dalje možeš izvući plavu.',
+  },
+
   // Priroda i društvo: Prošlost moje domovine (one card per big idea of each lesson).
   {
     id: 'pid-doseljenje', topic: 'dom', title: 'Hrvati dolaze u novu domovinu',
@@ -245,6 +276,7 @@ const SKILL_REMINDER: Record<string, string> = {
   'veza:checkSub': 'provjera', 'veza:checkAdd': 'provjera', 'veza:verdict': 'provjera',
   'jed:xPlus': 'slovoBroj', 'jed:plusX': 'slovoBroj', 'jed:xMinus': 'slovoBroj', 'jed:minusX': 'slovoBroj', 'jed:pickRoot': 'slovoBroj',
   'jed:fixed-1': 'slovoBroj', 'jed:fixed-2': 'slovoBroj', 'jed:fixed-3': 'slovoBroj', 'jed:bothSides': 'objeStrane',
+  'tab:read': 'tablica', 'tab:extreme': 'tablica', 'tab:rank': 'tablica', 'tab:sentence': 'tablica', 'tab:diff': 'tablicaRacun', 'tab:both': 'tablicaRacun', 'tab:missing': 'tablicaRacun',
   'nej:cmpExpr': 'usporediIzraze', 'nej:fixed-1': 'usporediIzraze',
   'nej:pickIneq': 'nejednadzba', 'nej:smallest': 'nejednadzba', 'nej:largest': 'nejednadzba', 'nej:howMany': 'nejednadzba', 'nej:fixed-2': 'nejednadzba', 'nej:fixed-3': 'nejednadzba',
 };

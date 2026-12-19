@@ -1,6 +1,6 @@
 /* GENERATED FILE, DO NOT EDIT BY HAND.
  * Practice engine for Sokrat Study "Vježbaj" (primary-school practice), bundled as one ES module.
- * Source:   platform/packages/practice/src  (source hash 956c4b8f0b73b93f)
+ * Source:   platform/packages/practice/src  (source hash a6fec5d81ed3452e)
  * Rebuild:  cd platform && pnpm --filter @sokrat/practice build
  * Drift:    cd platform && pnpm --filter @sokrat/practice build:check   (also run by npm run check:practice)
  * Bundler:  esbuild 0.28.2
@@ -1650,8 +1650,418 @@ Ukupno ih je **${m}**.`, void 0, true, `Ni ${fmt(a)} ni ${fmt(b)} nisu me\u0111u
   ])
 };
 
+// src/topics/podatci.ts
+var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+var THEMES = [
+  {
+    title: "Posjetitelji muzeja",
+    head: ["Mjesec", "Broj posjetitelja"],
+    bothWord: "zajedno",
+    items: [["rujan", "u rujnu"], ["listopad", "u listopadu"], ["studeni", "u studenome"], ["prosinac", "u prosincu"], ["sije\u010Danj", "u sije\u010Dnju"]],
+    read: (f) => `Koliko je posjetitelja bilo **${f}**?`,
+    most: (w) => `U kojem je mjesecu bilo **${w}** posjetitelja?`,
+    diff: (a, b) => `Koliko je **vi\u0161e** posjetitelja bilo ${a} nego ${b}?`,
+    both: (a, b) => `Koliko je posjetitelja bilo ${a} i ${b} **zajedno**?`,
+    more: (a, b) => `${cap(a)} je bilo vi\u0161e posjetitelja nego ${b}.`
+  },
+  {
+    title: "Posu\u0111ene knjige",
+    head: ["Mjesec", "Broj knjiga"],
+    bothWord: "zajedno",
+    items: [["o\u017Eujak", "u o\u017Eujku"], ["travanj", "u travnju"], ["svibanj", "u svibnju"], ["lipanj", "u lipnju"], ["srpanj", "u srpnju"]],
+    read: (f) => `Koliko je knjiga posu\u0111eno **${f}**?`,
+    most: (w) => `U kojem je mjesecu posu\u0111eno **${w}** knjiga?`,
+    diff: (a, b) => `Koliko je **vi\u0161e** knjiga posu\u0111eno ${a} nego ${b}?`,
+    both: (a, b) => `Koliko je knjiga posu\u0111eno ${a} i ${b} **zajedno**?`,
+    more: (a, b) => `${cap(a)} je posu\u0111eno vi\u0161e knjiga nego ${b}.`
+  },
+  {
+    title: "Omiljeni sport u\u010Denika",
+    head: ["Sport", "Broj u\u010Denika"],
+    bothWord: "ukupno",
+    items: [["nogomet", "nogomet"], ["ko\u0161arka", "ko\u0161arku"], ["rukomet", "rukomet"], ["plivanje", "plivanje"], ["atletika", "atletiku"]],
+    read: (f) => `Koliko je u\u010Denika odabralo **${f}**?`,
+    most: (w) => `Koji je sport odabralo **${w}** u\u010Denika?`,
+    diff: (a, b) => `Koliko je **vi\u0161e** u\u010Denika odabralo ${a} nego ${b}?`,
+    both: (a, b) => `Svaki je u\u010Denik odabrao jedan sport. Koliko je u\u010Denika **ukupno** odabralo ${a} ili ${b}?`,
+    more: (a, b) => `Vi\u0161e je u\u010Denika odabralo ${a} nego ${b}.`
+  },
+  {
+    title: "Posa\u0111ena stabla",
+    head: ["Vrsta", "Broj stabala"],
+    bothWord: "zajedno",
+    items: [["hrast", "hrastova"], ["bor", "borova"], ["lipa", "lipa"], ["javor", "javora"], ["kesten", "kestena"]],
+    read: (f) => `Koliko je **${f}** posa\u0111eno?`,
+    most: (w) => `Koje je vrste posa\u0111eno **${w}** stabala?`,
+    diff: (a, b) => `Koliko je **vi\u0161e** posa\u0111eno ${a} nego ${b}?`,
+    both: (a, b) => `Koliko je ${a} i ${b} posa\u0111eno **zajedno**?`,
+    more: (a, b) => `Posa\u0111eno je vi\u0161e ${a} nego ${b}.`
+  },
+  {
+    title: "Prodano vo\u0107e",
+    head: ["Vo\u0107e", "Kilogrami"],
+    bothWord: "zajedno",
+    items: [["jabuke", "jabuka"], ["kru\u0161ke", "kru\u0161aka"], ["naran\u010De", "naran\u010Di"], ["banane", "banana"], ["\u0161ljive", "\u0161ljiva"]],
+    read: (f) => `Koliko je kilograma **${f}** prodano?`,
+    most: (w) => `Kojeg je vo\u0107a prodano **${w}** kilograma?`,
+    diff: (a, b) => `Koliko je **vi\u0161e** kilograma prodano ${a} nego ${b}?`,
+    both: (a, b) => `Koliko je kilograma ${a} i ${b} prodano **zajedno**?`,
+    more: (a, b) => `Prodano je vi\u0161e kilograma ${a} nego ${b}.`
+  }
+];
+function data(rng, n, values) {
+  const theme = pick(rng, THEMES);
+  const from = rnd(rng, 0, theme.items.length - n);
+  return { theme, rows: theme.items.slice(from, from + n).map(([label, form], i) => ({ label, form, value: values[i] })) };
+}
+function spread(rng, n, lo2, hi2) {
+  const out = [];
+  while (out.length < n) {
+    const v = rnd(rng, lo2, hi2);
+    if (out.every((x) => Math.abs(x - v) >= 5)) out.push(v);
+  }
+  return out;
+}
+var tableData = (rng, n = 4) => data(rng, n, spread(rng, n, 24, 480));
+var table = ({ theme, rows }, hide = -1) => ({
+  type: "dataTable",
+  title: theme.title,
+  head: theme.head,
+  rows: rows.map((r, i) => ({ label: r.label, value: i === hide ? null : r.value }))
+});
+function chart(rng, half = false) {
+  const step = pick(rng, half ? [2, 10, 20, 100] : [2, 5, 10, 20, 50, 100]);
+  const ks = shuffle(rng, [1, 2, 3, 4, 5, 6]).slice(0, 4);
+  const halfAt = half ? rnd(rng, 0, 3) : -1;
+  if (half) ks[halfAt] -= 0.5;
+  const d = data(rng, 4, ks.map((k) => k * step));
+  return { d, halfAt, v: { type: "bars", title: d.theme.title, step, steps: 6, bars: d.rows.map((r) => ({ label: r.label, value: r.value })) } };
+}
+var pair = (rng, rows) => {
+  const [a, b] = shuffle(rng, rows);
+  return a.value > b.value ? [a, b] : [b, a];
+};
+var fact = (r) => `${r.label} ${fmt(r.value)}`;
+function calcQ(prompt, visual, c) {
+  const v = calcValue(c);
+  return { n: v, prompt, visual, body: one(v), calc: c, solution: sol(`${calcText(c)} = **${fmt(v)}**. ${c.answer}`) };
+}
+function diffQ(rng, { theme, rows }, visual) {
+  const [a, b] = pair(rng, rows);
+  return calcQ(theme.diff(a.form, b.form), visual, {
+    nums: [a.value, b.value],
+    ops: ["-"],
+    keyword: "vi\u0161e nego",
+    facts: [fact(a), fact(b)],
+    asks: "za koliko je prvi broj ve\u0107i",
+    answer: `Razlika je ${fmt(a.value - b.value)}.`
+  });
+}
+function sentenceQ(rng, { theme, rows }, visual) {
+  const pairs = shuffle(rng, rows.flatMap((r, i) => rows.slice(i + 1).map((s) => r.value > s.value ? [r, s] : [s, r]))).slice(0, 3);
+  const [hi2, lo2] = pairs[0];
+  const good = theme.more(hi2.form, lo2.form);
+  const options = shuffle(rng, [good, ...pairs.slice(1).map(([x, y]) => theme.more(y.form, x.form))]);
+  return {
+    prompt: "Koja je re\u010Denica **to\u010Dna**?",
+    visual,
+    body: { kind: "mc", options, correct: options.indexOf(good), layout: "wide" },
+    solution: sol(`${good}
+${fmt(hi2.value)} **>** ${fmt(lo2.value)}`, void 0, true, "Za svaku re\u010Denicu prona\u0111i oba broja, pa ih usporedi.")
+  };
+}
+function rankQ(rng, { rows }, visual) {
+  const sorted = rows.slice().sort((x, y) => y.value - x.value);
+  return {
+    prompt: "Poredaj podatke od **najve\u0107eg do najmanjeg** broja.",
+    visual,
+    body: { kind: "tiles", tiles: shuffle(rng, rows.map((r) => r.label)), answer: sorted.map((r) => r.label), sep: " \u2192 " },
+    solution: sol(sorted.map((r) => `${r.label} (${fmt(r.value)})`).join(" \u2192 "))
+  };
+}
+var tab = {
+  id: "tab",
+  title: "Tablice",
+  fixed: [],
+  gens: [
+    gen("read", (rng) => {
+      const d = tableData(rng), look = rnd(rng, 0, 3), r = d.rows[look];
+      return { n: r.value, look, prompt: d.theme.read(r.form), visual: table(d), body: one(r.value), solution: sol(`U retku \u201E${r.label}\u201D pi\u0161e **${fmt(r.value)}**.`) };
+    }),
+    gen("extreme", (rng) => {
+      const d = tableData(rng), most = rng() < 0.5;
+      const r = d.rows.reduce((x, y) => (most ? y.value > x.value : y.value < x.value) ? y : x);
+      const options = d.rows.map((x) => x.label);
+      return {
+        prompt: d.theme.most(most ? "najvi\u0161e" : "najmanje"),
+        visual: table(d),
+        body: { kind: "mc", options, correct: options.indexOf(r.label) },
+        solution: sol(`${most ? "Najve\u0107i" : "Najmanji"} broj u tablici je ${fmt(r.value)}, a stoji u retku **${r.label}**.`)
+      };
+    }),
+    gen("diff", (rng) => {
+      const d = tableData(rng);
+      return diffQ(rng, d, table(d));
+    }),
+    gen("both", (rng) => {
+      const d = tableData(rng), [a, b] = shuffle(rng, d.rows), v = a.value + b.value;
+      return calcQ(d.theme.both(a.form, b.form), table(d), {
+        nums: [a.value, b.value],
+        ops: ["+"],
+        keyword: d.theme.bothWord,
+        facts: [fact(a), fact(b)],
+        asks: "koliko je to zajedno",
+        answer: `Zajedno je to ${fmt(v)}.`
+      });
+    }),
+    gen("missing", (rng) => {
+      const d = tableData(rng, 3), hide = rnd(rng, 0, 2), total = d.rows.reduce((s, r) => s + r.value, 0);
+      const known = d.rows.filter((_, i) => i !== hide), x = d.rows[hide];
+      return calcQ(`Zbroj svih brojeva u tablici je **${fmt(total)}**. Koji broj nedostaje?`, table(d, hide), {
+        nums: [total, ...known.map((r) => r.value)],
+        ops: ["-", "-"],
+        keyword: "zbroj svih brojeva",
+        facts: [`zbroj je ${fmt(total)}`, ...known.map(fact)],
+        asks: `broj u retku \u201E${x.label}\u201D`,
+        answer: `U retku \u201E${x.label}\u201D nedostaje ${fmt(x.value)}.`
+      });
+    }),
+    gen("rank", (rng) => {
+      const d = tableData(rng);
+      return rankQ(rng, d, table(d));
+    }),
+    gen("sentence", (rng) => {
+      const d = tableData(rng);
+      return sentenceQ(rng, d, table(d));
+    })
+  ]
+};
+var TOP_TIP = "Od vrha stupca pogledaj ravno ulijevo, do brojeva na osi.";
+var gra = {
+  id: "gra",
+  title: "Stup\u010Dasti grafikoni",
+  fixed: [],
+  gens: [
+    gen("read", (rng) => {
+      const { d, v } = chart(rng), look = rnd(rng, 0, 3), r = d.rows[look], k = r.value / v.step;
+      return {
+        n: r.value,
+        look,
+        prompt: d.theme.read(r.form),
+        visual: v,
+        body: one(r.value),
+        solution: sol(`Jedan razmak vrijedi ${fmt(v.step)}. Stupac \u201E${r.label}\u201D visok je ${k}\xA0${k === 1 ? "razmak" : "razmaka"}, pa je to ${k} \xB7 ${fmt(v.step)} = **${fmt(r.value)}**.`, void 0, true, TOP_TIP)
+      };
+    }),
+    gen("readHalf", (rng) => {
+      const { d, v, halfAt } = chart(rng, true), r = d.rows[halfAt], lo2 = r.value - v.step / 2;
+      return {
+        n: r.value,
+        look: halfAt,
+        prompt: d.theme.read(r.form),
+        visual: v,
+        body: one(r.value),
+        solution: sol(`Stupac \u201E${r.label}\u201D zavr\u0161ava na pola puta izme\u0111u ${fmt(lo2)} i ${fmt(lo2 + v.step)}. To je **${fmt(r.value)}**.`, void 0, true, TOP_TIP)
+      };
+    }),
+    gen("scale", (rng) => {
+      const { v } = chart(rng);
+      return {
+        n: v.step,
+        prompt: "Koliko vrijedi **jedan razmak** izme\u0111u dviju susjednih crta?",
+        visual: v,
+        body: one(v.step),
+        solution: sol(`Od 0 do ${fmt(2 * v.step)} su 2 razmaka, pa jedan vrijedi ${fmt(2 * v.step)} : 2 = **${fmt(v.step)}**.`)
+      };
+    }),
+    gen("diff", (rng) => {
+      const { d, v } = chart(rng);
+      return diffQ(rng, d, v);
+    }),
+    gen("rank", (rng) => {
+      const { d, v } = chart(rng);
+      return rankQ(rng, d, v);
+    }),
+    gen("sentence", (rng) => {
+      const { d, v } = chart(rng);
+      return sentenceQ(rng, d, v);
+    })
+  ]
+};
+
+// src/topics/vjerojatnost.ts
+var BALLS = {
+  crvena: { acc: "crvenu", few: "crvene", many: "crvenih" },
+  plava: { acc: "plavu", few: "plave", many: "plavih" },
+  zelena: { acc: "zelenu", few: "zelene", many: "zelenih" },
+  \u017Euta: { acc: "\u017Eutu", few: "\u017Eute", many: "\u017Eutih" }
+};
+var COLORS = Object.keys(BALLS);
+var ballText = (c, n) => `${n} ${n === 1 ? c : n >= 2 && n <= 4 ? BALLS[c].few : BALLS[c].many}`;
+var bag = (balls) => ({ type: "bag", balls: balls.map(([color, count]) => ({ color, count })) });
+var inBag = (balls) => `U vre\u0107ici: ${balls.map(([c, n]) => ballText(c, n)).join(", ")}.`;
+var cap2 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+var CERTAIN = ["Sigurno", "Mogu\u0107e, ali nije sigurno", "Nemogu\u0107e"];
+var CERTAIN_TIP = "**Sigurno** = mora se dogoditi. **Nemogu\u0107e** = ne mo\u017Ee se dogoditi. Sve izme\u0111u je mogu\u0107e, ali nije sigurno.";
+var classQ = (prompt, visual, cls, why) => ({
+  prompt,
+  visual,
+  body: { kind: "mc", options: [...CERTAIN], correct: cls, layout: "wide" },
+  solution: sol(`${why} **${CERTAIN[cls]}.**`, void 0, true, CERTAIN_TIP)
+});
+var DIE = [
+  ["broj manji od 7", (n) => n < 7],
+  ["broj ve\u0107i od 0", (n) => n > 0],
+  ["jednoznamenkasti broj", (n) => n < 10],
+  ["broj ve\u0107i od 6", (n) => n > 6],
+  ["broj 7", (n) => n === 7],
+  ["broj 0", (n) => n === 0],
+  ["dvoznamenkasti broj", (n) => n > 9],
+  ["paran broj", (n) => n % 2 === 0],
+  ["neparan broj", (n) => n % 2 === 1],
+  ["broj 6", (n) => n === 6],
+  ["broj 1", (n) => n === 1],
+  ["broj ve\u0107i od 4", (n) => n > 4],
+  ["broj manji od 3", (n) => n < 3],
+  ["broj ve\u0107i od 1", (n) => n > 1],
+  ["broj manji od 5", (n) => n < 5]
+];
+var faces = (test) => [1, 2, 3, 4, 5, 6].filter(test);
+var dieClass = (test) => {
+  const k = faces(test).length;
+  return k === 6 ? 0 : k === 0 ? 2 : 1;
+};
+var THROW = "Baca\u0161 igra\u0107u kocku s brojevima od 1 do 6.";
+var will = (e) => `Past \u0107e ${e}.`;
+var dieWhy = (test) => {
+  const f = faces(test);
+  return f.length === 6 ? "To vrijedi za svaki broj na kocki." : f.length === 0 ? "Takvog broja na kocki nema." : `To ${f.length === 1 ? "je samo" : "su"} ${f.join(", ")}. Mo\u017Ee pasti i neki drugi broj.`;
+};
+var LIFE = [
+  ["Dan nakon ponedjeljka bit \u0107e utorak.", 0, "Dani u tjednu uvijek idu istim redom."],
+  ["Mjesec nakon sije\u010Dnja bit \u0107e velja\u010Da.", 0, "Mjeseci u godini uvijek idu istim redom."],
+  ["Sljede\u0107a \u0107e godina imati 12 mjeseci.", 0, "Svaka godina ima 12 mjeseci."],
+  ["Sljede\u0107i \u0107e tjedan imati 7 dana.", 0, "Svaki tjedan ima 7 dana."],
+  ["Sutra \u0107e padati ki\u0161a.", 1, "Ki\u0161a mo\u017Ee padati, a mo\u017Ee biti i suho."],
+  ["Na sljede\u0107oj utakmici past \u0107e gol.", 1, "Utakmica mo\u017Ee zavr\u0161iti i bez golova."],
+  ["Bacit \u0107u nov\u010Di\u0107 i past \u0107e glava.", 1, "Mo\u017Ee pasti glava, a mo\u017Ee i pismo."],
+  ["Autobus \u0107e sutra zakasniti.", 1, "Autobus mo\u017Ee zakasniti, a mo\u017Ee do\u0107i i na vrijeme."],
+  ["Sljede\u0107a \u0107e velja\u010Da imati 31 dan.", 2, "Velja\u010Da ima 28 ili 29 dana."],
+  ["Dan nakon petka bit \u0107e \u010Detvrtak.", 2, "Nakon petka uvijek dolazi subota."],
+  ["Sljede\u0107i \u0107e tjedan imati dvije subote.", 2, "Svaki dan dolazi u tjednu jednom."],
+  ["Sutra \u0107e dan trajati 30 sati.", 2, "Dan ima 24 sata."]
+];
+function differentBag(rng, k) {
+  const counts = shuffle(rng, [1, 2, 3, 4, 5, 6]).slice(0, k);
+  return shuffle(rng, COLORS).slice(0, k).map((c, i) => [c, counts[i]]);
+}
+var DRAW = "Izvla\u010Di\u0161 jednu kuglicu bez gledanja.";
+var vje = {
+  id: "vje",
+  title: "Sigurno, mogu\u0107e, nemogu\u0107e",
+  fixed: [],
+  gens: [
+    gen("bag", (rng) => {
+      const cls = rnd(rng, 0, 2);
+      const two2 = rng() < 0.5;
+      const [a, b, c, d] = shuffle(rng, COLORS);
+      const named = two2 ? [a, b] : [a];
+      const inside = cls === 0 ? named : cls === 2 ? two2 ? [c, d] : [b, c] : two2 ? [a, c] : [a, b];
+      const balls = shuffle(rng, inside).map((x) => [x, rnd(rng, 1, 6)]);
+      const event = named.map((x) => BALLS[x].acc).join(" ili ");
+      const why = cls === 0 ? "Drugih boja u vre\u0107ici nema." : cls === 2 ? "Takve kuglice u vre\u0107ici nema." : "Takva kuglica je u vre\u0107ici, ali ima i drugih.";
+      return classQ(`${DRAW} Izvu\u0107i \u0107e\u0161 **${event}** kuglicu. Kakav je to doga\u0111aj?`, bag(balls), cls, `${inBag(balls)} ${why}`);
+    }),
+    gen("die", (rng) => {
+      const cls = rnd(rng, 0, 2);
+      const [event, test] = pick(rng, DIE.filter((e) => dieClass(e[1]) === cls));
+      return classQ(`${THROW} Kakav je ovo doga\u0111aj?`, { type: "big", text: will(event), words: true }, dieClass(test), dieWhy(test));
+    }),
+    gen("life", (rng) => {
+      const cls = rnd(rng, 0, 2);
+      const [event, c, why] = pick(rng, LIFE.filter((e) => e[1] === cls));
+      return classQ("Kakav je ovo doga\u0111aj?", { type: "big", text: event, words: true }, c, why);
+    }),
+    gen("pickEvent", (rng) => {
+      const cls = rng() < 0.5 ? 0 : 2;
+      const [event, test] = pick(rng, DIE.filter((e) => dieClass(e[1]) === cls));
+      const rest = shuffle(rng, DIE.filter((e) => dieClass(e[1]) !== cls)).slice(0, 3);
+      const options = shuffle(rng, [will(event), ...rest.map((e) => will(e[0]))]);
+      return {
+        prompt: `${THROW} Koji je doga\u0111aj **${cls === 0 ? "siguran" : "nemogu\u0107"}**?`,
+        body: { kind: "mc", options, correct: options.indexOf(will(event)), layout: "wide" },
+        solution: sol(`**${will(event)}** ${dieWhy(test)}`, void 0, true, CERTAIN_TIP)
+      };
+    })
+  ]
+};
+var COUNT_TIP = "\u010Cega ima vi\u0161e, to je vjerojatnije. \u010Cega ima jednako, jednako je vjerojatno.";
+function extremeBag(rng, most) {
+  const balls = differentBag(rng, 3);
+  const [color] = balls.reduce((x, y) => (most ? y[1] > x[1] : y[1] < x[1]) ? y : x);
+  const options = balls.map(([c]) => cap2(BALLS[c].acc));
+  return {
+    prompt: `${DRAW} Koju \u0107e\u0161 boju **${most ? "najvjerojatnije" : "najmanje vjerojatno"}** izvu\u0107i?`,
+    visual: bag(balls),
+    body: { kind: "mc", options, correct: options.indexOf(cap2(BALLS[color].acc)) },
+    solution: sol(`${inBag(balls)} ${most ? "Najvi\u0161e" : "Najmanje"} je **${BALLS[color].many}**.`, void 0, true, COUNT_TIP)
+  };
+}
+var vrj = {
+  id: "vrj",
+  title: "\u0160to je vjerojatnije?",
+  fixed: [],
+  gens: [
+    gen("mostLikely", (rng) => extremeBag(rng, true)),
+    gen("leastLikely", (rng) => extremeBag(rng, false)),
+    gen("compareBag", (rng) => {
+      const [a, b, c] = shuffle(rng, COLORS), na = rnd(rng, 1, 6);
+      let nb = na;
+      if (rng() >= 0.34) while (nb === na) nb = rnd(rng, 1, 6);
+      const balls = [[a, na], [b, nb], [c, rnd(rng, 1, 4)]];
+      const options = [cap2(BALLS[a].acc), cap2(BALLS[b].acc), "Jednako je vjerojatno"];
+      const correct = na > nb ? 0 : na < nb ? 1 : 2;
+      return {
+        prompt: `${DRAW} \u0160to je vjerojatnije: izvu\u0107i **${BALLS[a].acc}** ili **${BALLS[b].acc}**?`,
+        visual: bag(shuffle(rng, balls)),
+        body: { kind: "mc", options, correct, layout: "wide" },
+        solution: sol(`U vre\u0107ici: ${ballText(a, na)}, ${ballText(b, nb)}. ${correct === 2 ? "**Jednako je vjerojatno**" : `Vjerojatnije je izvu\u0107i **${BALLS[correct ? b : a].acc}**`}.`, void 0, true, COUNT_TIP)
+      };
+    }),
+    gen("compareDie", (rng) => {
+      const open = shuffle(rng, DIE.filter((e) => dieClass(e[1]) === 1));
+      const a = open[0];
+      const same = open.slice(1).filter((e) => faces(e[1]).length === faces(a[1]).length);
+      const other = open.slice(1).filter((e) => faces(e[1]).length !== faces(a[1]).length);
+      const b = same.length && rng() < 0.34 ? same[0] : other[0];
+      const fa = faces(a[1]), fb = faces(b[1]);
+      const line = (e, f) => `${cap2(e)}: ${f.join(", ")} (${f.length} od 6).`;
+      const correct = fa.length > fb.length ? 0 : fa.length < fb.length ? 1 : 2;
+      const options = [will(a[0]), will(b[0]), "Jednako je vjerojatno."];
+      return {
+        prompt: `${THROW} \u0160to je **vjerojatnije**?`,
+        body: { kind: "mc", options, correct, layout: "wide" },
+        solution: sol(`${line(a[0], fa)}
+${line(b[0], fb)}
+**${options[correct]}**`, void 0, true, "Prebroji koliko brojeva na kocki odgovara svakom doga\u0111aju.")
+      };
+    }),
+    gen("addBalls", (rng) => {
+      const [a, b] = shuffle(rng, COLORS), x = rnd(rng, 1, 6), nb = rnd(rng, 1, 3), na = nb + x;
+      const balls = shuffle(rng, [[a, na], [b, nb]]);
+      return {
+        n: x,
+        prompt: `Koliko **${BALLS[b].many}** kuglica treba dodati da bude **jednako vjerojatno** izvu\u0107i ${BALLS[a].acc} i ${BALLS[b].acc}?`,
+        visual: bag(balls),
+        body: one(x),
+        solution: sol(`${inBag(balls)} Treba ih biti jednako mnogo: ${na} \u2212 ${nb} = **${x}**.`, void 0, true, COUNT_TIP)
+      };
+    })
+  ]
+};
+
 // src/topics/facts.ts
-var fact = (name, variants) => gen(name, (rng) => {
+var fact2 = (name, variants) => gen(name, (rng) => {
   const i = rnd(rng, 0, variants.length - 1);
   return { ...variants[i](rng), variant: i };
 });
@@ -1678,27 +2088,27 @@ var dom = {
   id: "dom",
   title: "Hrvati u novoj domovini",
   gens: [
-    fact("doseljenje", [
+    fact2("doseljenje", [
       number("U kojem su se stolje\u0107u Hrvati doselili u novu domovinu?", ["U ", null, ". stolje\u0107u."], 7, "Hrvati su se doselili u **7. stolje\u0107u**."),
       choose("Kada su se Hrvati doselili u novu domovinu?", "u 7. stolje\u0107u", ["u 10. stolje\u0107u", "u 12. stolje\u0107u", "u 15. stolje\u0107u"], "Hrvati su se doselili u **7. stolje\u0107u**.")
     ]),
-    fact("odakle", [
+    fact2("odakle", [
       choose("Odakle su Hrvati do\u0161li u novu domovinu?", "iz Bijele Hrvatske", ["iz Italije", "iz Ugarske", "iz Venecije"], "Hrvati su do\u0161li iz **Bijele Hrvatske** i naselili se u **Dalmaciji**."),
       choose("Gdje su se Hrvati naselili kad su stigli u novu domovinu?", "u Dalmaciji", ["u Istri", "u Ugarskoj", "u Italiji"], "Iz Bijele Hrvatske Hrvati su do\u0161li u **Dalmaciju**.")
     ]),
-    fact("knez", [
+    fact2("knez", [
       choose("Tko je bio na \u010Delu kne\u017Eevine?", "knez", ["kralj", "ban", "papa"], "Prve hrvatske dr\u017Eave zovemo **kne\u017Eevine** jer su na njihovu \u010Delu bili **knezovi**."),
       trueFalse("Na \u010Delu prvih hrvatskih dr\u017Eava bili su knezovi.", true, "To\u010Dno. Zato te dr\u017Eave zovemo **kne\u017Eevine**.")
     ]),
-    fact("triKnezevine", [
+    fact2("triKnezevine", [
       choose("Koja od ovih NIJE bila hrvatska kne\u017Eevina?", "Bijela Hrvatska", ["kne\u017Eevina Hrvatska", "Donja Panonija", "Neretvanska kne\u017Eevina"], "Tri hrvatske kne\u017Eevine bile su **Hrvatska**, **Donja Panonija** i **Neretvanska kne\u017Eevina**. Bijela Hrvatska je kraj iz kojeg su Hrvati do\u0161li."),
       choose("Koliko je bilo hrvatskih kne\u017Eevina?", "tri", ["dvije", "\u010Detiri", "pet"], "Bile su **tri**: Hrvatska, Donja Panonija i Neretvanska kne\u017Eevina.")
     ]),
-    fact("najveca", [
+    fact2("najveca", [
       choose("Koja je hrvatska kne\u017Eevina bila najve\u0107a?", "kne\u017Eevina Hrvatska", ["Donja Panonija", "Neretvanska kne\u017Eevina"], "Najve\u0107a je bila **kne\u017Eevina Hrvatska**, od Jadranskog mora do rijeke Kupe, sa sredi\u0161tem u Dalmaciji."),
       trueFalse("Neretvanska kne\u017Eevina bila je najve\u0107a hrvatska kne\u017Eevina.", false, "Neto\u010Dno. Najve\u0107a je bila **kne\u017Eevina Hrvatska**. Neretvanska je bila na jugu, uz rijeku Neretvu.")
     ]),
-    fact("panonija", [
+    fact2("panonija", [
       choose(
         "Izme\u0111u kojih se rijeka prostirala Donja Panonija?",
         "izme\u0111u Kupe i Drave",
@@ -1708,16 +2118,16 @@ var dom = {
       trueFalse("Kne\u017Eevinu Hrvatsku i Donju Panoniju dijelila je rijeka Kupa.", true, "To\u010Dno. Kne\u017Eevina Hrvatska i\u0161la je do Kupe, a iza Kupe, do Drave, bila je **Donja Panonija**."),
       trueFalse("Neretvanska kne\u017Eevina grani\u010Dila je s kne\u017Eevinom Hrvatskom na rijeci Kupi.", false, "Neto\u010Dno. Kupa je dijelila kne\u017Eevinu Hrvatsku i **Donju Panoniju**. Neretvanska kne\u017Eevina bila je na jugu.")
     ]),
-    fact("neretva", [
+    fact2("neretva", [
       choose("Gdje je bila Neretvanska kne\u017Eevina?", "na jugu, uz rijeku Neretvu", ["na sjeveru, uz Dravu", "u Istri", "oko Zagreba"], "**Neretvanska kne\u017Eevina** bila je na jugu dana\u0161nje Hrvatske, uz rijeku **Neretvu**."),
       choose("Koja se kne\u017Eevina prostirala uz rijeku Neretvu?", "Neretvanska kne\u017Eevina", ["Donja Panonija", "kne\u017Eevina Hrvatska", "Bijela Hrvatska"], "Na jugu, uz rijeku **Neretvu**, bila je **Neretvanska kne\u017Eevina**. Ime je dobila po rijeci.")
     ]),
-    fact("krscanstvo", [
+    fact2("krscanstvo", [
       choose("Gdje su Hrvati upoznali kr\u0161\u0107anstvo?", "u Dalmaciji", ["u Bijeloj Hrvatskoj", "u Ugarskoj", "u Donjoj Panoniji"], "Hrvati su kr\u0161\u0107anstvo upoznali u **Dalmaciji**."),
       trueFalse("Hrvati su kr\u0161\u0107anstvo prihvatili u jednoj godini.", false, "Neto\u010Dno. Hrvati su kr\u0161\u0107ani postajali polako, **kroz nekoliko stolje\u0107a**. Do kraja 9. stolje\u0107a bila ih je kr\u0161\u0107ana ve\u0107ina."),
       choose("\u0160to se \u0161irilo zajedno s kr\u0161\u0107anstvom?", "pismenost, umjetnost i kulturu", ["ratove i bolesti", "igre na sre\u0107u", "turske obi\u010Daje"], "Zajedno s novom vjerom ljudi su u\u010Dili \u010Ditati i pisati, a stizale su i nova **umjetnost i kultura**.")
     ]),
-    fact("krstionica", [
+    fact2("krstionica", [
       choose("Po kome je dobila ime Vi\u0161eslavova krstionica?", "po knezu Vi\u0161eslavu", ["po kralju Tomislavu", "po banu Zrinskom", "po papi"], "Ime je dobila po **knezu Vi\u0161eslavu** jer je napravljena u njegovo vrijeme, po\u010Detkom 9. stolje\u0107a."),
       choose("Za\u0161to su krstionice nekad bile tako velike?", "krstili su se odrasli ljudi", ["krstilo se vi\u0161e djece odjednom", "bile su ukras crkve", "u njima se \u010Duvala voda za grad"], "Kad su se Hrvati pokr\u0161tavali, krstili su se **odrasli**, pa je u krstionicu morala stati odrasla osoba.")
     ])
@@ -1728,50 +2138,50 @@ var kra = {
   id: "kra",
   title: "Doba knezova i kraljeva",
   gens: [
-    fact("trpimir", [
+    fact2("trpimir", [
       choose("Po kojem su knezu hrvatski vladari nazvani Trpimirovi\u0107i?", "po Trpimiru", ["po Branimiru", "po Vi\u0161eslavu", "po Zvonimiru"], "Vladarska obitelj **Trpimirovi\u0107i** nazvana je po **knezu Trpimiru** iz 9. stolje\u0107a."),
       choose("Kako se zvala obitelj hrvatskih vladara nazvana po knezu Trpimiru?", "Trpimirovi\u0107i", ["Habsburgovci", "Zrinski", "Frankopani"], "Po knezu Trpimiru ta se obitelj zove **Trpimirovi\u0107i**.")
     ]),
-    fact("branimir", [
+    fact2("branimir", [
       choose("Kojeg je kneza papa priznao kao samostalnog vladara?", "Branimira", ["Trpimira", "Vi\u0161eslava", "Kolomana"], "Papa je priznao **kneza Branimira** kao samostalnog vladara i nazvao ga \u201Edragim sinom\u201D. Tako se Hrvatska **prvi put osamostalila**."),
       trueFalse("Papa je kneza Branimira nazvao \u201Edragim sinom\u201D.", true, "To\u010Dno. Papa je blagoslovio Branimira, hrvatski narod i dr\u017Eavu i priznao Branimira kao **samostalnog vladara**.")
     ]),
-    fact("kamen", [
+    fact2("kamen", [
       choose("Na natpisu kojeg je kneza hrvatsko ime prvi put uklesano u kamen?", "kneza Branimira", ["kneza Trpimira", "kralja Tomislava", "kralja Zvonimira"], "Na natpisu **kneza Branimira** (\u201EBranimir, knez Hrvata\u201D) hrvatsko je ime prvi put uklesano u kamen."),
       choose("\u0160to pi\u0161e na kamenom natpisu kneza Branimira?", "Branimir, knez Hrvata", ["Zvonimir, kralj hrvatski", "Tomislav, prvi kralj", "Kre\u0161imirov grad"], "Pi\u0161e **\u201EBranimir, knez Hrvata\u201D**. Tu je hrvatsko ime prvi put uklesano u kamen.")
     ]),
-    fact("nin", [
+    fact2("nin", [
       choose("Gdje je bilo sjedi\u0161te prvog hrvatskog biskupa?", "u Ninu", ["u Kninu", "u Zagrebu", "u Splitu"], "Prvi hrvatski biskup imao je sjedi\u0161te u **Ninu**."),
       choose("Koji su ljudi iz Italije do\u0161li u Hrvatsku i gradili crkve?", "redovnici", ["vitezovi", "trgovci", "vojnici"], "Iz Italije su do\u0161li **redovnici**. \u017Divjeli su u samostanima, gradili crkve i \u0161irili kulturu, umjetnost i pismenost.")
     ]),
-    fact("tomislav", [
+    fact2("tomislav", [
       choose("Tko je bio prvi hrvatski kralj?", "Tomislav", ["Zvonimir", "Branimir", "Petar Kre\u0161imir IV."], "Prvi hrvatski kralj bio je **Tomislav**, u 10. stolje\u0107u."),
       number("U kojem je stolje\u0107u Hrvatska postala kraljevstvo?", ["U ", null, ". stolje\u0107u."], 10, "Hrvatska je postala kraljevstvo u **10. stolje\u0107u**, a prvi kralj bio je **Tomislav**."),
       choose("\u010Cije je napade odbio kralj Tomislav?", "Ma\u0111ara i Bugara", ["Turaka i Venecije", "Austrijanaca i \u010Ceha", "Franaka i Rimljana"], "Sa svojom jakom vojskom Tomislav se obranio od **Ma\u0111ara i Bugara** i spojio ve\u0107inu hrvatskih krajeva, od Jadrana sve do Drave, u jednu dr\u017Eavu.")
     ]),
-    fact("vrhunac", [
+    fact2("vrhunac", [
       number("U kojem je stolje\u0107u Hrvatsko Kraljevstvo bilo na vrhuncu mo\u0107i?", ["U ", null, ". stolje\u0107u."], 11, "Na vrhuncu mo\u0107i bilo je u **11. stolje\u0107u**, za kraljeva **Petra Kre\u0161imira IV.** i **Zvonimira**."),
       choose("Za koja je dva kralja Hrvatska bila na vrhuncu mo\u0107i?", "Petar Kre\u0161imir IV. i Zvonimir", ["Tomislav i Branimir", "Trpimir i Vi\u0161eslav", "Koloman i Ladislav"], "U 11. stolje\u0107u vladali su **Petar Kre\u0161imir IV.** i njegov nasljednik **Zvonimir**.")
     ]),
-    fact("gradovi", [
+    fact2("gradovi", [
       choose("Koji grad \u010Desto zovemo \u201EKre\u0161imirov grad\u201D?", "\u0160ibenik", ["Knin", "Nin", "Zadar"], "U vrijeme Petra Kre\u0161imira IV. osnovani su Biograd i **\u0160ibenik**, pa \u0160ibenik zovemo \u201EKre\u0161imirov grad\u201D."),
       choose("Koji grad zovemo \u201EZvonimirov grad\u201D?", "Knin", ["\u0160ibenik", "Biograd", "Split"], "Kralj Zvonimir imao je dvor u **Kninu**, pa Knin zovemo \u201EZvonimirov grad\u201D.")
     ]),
-    fact("pisma", [
+    fact2("pisma", [
       choose("Koje se pismo NIJE koristilo u Hrvatskoj u srednjem vijeku?", "arapsko pismo", ["glagoljica", "latinica", "\u0107irilica"], "U Hrvatskoj su se pisala tri pisma: **latinica**, **glagoljica** i, kasnije na jugu Dalmacije, **\u0107irilica**."),
       choose("Kojim su se pismima pisali Hrvati u srednjem vijeku?", "latinicom, glagoljicom i \u0107irilicom", ["samo latinicom", "arapskim pismom i gr\u010Dkim", "samo \u0107irilicom"], "Prvo **latinicom i glagoljicom**, a kasnije se na jugu Dalmacije pisalo i **\u0107irilicom**.")
     ]),
-    fact("bascanska", [
+    fact2("bascanska", [
       choose("Kojim je pismom napisana Ba\u0161\u0107anska plo\u010Da?", "glagoljicom", ["latinicom", "\u0107irilicom"], "Ba\u0161\u0107anska plo\u010Da napisana je **glagoljicom**, na hrvatskom jeziku."),
       choose("Na kojem je otoku prona\u0111ena Ba\u0161\u0107anska plo\u010Da?", "na Krku", ["na Bra\u010Du", "na Rabu", "na Pagu"], "Prona\u0111ena je u Jurandvoru kod Ba\u0161ke, na otoku **Krku**."),
       choose("O \u010Demu govori Ba\u0161\u0107anska plo\u010Da?", "kralj Zvonimir darovao je zemlju za crkvu", ["krunidba kralja Tomislava", "bitka s Turcima", "doseljenje Hrvata"], "Plo\u010Da govori o daru: **kralj Zvonimir** dao je zemlju na kojoj je podignuta crkva sv. Lucije."),
       choose("\u010Cije se ime i titula prvi put spominju na hrvatskom jeziku na Ba\u0161\u0107anskoj plo\u010Di?", "Zvonimir, kralj hrvatski", ["Branimir, knez Hrvata", "Tomislav, prvi kralj", "Stjepan, kralj Dalmacije"], "Na Ba\u0161\u0107anskoj plo\u010Di prvi put na hrvatskom jeziku pi\u0161e ime i titula vladara: **\u201EZvonimir, kralj hrvatski\u201D**.")
     ]),
-    fact("crkve", [
+    fact2("crkve", [
       choose("U kojem se gradu nalazi crkva sv. Donata?", "u Zadru", ["u Ninu", "u Kninu", "u Splitu"], "Crkva **sv. Donata** nalazi se u **Zadru**. Sagra\u0111ena je po\u010Detkom 9. stolje\u0107a."),
       choose("Koja je crkva u Ninu slu\u017Eila kao dvorska crkva hrvatskih vladara?", "crkva Sv. Kri\u017Ea", ["crkva sv. Donata", "crkva sv. Lucije", "zagreba\u010Dka katedrala"], "U Ninu je **crkva Sv. Kri\u017Ea**, dvorska crkva hrvatskih vladara.")
     ]),
-    fact("redKnezKralj", [
+    fact2("redKnezKralj", [
       inOrder("Slo\u017Ei redom, od najstarijeg prema najmla\u0111em.", ["knez Trpimir", "knez Branimir", "kralj Tomislav", "kralj Zvonimir"], "Trpimir i Branimir bili su **knezovi u 9. stolje\u0107u**, Tomislav je **prvi kralj u 10. stolje\u0107u**, a Zvonimir je vladao u **11. stolje\u0107u**."),
       inOrder("Slo\u017Ei redom kako se doga\u0111alo.", ["Hrvatska se osamostaljuje", "Hrvatska postaje kraljevstvo", "Hrvatska na vrhuncu mo\u0107i"], "U 9. stolje\u0107u Branimir je osamostalio Hrvatsku, u 10. stolje\u0107u postala je **kraljevstvo**, a u 11. stolje\u0107u bila je **na vrhuncu mo\u0107i**.")
     ])
@@ -1782,46 +2192,46 @@ var eur = {
   id: "eur",
   title: "Hrvatska u europskom okru\u017Eenju",
   gens: [
-    fact("madjari", [
+    fact2("madjari", [
       choose("Tko je zavladao Hrvatskom po\u010Detkom 12. stolje\u0107a, nakon Zvonimira?", "ma\u0111arski kraljevi", ["Habsburgovci", "Turci", "Venecija"], "Zvonimir je umro bez sina nasljednika, a njegova \u017Eena Jelena Lijepa potjecala je iz ma\u0111arske kraljevske obitelji. Tako je po\u010Detkom 12. stolje\u0107a krunu preuzeo **ma\u0111arski kralj**."),
       choose("Kako zovemo zajedni\u010Dku dr\u017Eavu Hrvata i Ma\u0111ara?", "Ugarsko-Hrvatsko Kraljevstvo", ["Habsbur\u0161ka Monarhija", "Neretvanska kne\u017Eevina", "Mleta\u010Dka Republika"], "Ta se zajedni\u010Dka dr\u017Eava zove **Ugarsko-Hrvatsko Kraljevstvo**. Ma\u0111arski kraljevi vladali su do 16. stolje\u0107a."),
       trueFalse("Nakon Zvonimira na prijestolje je sjeo njegov sin.", false, "Neto\u010Dno. Zvonimir **nije ostavio sina nasljednika**, pa su vlast preuzeli ma\u0111arski kraljevi.")
     ]),
-    fact("koloman", [
+    fact2("koloman", [
       choose("Tko je bio prvi ma\u0111arski kralj na hrvatskom prijestolju?", "Koloman", ["Tomislav", "Zvonimir", "Petar Sva\u010Di\u0107"], "Prvi ma\u0111arski kralj na hrvatskom prijestolju bio je **Koloman**."),
       choose("Koji se hrvatski kralj borio protiv ma\u0111arskog kralja Kolomana?", "Petar Sva\u010Di\u0107", ["Tomislav", "Branimir", "Nikola \u0160ubi\u0107 Zrinski"], "Kralj **Petar Sva\u010Di\u0107** borio se protiv Kolomanove vojske. Poginuo je, a mjesto njegove pogibije zove se **Petrova gora**.")
     ]),
-    fact("habsburgovci", [
+    fact2("habsburgovci", [
       choose("Koje su kraljeve Hrvati izabrali u 16. stolje\u0107u?", "Habsburgovce", ["ma\u0111arske kraljeve", "turske sultane", "mleta\u010Dke du\u017Edeve"], "U 16. stolje\u0107u Hrvati su izabrali **Habsburgovce**, austrijsku vladarsku obitelj."),
       choose("Kako se zvala dr\u017Eava kojom su vladali Habsburgovci?", "Habsbur\u0161ka Monarhija", ["Osmansko Carstvo", "Bijela Hrvatska", "Mleta\u010Dka Republika"], "Po Habsburgovcima ta se dr\u017Eava zvala **Habsbur\u0161ka Monarhija**. U njoj su uz Hrvate \u017Eivjeli Austrijanci, Ma\u0111ari, Slovenci, \u010Cesi, Slovaci i drugi."),
       choose("Za\u0161to su Hrvati u 16. stolje\u0107u izabrali nove kraljeve?", "zbog turskih osvajanja", ["zbog velike poplave", "zbog gladi", "zbog smrti kralja Tomislava"], "Turci su osvajali i Ugarsku i Hrvatsku, pa su Hrvati **zbog turskih osvajanja** izabrali **Habsburgovce** da im pomognu.")
     ]),
-    fact("razdoblja", [
+    fact2("razdoblja", [
       inOrder("Tko je vladao Hrvatskom? Slo\u017Ei redom, od najranijeg.", ["hrvatski knezovi i kraljevi", "ma\u0111arski kraljevi", "Habsburgovci"], "Prvo su vladali **hrvatski knezovi i kraljevi**, od 12. stolje\u0107a Hrvatska je u **zajednici s Ma\u0111arima**, a od 16. stolje\u0107a u **zajednici s Habsburgovcima**."),
       inOrder("Slo\u017Ei doga\u0111aje redom, od najranijeg.", ["1102. zajednica s Ma\u0111arima", "1493. Krbavska bitka", "1527. dolaze Habsburgovci", "1593. pobjeda kod Siska"], "**1102.** Ugarsko-Hrvatsko Kraljevstvo, **1493.** Krbavska bitka, **1527.** Hrvatska ulazi u Habsbur\u0161ku Monarhiju, **1593.** pobjeda kod Siska.")
     ]),
-    fact("venecija", [
+    fact2("venecija", [
       choose("Tko je po\u010Detkom 15. stolje\u0107a zavladao Istrom i Dalmacijom?", "Venecija", ["Habsburgovci", "Turci", "Dubrovnik"], "Po\u010Detkom 15. stolje\u0107a vlast u Istri i Dalmaciji preuzeli su Mle\u010Dani, odnosno **Venecija**."),
       choose("Koji je grad bio samostalna dr\u017Eava sve do po\u010Detka 19. stolje\u0107a?", "Dubrovnik", ["Split", "Zadar", "\u0160ibenik"], "**Dubrovnik** je stolje\u0107ima bio slobodan i ostao je svoja dr\u017Eava sve do po\u010Detka 1800-ih.")
     ]),
-    fact("ban", [
+    fact2("ban", [
       choose("Tko je bio ban?", "kraljev zamjenik u Hrvatskoj", ["papin izaslanik", "turski zapovjednik", "gradona\u010Delnik Zagreba"], "**Ban** je bio kraljev zamjenik. Upravljao je Hrvatskom, zapovijedao vojskom i predsjedao Saborom."),
       choose("Koja NIJE bila banova du\u017Enost?", "biranje pape", ["zapovijedanje hrvatskom vojskom", "predsjedanje Saborom", "upravljanje Hrvatskom"], "Ban je **upravljao Hrvatskom**, bio **vrhovni zapovjednik vojske** i **predsjedao Saborom**. Papu nije birao.")
     ]),
-    fact("sabor", [
+    fact2("sabor", [
       choose("\u0160to je bio Sabor?", "sastanak plemi\u0107a koji su odlu\u010Divali o va\u017Enim stvarima", ["kraljeva vojska", "tvr\u0111ava na brdu", "crkva u Ninu"], "Na **Saboru** su se okupljali plemi\u0107i i dogovarali o va\u017Enim stvarima za cijelu zemlju. Vodio ga je ban."),
       trueFalse("Saborom je predsjedao ban.", true, "To\u010Dno. **Ban** je predsjedao Saborom i zapovijedao vojskom.")
     ]),
-    fact("obitelji", [
+    fact2("obitelji", [
       choose("Koje su dvije hrvatske plemi\u0107ke obitelji bile najmo\u0107nije?", "Zrinski i Frankopani", ["Arpadovi\u0107i i Habsburgovci", "Turci i Mle\u010Dani", "Ma\u0111ari i Bugari"], "Najmo\u0107nije plemi\u0107ke obitelji bile su **Zrinski i Frankopani**. Imale su mnoge jake utvrde."),
       choose("Koja je od ovih bila mo\u0107na hrvatska plemi\u0107ka obitelj?", "Frankopani", ["Habsburgovci", "Arpadovi\u0107i", "Mle\u010Dani"], "**Frankopani** i **Zrinski** bili su najmo\u0107nije hrvatske plemi\u0107ke obitelji.")
     ]),
-    fact("turci", [
+    fact2("turci", [
       choose("Gdje su Hrvati 1493. te\u0161ko pora\u017Eeni od Turaka?", "na Krbavskom polju", ["kod Siska", "kod Sigeta", "na Petrovoj gori"], "Na **Krbavskom polju** u Lici Turci su **1493.** pobijedili hrvatsku vojsku. Tada po\u010Dinje stogodi\u0161nji rat s Turcima."),
       choose("Gdje su Hrvati 1593. pobijedili Turke i zaustavili njihova osvajanja?", "kod Siska", ["na Krbavskom polju", "kod Knina", "u Dubrovniku"], "Kad su Hrvati **1593.** pobijedili **kod Siska**, Turci vi\u0161e nisu mogli dalje osvajati."),
       number("Koliko je otprilike godina trajao rat s Turcima, od Krbave do Siska?", ["Oko ", null, " godina."], 100, "Od 1493. do 1593. pro\u0161lo je **100 godina**, zato ga zovemo **stogodi\u0161nji rat**.")
     ]),
-    fact("zrinski", [
+    fact2("zrinski", [
       choose("Tko je branio Siget od Turaka 1566.?", "Nikola \u0160ubi\u0107 Zrinski", ["Petar Zrinski", "Fran Krsto Frankopan", "kralj Zvonimir"], "**Nikola \u0160ubi\u0107 Zrinski** branio je Siget od velike turske vojske. Kad su ostali bez hrane, poveo je posljednji juri\u0161 i poginuo, 1566."),
       choose("Koja se dvojica plemi\u0107a u 17. stolje\u0107u suprotstavila Habsburgovcima?", "Petar Zrinski i Fran Krsto Frankopan", ["Nikola \u0160ubi\u0107 Zrinski i ban Jela\u010Di\u0107", "Trpimir i Branimir", "Koloman i Petar Sva\u010Di\u0107"], "**Petar Zrinski i Fran Krsto Frankopan** smatrali su da Habsburgovci lo\u0161e vladaju Hrvatskom. Vladar ih je dao smaknuti, a pokopani su u zagreba\u010Dkoj katedrali.")
     ])
@@ -1832,53 +2242,53 @@ var svj = {
   id: "svj",
   title: "\u017Divot u srednjem vijeku",
   gens: [
-    fact("srednjiVijek", [
+    fact2("srednjiVijek", [
       choose("Izme\u0111u kojih je razdoblja srednji vijek?", "izme\u0111u antike i modernog doba", ["izme\u0111u kamenog doba i antike", "prije antike", "nakon modernog doba"], "**Srednji vijek** dolazi nakon **antike**, a prije **modernog doba**."),
       choose("Gdje su u srednjem vijeku \u017Eivjeli vladari?", "u utvrdama i dvorcima", ["u seoskim ku\u0107ama", "u samostanima", "u \u0161atorima"], "Dom vladara bio je u **utvrdi ili dvorcu**.")
     ]),
-    fact("seljaciHrana", [
+    fact2("seljaciHrana", [
       choose("\u0160to su seljaci naj\u010De\u0161\u0107e jeli?", "povr\u0107e i \u017Eitarice, kao ka\u0161u ili varivo", ["meso svaki dan", "ribu i vo\u0107e", "kruh iz du\u0107ana"], "Na stolu su naj\u010De\u0161\u0107e bili **ka\u0161a ili varivo** od **povr\u0107a i \u017Eitarica**. Meso se jelo samo ponekad."),
       choose("Za\u0161to je kod seljaka \u010Desto bilo gladi?", "urodi su bili mali, a alat lo\u0161", ["nisu htjeli raditi", "sve su prodavali u gradu", "zemlja je bila zabranjena"], "Alat nije bio dobar, pa su **urodi bili mali**. Kad bi urod bio slab, izbijala je **glad**."),
       trueFalse("Seljaci su u srednjem vijeku meso jeli rijetko.", true, "To\u010Dno. Jeli su uglavnom povr\u0107e i \u017Eitarice, a meso **rijetko**.")
     ]),
-    fact("seoskaKuca", [
+    fact2("seoskaKuca", [
       choose("Za \u0161to su slu\u017Eile dvije prostorije seoske ku\u0107e?", "jedna za ljude, druga za stoku", ["jedna za kuhanje, druga za goste", "obje za spavanje", "jedna za \u0161kolu, druga za crkvu"], "U jednoj prostoriji \u017Eivjela je obitelj, a u drugoj **stoka**. Tako su ljudi i \u017Eivotinje bili pod istim krovom."),
       choose("Od \u010Dega su naj\u010De\u0161\u0107e bile gra\u0111ene seoske ku\u0107e?", "od drva", ["od opeke", "od stakla", "od mramora"], "Seoske ku\u0107e naj\u010De\u0161\u0107e su bile **drvene**, a pod je bio od nabijene gline."),
       choose("\u010Cemu je slu\u017Eilo ognji\u0161te u sredini ku\u0107e?", "za kuhanje i grijanje", ["za ukras", "za spremanje \u017Eita", "za pranje rublja"], "Na **ognji\u0161tu** se pripremala hrana, a ono je i **grijalo** ku\u0107u."),
       choose("Na \u010Demu su seljaci spavali?", "na madracima od slame", ["na svilenim jastucima", "na tepisima", "na stolu"], "Spavali su na **madracima od slame**, naj\u010De\u0161\u0107e na podu.")
     ]),
-    fact("selo", [
+    fact2("selo", [
       choose("Gdje su seljaci od \u017Eita dobivali bra\u0161no?", "u mlinu", ["u kova\u010Dnici", "u crkvi", "na pa\u0161njaku"], "\u017Dito se nosilo u **mlin**, gdje se mljelo u bra\u0161no."),
       choose("Gdje su seljaci mogli napraviti ili popraviti alat?", "u kova\u010Dnici", ["u mlinu", "na groblju", "u vrtu"], "Alat se radio i popravljao u **seoskoj kova\u010Dnici**."),
       choose("Koja se od ovih \u017Eitarica NIJE sijala u srednjovjekovnom selu?", "kukuruz", ["ra\u017E", "p\u0161enica", "zob"], "Najvi\u0161e su se sijali **ra\u017E, p\u0161enica, je\u010Dam i zob**. Kukuruz je u Europu stigao tek kasnije, iz Amerike.")
     ]),
-    fact("gradBolesti", [
+    fact2("gradBolesti", [
       choose("Za\u0161to su u srednjovjekovnim gradovima \u010Desto izbijale zarazne bolesti?", "ulice su bile prljave, a otpad je tekao sredinom ulice", ["ljudi su jeli previ\u0161e mesa", "gradovi su bili na brdima", "nije bilo crkava"], "U blatu i otpadu na ulicama lako su se mno\u017Eile klice, pa su se brzo \u0161irile **zarazne bolesti**."),
       trueFalse("\u017Divot u srednjovjekovnom gradu bio je ugodniji nego danas.", false, "Neto\u010Dno. Ulice su bile blatne i prljave, a \u010Deste su bile **zarazne bolesti** i **po\u017Eari**.")
     ]),
-    fact("gradPozar", [
+    fact2("gradPozar", [
       choose("Za\u0161to bi vatra u srednjovjekovnom gradu lako zahvatila cijelu ulicu?", "ku\u0107e su bile drvene i zbijene jedna uz drugu", ["nije bilo ki\u0161e", "ljudi su palili vatre na ulici", "ku\u0107e su bile od kamena"], "Ku\u0107e su bile **od drva** i **zbijene jedna uz drugu**, pa se vatra brzo \u0161irila cijelim gradom."),
       trueFalse("Mnoge ku\u0107e u srednjovjekovnim gradovima bile su od drva.", true, "To\u010Dno. Drvene ku\u0107e zbijene jedna uz drugu lako su gorjele, pa su **po\u017Eari** bili velik problem.")
     ]),
-    fact("gradjani", [
+    fact2("gradjani", [
       choose("\u010Cime su se gra\u0111ani naj\u010De\u0161\u0107e bavili?", "trgovinom i obrtom", ["lovom i gozbama", "ratovanjem", "uzgojem stoke"], "Gra\u0111ani su se bavili **trgovinom i obrtom**."),
       choose("\u0160to se nalazilo u prizemlju ku\u0107e srednjovjekovnog gra\u0111anina?", "radnja ili du\u0107an", ["\u0161tala za stoku", "kapelica", "zatvor"], "Dolje je bio **du\u0107an ili radionica**, a gore, **na katu**, stanovala je obitelj.")
     ]),
-    fact("plemici", [
+    fact2("plemici", [
       choose("\u010Cime su se plemi\u0107i bavili u slobodno vrijeme?", "lovom i gozbama", ["radom u polju", "trgovinom na tr\u017Enici", "popravljanjem alata"], "Za zabavu su plemi\u0107i i\u0161li u **lov** i prire\u0111ivali velike **gozbe**."),
       choose("Tko je plemi\u0107e zabavljao na gozbama?", "putuju\u0107i zabavlja\u010Di", ["seljaci iz polja", "redovnici", "turski vojnici"], "Na gozbe su dolazili **putuju\u0107i zabavlja\u010Di** koji su pjevali pjesme o ljubavi i juna\u010Dkim djelima."),
       choose("Kakav je bio odnos plemi\u0107a i vladara?", "dobar, zajedno su upravljali dr\u017Eavom", ["vladar ih nije poznavao", "stalno su se borili protiv njega", "nisu smjeli s njim razgovarati"], "Plemi\u0107i su bili **bliski s vladarom** i zajedno s njim upravljali dr\u017Eavom.")
     ]),
-    fact("utvrda", [
+    fact2("utvrda", [
       choose("Gdje su plemi\u0107i obi\u010Dno \u017Eivjeli?", "u utvrdama na vrhu brda", ["u seoskim ku\u0107ama", "u gradskim du\u0107anima", "u mlinovima"], "Plemi\u0107i su \u017Eivjeli u **utvrdama na vrhu brda**, a obitelj je stanovala u glavnoj kuli."),
       choose("Za\u0161to su prostorije u utvrdi bile tamne i hladne?", "kroz male prozore ulazilo je malo svjetla, a kamina jo\u0161 nije bilo", ["zidovi su bili od drva", "nisu imali vrata", "utvrde su bile pod zemljom"], "Kroz **male prozore** ulazilo je malo svjetla, a toplinu su **kamini** po\u010Deli davati tek kasnije."),
       choose("Za \u0161to je slu\u017Eila glavna dvorana u plemi\u0107evu stanu?", "za gozbe, zabave, primanje gostiju i sastanke", ["za spremanje \u017Eita", "za dr\u017Eanje stoke", "za kovanje alata"], "**Glavna dvorana** bila je mjesto za gozbe i zabave, za do\u010Deke gostiju, a tu su se plemi\u0107i i sastajali.")
     ]),
-    fact("rat", [
+    fact2("rat", [
       choose("Koja je bila jedna od glavnih obveza plemi\u0107a?", "pomo\u0107i vladaru u ratu", ["obra\u0111ivati polje", "graditi seoske ku\u0107e", "prodavati na tr\u017Enici"], "Kad bi vladar ratovao, plemi\u0107 je morao i\u0107i s njim u boj. Zato mu je trebala dobra i skupa **ratna oprema**."),
       choose("Za\u0161to je plemi\u0107 morao imati skupu i kvalitetnu ratnu opremu?", "da bude za\u0161ti\u0107en kad poma\u017Ee vladaru u ratu", ["da lak\u0161e ja\u0161e konja", "da ga seljaci ne prepoznaju", "jer ju je dobio od Turaka"], "Plemi\u0107 je morao **pomagati vladaru u ratu**, pa mu je trebala dobra oprema da bude \u0161to bolje **za\u0161ti\u0107en** u borbi.")
     ]),
-    fact("usporedi", [
+    fact2("usporedi", [
       choose("\u0160to je bio najve\u0107i problem seljaka?", "glad", ["po\u017Eari u gradu", "previ\u0161e gozbi", "skupa ratna oprema"], "Na selu je zbog malih uroda nedostajalo hrane, pa je bilo **gladi**. U gradu su problem bile **zarazne bolesti**."),
       choose("\u0160to je bio veliki problem u srednjovjekovnim gradovima?", "zarazne bolesti", ["glad zbog slabog uroda", "premalo crkava", "previ\u0161e lova"], "U gradovima su se zbog prljav\u0161tine \u0161irile **zarazne bolesti**, a drvene ku\u0107e \u010Desto su gorjele.")
     ])
@@ -1891,6 +2301,7 @@ var UNITS = [
   { id: "brojevi-do-milijun", grade: 4, title: "Brojevi do milijun", topics: [dek, rijeci, mv, usp, niz] },
   { id: "zadatci-rijecima", grade: 4, title: "Zadatci rije\u010Dima", topics: [zbr, odu, raz, nep, dva] },
   { id: "pisano-zbrajanje-oduzimanje", grade: 4, title: "Pisano zbrajanje i oduzimanje", topics: [pzb, poo, veza, jed, nej] },
+  { id: "podatci-i-vjerojatnost", grade: 4, title: "Podatci i vjerojatnost", topics: [tab, gra, vje, vrj] },
   // Priroda i društvo
   { id: "proslost-moje-domovine", grade: 4, title: "Pro\u0161lost moje domovine", topics: [dom, kra, eur, svj] }
 ];
@@ -2138,7 +2549,23 @@ function diagnose(q, r) {
     const d = q.written ? writtenMistake(q.written, n, k) : relMistake(q.rel, n, k);
     if (d) return d;
   }
-  return n !== null && k !== null ? numberMistake(q, n, k) : null;
+  if (n !== null && k !== null) return dataMistake(q, n, k) ?? numberMistake(q, n, k);
+  return null;
+}
+function dataMistake(q, n, k) {
+  const v = q.visual;
+  if (k === n || v?.type !== "dataTable" && v?.type !== "bars") return null;
+  const out = (id, title, text) => ({ id, title, text, marks: [] });
+  if (v.type === "bars" && q.look === void 0) return k === 2 * n ? out("betweenLines", "Izme\u0111u dva broja su dva razmaka.", `Brojevi na osi stoje uz svaku drugu crtu. Od 0 do ${fmt(k)} su **2 razmaka**, pa jedan vrijedi **${fmt(n)}**.`) : null;
+  if (q.look === void 0) return null;
+  const items = v.type === "bars" ? v.bars : v.rows;
+  const want = items[q.look].label;
+  const other = items.find((x, i) => i !== q.look && x.value === k);
+  if (other) return out("otherRow", "Pro\u010Ditan je drugi podatak.", `Broj ${fmt(k)} pripada podatku \u201E${other.label}\u201D, a tra\u017Ei se \u201E${want}\u201D. Ondje je **${fmt(n)}**.`);
+  if (v.type !== "bars") return null;
+  if (v.step > 1 && k === n / v.step) return out("countedGaps", "Izbrojeni su razmaci.", `Stupac \u201E${want}\u201D visok je ${k}\xA0${k === 1 ? "razmak" : "razmaka"}, ali jedan razmak ne vrijedi 1, nego **${fmt(v.step)}**. Zato je to ${fmt(n)}.`);
+  if (Math.abs(k - n) <= v.step) return out("betweenLines", "Vrh stupca je na drugom mjestu.", `Stupac \u201E${want}\u201D zavr\u0161ava ${n % v.step ? `na pola puta izme\u0111u ${fmt(n - v.step / 2)} i ${fmt(n + v.step / 2)}` : `to\u010Dno na crti ${fmt(n)}`}. Jedan razmak vrijedi ${fmt(v.step)}.`);
+  return null;
 }
 var opWord = (op) => op === "+" ? "zbrojiti" : "oduzeti";
 function calcMistake(c, n, k) {
@@ -2508,6 +2935,46 @@ var REMINDERS = [
     example: `x + ${fmt(2300)} > ${fmt(5e3)}, granica je ${fmt(2700)}, pa je najmanji x = **${fmt(2701)}**`,
     tip: `Sam broj ${fmt(2700)} nije rje\u0161enje: ${fmt(2700)} + ${fmt(2300)} = ${fmt(5e3)}, a to nije ve\u0107e od ${fmt(5e3)}.`
   },
+  {
+    id: "tablica",
+    topic: "tab",
+    title: "Kako \u010Ditamo tablicu",
+    rule: "Prvo pro\u010Ditaj **naslov** i **zaglavlje**: govore \u0161to brojevi zna\u010De. Zatim na\u0111i **redak** koji se tra\u017Ei i pro\u010Ditaj broj u njemu.",
+    example: "Posu\u0111ene knjige: travanj **86**, svibanj **124**. U svibnju su posu\u0111ene **124** knjige.",
+    tip: "Prstom prati redak slijeva nadesno, da oko ne sko\u010Di u susjedni."
+  },
+  {
+    id: "tablicaRacun",
+    topic: "tab",
+    title: "Ra\u010Dunanje s podatcima",
+    rule: "**Koliko vi\u0161e?** Oduzmi manji broj od ve\u0107eg. **Koliko zajedno?** Zbroji. Ako nedostaje jedan broj, od **zbroja svih** oduzmi brojeve koje zna\u0161.",
+    example: `Travanj ${86}, svibanj ${124}: u svibnju je ${124} \u2212 ${86} = **${124 - 86}** vi\u0161e`,
+    tip: "Rije\u010D \u201Evi\u0161e\u201D u pitanju \u201Ekoliko vi\u0161e\u201D zna\u010Di oduzimanje, ne zbrajanje."
+  },
+  {
+    id: "grafikon",
+    topic: "gra",
+    title: "Kako \u010Ditamo stup\u010Dasti grafikon",
+    rule: "\u0160to je **stupac vi\u0161i**, to je broj ve\u0107i. Od **vrha stupca** pogledaj ravno ulijevo, do osi s brojevima. Prvo odredi koliko vrijedi **jedan razmak**.",
+    example: "Na osi pi\u0161e 0, 20, 40, a izme\u0111u su po 2 razmaka. Jedan razmak vrijedi 20 : 2 = **10**.",
+    tip: "Ako stupac zavr\u0161i na pola razmaka, uzmi broj to\u010Dno u sredini."
+  },
+  {
+    id: "sigurno",
+    topic: "vje",
+    title: "Sigurno, mogu\u0107e ili nemogu\u0107e",
+    rule: "**Siguran** doga\u0111aj mora se dogoditi. **Nemogu\u0107** doga\u0111aj ne mo\u017Ee se dogoditi. Ako se mo\u017Ee dogoditi, ali i ne mora, doga\u0111aj je **mogu\u0107, ali nije siguran**.",
+    example: "Igra\u0107a kocka (1 do 6): broj manji od 7 je **sigurno**, broj 4 je **mogu\u0107e**, broj 9 je **nemogu\u0107e**.",
+    tip: "Pitaj se: mora li se dogoditi? Ako ne mora, mo\u017Ee li se uop\u0107e dogoditi?"
+  },
+  {
+    id: "vjerojatnije",
+    topic: "vrj",
+    title: "\u0160to je vjerojatnije?",
+    rule: "**Prebroji**. Ono \u010Dega ima vi\u0161e, **vjerojatnije** je izvu\u0107i. Ono \u010Dega ima manje, **manje je vjerojatno**. Ako ih je jednako, **jednako je vjerojatno**.",
+    example: "U vre\u0107ici: 5 crvenih i 2 plave. **Vjerojatnije** je izvu\u0107i crvenu.",
+    tip: "Vjerojatnije ne zna\u010Di sigurno: i dalje mo\u017Ee\u0161 izvu\u0107i plavu."
+  },
   // Priroda i društvo: Prošlost moje domovine (one card per big idea of each lesson).
   {
     id: "pid-doseljenje",
@@ -2639,6 +3106,13 @@ var SKILL_REMINDER = {
   "jed:fixed-2": "slovoBroj",
   "jed:fixed-3": "slovoBroj",
   "jed:bothSides": "objeStrane",
+  "tab:read": "tablica",
+  "tab:extreme": "tablica",
+  "tab:rank": "tablica",
+  "tab:sentence": "tablica",
+  "tab:diff": "tablicaRacun",
+  "tab:both": "tablicaRacun",
+  "tab:missing": "tablicaRacun",
   "nej:cmpExpr": "usporediIzraze",
   "nej:fixed-1": "usporediIzraze",
   "nej:pickIneq": "nejednadzba",
@@ -2687,12 +3161,12 @@ function wordsSteps(n, toWords) {
     text: toWords ? `Tisu\u0107e (${Math.floor(n / 1e3)}) \u010Ditaju se \u201E${s.left}\u201D${s.right ? `, a ostatak (${pad3(n)}) \u201E${s.right}\u201D` : ""}. Zajedno: **${words(n)}**.` : `Rije\u010D \u201E${wordTokens(n).find((x) => THOUSAND.test(x))}\u201D je granica. Lijevo su tisu\u0107e, desno je ostatak.`,
     visual: { type: "wordSplit", ...s }
   };
-  const table = {
+  const table2 = {
     title: toWords ? "Podijeli broj na tisu\u0107e i ostatak." : "Upi\u0161i u tablicu. Prazno mjesto dobiva 0.",
     text: toWords ? `Zadnje tri znamenke su ostatak (${pad3(n)}), a sve lijevo od njih su tisu\u0107e (${Math.floor(n / 1e3)}).` : `\u201E${s.left}\u201D = ${fmt(Math.floor(n / 1e3))}, \u201E${s.right || "ni\u0161ta"}\u201D = ${pad3(n)}. Zajedno: **${fmt(n)}**.`,
     visual: pv(n)
   };
-  return toWords ? [table, split] : [split, table];
+  return toWords ? [table2, split] : [split, table2];
 }
 function compareSteps(q) {
   if (q.visual?.type !== "compare") return null;
@@ -2762,7 +3236,16 @@ Provjera: ${checkText(op, a, bb)}.`,
     ];
   }
   if (hs) {
-  } else if (q.topic === "rijeci" && n !== null) hs = wordsSteps(n, name === "numToTiles" || name === "pickWords");
+  } else if (q.visual?.type === "dataTable" && q.look !== void 0) hs = [
+    { title: "Na\u0111i pravi redak.", text: `Tra\u017Ei se podatak za \u201E${q.visual.rows[q.look].label}\u201D.`, visual: { ...q.visual, mark: q.look } },
+    { title: "Pro\u010Ditaj broj u tom retku.", text: q.solution.text }
+  ];
+  else if (q.visual?.type === "bars" && q.look !== void 0) hs = [
+    { title: "Koliko vrijedi jedan razmak?", text: `Od 0 do ${fmt(2 * q.visual.step)} su 2 razmaka, pa jedan razmak vrijedi **${fmt(q.visual.step)}**.` },
+    { title: "Pogledaj gdje zavr\u0161ava stupac.", text: q.solution.text, visual: { ...q.visual, mark: q.look } }
+  ];
+  else if (q.visual?.type === "bag") hs = [{ title: "Prebroji kuglice svake boje.", text: q.solution.text, visual: q.visual }];
+  else if (q.topic === "rijeci" && n !== null) hs = wordsSteps(n, name === "numToTiles" || name === "pickWords");
   else if (q.topic === "dek" && n !== null && name !== "decompose" && name !== "fillUnits")
     hs = [
       { title: "Upi\u0161i svaku jedinicu na njezino mjesto.", text: `${unitsTerms(n).join(" + ")}. Gdje nema ni\u010Dega, pi\u0161e se **0**.`, visual: pv(n) },
@@ -2929,6 +3412,7 @@ export {
   PLACE_VAL,
   REMINDERS,
   UNITS,
+  ballText,
   buildLesson,
   buildRound,
   calcText,
@@ -2969,4 +3453,4 @@ export {
   words,
   zeroy
 };
-/* body hash e56bf999f71501d4 */
+/* body hash d7f41843d70cf730 */

@@ -123,7 +123,7 @@ test('škola: svaki oblik zadatka i svaka slika rješivi su dodirima', async ({ 
   test.setTimeout(240000);
   await S.udiUHub(page);
   const slucajevi = [
-    [0, 'mc'], [0, 'order'], [0, 'tiles'], [0, 'pv'], [0, 'compare'], [0, 'numberLine'], [0, 'digitCards'], [0, 'placeCards'], [0, 'big'], [1, 'calc'], [2, 'compare'], [2, 'column']
+    [0, 'mc'], [0, 'order'], [0, 'tiles'], [0, 'pv'], [0, 'compare'], [0, 'numberLine'], [0, 'digitCards'], [0, 'placeCards'], [0, 'big'], [1, 'calc'], [2, 'compare'], [2, 'column'], [3, 'dataTable'], [3, 'bars'], [3, 'bag']
   ];
   for (const [jedinica, ima] of slucajevi) {
     const sjeme = await S.nadjiSjeme(page, { jedinica, n: 5, ima });
@@ -147,7 +147,7 @@ test('škola: svaki oblik zadatka i svaka slika rješivi su dodirima', async ({ 
 test('škola: treća jedinica „Pisano zbrajanje i oduzimanje" se otvara, runda se rješava, teorija je tu', async ({ page }) => {
   test.setTimeout(120000);
   await S.udiUHub(page);
-  await expect(page.locator('.vj-jedinica')).toHaveCount(3);
+  await expect(page.locator('.vj-jedinica')).toHaveCount(4);
   await expect(page.locator('[data-jedinica="pisano-zbrajanje-oduzimanje"] .vj-jedinica-ime')).toHaveText('Pisano zbrajanje i oduzimanje');
   const sjeme = await S.nadjiSjeme(page, { jedinica: 2, n: 5, ima: 'big' });
   expect(sjeme, 'nema runde s računom u prvih 500 sjemena').not.toBeNull();
@@ -482,4 +482,45 @@ test('škola: Priroda i društvo, runda iz Prošlosti moje domovine: točno, kri
   await expect(page.locator('.vj-oznaka-koraka')).toHaveText('Sad ti!');
   const sadTi = await page.locator('.vj-pitanje .vj-zadatak').first().textContent();
   expect(sadTi).not.toBe(prvo);
+});
+
+test('škola: „Podatci i vjerojatnost" — tablica, grafikon i vrećica stanu na najuži ekran i čitač ekrana dobiva podatke', async ({ page }) => {
+  test.setTimeout(120000);
+  await S.udiUHub(page);
+  for (const [vrsta, izbor] of [['dataTable', '.vj-tablica'], ['bars', '.vj-grafikon svg'], ['bag', '.vj-vrecica']]) {
+    const sjeme = await S.nadjiSjeme(page, { jedinica: 3, n: 5, ima: vrsta, prvih: 1 });
+    expect(sjeme, 'nema runde koja počinje s ' + vrsta).not.toBeNull();
+    await S.postaviSjeme(page, sjeme);
+    const plan = await S.planRunde(page, { jedinica: 3, n: 5, sjeme });
+    await page.locator('[data-jedinica="podatci-i-vjerojatnost"]').click();
+    const slika = page.locator('.vj-pitanje ' + izbor);
+    await expect(slika).toBeVisible();
+    if (vrsta === 'dataTable') await expect(slika.locator('tbody tr')).not.toHaveCount(0);
+    else await expect(slika).toHaveAttribute('aria-label', vrsta === 'bars' ? /: .+ \d+, .+ \d+/ : /^\d+ (crven|plav|zelen|žut)/);
+    // stilovi su stvarno u bundleu (bez njih je stupac crn, tablica bez crta, a kuglice slova bez kruga)
+    const stil = await slika.evaluate((e, v) => {
+      const c = (x) => getComputedStyle(x);
+      if (v === 'dataTable') return c(e.querySelector('td')).borderTopStyle;
+      if (v === 'bars') return c(e.querySelector('rect')).fill === 'rgb(0, 0, 0)' ? 'crno' : 'solid';
+      return c(e.firstElementChild).borderTopLeftRadius === '50%' ? 'solid' : 'bez kruga';
+    }, vrsta);
+    expect(stil, vrsta + ': stil nije učitan').toBe('solid');
+    for (const sirina of [375, 320]) {
+      await page.setViewportSize({ width: sirina, height: 667 });
+      const m = await slika.evaluate((e) => ({ klizac: document.documentElement.scrollWidth - document.documentElement.clientWidth, d: e.getBoundingClientRect().right }));
+      expect(m.klizac, vrsta + ' na ' + sirina + ': vodoravni klizač').toBeLessThanOrEqual(0);
+      expect(m.d, vrsta + ' na ' + sirina + ': izvan ekrana').toBeLessThanOrEqual(sirina);
+    }
+    // krivo → lekcija se otvori i dođe do „Sad ti!"
+    await S.unesi(page, plan[0], plan[0].kriv);
+    await page.getByRole('button', { name: 'Provjeri' }).click();
+    await expect(page.locator('.vj-povrat.je-netocno')).toBeVisible();
+    await page.getByRole('button', { name: 'Objasni mi' }).click();
+    let korak = 0;
+    while (!(await page.locator('.vj-pitanje').count()) && korak++ < 8) await page.locator('[data-lekcija-dalje]').click();
+    await expect(page.locator('.vj-oznaka-koraka')).toHaveText('Sad ti!');
+    await page.goto('/#/skola/4/matematika');
+    await page.reload();
+    await page.waitForSelector('.vj-jedinica');
+  }
 });
