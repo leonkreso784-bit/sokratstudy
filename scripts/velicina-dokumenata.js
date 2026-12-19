@@ -39,7 +39,7 @@ const AKTIVNI_PLAN = { prag: 12000, od: '2026-10-11', zasto: 'jedan spec za ono 
 const ARHITEKTURA = {
   od: '2026-10-11', zasto: 'KAKO je građeno — raste s kodom, ali svjesno',
   izmjereno: {
-    'ARCHITECTURE.md': 14273, 'BACKEND.md': 18265, 'CATALOG_ARCHITECTURE.md': 6032, 'CONTENT_SCHEMA.md': 13517,
+    'ARCHITECTURE.md': 14273, 'BACKEND.md': 18265, 'CATALOG_ARCHITECTURE.md': 6032, 'CONTENT_SCHEMA.md': 14200, // 2026-12-16: 13517 → 14200 za odjeljak „Škole — vježbanje" (ADR-049, novo polje content.practice)
     'EXERCISES_ENGINE.md': 37219, 'MCP.md': 12565, 'MCP_SECURITY.md': 29466,
   },
 };

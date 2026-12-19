@@ -24,7 +24,8 @@
   /** Decimalni broj po jeziku sučelja (×1,3 / ×1.3). */
   var dec = function (n, d) {
     var s = Number(n).toFixed(d == null ? 1 : d);
-    return (typeof window.getUiLang === 'function' && window.getUiLang() === 'hr') ? s.replace('.', ',') : s;
+    var l = typeof window.getUiLang === 'function' ? window.getUiLang() : 'en';
+    return (l === 'hr' || l === 'it' || l === 'de') ? s.replace('.', ',') : s;   // hr, it i de pišu decimalni zarez
   };
   var el = function (tag, cls, tekst) {
     var e = document.createElement(tag);
@@ -247,6 +248,12 @@
       var bazen = r[0];
       if (bazen.length < MIN_BAZEN) { crtajPremalo(sid, bazen.length); return; }
       var sjeme = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      // SAV ZA TESTOVE (kao `sokrat-vjezbaj-sjeme` u Skoli): sjeme iz sessionStorage daje isti tijek igre,
+      // pa mjera telefona (phone.spec ④) ne ovisi o tome koliko je dugo slucajno izvuceno pitanje.
+      try {
+        var zadano = Number(window.sessionStorage.getItem('sokrat-igra-sjeme'));
+        if (zadano > 0) sjeme = zadano >>> 0;
+      } catch (e) { /* privatni nacin */ }
       igra = { sid: sid, stanje: J.nova(), bazen: bazen, uIgri: {}, slucaj: J.rng(sjeme), pitanje: null };
       kamera = { x: karta.ruta[0].x, y: karta.ruta[0].y, zoom: ZOOM_PRATI, km: 0 };
       crtajKostur();
@@ -689,6 +696,12 @@
     else { izbor = { fakultet: null, program: null, godina: null, preskocen: false }; izborIzPredmeta(); crtajIzbor(); }
   }
   window.addEventListener('resize', function () { if (dom.svg && root && root.isConnected) { prilagodiVisinu(); osvjeziKartu(); } });
+  // Jezik promijenjen ili je lijeni paket (it/de) stigao: izbor se precrta iz stanja. Igra u tijeku se NE dira
+  // (precrtavanje bi pojelo pitanje i sat); novi jezik vrijedi od sljedećeg pitanja.
+  document.addEventListener('sokrat:lang', function () {
+    if (!root || !root.isConnected || !root.querySelector('.igra-izbor .igra-korak-naslov')) return;
+    crtajIzbor(root.contains(document.activeElement) ? 'naslov' : undefined);
+  });
   window.initIgra = initIgra;
   window.zaustaviIgru = ocisti;
 })();

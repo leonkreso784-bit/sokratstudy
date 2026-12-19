@@ -1,0 +1,56 @@
+appId: hr.seifert.sokrat
+---
+# M0 smoke (paths updated in M1 Task 2: Menze, X-ica, Obavijesti sit under Više): every screen renders, menus load, the X-ica login sheet opens on the real AAI page.
+- launchApp
+- tapOn:
+    text: "Cancel"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "screen-danas"
+    timeout: 30000
+- takeScreenshot: m0-01-danas
+# Tabs: Danas 12%, Uči 37%, Rokovi 62%, Više 87% (point taps; text taps hit section labels).
+- tapOn:
+    point: "87%,94%"
+- tapOn:
+    id: "vise-menze"
+- extendedWaitUntil:
+    visible:
+      id: "menu-41"
+    timeout: 30000
+- takeScreenshot: m0-02-menze
+- scroll
+- takeScreenshot: m0-03-menze-scrolled
+- back
+- tapOn:
+    id: "vise-xica"
+- extendedWaitUntil:
+    visible:
+      id: "xica-balance"
+    timeout: 15000
+- assertVisible:
+    id: "xica-balance"
+- takeScreenshot: m0-04-xica
+- tapOn:
+    id: "login-issp"
+- extendedWaitUntil:
+    visible:
+      id: "login-host"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: ".*aaiedu.hr.*"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: ".*(Korisni|Prijavi|oznaka|lozink).*"
+    timeout: 45000
+    optional: true
+- takeScreenshot: m0-05-login-sheet
+- tapOn:
+    id: "login-close"
+- back
+- tapOn:
+    id: "vise-obavijesti"
+- assertVisible:
+    id: "screen-obavijesti"
+- takeScreenshot: m0-06-obavijesti
