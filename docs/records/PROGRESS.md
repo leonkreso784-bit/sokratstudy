@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-16 — ROKOVI / MOJ STUDIJ / MERLIN (grana `feat/merlin-rokovi`)
+
+- Nova ruta `#/rokovi` (+ `/studij`, `/merlin`) za prijavljene: rokovi (Danas / Ovaj tjedan / Kasnije, zagrebačko vrijeme,
+  grupe i "Tvoj termin"), Moj studij i povezivanje Merlina (link kalendara, puni pristup uz `launch.php`). Ulaz je na
+  naslovnici samo za prijavljene (`#landingRokovi`). Podaci iz Sokratova API-ja (`/v1/merlin*`) s Supabase pristupnim
+  tokenom kao `Bearer`; `connect-src` u `vercel.json` dopunjen za `sokrat-api.sokrat-api.workers.dev`.
+- Paket `rokovi` u `js/loader.js`; čista jezgra `js/rokovi-jezgra.js` (unit: `tests/unit/rokovi-jezgra.test.js`);
+  sučelje `js/rokovi.js` + `css/rokovi.css`; `tests/rokovi.spec.js` (lažan Supabase i API, mjerač telefona 320/393/430).
+- `privacy.html`: nov odlomak "Merlin u oblaku" (HR i EN) uz obrađivače Cloudflare i Neon. **Pravni tekst čeka Leonov pregled.**
+
+---
+
 ## 2026-12-16 — MCP: `/.well-known` adrese za otkrivanje prijave (issue #58)
 
 - Izmjereno uživo: obje `/.well-known/oauth-protected-resource[/mcp]` adrese na `www` → **404**, a dokument postoji samo na
