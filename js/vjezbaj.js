@@ -147,6 +147,7 @@
     var p = el('p', 'vj-napomena');
     p.appendChild(document.createTextNode(tr('skola.noAccount') + ' '));
     var a = el('a', 'vj-veza', tr('skola.privacy'));
+    // Hrvatski blok samo za hrvatsko sučelje; en i it (bez talijanskog pravnog teksta) vode na engleski blok.
     a.href = 'privacy.html#' + (jezik() === 'hr' ? 'skola-hr' : 'skola');
     p.appendChild(a);
     return p;

@@ -114,6 +114,70 @@ if (fs.existsSync(DICT_PUT)) {
   console.log('[check:i18n] ⚠️ js/i18n.js ne postoji — presuda „ključ bez rječnika" preskočena.');
 }
 
+// ── Jezična polja rječnika (issue #65, ADR-050) ────────────────────────────────────────
+// `en` i `hr` su obvezni u JEZGRI (`js/i18n.js`). Dodatni jezici (`it`, `de`) žive u LIJENIM
+// PAKETIMA `js/i18n-<šifra>.js` (dovlače se tek na izbor korisnika) i NEOBVEZNI su po ključu:
+// ključ bez njih pada na engleski (`t()`). Pravila su tri:
+//   ① ključ u paketu koji NE POSTOJI u DICT-u jezgre = GREŠKA (paket ga tiho ignorira pa je to
+//     mrtav prijevod, najčešće tipfeler);
+//   ② vrijednost smije FALITI, ali ako postoji ne smije biti PRAZNA ni ne-niz (prazan niz =
+//     prazan ekran za korisnika tog jezika);
+//   ③ mjesta za vrijednosti `{x}` i oznake `<b>` ista kao u `en` (ili `hr`), bez crtica (— –).
+// Nepoznata šifra jezika (tipfeler `ti`, `iy`) je također nalaz, a jezgra smije nositi `it`/`de`
+// samo za ono što mora biti točno od prvog kadra (`topbar.langCode`). Ovo se NE broji u osnovicu:
+// dug ne postoji, pa nema što čuvati — svaki nalaz ruši odmah.
+const JEZICI_OBVEZNI = ['en', 'hr'];
+const JEZICI_NEOBVEZNI = ['it', 'de'];
+const nalaziJezika = [];
+let paketaPrijevoda = {};   // šifra → broj ključeva (ispis)
+if (fs.existsSync(DICT_PUT)) {
+  const izvor = fs.readFileSync(DICT_PUT, 'utf8');
+  const od = izvor.indexOf('const DICT = {');
+  const doKraja = izvor.indexOf('\n  };', od);
+  if (od >= 0 && doKraja > od) {
+    let rjecnik = null;
+    try { rjecnik = require('vm').runInNewContext('(' + izvor.slice(od + 'const DICT = '.length, doKraja + 4) + ')'); }
+    catch (e) { nalaziJezika.push('rječnik se ne da pročitati (' + e.message + ')'); }
+    rjecnik = rjecnik || {};
+    // Paketi: pročitaj svaki `js/i18n-<šifra>.js` kroz pješčanik s lažnim `SokratI18nPaket`.
+    const spojeno = {};   // ključ → { jezik: vrijednost } iz paketa
+    for (const j of JEZICI_NEOBVEZNI) {
+      const put = path.join(KORIJEN, 'js', 'i18n-' + j + '.js');
+      if (!fs.existsSync(put)) continue;
+      let uhvaceno = null;
+      try {
+        require('vm').runInNewContext(fs.readFileSync(put, 'utf8'), {
+          window: { SokratI18nPaket(l, r) { if (l === j) uhvaceno = r; } },
+        });
+      } catch (e) { nalaziJezika.push('js/i18n-' + j + '.js se ne da pročitati (' + e.message + ')'); }
+      if (!uhvaceno) { nalaziJezika.push('js/i18n-' + j + '.js ne zove window.SokratI18nPaket(\'' + j + '\', {…})'); continue; }
+      paketaPrijevoda[j] = Object.keys(uhvaceno).length;
+      for (const [kljuc, v] of Object.entries(uhvaceno)) {
+        if (!rjecnik[kljuc]) { nalaziJezika.push('js/i18n-' + j + '.js: ključ „' + kljuc + '" ne postoji u DICT-u jezgre (mrtav prijevod)'); continue; }
+        (spojeno[kljuc] = spojeno[kljuc] || {})[j] = v;
+      }
+    }
+    for (const [kljuc, unos] of Object.entries(rjecnik)) {
+      for (const j of JEZICI_OBVEZNI) {
+        if (typeof unos[j] !== 'string') nalaziJezika.push(kljuc + ': obvezni jezik „' + j + '" nije niz');
+      }
+      const svi = Object.assign({}, unos, spojeno[kljuc] || {});
+      for (const j of Object.keys(svi)) {
+        if (JEZICI_OBVEZNI.includes(j)) continue;
+        if (!JEZICI_NEOBVEZNI.includes(j)) nalaziJezika.push(kljuc + ': nepoznat jezik „' + j + '"');
+        else if (typeof svi[j] !== 'string' || svi[j].trim() === '') nalaziJezika.push(kljuc + ': „' + j + '" je prazan (smije faliti, ne smije biti prazan)');
+        else {
+          // Mjesta za vrijednosti `{x}` i oznake `<b>` moraju biti ista kao u `en` (ili `hr`: `year.ordinal`
+          // nosi `{ord}` samo u en); crtice (— –) se u it/de ne pišu, vidi docs/i18n/*-REVIEW.md.
+          const ocni = (str) => (str.match(/\{[A-Za-z0-9_]+\}|<\/?[a-zA-Z][^>]*>/g) || []).sort().join('|');
+          if (ocni(svi[j]) !== ocni(unos.en) && ocni(svi[j]) !== ocni(unos.hr)) nalaziJezika.push(kljuc + ': „' + j + '" ima druga mjesta za vrijednosti/oznake nego en');
+          if (/[\u2013\u2014]/.test(svi[j])) nalaziJezika.push(kljuc + ': „' + j + '" sadrži crticu (— ili –)');
+        }
+      }
+    }
+  }
+}
+
 // Kućni helperi „ključ (+ rezerva)" — IZMJERENO u js/ 2026-09-17 (F3/2 cigla 4b), ne po sjećanju:
 // `t` · `mt` (my-materials, mail-admin) · `tt` (sokrat-confirm) · `pt` (profile) · `at` (auth) ·
 // `ct` (image-crop) · `tr` (flashcards, fill-blanks, quiz, odjava, offline-store) · `T` (consent) ·
@@ -609,7 +673,7 @@ const htmlPutanje = fs.readdirSync(KORIJEN)
   .filter((f) => !fs.readFileSync(path.join(KORIJEN, f), 'utf8').includes(OZNAKA_GENERIRANO));
 const jsPutanje = jsDatoteke(path.join(KORIJEN, 'js'))
   .map((p) => path.relative(KORIJEN, p).replace(/\\/g, '/'))
-  .filter((p) => p !== 'js/i18n.js'); // rječnik sam sebe ne sudi
+  .filter((p) => p !== 'js/i18n.js' && !/^js\/i18n-[a-z]{2}\.js$/.test(p)); // rječnik (jezgra i lijeni paketi) sam sebe ne sudi
 
 /** @type {Array<{datoteka: string, redak: number, vrsta: string, tekst: string}>} */
 const nalazi = [];
@@ -634,11 +698,19 @@ for (const n of nalazi) poDatoteci[n.datoteka] = (poDatoteci[n.datoteka] || 0) +
 console.log('[check:i18n] dotaknuto: ' + htmlPutanje.length + ' html · ' + jsPutanje.length
   + ' js datoteka · ' + literalaUkupno + ' JS literala → ' + nalazi.length
   + ' nositelja teksta bez ključa u ' + Object.keys(poDatoteci).length + ' datoteka');
+console.log('[check:i18n] lijeni paketi jezika: ' + (Object.keys(paketaPrijevoda).map((j) => j + '=' + paketaPrijevoda[j]).join(' · ') || 'nema'));
 
 if (ISPISI_SVE) {
   for (const n of nalazi) {
     console.log('  ' + n.datoteka + ':' + n.redak + '  [' + n.vrsta + ']  "' + n.tekst + '"');
   }
+}
+
+if (nalaziJezika.length) {
+  console.error('\n[check:i18n] ✗ jezična polja rječnika (' + nalaziJezika.length + '):');
+  for (const n of nalaziJezika.slice(0, 20)) console.error('    ' + n);
+  if (nalaziJezika.length > 20) console.error('    … (' + (nalaziJezika.length - 20) + ' više)');
+  process.exit(1);
 }
 
 if (ZA_UPDATE) {

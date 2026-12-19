@@ -513,7 +513,7 @@ async function fillAiGrants() {
         return;
     }
 
-    const jezikDatuma = (typeof window.getUiLang === 'function' && window.getUiLang() === 'hr') ? 'hr-HR' : 'en-GB';
+    const jezikDatuma = ({ hr: 'hr-HR', it: 'it-IT', de: 'de-DE' })[typeof window.getUiLang === 'function' ? window.getUiLang() : ''] || 'en-GB';
     b.innerHTML = veze.map(function (g) {
         const k = (g && g.client) ? g.client : {};
         const ime = escapeHtmlProfile(k.name || pt('profile.aiUnnamed', 'Unnamed app'));
@@ -603,7 +603,7 @@ function renderProfilePage() {
 
     const created = user.created_at ? new Date(user.created_at) : null;
     // F3/2 cigla 4c: mjesec je bio engleski i na hrvatskom sučelju („Član od 9 July 2026").
-    const jezikDatuma = (typeof window.getUiLang === 'function' && window.getUiLang() === 'hr') ? 'hr-HR' : 'en-GB';
+    const jezikDatuma = ({ hr: 'hr-HR', it: 'it-IT', de: 'de-DE' })[typeof window.getUiLang === 'function' ? window.getUiLang() : ''] || 'en-GB';
     const memberSince = created
         ? created.toLocaleDateString(jezikDatuma, { day: 'numeric', month: 'long', year: 'numeric' })
         : '—';
