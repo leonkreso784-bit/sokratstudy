@@ -54,6 +54,7 @@ const NOT_IN_BUNDLE = {
   'css/tokens.css': 'tokeni — manifest ga uvozi prvi',
   'css/legal.css': 'contact/faq/privacy/terms ga učitavaju zasebno (ne uzimaju bundle)',
   'css/consent.css': 'consent banner — zaseban <link> u svakoj stranici',
+  'css/lang-picker.css': 'izbornik jezika — zaseban <link> (pravne stranice i odjava ne uzimaju bundle)',
   'css/tokens.static.css': 'GENERIRAN ovim skriptom (izvadak :root iz bundlea) — nije izvor; uvoz bi ga udvostručio',
 };
 

@@ -8,6 +8,7 @@
 // ovdje; raspored na 320/393/430 mjeri `tests/phone.spec.js` (ekrani `skola…`).
 const { test, expect } = require('@playwright/test');
 const S = require('./helpers/skola');
+const { odaberiJezik } = require('./helpers/jezik');
 
 test.beforeEach(async ({ page }) => { await S.pripremi(page); });
 
@@ -363,7 +364,7 @@ test('škola: engleski nikad ne dira zadatke, a sučelje se prebacuje bez gubitk
   await S.udiUHub(page);
   await page.locator('.vj-jedinica').first().click();
   const prompt = await page.locator('.vj-zadatak').first().textContent();
-  await page.locator('[data-action="toggleUiLang"]').click();
+  await odaberiJezik(page, '[data-action="toggleUiLang"]', 'en');
   await expect(page.locator('.vj-brojac')).toContainText('Task 1 of 5');
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
   expect(await page.locator('.vj-zadatak').first().textContent()).toBe(prompt);

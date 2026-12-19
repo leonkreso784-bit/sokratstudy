@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-17 — JEZICI › it/de kao lijeni paketi, samo na izbor (grana `fix/lanac-jezici`, PR #66, [ADR-050](DECISIONS.md))
+
+- Odluka (Leon, recenzija): uređaj `it`/`de` bez spremljenog izbora dobiva **engleski**; it/de samo kad ih korisnik izabere. Rječnici se ne šalju svakom posjetitelju.
+- `js/i18n.js` zadržava en+hr (202 KB → 125 KB sirovo); `it`/`de` su izvučeni u `js/i18n-it.js` / `js/i18n-de.js` (964 vrijednosti svaki + `topbar.langCode` ostaje u jezgri;
+  prije 965 it / 965 de, izmjereno kroz `vm` obje verzije). `i18n.js` ih dovlači dinamičkim `<script>` s istim `?v=` tokenom, pad = engleski bez petlje.
+- `boot.js`: bez izbora samo `hr` uređaj → `hr`, ostalo `en`. `check:i18n` čita pakete (ključ izvan DICT-a = pad), `check:budget` pada ako paket dospije na posjetiteljev put
+  (prvi kadar 188,8 → 164,2 KiB), `check:hover` sada čuva i `css/lang-picker.css` (hover bez prefiksa je bio nalaz, popravljeno).
+- `legal.lang` nabraja sva četiri jezika (bez njemačkog bio netočan); komentar u `js/video-player.js` ispravljen (glas ide po `<html lang>`, ne po jeziku gradiva).
+- `CLAUDE.md` vraćen ispod budžeta `check:docs` (redak o i18n skraćen na pointer).
+
+---
+
 ## 2026-12-16 — ŠKOLA › treća jedinica „Pisano zbrajanje i oduzimanje" (grana `feat/skola-pisano-zbrajanje`)
 
 - Motor: jedinica `pisano-zbrajanje-oduzimanje` (MAT OŠ A.4.2 i B.4.1), pet tema: `pzb` pisano zbrajanje, `poo` pisano oduzimanje (uklj. nule u
