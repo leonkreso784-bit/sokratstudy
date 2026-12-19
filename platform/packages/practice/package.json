@@ -1,0 +1,20 @@
+{
+  "name": "@sokrat/practice",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run && node build.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "build": "node build.mjs",
+    "build:check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
