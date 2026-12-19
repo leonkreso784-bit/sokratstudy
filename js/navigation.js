@@ -444,8 +444,16 @@ function syncSectionRoute(prethodnaSekcija) {
     if (AppState.nav.page !== 'study') return;
     const want = routeFor('study', {});
     if (!want || location.hash === want) return;
-    if (prethodnaSekcija === 'home' && AppState.nav.section !== 'home') gurniUnos(want);
-    else history.replaceState(history.state, '', want);
+    if (prethodnaSekcija === 'home' && AppState.nav.section !== 'home') {
+        gurniUnos(want, true);
+    } else if (AppState.nav.section === 'home' && history.state && history.state.sokratMod && dubinaPovijesti > 0) {
+        // Povratak na početnu iz unosa koji smo gurnuli pri ulasku u mod: vrati se KORAK NATRAG
+        // umjesto replaceState-a, inače povijest ima dva jednaka unosa početne (treba dva Natrag).
+        // `popstate` zatim zove `switchSection('home')`, a adresa je već jednaka → ništa se ne gura.
+        history.back();
+    } else {
+        history.replaceState(history.state, '', want);
+    }
 }
 
 /**
@@ -464,14 +472,15 @@ let zamijeniSljedeciUnos = false;
  * Zamjenom se dijete odbacuje, pa uzastopni „natrag" penje hijerarhiju do landinga, a
  * preglednikov „natrag" uredno izlazi onamo odakle je korisnik i došao.
  */
-function gurniUnos(url) {
+function gurniUnos(url, ulazUMod) {
     if (zamijeniSljedeciUnos) {
         zamijeniSljedeciUnos = false;
         history.replaceState({ sokratDubina: dubinaPovijesti }, '', url);
         return;
     }
     dubinaPovijesti += 1;
-    history.pushState({ sokratDubina: dubinaPovijesti }, '', url);
+    // `sokratMod` označava unos gurnut pri ulasku u mod lekcije (v. `syncSectionRoute`).
+    history.pushState(ulazUMod ? { sokratDubina: dubinaPovijesti, sokratMod: true } : { sokratDubina: dubinaPovijesti }, '', url);
 }
 
 /**

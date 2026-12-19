@@ -98,3 +98,21 @@ test('tabovi rade odmah i nakon Natrag; deep-link na mod ostaje u modu', async (
   await page.waitForFunction(() => AppState.nav.page === 'study' && AppState.nav.section === 'quiz', null, { timeout: 20000 });
   expect((await stanje(page)).hash).toBe('#/subject/' + PREDMET + '/' + lekcija + '/quiz');
 });
+
+test('tab „Početna" iz moda: JEDAN Natrag napušta lekciju, povijest ne raste', async ({ page }) => {
+  await udiULekciju(page);
+  const duljina0 = await page.evaluate(() => history.length);
+  await page.evaluate(() => document.querySelector('.study-nav-btn[data-section="quiz"]').click());
+  await page.waitForFunction(() => AppState.nav.section === 'quiz');
+  const duljinaMod = await page.evaluate(() => history.length);
+  expect(duljinaMod).toBe(duljina0 + 1);
+  await page.evaluate(() => document.querySelector('.study-nav-btn[data-section="home"]').click());
+  await page.waitForFunction(() => AppState.nav.section === 'home');
+  await page.waitForTimeout(300);
+  // Natrag je vratio KORAK (history.back), ne dodao unos.
+  expect(await page.evaluate(() => history.length)).toBe(duljinaMod);
+  expect((await stanje(page)).page).toBe('study');
+  await page.goBack();
+  await page.waitForFunction(() => AppState.nav.page !== 'study');
+  expect((await stanje(page)).page).not.toBe('study');
+});
