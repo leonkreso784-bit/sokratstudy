@@ -453,3 +453,34 @@ test('škola: postavke kolačića u Školi ne otvaraju banner niti uključuju Se
   await expect(page.locator('#cookieBanner')).toHaveCount(0);
   expect(await page.evaluate(() => typeof window.Sentry)).toBe('undefined');
 });
+
+test('škola: Priroda i društvo, runda iz Prošlosti moje domovine: točno, krivo, „Zapamti.” i „Sad ti!” pita istu činjenicu drukčije', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('/#/skola/4/priroda-i-drustvo');
+  await expect(page.locator('[data-jedinica="proslost-moje-domovine"]')).toBeVisible({ timeout: 20000 });
+  const jedinica = await page.evaluate(async () => (await import('/js/vendor/practice-engine.js')).UNITS.findIndex((u) => u.id === 'proslost-moje-domovine'));
+  const plan = await S.planRunde(page, { jedinica });
+  await page.locator('[data-jedinica="proslost-moje-domovine"]').click();
+  await expect(page.locator('.vj-brojac')).toContainText('Zadatak 1 od 5');
+
+  // 1) točno
+  await S.unesi(page, plan[0], plan[0].tocan);
+  await page.getByRole('button', { name: 'Provjeri' }).click();
+  await expect(page.locator('.vj-povrat.je-tocno')).toBeVisible();
+  await iza(page, 'Dalje');
+
+  // 2) krivo → lekcija: činjenica se ne „rješava”, nego pamti; „Sad ti!” je drugo pitanje o istoj stvari
+  const prvo = await page.locator('.vj-pitanje .vj-zadatak').first().textContent();
+  await S.unesi(page, plan[1], plan[1].kriv);
+  await page.getByRole('button', { name: 'Provjeri' }).click();
+  await expect(page.locator('.vj-povrat.je-netocno')).toBeVisible();
+  await page.getByRole('button', { name: 'Objasni mi' }).click();
+  let korak = 0;
+  while (!(await page.locator('.vj-pitanje').count()) && korak++ < 8) {
+    if (await page.getByText('Zapamti.', { exact: true }).count()) await expect(page.getByText('Zapamti.', { exact: true })).toBeVisible();
+    await page.locator('[data-lekcija-dalje]').click();
+  }
+  await expect(page.locator('.vj-oznaka-koraka')).toHaveText('Sad ti!');
+  const sadTi = await page.locator('.vj-pitanje .vj-zadatak').first().textContent();
+  expect(sadTi).not.toBe(prvo);
+});

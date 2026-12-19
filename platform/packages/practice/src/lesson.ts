@@ -187,13 +187,13 @@ export function howSteps(q: Question): LessonStep[] {
 
   if (!hs) {
     const t = q.solution.pvTable;
-    hs = [{ title: 'Ovako se rješava.', text: q.solution.text, ...(t ? { visual: pv(t.n, t.highlightZeros) } : {}) }];
+    hs = [{ title: q.variant !== undefined ? 'Zapamti.' : 'Ovako se rješava.', text: q.solution.text, ...(t ? { visual: pv(t.n, t.highlightZeros) } : {}) }];
   }
   return hs.map((h, i) => ({ kind: 'how', label: `Pravi način · korak ${i + 1} od ${hs!.length}`, ...h }));
 }
 
 const sameTask = (a: Question, b: Omit<Question, 'skill' | 'topic'>) =>
-  (a.n !== undefined && a.n === b.n) || JSON.stringify([a.body, a.visual]) === JSON.stringify([b.body, b.visual]);
+  (a.n !== undefined && a.n === b.n) || (a.variant !== undefined && a.variant === b.variant) || JSON.stringify([a.body, a.visual]) === JSON.stringify([b.body, b.visual]);
 
 /** A fresh task of the same kind, never the exact one the kid just got wrong. */
 export function similar(q: Question, rng: Rng): Question {

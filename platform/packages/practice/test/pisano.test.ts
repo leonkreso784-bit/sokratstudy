@@ -63,7 +63,7 @@ function collect(run: () => Generator<{ name: string; seed: number; q: Question 
 
 describe('the unit', () => {
   test('exists after the word problems, with five topics', () => {
-    expect(UNITS.map(u => u.id)).toEqual(['brojevi-do-milijun', 'zadatci-rijecima', 'pisano-zbrajanje-oduzimanje']);
+    expect(UNITS.map(u => u.id).slice(0, 3)).toEqual(['brojevi-do-milijun', 'zadatci-rijecima', 'pisano-zbrajanje-oduzimanje']);
     expect(unit).toMatchObject({ grade: 4, title: 'Pisano zbrajanje i oduzimanje' });
     expect(unit.topics.map(t => t.id)).toEqual(['pzb', 'poo', 'veza', 'jed', 'nej']);
   });
