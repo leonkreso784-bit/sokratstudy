@@ -51,7 +51,7 @@ const SokratStudio = (function () {
     });
   }
   function yearLabel(y) {
-    return (typeof getUiLang === 'function' && getUiLang() === 'hr') ? (y + '. godina') : ('Year ' + y);
+    return (typeof window.t === 'function') ? window.t('year.name').replace('{n}', y) : ('Year ' + y);
   }
   // learn-stanje kategorije: 'v2' (blocks) · 'v1' (content, bez blocks) · '' (nema learn)
   function learnKind(c) {

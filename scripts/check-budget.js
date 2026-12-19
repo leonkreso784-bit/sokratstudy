@@ -117,6 +117,19 @@ if (uljezi.length) {
   console.log('✅ sastav: nijedna editorska datoteka nije na posjetiteljevu putu.');
 }
 
+// ①b LIJENI JEZICI (ADR-050): paketi `js/i18n-<šifra>.js` (it, de) stižu SAMO kad ih korisnik izabere,
+// kroz `js/i18n.js` — nikad u markupu ni u paketu loadera. Tvrdnja o SASTAVU, ista vrste kao ①:
+// brojka bi se mogla ispuniti i s paketom na putu (npr. nakon sljedećeg smanjenja), a to je baš
+// onaj kvar zbog kojeg su paketi izvučeni (+30 KiB gzip svakom posjetitelju).
+const jezicniPaketi = [...posjetitelj, ...lijeno].filter((f) => /^js\/i18n-[a-z]{2}\.js$/.test(f));
+if (jezicniPaketi.length) {
+  pao = true;
+  console.error('❌ JEZIČNI PAKETI SU NA POSJETITELJEVU PUTU (' + jezicniPaketi.length + '): ' + jezicniPaketi.join(', '));
+  console.error('   `js/i18n-it.js` / `js/i18n-de.js` dovlači samo `js/i18n.js`, i to na izričit izbor jezika.\n');
+} else {
+  console.log('✅ jezični paketi (it, de) nisu na posjetiteljevu putu.');
+}
+
 // ② TEŽINA — sudi PRVOM KADRU
 const prekoracenje = m.mrezom - BUDZET_KB * 1024;
 console.log('   PRVI KADAR: ' + m.koliko + ' skripti  ·  sirovo ' + kb(m.sirovo) + '  ·  mrežom (gzip) '

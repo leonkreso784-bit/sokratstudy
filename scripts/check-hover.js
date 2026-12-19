@@ -12,7 +12,7 @@
  *
  *   • `styles.bundle.css` — što god build ispusti, ovdje pada (drift ili buduća promjena
  *     builda koja zaboravi prolaz);
- *   • `css/legal.css` i `css/consent.css` — NISU u bundleu (zaseban `<link>`), pa ih build
+ *   • `css/legal.css`, `css/consent.css` i `css/lang-picker.css` — NISU u bundleu (zaseban `<link>`), pa ih build
  *     ne dira; ondje je omot RUČAN i ovo je jedino što ga čuva.
  *
  * ── ② MIŠ (F1/8 ②) ──────────────────────────────────────────────────────────────
@@ -44,6 +44,8 @@ const DATOTEKE = [
   { rel: 'styles.bundle.css', naoruzan: true },
   { rel: path.join('css', 'legal.css'), naoruzan: false },
   { rel: path.join('css', 'consent.css'), naoruzan: true },
+  // Izbornik jezika: zaseban `<link>` (nije u bundleu), a živi i u aplikaciji s ruterom → i prefiks (②).
+  { rel: path.join('css', 'lang-picker.css'), naoruzan: true },
 ];
 
 let pao = 0;

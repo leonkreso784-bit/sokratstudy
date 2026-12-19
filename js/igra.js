@@ -24,7 +24,8 @@
   /** Decimalni broj po jeziku sučelja (×1,3 / ×1.3). */
   var dec = function (n, d) {
     var s = Number(n).toFixed(d == null ? 1 : d);
-    return (typeof window.getUiLang === 'function' && window.getUiLang() === 'hr') ? s.replace('.', ',') : s;
+    var l = typeof window.getUiLang === 'function' ? window.getUiLang() : 'en';
+    return (l === 'hr' || l === 'it' || l === 'de') ? s.replace('.', ',') : s;   // hr, it i de pišu decimalni zarez
   };
   var el = function (tag, cls, tekst) {
     var e = document.createElement(tag);
@@ -695,6 +696,12 @@
     else { izbor = { fakultet: null, program: null, godina: null, preskocen: false }; izborIzPredmeta(); crtajIzbor(); }
   }
   window.addEventListener('resize', function () { if (dom.svg && root && root.isConnected) { prilagodiVisinu(); osvjeziKartu(); } });
+  // Jezik promijenjen ili je lijeni paket (it/de) stigao: izbor se precrta iz stanja. Igra u tijeku se NE dira
+  // (precrtavanje bi pojelo pitanje i sat); novi jezik vrijedi od sljedećeg pitanja.
+  document.addEventListener('sokrat:lang', function () {
+    if (!root || !root.isConnected || !root.querySelector('.igra-izbor .igra-korak-naslov')) return;
+    crtajIzbor(root.contains(document.activeElement) ? 'naslov' : undefined);
+  });
   window.initIgra = initIgra;
   window.zaustaviIgru = ocisti;
 })();
