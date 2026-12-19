@@ -17,7 +17,8 @@
   window.__beMedia = function (core) {
     const esc = core.esc;
     const preview = core.preview;                          // JEDAN renderer (sigurnosna granica) iz jezgre
-    const t = core.t;
+    // bez prijevoda (npr. test zove __beMedia bez `t`) vrati izvorni tekst, umjesto TypeError na putu greške
+    const t = typeof core.t === 'function' ? core.t : function (key, fb) { return fb; };
 
     // ── ne-tekstualni (media) blok: plain-text pomoćnik + polja-forma (U8.5) ──
     function inlineToPlain(inline) {                        // inline (string/runs) → plain string za <input>

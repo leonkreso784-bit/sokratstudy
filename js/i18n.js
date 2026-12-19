@@ -928,7 +928,7 @@
     'studio.block.video.placeholder': { en: 'Paste YouTube link or ID ↓', hr: 'Zalijepi YouTube link ili ID ↓' },
     'studio.block.video.url': { en: 'YouTube link or ID (e.g. youtu.be/abc123)', hr: 'YouTube link ili ID (npr. youtu.be/abc123)' },
     'studio.block.formula.placeholder': { en: 'LaTeX (e.g. E = mc^2)', hr: 'LaTeX (npr. E = mc^2)' },
-    'studio.block.formula.fallbackPlaceholder': { en: 'LaTeX (e.g. E = mc^2 · fraction)', hr: 'LaTeX (npr. E = mc^2  ·  \\frac{a}{b})' },
+    'studio.block.formula.fallbackPlaceholder': { en: 'LaTeX (e.g. E = mc^2  ·  \\frac{a}{b})', hr: 'LaTeX (npr. E = mc^2  ·  \\frac{a}{b})' },
     'studio.block.formula.empty': { en: 'Enter LaTeX formula ↓', hr: 'Upiši LaTeX formulu ↓' },
     'studio.block.formula.display': { en: 'Display as a centered block (turn off for an inline formula)', hr: 'Veliki blok (centrirano) — isključi za formulu u redu s tekstom' },
     'studio.block.table.empty': { en: 'Fill in table cells ↓', hr: 'Ispuni ćelije tablice ↓' },
