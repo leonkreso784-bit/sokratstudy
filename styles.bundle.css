@@ -12638,6 +12638,98 @@ a.browse-card[data-skola-ulaz] {
   fill: var(--color-brand-ink);
   font-weight: 800;
 }
+.vj-tablica {
+  align-self: center;
+  width: 100%;
+  max-width: 420px;
+  border-collapse: collapse;
+  font-size: 18px;
+}
+.vj-tablica caption, .vj-grafikon figcaption {
+  padding-bottom: 8px;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--color-ink-0);
+}
+.vj-tablica th, .vj-tablica td {
+  padding: 8px 12px;
+  border: 1.5px solid var(--color-line-strong);
+  background: var(--color-surface-1);
+  color: var(--color-ink-0);
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.vj-tablica thead th {
+  background: var(--color-surface-2);
+  font-size: 15px;
+  font-weight: 800;
+}
+.vj-tablica td, .vj-tablica thead th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.vj-tablica td {
+  font-weight: 800;
+}
+.vj-tablica .je-oznaceno > *, .vj-tablica td.je-nepoznato {
+  background: var(--color-mark);
+}
+.vj-grafikon {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.vj-grafikon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.vj-grafikon-crta {
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+}
+.vj-grafikon-os {
+  stroke: var(--color-ink-0);
+  stroke-width: 2.5;
+}
+.vj-grafikon-broj, .vj-grafikon-ime {
+  fill: var(--color-ink-0);
+  font-size: 14px;
+  font-weight: 700;
+}
+.vj-grafikon-stupac {
+  fill: var(--color-brand-500);
+}
+.vj-grafikon-stupac.je-oznaceno {
+  stroke: var(--color-ink-0);
+  stroke-width: 3;
+}
+.vj-vrecica {
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  padding: 16px;
+  border: 2.5px solid var(--color-line-strong);
+  border-radius: 18px 18px 44px 44px;
+  background: var(--color-surface-1);
+}
+.vj-kuglica {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-ink-0);
+  font-size: 17px;
+  font-weight: 800;
+}
 .vj-rastav {
   display: flex;
   flex-direction: column;

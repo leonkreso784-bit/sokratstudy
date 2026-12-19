@@ -3,7 +3,9 @@
 export type TopicId = 'dek' | 'rijeci' | 'mv' | 'usp' | 'niz' | 'zbr' | 'odu' | 'raz' | 'nep' | 'dva'
   | 'pzb' | 'poo' | 'veza' | 'jed' | 'nej'
   /** Priroda i društvo, Prošlost moje domovine: the four lessons. */
-  | 'dom' | 'kra' | 'eur' | 'svj';
+  | 'dom' | 'kra' | 'eur' | 'svj'
+  /** Podatci i vjerojatnost. */
+  | 'tab' | 'gra' | 'vje' | 'vrj';
 
 /** The calculation behind a word problem: nums[0] op[0] nums[1] op[1] nums[2] … */
 export interface Calc {
@@ -29,7 +31,15 @@ export interface Written { op: '+' | '-'; a: number; b: number }
  */
 export interface Rel { kind: 'add' | 'minuend' | 'subtrahend' | 'min' | 'max'; a: number; b: number }
 
+/** A two-column table; a `null` value is the missing one, drawn as "?". `mark` = the row to highlight (lesson). */
+export interface TableVisual { type: 'dataTable'; title: string; head: [string, string]; rows: { label: string; value: number | null }[]; mark?: number }
+/** A bar chart: an axis from 0 to `steps` × `step` with a line per step and a number on every SECOND line. `mark` = the bar to highlight. */
+export interface BarsVisual { type: 'bars'; title: string; step: number; steps: number; bars: { label: string; value: number }[]; mark?: number }
+export type BallColor = 'crvena' | 'plava' | 'zelena' | 'žuta';
+export interface BagVisual { type: 'bag'; balls: { color: BallColor; count: number }[] }
+
 export type Visual =
+  | TableVisual | BarsVisual | BagVisual
   | { type: 'big'; text: string; words?: boolean }
   | { type: 'placeCards'; values: number[] }
   | { type: 'digitCards'; digits: number[] }
@@ -74,6 +84,8 @@ export interface Question {
   calc?: Calc;
   written?: Written;
   rel?: Rel;
+  /** Reading a table or a chart: the index of the row or bar the task asks about. */
+  look?: number;
   /** Fact questions: which way of asking the fact this is, so "Sad ti!" asks it another way. */
   variant?: number;
   /** Set on a review question: the id of the old mistake it brings back. */

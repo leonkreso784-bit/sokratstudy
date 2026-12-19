@@ -9,3 +9,4 @@ export * from './theory';
 export * from './lesson';
 export * from './progress';
 export { calcValue, calcText } from './topics/zadatci';
+export { ballText } from './topics/vjerojatnost';
