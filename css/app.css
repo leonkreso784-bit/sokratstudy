@@ -122,6 +122,8 @@
 @import "./math.css";
 @import "./igra.css";
 @import "./rokovi.css";
+/* ŠKOLA › VJEŽBAJ: dječje područje bez računa (js/vjezbaj.js). */
+@import "./skola.css";
 
 /* F1/7 ② · `?bez=…` prekidači za mjerenje na PRAVOM uređaju (zabrane s namjernim `!important`,
    inertne bez atributa `data-bez`). ZADNJI među našim modulima: mora pobijediti sve iznad. */
@@ -138,6 +140,8 @@
    `check:tailwind` od T6 traži `@source` za svaku stranicu koja bundle učitava. */
 @source "../editor.html";
 @source "../js";
+/* Generirani motor vježbi (js/vendor/practice-engine.js) je kod i hrvatski tekst, ne markup: ne skenira se za klase. */
+@source not "../js/vendor";
 
 /* ── POPIS ISKLJUČENIH IMENA ──────────────────────────────────────────
    Tailwind skenira izvor KAO TEKST, pa iz `class="modes-grid"` izvuče kandidat `grid`,

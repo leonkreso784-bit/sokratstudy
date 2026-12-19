@@ -44,6 +44,7 @@ test(`every generator is sane over ${SEEDS} seeds`, () => {
         if (!check(q, correctResponse(q))) fail(where, 'correctResponse not accepted');
         const texts = [q.prompt, q.solution.text, q.solution.tip ?? '', ...(b.kind === 'mc' ? b.options : [])];
         if (texts.some(t => /<\/?[a-z]|&[a-z]+;/i.test(t))) fail(where, 'HTML in text');
+        if ([...texts, q.visual?.type === 'big' ? q.visual.text : ''].some(t => /undefined|NaN|Infinity|\[object/.test(t))) fail(where, 'undefined/NaN in text');
         if (texts.some(t => (t.match(/\*\*/g) ?? []).length % 2)) fail(where, 'unbalanced **');
         const shown = [...texts, q.visual?.type === 'big' ? q.visual.text : '', q.visual?.type === 'compare' ? q.visual.left + q.visual.right : '',
           ...(b.kind === 'blanks' ? b.parts.filter((p): p is string => p !== null) : [])];

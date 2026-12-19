@@ -5,6 +5,31 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-16 — ŠKOLA › treća jedinica „Pisano zbrajanje i oduzimanje" (grana `feat/skola-pisano-zbrajanje`)
+
+- Motor: jedinica `pisano-zbrajanje-oduzimanje` (MAT OŠ A.4.2 i B.4.1), pet tema: `pzb` pisano zbrajanje, `poo` pisano oduzimanje (uklj. nule u
+  umanjeniku), `veza` veza zbrajanja i oduzimanja (nepoznati član, provjera), `jed` nepoznati broj u jednakosti (slovo kao broj), `nej` nejednakosti.
+  Izvor: `src/topics/pisano.ts`, `src/topics/jednakost.ts`, `src/written.ts` (stupci, prijenos/posudba, opis po stupcima); `Question` dobiva
+  `written` i `rel` da dijagnoza i lekcija vide račun. Novi nazivi greške: prijenos, posudba, posudba preko nule, manja od veće, granica.
+- Svaki odgovor se izračuna iz operanada. `test/pisano.test.ts` (3000 sjemena po generatoru) čita zadatak natrag IZ TEKSTA i ponovno ga računa
+  neovisnim kodom; fuzz provjerava i „undefined/NaN". Račun je jedan veliki redak (`big`); stupčani prikaz za pitanje traži novu `Visual` + CSS (lekcija ga već ima).
+- Katalog: jedinica dodana u `content.practice.units`; `tests/skola.spec.js` dobiva test treće jedinice i `compare` iz nje.
+
+---
+
+## 2026-12-16 — ŠKOLA › VJEŽBAJ (grana `feat/skola-vjezbaj`)
+
+- Osnovna škola dolazi na Sokrat bez računa: `#/skola` → razred → predmet → vježbanje (4. razred, Matematika). Zadatci, provjera, lekcija o
+  grešci i napredak su iz motora vježbi (`platform/packages/practice`, vitest u pnpm workspaceu), koji se esbuildom (točna verzija) pakira u
+  `js/vendor/practice-engine.js`; sučelje `js/vjezbaj.js` + `js/vjezbaj-jezgra.js` (lijepilo bez DOM-a) + `css/skola.css`, paket `vjezbaj`.
+- Katalog: zaseban ključ `schools[]` (ne `faculties`/`subjects`, jer ih dvadesetak potrošača čita kao špilove); `npm run verify` provjerava da svaka
+  `content.practice.units` jedinica postoji u vendoranom motoru. Brana `npm run check:practice` (node-only hash izvora u zaglavlju) je u preflightu i CI-ju.
+- Dječje područje: u traci nema „Sign in" ni „My materials" (`body.on-skola`), nikakav upis prema poslužitelju (test to mjeri), mete ≥ 48 px, bez
+  timera/ljestvice/chata. Ljepljiva je samo donja ploča s gumbom; brojčanik teče sa stranicom (ljepljiv brojčanik je padao na `phone.spec` ② i ④).
+- `privacy.html` §8a „Djeca i područje Škola" (HR+EN). **Pravni tekst čeka Leonov pregled.**
+
+---
+
 ## 2026-12-16 — ROKOVI / MOJ STUDIJ / MERLIN (grana `feat/merlin-rokovi`)
 
 - Nova ruta `#/rokovi` (+ `/studij`, `/merlin`) za prijavljene: rokovi (Danas / Ovaj tjedan / Kasnije, zagrebačko vrijeme,
