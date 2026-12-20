@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-20 — NAVIGACIJA › Natrag iz moda / kviz preživi Natrag+Naprijed (grana `fix/kviz-povijest`, issue #34)
+
+- Uzrok: `syncSectionRoute` je mod mijenjao `replaceState`-om, pa je unos lekcije bio JEDINI unos → Natrag je izlazio na naslovnicu; Naprijed je pozivao
+  `navigateTo('study')` koji lekciju učitava ispočetka (kviz resetiran).
+- Popravak (`js/navigation.js`): push samo pri prijelazu home → mod, inače replace (uz `history.state`); `applyRoute` za istu učitanu lekciju zove samo
+  `switchSection`; `navigateTo('study')` postavlja `nav.section` na `data.section || 'home'` (nije naslijeđen mod prošle lekcije). Pokušaj iz PR-a #40 (čuvar u
+  `switchSection`) NIJE preuzet: gutao je klikove na tabove dok se lekcija učitava.
+- Mjereno: `tests/kviz-povijest.spec.js` 4/4 zeleno; obrnuto (stari `navigation.js`) 4/4 pada.
+
+---
+
 ## 2026-12-17 — JEZICI › it/de kao lijeni paketi, samo na izbor (grana `fix/lanac-jezici`, PR #66, [ADR-050](DECISIONS.md))
 
 - Odluka (Leon, recenzija): uređaj `it`/`de` bez spremljenog izbora dobiva **engleski**; it/de samo kad ih korisnik izabere. Rječnici se ne šalju svakom posjetitelju.
