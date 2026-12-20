@@ -850,6 +850,12 @@ window.SokratAdmin.studioBridge = {
     return d;
   },
   nodeCtx: function () { return _nodeCtx; },
+  // Ima li čvor neobjavljen nacrt nad ovom bazom (autosave iz prije reloada)? Ne mijenja stanje.
+  hasNodeDraft: function (nodeId, data) {
+    if (!window.SokratDraft || typeof SokratDraft.peek !== 'function') return false;
+    const c = _nodeDraftCtx(nodeId, data);
+    return !!SokratDraft.peek(c.subjectId, c.lessonId, data || {});
+  },
   draft: function () { return _adminDraft(); },
   publish: function () { return _publishDraft(); },  // U4 publish_document RPC (atomično + base_version)
   discard: function () { return _discardDraft(); },

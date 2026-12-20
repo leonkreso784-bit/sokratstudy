@@ -237,6 +237,39 @@ test.describe('F3 — editor u čvoru (studioBridge → node_content)', () => {
     }
   });
 
+  test('reload: neobjavljen nacrt se vraća ravno u uređivanje (bez klika na Uredi); bez nacrta ostaje pregled', async ({ page }) => {
+    await openMaterials(page);
+    const id = await mkNode(page, null, 'study', 'F3 Reload');
+    try {
+      await page.evaluate(() => window.SokratMaterials.refresh());
+      const row = page.locator('#myMaterials .mm-row[data-mm-id="' + id + '"]');
+      await expect(row).toHaveCount(1, { timeout: 20000 });
+      await radnjaRetka(row, '[data-mm-open]');
+      await expect(page.locator('#editor-page')).toHaveClass(/active/, { timeout: 20000 });
+      await expect(page.locator('#editor-page .st-empty')).toBeVisible({ timeout: 20000 });
+
+      // bez nacrta: reload = isti read-only pregled
+      await page.reload();
+      await expect(page.locator('#editor-page .st-empty')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('#stEdit')).toBeVisible();
+      await expect(page.locator('#stDraftChip')).not.toHaveClass(/dirty/);
+
+      // nacrt: nova sekcija (neobjavljeno) → reload → odmah u uređivanju
+      await page.click('#stEdit');
+      await page.locator('#editor-page [data-st-addcat]').first().click();
+      await expect(page.locator('#editor-page .st-tabs')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('#stDraftChip')).toHaveClass(/dirty/);
+
+      await page.reload();
+      await expect(page.locator('#editor-page .st-tabs')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('#stDraftChip')).toHaveClass(/dirty/, { timeout: 20000 });
+      await expect(page.locator('#editor-page .st-empty')).toHaveCount(0);
+    } finally {
+      await page.evaluate((i) => { try { localStorage.removeItem('sokrat-draft:node:' + i + '::content'); } catch (e) { /* */ } }, id);
+      await rmNode(page, id);
+    }
+  });
+
   test('K3: druga sekcija dobiva NESUDARAJUĆI ključ', async ({ page }) => {
     await openMaterials(page);
     const id = await mkNode(page, null, 'study', 'F3 Dvije');
