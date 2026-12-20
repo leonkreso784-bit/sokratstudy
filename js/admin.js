@@ -493,9 +493,13 @@ async function _enterDraftMode() {
   // `create_node` svakom study-čvoru odmah upisuje redak s `{}` → redak UVIJEK postoji;
   // prazan payload je legitimno početno stanje (čvor bez sadržaja), ne greška.
   if (_nodeCtx) {
+    const nodeId = _nodeCtx.nodeId;
     try {
       const sel = await client.from('node_content').select('payload,version')
-        .eq('node_id', _nodeCtx.nodeId).single();
+        .eq('node_id', nodeId).single();
+      // Za vrijeme upita korisnik je mogao otvoriti DRUGI materijal ili već ući u uređivanje
+      // (automatski ulaz iz `loadNode` + klik na Uredi) → ne pali draft-mod nad krivim čvorom, ni dvaput.
+      if (_draftMode || !_nodeCtx || _nodeCtx.nodeId !== nodeId) return;
       if (sel.error || !sel.data) {
         if (typeof showToast === 'function') showToast(_adminT('admin.loadFail', 'Could not load content.'));
         return;
