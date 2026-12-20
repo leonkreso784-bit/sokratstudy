@@ -327,6 +327,18 @@
       return d;
     },
 
+    /**
+     * Postoji li neobjavljen autosave nad ISTOM bazom (otisak)? Samo čita — ne briše zapis i ne
+     * dira stanje (za razliku od `begin`). Vrati `{ops, savedAt}` ili null (nema ključa, nema
+     * opova, ili je baza drugačija). Služi da Studio nakon reloada sam uđe u uređivanje.
+     */
+    peek(subjectId, lessonId, data) {
+      const saved = _autosaveRead(subjectId, lessonId);
+      if (!saved || !saved.working || !Array.isArray(saved.ops) || !saved.ops.length) return null;
+      if (saved.baseFp !== _fp(data)) return null;
+      return { ops: saved.ops.slice(), savedAt: saved.savedAt || null };
+    },
+
     /** Aktivni draft ili null. */
     get(subjectId, lessonId) { return _drafts[_key(subjectId, lessonId)] || null; },
 

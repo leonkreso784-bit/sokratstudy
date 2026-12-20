@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-20 — STUDIO › nacrt preživi reload i otvara se u uređivanju (grana `fix/nacrt-reload`, issue #33)
+
+- Uzrok: nacrt živi samo u localStorageu, a `loadNode` je čitao samo `node_content` → `_draftMode=false` → „Ova skripta još nema sadržaja"; nacrt se vraćao tek klikom na Uredi.
+- Popravak: `SokratDraft.peek` (`js/draft-store.js`), `studioBridge.hasNodeDraft` (`js/admin.js`), u `loadNode` poslije `setNode` → `bridge().enter()` (`js/studio.js`).
+- Testovi: 4 unit testa za `peek`; authed `reload:` u `tests/node-editor.authed.spec.js` (obrnuta provjera: bez poziva pada).
+
+---
+
 ## 2026-12-20 — NAVIGACIJA › Natrag iz moda / kviz preživi Natrag+Naprijed (grana `fix/kviz-povijest`, issue #34)
 
 - Uzrok: `syncSectionRoute` je mod mijenjao `replaceState`-om, pa je unos lekcije bio JEDINI unos → Natrag je izlazio na naslovnicu; Naprijed je pozivao

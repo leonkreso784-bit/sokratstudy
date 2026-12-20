@@ -156,6 +156,31 @@ const V = 'te2M1';
   });
 }
 
+// ---- peek: čita autosave bez nuspojava ----
+{
+  const ls = fakeStorage();
+  const st = loadStore(ls);
+  st.begin(S, L, V, sampleData());
+  test('peek: nema ključa → null', () => {
+    assert.strictEqual(loadStore(fakeStorage()).peek(S, L, sampleData()), null);
+  });
+  test('peek: ključ postoji, ali ops prazni → null', () => {
+    assert.strictEqual(loadStore(ls).peek(S, L, sampleData()), null);
+  });
+  st.applyOp(S, L, { type: 'updateCard', catId: 'demand', id: 'aaa111', patch: { question: 'PEEK' } });
+  test('peek: isti otisak + ops → {ops, savedAt}; zapis ostaje', () => {
+    const p = loadStore(ls).peek(S, L, sampleData());
+    assert.ok(p && p.ops.length === 1 && p.savedAt);
+    assert.ok(ls.getItem('sokrat-draft:te2::first-midterm'), 'peek ne smije brisati');
+  });
+  test('peek: drugačiji otisak → null, ali zapis NIJE obrisan', () => {
+    const changed = sampleData();
+    changed.demand.flashcards[0].answer = 'drugo';
+    assert.strictEqual(loadStore(ls).peek(S, L, changed), null);
+    assert.ok(ls.getItem('sokrat-draft:te2::first-midterm'));
+  });
+}
+
 // ---- applyOpsTo (sibling-sync pri objavi) + null-briše-ključ ----
 
 {

@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **📝 RELOAD NE „GUBI" NACRT u Studiju (grana `fix/nacrt-reload`, 20.12., issue #33)** — osobni materijal s neobjavljenim nacrtom nakon reloada se otvara
+  ravno u uređivanju (chip `dirty`, kartica vidljiva, toast `admin.draftRestored`), bez klika na „Uredi". Novi `SokratDraft.peek` samo čita autosave (ne briše);
+  `studioBridge.hasNodeDraft` ga zove iz `loadNode`. Bez nacrta (ili kad se otisak baze razlikuje) ostaje read-only pregled. Katalog i `publish_document` nedirnuti.
+
 - **↩️ NATRAG usred kviza vodi na početnu lekcije, ne na naslovnicu (grana `fix/kviz-povijest`, 20.12., issue #34)** — ulazak u mod s početne
   stranice lekcije gura jedan unos u povijest (`syncSectionRoute(prethodnaSekcija)`), prebacivanje između modova ga samo zamjenjuje (i čuva `history.state`,
   inače bi se gubila `sokratDubina`). Natrag/Naprijed unutar već učitane lekcije samo prebacuje mod (`applyRoute` + `ucitanaLekcija`), pa `AppState.quiz`
