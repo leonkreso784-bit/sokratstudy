@@ -20,11 +20,11 @@
     <meta name="format-detection" content="telephone=no">
     
     <!-- Favicon & App Icons -->
-    <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=20261215034116">
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261215034116">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261215034116">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=20261215034116">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261215034116">
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg?v=20261220021404">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261220021404">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=20261220021404">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=20261220021404">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261220021404">
     <link rel="manifest" href="manifest.json">
     
     <!-- SEO & Social -->
@@ -114,7 +114,7 @@
     <!-- Preconnect for faster loading -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
-    <link rel="stylesheet" href="styles.bundle.css?v=20261215034116">
+    <link rel="stylesheet" href="styles.bundle.css?v=20261220021404">
 
     <!-- C2: GOOGLE FONTS SU OTIŠLI. Inter + Space Grotesk = 2 obitelji, 11 težina, dva
          `preconnect`-a i treći poslužitelj na kritičnom putu — a §7.1 ih je imenovao kao
@@ -138,10 +138,11 @@
     <!-- Learn styles are managed in css/learn.css to avoid inline conflicts on mobile. -->
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; analytics loads only after Accept) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261215034116">
+    <link rel="stylesheet" href="css/consent.css?v=20261220021404">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261220021404">
     <!-- Praćenje grešaka (Faza 2, 2E): učita se prije consent.js; consent-gated + no-op bez DSN-a. -->
-    <script src="js/monitoring.js?v=20261215034116" defer></script>
-    <script src="js/consent.js?v=20261215034116" defer></script>
+    <script src="js/monitoring.js?v=20261220021404" defer></script>
+    <script src="js/consent.js?v=20261220021404" defer></script>
 </head>
 <!-- ⚠️ `no-pathbar` STOJI U MARKUPU, NE ČEKA JS (CLS, 2026-08-24).
      `#landing-page` je u markupu već `active`, a landing NEMA drugi red trake — pa je `<body>`
@@ -156,9 +157,9 @@
 <!-- boot.js je SINKRON (bez defer) pa blokira parser i izvrši se prije prvog crtanja —
      isto jamstvo koje je davao inline blok koji je tu živio do D1 (CSP); zašto odluka
      mora pasti prije crtanja piše u js/boot.js. -->
-<script src="js/boot.js?v=20261215034116"></script>
+<script src="js/boot.js?v=20261220021404"></script>
 <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-<script src="js/no-zoom.js?v=20261215034116" defer></script>
+<script src="js/no-zoom.js?v=20261220021404" defer></script>
     
     <!-- ==================== LANDING PAGE ==================== -->
     <!-- ====================================================================
@@ -197,7 +198,7 @@
     <div class="chrome" id="chrome">
     <header class="topbar" id="top" role="banner">
         <a class="topbar-logo" href="#/" id="topbarHome" aria-label="Sokrat Study">
-            <img src="assets/logo.svg?v=20261215034116" alt="" class="logo-image">
+            <img src="assets/logo.svg?v=20261220021404" alt="" class="logo-image">
             <span class="logo-text">Sokrat Study</span>
         </a>
 
@@ -325,6 +326,46 @@
                     <span class="hero-ai-q" data-i18n="hero.ai.q">Use Claude or ChatGPT?</span>
                     <span class="hero-ai-a" data-i18n="hero.ai.a">Connect it — it builds the material from your notes.</span>
                 </button>
+
+                <!-- ══ 2c · IGRA (Leon, 15.12.: „mora biti na početnoj stranici Sokrata") ══════
+                     Igra „Od Lovrana do Dubrovnika" (plan/IGRA.md, ADR-048) je prvi društveni sloj,
+                     pa stoji odmah ispod vrata, ne u podnožju. Obična poveznica na `#/igra`: ruter je
+                     uhvati kroz `hashchange`, a paket `igra` stiže tek kad se otvori. -->
+                <a href="#/igra" class="hero-igra" id="landingIgra">
+                    <span class="hero-igra-ikona" aria-hidden="true"><i class="fas fa-route"></i></span>
+                    <span class="hero-igra-tekst">
+                        <span class="hero-igra-k" data-i18n="igra.kicker">Game · exam questions</span>
+                        <span class="hero-igra-t" data-i18n="igra.title">From Lovran to Dubrovnik</span>
+                        <span class="hero-igra-d" data-i18n="landing.igra.d">Answer exam questions and travel down the Croatian coast. Three lives, 20 seconds a question.</span>
+                    </span>
+                    <i class="fas fa-arrow-right hero-igra-strelica" aria-hidden="true"></i>
+                </a>
+
+                <!-- ══ 2d · ROKOVI (Merlin u oblaku) ══════════════════════════════════
+                     Ulaz za PRIJAVLJENE: `navigation.js` ga otkriva kad se pojavi korisnik. Obična
+                     poveznica na `#/rokovi`; paket `rokovi` stiže tek kad se otvori. -->
+                <a href="#/rokovi" class="hero-igra" id="landingRokovi" hidden>
+                    <span class="hero-igra-ikona" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
+                    <span class="hero-igra-tekst">
+                        <span class="hero-igra-k" data-i18n="rokovi.entry.k">Deadlines · My studies</span>
+                        <span class="hero-igra-t" data-i18n="rokovi.entry.t">Deadlines from Merlin</span>
+                        <span class="hero-igra-d" data-i18n="rokovi.entry.d">Your deadlines and courses on one page.</span>
+                    </span>
+                    <i class="fas fa-arrow-right hero-igra-strelica" aria-hidden="true"></i>
+                </a>
+
+                <!-- ══ 2e · ŠKOLA (osnovna škola, bez računa) ═══════════════════════════
+                     Obična poveznica na `#/skola`; paket `vjezbaj` stiže tek kad se otvori. Vidljiva svima,
+                     i gostima: dječje područje nikad ne traži prijavu (računi su samo od 16 godina). -->
+                <a href="#/skola" class="hero-igra" id="landingSkola">
+                    <span class="hero-igra-ikona" aria-hidden="true"><i class="fas fa-school"></i></span>
+                    <span class="hero-igra-tekst">
+                        <span class="hero-igra-k" data-i18n="skola.entry.k">School · practice</span>
+                        <span class="hero-igra-t" data-i18n="skola.entry.t">Primary school</span>
+                        <span class="hero-igra-d" data-i18n="skola.entry.d">Practise maths for 4th grade. No account needed.</span>
+                    </span>
+                    <i class="fas fa-arrow-right hero-igra-strelica" aria-hidden="true"></i>
+                </a>
 
                 <!-- ══ 3 · KATALOG ═════════════════════════════════════════
                      Namjerno PODREĐEN vratima: katalog je jedan izvor gradiva, ne ono
@@ -493,7 +534,7 @@
                 <div class="footer-cols">
                     <div class="footer-brand">
                         <div class="landing-logo">
-                            <img src="assets/logo.svg?v=20261215034116" alt="" class="logo-image">
+                            <img src="assets/logo.svg?v=20261220021404" alt="" class="logo-image">
                             <span class="logo-text">Sokrat Study</span>
                         </div>
                         <p data-i18n="footer.tagline">Write your own study material, or use one that's ready. Free for everyone.</p>
@@ -534,7 +575,7 @@
     <aside class="subjects-sidebar" id="subjectsSidebar">
         <div class="sidebar-header">
             <div class="sidebar-logo">
-                <div class="logo-wrapper"><img src="assets/logo.svg?v=20261215034116" alt="Sokrat Study" class="logo-image"></div>
+                <div class="logo-wrapper"><img src="assets/logo.svg?v=20261220021404" alt="Sokrat Study" class="logo-image"></div>
                 <span data-i18n="sidebar.choose">Choose Subject</span>
             </div>
             <button class="close-sidebar-btn" id="closeSidebar" aria-label="Close sidebar" data-i18n-aria="sidebar.close">
@@ -586,6 +627,24 @@
     </section>
 
     <!-- ==================== LESSONS PAGE ==================== -->
+    <!-- ==================== IGRA (plan/IGRA.md) ==================== -->
+    <!-- Sadržaj crta `js/igra.js` (paket `igra`); ovdje je samo korijen. -->
+    <section id="igra-page" class="igra-page">
+        <div id="igraRoot"></div>
+    </section>
+
+    <!-- ==================== ŠKOLA › VJEŽBAJ (osnovna škola, bez računa) ==================== -->
+    <!-- Sadržaj crta `js/vjezbaj.js` (paket `vjezbaj`); ovdje je samo korijen. Dječje područje: bez prijave. -->
+    <section id="skola-page" class="skola-page">
+        <div id="skolaRoot"></div>
+    </section>
+
+    <!-- ==================== ROKOVI / MOJ STUDIJ / MERLIN ==================== -->
+    <!-- Sadržaj crta `js/rokovi.js` (paket `rokovi`); ovdje je samo korijen. Samo za prijavljene. -->
+    <section id="rokovi-page" class="rokovi-page">
+        <div id="rokoviRoot"></div>
+    </section>
+
     <section id="lessons-page" class="lessons-page bg-surface-0">
         <!-- T2: `header.lessons-header` je OBRISAN jer je bio ČISTI duplikat — h1 je
              pisao točno ono što piše zadnja mrvica („Tourism Economics"), a stajao je
@@ -609,6 +668,7 @@
                      renderu lekcija. Prazna je u markupu jer stanje („skinuto?",
                      „koliko zauzima?") zna tek uređaj, ne poslužitelj. -->
                 <div id="offlineControl"></div>
+                <a id="igraUlaz" class="igra-ulaz" href="#/igra" hidden data-i18n="igra.play">Play: From Lovran to Dubrovnik</a>
             </div>
             <div class="lessons-grid grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3" id="lessonsGrid">
                 <!-- Lessons will be rendered dynamically -->
@@ -1227,7 +1287,7 @@
         <main class="about-content max-w-[600px] mx-auto">
             <h1 class="visually-hidden" data-i18n="about.title">About Sokrat Study</h1>
             <div class="about-hero-section text-center mb-8">
-                <div class="logo-wrapper logo-wrapper-large"><img src="assets/logo.svg?v=20261215034116" alt="Sokrat Study" class="logo-image"></div>
+                <div class="logo-wrapper logo-wrapper-large"><img src="assets/logo.svg?v=20261220021404" alt="Sokrat Study" class="logo-image"></div>
                 <p class="about-tagline" data-i18n="about.tagline">Study what is ready, or make your own</p>
 
                 <!-- ⚠️ IZLAZ. Izmjereno prije popravka: cijela stranica imala je TOČNO JEDNU
@@ -1383,38 +1443,38 @@
          (Blok B): loadSubjectContent() later becomes fetch('/api/subject/...'). -->
 
     <!-- Catalog: single source of truth for subjects (must load before js/config.js) -->
-    <script src="data/catalog.js?v=20261215034116"></script>
+    <script src="data/catalog.js?v=20261220021404"></script>
     <!-- Autogeneriran landing broj pitanja (npm run stats). Eager + sitan; čita ga renderLandingMeta(). -->
-    <script src="data/landing-stats.js?v=20261215034116"></script>
+    <script src="data/landing-stats.js?v=20261220021404"></script>
 
     <!-- App modules (split from app.js) -->
     <!-- T6: tema je izrezana iz init.js jer ju treba i editor.html, koji boot aplikacije NE ucitava. -->
-    <script src="js/theme.js?v=20261215034116"></script>
-    <script src="js/i18n.js?v=20261215034116"></script>
+    <script src="js/theme.js?v=20261220021404"></script>
+    <script src="js/i18n.js?v=20261220021404"></script>
     <!-- AppState (S3, Faza 2C): namespace runtime stanja — MORA prije config.js (grupe migriraju iz njega). -->
-    <script src="js/app-state.js?v=20261215034116"></script>
-    <script src="js/config.js?v=20261215034116"></script>
-    <script src="js/content-loader.js?v=20261215034116"></script>
+    <script src="js/app-state.js?v=20261220021404"></script>
+    <script src="js/config.js?v=20261220021404"></script>
+    <script src="js/content-loader.js?v=20261220021404"></script>
     <!-- ContentRepository (S1, Faza 2): jedinstveni šav za dohvat sadržaja (nakon catalog+config+loader). -->
-    <script src="js/content-repo.js?v=20261215034116"></script>
-    <script src="js/components/sokrat-toast.js?v=20261215034116"></script>
-    <script src="js/components/sokrat-modal.js?v=20261215034116"></script>
+    <script src="js/content-repo.js?v=20261220021404"></script>
+    <script src="js/components/sokrat-toast.js?v=20261220021404"></script>
+    <script src="js/components/sokrat-modal.js?v=20261220021404"></script>
     <!-- <sokrat-confirm> (2D.3) — nakon sokrat-modal.js (gradi se na njemu). -->
-    <script src="js/components/sokrat-confirm.js?v=20261215034116"></script>
-    <script src="js/utils.js?v=20261215034116"></script>
-    <script src="js/storage.js?v=20261215034116"></script>
-    <script src="js/analytics.js?v=20261215034116"></script>
+    <script src="js/components/sokrat-confirm.js?v=20261220021404"></script>
+    <script src="js/utils.js?v=20261220021404"></script>
+    <script src="js/storage.js?v=20261220021404"></script>
+    <script src="js/analytics.js?v=20261220021404"></script>
     <!-- UČITAVANJE PO RUTI: `js/loader.js` mora prije `navigation.js` i `auth.js` (oba traže
          pakete). Iz markupa su OTIŠLI: načini učenja (math · blocks-renderer · flashcards ·
          quiz · fill-blanks · learn · progress), slijepa karta, vježbe, polica (offline-store),
          slike osobnog gradiva, „Moji materijali", profil, otkrivanje admina i sinkronizacija
          napretka. Svaki od njih stiže na svom događaju — otvorena lekcija, otvoren tab,
          otvoren profil, prijava. Popis paketa i obrazloženje reza: `js/loader.js`. -->
-    <script src="js/loader.js?v=20261215034116"></script>
-    <script src="js/navigation.js?v=20261215034116"></script>
-    <script src="js/auth.js?v=20261215034116"></script>
-    <script src="js/init.js?v=20261215034116"></script>
+    <script src="js/loader.js?v=20261220021404"></script>
+    <script src="js/navigation.js?v=20261220021404"></script>
+    <script src="js/auth.js?v=20261220021404"></script>
+    <script src="js/init.js?v=20261220021404"></script>
     <!-- Service Worker (F3 3A): offline app-shell; registrira se na load, fail-safe. -->
-    <script src="js/sw-register.js?v=20261215034116" defer></script>
+    <script src="js/sw-register.js?v=20261220021404" defer></script>
 </body>
 </html>

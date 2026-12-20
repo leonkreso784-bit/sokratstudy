@@ -1,6 +1,6 @@
 # VIDEO — kratki edukativni videi iz gradiva, u feedu
 
-**Status:** 🟩 AKTIVAN · **Otvoren:** 2026-12-06 (Leon: *„usporedo s HotelixSimom, zamrzni završnicu, pilot
+**Status:** ⏸️ PAUZIRAN (2026-12-14, [ADR-048](../records/DECISIONS.md#adr-048); aktivan je [IGRA.md](./IGRA.md)) · **Otvoren:** 2026-12-06 (Leon: *„usporedo s HotelixSimom, zamrzni završnicu, pilot
 računovodstvo"*) · **Zašto:** [ADR-045](../records/DECISIONS.md#adr-045) · **Pauzira:** [ZAVRSNICA.md](./ZAVRSNICA.md)
 · **Mockup:** Claude artefakt „Sokrat Study — novi izgled (mockup)" (feed, player, scene, naslovnice)
 

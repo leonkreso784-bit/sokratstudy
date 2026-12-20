@@ -24,31 +24,32 @@
     <meta name="twitter:title" content="Privacy Policy — Sokrat Study">
     <meta name="twitter:description" content="Privacy Policy for Sokrat Study — what data we collect, how we use it, and your rights (GDPR).">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261215034116">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261220021404">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261215034116">
-    <link rel="stylesheet" href="css/legal.css?v=20261215034116">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261220021404">
+    <link rel="stylesheet" href="css/legal.css?v=20261220021404">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261215034116">
+    <link rel="stylesheet" href="css/consent.css?v=20261220021404">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261220021404">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261215034116" defer></script>
-    <script src="js/consent.js?v=20261215034116" defer></script>
+    <script src="js/i18n.js?v=20261220021404" defer></script>
+    <script src="js/consent.js?v=20261220021404" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261215034116" defer></script>
+    <script src="js/no-zoom.js?v=20261220021404" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261215034116"></script>
+<script src="js/boot.js?v=20261220021404"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261215034116" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261220021404" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
-                <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span>
+                <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
             </button>
             <a class="legal-back" href="/" data-i18n="legal.back">&larr; Back to app</a>
         </div>
@@ -59,7 +60,7 @@
              Blokovi moraju imati ISTI oblik (naslovi · odlomci · stavke · poveznice) — `npm run check:i18n`. -->
         <div class="jezik" lang="en">
             <h1>Privacy Policy</h1>
-            <p class="legal-updated">Last updated: 15 September 2026 (email updates, sign-up questionnaire and profile added)</p>
+            <p class="legal-updated">Last updated: 16 December 2026 (Merlin in the cloud and the School area added)</p>
 
             <p>Sokrat Study ("we", "us") is a free study platform available at
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, operated by
@@ -141,6 +142,33 @@
             <p>If you use <strong>Sign in with Google</strong>, Google processes that sign-in under its own privacy
             policy.</p>
 
+            <h3>Merlin in the cloud (closed test, only if you switch it on)</h3>
+            <p>If you explicitly switch it on (under Deadlines, My studies and Merlin), the Sokrat Study server keeps your
+            Merlin calendar link and, if you also choose that, your Merlin access key, and checks Merlin for you once
+            a day. This way your deadlines and your studies are stored in your account.</p>
+            <ul>
+                <li>The link and the key are stored encrypted (AES-256). The encryption key is not in the database,
+                    only in the server&rsquo;s secret settings. We never return or show them, neither to you nor to anyone else.</li>
+                <li>Our server only reads from Merlin: deadlines, and the list of your courses, faculty and programme.
+                    It sends nothing into Merlin and does not download files, messages or grades. The Merlin access key
+                    itself would allow more; this limit is set by our code, which only calls Merlin's read functions.</li>
+                <li>We store only the results: deadlines (course, title, due time, link) and your studies (university,
+                    faculty, programme, courses).</li>
+                <li>If the teacher posts a group list in Merlin, the server reads it in memory only, to find your name
+                    and store your group, time and room. The file itself and other students&rsquo; names are never stored or logged.</li>
+                <li>We never see or store your AAI@EduHr password.</li>
+                <li>If the key expires or Merlin reports an error, the server stops asking Merlin until you sign in again.
+                    If you do not use Sokrat Study for 60 days, it stops checking Merlin for you.</li>
+            </ul>
+            <p>You can switch it off at any time: &ldquo;Disconnect&rdquo; immediately deletes the link, the key and all saved
+            deadlines and study data. Deleting your account deletes them too. This part of Sokrat Study is processed for us by
+            two service providers: <strong>Cloudflare, Inc.</strong> (the server and the network the requests travel through) and
+            <strong>Neon</strong> (the database, in Frankfurt, Germany). Both are US companies; where data leaves the European
+            Economic Area, the transfer is covered by the European Commission&rsquo;s standard contractual clauses. A group list is
+            read by a small service of ours at <strong>Railway Corp.</strong> (US company, server in the Netherlands, EU): it
+            receives the file over an encrypted connection, reads it in memory, returns only your group, time and room, and
+            keeps and logs nothing.</p>
+
             <h2>5. Cookies and analytics</h2>
             <p><strong>Essential local storage (always on):</strong> we use your browser's local storage
             strictly for the platform to function — your study progress, interface preferences, and
@@ -192,10 +220,31 @@
             </ul>
 
             <h2>8. Children</h2>
-            <p>The platform is intended for university and secondary-school students. You need to be
+            <p>The platform is intended for university and secondary-school students (the School area is described in 8a below). You need to be
             <strong>at least 16</strong> to create an account, and you confirm this when you sign up. We do not
             knowingly collect data from children under 16; if you believe a child under 16 has created an
             account, contact us and we will delete it.</p>
+
+            <h2 id="skola">8a. Children and the School area</h2>
+            <p>The <strong>School</strong> area (primary-school practice, starting with 4th-grade maths) is open to
+            children <strong>without an account</strong> and without signing in. In this area we do <strong>not</strong>
+            store anything about the child on our servers: the exercises run in the browser, and the child's progress
+            (rounds played, which mistakes to revisit) stays <strong>only on the device</strong>, in the browser's local
+            storage, and can be removed by clearing the site data. The area shows <strong>no ads</strong>, has
+            <strong>no AI chat</strong> or any other chat, no leaderboard and no social features, and every exercise and
+            explanation is written in advance. Nothing is generated live by AI.</p>
+            <p>Accounts remain for people aged <strong>16 and over</strong> only. The School area never asks a child to
+            sign in or to give a name, e-mail address or any other personal data.</p>
+            <ul>
+                <li>In the School area, analytics (Google Analytics) and error monitoring (Sentry) never run, not even if
+                someone accepted cookies earlier on the same browser, and the cookie banner is not shown. If they were already
+                running on another page, the page reloads on entering School so that neither stays active.</li>
+                <li>To show the page, the browser loads icons and a code library from public content networks (cdnjs,
+                run by Cloudflare, and jsDelivr). Like for any website visit, they receive the device's IP address and
+                browser details. They receive no exercise or progress data.</li>
+                <li>If you are a parent or guardian and have a question or want to ask for anything to be removed, write
+                to us (see Contact).</li>
+            </ul>
 
             <h2>9. Changes to this policy</h2>
             <p>We may update this policy as the platform evolves. Material changes will be announced on
@@ -209,7 +258,7 @@
 
         <div class="jezik" lang="hr">
             <h1>Pravila privatnosti</h1>
-            <p class="legal-updated">Zadnja izmjena: 15. rujna 2026. (dodane obavijesti mailom, upitnik pri registraciji i profil)</p>
+            <p class="legal-updated">Zadnja izmjena: 16. prosinca 2026. (dodani Merlin u oblaku i područje Škola)</p>
 
             <p>Sokrat Study („mi“) je besplatna platforma za učenje dostupna na
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, kojom upravlja
@@ -287,6 +336,32 @@
             <p>Ako koristiš <strong>prijavu s Googleom</strong>, Google tu prijavu obrađuje prema vlastitim pravilima
             privatnosti.</p>
 
+            <h3>Merlin u oblaku (zatvoreno testiranje, samo ako uključiš)</h3>
+            <p>Ako to izričito uključiš (pod Rokovi, Moj studij i Merlin), poslužitelj Sokrat Studyja čuva tvoj link kalendara
+            Merlina i, ako i to odabereš, pristupni ključ Merlina, pa jednom dnevno sam provjerava Merlin. Tako rokovi i
+            tvoj studij stoje u tvom računu.</p>
+            <ul>
+                <li>Link i ključ čuvaju se šifrirani (AES-256). Ključ za šifriranje nije u bazi podataka, nego samo u tajnim
+                    postavkama poslužitelja. Nikad ih ne vraćamo ni prikazujemo, ni tebi ni drugima.</li>
+                <li>Naš poslužitelj iz Merlina samo čita: rokove te popis tvojih kolegija, fakultet i studij. Ništa ne šalje u
+                    Merlin i ne preuzima datoteke, poruke ni ocjene. Sam pristupni ključ za Merlin dopušta i više; tu granicu
+                    postavlja naš kod, koji poziva samo Merlinove funkcije za čitanje.</li>
+                <li>Spremamo samo rezultate: rokove (kolegij, naslov, vrijeme roka, poveznica) i tvoj studij (sveučilište,
+                    fakultet, studij, kolegiji).</li>
+                <li>Ako nastavnik objavi popis grupa u Merlinu, poslužitelj ga čita samo u memoriji da u njemu nađe tvoje
+                    ime i spremi tvoju grupu, vrijeme i dvoranu. Sama datoteka i imena drugih studenata nikad se ne spremaju ni bilježe.</li>
+                <li>Lozinku za AAI@EduHr nikad ne vidimo ni ne čuvamo.</li>
+                <li>Ako ključ istekne ili Merlin javi grešku, poslužitelj prestaje pitati Merlin dok se ponovno ne prijaviš.
+                    Ako ne koristiš Sokrat Study 60 dana, prestaje provjeravati Merlin za tebe.</li>
+            </ul>
+            <p>Isključiti možeš bilo kad: &bdquo;Odspoji&ldquo; odmah briše link, ključ i sve spremljene rokove i podatke o
+            studiju. Brisanje računa briše i njih. Ovaj dio Sokrat Studyja za nas obrađuju dva pružatelja usluga:
+            <strong>Cloudflare, Inc.</strong> (poslužitelj i mreža preko koje zahtjevi stižu) i <strong>Neon</strong> (baza
+            podataka u Frankfurtu, Njemačka). Obje su tvrtke iz SAD-a; ako podaci pritom napuste Europski gospodarski
+            prostor, prijenos je pokriven standardnim ugovornim klauzulama Europske komisije. Popis grupa čita naša mala usluga
+            kod <strong>Railway Corp.</strong> (tvrtka iz SAD-a, poslužitelj u Nizozemskoj, EU): datoteku prima šifriranom vezom,
+            čita je u memoriji, vraća samo tvoju grupu, vrijeme i dvoranu te ništa ne sprema ni ne bilježi.</p>
+
             <h2>5. Kolačići i analitika</h2>
             <p><strong>Nužna lokalna pohrana (uvijek uključena):</strong> lokalnu pohranu tvog preglednika koristimo
             isključivo za rad platforme — tvoj napredak u učenju, postavke sučelja i (uz prijavu) token sesije. Ostaje
@@ -337,10 +412,31 @@
             </ul>
 
             <h2>8. Djeca</h2>
-            <p>Platforma je namijenjena studentima i srednjoškolcima. Za izradu računa moraš imati
+            <p>Platforma je namijenjena studentima i srednjoškolcima (područje Škola opisano je u 8a niže). Za izradu računa moraš imati
             <strong>najmanje 16 godina</strong>, što potvrđuješ pri registraciji. Svjesno ne prikupljamo podatke djece
             mlađe od 16 godina; ako misliš da je dijete mlađe od 16 godina napravilo račun, javi nam se i obrisat ćemo
             ga.</p>
+
+            <h2 id="skola-hr">8a. Djeca i područje Škola</h2>
+            <p>Područje <strong>Škola</strong> (vježbanje za osnovnu školu, za početak matematika za 4. razred) otvoreno je
+            djeci <strong>bez računa</strong> i bez prijave. U tom području <strong>ne spremamo</strong> ništa o djetetu na
+            naše poslužitelje: zadatci se rješavaju u pregledniku, a napredak djeteta (odigrane runde i greške koje se
+            vraćaju) ostaje <strong>samo na uređaju</strong>, u lokalnoj pohrani preglednika, i briše se brisanjem podataka
+            stranice. U području <strong>nema oglasa</strong>, <strong>nema AI chata</strong> ni bilo kakvog drugog chata,
+            nema ljestvice ni društvenih mogućnosti, a svaki zadatak i objašnjenje napisani su unaprijed. Ništa se
+            ne generira uživo umjetnom inteligencijom.</p>
+            <p>Računi i dalje postoje <strong>samo za osobe od 16 godina</strong>. Područje Škola nikad ne traži od djeteta
+            prijavu niti ime, e-adresu ili bilo koji drugi osobni podatak.</p>
+            <ul>
+                <li>U području Škola analitika (Google Analytics) i praćenje grešaka (Sentry) nikad se ne pokreću, ni kad je
+                netko ranije na istom pregledniku prihvatio kolačiće, a banner za kolačiće se ne prikazuje. Ako su već radili
+                na drugoj stranici, pri ulasku u Školu stranica se ponovno učita da nijedno ne ostane uključeno.</li>
+                <li>Da bi prikazao stranicu, preglednik učitava ikone i programsku biblioteku s javnih mreža za sadržaj
+                (cdnjs, koji vodi Cloudflare, i jsDelivr). Kao i kod svakog posjeta web-stranici, one dobivaju IP adresu
+                uređaja i podatke o pregledniku. Ne dobivaju nikakve podatke o zadatcima ni napretku.</li>
+                <li>Ako ste roditelj ili skrbnik i imate pitanje ili želite zatražiti uklanjanje bilo čega, javite nam se
+                (vidi Kontakt).</li>
+            </ul>
 
             <h2>9. Izmjene ovih pravila</h2>
             <p>Ova pravila možemo mijenjati kako se platforma razvija. Bitne izmjene objavit ćemo na stranici. Datum na

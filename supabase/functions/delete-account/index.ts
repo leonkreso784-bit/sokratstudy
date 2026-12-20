@@ -147,6 +147,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json(500, { error: 'storage_purge_failed', detail: String((e as Error)?.message ?? e) });
   }
 
+  // ── 3b) SOKRAT API (Merlin veza, ključ, rokovi) ── PRIJE brisanja korisnika, ne poslije:
+  // kad bi `deleteUser` prošao a ovaj poziv pao, korisnikov token više ne bi važio i ne bi se moglo
+  // ponoviti. Endpoint je idempotentan (nepoznat `sub` = 204), pa je ponavljanje sigurno.
+  // Env nije postavljen → preskoči tiho (okolina bez Sokrat API-ja, npr. lokalni razvoj).
+  const apiUrl = Deno.env.get('SOKRAT_API_URL');
+  const apiSecret = Deno.env.get('SOKRAT_API_INTERNAL_SECRET');
+  if (!apiUrl !== !apiSecret) {
+    // Točno jedna od dvije postavljena = pogrešna konfiguracija: Merlin podaci bi tiho ostali
+    // kod Sokrat API-ja nakon brisanja računa (GDPR čl. 17). Ne blokiramo brisanje, ali se vidi u logu.
+    console.warn('delete-account: SOKRAT_API_URL i SOKRAT_API_INTERNAL_SECRET moraju biti postavljeni zajedno; Merlin brisanje preskočeno');
+  }
+  if (apiUrl && apiSecret) {
+    try {
+      const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/internal/account/delete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-internal-secret': apiSecret },
+        body: JSON.stringify({ sub: uid }),
+        signal: AbortSignal.timeout(10_000)
+      });
+      if (!res.ok) return json(502, { error: 'api_purge_failed', status: res.status, removedImages });
+    } catch (e) {
+      return json(502, { error: 'api_purge_failed', detail: String((e as Error)?.name ?? e), removedImages });
+    }
+  }
+
   // ── 4) KORISNIK ── kaskada odnese progress, nodes, node_content(+versions), profiles
   const { error: delErr } = await admin.auth.admin.deleteUser(uid);
   if (delErr) {

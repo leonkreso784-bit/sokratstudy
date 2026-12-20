@@ -144,6 +144,35 @@ const MJERA = function () {
   return out;
 };
 
+/** Dovedi školu u stanje koje se ne vidi s adrese. Sve ide dodirima po sučelju (tests/helpers/skola.js). */
+async function skolaStanje(page, stanje) {
+  const S = require('../tests/helpers/skola');
+  await page.waitForSelector('.vj-jedinica', { timeout: 20000 });
+  if (stanje === 'teorija') { await page.click('[data-teorija]'); await page.waitForSelector('.vj-kartica[data-tema]'); return; }
+  const plan = await S.planRunde(page, { jedinica: 0, n: 5 });
+  await page.click('.vj-jedinica');
+  await page.waitForSelector('.vj-pitanje');
+  if (stanje === 'pitanje') return;
+  await S.unesi(page, plan[0], plan[0].kriv);
+  await page.getByRole('button', { name: /Provjeri/ }).click();
+  await page.waitForSelector('.vj-povrat.je-netocno');
+  if (stanje === 'povrat') return;
+  if (stanje === 'lekcija') {
+    await page.getByRole('button', { name: /Objasni mi/ }).click();
+    await page.waitForSelector('.vj-dijagnoza');
+    return;
+  }
+  await page.waitForTimeout(700);
+  for (let i = 1; i <= 5; i++) {
+    await page.getByRole('button', { name: i === 1 ? /Dalje/ : (i === 5 ? /Rezultat/ : /Dalje/) }).click().catch(() => {});
+    if (i === 5) break;
+    await S.unesi(page, plan[i], plan[i].tocan);
+    await page.getByRole('button', { name: /Provjeri/ }).click();
+    await page.waitForTimeout(700);
+  }
+  await page.waitForSelector('.vj-greska');
+}
+
 (async () => {
     // Zadani obilazak: svaka stranica koja ima adresu + svi nacini ucenja. Predmet
   // `te2` je prvi u katalogu i ima sve nacine; argumenti ga smiju pregaziti.
@@ -158,6 +187,16 @@ const MJERA = function () {
     L, L + '/learn', L + '/flashcards', L + '/quiz', L + '/fill', L + '/progress',
     '/#/subject/statistics/first-midterm/exercises',
     '/#/subject/geography/first-midterm/blind-map',
+    // IGRA (plan/IGRA.md, 2026-12-15): izbor predmeta + ekran pitanja nad kartom. Karta je SVG
+    // ISPOD ploče, pa tekst na ploči i oznake (mjesto · životi · sljedeća stanica) leže na
+    // podlozi koju ne bira tema → bez ove rute brana o njima ne zna ništa.
+    '/#/igra', '/#/igra/te2', '/#/rokovi',
+    // ŠKOLA › VJEŽBAJ (2026-12-16): izbor razreda, predmeta i početna + STANJA koja se ne vide s adrese
+    // (`@stanje`): zadatak s brojčanikom, povratna informacija o krivom odgovoru („Tvoj odgovor" = marker, „Točno je" =
+    // puna ispuna), lekcija o grešci, sažetak runde i teorija. Bez njih brana mjeri samo tri najprazniji ekrana.
+    '/#/skola', '/#/skola/4', '/#/skola/4/matematika',
+    '/#/skola/4/matematika@pitanje', '/#/skola/4/matematika@povrat', '/#/skola/4/matematika@lekcija',
+    '/#/skola/4/matematika@sazetak', '/#/skola/4/matematika@teorija',
     // F1/5 (2026-09-06): pravne stranice imaju SVOJ CSS (`legal.css`, ne bundle) i od F1/5 sve teme.
     // Do tada ih nijedna živa brana nije mjerila — bile su jednobojne, pa se ništa nije imalo mjeriti.
     '/contact.html', '/faq.html', '/privacy.html', '/terms.html'];
@@ -166,10 +205,14 @@ const MJERA = function () {
   const nalazi = new Map();
   let neizmjerljivih = 0;
 
-  for (const ruta of stranice) {
+  for (const punaRuta of stranice) {
+    // `ruta@stanje`: stanje se doseže dodirima po sučelju (v. `skolaStanje`), kao što bi dijete.
+    const [ruta, stanje] = punaRuta.split('@');
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) {} });
+    if (stanje) await require('../tests/helpers/skola').pripremi(page);
     await page.goto(BAZA + ruta, { waitUntil: 'domcontentloaded' });
+    if (stanje) await skolaStanje(page, stanje);
     /* ⚠️ Fiksno čekanje NIJE dovoljno otkad načini učenja stižu paketom (`js/loader.js`):
        ruta lekcije prvo skine paket, pa tek onda gradivo. Zastor `#studyLoading` je izričit
        signal da to još traje — čeka se ON, a 2,5 s ostaje kao rezerva za crtanje. Bez ovoga

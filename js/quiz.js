@@ -314,9 +314,9 @@ function endQuiz() {
             const div = document.createElement('div');
             div.className = 'wrong-answer-item';
             div.innerHTML = `
-                <p><strong>Question:</strong> ${qEsc(item.question)}</p>
-                <p class="your-answer"><strong>Your answer:</strong> ${qEsc(item.yourAnswer)}</p>
-                <p class="correct-answer-review"><strong>Correct answer:</strong> ${qEsc(item.correctAnswer)}</p>
+                <p><strong>${tr('quiz.review.question', 'Question:')}</strong> ${qEsc(item.question)}</p>
+                <p class="your-answer"><strong>${tr('quiz.review.yourAnswer', 'Your answer:')}</strong> ${qEsc(item.yourAnswer)}</p>
+                <p class="correct-answer-review"><strong>${tr('quiz.review.correctAnswer', 'Correct answer:')}</strong> ${qEsc(item.correctAnswer)}</p>
             `;
             wrongList.appendChild(div);
         });

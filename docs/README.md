@@ -57,6 +57,9 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | [UGC_SPEC.md](./product/UGC_SPEC.md) | **Osobni materijal** — definicija + kriteriji prihvaćanja, rječnik, ugovor boja |
 | [VISION.md](./product/VISION.md) | Dugoročna vizija (AI tutor, UGC, dijeljenje, natjecanje) + gating-odluke |
 | [MONETIZATION.md](./product/MONETIZATION.md) | Naplata, tržište, scenariji (planiranje) |
+| [IT-REVIEW.md](./i18n/IT-REVIEW.md) | Talijansko sučelje (beta): što je pokriveno, rječnik pojmova, popis za izvornog govornika |
+| [IT-CROSSCHECK.md](./i18n/IT-CROSSCHECK.md) | Talijanski: usporedba Claude nacrta s DeepL-om, tablica neslaganja |
+| [DE-REVIEW.md](./i18n/DE-REVIEW.md) | Njemačko sučelje (beta): DeepL + pregled, rječnik pojmova, popis izmjena |
 
 ## `architecture/` — kako je građeno
 
@@ -74,7 +77,8 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 
 | Dokument | Svrha |
 |---|---|
-| [VIDEO.md](./plan/VIDEO.md) | 🟩 **tekući spec (od 2026-12-06, ADR-045)** — kratki edukativni videi iz gradiva u feedu: SLIJEPA ULICA · TEMELJ VIDEA · PILOT (Računovodstvo) · FEED · odluka po mjerenju. Sokrat ide usporedo s HotelixSimom |
+| [IGRA.md](./plan/IGRA.md) | 🟩 **tekući spec (od 2026-12-14, ADR-048)** — igra po predmetu: ispitna pitanja kao putovanje kartom Lovran → Split, pa prijava, ljestvica, lige i dvoboji. Faze: ODLUKE · IGRA SAM · PRAVA TEŽINA · PRIJAVA I RANG · DRUŠTVO · PILOT |
+| [VIDEO.md](./plan/VIDEO.md) | ⏸️ **pauziran 2026-12-14** (ADR-048); bio tekući spec od 2026-12-06, ADR-045 — kratki edukativni videi iz gradiva u feedu: SLIJEPA ULICA · TEMELJ VIDEA · PILOT (Računovodstvo) · FEED · odluka po mjerenju. Sokrat ide usporedo s HotelixSimom |
 | [ZAVRSNICA.md](./plan/ZAVRSNICA.md) | ⏸️ **pauziran 2026-12-06** (ADR-045) — KONEKTOR isporučen; DIJELJENJE · BEZ MREŽE · ZNAK · DVOJEZIČNOST · ČIŠĆENJE · RECEPTI · POVIJEST čekaju |
 | [ROADMAP.md](./plan/ROADMAP.md) | Milestones + status (**povijesni zapis**, ne plan rada) |
 

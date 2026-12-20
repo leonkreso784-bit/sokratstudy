@@ -104,7 +104,7 @@ function updateCategoryButtons() {
         btn.innerHTML = `
             <i class="fas ${pIcon(ikona)}"></i>
             <span>${pEsc(ime)}</span>
-            <small>${broj} ${window.t ? window.t('learn.terms') : 'terms'}</small>
+            <small>${(window.t ? window.t('learn.terms') : '{n} terms').replace('{n}', broj)}</small>
         `;
         if (efektivna === kljuc) btn.classList.add('active');
 

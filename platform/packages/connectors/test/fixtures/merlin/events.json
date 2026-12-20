@@ -1,0 +1,27 @@
+{
+  "events": [
+    {
+      "id": 9003, "name": "Kolokvij 1 is closing", "modulename": "quiz", "instance": 31,
+      "timesort": 1795118340,
+      "course": { "id": 201, "shortname": "PK-DEMO", "fullname": "Primjer kolegija" },
+      "url": "https://moodle.srce.hr/2026-2027/mod/quiz/view.php?id=7003",
+      "action": { "name": "Attempt quiz now", "url": "https://moodle.srce.hr/2026-2027/mod/quiz/view.php?id=7003", "itemcount": 1, "actionable": true }
+    },
+    {
+      "id": 9001, "name": "Zadaća 1 is due", "modulename": "assign", "instance": 11,
+      "timesort": 1794945540,
+      "course": { "id": 201, "shortname": "PK-DEMO", "fullname": "Primjer kolegija" },
+      "url": "https://moodle.srce.hr/2026-2027/mod/assign/view.php?id=7001",
+      "action": { "name": "Add submission", "url": "https://moodle.srce.hr/2026-2027/mod/assign/view.php?id=7001", "itemcount": 1, "actionable": true }
+    },
+    {
+      "id": 9002, "name": "Radionica 2 closes", "modulename": "workshop", "instance": 21,
+      "timesort": 1794945540,
+      "course": { "id": 202, "shortname": "PK-DEMO2", "fullname": "Drugi primjer kolegija" },
+      "url": "https://moodle.srce.hr/2026-2027/mod/workshop/view.php?id=7002",
+      "action": { "name": "Assess", "url": "https://moodle.srce.hr/2026-2027/mod/workshop/view.php?id=7002", "itemcount": 0, "actionable": false }
+    }
+  ],
+  "firstid": 9003,
+  "lastid": 9002
+}

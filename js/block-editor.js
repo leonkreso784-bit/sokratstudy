@@ -24,6 +24,13 @@
   // ── esc (lokalna kopija; editor ne ovisi o internom helperu renderera) ──
   const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  function t(key, fb) {
+    if (typeof window !== 'undefined' && typeof window.t === 'function') {
+      const value = window.t(key);
+      if (value && value !== key) return value;
+    }
+    return fb;
+  }
 
   // ── sadržaj NE-tekstualnog bloka kroz JEDAN renderer (sigurnosna granica) ──
   function preview(block) {
@@ -39,6 +46,12 @@
     heading: 'Naslov', paragraph: 'Tekst', list: 'Lista', callout: 'Isticanje',
     image: 'Slika', video: 'Video', table: 'Tablica', formula: 'Formula', 'legacy-html': 'HTML'
   };
+  const TYPE_LABEL_KEYS = {
+    heading: 'studio.block.type.heading', paragraph: 'studio.block.type.paragraph',
+    list: 'studio.block.type.list', callout: 'studio.block.type.callout',
+    image: 'studio.block.type.image', video: 'studio.block.type.video',
+    table: 'studio.block.type.table', formula: 'studio.block.type.formula'
+  };
   const CALLOUT_VARIANTS = { info: 1, warning: 1, tip: 1 };
   // F6 — kurirana paleta boja teksta: ton → CSS-varijabla (swatch) + naziv (title). Legibilnost
   // je od 2026-08-31 pod branom (`check:contrast`, `--color-ink-*`), a ne stvar procjene.
@@ -49,10 +62,14 @@
   // — pa je uzorak u traci pokazivao boju za TAMNU temu i kad je korisnik na svijetloj.
   // Sada obje strane čitaju isti token, pa se kopije ne mogu razići.
   const TB_COLORS = [
-    ['red', 'var(--color-ink-red)', 'Crvena'], ['amber', 'var(--color-ink-amber)', 'Jantar'],
-    ['green', 'var(--color-ink-green)', 'Zelena'], ['cyan', 'var(--color-ink-cyan)', 'Tirkiz'],
-    ['blue', 'var(--color-ink-blue)', 'Plava'], ['indigo', 'var(--color-ink-indigo)', 'Indigo'],
-    ['violet', 'var(--color-ink-violet)', 'Ljubičasta'], ['pink', 'var(--color-ink-pink)', 'Roza']
+    ['red', 'var(--color-ink-red)', 'Crvena', 'studio.block.color.red'],
+    ['amber', 'var(--color-ink-amber)', 'Jantar', 'studio.block.color.amber'],
+    ['green', 'var(--color-ink-green)', 'Zelena', 'studio.block.color.green'],
+    ['cyan', 'var(--color-ink-cyan)', 'Tirkiz', 'studio.block.color.cyan'],
+    ['blue', 'var(--color-ink-blue)', 'Plava', 'studio.block.color.blue'],
+    ['indigo', 'var(--color-ink-indigo)', 'Indigo', 'studio.block.color.indigo'],
+    ['violet', 'var(--color-ink-violet)', 'Ljubičasta', 'studio.block.color.violet'],
+    ['pink', 'var(--color-ink-pink)', 'Roza', 'studio.block.color.pink']
   ];
   const INLINE_COLORS = TB_COLORS.reduce(function (m, c) { m[c[0]] = 1; return m; }, {}); // 'default' = bez boje (nema spana)
   const COLOR_CLASS_RE = new RegExp('(?:^|\\s)lb-color-(' + Object.keys(INLINE_COLORS).join('|') + ')(?:\\s|$)');
@@ -158,7 +175,7 @@
   //    js/block-editor-media.js (T1 rez); jezgra ih dobiva preko tvornice window.__beMedia,
   //    injektirajući `esc` + `preview` (JEDAN renderer). Node-testovi učitavaju oba u ISTI window. ──
   const _media = (typeof window !== 'undefined' && typeof window.__beMedia === 'function')
-    ? window.__beMedia({ esc: esc, preview: preview }) : {};
+    ? window.__beMedia({ esc: esc, preview: preview, t: t }) : {};
   const inlineToPlain = _media.inlineToPlain, mediaImageBody = _media.mediaImageBody,
     mediaVideoBody = _media.mediaVideoBody, mediaFormulaBody = _media.mediaFormulaBody,
     mediaTableBody = _media.mediaTableBody, mediaPreviewHtml = _media.mediaPreviewHtml,
@@ -176,10 +193,10 @@
     const type = block && block.type;
     if (type === 'heading') {
       let lvl = parseInt(block.level, 10); if (!(lvl >= 2 && lvl <= 4)) lvl = 3;
-      return editField('text', 'Naslov…', runsToEditable(block.text), 'be-edit--h' + lvl);
+      return editField('text', t('studio.block.placeholder.heading', 'Naslov…'), runsToEditable(block.text), 'be-edit--h' + lvl);
     }
     if (type === 'paragraph') {
-      return editField('text', 'Piši tekst…', runsToEditable(block.text));
+      return editField('text', t('studio.block.placeholder.paragraph', 'Piši tekst…'), runsToEditable(block.text));
     }
     if (type === 'callout') {
       const variant = CALLOUT_VARIANTS[block.variant] ? block.variant : 'info';
@@ -187,22 +204,28 @@
       // podržava (lb-callout--info/warning/tip + title). Naslov = mfield (hvata ga postojeći
       // change-handler; prazno → null briše ključ). Statični title-div se u EDITORU ne crta
       // (input ga zamjenjuje); student-render (renderCallout) nepromijenjen.
-      const CVAR_LABEL = { info: 'ℹ️ Info', warning: '⚠️ Upozorenje', tip: '💡 Savjet' };
+      const CVAR_LABEL = {
+        info: ['studio.block.callout.info', 'ℹ️ Info'],
+        warning: ['studio.block.callout.warning', '⚠️ Upozorenje'],
+        tip: ['studio.block.callout.tip', '💡 Savjet']
+      };
       let ctrls = '<div class="be-cvars">';
       Object.keys(CALLOUT_VARIANTS).forEach(function (v) {
         ctrls += '<button type="button" class="be-cvar' + (v === variant ? ' on' : '') +
-          '" data-be-cvar="' + v + '">' + (CVAR_LABEL[v] || v) + '</button>';
+          '" data-be-cvar="' + v + '">' + esc(CVAR_LABEL[v] ? t(CVAR_LABEL[v][0], CVAR_LABEL[v][1]) : v) + '</button>';
       });
-      ctrls += '<input type="text" class="be-mfield be-cvtitle" data-be-mfield="title" placeholder="Naslov isticanja (opcionalno)" value="' +
+      ctrls += '<input type="text" class="be-mfield be-cvtitle" data-be-mfield="title" placeholder="' +
+        esc(t('studio.block.placeholder.calloutTitle', 'Naslov isticanja (opcionalno)')) + '" value="' +
         esc(block.title == null ? '' : block.title) + '"></div>';
       return ctrls + '<div class="lb-callout lb-callout--' + variant + '">' +
-        editField('text', 'Tekst isticanja…', runsToEditable(block.text), 'lb-callout__body') + '</div>';
+        editField('text', t('studio.block.placeholder.calloutText', 'Tekst isticanja…'), runsToEditable(block.text), 'lb-callout__body') + '</div>';
     }
     if (type === 'list') {
       const tag = block.ordered ? 'ol' : 'ul';
       const items = (Array.isArray(block.items) && block.items.length) ? block.items : [''];
       const lis = items.map(function (it) {
-        return '<li class="be-edit" contenteditable="true" data-be-field="items" data-be-ph="Stavka…">' + runsToEditable(it) + '</li>';
+        return '<li class="be-edit" contenteditable="true" data-be-field="items" data-be-ph="' +
+          esc(t('studio.block.placeholder.listItem', 'Stavka…')) + '">' + runsToEditable(it) + '</li>';
       }).join('');
       return '<' + tag + ' class="lb-list be-editlist">' + lis + '</' + tag + '>';
     }
@@ -220,15 +243,28 @@
   // „⊘" = ukloni vlastitu boju → blok se VRAĆA na nasljeđivanje (nije „bez boje").
   // ⚠ Kurirani skup je samo PRIJEDLOG; vrijednost validira `setBlockColor` (isti obrazac kao Studio).
   const BLOCK_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#a855f7'];
+  const BLOCK_COLOR_LABELS = {
+    '#6366f1': ['studio.block.color.indigo', 'Indigo'],
+    '#10b981': ['studio.block.color.green', 'Zelena'],
+    '#f59e0b': ['studio.block.color.amber', 'Jantar'],
+    '#ef4444': ['studio.block.color.red', 'Crvena'],
+    '#06b6d4': ['studio.block.color.cyan', 'Tirkiz'],
+    '#a855f7': ['studio.block.color.violet', 'Ljubičasta']
+  };
   function blockColorDots(id, current) {
     const cur = String(current == null ? '' : current).toLowerCase();
     let html = '<span class="be-cdots">';
     html += '<button type="button" class="be-cdot be-cdot--none' + (cur ? '' : ' on') +
-      '" data-be-bcolor="" data-be-id="' + esc(id) + '" title="Naslijedi boju sekcije" aria-label="Naslijedi boju sekcije">⊘</button>';
+      '" data-be-bcolor="" data-be-id="' + esc(id) + '" title="' +
+      esc(t('studio.colorInherit', 'Naslijedi boju sekcije')) + '" aria-label="' +
+      esc(t('studio.colorInherit', 'Naslijedi boju sekcije')) + '">⊘</button>';
     BLOCK_COLORS.forEach(function (col) {
+      const color = BLOCK_COLOR_LABELS[col];
+      const colorName = t(color[0], color[1]);
+      const label = t('studio.block.colorLabel', 'Boja bloka') + ' ' + colorName;
       html += '<button type="button" class="be-cdot' + (col === cur ? ' on' : '') +
         '" data-be-bcolor="' + col + '" data-be-id="' + esc(id) +
-        '" style="--dot:' + col + '" title="' + col + '" aria-label="Boja bloka ' + col + '"></button>';
+        '" style="--dot:' + col + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"></button>';
     });
     return html + '</span>';
   }
@@ -236,19 +272,25 @@
   function blockCard(block, i, total) {
     const id = block && block.id != null ? String(block.id) : '';
     const type = block && block.type ? String(block.type) : '?';
-    const label = TYPE_LABEL[type] || type;
+    const labelKey = TYPE_LABEL_KEYS[type];
+    const label = labelKey ? t(labelKey, TYPE_LABEL[type]) : type;
     const upDis = i <= 0 ? ' disabled' : '';
     const downDis = i >= total - 1 ? ' disabled' : '';
     // K3 (D2): tip-labela uklonjena (chrome stanjen) → tip ostaje kao `title` na broju (hover/a11y).
     // Fix A: drag-ručka = UVIJEK vidljiva, u LIJEVOM žlijebu (Notion-stil); ↑↓✕ ostaju hover-only desno.
     return '<div class="be-block" data-be-block="' + esc(id) + '">' +
-      '<button type="button" class="be-grip" data-be-drag="' + esc(id) + '" title="Povuci za preslagivanje" aria-label="Povuci blok"><i class="fas fa-grip-vertical"></i></button>' +
+      '<button type="button" class="be-grip" data-be-drag="' + esc(id) + '" title="' +
+        esc(t('studio.block.dragTitle', 'Povuci za preslagivanje')) + '" aria-label="' +
+        esc(t('studio.block.dragLabel', 'Povuci blok')) + '"><i class="fas fa-grip-vertical"></i></button>' +
       '<div class="be-head">' +
         '<span class="be-n" title="' + esc(label) + '">' + (i + 1) + '</span>' +
         '<span class="be-ctrls">' +
-          '<button type="button" class="be-btn" data-be-act="up" data-be-id="' + esc(id) + '"' + upDis + ' title="Pomakni gore" aria-label="Pomakni gore">↑</button>' +
-          '<button type="button" class="be-btn" data-be-act="down" data-be-id="' + esc(id) + '"' + downDis + ' title="Pomakni dolje" aria-label="Pomakni dolje">↓</button>' +
-          '<button type="button" class="be-btn be-del" data-be-act="remove" data-be-id="' + esc(id) + '" title="Ukloni blok" aria-label="Ukloni blok">✕</button>' +
+          '<button type="button" class="be-btn" data-be-act="up" data-be-id="' + esc(id) + '"' + upDis + ' title="' +
+            esc(t('admin.moveUp', 'Pomakni gore')) + '" aria-label="' + esc(t('admin.moveUp', 'Pomakni gore')) + '">↑</button>' +
+          '<button type="button" class="be-btn" data-be-act="down" data-be-id="' + esc(id) + '"' + downDis + ' title="' +
+            esc(t('admin.moveDown', 'Pomakni dolje')) + '" aria-label="' + esc(t('admin.moveDown', 'Pomakni dolje')) + '">↓</button>' +
+          '<button type="button" class="be-btn be-del" data-be-act="remove" data-be-id="' + esc(id) + '" title="' +
+            esc(t('studio.block.remove', 'Ukloni blok')) + '" aria-label="' + esc(t('studio.block.remove', 'Ukloni blok')) + '">✕</button>' +
         '</span>' +
         blockColorDots(id, block && block.color) +
       '</div>' +
@@ -259,35 +301,37 @@
   // ── ＋ umetni-ovdje (nosi ciljnu poziciju) ──
   function adder(at) {
     return '<div class="be-adder"><button type="button" class="be-add" data-be-act="add" data-be-at="' + at +
-      '" title="Dodaj blok ovdje" aria-label="Dodaj blok">＋</button></div>';
+      '" title="' + esc(t('studio.block.addHere', 'Dodaj blok ovdje')) + '" aria-label="' +
+      esc(t('studio.block.add', 'Dodaj blok')) + '">＋</button></div>';
   }
 
   // ── glavni ulaz: cijeli editor-scaffold za niz blokova (ČISTA fn, bez DOM-a) ──
   function renderEditor(blocks) {
     const arr = Array.isArray(blocks) ? blocks : [];
     let html = '<div class="be-root">';
-    if (arr.length === 0) html += '<div class="be-empty">Još nema blokova — dodaj prvi ↓</div>';
+    if (arr.length === 0) html += '<div class="be-empty">' +
+      esc(t('studio.block.empty', 'Još nema blokova — dodaj prvi ↓')) + '</div>';
     for (let i = 0; i < arr.length; i++) {
       html += adder(i);                 // ＋ prije svakog bloka
       html += blockCard(arr[i], i, arr.length);
     }
     html += adder(arr.length);          // ＋ na kraju
     html += '<button type="button" class="be-bigplus" data-be-act="add" data-be-at="' + arr.length +
-      '">＋ Dodaj blok (naslov · tekst · slika · video …)</button>';
+      '">' + esc(t('studio.block.addSummary', '＋ Dodaj blok (naslov · tekst · slika · video …)')) + '</button>';
     html += '</div>';
     return html;
   }
 
   // ── tipovi koje ＋ nudi (default-blok po tipu) ──
   const ADD_TYPES = [
-    { type: 'heading',   label: 'Naslov',    make: function () { return { type: 'heading', level: 2, text: '' }; } },
-    { type: 'paragraph', label: 'Tekst',     make: function () { return { type: 'paragraph', text: '' }; } },
-    { type: 'list',      label: 'Lista',     make: function () { return { type: 'list', ordered: false, items: [''] }; } },
-    { type: 'callout',   label: 'Isticanje', make: function () { return { type: 'callout', variant: 'info', text: '' }; } },
-    { type: 'image',     label: 'Slika',     make: function () { return { type: 'image', src: '', alt: '' }; } },
-    { type: 'video',     label: 'Video',     make: function () { return { type: 'video', url: '' }; } },
-    { type: 'formula',   label: 'Formula',   make: function () { return { type: 'formula', tex: '', display: true }; } },
-    { type: 'table',     label: 'Tablica',   make: function () { return { type: 'table', header: ['', ''], rows: [['', ''], ['', '']] }; } }
+    { type: 'heading', key: 'studio.block.type.heading', label: 'Naslov', make: function () { return { type: 'heading', level: 2, text: '' }; } },
+    { type: 'paragraph', key: 'studio.block.type.paragraph', label: 'Tekst', make: function () { return { type: 'paragraph', text: '' }; } },
+    { type: 'list', key: 'studio.block.type.list', label: 'Lista', make: function () { return { type: 'list', ordered: false, items: [''] }; } },
+    { type: 'callout', key: 'studio.block.type.callout', label: 'Isticanje', make: function () { return { type: 'callout', variant: 'info', text: '' }; } },
+    { type: 'image', key: 'studio.block.type.image', label: 'Slika', make: function () { return { type: 'image', src: '', alt: '' }; } },
+    { type: 'video', key: 'studio.block.type.video', label: 'Video', make: function () { return { type: 'video', url: '' }; } },
+    { type: 'formula', key: 'studio.block.type.formula', label: 'Formula', make: function () { return { type: 'formula', tex: '', display: true }; } },
+    { type: 'table', key: 'studio.block.type.table', label: 'Tablica', make: function () { return { type: 'table', header: ['', ''], rows: [['', ''], ['', '']] }; } }
   ];
 
   // ── apsolutni ciljni redoslijed s id-om pomaknutim za dir (±1) — hrani U7e reorderBlocks ──
@@ -342,7 +386,7 @@
     ghost.className = 'be-ghost';
     ghost.innerHTML = '<i class="fas fa-grip-vertical"></i> ' +
       (nEl && nEl.textContent ? '<b>' + esc(nEl.textContent) + '</b> ' : '') +
-      esc((nEl && nEl.getAttribute('title')) || 'Blok');
+      esc((nEl && nEl.getAttribute('title')) || t('studio.block.type.unknown', 'Blok'));
     document.body.appendChild(ghost);
     let px = e.clientX, py = e.clientY, raf = 0;
     function scrollerBox() {
@@ -439,15 +483,15 @@
     closeMenu(container);
     const menu = document.createElement('div');
     menu.className = 'be-menu';
-    ADD_TYPES.forEach(function (t) {
+    ADD_TYPES.forEach(function (blockType) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'be-menu-item';
-      b.textContent = t.label;
+      b.textContent = t(blockType.key, blockType.label);
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
         closeMenu(container);
-        pick(t.make());
+        pick(blockType.make());
       });
       menu.appendChild(b);
     });
@@ -553,7 +597,7 @@
     if (!sel || !sel.rangeCount || sel.isCollapsed) return;
     if (!selectionField()) return;
     const range = sel.getRangeAt(0).cloneRange();       // kloniraj PRIJE prompta (DOM se ne mijenja tijekom njega)
-    const input = window.prompt('URL linka (prazno = ukloni):', enclosingHref(range));
+    const input = window.prompt(t('studio.block.prompt.linkUrl', 'URL linka (prazno = ukloni):'), enclosingHref(range));
     if (input === null) return;                         // Odustani
     const url = sanitizeLink(input);
     const frag = range.extractContents();
@@ -614,17 +658,23 @@
     const bar = document.createElement('div');
     bar.className = 'be-toolbar';
     bar.innerHTML =
-      '<button type="button" class="be-tb" data-be-fmt="bold" title="Podebljano"><b>B</b></button>' +
-      '<button type="button" class="be-tb" data-be-fmt="italic" title="Kurziv"><em>I</em></button>' +
+      '<button type="button" class="be-tb" data-be-fmt="bold" title="' +
+        esc(t('studio.block.toolbar.bold', 'Podebljano')) + '"><b>&#66;</b></button>' +
+      '<button type="button" class="be-tb" data-be-fmt="italic" title="' +
+        esc(t('studio.block.toolbar.italic', 'Kurziv')) + '"><em>&#73;</em></button>' +
       '<span class="be-tbsep"></span>' +
       TB_COLORS.map(function (c) {
-        return '<button type="button" class="be-tb be-tbc" data-be-color="' + c[0] + '" title="' + c[2] + '" style="--sw:' + c[1] + '"></button>';
+        return '<button type="button" class="be-tb be-tbc" data-be-color="' + c[0] + '" title="' +
+          esc(t(c[3], c[2])) + '" style="--sw:' + c[1] + '"></button>';
       }).join('') +
-      '<button type="button" class="be-tb" data-be-color="default" title="Ukloni boju">⊘</button>' +
+      '<button type="button" class="be-tb" data-be-color="default" title="' +
+        esc(t('studio.block.toolbar.removeColor', 'Ukloni boju')) + '">⊘</button>' +
       '<span class="be-tbsep"></span>' +
-      '<button type="button" class="be-tb" data-be-linkact="1" title="Link (prazno = ukloni)">🔗</button>' +
+      '<button type="button" class="be-tb" data-be-linkact="1" title="' +
+        esc(t('studio.block.toolbar.link', 'Link (prazno = ukloni)')) + '">🔗</button>' +
       '<button type="button" class="be-tb be-tbmath" data-be-mathact="1" ' +
-        'title="Matematika u rečenici (ponovni klik = natrag u tekst)">√<i>x</i></button>';
+        'title="' + esc(t('studio.block.toolbar.inlineMath', 'Matematika u rečenici (ponovni klik = natrag u tekst)')) +
+        '">√<i>&#120;</i></button>';
     document.body.appendChild(bar);
     bar.addEventListener('mousedown', function (e) {
       const b = e.target.closest ? e.target.closest('[data-be-fmt], [data-be-color], [data-be-linkact], [data-be-mathact]') : null;
@@ -782,15 +832,15 @@
         function setStatus(txt, cls) {
           if (statusEl) { statusEl.textContent = txt || ''; statusEl.className = 'be-upload__status' + (cls ? ' ' + cls : ''); }
         }
-        setStatus('Prenosim…', 'is-busy');
+        setStatus(t('studio.block.upload.loading', 'Prenosim…'), 'is-busy');
         uploadImage(file).then(function (url) {
           if (srcInput) {
             srcInput.value = url;
             srcInput.dispatchEvent(new Event('change', { bubbles: true }));  // reuse mfield save-put → src + preview
           }
-          setStatus('✓ Preneseno', 'is-ok');
+          setStatus(t('studio.block.upload.success', '✓ Preneseno'), 'is-ok');
         }).catch(function (err) {
-          setStatus('✕ ' + ((err && err.message) ? err.message : 'Greška pri uploadu'), 'is-err');
+          setStatus('✕ ' + ((err && err.message) ? err.message : t('studio.block.upload.error', 'Greška pri uploadu')), 'is-err');
         });
       }
       container.addEventListener('click', function (e) {                     // „📁 Odaberi" → otvori file-picker

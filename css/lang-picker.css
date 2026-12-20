@@ -1,0 +1,73 @@
+/* ===== Sokrat Study — izbornik jezika sučelja (issue #65) =====
+   Zamjena za dvostrani prekidač HR/EN. Gumb je i dalje `[data-action="toggleUiLang"]`
+   (stil mu daju `topbar.css` / `legal.css`); ovo je samo IZBORNIK koji `js/i18n.js` crta.
+   Zaseban `<link>` jer ga trebaju i stranice bez bundlea (pravne stranice, odjava, odobrenje);
+   boje dolaze iz tokena (`tokens.static.css` ih nosi i ondje), pa prati sve četiri teme. */
+
+.lang-menu {
+    position: fixed;
+    z-index: 10010;             /* iznad donje navigacije (9999) i sadržaja; ispod cookie-trake */
+    box-sizing: border-box;
+    min-width: 11.5rem;
+    max-width: calc(100vw - 16px);
+    padding: 6px;
+    background: var(--color-surface-1);
+    color: var(--color-ink-1);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-e2);
+}
+
+.lang-menu[hidden] { display: none; }
+
+.lang-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;            /* dodirna meta (WCAG 2.5.8) */
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lang-menu-item[aria-checked="true"] {
+    background: var(--color-surface-2);
+    font-weight: 700;
+}
+
+/* Kvačica uz izabrani jezik — oblik, ne samo boja (uz `aria-checked` za čitač ekrana). */
+.lang-menu-item[aria-checked="true"]::after {
+    content: "\2713";
+    margin-left: auto;
+    color: var(--color-brand-500);
+}
+
+.lang-menu-beta {
+    padding: 1px 7px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.lang-menu-item:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: -2px;
+}
+
+/* `:hover` samo gdje hover postoji + prefiks koji `pauzirajHover()` gasi dok se mijenja ono pod
+   mišem (F1/8 ①②). Datoteka nije u bundleu, pa omot ide ručno — čuva ga `npm run check:hover`. */
+@media (hover: hover) {
+    :where(:root:not([data-hover-paused])) .lang-menu-item:hover { background: var(--color-surface-2); }
+}

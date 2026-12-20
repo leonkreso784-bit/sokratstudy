@@ -1,0 +1,293 @@
+/* =====================================================================
+   skola.css — ŠKOLA › VJEŽBAJ (js/vjezbaj.js), dječje područje bez računa
+   =====================================================================
+   Samo tokeni teme (nijedna zakucana boja), pa stranica prati sve četiri teme kao ostatak sitea.
+   Od Matematikinog DESIGN.md preuzeto je samo PRIJATELJSKIJE: veći razmaci i veći gumbi (>= 48px),
+   jedan jasan gumb po ekranu, nikad alarmno crveno. Semantika je PUNA ISPUNA (ADR-032):
+   „Točno je" boji podlogu `--color-ok`, tinta je `--color-on-ok`; „Tvoj odgovor" je marker
+   (`--color-mark`) s tintom teksta, ne crveno. Hover se ne koristi (dodir), fokus je izričit. */
+
+.skola-page { display: none; min-height: calc(100dvh - var(--chrome-h)); background: var(--color-surface-0); color: var(--color-ink-0); }
+.skola-page.active { display: block; }
+
+/* Dječje područje: u traci nema ni „Sign in" ni „My materials" — nigdje poziva na prijavu. Ostaje jezik. */
+body.on-skola .topbar-actions .topbar-btn:not(.topbar-lang) { display: none; }
+
+.skola-page [hidden] { display: none !important; }
+.skola-page button, .skola-page a { -webkit-tap-highlight-color: transparent; }
+.skola-page button:focus-visible, .skola-page a:focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 2px; }
+.skola-page h1:focus, .skola-page .vj-zadatak:focus, .skola-page .vj-oznaka-koraka:focus { outline: none; }
+a.browse-card[data-skola-ulaz] { text-decoration: none; }
+
+/* ── okvir i naslovi ─────────────────────────────────────────────── */
+.vj-okvir { max-width: 640px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.vj-okvir--runda, .vj-okvir--lekcija { min-height: calc(100dvh - var(--chrome-h)); padding-bottom: 0; }
+.vj-glava { display: flex; flex-direction: column; gap: 6px; }
+.vj-nadnaslov { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .03em; color: var(--color-brand-ink); }
+.vj-naslov { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: var(--color-ink-0); overflow-wrap: anywhere; }
+.vj-naslov--lekcija { font-size: 24px; }
+.vj-podnaslov { margin: 8px 0 0; font-size: 18px; font-weight: 700; color: var(--color-ink-0); }
+.vj-malo { margin: 0; font-size: 15px; line-height: 1.4; color: var(--color-ink-1); }
+.vj-napomena { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--color-ink-1); }
+.vj-veza { color: var(--color-brand-ink); font-weight: 600; text-decoration: underline; }
+.vj-tjedan { margin: 0; text-align: center; font-size: 15px; color: var(--color-ink-1); }
+.vj-ucitavanje { padding: 48px 16px; text-align: center; color: var(--color-ink-1); }
+.vj-bogato { white-space: pre-line; }
+.vj-natrag { align-self: flex-start; min-height: 48px; padding: 0 14px 0 0; border: 0; background: transparent; color: var(--color-ink-1);
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.vj-natrag::before { content: '\2039\00a0'; }
+
+/* ── izbori: razred, predmet, jedinica, teorija ──────────────────── */
+.vj-izbor { display: flex; flex-direction: column; gap: 12px; }
+.vj-kartica, .vj-jedinica { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; min-height: 64px; padding: 14px 16px;
+  border: 2px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface-1); color: var(--color-ink-0);
+  font: inherit; text-align: left; cursor: pointer; }
+.vj-kartica:active, .vj-jedinica:active, .vj-cta:active, .vj-tipka:active, .vj-odabir:active, .vj-plocica:active { transform: translateY(1px); }
+.vj-kartica--ikona { flex-direction: row; align-items: center; gap: 14px; }
+.vj-kartica--popravi { background: var(--color-mark); border-color: var(--color-line-strong); }
+.vj-kartica-ikona { flex: none; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 14px;
+  background: var(--color-brand-500); color: var(--color-on-brand); font-size: 22px; }
+.vj-kartica-tijelo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vj-kartica-ime { font-size: 19px; font-weight: 800; overflow-wrap: anywhere; }
+.vj-kartica-sub { font-size: 15px; color: var(--color-ink-1); overflow-wrap: anywhere; }
+.vj-kartica--popravi .vj-kartica-sub { color: var(--color-ink-0); }
+.vj-jedinica { padding: 18px; background: var(--color-brand-500); border-color: var(--color-brand-500); color: var(--color-on-brand); }
+.vj-jedinica-ime { font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
+.vj-jedinica-sub { font-size: 15px; }
+
+.vj-velicine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vj-velicine-ime { font-size: 15px; color: var(--color-ink-1); margin-right: 4px; }
+.vj-cip { min-width: 56px; min-height: 48px; padding: 0 18px; border: 2px solid var(--color-line-strong); border-radius: var(--radius-full);
+  background: var(--color-surface-1); color: var(--color-ink-0); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+.vj-cip[aria-pressed="true"] { background: var(--color-ink-0); border-color: var(--color-ink-0); color: var(--color-surface-0); }
+
+/* ── gumbi ───────────────────────────────────────────────────────── */
+.vj-cta { flex: 1; min-width: 0; min-height: 56px; padding: 0 20px; border: 0; border-radius: var(--radius-md); background: var(--color-brand-500);
+  color: var(--color-on-brand); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 var(--color-brand-600); }
+/* Nedostupan „Provjeri": ne blijedi (opacity bi spustio tintu ispod AA), nego prelazi u mirnu plohu s običnom tintom. */
+.vj-cta:disabled { background: var(--color-surface-2); color: var(--color-ink-1); border: 2px solid var(--color-line-strong); cursor: default; box-shadow: none; }
+.vj-cta--zuti { background: var(--color-mark); color: var(--color-ink-0); box-shadow: 0 4px 0 var(--color-line-strong); }
+.vj-cta--sporedni { background: var(--color-surface-1); color: var(--color-ink-0); border: 2px solid var(--color-line-strong); box-shadow: none; }
+.vj-kraj { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.vj-kraj .vj-cta { flex: none; width: 100%; }
+
+/* ── vrh runde i lekcije ─────────────────────────────────────────── */
+.vj-vrh { display: flex; align-items: center; gap: 12px; }
+.vj-zatvori { flex: none; width: 48px; height: 48px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-ink-1);
+  font: inherit; font-size: 22px; font-weight: 800; cursor: pointer; }
+.vj-crtice { flex: 1; display: flex; gap: 5px; }
+.vj-crtica { flex: 1; min-width: 6px; height: 8px; border-radius: 9px; background: var(--color-line-strong); }
+.vj-crtica.je-gotova { background: var(--color-ok); }
+.vj-crtica.je-trenutna { background: var(--color-brand-500); }
+.vj-brojac { margin: -6px 0 0; font-size: 14px; color: var(--color-ink-1); }
+.vj-oznaka-koraka { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-ink-1); }
+
+/* ── pitanje ─────────────────────────────────────────────────────── */
+.vj-pitanje { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.vj-sadrzaj { flex: 1; display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; min-width: 0; }
+.vj-zadatak { margin: 0; font-size: 20px; line-height: 1.35; font-weight: 600; color: var(--color-ink-0); overflow-wrap: anywhere; }
+.vj-zadatak.je-manji { font-size: 17px; }
+/* Ljepljiva je samo ploča s gumbom (i povratnom informacijom); polje i brojčanik teku sa stranicom, uz dno sadržaja. */
+.vj-ploca { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 0 calc(12px + var(--safe-bottom));
+  background: var(--color-surface-0); border-top: 1px solid var(--color-line); }
+.vj-unos-dno { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.vj-jedno { display: flex; justify-content: center; }
+.vj-jedno:empty { display: none; }
+.vj-brojcanik { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.vj-tipka { min-height: 48px; padding: 0; border: 2px solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-surface-1);
+  color: var(--color-ink-0); font: inherit; font-size: 22px; font-weight: 800; cursor: pointer; }
+.vj-tipka--brisi { grid-column: span 2; }
+.vj-akcije { display: flex; gap: 8px; }
+.vj-akcije .vj-cta { flex: 1 1 0; }
+
+.vj-povrat { border-radius: var(--radius-md); }
+.vj-povrat:empty { display: none; }
+.vj-povrat { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; }
+.vj-povrat.je-tocno { background: var(--color-ok); color: var(--color-on-ok); }
+.vj-povrat.je-netocno { background: var(--color-mark); color: var(--color-ink-0); }
+.vj-povrat-naslov { font-size: 18px; font-weight: 800; }
+.vj-povrat-tekst { font-size: 16px; overflow-wrap: anywhere; }
+
+/* polja za odgovor */
+.vj-polja { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 6px; }
+.vj-dio { font-size: 20px; }
+.vj-polje { min-width: 130px; min-height: 52px; padding: 0 10px; border: 2.5px dashed var(--color-ink-2); border-radius: var(--radius-sm);
+  background: var(--color-surface-1); color: var(--color-ink-0); font: inherit; font-size: 24px; font-weight: 800; cursor: pointer; }
+.vj-polje.je-aktivno { border-style: solid; border-color: var(--color-brand-500); background: var(--color-surface-2); }
+.je-malo .vj-polje { min-width: 48px; }
+.vj-polje:disabled { color: var(--color-ink-0); }
+.vj-mjesta { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.vj-mjesto { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.vj-mjesto-ime { font-size: 13px; font-weight: 800; color: var(--color-ink-1); }
+.vj-mjesto-znam { align-self: stretch; padding: 8px 0; border: 1.5px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-surface-1);
+  text-align: center; font-size: 22px; font-weight: 800; color: var(--color-ink-0); }
+.vj-mjesto-znam.je-naglaseno { background: var(--color-mark); border-color: var(--color-line-strong); }
+.vj-polje--mjesto { width: 100%; min-width: 0; min-height: 56px; padding: 0; font-size: 26px; }
+
+/* odabiri, kartice-riječi, redoslijed */
+.vj-izbori { display: flex; flex-wrap: wrap; gap: 10px; }
+.vj-odabir { flex: 1 1 45%; min-height: 56px; padding: 12px; border: 2.5px solid var(--color-line-strong); border-radius: var(--radius-md); background: var(--color-surface-1);
+  color: var(--color-ink-0); font: inherit; font-size: 18px; font-weight: 800; text-align: center; cursor: pointer; overflow-wrap: anywhere; }
+.vj-odabir.je-odabran { border-color: var(--color-brand-500); background: var(--color-surface-2); box-shadow: inset 0 0 0 2px var(--color-brand-500); }
+.vj-odabir:disabled { color: var(--color-ink-0); }
+.je-cmp .vj-odabir { flex: 1 1 28%; min-height: 72px; font-size: 34px; }
+.je-wide .vj-odabir { flex-basis: 100%; }
+.vj-slozeno { display: flex; flex-wrap: wrap; gap: 8px; min-height: 64px; padding: 8px; border: 2px dashed var(--color-brand-500); border-radius: var(--radius-lg); }
+.vj-banka { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.vj-plocica { min-height: 48px; padding: 0 14px; border: 1.5px solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-surface-1);
+  color: var(--color-ink-0); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+.vj-plocica.je-slozena { background: var(--color-surface-2); border-color: var(--color-brand-500); }
+.vj-plocica:disabled { color: var(--color-ink-0); }
+.vj-redoslijed { display: flex; flex-direction: column; gap: 10px; }
+.vj-redak { display: flex; align-items: center; gap: 12px; min-height: 56px; text-align: left; }
+.vj-redni { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-full);
+  background: var(--color-surface-2); color: var(--color-ink-0); font-size: 16px; font-weight: 800; }
+.vj-redak.je-odabran .vj-redni { background: var(--color-brand-500); color: var(--color-on-brand); }
+.vj-redak-broj { font-size: 22px; }
+
+/* slike zadatka */
+.vj-veliko { padding: 14px; border: 1.5px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface-1);
+  text-align: center; font-size: 26px; line-height: 1.3; font-weight: 800; overflow-wrap: anywhere; }
+.vj-veliko.je-rijecima { font-size: 22px; }
+.vj-kartice { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.vj-karta { padding: 6px 10px; border: 1.5px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-surface-2); font-size: 16px; font-weight: 800; }
+.vj-znamenke { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.vj-znamenka { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 54px; border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-sm); background: var(--color-surface-1); font-size: 26px; font-weight: 800; }
+.vj-usporedba { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.vj-usporedba-broj { font-size: 24px; font-weight: 800; text-align: center; overflow-wrap: anywhere; min-width: 0; }
+.vj-usporedba-polje { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 2.5px dashed var(--color-brand-500);
+  border-radius: var(--radius-sm); color: var(--color-brand-ink); font-size: 24px; font-weight: 800; }
+.vj-pravac { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.vj-pravac-crta { stroke: var(--color-ink-0); stroke-linecap: round; }
+.vj-pravac-broj { fill: var(--color-ink-0); font-weight: 800; }
+.vj-pravac-strelica, .vj-pravac-pitanje { fill: var(--color-brand-ink); font-weight: 800; }
+.vj-tablica { align-self: center; width: 100%; max-width: 420px; border-collapse: collapse; font-size: 18px; }
+.vj-tablica caption, .vj-grafikon figcaption { padding-bottom: 8px; font-size: 17px; font-weight: 800; text-align: center; color: var(--color-ink-0); }
+.vj-tablica th, .vj-tablica td { padding: 8px 12px; border: 1.5px solid var(--color-line-strong); background: var(--color-surface-1); color: var(--color-ink-0); text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.vj-tablica thead th { background: var(--color-surface-2); font-size: 15px; font-weight: 800; }
+.vj-tablica td, .vj-tablica thead th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.vj-tablica td { font-weight: 800; }
+.vj-tablica .je-oznaceno > *, .vj-tablica td.je-nepoznato { background: var(--color-mark); }
+.vj-grafikon { width: 100%; max-width: 460px; margin: 0 auto; }
+.vj-grafikon svg { display: block; width: 100%; height: auto; }
+.vj-grafikon-crta { stroke: var(--color-line-strong); stroke-width: 1; }
+.vj-grafikon-os { stroke: var(--color-ink-0); stroke-width: 2.5; }
+.vj-grafikon-broj, .vj-grafikon-ime { fill: var(--color-ink-0); font-size: 14px; font-weight: 700; }
+.vj-grafikon-stupac { fill: var(--color-brand-500); }
+.vj-grafikon-stupac.je-oznaceno { stroke: var(--color-ink-0); stroke-width: 3; }
+.vj-vrecica { align-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; max-width: 340px; padding: 16px;
+  border: 2.5px solid var(--color-line-strong); border-radius: 18px 18px 44px 44px; background: var(--color-surface-1); }
+.vj-kuglica { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--color-ink-0); font-size: 17px; font-weight: 800; }
+.vj-rastav { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.vj-cip-rijec { max-width: 100%; padding: 8px 12px; border: 1.5px solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-mark);
+  color: var(--color-ink-0); font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
+.vj-cip-rijec.je-tisuce { background: var(--color-surface-2); border-color: var(--color-brand-500); }
+.vj-stupac { align-self: center; min-width: 200px; padding: 12px 22px; border: 1.5px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface-1);
+  font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.vj-stupac-red { display: flex; justify-content: flex-end; gap: 14px; }
+.vj-stupac-znak { margin-right: auto; color: var(--color-brand-ink); }
+.vj-stupac-crta { height: 3px; margin: 4px 0; background: var(--color-ink-0); }
+.vj-stupac-red.je-rezultat { color: var(--color-ok-strong); }
+
+/* račun u stupcima: kockasti papir iz bilježnice. Širina: kolona je (stupci + 1 uski stupac za znak); na 288 px je 6 stupaca = 44 px,
+   7 stupaca = 38 px (nikad ispod 36, nikad vodoravni klizač: stupci su `minmax(0, 1fr)`, ne zakucana širina). */
+.vj-stupci { --znak: 22px; align-self: center; width: 100%; max-width: calc(var(--znak) + var(--n) * 60px); display: flex; flex-direction: column;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; font-weight: 800; }
+.vj-stupci-red { display: grid; grid-template-columns: var(--znak) repeat(var(--n), minmax(0, 1fr)); align-items: center; }
+.vj-stupci-znak { text-align: center; font-size: 26px; color: var(--color-brand-ink); }
+.vj-stupci-znam { display: flex; align-items: center; justify-content: center; height: 44px; font-size: 28px; color: var(--color-ink-0); }
+.vj-stupci-crta { height: 4px; margin: 2px 0 6px; border-radius: 2px; background: var(--color-ink-0); }
+.vj-stupci-upute { margin-top: 10px; text-align: center; font-family: inherit; font-weight: 500; }
+.vj-stupci .vj-polje { min-width: 0; width: 100%; padding: 0; font-family: inherit; }
+.vj-polje--stupac, .vj-stupci-rez { min-height: 56px; height: 56px; font-size: 28px; border: 1.5px solid var(--color-line-strong); border-radius: 0;
+  background: var(--color-surface-1); color: var(--color-ink-0); }
+.vj-polje--stupac { margin-left: -1.5px; width: calc(100% + 1.5px); }
+.vj-stupci-red.je-rezultat > :nth-child(2) { margin-left: 0; width: 100%; border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.vj-stupci-red.je-rezultat > :last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.vj-polje--bilj, .vj-stupci-bilj { min-height: 34px; height: 34px; margin: 0 1px; font-size: 17px; border-radius: var(--radius-sm); color: var(--color-ink-1); }
+.vj-polje--bilj { border: 1.5px dashed var(--color-ink-2); background: transparent; width: calc(100% - 2px); }
+.vj-stupci .vj-polje.je-aktivno { position: relative; z-index: 1; border-style: solid; border-width: 2.5px; border-color: var(--color-brand-500); background: var(--color-surface-2); color: var(--color-ink-0); }
+.vj-stupci .vj-polje:disabled:not(.je-tocno):not(.je-krivo) { background: var(--color-surface-1); }
+.vj-stupci .vj-polje--bilj:disabled { background: transparent; }
+/* Poslije provjere: „točno" je puna ispuna, „krivo" je marker s donjim rubom (oblik, ne samo boja); nikad crveno. */
+.vj-stupci .je-tocno { background: var(--color-ok); border-color: var(--color-ok); color: var(--color-on-ok); }
+.vj-stupci .je-krivo { background: var(--color-mark); border-color: var(--color-line-strong); border-bottom: 5px solid var(--color-brand-500); color: var(--color-ink-0); }
+.vj-stupci .je-stupac { background: var(--color-surface-2); }
+.vj-stupci .vj-stupci-rez.je-stupac.je-krivo { background: var(--color-mark); }
+.vj-stupci .je-stupac.vj-stupci-bilj, .vj-stupci .je-stupac.vj-stupci-znam { box-shadow: inset 0 -3px 0 var(--color-brand-500); }
+.vj-stupci.je-prikaz .vj-stupci-rez { display: flex; align-items: center; justify-content: center; margin-left: -1.5px; width: calc(100% + 1.5px); }
+.vj-stupci.je-prikaz .vj-stupci-znam { height: 38px; font-size: 24px; }
+.vj-stupci.je-prikaz .vj-stupci-bilj { display: flex; align-items: center; justify-content: center; height: 26px; min-height: 26px; font-size: 15px; }
+.vj-stupci.je-prikaz .vj-stupci-rez { min-height: 46px; height: 46px; font-size: 24px; }
+/* Zadatak u stupcima mora stati CIJELI (naslov, rešetka, uputa, brojčanik) iznad ljepljive ploče na 375 × 667 i 320 × 568: zato je gušće. */
+.vj-okvir:has(.vj-pitanje--stupci) { padding-top: 4px; gap: 6px; }
+.vj-okvir:has(.vj-pitanje--stupci) .vj-vrh { margin-bottom: -4px; }
+.vj-okvir:has(.vj-pitanje--stupci) .vj-brojac { margin: -8px 0 0; font-size: 13px; }
+.vj-pitanje--stupci .vj-sadrzaj { gap: 6px; padding-bottom: 6px; }
+.vj-pitanje--stupci .vj-zadatak { font-size: 17px; line-height: 1.25; }
+.vj-pitanje--stupci .vj-unos-dno { gap: 6px; }
+.vj-pitanje--stupci .vj-brojcanik { gap: 4px; }
+.vj-pitanje--stupci .vj-tipka { min-height: 44px; font-size: 20px; }
+.vj-pitanje--stupci .vj-stupci-znam { height: 36px; font-size: 26px; }
+.vj-pitanje--stupci .vj-polje--stupac { min-height: 50px; height: 50px; }
+.vj-pitanje--stupci .vj-polje--bilj { min-height: 28px; height: 28px; font-size: 15px; }
+.vj-pitanje--stupci .vj-stupci-crta { margin: 0 0 4px; height: 3px; }
+.vj-pitanje--stupci .vj-stupci-upute { margin-top: 4px; font-size: 13px; line-height: 1.25; }
+.vj-pitanje--stupci.je-pocelo .vj-stupci-upute { display: none; }
+.vj-pitanje--stupci .vj-ploca { padding-top: 8px; gap: 6px; }
+.vj-pitanje--stupci .vj-povrat { padding: 8px 12px; }
+.vj-pitanje--stupci .vj-cta { min-height: 48px; }
+/* Niski ekrani (320 × 568): uputa ostaje samo čitaču ekrana, a ćelije su malo niže; brojčanik i dalje stane iznad ploče. */
+@media (max-height: 620px) {
+  .vj-pitanje--stupci .vj-stupci-upute { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vj-pitanje--stupci .vj-stupci-znam { height: 32px; font-size: 24px; }
+  .vj-pitanje--stupci .vj-polje--stupac { min-height: 46px; height: 46px; }
+}
+/* Lekcija: kartica dijagnoze ne smije ostati ispod ljepljivog „Dalje" na kraju skrola. */
+.vj-lekcija-tijelo { padding-bottom: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .vj-polje--stupac, .vj-polje--bilj { transition: background-color .12s ease, border-color .12s ease; }
+}
+
+/* ── sažetak ─────────────────────────────────────────────────────── */
+.vj-zvijezde { display: flex; gap: 4px; font-size: 40px; line-height: 1; }
+.vj-zvijezda { color: var(--color-ink-2); }
+.vj-zvijezda.je-puna { color: var(--color-warn); }
+.vj-greska { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1.5px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface-1); }
+.vj-odgovor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 10px 12px; border-radius: var(--radius-sm); }
+.vj-odgovor.je-moj { background: var(--color-mark); color: var(--color-ink-0); }
+.vj-odgovor.je-tocan { background: var(--color-ok); color: var(--color-on-ok); }
+.vj-odgovor-ime { font-size: 14px; }
+.vj-odgovor-vrijednost { font-size: 19px; font-weight: 800; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.vj-rjesenje { margin: 0; font-size: 16px; line-height: 1.45; }
+.vj-trik { margin: 0; font-size: 15px; line-height: 1.45; color: var(--color-ink-1); }
+.vj-stanje { align-self: flex-start; padding: 4px 12px; border-radius: var(--radius-full); background: var(--color-mark); color: var(--color-ink-0); font-size: 14px; font-weight: 800; }
+.vj-stanje.je-naucen { background: var(--color-ok); color: var(--color-on-ok); }
+
+/* ── lekcija o grešci ────────────────────────────────────────────── */
+.vj-lekcija-tijelo { flex: 1; display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
+.vj-lekcija-tekst { margin: 0; font-size: 17px; line-height: 1.5; }
+.vj-usporedi { display: flex; flex-wrap: wrap; gap: 10px; }
+.vj-kutija { flex: 1 1 140px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border-radius: var(--radius-lg); min-width: 0; }
+.vj-kutija.je-moj { background: var(--color-mark); color: var(--color-ink-0); }
+.vj-kutija.je-tocan { background: var(--color-ok); color: var(--color-on-ok); }
+.vj-kutija-ime { font-size: 14px; }
+.vj-kutija-broj { font-size: 24px; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.vj-oznaka { padding: 0 2px; border-radius: 6px; border-bottom: 3px solid var(--color-brand-500); background: var(--color-surface-0); color: var(--color-ink-0); }
+.vj-dijagnoza { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 2px solid var(--color-line-strong); border-radius: var(--radius-lg);
+  background: var(--color-mark); color: var(--color-ink-0); }
+.vj-dijagnoza p { margin: 0; font-size: 16px; line-height: 1.45; }
+.vj-dijagnoza .vj-dijagnoza-naslov { font-size: 20px; font-weight: 800; line-height: 1.3; }
+.vj-dno { position: sticky; bottom: 0; display: flex; padding: 12px 0 calc(12px + var(--safe-bottom)); background: var(--color-surface-0); border-top: 1px solid var(--color-line); }
+
+/* ── teorija i podsjetnik ────────────────────────────────────────── */
+.vj-kartica-teorija { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1.5px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface-1); }
+.vj-kartica-teorija .vj-podnaslov { margin: 0; }
+.vj-podsjetnik { display: flex; flex-direction: column; gap: 12px; }
+.vj-pravilo { margin: 0; font-size: 16px; line-height: 1.5; }
+.vj-primjer { padding: 14px; border: 1.5px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface-0); }
+.vj-primjer p { margin: 0; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.vj-parovi { display: flex; flex-direction: column; gap: 6px; }
+.vj-par { display: flex; justify-content: space-between; gap: 10px; padding: 12px; border-radius: var(--radius-sm); background: var(--color-surface-2); font-size: 17px; font-weight: 800; }
+.vj-par.je-druga { background: var(--color-mark); color: var(--color-ink-0); }

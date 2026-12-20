@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sokrat-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // Catalogue and course files, built by `pnpm catalogue` into public/ (gitignored).
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/v1/*", "!/v1/catalogue.json", "!/v1/courses/*"] },
+  "ratelimits": [
+    { "name": "RL_IP", "namespace_id": "4101", "simple": { "limit": 20, "period": 60 } },
+    { "name": "RL_ACCOUNT", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Closed beta: only accounts created with an invite code. Set to "0" (or remove) to open signup.
+  // Tvoj termin: reader on Railway (EU, Amsterdam). Switch on with "MERLIN_SITTING": "1" only once privacy.html naming Railway is live.
+  "vars": { "INVITES_REQUIRED": "1", "SITTING_READER_URL": "https://pdf-reader-production.up.railway.app" },
+  // No Workers Logs: the privacy policy promises no request logs beyond Cloudflare's own edge handling.
+  // Daily at 03:30 UTC: erase accounts unused for 12 months.
+  "triggers": { "crons": ["30 3 * * *", "*/15 * * * *"] },
+  "observability": { "enabled": false }
+}

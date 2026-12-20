@@ -5,6 +5,135 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-20 — NAVIGACIJA › Natrag iz moda / kviz preživi Natrag+Naprijed (grana `fix/kviz-povijest`, issue #34)
+
+- Uzrok: `syncSectionRoute` je mod mijenjao `replaceState`-om, pa je unos lekcije bio JEDINI unos → Natrag je izlazio na naslovnicu; Naprijed je pozivao
+  `navigateTo('study')` koji lekciju učitava ispočetka (kviz resetiran).
+- Popravak (`js/navigation.js`): push samo pri prijelazu home → mod, inače replace (uz `history.state`); `applyRoute` za istu učitanu lekciju zove samo
+  `switchSection`; `navigateTo('study')` postavlja `nav.section` na `data.section || 'home'` (nije naslijeđen mod prošle lekcije). Pokušaj iz PR-a #40 (čuvar u
+  `switchSection`) NIJE preuzet: gutao je klikove na tabove dok se lekcija učitava.
+- Mjereno: `tests/kviz-povijest.spec.js` 4/4 zeleno; obrnuto (stari `navigation.js`) 4/4 pada.
+
+---
+
+## 2026-12-17 — JEZICI › it/de kao lijeni paketi, samo na izbor (grana `fix/lanac-jezici`, PR #66, [ADR-050](DECISIONS.md))
+
+- Odluka (Leon, recenzija): uređaj `it`/`de` bez spremljenog izbora dobiva **engleski**; it/de samo kad ih korisnik izabere. Rječnici se ne šalju svakom posjetitelju.
+- `js/i18n.js` zadržava en+hr (202 KB → 125 KB sirovo); `it`/`de` su izvučeni u `js/i18n-it.js` / `js/i18n-de.js` (964 vrijednosti svaki + `topbar.langCode` ostaje u jezgri;
+  prije 965 it / 965 de, izmjereno kroz `vm` obje verzije). `i18n.js` ih dovlači dinamičkim `<script>` s istim `?v=` tokenom, pad = engleski bez petlje.
+- `boot.js`: bez izbora samo `hr` uređaj → `hr`, ostalo `en`. `check:i18n` čita pakete (ključ izvan DICT-a = pad), `check:budget` pada ako paket dospije na posjetiteljev put
+  (prvi kadar 188,8 → 164,2 KiB), `check:hover` sada čuva i `css/lang-picker.css` (hover bez prefiksa je bio nalaz, popravljeno).
+- `legal.lang` nabraja sva četiri jezika (bez njemačkog bio netočan); komentar u `js/video-player.js` ispravljen (glas ide po `<html lang>`, ne po jeziku gradiva).
+- `CLAUDE.md` vraćen ispod budžeta `check:docs` (redak o i18n skraćen na pointer).
+
+---
+
+## 2026-12-16 — ŠKOLA › treća jedinica „Pisano zbrajanje i oduzimanje" (grana `feat/skola-pisano-zbrajanje`)
+
+- Motor: jedinica `pisano-zbrajanje-oduzimanje` (MAT OŠ A.4.2 i B.4.1), pet tema: `pzb` pisano zbrajanje, `poo` pisano oduzimanje (uklj. nule u
+  umanjeniku), `veza` veza zbrajanja i oduzimanja (nepoznati član, provjera), `jed` nepoznati broj u jednakosti (slovo kao broj), `nej` nejednakosti.
+  Izvor: `src/topics/pisano.ts`, `src/topics/jednakost.ts`, `src/written.ts` (stupci, prijenos/posudba, opis po stupcima); `Question` dobiva
+  `written` i `rel` da dijagnoza i lekcija vide račun. Novi nazivi greške: prijenos, posudba, posudba preko nule, manja od veće, granica.
+- Svaki odgovor se izračuna iz operanada. `test/pisano.test.ts` (3000 sjemena po generatoru) čita zadatak natrag IZ TEKSTA i ponovno ga računa
+  neovisnim kodom; fuzz provjerava i „undefined/NaN". Račun je jedan veliki redak (`big`); stupčani prikaz za pitanje traži novu `Visual` + CSS (lekcija ga već ima).
+- Katalog: jedinica dodana u `content.practice.units`; `tests/skola.spec.js` dobiva test treće jedinice i `compare` iz nje.
+
+---
+
+## 2026-12-16 — ŠKOLA › VJEŽBAJ (grana `feat/skola-vjezbaj`)
+
+- Osnovna škola dolazi na Sokrat bez računa: `#/skola` → razred → predmet → vježbanje (4. razred, Matematika). Zadatci, provjera, lekcija o
+  grešci i napredak su iz motora vježbi (`platform/packages/practice`, vitest u pnpm workspaceu), koji se esbuildom (točna verzija) pakira u
+  `js/vendor/practice-engine.js`; sučelje `js/vjezbaj.js` + `js/vjezbaj-jezgra.js` (lijepilo bez DOM-a) + `css/skola.css`, paket `vjezbaj`.
+- Katalog: zaseban ključ `schools[]` (ne `faculties`/`subjects`, jer ih dvadesetak potrošača čita kao špilove); `npm run verify` provjerava da svaka
+  `content.practice.units` jedinica postoji u vendoranom motoru. Brana `npm run check:practice` (node-only hash izvora u zaglavlju) je u preflightu i CI-ju.
+- Dječje područje: u traci nema „Sign in" ni „My materials" (`body.on-skola`), nikakav upis prema poslužitelju (test to mjeri), mete ≥ 48 px, bez
+  timera/ljestvice/chata. Ljepljiva je samo donja ploča s gumbom; brojčanik teče sa stranicom (ljepljiv brojčanik je padao na `phone.spec` ② i ④).
+- `privacy.html` §8a „Djeca i područje Škola" (HR+EN). **Pravni tekst čeka Leonov pregled.**
+
+---
+
+## 2026-12-16 — ROKOVI / MOJ STUDIJ / MERLIN (grana `feat/merlin-rokovi`)
+
+- Nova ruta `#/rokovi` (+ `/studij`, `/merlin`) za prijavljene: rokovi (Danas / Ovaj tjedan / Kasnije, zagrebačko vrijeme,
+  grupe i "Tvoj termin"), Moj studij i povezivanje Merlina (link kalendara, puni pristup uz `launch.php`). Ulaz je na
+  naslovnici samo za prijavljene (`#landingRokovi`). Podaci iz Sokratova API-ja (`/v1/merlin*`) s Supabase pristupnim
+  tokenom kao `Bearer`; `connect-src` u `vercel.json` dopunjen za `sokrat-api.sokrat-api.workers.dev`.
+- Paket `rokovi` u `js/loader.js`; čista jezgra `js/rokovi-jezgra.js` (unit: `tests/unit/rokovi-jezgra.test.js`);
+  sučelje `js/rokovi.js` + `css/rokovi.css`; `tests/rokovi.spec.js` (lažan Supabase i API, mjerač telefona 320/393/430).
+- `privacy.html`: nov odlomak "Merlin u oblaku" (HR i EN) uz obrađivače Cloudflare i Neon. **Pravni tekst čeka Leonov pregled.**
+
+---
+
+## 2026-12-16 — MCP: `/.well-known` adrese za otkrivanje prijave (issue #58)
+
+- Izmjereno uživo: obje `/.well-known/oauth-protected-resource[/mcp]` adrese na `www` → **404**, a dokument postoji samo na
+  `/mcp/oauth-protected-resource`. Klijenti (claude.ai) traže RFC 9728 dokument na `.well-known` PRIJE prvog zahtjeva, pa je
+  bez njega prijava ispadala „API key".
+- `vercel.json`: 4 nova rewritea (2 adrese × prod/staging), isti host-uvjeti kao `/mcp`, destination `…/mcp/oauth-protected-resource`.
+- `check:mcp-rewrite`: `OTKRIVANJE` popis; T2 za njih traži rep = METAPODACI, T4 ih ne sudi kao par, T5/T6 ih usmjeravaju
+  (28 slučajeva umjesto 14), živi **Z8** traži RFC 9728 tijelo našeg resursa (`OCEKIVANO_ZIVO` 7 → 8). Mutacije: 4/4 crvene.
+- Preflight EXIT 0. ⏳ Živa mjera (`--zivo`) na previewu i na `www` nakon deploya.
+
+## 2026-12-15 — IGRA: izbor fakulteta prije predmeta
+
+- Ulaz u igru bez predmeta (`#/igra`) sada vodi **fakultet → studij → godina/predmet**; fakultet s jednim studijem
+  preskače korak studija, svaki korak ima traku `.igra-put` s gumbom „Natrag". `<select>` programa maknut; izbor se ne
+  pamti između posjeta; ulaz s predmeta (`#/igra/<predmet>`) ide ravno u igru.
+
+## 2026-12-15 (OPUS, dan) — IGRA: Leonov pregled preview-a
+
+- **Kamera uvijek drži putnika u fokusu:** pogled se više ne steže na okvir karte (na računalu je Lovran stajao u kutu,
+  a kamera se nije micala). Okvir karte proširen na 13,45° / 45,8° (cijela Istra, Gorski kotar), da se iza ruba ne
+  crta more; mjerilo ostaje 1 jedinica ≈ 1 km. **Let traje po prijeđenom putu** (1,4 s + 55 ms/km, najviše 4,2 s).
+- **Pitanja s računanjem izbačena** (`SokratIgra.jeRacun`, 7 unit tvrdnji): glagol računa, ili svi odgovori brojke uz
+  ≥ 2 podatka-broja u pitanju (godine se ne broje). Nad cijelim gradivom 883 izbačeno; najmanji bazen ostaje 101.
+- **Ulaz na naslovnici** (`#landingIgra`, ispod „Poveži AI") + test u `tests/igra.spec.js`.
+- **Plan faze 3 dopunjen (Leon):** gost se natječe i vidi „bio bi N.", ne ulazi na ljestvicu, ništa na serveru;
+  prijavljenom se sprema cijeli napredak; ljestvica po predmetu dan · tjedan · svih vremena; GA4 događaji igre.
+
+## 2026-12-15 (OPUS) — IGRA faza 1 dovršena (grana `feat/igra-faza-1`)
+
+- **Karta 860 → 211 KB** (`build-karta.py`): OSM ceste dolaze u ~22 000 komadića, svaki je bio zaseban `M` →
+  spajaju se u lance preko zajedničkog čvora pa tek onda Douglas–Peucker; put se piše relativnim pomacima na mreži
+  0,05 (obala 0,01). Ceste 650 → 75 KB, obala 222 → 133 KB. Snimke prije/poslije na 393 px (Rijeka, Split,
+  Dubrovnik, pregled rute) istovjetne. ⚠️ Izbacivanje drugog kolnika autoceste ISPROBANO i ODBAČENO: kolnici se lome
+  na različitim mjestima, pa su na preklopu ispadala oba → isprekidana A1 na snimci; uz spajanje u lance ušteda ~2 KB.
+- **`tests/igra.spec.js`** — cijeli tok kroz sučelje (točan odgovor se traži u gradivu, ne pogađa); signal da je
+  putnik stigao = fokus na „Sljedeće pitanje", ne vrijeme. Obrnuto: bez „Ponovi put" pada, nepomičan putnik pada.
+- **`check:contrast:live`** zna `#/igra` + `#/igra/te2` (19 ruta) → 0 nalaza u 4 teme.
+
+## 2026-12-15 (OPUS, noć) — IGRA faza 1 „Igra sam" (grana `feat/igra-faza-1`)
+
+- **Karta:** `scripts/build-karta.py` iz OSM-a (obala 450 poligona, autoceste + glavne ceste, imena) i AWS reljefa →
+  `assets/igra/karta.json` (~860 KB) + `reljef.png` (~300 KB); ruta `data/igra/ruta.json` Lovran → Dubrovnik (556 km) →
+  Prevlaka. Iza okvira podataka sjever/istok se crtaju kao kopno, rubovi isječka se ne crtaju kao obala.
+- **Jezgra** `js/igra-jezgra.js` (`SokratIgra`, čista, 22 unit tvrdnje) i **sučelje** `js/igra.js`: izbor iz kataloga,
+  3 života, 20 s, težina po dionicama, kamera prati putnika, oblačić uz putnika, odmak na cijelu rutu, „Ponovi put",
+  rekord + nedavna pitanja u `localStorage`, HR/EN.
+- **Telefon (Leon: „karta ne paše na mobitelu")**: visina polja = stvarni slobodni prostor (uklj. traku kolačića
+  preko `--bottom-inset`), kratki odgovori 2×2, polegnuto ploča desno; traka roka se skupljala na 0 u flex-stupcu.
+  `phone.spec` mjeri `igra` + `igra:pitanje` (prvo je pao na 320 px s trakom kolačića → popravljeno).
+- Preflight zelen. **Nije pushano.**
+
+## 2026-12-15 (OPUS) — IGRA: odluke faze 0 (dio)
+
+- Leon: ime ostaje · **cilj Dubrovnik** · ~~8 pitanja po 20 s~~ → isti dan: **bez ograničenja, 3 života, 20 s;
+  Dubrovnik je cilj, km se broje i dalje; težina raste po dionicama rute** (anketa) · *„svaki put pitanja druga, da ih generator generira"*
+  → plan IGRA §2 t.3 (generator seta sa sjemenom, bez ponavljanja). Isti dan zatvoreno: ime **„Od Lovrana do Dubrovnika"**,
+  generator = nasumičan izbor + AI dopuna malih predmeta **unaprijed** (ne uživo).
+
+## 2026-12-14 (OPUS, večer) — plan IGRA (ADR-048): igra po predmetu, pa natjecanje
+
+- Leon: igra unutar Sokrata po uzoru na mehaniku Dokle? — izbor predmeta, ispitna pitanja, putovanje kartom; zatim
+  prijava i natjecanje (*„kao socijalna mreža"*). Odluke u anketi: ponuđeni odgovori · igraj kad hoćeš · prvo bez
+  ljestvice · prvo nacrt.
+- **Nacrt** (Claude artefakt „Sokrat igra po predmetu — nacrt"): izbor godine/predmeta → pitanje → karta s kamerom
+  koja prati putnika, iscrtavanjem rute, oblačićem po odgovoru, odmakom na kraju i „Ponovi put". Karta je **prava**:
+  obala i ceste iz OpenStreetMapa (Overpass), reljef iz AWS Terrain Tiles, ruta Lovran → Krčki most → trajekti
+  Baška–Lopar i Rab–Lun → Paški most → Zadar → Split (~364 km).
+- **Plan** `docs/plan/IGRA.md` (6 faza, ~9–10 sesija), **ADR-048**; `VIDEO.md` ⏸️. Otvorena pitanja za Leona u §3.
+
 ## 2026-12-14 (OPUS) — dodjele issueova; `preflight` prohodan i vanjskom suradniku
 
 - **Dodijeljeno:** #18 → Dkhub23, #19 → arpitpatel460606. #23 mu je obećan kad otvori PR za #19 (jedan po jedan).

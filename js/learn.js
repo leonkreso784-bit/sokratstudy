@@ -93,7 +93,7 @@ function renderLearnContent() {
         card.innerHTML = `
             <div class="learn-card-header">
                 <h2 class="learn-card-title"><i class="fas ${icon}"></i> ${name}</h2>
-                <span>${flashcardsCount} ${window.t ? window.t('learn.terms') : 'terms'}</span>
+                <span>${(window.t ? window.t('learn.terms') : '{n} terms').replace('{n}', flashcardsCount)}</span>
             </div>
             <div class="learn-card-content">
                 ${learnImage ? `<img src="${learnImage}" alt="${name}" class="learn-image learn-zoomable" loading="lazy">` : ''}

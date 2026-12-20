@@ -184,6 +184,9 @@ test.beforeAll(async ({ browser }, testInfo) => {
             const m = await G.mjeriStranicu(page, e.rub);
             snimka.push({ e, ekran, m, r: await G.mjeriRubove(page, e.rub) });
         }
+        // Škola bez izbora jezika prebaci sučelje na hrvatski (sadržaj je hrvatski). Ostatak obilaska je mjeren
+        // na uređajskom (engleskom) jeziku kao i prije, pa se zapis jezika vraća.
+        await page.evaluate(() => { try { localStorage.removeItem('sokrat-ui-lang'); } catch (e) { /* ništa */ } setUiLang('en', false); });
 
         // Četiri načina učenja na PRAVOJ lekciji. Leon ih je ocijenio kao „čine se ok" —
         // brana to pretvara u brojku, bez ijedne dodatne cigle.

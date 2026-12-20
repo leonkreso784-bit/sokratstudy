@@ -1,0 +1,707 @@
+// ===== SOKRAT STUDY — IGRA „Od Lovrana do Dubrovnika" (sučelje; plan/IGRA.md faza 1) =====
+//
+// Pravila NISU ovdje nego u `js/igra-jezgra.js` (SokratIgra) — ovaj modul samo crta i mjeri vrijeme.
+// Pitanja se ne kopiraju: čitaju se iz gradiva predmeta kroz `SokratContent` (kviz + `examPractice`).
+// Karta je generirana (`scripts/build-karta.py` → `assets/igra/karta.json` + `reljef.png`).
+//
+// ⚠️ Tekst iz podataka (pitanja, odgovori, imena mjesta) ide ISKLJUČIVO kroz `textContent`
+// (CLAUDE.md, BUG-024/025). Matematika: `renderMath()` nad čvorom nakon upisa teksta.
+
+(function () {
+  'use strict';
+
+  var J = window.SokratIgra;
+  var SVG = 'http://www.w3.org/2000/svg';
+  var POHRANA = 'sokrat-igra';
+  var NEDAVNO_MAX = 80;
+  var MIN_BAZEN = 30;          // ispod ovoga predmet se ne nudi (AI dopuna, plan/IGRA.md §2 t.6)
+  var ZOOM_PRATI = 7;          // px po jedinici karte dok kamera prati putnika
+  var tiho = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var RAZINA = { 1: 'igra.level1', 2: 'igra.level2', 3: 'igra.level3', 4: 'igra.level4' };
+  var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
+  var fmt = function (k, o) { return t(k).replace(/\{(\w+)\}/g, function (_, x) { return o[x] != null ? o[x] : ''; }); };
+  /** Decimalni broj po jeziku sučelja (×1,3 / ×1.3). */
+  var dec = function (n, d) {
+    var s = Number(n).toFixed(d == null ? 1 : d);
+    var l = typeof window.getUiLang === 'function' ? window.getUiLang() : 'en';
+    return (l === 'hr' || l === 'it' || l === 'de') ? s.replace('.', ',') : s;   // hr, it i de pišu decimalni zarez
+  };
+  var el = function (tag, cls, tekst) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (tekst != null) e.textContent = tekst;
+    return e;
+  };
+
+  // ── pohrana: rekord i nedavno viđena pitanja po predmetu ────────────────────────────────────
+  function citaj() {
+    try { return JSON.parse(localStorage.getItem(POHRANA)) || { rekord: {}, nedavno: {} }; } catch (e) { return { rekord: {}, nedavno: {} }; }
+  }
+  function spremi(p) { try { localStorage.setItem(POHRANA, JSON.stringify(p)); } catch (e) { /* pun disk / privatni način */ } }
+
+  // ── karta ──────────────────────────────────────────────────────────────────────────────────
+  var karta = null;
+  /** `?v=<token>` iz loadera (isti kao ostali asseti), da novi PNG/JSON ne ostane u starom kešu. */
+  function zig() {
+    var v = (document.querySelector('script[src*="js/loader.js"]') || {}).src || '';
+    var tok = (/[?&]v=(\d+)/.exec(v) || [])[1];
+    return tok ? '?v=' + tok : '';
+  }
+  function ucitajKartu() {
+    if (karta) return Promise.resolve(karta);
+    return fetch('assets/igra/karta.json' + zig()).then(function (r) {
+      if (!r.ok) throw new Error('karta ' + r.status);
+      return r.json();
+    }).then(function (k) { karta = k; return k; });
+  }
+
+  // ── bazen pitanja ──────────────────────────────────────────────────────────────────────────
+  /** Jednostavan stabilan sažetak teksta (pitanje bez `id`-a). */
+  function sazetak(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  /**
+   * Procjena težine dok baza ne izmjeri pravu (faza 2): `tezina` na pitanju ako postoji;
+   * inače `examPractice` = 3–4, kviz = 1–2 (podjela po sažetku → stabilna između igara).
+   */
+  function razina(pitanje, izIspita, kljuc) {
+    var z = Number(pitanje.tezina);
+    if (z >= 1 && z <= 4) return z;
+    var par = parseInt(kljuc.slice(-1), 36) % 2;
+    return izIspita ? 3 + par : 1 + par;
+  }
+  function bazenPredmeta(sid) {
+    var sub = SokratCatalog.getSubject(sid);
+    if (!sub || !window.SokratContent) return Promise.resolve([]);
+    var lekcije = (sub.lessons || []).filter(function (l) { return !SokratCatalog.isLessonComingSoon(sid, l.id); });
+    // `final` = M1 ⊕ M2 + examPractice (CLAUDE.md) → dovoljan sam; inače unija bez dvojnika.
+    var fin = lekcije.filter(function (l) { return l.id === 'final'; });
+    var izvor = fin.length ? fin : lekcije;
+    return Promise.all(izvor.map(function (l) {
+      return Promise.resolve(window.SokratContent.loadLesson(sid, l.id)).catch(function () { return null; });
+    })).then(function (podaci) {
+      var vidjeno = {}, out = [];
+      podaci.forEach(function (d) {
+        if (!d) return;
+        Object.keys(d).forEach(function (kat) {
+          var c = d[kat];
+          if (!c || typeof c !== 'object' || !Array.isArray(c.quiz)) return;
+          c.quiz.forEach(function (q) {
+            if (!q || !q.question || !Array.isArray(q.options) || q.options.length < 2 || q.options[q.correct] == null) return;
+            if (J.jeRacun(q)) return;      // račun se ne stigne u 20 s (Leon 15.12.)
+            var kljuc = sid + ':' + (q.id || sazetak(q.question));
+            if (vidjeno[kljuc]) return;
+            vidjeno[kljuc] = true;
+            out.push({ kljuc: kljuc, razina: razina(q, kat === 'examPractice', kljuc), q: q });
+          });
+        });
+      });
+      return out;
+    });
+  }
+
+  // ── stanje ekrana ──────────────────────────────────────────────────────────────────────────
+  var root = null;
+  var igra = null;            // { sid, stanje, bazen, uIgri, slucaj, pitanje, pocetak, tajmer }
+  var kamera = { x: 0, y: 0, zoom: ZOOM_PRATI, km: 0 };
+  var raf = 0;
+
+  function ocisti() { cancelAnimationFrame(raf); if (igra && igra.tajmer) clearTimeout(igra.tajmer); }
+
+  // ── 1) IZBOR PREDMETA ──────────────────────────────────────────────────────────────────────
+  var izbor = { fakultet: null, program: null, godina: null, preskocen: false };
+  function fakultetPrograma(pid) {
+    var r = null;
+    SokratCatalog.faculties().forEach(function (f) {
+      SokratCatalog.programsOf(f.id).forEach(function (p) { if (p.id === pid) r = f; });
+    });
+    return r;
+  }
+  function kratko(f) { return f.shortName || f.id.toUpperCase(); }
+  function naslovKoraka(w, kljuc) { var h = el('h2', 'igra-korak-naslov', t(kljuc)); h.tabIndex = -1; w.appendChild(h); }
+  /** Poznat predmet (npr. povratak s karte) = ravno na korak 3 njegovog programa. SAMO pri ulazu, ne pri svakom crtanju. */
+  function izborIzPredmeta() {
+    var sid = AppState.nav && AppState.nav.subject;
+    if (!sid || !SokratCatalog.getSubject(sid)) return;
+    var mj = SokratCatalog.placementsOf(SokratCatalog.getSubject(sid))[0] || {};
+    var pl = mj.program;
+    var pf = pl && fakultetPrograma(pl);
+    if (pf) { izbor.fakultet = pf.id; izbor.program = pl; izbor.godina = mj.year == null ? null : mj.year; izbor.preskocen = SokratCatalog.programsOf(pf.id).length === 1; }
+  }
+  /** Fokus poslije prelaska koraka koji je izazvala korisnikova radnja (innerHTML='' ubija fokusirani gumb). */
+  function fokusiraj(kamo) {
+    if (!kamo) return;
+    var c = kamo === 'godina' ? root.querySelector('.igra-godina[aria-selected="true"]') : root.querySelector('.igra-korak-naslov');
+    if (c) c.focus({ preventScroll: true });
+  }
+  function crtajIzbor(fokus) {
+    ocisti();
+    root.innerHTML = '';
+    var w = el('div', 'igra-izbor');
+    var glava = el('header', 'igra-glava');
+    glava.appendChild(el('p', 'igra-nadnaslov', t('igra.kicker')));
+    glava.appendChild(el('h1', 'igra-naslov', t('igra.title')));
+    w.appendChild(glava);
+
+    var fakulteti = SokratCatalog.faculties();
+    var fak = fakulteti.filter(function (f) { return f.id === izbor.fakultet; })[0] || null;
+    if (!fak) { izbor.fakultet = null; izbor.program = null; }
+    var programiF = fak ? SokratCatalog.programsOf(fak.id) : [];
+    if (fak && !izbor.program && programiF.length === 1) { izbor.program = programiF[0].id; izbor.preskocen = true; }
+    var prog = programiF.filter(function (p) { return p.id === izbor.program; })[0] || null;
+    if (!prog) izbor.program = null;
+
+    function natrag() {
+      if (izbor.program && !izbor.preskocen) { izbor.program = null; }
+      else { izbor.fakultet = null; izbor.program = null; izbor.preskocen = false; }
+      izbor.godina = null;
+      crtajIzbor('naslov');
+    }
+    if (fak) {
+      var put = el('div', 'igra-put');
+      var nb = el('button', 'igra-put-natrag', t('igra.back'));
+      nb.type = 'button';
+      nb.addEventListener('click', natrag);
+      put.appendChild(nb);
+      put.appendChild(el('span', 'igra-put-tekst', kratko(fak) + (prog ? ' · ' + prog.name : '')));
+      w.appendChild(put);
+    }
+
+    if (!fak) {
+      naslovKoraka(w, 'igra.stepFaculty');
+      var lf = el('div', 'igra-predmeti');
+      fakulteti.forEach(function (f) {
+        var b = el('button', 'igra-predmet igra-fakultet');
+        b.type = 'button';
+        b.setAttribute('data-fakultet', f.id);
+        b.appendChild(el('span', 'igra-fakultet-kratko', kratko(f)));
+        b.appendChild(el('span', 'igra-fakultet-ime', f.name));
+        b.addEventListener('click', function () { izbor.fakultet = f.id; izbor.program = null; izbor.preskocen = false; izbor.godina = null; crtajIzbor('naslov'); });
+        lf.appendChild(b);
+      });
+      w.appendChild(lf);
+      w.appendChild(el('p', 'igra-uvod', t('igra.intro')));
+      root.appendChild(w);
+      fokusiraj(fokus);
+      return;
+    }
+    if (!prog) {
+      naslovKoraka(w, 'igra.stepProgram');
+      var lp = el('div', 'igra-predmeti');
+      programiF.forEach(function (p) {
+        var b = el('button', 'igra-predmet igra-program');
+        b.type = 'button';
+        b.setAttribute('data-program', p.id);
+        b.appendChild(el('span', 'igra-predmet-ime', p.name));
+        b.addEventListener('click', function () { izbor.program = p.id; izbor.godina = null; crtajIzbor('naslov'); });
+        lp.appendChild(b);
+      });
+      w.appendChild(lp);
+      root.appendChild(w);
+      fokusiraj(fokus);
+      return;
+    }
+    naslovKoraka(w, 'igra.stepSubject');
+
+    var godine = SokratCatalog.yearsOf(izbor.program);
+    if (izbor.godina == null || godine.indexOf(izbor.godina) < 0) izbor.godina = godine[0];
+    var tabovi = el('div', 'igra-godine');
+    tabovi.setAttribute('role', 'tablist');
+    tabovi.setAttribute('aria-label', t('igra.year'));
+    godine.forEach(function (g) {
+      var b = el('button', 'igra-godina', fmt('igra.yearN', { n: g }));
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(g === izbor.godina));
+      b.addEventListener('click', function () { izbor.godina = g; crtajIzbor('godina'); });
+      tabovi.appendChild(b);
+    });
+    if (godine.length) w.appendChild(tabovi);
+
+    var popis = el('div', 'igra-predmeti');
+    var pohrana = citaj();
+    SokratCatalog.subjectsOf(izbor.program, izbor.godina).forEach(function (s) {
+      var a = el('a', 'igra-predmet');
+      a.href = '#/igra/' + encodeURIComponent(s.id);
+      a.appendChild(el('span', 'igra-predmet-ime', s.name));
+      var rek = pohrana.rekord[s.id];
+      a.appendChild(el('span', 'igra-predmet-rekord', rek ? fmt('igra.best', { km: rek }) : t('igra.new')));
+      a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('igra', { subject: s.id }); });
+      popis.appendChild(a);
+    });
+    w.appendChild(popis);
+    // pravila ispod popisa: na malom ekranu prvi dohvatljivi korak je IZBOR, ne čitanje
+    w.appendChild(el('p', 'igra-uvod', t('igra.intro')));
+    root.appendChild(w);
+    fokusiraj(fokus);
+  }
+
+  // ── 2) IGRA ────────────────────────────────────────────────────────────────────────────────
+  function zapocni(sid) {
+    ocisti();
+    root.innerHTML = '';
+    root.appendChild(el('p', 'igra-ucitavanje', t('igra.loading')));
+    Promise.all([bazenPredmeta(sid), ucitajKartu()]).then(function (r) {
+      var bazen = r[0];
+      if (bazen.length < MIN_BAZEN) { crtajPremalo(sid, bazen.length); return; }
+      var sjeme = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      // SAV ZA TESTOVE (kao `sokrat-vjezbaj-sjeme` u Skoli): sjeme iz sessionStorage daje isti tijek igre,
+      // pa mjera telefona (phone.spec ④) ne ovisi o tome koliko je dugo slucajno izvuceno pitanje.
+      try {
+        var zadano = Number(window.sessionStorage.getItem('sokrat-igra-sjeme'));
+        if (zadano > 0) sjeme = zadano >>> 0;
+      } catch (e) { /* privatni nacin */ }
+      igra = { sid: sid, stanje: J.nova(), bazen: bazen, uIgri: {}, slucaj: J.rng(sjeme), pitanje: null };
+      kamera = { x: karta.ruta[0].x, y: karta.ruta[0].y, zoom: ZOOM_PRATI, km: 0 };
+      crtajKostur();
+      sljedecePitanje();
+    }).catch(function (e) {
+      console.warn('[igra]', e);
+      root.innerHTML = '';
+      root.appendChild(el('p', 'igra-ucitavanje', t('igra.loadError')));
+    });
+  }
+
+  function crtajPremalo(sid, n) {
+    root.innerHTML = '';
+    var w = el('div', 'igra-izbor');
+    w.appendChild(el('h1', 'igra-naslov', SokratCatalog.getSubject(sid).name));
+    w.appendChild(el('p', 'igra-uvod', fmt('igra.tooFew', { n: n, min: MIN_BAZEN })));
+    var b = el('button', 'igra-gumb igra-gumb--drugi', t('igra.otherSubject'));
+    b.type = 'button';
+    b.addEventListener('click', function () { navigateTo('igra', {}); });
+    w.appendChild(b);
+    root.appendChild(w);
+  }
+
+  var dom = {};
+  /** Polje igre zauzima TOČNO slobodnu visinu ispod kroma (traka + red s natrag). CSS ne zna
+   *  visinu drugog reda, pa bi `100dvh - traka` prelio ekran i odrezao ploču na telefonu. */
+  function prilagodiVisinu() {
+    var w = root && root.querySelector('.igra-polje-igre');
+    if (!w) return;
+    var vrh = w.getBoundingClientRect().top + (window.scrollY || 0);
+    // `--bottom-inset` objavljuje `consent.js`: koliko dna zauzima traka o kolačićima (fixed, iznad
+    // svega). Bez toga bi ploča s odgovorima na prvom posjetu stajala ISPOD trake.
+    var dno = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bottom-inset')) || 0;
+    var vis = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - vrh - dno;
+    w.style.height = Math.max(260, Math.round(vis)) + 'px';
+  }
+  // traka o kolačićima se zatvori/otvori → `--bottom-inset` se promijeni na <html style>
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(function () {
+      if (dom.svg && root && root.isConnected && root.offsetParent !== null) { prilagodiVisinu(); osvjeziKartu(); }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+  }
+  function crtajKostur() {
+    root.innerHTML = '';
+    var w = el('div', 'igra-polje-igre');
+    // karta je pozadina cijelog ekrana igre
+    var kartaOkvir = el('div', 'igra-karta');
+    kartaOkvir.appendChild(crtajSvg());
+    w.appendChild(kartaOkvir);
+
+    var vrh = el('div', 'igra-vrh');
+    dom.mjesto = el('div', 'igra-mjesto');
+    dom.mjestoIme = el('span', 'igra-mjesto-ime');
+    dom.mjestoKm = el('span', 'igra-mjesto-km');
+    dom.mjesto.appendChild(dom.mjestoIme);
+    dom.mjesto.appendChild(dom.mjestoKm);
+    vrh.appendChild(dom.mjesto);
+    var desno = el('div', 'igra-vrh-desno');
+    dom.zivoti = el('div', 'igra-zivoti');
+    dom.zivoti.setAttribute('role', 'img');
+    desno.appendChild(dom.zivoti);
+    dom.sljedeca = el('div', 'igra-sljedeca');
+    desno.appendChild(dom.sljedeca);
+    vrh.appendChild(desno);
+    w.appendChild(vrh);
+
+    dom.oblacic = el('div', 'igra-oblacic');
+    dom.oblacic.setAttribute('aria-live', 'polite');
+    w.appendChild(dom.oblacic);
+
+    dom.ploca = el('div', 'igra-ploca');
+    w.appendChild(dom.ploca);
+    w.appendChild(el('span', 'igra-izvor', karta.izvor));
+    root.appendChild(w);
+    window.scrollTo(0, 0);
+    prilagodiVisinu();
+    osvjeziKartu();
+    osvjeziVrh();
+  }
+
+  function crtajSvg() {
+    var s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('class', 'igra-svg');
+    s.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    s.setAttribute('aria-hidden', 'true');
+    var dodaj = function (tag, atr, roditelj) {
+      var e = document.createElementNS(SVG, tag);
+      Object.keys(atr).forEach(function (k) { e.setAttribute(k, atr[k]); });
+      (roditelj || s).appendChild(e);
+      return e;
+    };
+    // Iza okvira podataka: sjever i istok su KOPNO (Gorski kotar, zaleđe), jug i zapad more —
+    // inače bi rub isječka izgledao kao obala. Obalni rub i plićina se režu malo UNUTAR okvira,
+    // da se rez okvira ne nacrta kao crta.
+    var defs = dodaj('defs', {});
+    var clip = dodaj('clipPath', { id: 'igra-unutra' }, defs);
+    dodaj('rect', { x: 2, y: 2, width: karta.W - 4, height: karta.H - 4 }, clip);
+    dodaj('rect', { x: -400, y: -400, width: karta.W + 800, height: karta.H + 800, class: 'igra-more' });
+    dodaj('rect', { x: -400, y: -400, width: karta.W + 800, height: 400.5, class: 'igra-kopno-van' });
+    dodaj('rect', { x: karta.W - 0.5, y: -400, width: 400.5, height: karta.H + 800, class: 'igra-kopno-van' });
+    dodaj('path', { d: karta.obala, class: 'igra-plicina', 'clip-path': 'url(#igra-unutra)' });
+    dodaj('path', { d: karta.obala, class: 'igra-kopno', 'fill-rule': 'evenodd' });
+    dodaj('path', { d: karta.obala, class: 'igra-obala', 'clip-path': 'url(#igra-unutra)' });
+    dodaj('image', { href: 'assets/igra/reljef.png' + zig(), x: 0, y: 0, width: karta.W, height: karta.H, preserveAspectRatio: 'none' });
+    dodaj('path', { d: karta.ceste.glavne, class: 'igra-cesta-rub' });
+    dodaj('path', { d: karta.ceste.glavne, class: 'igra-cesta' });
+    dodaj('path', { d: karta.ceste.brze, class: 'igra-brza-rub' });
+    dodaj('path', { d: karta.ceste.brze, class: 'igra-brza' });
+    var tocke = karta.ruta.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+    dodaj('polyline', { points: tocke, class: 'igra-ruta-sva' });
+    dom.prijedjeno = [dodaj('polyline', { points: '', class: 'igra-ruta-rub' }), dodaj('polyline', { points: '', class: 'igra-ruta' })];
+    dom.natpisi = [];
+    var stanice = {};
+    karta.ruta.forEach(function (p) { if (p.ime) stanice[p.ime] = true; });
+    karta.mjesta.forEach(function (m) {
+      if (stanice[m.n]) return;
+      var e = dodaj('text', { x: m.x, y: m.y, class: 'igra-natpis igra-natpis--' + m.t });
+      e.textContent = m.n;
+      dom.natpisi.push({ e: e, m: m, vel: m.t === 'grad' ? 14 : 12, pomak: m.t === 'otok' ? 0 : 6 });
+    });
+    dom.stanice = [];
+    karta.ruta.forEach(function (p) {
+      if (!p.ime) return;
+      var k = dodaj('circle', { cx: p.x, cy: p.y, class: 'igra-stanica' + (p.cilj ? ' igra-stanica--cilj' : '') });
+      var n = dodaj('text', { x: p.x, y: p.y, class: 'igra-natpis igra-natpis--stanica' });
+      n.textContent = p.ime;
+      dom.stanice.push({ k: k, n: n, p: p });
+    });
+    dom.aura = dodaj('circle', { class: 'igra-ja-aura' });
+    dom.ja = dodaj('circle', { class: 'igra-ja' });
+    dom.svg = s;
+    return s;
+  }
+
+  function osvjeziKartu() {
+    if (!dom.svg) return;
+    var okvir = dom.svg.getBoundingClientRect();
+    var sirina = okvir.width || 390, visina = okvir.height || 700;
+    var u = 1 / kamera.zoom;
+    var vw = sirina * u, vh = visina * u;
+    // putnik malo iznad sredine: ploča s pitanjem/odgovorom zauzima donji dio
+    // kamera nikad ne gleda izvan karte (iza okvira nema podataka, pa bi izgledalo kao more)
+    var stisni = function (v, raspon, granica) { return raspon >= granica ? (granica - raspon) / 2 : Math.max(0, Math.min(granica - raspon, v)); };
+    // putnik stoji u sredini SLOBODNOG dijela karte (između gornjih oznaka i ploče)
+    var plocaVrh = dom.ploca && dom.ploca.offsetHeight ? dom.ploca.offsetTop : visina * 0.6;
+    var udio = Math.max(0.25, Math.min(0.5, (plocaVrh + 70) / 2 / visina));
+    // polegnuto: ploča je desno → putnik u sredini lijevog, slobodnog dijela
+    // Ploča je „desno" samo ako stvarno dodiruje desni rub i počinje u gornjoj polovici; na širokom
+    // ekranu je centrirana DOLJE, a stari test (lijevi rub u 30–80 % širine) ju je ondje krivo
+    // proglasio desnom pa je putnik na 1920 px stajao u lijevoj petini ekrana.
+    var pl = dom.ploca && dom.ploca.offsetHeight ? dom.ploca : null;
+    var plocaLijevo = pl ? pl.offsetLeft : sirina;
+    var desno = pl && plocaLijevo > sirina * 0.3 && plocaLijevo + pl.offsetWidth >= sirina - 40 && pl.offsetTop < visina * 0.5;
+    var udioX = desno ? plocaLijevo / 2 / sirina : 0.5;
+    if (udioX !== 0.5) udio = 0.5;
+    // Dok kamera PRATI, putnik je UVIJEK u fokusu (Leon 15.12.) — pogled se ne steže na okvir karte.
+    // Steganje je na širokom ekranu (pogled širi od pola karte) držalo Lovran u kutu, a kamera se
+    // nije micala s putnikom. Iza okvira se crta kopno/more (`crtajSvg`), a okvir je dovoljno širok
+    // (`build-karta.py`, cijela Istra) da se ondje ne vidi more umjesto kopna.
+    var prati = kamera.zoom >= 2.5;
+    var vx = prati ? kamera.x - vw * udioX : stisni(kamera.x - vw * udioX, vw, karta.W);
+    var vy = kamera.y - vh * udio;   // pregled: ruta u sredini slobodnog dijela, rub karte smije ispod oznaka
+    dom.svg.setAttribute('viewBox', vx + ' ' + vy + ' ' + vw + ' ' + vh);
+    var pol = J.polozaj(kamera.km, karta.ruta);
+    var put = karta.ruta.slice(0, pol.i + 1).map(function (p) { return p.x + ',' + p.y; }).join(' ') + ' ' + pol.x + ',' + pol.y;
+    dom.prijedjeno.forEach(function (p) { p.setAttribute('points', put); });
+    dom.ja.setAttribute('cx', pol.x); dom.ja.setAttribute('cy', pol.y); dom.ja.setAttribute('r', 9 * u);
+    if (dom.oblacic) {   // oblačić prati putnika (piksel = (karta − pogled) × zoom)
+      var bx = Math.max(110, Math.min(sirina - 110, (pol.x - vx) * kamera.zoom));
+      var py = (pol.y - vy) * kamera.zoom;
+      var ispod = py - 26 < 160;        // pri vrhu karte nema mjesta iznad (oznake mjesta/života)
+      dom.oblacic.style.left = bx + 'px';
+      dom.oblacic.style.top = (ispod ? py + 26 : py - 26) + 'px';
+      dom.oblacic.classList.toggle('je-ispod', ispod);
+    }
+    dom.aura.setAttribute('cx', pol.x); dom.aura.setAttribute('cy', pol.y); dom.aura.setAttribute('r', 22 * u);
+    var daleko = kamera.zoom < 2.5;
+    dom.natpisi.forEach(function (n) {
+      var vidi = !daleko || n.m.t === 'grad';
+      n.e.style.display = vidi ? '' : 'none';
+      if (!vidi) return;
+      n.e.setAttribute('font-size', n.vel * u);
+      n.e.setAttribute('stroke-width', 3 * u);
+      n.e.setAttribute('x', n.m.x + n.pomak * u);
+      n.e.setAttribute('y', n.m.y + 4 * u);
+      n.e.setAttribute('text-anchor', n.m.t === 'otok' ? 'middle' : 'start');
+    });
+    dom.stanice.forEach(function (s) {
+      var prosao = s.p.km <= kamera.km + 0.01;
+      s.n.style.display = daleko && s.p.sitna ? 'none' : '';
+      s.k.setAttribute('r', 5.5 * u);
+      s.k.classList.toggle('je-prosao', prosao);
+      s.n.setAttribute('font-size', 15 * u);
+      s.n.setAttribute('stroke-width', 3.5 * u);
+      var lijevo = s.p.strana === 'l';
+      s.n.setAttribute('x', s.p.x + (lijevo ? -9 : 9) * u);
+      s.n.setAttribute('y', s.p.y + 5 * u);
+      s.n.setAttribute('text-anchor', lijevo ? 'end' : 'start');
+      s.n.classList.toggle('je-prosao', prosao);
+    });
+  }
+
+  function staniceOko(kmSada) {
+    var imenovane = karta.ruta.filter(function (p) { return p.ime; });
+    var iza = imenovane.filter(function (p) { return p.km <= kmSada + 0.01; });
+    return { ovdje: iza[iza.length - 1] || imenovane[0], dalje: imenovane.filter(function (p) { return p.km > kmSada + 0.01; })[0] || null };
+  }
+
+  function osvjeziVrh() {
+    var s = igra.stanje;
+    var o = staniceOko(kamera.km);
+    var cilj = karta.ruta.filter(function (p) { return p.cilj; })[0];
+    dom.mjestoIme.textContent = o.ovdje.ime;
+    dom.mjestoKm.textContent = fmt('igra.kmFrom', { km: Math.round(kamera.km), start: karta.ruta[0].ime });
+    dom.sljedeca.textContent = o.dalje
+      ? fmt('igra.nextStop', { ime: o.dalje.ime, km: Math.max(1, Math.round(o.dalje.km - kamera.km)) })
+      : fmt('igra.pastGoal', { km: Math.round(kamera.km - (cilj ? cilj.km : 0)) });
+    dom.zivoti.innerHTML = '';
+    dom.zivoti.setAttribute('aria-label', t('igra.lives').replace('{n}', String(s.zivoti)));
+    for (var i = 0; i < J.ZIVOTA; i++) {
+      var z = document.createElementNS(SVG, 'svg');
+      z.setAttribute('viewBox', '0 0 24 24');
+      z.setAttribute('class', 'igra-zivot' + (i < s.zivoti ? '' : ' je-izgubljen'));
+      var p = document.createElementNS(SVG, 'path');
+      p.setAttribute('d', 'M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.1 5.2 3 1.7-1.9 3.2-3 5.2-3 3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z');
+      z.appendChild(p);
+      dom.zivoti.appendChild(z);
+    }
+  }
+
+  function sljedecePitanje() {
+    var s = igra.stanje;
+    var r = J.razinaNa(s.km, karta.dionice, karta.ruta);
+    var pohrana = citaj();
+    var nedavno = {};
+    (pohrana.nedavno[igra.sid] || []).forEach(function (k) { nedavno[k] = true; });
+    var p = J.sljedece(igra.bazen, r, igra.uIgri, nedavno, igra.slucaj);
+    if (!p) { zavrsi(); return; }       // potrošen cijeli predmet: rijetko, ali kraj je pošten
+    igra.uIgri[p.kljuc] = true;
+    igra.pitanje = p;
+    crtajPitanje(p, r);
+  }
+
+  function crtajPitanje(p, r) {
+    dom.oblacic.classList.remove('je-vidljiv');
+    var pl = dom.ploca;
+    pl.innerHTML = '';
+    pl.className = 'igra-ploca igra-ploca--pitanje';
+    var info = el('div', 'igra-info');
+    info.appendChild(el('span', 'igra-razina igra-razina--' + r, t(RAZINA[r])));
+    info.appendChild(el('span', 'igra-broj', fmt('igra.qN', { n: igra.stanje.broj + 1 })));
+    pl.appendChild(info);
+    var traka = el('div', 'igra-rok');
+    var punjenje = el('div', 'igra-rok-traka');
+    traka.appendChild(punjenje);
+    pl.appendChild(traka);
+    var tekst = el('p', 'igra-pitanje', p.q.question);
+    pl.appendChild(tekst);
+    var opcije = el('div', 'igra-opcije');
+    // miješanje odgovora istim slučajem igre (pravilo sheme: bitan je indeks PRIJE miješanja)
+    var red = p.q.options.map(function (_, i) { return i; });
+    for (var i = red.length - 1; i > 0; i--) { var j = Math.floor(igra.slucaj() * (i + 1)); var x = red[i]; red[i] = red[j]; red[j] = x; }
+    var gumbi = [];
+    red.forEach(function (idx) {
+      var b = el('button', 'igra-opcija', String(p.q.options[idx]));
+      b.type = 'button';
+      b.addEventListener('click', function () { odgovori(idx, gumbi); });
+      b.dataset.idx = String(idx);
+      gumbi.push(b);
+      opcije.appendChild(b);
+    });
+    // kratki odgovori u mrežu 2×2: ploča je niža, karte se vidi više
+    var kratki = p.q.options.every(function (o) { return String(o).length <= 22; }) && p.q.options.length === 4;
+    opcije.classList.toggle('igra-opcije--mreza', kratki);
+    pl.appendChild(opcije);
+    if (typeof window.renderMath === 'function') window.renderMath(pl);
+    osvjeziKartu();
+    igra.pocetak = performance.now();
+    // vrijeme se mjeri satom, traka je samo prikaz (CSS animacija)
+    punjenje.style.animationDuration = (J.ROK_MS / 1000) + 's';
+    igra.tajmer = setTimeout(function () { odgovori(-1, gumbi); }, J.ROK_MS + 50);
+    // fokus na PLOČU, ne na prvi odgovor: fokusiran odgovor izgleda kao već odabran (Tab vodi dalje)
+    pl.tabIndex = -1;
+    pl.focus({ preventScroll: true });
+  }
+
+  function odgovori(idx, gumbi) {
+    if (!igra || igra.odgovoreno === igra.pitanje) return;
+    igra.odgovoreno = igra.pitanje;
+    clearTimeout(igra.tajmer);
+    var p = igra.pitanje;
+    var ms = idx < 0 ? J.ROK_MS + 1 : performance.now() - igra.pocetak;
+    var r = J.razinaNa(igra.stanje.km, karta.dionice, karta.ruta);
+    var tocno = idx === p.q.correct;
+    var prije = igra.stanje.km;
+    igra.stanje = J.odgovor(igra.stanje, { razina: r, tocno: tocno, ms: ms, kljuc: p.kljuc });
+    var zadnji = igra.stanje.povijest[igra.stanje.povijest.length - 1];
+    gumbi.forEach(function (b) {
+      b.disabled = true;
+      var i = Number(b.dataset.idx);
+      if (i === p.q.correct) b.classList.add('je-tocan');
+      else if (i === idx) b.classList.add('je-kriv');
+    });
+    dom.ploca.querySelector('.igra-rok-traka').style.animationPlayState = 'paused';
+    // nedavno viđeno (za sljedeće igre)
+    var poh = citaj();
+    var nd = (poh.nedavno[igra.sid] || []).filter(function (k) { return k !== p.kljuc; });
+    nd.push(p.kljuc);
+    poh.nedavno[igra.sid] = nd.slice(-NEDAVNO_MAX);
+    spremi(poh);
+
+    setTimeout(function () {
+      dom.ploca.innerHTML = '';
+      dom.ploca.className = 'igra-ploca igra-ploca--odgovor ' + (zadnji.tocno ? 'je-tocno' : 'je-krivo');
+      var naslov = zadnji.tocno ? fmt('igra.rightKm', { km: zadnji.km }) : (idx < 0 ? t('igra.timeout') : t('igra.wrong'));
+      dom.ploca.appendChild(el('p', 'igra-presuda', naslov));
+      dom.ploca.appendChild(el('p', 'igra-presuda-opis', zadnji.tocno
+        ? fmt('igra.speed', { s: dec(zadnji.ms / 1000), x: dec(J.brzina(zadnji.ms), J.brzina(zadnji.ms) % 1 ? (J.brzina(zadnji.ms) * 10 % 1 ? 2 : 1) : 0) })
+        : fmt('igra.correctWas', { odg: String(p.q.options[p.q.correct]) })));
+      var dalje = el('button', 'igra-gumb', igra.stanje.gotovo ? t('igra.end') : t('igra.next'));
+      dalje.type = 'button';
+      dalje.addEventListener('click', function () { igra.stanje.gotovo ? zavrsi() : sljedecePitanje(); });
+      dom.ploca.appendChild(dalje);
+      if (typeof window.renderMath === 'function') window.renderMath(dom.ploca);
+      osvjeziKartu();
+      pokaziOblacic(igra.stanje.broj, r, zadnji);
+      osvjeziVrh();
+      putuj(prije, igra.stanje.km, ZOOM_PRATI, zadnji.tocno ? trajanjeLeta(zadnji.km) : 0, function () { osvjeziVrh(); dalje.focus({ preventScroll: true }); });
+    }, 650);
+  }
+
+  function pokaziOblacic(n, r, z) {
+    dom.oblacic.innerHTML = '';
+    var tekst = el('div', 'igra-oblacic-tekst');
+    tekst.appendChild(el('span', 'igra-oblacic-naslov', fmt('igra.qN', { n: n }) + ' · ' + t(RAZINA[r])));
+    tekst.appendChild(el('span', 'igra-oblacic-opis', z.tocno ? fmt('igra.inS', { s: dec(z.ms / 1000) }) : t('igra.noKm')));
+    dom.oblacic.appendChild(tekst);
+    dom.oblacic.appendChild(el('span', 'igra-oblacic-km' + (z.tocno ? '' : ' je-nula'), (z.tocno ? '+' : '') + z.km + ' km'));
+    dom.oblacic.classList.add('je-vidljiv');
+  }
+
+  /** Let traje prema prijeđenom putu (Leon 15.12.: „animacija baš kako se miče kroz mapu"):
+   *  kratki skok se ne odvuče, a 60 km se vidi kao vožnja, ne kao teleport. */
+  function trajanjeLeta(km) { return Math.round(Math.min(4200, 1400 + km * 55)); }
+
+  /** Kamera i putnik od km do km (ease-in-out); `tiho` = bez leta. */
+  function putuj(od, doKm, zoomDo, ms, gotovo) {
+    cancelAnimationFrame(raf);
+    var zoomOd = kamera.zoom;
+    var pocetak = performance.now();
+    if (tiho) ms = 0;
+    var korak = function (sad) {
+      var x = ms ? Math.min(1, (sad - pocetak) / ms) : 1;
+      var e = x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      kamera.km = od + (doKm - od) * e;
+      kamera.zoom = zoomOd + (zoomDo - zoomOd) * e;
+      var pol = J.polozaj(kamera.km, karta.ruta);
+      var pregled = Math.max(0, Math.min(1, (ZOOM_PRATI - kamera.zoom) / (ZOOM_PRATI - pregledZoom())));
+      var o = okvirRute();
+      kamera.x = pol.x + ((o.x0 + o.x1) / 2 - pol.x) * pregled;
+      kamera.y = pol.y + ((o.y0 + o.y1) / 2 - pol.y) * pregled;
+      osvjeziKartu();
+      if (dom.sljedeca) osvjeziVrh();
+      if (x < 1) raf = requestAnimationFrame(korak); else if (gotovo) gotovo();
+    };
+    raf = requestAnimationFrame(korak);
+  }
+  /** Odmak na kraju: cijela RUTA (ne cijela karta) stane u slobodni dio iznad ploče. */
+  function okvirRute() {
+    var xs = karta.ruta.map(function (p) { return p.x; }), ys = karta.ruta.map(function (p) { return p.y; });
+    return { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys) };
+  }
+  function pregledZoom() {
+    var r = dom.svg ? dom.svg.getBoundingClientRect() : { width: 390, height: 700 };
+    var o = okvirRute();
+    var slobodno = (dom.ploca && dom.ploca.offsetHeight ? dom.ploca.offsetTop : (r.height || 700) * 0.6) - 90;
+    // karta ispuni širinu ekrana (bez praznih pruga sa strane); ako ruta ne stane u visinu, malo manje
+    return Math.min((r.width || 390) / karta.W, Math.max(160, slobodno) / (o.y1 - o.y0 + 16));
+  }
+
+  // ── 3) KRAJ PUTA ───────────────────────────────────────────────────────────────────────────
+  function zavrsi() {
+    clearTimeout(igra.tajmer);
+    var s = igra.stanje;
+    var km = Math.round(s.km);
+    var poh = citaj();
+    var stari = poh.rekord[igra.sid] || 0;
+    var novi = km > stari;
+    if (novi) { poh.rekord[igra.sid] = km; spremi(poh); }
+    var o = staniceOko(s.km);
+    var cilj = karta.ruta.filter(function (p) { return p.cilj; })[0];
+    dom.oblacic.classList.remove('je-vidljiv');
+    var pl = dom.ploca;
+    pl.innerHTML = '';
+    pl.className = 'igra-ploca igra-ploca--kraj';
+    pl.appendChild(el('p', 'igra-nadnaslov', SokratCatalog.getSubject(igra.sid).name + ' · ' + t('igra.endTitle')));
+    pl.appendChild(el('h2', 'igra-kraj-mjesto', cilj && s.km >= cilj.km ? fmt('igra.reachedGoal', { ime: cilj.ime }) : fmt('igra.reached', { ime: o.ovdje.ime })));
+    pl.appendChild(el('p', 'igra-kraj-opis', fmt('igra.summary', { km: km, n: s.broj, tocnih: s.tocnih }) + ' ' +
+      (novi ? t('igra.newBest') : fmt('igra.bestWas', { km: stari }))));
+    var red = el('div', 'igra-gumbi');
+    var ponovi = el('button', 'igra-gumb igra-gumb--drugi', t('igra.replay'));
+    ponovi.type = 'button';
+    ponovi.addEventListener('click', ponoviPut);
+    var opet = el('button', 'igra-gumb', t('igra.again'));
+    opet.type = 'button';
+    opet.addEventListener('click', function () { zapocni(igra.sid); });
+    red.appendChild(ponovi);
+    red.appendChild(opet);
+    pl.appendChild(red);
+    var drugi = el('button', 'igra-gumb igra-gumb--tekst', t('igra.otherSubject'));
+    drugi.type = 'button';
+    drugi.addEventListener('click', function () { navigateTo('igra', {}); });
+    pl.appendChild(drugi);
+    putuj(s.km, s.km, pregledZoom(), 1200);
+    opet.focus({ preventScroll: true });
+  }
+
+  function ponoviPut() {
+    var pov = igra.stanje.povijest;
+    var i = 0, acc = 0;
+    kamera.km = 0;
+    var korak = function () {
+      if (i >= pov.length) { dom.oblacic.classList.remove('je-vidljiv'); putuj(acc, acc, pregledZoom(), 900); return; }
+      var z = pov[i];
+      pokaziOblacic(i + 1, z.razina, z);
+      var od = acc;
+      acc += z.km;
+      i++;
+      putuj(od, acc, ZOOM_PRATI, z.tocno ? Math.round(trajanjeLeta(z.km) * 0.6) : 450, function () { setTimeout(korak, 300); });
+    };
+    putuj(0, 0, ZOOM_PRATI, 600, korak);
+  }
+
+  // ── ulaz ───────────────────────────────────────────────────────────────────────────────────
+  /** Poziva `navigateTo('igra', { subject })`. Bez predmeta = izbor. */
+  function initIgra(sid) {
+    root = document.getElementById('igraRoot');
+    if (!root) return;
+    if (sid && SokratCatalog.getSubject(sid)) zapocni(sid);
+    else { izbor = { fakultet: null, program: null, godina: null, preskocen: false }; izborIzPredmeta(); crtajIzbor(); }
+  }
+  window.addEventListener('resize', function () { if (dom.svg && root && root.isConnected) { prilagodiVisinu(); osvjeziKartu(); } });
+  // Jezik promijenjen ili je lijeni paket (it/de) stigao: izbor se precrta iz stanja. Igra u tijeku se NE dira
+  // (precrtavanje bi pojelo pitanje i sat); novi jezik vrijedi od sljedećeg pitanja.
+  document.addEventListener('sokrat:lang', function () {
+    if (!root || !root.isConnected || !root.querySelector('.igra-izbor .igra-korak-naslov')) return;
+    crtajIzbor(root.contains(document.activeElement) ? 'naslov' : undefined);
+  });
+  window.initIgra = initIgra;
+  window.zaustaviIgru = ocisti;
+})();
