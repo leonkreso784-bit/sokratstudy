@@ -4,8 +4,6 @@
     "js/admin-editors.js": 6,
     "js/admin.js": 2,
     "js/blocks-renderer.js": 2,
-    "js/exercises.js": 29,
-    "js/learn.js": 2,
-    "js/progress.js": 2
+    "js/exercises.js": 29
   }
 }
