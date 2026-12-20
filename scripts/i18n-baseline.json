@@ -3,8 +3,6 @@
   "datoteke": {
     "js/admin-editors.js": 6,
     "js/admin.js": 2,
-    "js/block-editor-media.js": 13,
-    "js/block-editor.js": 23,
     "js/blocks-renderer.js": 2,
     "js/exercises.js": 29,
     "js/learn.js": 2,
