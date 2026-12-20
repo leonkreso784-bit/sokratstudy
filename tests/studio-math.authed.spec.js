@@ -14,6 +14,12 @@ const { ucitajPakete } = require('./helpers/paketi');
 // T6: editor je vlastiti dokument — gdje točno, zna helper (jedno mjesto, ne sedamnaest).
 const { otvoriStudio, otvoriAplikaciju } = require('./helpers/studio-entry');
 
+// Studio od #68 prati jezik sučelja; ovi testovi tvrde HRVATSKE nazive (izbornik blokova, traka),
+// pa jezik zakucaju na hr — inače bi na engleskom uređaju tražili „Tekst" a vidjeli „Text".
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-ui-lang', 'hr'); } catch (e) { /* private */ } });
+});
+
 const TEX = '\\sqrt{55}\\pm\\frac{154}{85}';
 
 async function openMaterials(page) {
