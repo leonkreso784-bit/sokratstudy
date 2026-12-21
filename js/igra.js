@@ -173,6 +173,21 @@
     if (pf) { izbor.fakultet = pf.id; izbor.program = pl; izbor.godina = mj.year == null ? null : mj.year; izbor.preskocen = SokratCatalog.programsOf(pf.id).length === 1; }
   }
   /** Fokus poslije prelaska koraka koji je izazvala korisnikova radnja (innerHTML='' ubija fokusirani gumb). */
+  /**
+   * GA4 (cigla 3/6): jedini put je SokratMetrika.dogadaj (bez pristanka tih). Samo brojke i kratki
+   * kodovi — nikad tekst pitanja/odgovora ni nadimak. Popis: komentar uz SokratMetrika u consent.js.
+   */
+  function metrika(ime, params) {
+    try { if (window.SokratMetrika) window.SokratMetrika.dogadaj(ime, params); } catch (e) { /* mjerenje nikad ne smije smetati igri */ }
+  }
+  /** Izazov: server javlja `nastavljen` (isti run, i s druge kartice/uređaja); stari server → `broj > 0`. */
+  function startVecPoslan() {
+    var r = igra.server;
+    if (!r) return false;
+    return typeof r.nastavljen === 'boolean' ? r.nastavljen : r.broj > 0;
+  }
+  function izazovBroj() { return igra && igra.server && igra.server.izazov ? 1 : 0; }
+
   function fokusiraj(kamo) {
     if (!kamo) return;
     var c = kamo === 'godina' ? root.querySelector('.igra-godina[aria-selected="true"]') : root.querySelector('.igra-korak-naslov');
@@ -323,7 +338,7 @@
       var run = r[0];
       if (!run) return zapocniLokalno(sid);
       igra = { sid: sid, server: run, pitanje: null,
-        stanje: { km: run.km || 0, zivoti: run.zivoti, broj: run.broj || 0, tocnih: 0, gotovo: false, povijest: [] } };
+        stanje: { km: run.km || 0, zivoti: run.zivoti, broj: run.broj || 0, tocnih: typeof run.tocnih === 'number' ? run.tocnih : 0, gotovo: false, povijest: [] } };
       kamera = { x: karta.ruta[0].x, y: karta.ruta[0].y, zoom: ZOOM_PRATI, km: igra.stanje.km };
       crtajKostur();
       sljedecePitanje();
@@ -597,6 +612,10 @@
   }
 
   function crtajPitanje(p, r) {
+    // jedna igra = jedan start: nastavljen izazov (`game_start_run.nastavljen`) ne šalje ponovno
+    if (!igra.poslanStart) {
+      igra.poslanStart = true;
+      if (startVecPoslan()) { /* nastavak */ } else metrika('igra_start', { predmet: igra.sid, izazov: izazovBroj() }); }
     dom.oblacic.classList.remove('je-vidljiv');
     var pl = dom.ploca;
     pl.innerHTML = '';
@@ -782,6 +801,11 @@
     if (novi) { poh.rekord[igra.sid] = km; spremi(poh); }
     var o = staniceOko(s.km);
     var cilj = karta.ruta.filter(function (p) { return p.cilj; })[0];
+    if (!igra.poslanKraj) {
+      igra.poslanKraj = true;
+      metrika('igra_kraj', { predmet: igra.sid, izazov: izazovBroj(), km: km, pitanja: s.broj, tocnih: s.tocnih,
+        mjesto: o && o.ovdje ? o.ovdje.ime : '', prijavljen: (igra.server ? !igra.server.gost : !!trenutniKorisnik()) ? 1 : 0 });
+    }
     dom.oblacic.classList.remove('je-vidljiv');
     var pl = dom.ploca;
     pl.innerHTML = '';
@@ -794,7 +818,7 @@
     var red = el('div', 'igra-gumbi');
     var ponovi = el('button', 'igra-gumb igra-gumb--drugi', t('igra.replay'));
     ponovi.type = 'button';
-    ponovi.addEventListener('click', ponoviPut);
+    ponovi.addEventListener('click', function () { metrika('igra_ponovi_put', { predmet: igra.sid }); ponoviPut(); });
     var opet = el('button', 'igra-gumb', t('igra.again'));
     opet.type = 'button';
     opet.addEventListener('click', function () { zapocni(igra.sid); });
@@ -826,6 +850,7 @@
       var prijava = el('button', 'igra-gumb', t('igra.signInToStay'));
       prijava.type = 'button';
       prijava.addEventListener('click', function () {
+        metrika('igra_prijava_s_kraja', { predmet: igra.sid });
         if (typeof SokratAuth !== 'undefined' && SokratAuth.openModal) SokratAuth.openModal();
       });
       w.appendChild(prijava);
@@ -1126,7 +1151,7 @@
       li.appendChild(el('p', 'igra-promaseno-meta', imePredmeta(m.predmet) + (m.puta > 1 ? ' · ' + fmt('igra.missedTimes', { n: m.puta }) : '')));
       var a = el('a', 'igra-promaseno-kviz', t('igra.practiceQuiz'));
       a.href = '#/subject/' + encodeURIComponent(m.predmet) + '/' + encodeURIComponent(p.lekcija) + '/quiz';
-      a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('study', { subject: m.predmet, lesson: p.lekcija, section: 'quiz' }); });
+      a.addEventListener('click', function (e) { e.preventDefault(); metrika('igra_u_gradivo', { predmet: m.predmet, odakle: 'napredak' }); navigateTo('study', { subject: m.predmet, lesson: p.lekcija, section: 'quiz' }); });
       li.appendChild(a);
       lm.appendChild(li);
     });

@@ -106,6 +106,8 @@ async function tocanZa(pitanje) {
   const s = await rpc('game_start_run', { p_subject: SID });
   tvrdi(s.status === 200 && s.b.run && s.b.gost === true && s.b.izazov === false, 'I1 gost: run otvoren, nije izazov', JSON.stringify(s.b));
   const run = s.b.run;
+  // 3/6: ugovor sa STVARNIM serverom (klijentski test ga laže) — gost nikad ne nastavlja, `tocnih` je broj
+  tvrdi(s.b.nastavljen === false && s.b.tocnih === 0, 'I1 gost: nastavljen === false, tocnih === 0 (klijent po tome ne šalje drugi igra_start)', JSON.stringify(s.b));
   const p1 = await rpc('game_next_question', { p_run: run });
   tvrdi(p1.status === 200 && p1.b.pitanje && Array.isArray(p1.b.opcije) && !('tocan' in p1.b) && !('c' in p1.b),
     'I1 pitanje stiže BEZ točnog odgovora', JSON.stringify(p1.b).slice(0, 120));
@@ -168,6 +170,8 @@ async function tocanZa(pitanje) {
     const b = await startJwt(jwt);
     tvrdi(a.status === 200 && (a.b.izazov === true || a.b.izazov === false) && b.b.run === (a.b.izazov ? a.b.run : b.b.run),
       'I5 prijavljeni: nedovršen izazov se NASTAVLJA (isti run)', JSON.stringify({ a: a.b, b: b.b }));
+    if (a.b.izazov) tvrdi(b.b.nastavljen === true && b.b.tocnih === a.b.tocnih && b.b.broj === a.b.broj,
+      'I5 nastavak: nastavljen === true, tocnih i broj sa servera', JSON.stringify({ a: a.b, b: b.b }));
     // dovrši taj run (tri kriva)
     for (let i = 0; i < 6; i++) {
       const p = await rpc('game_next_question', { p_run: a.b.run }, jwt);
@@ -178,6 +182,7 @@ async function tocanZa(pitanje) {
     }
     const c = await startJwt(jwt);
     tvrdi(c.status === 200 && c.b.izazov === false && c.b.run !== a.b.run, 'I5 poslije izazova dana nova igra = vježba (ne broji)', JSON.stringify(c.b));
+    tvrdi(c.b.nastavljen === false, 'I5 nova vježba: nastavljen === false', JSON.stringify(c.b));
     if (c.b && c.b.run) await dovrsi(c.b.run, jwt);   // ne ostavljaj nedovršen run `c`
 
     for (const raz of ['dan', 'tjedan', 'sve']) {

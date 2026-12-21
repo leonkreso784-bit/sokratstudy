@@ -5,6 +5,10 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-21 — IGRA faza 3, cigla 3/6: GA4 događaji igre
+
+- `js/igra.js` šalje kroz `SokratMetrika.dogadaj` (tih bez pristanka): `igra_start`, `igra_kraj` (km, pitanja, točnih, mjesto = stanica, prijavljen), `igra_ponovi_put`, `igra_u_gradivo` (samo s „Moj napredak"; kraj igre nema vezu u gradivo), `igra_prijava_s_kraja`. Bez teksta pitanja i nadimka. Popis u komentaru uz `SokratMetrika` u `js/consent.js` (gate nedirnut).
+
 ## 2026-12-21 — IGRA faza 3, cigla 3/5: živa kartica na naslovnici (klijent)
 
 - `#landingIgra` dobiva `.hero-igra-uzivo` (broj igrača danas s HR množinom, predmet, top 3, poziv) iz RPC-a `game_landing`; `href` → `#/igra/<predmet>`. Bez podataka/greške kartica ostaje faza 1. Keš 5 min u `sessionStorage` (`sokrat-igra-naslovnica`); `sokrat:lang` precrta iz keša.

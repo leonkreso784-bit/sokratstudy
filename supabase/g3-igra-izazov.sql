@@ -208,6 +208,7 @@ declare
   v_dan date := public._igra_dan();
   v_run public.game_runs;
   v_n integer;
+  v_nastavljen boolean := false;
 begin
   perform public._igra_ai_zabrana();
   if p_subject is null or length(p_subject) > 100 then raise exception 'igra_neispravno' using errcode = '22023'; end if;
@@ -224,6 +225,7 @@ begin
     -- nedovršen izazov danas → NASTAVI ga (ne može se pobjeći od loše igre novom)
     select * into v_run from public.game_runs
      where user_id = v_uid and subject_id = p_subject and dan = v_dan and izazov and not gotovo;
+    v_nastavljen := found;
     if not found then
       select count(*) into v_n from public.game_runs where user_id = v_uid and pocetak > now() - interval '1 hour';
       if v_n >= 60 then raise exception 'igra_ucestalost: previše igara u satu' using errcode = '53400'; end if;
@@ -233,8 +235,11 @@ begin
       returning * into v_run;
     end if;
   end if;
+  -- `nastavljen` + `tocnih` (3/6, recenzija 21.12.): klijent pri nastavku ne šalje drugi `igra_start` (i kad je
+  -- nastavak u drugoj kartici/uređaju, i prije prvog odgovora) i ne kreće `tocnih` od 0.
   return jsonb_build_object('run', v_run.id, 'dan', v_run.dan, 'izazov', v_run.izazov,
-                            'km', v_run.km, 'zivoti', v_run.zivoti, 'broj', v_run.broj, 'gost', v_uid is null);
+                            'km', v_run.km, 'zivoti', v_run.zivoti, 'broj', v_run.broj, 'tocnih', v_run.tocnih,
+                            'nastavljen', v_nastavljen, 'gost', v_uid is null);
 end $$;
 
 -- ── RPC: sljedeće pitanje ────────────────────────────────────────────────────────────────
