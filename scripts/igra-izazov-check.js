@@ -20,6 +20,12 @@
 //   I11b `puta`: još jedan krivi odgovor na isto pitanje → puta = prije + 1 (točno, ne ≥)
 //   I12 filter `p_subject`: nepostojeći predmet → prazne liste; '' ili > 100 znakova → 22023
 //        (AI-token se ne testira: ne može se lako napraviti)
+//   I13 naslovnica (`game_landing`, g3c): anon → 200 i sva polja prava tipa (danas, igraca_danas, predmet, igraca_predmet, top[≤3]);
+//        u serijaliziranom izlazu NEMA `user_id` ni ničeg što liči na uuid; poslije izazova prijavljenog: igraca_danas ≥ 1,
+//        a za p_subject = SID → predmet === SID i igraca_predmet ≥ 1; PRIVATNOST: staging račun nije javan, pa njegov nadimak
+//        dobiva nadimak kroz `set_profile_handle` (ako ga nema; postojeći se ne mijenja), ostaje visibility='private', igra
+//        (igraca_predmet ≥ 1) i njegov nadimak NIJE nigdje u izlazu `game_landing` — ni u `top`; nepostojeći p_subject → predmet pada na najigraniji (nije null, igraca_danas > 0);
+//        '' ili 101 znak → 22023. Javni put (visibility='public') se kroz REST ne može postaviti → mjeri ga SQL, ne ova skripta.
 
 const fs = require('fs');
 const crypto = require('crypto');
@@ -281,6 +287,48 @@ async function tocanZa(pitanje) {
     tvrdi(prazan.status >= 400 && JSON.stringify(prazan.b).includes('22023'), 'I12 prazan string = greška 22023', JSON.stringify(prazan.b).slice(0, 100));
     const dug = await rpc('game_my_progress', { p_subject: 'x'.repeat(101) }, jwt);
     tvrdi(dug.status >= 400 && JSON.stringify(dug.b).includes('22023'), 'I12 predmet > 100 znakova = greška 22023', JSON.stringify(dug.b).slice(0, 100));
+
+    // ===== I13: naslovnica (game_landing) — poslije izazova danas, pa je igraca_danas ≥ 1 =====
+    const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+    const an = await rpc('game_landing', { p_subject: null });
+    const A = an.b || {};
+    tvrdi(an.status === 200 && typeof A.danas === 'string' && typeof A.igraca_danas === 'number' && typeof A.igraca_predmet === 'number'
+      && (A.predmet === null || typeof A.predmet === 'string') && Array.isArray(A.top) && A.top.length <= 3,
+      'I13 anon game_landing: 200, polja danas/igraca_danas/predmet/igraca_predmet/top[≤3] prava tipa', an.status + ' ' + JSON.stringify(an.b).slice(0, 160));
+    tvrdi(A.top.every((x) => typeof x.mjesto === 'number' && typeof x.ime === 'string' && typeof x.km === 'number' && Object.keys(x).sort().join() === 'ime,km,mjesto'),
+      'I13 svaka stavka `top` ima SAMO mjesto/ime/km', JSON.stringify(A.top));
+    const ser = JSON.stringify(an.b);
+    tvrdi(!/user_id/i.test(ser) && !UUID.test(ser), 'I13 izlaz nema `user_id` ni ičeg nalik uuid-u', ser.slice(0, 160));
+    tvrdi(A.igraca_danas >= 1, 'I13 poslije izazova prijavljenog danas: igraca_danas ≥ 1', String(A.igraca_danas));
+    const zaS = await rpc('game_landing', { p_subject: SID });
+    tvrdi(zaS.status === 200 && zaS.b.predmet === SID && zaS.b.igraca_predmet >= 1,
+      'I13 p_subject = ' + SID + ' (igran danas) → predmet === ' + SID + ', igraca_predmet ≥ 1', JSON.stringify(zaS.b).slice(0, 160));
+    // PRIVATNOST (stvarna): račun MORA imati nadimak (inače bi ga `top` izostavio i zbog `handle is null`), a ostaje `private`.
+    // Postojeći nadimak se NE mijenja; ako ga nema, postavlja se kroz RPC `set_profile_handle` (prvo postavljanje je slobodno).
+    const uid = (JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString()) || {}).sub;
+    let red = await rest('/rest/v1/profile_identity?select=handle,visibility&user_id=eq.' + uid, { method: 'GET' }, jwt);
+    let moj = Array.isArray(red.b) && red.b[0];
+    if (!moj || !moj.handle) {
+      const h = 'igra_' + crypto.randomBytes(4).toString('hex');
+      const sp = await rpc('set_profile_handle', { p_handle: h }, jwt);
+      tvrdi(sp.status === 200, 'I13 priprema: računu postavljen nadimak ' + h + ' (set_profile_handle)', JSON.stringify(sp.b).slice(0, 120));
+      red = await rest('/rest/v1/profile_identity?select=handle,visibility&user_id=eq.' + uid, { method: 'GET' }, jwt);
+      moj = Array.isArray(red.b) && red.b[0];
+    }
+    const nadimak = moj && moj.handle;
+    tvrdi(!!nadimak && moj.visibility === 'private', 'I13 priprema: račun ima nadimak i visibility = private', JSON.stringify(moj));
+    const zaPriv = await rpc('game_landing', { p_subject: SID });
+    const sviTop = [].concat(A.top, zaPriv.b.top);
+    tvrdi(nadimak && zaPriv.b.igraca_predmet >= 1 && !JSON.stringify([an.b, zaPriv.b]).includes(nadimak) && !sviTop.some((x) => x.ime === nadimak),
+      'I13 PRIVATNOST: privatni račun s nadimkom „' + nadimak + '" je igrao (igraca_predmet ≥ 1), a NIJE u `top` ni igdje u izlazu',
+      JSON.stringify(zaPriv.b).slice(0, 200));
+    const nepL = await rpc('game_landing', { p_subject: 'nema-takvog-predmeta' });
+    tvrdi(nepL.status === 200 && typeof nepL.b.predmet === 'string' && nepL.b.predmet !== 'nema-takvog-predmeta' && nepL.b.igraca_danas >= 1,
+      'I13 nepostojeći p_subject → predmet pada na najigraniji dana (nije null)', JSON.stringify(nepL.b).slice(0, 160));
+    const prL = await rpc('game_landing', { p_subject: '' });
+    tvrdi(prL.status >= 400 && JSON.stringify(prL.b).includes('22023'), 'I13 prazan string = 22023', JSON.stringify(prL.b).slice(0, 100));
+    const dugL = await rpc('game_landing', { p_subject: 'x'.repeat(101) });
+    tvrdi(dugL.status >= 400 && JSON.stringify(dugL.b).includes('22023'), 'I13 predmet > 100 znakova = 22023', JSON.stringify(dugL.b).slice(0, 100));
   }
 
   console.log(`\n${pal ? '❌' : '✅'} ${ukupno - pal}/${ukupno} prošlo`);

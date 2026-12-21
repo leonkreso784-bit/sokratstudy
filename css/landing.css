@@ -433,6 +433,14 @@
 .hero-igra-d { font-size: 0.88rem; line-height: 1.45; color: var(--color-ink-2); }
 .hero-igra-strelica { flex: none; color: var(--color-ink-2); }
 
+/* Živi dio kartice (IGRA faza 3/5): unutar istog <a>, nikad ugniježđeni link. */
+.hero-igra-uzivo { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--color-line); min-width: 0; }
+.hero-igra-danas { font-size: 0.88rem; font-weight: 600; color: var(--color-ink-0); }
+.hero-igra-predmet { font-size: 0.85rem; color: var(--color-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-igra-top { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.85rem; color: var(--color-ink-1); }
+.hero-igra-top li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-igra-cta { font-size: 0.85rem; font-weight: 600; color: var(--color-brand-500); }
+
 /* ── Katalog: tražilica i filtar programa ─────────────────────────────
    Namjerno TIHI: alat, ne obrazac. Boju ne nose — jedina zasićena stvar u
    ovoj sekciji su pločice predmeta, gdje boja nešto ZNAČI (§7.13). */

@@ -670,6 +670,7 @@
     var nd = (poh.nedavno[igra.sid] || []).filter(function (k) { return k !== p.kljuc; });
     nd.push(p.kljuc);
     poh.nedavno[igra.sid] = nd.slice(-NEDAVNO_MAX);
+    poh.zadnji = igra.sid;   // naslovnica (kartica igre) pita za ovaj predmet
     spremi(poh);
 
     setTimeout(function () { prikaziPresudu(prije, zadnji, r, idx, String(p.q.options[p.q.correct])); }, 650);
@@ -773,6 +774,8 @@
     clearTimeout(igra.tajmer);
     var s = igra.stanje;
     var km = Math.round(s.km);
+    // naslovnica mora pitati ponovno: događaj je jedini ugovor za poništenje keša (navigation.js)
+    document.dispatchEvent(new CustomEvent('sokrat:igra-kraj'));
     var poh = citaj();
     var stari = poh.rekord[igra.sid] || 0;
     var novi = km > stari;

@@ -63,6 +63,9 @@ async function otvori(browser, baseURL, stanje, opts) {
 }
 
 const novoStanje = (odgovor) => ({ odgovor, pozivi: [], ostaliGame: [], pageerrors: [] });
+/** `game_` pozivi osim čitanja naslovnice: test kreće s `/`, a kartica igre (IGRA 3/5) ondje anonimno čita
+ *  `game_landing` — to nije poziv napretka ni pisanje, pa ne ulazi u „nijedan drugi game_ poziv". */
+const drugiGame = (st) => st.ostaliGame.filter((u) => !/\/rpc\/game_landing\b/.test(u));
 
 /** Ključ + tekst pitanja te2 i naziv predmeta izračunani U PREGLEDNIKU, istim hashom kao igra (SHA-256, 16 hex). */
 async function stvarnoPitanje(page) {
@@ -119,7 +122,7 @@ test('gost: poruka + prijava, a game_my_progress se NE šalje', async ({ browser
   await expect(page.locator('.igra-niz')).toHaveCount(0);
   await expect(page.locator('.igra-napredak-predmet')).toHaveCount(0);
   expect(st.pozivi, 'gost ne šalje zahtjev na game_my_progress').toEqual([]);
-  expect(st.ostaliGame, 'nijedan drugi game_ poziv (nema pisanja)').toEqual([]);
+  expect(drugiGame(st), 'nijedan drugi game_ poziv (nema pisanja)').toEqual([]);
   await ctx.close();
 });
 
@@ -159,7 +162,7 @@ test('prijavljen: niz, predmeti, zadnje igre i promašeno s linkom u kviz', asyn
   await expect(kviz).toHaveCount(1);
   expect(await kviz.getAttribute('href')).toMatch(/^#\/subject\/te2\//);
 
-  expect(st.ostaliGame).toEqual([]);
+  expect(drugiGame(st)).toEqual([]);
   expect(st.pageerrors).toEqual([]);
   await ctx.close();
 });

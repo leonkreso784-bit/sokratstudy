@@ -1085,6 +1085,10 @@
     'loading.subject': { en: 'Loading subject…', hr: 'Učitavanje predmeta…' },
     // ── IGRA „Od Lovrana do Dubrovnika" (plan/IGRA.md) ──
     'landing.igra.d': { en: 'Answer exam questions and travel down the Croatian coast. Three lives, 20 seconds a question.', hr: 'Odgovaraj na ispitna pitanja i putuj hrvatskom obalom. Tri života, 20 sekundi po pitanju.' },
+    'landing.igra.danas.one': { en: '{n} player today', hr: '{n} igrač danas' },
+    'landing.igra.danas.few': { en: '{n} players today', hr: '{n} igrača danas' },
+    'landing.igra.danas.other': { en: '{n} players today', hr: '{n} igrača danas' },
+    'landing.igra.cta': { en: 'Play today’s challenge', hr: 'Igraj današnji izazov' },
     'igra.wouldBe': { en: 'You would be {n}. of {od} on today’s leaderboard.', hr: 'Na današnjoj ljestvici bio bi {n}. od {od}.' },
     'igra.rankToday': { en: 'Today you are {n}. of {od}.', hr: 'Danas si {n}. od {od}.' },
     'igra.guestNote': { en: 'Guests are not on the leaderboard and nothing is saved. Sign in and your first game each day counts.', hr: 'Gosti nisu na ljestvici i ništa im se ne sprema. Prijavi se i prva igra svakog dana se broji.' },

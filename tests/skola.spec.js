@@ -27,6 +27,10 @@ test('škola: razred → predmet → runda: točno, krivo, lekcija o grešci, kr
   await expect(ulaz).toBeVisible();
   await ulaz.click();
   await expect(page).toHaveURL(/#\/skola$/);
+  // Mjeri se DJEČJE PODRUČJE (privacy.html §8a), ne naslovnica: naslovnica svakom posjetitelju čita
+  // anonimni agregat dnevnog izazova (`game_landing`, IGRA 3/5). Da poziv ne stigne ni zakašnjeli
+  // u školu, čuva js/navigation.js (`osvjeziIgruNaslovnice`: samo dok je stranica naslovnica).
+  zahtjevi.length = 0;
   await page.locator('[data-razred="4"]').click();
   await expect(page).toHaveURL(/#\/skola\/4$/);
   await page.locator('[data-predmet="matematika"]').click();
@@ -524,4 +528,26 @@ test('škola: „Podatci i vjerojatnost" — tablica, grafikon i vrećica stanu 
     await page.reload();
     await page.waitForSelector('.vj-jedinica');
   }
+});
+
+// IGRA 3/5: naslovnica čeka Supabase klijenta do 3 s prije `game_landing`. Dijete koje u tom
+// razmaku uđe u Školu ne smije povući taj poziv za sobom (privacy.html §8a). Spori SDK se glumi
+// zadrškom CDN-a; poziv se i bilježi i odbija (nikad u pravu bazu).
+test('škola: zakašnjeli klijent s naslovnice ne zove bazu kad je dijete već u Školi', async ({ page }) => {
+  test.setTimeout(60000);
+  const pozivi = [];
+  await page.route(/\/rest\/v1\/rpc\//, (r) => { pozivi.push(r.request().url()); return r.abort(); });
+  // SDK se pušta TEK kad je dijete u Školi (vrata, ne sat: pod opterećenjem bi klik trajao dulje
+  // od bilo koje zadrške i poziv bi legitimno otišao još s naslovnice).
+  let pusti;
+  const vrata = new Promise((ok) => { pusti = ok; });
+  await page.route(/supabase-js@[\d.]+\/dist\/umd\/supabase\.js/, async (r) => { await vrata; return r.continue(); });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });   // `load` čeka zadržani SDK
+  await page.locator('#landingSkola').click();
+  await expect(page).toHaveURL(/#\/skola$/);
+  pusti();
+  // klijent stiže sad, dok naslovnica još čeka (do 3 s); pričeka se da prođe i to čekanje
+  await page.waitForFunction(() => typeof SokratAuth !== 'undefined' && !!SokratAuth.getClient(), null, { timeout: 15000 });
+  await page.waitForTimeout(3500);
+  expect(pozivi.filter((u) => /game_landing/.test(u)), 'nijedan game_landing iz Škole').toEqual([]);
 });

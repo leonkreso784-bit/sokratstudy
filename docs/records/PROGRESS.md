@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-21 — IGRA faza 3, cigla 3/5: živa kartica na naslovnici (klijent)
+
+- `#landingIgra` dobiva `.hero-igra-uzivo` (broj igrača danas s HR množinom, predmet, top 3, poziv) iz RPC-a `game_landing`; `href` → `#/igra/<predmet>`. Bez podataka/greške kartica ostaje faza 1. Keš 5 min u `sessionStorage` (`sokrat-igra-naslovnica`); `sokrat:lang` precrta iz keša.
+- Kod u `js/navigation.js` (paket `igra` se na naslovnici ne učitava); `js/igra.js` sad sprema `zadnji` predmet; `js/i18n.js`, `css/landing.css`. Treba `g3c-igra-naslovnica.sql` na bazi.
+- Provjera: `npm run preflight` izlaz 0; `tests/igra.spec.js` 36 prošlo.
+
 ## 2026-12-21 — IGRA faza 3, cigla 3/4: napredak prijavljenog (klijent)
 
 - Ruta `#/igra/napredak` (`navigateTo('igra', { napredak: true })`): niz dana, rekord po predmetu, zadnje igre, promašena pitanja (tekst + točan odgovor iz gradiva, hash `kljucTeksta`) s vezom na `#/subject/<id>/<lekcija>/quiz`; gost vidi poruku i prijavu; RPC `game_my_progress`, pad = poruka, ne greška.

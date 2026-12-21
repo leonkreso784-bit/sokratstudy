@@ -106,5 +106,20 @@ tvrdi(I.razinaIzUdjela(100, 20) === 3 && I.razinaIzUdjela(100, 19) === 4, 'grani
     'SQL: dionice (km stanice, razina) == karta.json', JSON.stringify(P.dionice) + ' vs ' + JSON.stringify(ocekivano));
 }
 
+{
+  // Naslovnica (g3c) raspisuje `_igra_broji` (g3) radi index-only scana → pravilo brojanja mora biti ISTO.
+  // Usporedba bez prefiksa retka (`r.`/`g.`) i bez razmaka; `g.dan = …` je uvjet dana, ne pravila.
+  const fs = require('fs');
+  const path = require('path');
+  const g3 = fs.readFileSync(path.join(__dirname, '../../supabase/g3-igra-izazov.sql'), 'utf8');
+  const g3c = fs.readFileSync(path.join(__dirname, '../../supabase/g3c-igra-naslovnica.sql'), 'utf8');
+  const golo = (s) => s.replace(/\b[rg]\./g, '').replace(/\s+/g, '');
+  const pravilo = /_igra_broji\(r public\.game_runs\)[\s\S]*?\$\$ select ([\s\S]*?) \$\$/.exec(g3);
+  const raspisano = /where g\.dan = v_dan and ([\s\S]*?)\n\s*\),/.exec(g3c.replace(/^\s*--.*$/gm, ''));
+  tvrdi(!!pravilo && !!raspisano && golo(pravilo[1]) === golo(raspisano[1]),
+    'SQL: naslovnica broji runove ISTO kao `_igra_broji`',
+    (pravilo && golo(pravilo[1])) + ' vs ' + (raspisano && golo(raspisano[1])));
+}
+
 console.log(`\n${failed ? '❌' : '✅'} ${ukupno - failed}/${ukupno} prošlo`);
 process.exit(failed ? 1 : 0);
