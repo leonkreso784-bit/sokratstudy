@@ -186,6 +186,7 @@
     glava.appendChild(el('p', 'igra-nadnaslov', t('igra.kicker')));
     glava.appendChild(el('h1', 'igra-naslov', t('igra.title')));
     w.appendChild(glava);
+    osvjeziUlaz(w);
 
     var fakulteti = SokratCatalog.faculties();
     var fak = fakulteti.filter(function (f) { return f.id === izbor.fakultet; })[0] || null;
@@ -803,6 +804,7 @@
       lj.addEventListener('click', function () { navigateTo('igra', { subject: igra.sid, ljestvica: true }); });
       pl.appendChild(lj);
     }
+    if (igra.server && !igra.server.gost) pl.appendChild(napredakVeza());
     var drugi = el('button', 'igra-gumb igra-gumb--tekst', t('igra.otherSubject'));
     drugi.type = 'button';
     drugi.addEventListener('click', function () { navigateTo('igra', {}); });
@@ -915,18 +917,258 @@
     });
   }
 
+  // ── 5) NAPREDAK PRIJAVLJENOG (faza 3, cigla 3/4) ───────────────────────────────────────────
+  // Sve zbraja baza (`game_my_progress`); ovdje se samo crta. Pitanja koja je korisnik promašio stižu kao
+  // KLJUČ (hash teksta) — tekst i točan odgovor traže se u javnom gradivu predmeta istim hashom.
+  // ⚠️ Tekst pitanja i odgovora je PODATAK → samo `textContent` (el()), nikad innerHTML.
+  var ulazVezan = false;
+  var napredakKorisnik = null;  // tko je bio prijavljen kad je napredak crtan; promjena = precrtaj (prijava/odjava)
+  var napredakSeq = 0;          // svako crtanje napretka dobiva broj; kasni odgovor starijeg crtanja se odbacuje
+  var napredakPodaci = null;   // zadnji uspješan odgovor + gradivo, za precrtavanje pri promjeni jezika
+
+  function trenutniKorisnik() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getUser) ? SokratAuth.getUser() : null; }
+  /** Id prijavljenog ili null. `getUser()` zna tek kad stigne događaj sesije, pa se na prazno pita i klijent. */
+  function idPrijavljenog() {
+    var u = trenutniKorisnik();
+    if (u && u.id) return Promise.resolve(u.id);
+    var c = klijent();
+    if (!c || !c.auth || !c.auth.getSession) return Promise.resolve(null);
+    return Promise.resolve(c.auth.getSession()).then(function (r) {
+      var se = r && r.data && r.data.session;
+      return se && se.user && se.user.id ? se.user.id : null;
+    }).catch(function () { return null; });
+  }
+  /** Poveznica „Moj napredak" (izbor, kraj izazova). */
+  function napredakVeza() {
+    var a = el('a', 'igra-napredak-ulaz', t('igra.progressLink'));
+    a.href = '#/igra/napredak';
+    a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('igra', { napredak: true }); });
+    return a;
+  }
+  /** Ulaz na izboru igre: samo prijavljenom; idempotentno (poziva se i pri promjeni prijave). */
+  function osvjeziUlaz(w) {
+    if (!w) return;
+    var ima = w.querySelector('.igra-napredak-ulaz');
+    var user = !!trenutniKorisnik();
+    if (user && !ima) {
+      var glava = w.querySelector('.igra-glava');
+      var v = napredakVeza();
+      if (glava && glava.nextSibling) w.insertBefore(v, glava.nextSibling); else w.appendChild(v);
+    } else if (!user && ima) ima.remove();
+  }
+
+  function imePredmeta(id) {
+    var s = (typeof SokratCatalog !== 'undefined') ? SokratCatalog.getSubject(id) : null;
+    return s && s.name ? s.name : id;
+  }
+  function datum(dan) {
+    var d = new Date(String(dan) + 'T12:00:00');
+    if (isNaN(d.getTime())) return String(dan || '');
+    var l = ({ hr: 'hr-HR', it: 'it-IT', de: 'de-DE' })[typeof window.getUiLang === 'function' ? window.getUiLang() : ''] || 'en-GB';
+    return d.toLocaleDateString(l, { day: 'numeric', month: 'numeric' });
+  }
+  /** Gradivo jednog predmeta kao mapa ključ → { q, lekcija }. Lekcija je `final` ako postoji, inače ona u kojoj je pitanje. */
+  function gradivoPoKljucu(sid) {
+    var sub = SokratCatalog.getSubject(sid);
+    if (!sub || !window.SokratContent || !window.crypto || !crypto.subtle) return Promise.resolve({});
+    var lekcije = (sub.lessons || []).filter(function (l) { return !SokratCatalog.isLessonComingSoon(sid, l.id); });
+    var fin = lekcije.filter(function (l) { return l.id === 'final'; });
+    var izvor = fin.length ? fin : lekcije;
+    return Promise.all(izvor.map(function (l) {
+      return Promise.resolve(window.SokratContent.loadLesson(sid, l.id)).then(function (d) { return { l: l.id, d: d }; }).catch(function () { return null; });
+    })).then(function (podaci) {
+      var pitanja = [];
+      podaci.forEach(function (p) {
+        if (!p || !p.d) return;
+        Object.keys(p.d).forEach(function (kat) {
+          var c = p.d[kat];
+          if (!c || typeof c !== 'object' || !Array.isArray(c.quiz)) return;
+          c.quiz.forEach(function (q) {
+            if (!q || !q.question || !Array.isArray(q.options) || q.options[q.correct] == null) return;
+            pitanja.push({ q: q, lekcija: p.l });
+          });
+        });
+      });
+      return Promise.all(pitanja.map(function (p) { return kljucTeksta(String(p.q.question)); })).then(function (kljucevi) {
+        var mapa = {};
+        pitanja.forEach(function (p, i) { if (!mapa[kljucevi[i]]) mapa[kljucevi[i]] = p; });
+        return mapa;
+      });
+    }).catch(function () { return {}; });
+  }
+
+  function crtajNapredak() {
+    ocisti();
+    root.innerHTML = '';
+    var w = el('div', 'igra-izbor igra-napredak');
+    var glava = el('header', 'igra-glava');
+    glava.appendChild(el('p', 'igra-nadnaslov', t('igra.kicker')));
+    glava.appendChild(el('h1', 'igra-naslov', t('igra.progressTitle')));
+    w.appendChild(glava);
+    var sadrzaj = el('div', 'igra-napredak-sadrzaj');
+    sadrzaj.appendChild(el('p', 'igra-ucitavanje', t('igra.loading')));
+    w.appendChild(sadrzaj);
+    var drugi = el('button', 'igra-gumb igra-gumb--tekst', t('igra.otherSubject'));
+    drugi.type = 'button';
+    drugi.addEventListener('click', function () { navigateTo('igra', {}); });
+    w.appendChild(drugi);
+    root.appendChild(w);
+    napredakPodaci = null;
+    napredakKorisnik = undefined;   // nepoznat dok se sesija ne razriješi
+    var seq = ++napredakSeq;
+    function zivo() { return seq === napredakSeq && sadrzaj.isConnected; }
+
+    function prazno(kljuc, veza) {
+      sadrzaj.innerHTML = '';
+      var p = el('div', 'igra-napredak-prazno');
+      p.appendChild(el('p', 'igra-uvod', t(kljuc)));
+      if (veza) p.appendChild(veza);
+      sadrzaj.appendChild(p);
+    }
+    function igrajPrvu() {
+      var a = el('a', 'igra-gumb igra-gumb--poveznica', t('igra.playFirst'));
+      a.href = '#/igra';
+      a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('igra', {}); });
+      return a;
+    }
+
+    cekajKlijenta(3000).then(idPrijavljenog).then(function (uid) {
+      if (!zivo()) return;
+      napredakKorisnik = uid;
+      if (!uid) {
+        sadrzaj.innerHTML = '';
+        var g = el('div', 'igra-napredak-gost');
+        g.appendChild(el('p', 'igra-uvod', t('igra.progGuest')));
+        var b = el('button', 'igra-gumb', t('igra.progSignIn'));
+        b.type = 'button';
+        b.addEventListener('click', function () { if (typeof SokratAuth !== 'undefined' && SokratAuth.openModal) SokratAuth.openModal(); });
+        g.appendChild(b);
+        sadrzaj.appendChild(g);
+        return;
+      }
+      return rpcIgre('game_my_progress', { p_subject: null }).then(function (d) {
+        if (!zivo()) return;
+        d = d || {};
+        var predmeti = d.predmeti || [], igre = d.igre || [], promaseno = d.promaseno || [];
+        if (!predmeti.length && !igre.length && !promaseno.length) { prazno('igra.progEmpty', igrajPrvu()); return; }
+        var ids = [];
+        promaseno.forEach(function (m) { if (ids.indexOf(m.predmet) < 0 && SokratCatalog.getSubject(m.predmet)) ids.push(m.predmet); });
+        return Promise.all(ids.map(gradivoPoKljucu)).then(function (mape) {
+          if (!zivo()) return;
+          var gradivo = {};
+          ids.forEach(function (id, i) { gradivo[id] = mape[i]; });
+          napredakPodaci = { d: d, gradivo: gradivo };
+          crtajNapredakSadrzaj(sadrzaj, napredakPodaci);
+        });
+      });
+    }).catch(function (e) {
+      if (!zivo()) return;
+      console.warn('[igra] napredak', e);
+      prazno('igra.progUnavailable');
+    });
+  }
+
+  function crtajNapredakSadrzaj(sadrzaj, pod) {
+    var d = pod.d;
+    sadrzaj.innerHTML = '';
+    var niz = d.niz || { trenutni: 0, najdulji: 0, danas_igrao: false };
+    var nz = el('div', 'igra-niz');
+    nz.appendChild(el('p', 'igra-niz-broj', fmt('igra.streak', { n: niz.trenutni || 0, m: niz.najdulji || 0 })));
+    nz.appendChild(el('p', 'igra-niz-opis', niz.danas_igrao ? t('igra.streakToday') : ((niz.trenutni || 0) > 0 ? t('igra.streakKeep') : t('igra.streakStart'))));
+    sadrzaj.appendChild(nz);
+
+    function odjeljak(kljuc) { var h = el('h2', 'igra-napredak-naslov', t(kljuc)); sadrzaj.appendChild(h); }
+
+    var predmeti = d.predmeti || [];
+    if (predmeti.length) {
+      odjeljak('igra.progSubjects');
+      var lp = el('div', 'igra-predmeti');
+      predmeti.forEach(function (p) {
+        var kart = el('div', 'igra-napredak-predmet');
+        kart.appendChild(el('span', 'igra-predmet-ime', imePredmeta(p.predmet)));
+        kart.appendChild(el('span', 'igra-predmet-rekord', fmt('igra.progBest', { km: p.rekord || 0, n: p.igara || 0 })));
+        var a = el('a', 'igra-napredak-igraj', t('igra.playAgain'));
+        a.href = '#/igra/' + encodeURIComponent(p.predmet);
+        a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('igra', { subject: p.predmet }); });
+        kart.appendChild(a);
+        lp.appendChild(kart);
+      });
+      sadrzaj.appendChild(lp);
+    }
+
+    var igre = d.igre || [];
+    if (igre.length) {
+      odjeljak('igra.progRecent');
+      var ul = el('ul', 'igra-napredak-igre');
+      igre.forEach(function (g) {
+        var li = el('li', 'igra-napredak-igra');
+        li.appendChild(el('span', 'igra-napredak-igra-ime', imePredmeta(g.predmet)));
+        li.appendChild(el('span', 'igra-napredak-igra-opis',
+          datum(g.dan) + ' · ' + (g.km || 0) + ' km · ' + (g.tocnih || 0) + '/' + (g.pitanja || 0) + (g.izazov ? ' · ' + t('igra.progChallenge') : '')));
+        ul.appendChild(li);
+      });
+      sadrzaj.appendChild(ul);
+    }
+
+    var promaseno = d.promaseno || [];
+    var nasao = 0, nema = 0;
+    var lm = el('ul', 'igra-promaseno');
+    promaseno.forEach(function (m) {
+      var p = pod.gradivo[m.predmet] && pod.gradivo[m.predmet][m.kljuc];
+      if (!p) { nema++; return; }
+      nasao++;
+      var li = el('li', 'igra-promaseno-stavka');
+      li.appendChild(el('p', 'igra-promaseno-pitanje', String(p.q.question)));
+      li.appendChild(el('p', 'igra-promaseno-odgovor', fmt('igra.correctAnswer', { odg: String(p.q.options[p.q.correct]) })));
+      li.appendChild(el('p', 'igra-promaseno-meta', imePredmeta(m.predmet) + (m.puta > 1 ? ' · ' + fmt('igra.missedTimes', { n: m.puta }) : '')));
+      var a = el('a', 'igra-promaseno-kviz', t('igra.practiceQuiz'));
+      a.href = '#/subject/' + encodeURIComponent(m.predmet) + '/' + encodeURIComponent(p.lekcija) + '/quiz';
+      a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('study', { subject: m.predmet, lesson: p.lekcija, section: 'quiz' }); });
+      li.appendChild(a);
+      lm.appendChild(li);
+    });
+    if (nasao) {
+      odjeljak('igra.progMissed');
+      sadrzaj.appendChild(lm);
+      if (typeof window.renderMath === 'function') window.renderMath(lm);
+    }
+    if (nema) sadrzaj.appendChild(el('p', 'igra-napredak-napomena', fmt('igra.progGone', { n: nema })));
+  }
+
   // ── ulaz ───────────────────────────────────────────────────────────────────────────────────
   /** Poziva `navigateTo('igra', { subject })`. Bez predmeta = izbor. */
-  function initIgra(sid, ljestvica) {
+  function initIgra(sid, ljestvica, napredak) {
     root = document.getElementById('igraRoot');
     if (!root) return;
-    if (sid && SokratCatalog.getSubject(sid)) { if (ljestvica) crtajLjestvicu(sid, 'dan'); else zapocni(sid); }
+    if (!ulazVezan && typeof SokratAuth !== 'undefined' && SokratAuth.onChange) {
+      ulazVezan = true;
+      SokratAuth.onChange(function (user, event) {
+        if (!root || !root.isConnected) return;
+        if (root.querySelector('.igra-napredak')) {
+          // samo stvarna prijava/odjava; INITIAL_SESSION i obnova tokena ne mijenjaju tko gleda
+          if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
+          // prijava/odjava na ekranu napretka: tuđi podaci ne smiju ostati, gostova poruka ne smije ostati
+          var id = (user && user.id) || null;
+          if (napredakKorisnik !== undefined && id !== napredakKorisnik) { napredakPodaci = null; crtajNapredak(); }
+          return;
+        }
+        osvjeziUlaz(root.querySelector('.igra-izbor:not(.igra-ljestvica)'));
+      });
+    }
+    if (!napredak) napredakPodaci = null;
+    if (napredak) crtajNapredak();
+    else if (sid && SokratCatalog.getSubject(sid)) { if (ljestvica) crtajLjestvicu(sid, 'dan'); else zapocni(sid); }
     else { izbor = { fakultet: null, program: null, godina: null, preskocen: false }; izborIzPredmeta(); crtajIzbor(); }
   }
   window.addEventListener('resize', function () { if (dom.svg && root && root.isConnected) { prilagodiVisinu(); osvjeziKartu(); } });
   // Jezik promijenjen ili je lijeni paket (it/de) stigao: izbor se precrta iz stanja. Igra u tijeku se NE dira
   // (precrtavanje bi pojelo pitanje i sat); novi jezik vrijedi od sljedećeg pitanja.
   document.addEventListener('sokrat:lang', function () {
+    if (root && root.isConnected && root.querySelector('.igra-napredak-sadrzaj')) {
+      var sd = root.querySelector('.igra-napredak-sadrzaj');
+      if (napredakPodaci) crtajNapredakSadrzaj(sd, napredakPodaci);
+      return;
+    }
     if (!root || !root.isConnected || !root.querySelector('.igra-izbor .igra-korak-naslov')) return;
     crtajIzbor(root.contains(document.activeElement) ? 'naslov' : undefined);
   });

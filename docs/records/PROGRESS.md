@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-21 — IGRA faza 3, cigla 3/4: napredak prijavljenog (klijent)
+
+- Ruta `#/igra/napredak` (`navigateTo('igra', { napredak: true })`): niz dana, rekord po predmetu, zadnje igre, promašena pitanja (tekst + točan odgovor iz gradiva, hash `kljucTeksta`) s vezom na `#/subject/<id>/<lekcija>/quiz`; gost vidi poruku i prijavu; RPC `game_my_progress`, pad = poruka, ne greška.
+- Ulazi: izbor igre i kraj izazova (`a.igra-napredak-ulaz`), profil (`.profil-igra-niz`, samostalan RPC poziv). Datoteke: `js/igra.js`, `js/navigation.js`, `js/profile.js`, `js/i18n.js`, `css/igra.css`, `css/profile.css`.
+- Provjera: `npm run preflight` izlaz 0; `tests/igra.spec.js` 36 prošlo.
+
 ## 2026-12-21 — DOCS › CLAUDE.md: tim je Leon + Simon (grana `docs/claude-md-simon`)
 
 - Zaglavlje više ne tvrdi „jedan suradnik": Simon Seifert je suosnivač od 16.12. (write na repo, Developer u Supabase orgu); push na `main` i dalje traži Leonov OK.

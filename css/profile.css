@@ -1096,3 +1096,10 @@
 .profile-ai-who strong { overflow-wrap: anywhere; }
 
 .profile-ai-note { margin-top: 0.75rem; }
+
+/* Niz igre (IGRA faza 3, cigla 3/4): jedan red ispod zida gradiva; skriven dok RPC ne odgovori. */
+.profil-igra[hidden] { display: none; }
+.profil-igra-niz { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 16px;
+  border-radius: var(--radius-md); background: var(--color-surface-1); border: 1px solid var(--color-line); }
+.profil-igra-tekst { font-weight: 700; color: var(--color-ink-0); }
+.profil-igra-veza { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--color-brand-500); text-decoration: none; }

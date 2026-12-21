@@ -13,8 +13,16 @@
 //   I6 ljestvica: dan/tjedan/sve, prijavljeni je na njoj, `ja` pokazuje njegovo mjesto; krivo razdoblje = greška
 //   I7 dva sudionika dobiju ISTO prvo pitanje (isti set dana za sve)
 //   I8 gost ne čita ni ne piše tablice izravno (game_runs, game_daily)
+//   I9 napredak (`game_my_progress`): anon odbijen bez podataka; prijavljeni dobije sva polja prava tipa
+//   I10 rekord predmeta ≥ km runa odigranog u ovoj skripti, `igre[0]` je taj zadnji run, niz je danas ≥ 1 i `danas_igrao`
+//   I11 promašeno: krivi odgovor → ključ (sha256(tekst)[0..16]) JE u `promaseno`; točan na ISTO pitanje u novom runu → NIJE
+//        (ako se isto pitanje ne dobije u nekoliko runova: ⏭️ uz razlog, ne tihi prolaz)
+//   I11b `puta`: još jedan krivi odgovor na isto pitanje → puta = prije + 1 (točno, ne ≥)
+//   I12 filter `p_subject`: nepostojeći predmet → prazne liste; '' ili > 100 znakova → 22023
+//        (AI-token se ne testira: ne može se lako napraviti)
 
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
@@ -48,6 +56,26 @@ async function rest(put, opt, token) {
   return { status: r.status, b };
 }
 const rpc = (ime, args, token) => rest('/rest/v1/rpc/' + ime, { method: 'POST', body: JSON.stringify(args) }, token);
+/** Start runa prijavljenog: kvota je 60 runova/h (53400) → jasna poruka umjesto `undefined` dalje. */
+async function startJwt(jwt) {
+  const r = await rpc('game_start_run', { p_subject: SID }, jwt);
+  if (r.status !== 200 || !r.b || !r.b.run) {
+    console.error('❌ game_start_run nije uspio (' + r.status + ' ' + JSON.stringify(r.b) + ')' +
+      (JSON.stringify(r.b).includes('igra_ucestalost') ? ' — kvota runova: pričekaj sat pa ponovi' : ''));
+    process.exit(1);
+  }
+  return r;
+}
+/** Dovrši run krivim odgovorima (ne ostavljaj nedovršen vježbovni run). */
+async function dovrsi(run, jwt) {
+  for (let i = 0; i < 6; i++) {
+    const p = await rpc('game_next_question', { p_run: run }, jwt);
+    if (p.status !== 200 || p.b.gotovo) return;
+    const t = await tocanZa(p.b.pitanje);
+    const o = await rpc('game_answer', { p_run: run, p_odgovor: p.b.opcije.find((x) => x !== t) }, jwt);
+    if (o.b.gotovo) return;
+  }
+}
 const spavaj = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Točan odgovor za pitanje — iz GRADIVA u bazi (javno, kao i u igri), ne iz RPC-a. */
@@ -130,8 +158,8 @@ async function tocanZa(pitanje) {
   // I5 + I6: prijavljeni
   if (!jwt) { console.log('  ⏭️  I5/I6 preskočeni: nema STAGING_TEST_ADMIN_* u .env'); }
   else {
-    const a = await rpc('game_start_run', { p_subject: SID }, jwt);
-    const b = await rpc('game_start_run', { p_subject: SID }, jwt);
+    const a = await startJwt(jwt);
+    const b = await startJwt(jwt);
     tvrdi(a.status === 200 && (a.b.izazov === true || a.b.izazov === false) && b.b.run === (a.b.izazov ? a.b.run : b.b.run),
       'I5 prijavljeni: nedovršen izazov se NASTAVLJA (isti run)', JSON.stringify({ a: a.b, b: b.b }));
     // dovrši taj run (tri kriva)
@@ -142,8 +170,9 @@ async function tocanZa(pitanje) {
       const o = await rpc('game_answer', { p_run: a.b.run, p_odgovor: i === 0 ? t : p.b.opcije.find((x) => x !== t) }, jwt);
       if (o.b.gotovo) break;
     }
-    const c = await rpc('game_start_run', { p_subject: SID }, jwt);
+    const c = await startJwt(jwt);
     tvrdi(c.status === 200 && c.b.izazov === false && c.b.run !== a.b.run, 'I5 poslije izazova dana nova igra = vježba (ne broji)', JSON.stringify(c.b));
+    if (c.b && c.b.run) await dovrsi(c.b.run, jwt);   // ne ostavljaj nedovršen run `c`
 
     for (const raz of ['dan', 'tjedan', 'sve']) {
       const l = await rpc('game_leaderboard', { p_subject: SID, p_razdoblje: raz }, jwt);
@@ -157,6 +186,101 @@ async function tocanZa(pitanje) {
     tvrdi(krivo.status >= 400, 'I6 nepoznato razdoblje = greška');
     const prev = await rpc('game_rank_preview', { p_subject: SID, p_km: 0 });
     tvrdi(prev.status === 200 && prev.b.od >= 2, 'game_rank_preview: 0 km je iza svih na današnjoj ljestvici', JSON.stringify(prev.b));
+
+    // ===== I9–I12: napredak prijavljenog (game_my_progress) =====
+    const kljuc = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 16);
+
+    const anonNap = await rpc('game_my_progress', { p_subject: null });
+    tvrdi([401, 403].includes(anonNap.status) || (anonNap.b && anonNap.b.code === '42501'),
+      'I9 anon: game_my_progress odbijen', anonNap.status + ' ' + JSON.stringify(anonNap.b).slice(0, 100));
+    tvrdi(!(anonNap.b && (anonNap.b.predmeti || anonNap.b.igre || anonNap.b.promaseno)), 'I9 anon ne dobije nikakve podatke');
+
+    // run R1: prvo pitanje KRIVO (namjerno), drugo točno, pa kriva do kraja
+    const r1 = await startJwt(jwt);
+    let kmR1 = 0, Q1 = null, brojOdg = 0, zadnjaR1 = null;
+    for (let i = 0; i < 40; i++) {
+      const p = await rpc('game_next_question', { p_run: r1.b.run }, jwt);
+      if (p.status !== 200 || p.b.gotovo) break;
+      const t = await tocanZa(p.b.pitanje);
+      const krivo = p.b.opcije.find((o) => o !== t);
+      if (i === 0) Q1 = p.b.pitanje;
+      const o = await rpc('game_answer', { p_run: r1.b.run, p_odgovor: (i === 1 ? t : krivo) }, jwt);
+      brojOdg++; zadnjaR1 = o.b; kmR1 = o.b.km;
+      if (o.b.gotovo) break;
+    }
+    tvrdi(Q1 && zadnjaR1 && zadnjaR1.gotovo === true, 'I10 priprema: run R1 odigran do kraja', JSON.stringify(zadnjaR1));
+
+    const n1 = await rpc('game_my_progress', { p_subject: null }, jwt);
+    const N = n1.b || {};
+    const tipovi = n1.status === 200 && typeof N.danas === 'string' && Array.isArray(N.predmeti) && Array.isArray(N.igre) && Array.isArray(N.promaseno)
+      && N.niz && typeof N.niz.trenutni === 'number' && typeof N.niz.najdulji === 'number' && typeof N.niz.danas_igrao === 'boolean';
+    tvrdi(tipovi, 'I9 oblik odgovora: danas, predmeti[], niz{trenutni,najdulji,danas_igrao}, igre[], promaseno[]', JSON.stringify(N).slice(0, 160));
+    const pr = (N.predmeti || []).find((x) => x.predmet === SID);
+    tvrdi(pr && typeof pr.rekord === 'number' && typeof pr.igara === 'number' && typeof pr.zadnja === 'string',
+      'I9 `predmeti` sadrži ' + SID + ' s poljima rekord/igara/zadnja', JSON.stringify(pr));
+    tvrdi(pr && pr.rekord >= kmR1 && (N.igre || []).filter((g) => g.predmet === SID).every((g) => g.km <= pr.rekord),
+      'I10 rekord = max km runova (≥ km runa R1, ≥ km svake prikazane igre)', JSON.stringify({ rekord: pr && pr.rekord, kmR1 }));
+    const g0 = (N.igre || [])[0];
+    tvrdi(g0 && g0.predmet === SID && g0.km === kmR1 && g0.pitanja === brojOdg && g0.gotovo === true,
+      'I10 `igre[0]` je zadnji run (isti km i broj pitanja)', JSON.stringify(g0));
+    tvrdi(N.niz && N.niz.danas_igrao === true && N.niz.trenutni >= 1 && N.niz.najdulji >= N.niz.trenutni,
+      'I10 niz: danas_igrao, trenutni ≥ 1, najdulji ≥ trenutni', JSON.stringify(N.niz));
+    tvrdi((N.igre || []).length <= 20 && (N.promaseno || []).length <= 100, 'I10 izlaz ograničen: igre ≤ 20, promašeno ≤ 100');
+
+    // I11 promašeno
+    const k1 = kljuc(Q1);
+    const sad = (N.promaseno || []).find((x) => x.predmet === SID && x.kljuc === k1);
+    tvrdi(!!sad && sad.puta >= 1, 'I11 pitanje na koje sam krivo odgovorio JE u `promaseno` (ključ ' + k1 + ')', JSON.stringify((N.promaseno || []).slice(0, 3)));
+
+    // Nađi isto pitanje u NOVIM runovima (najviše 4) i odgovori na njega `kakoOdgovori`; ostala pitanja točno
+    // (dublje u set), a run se na kraju dovrši krivima — ne ostavljamo nedovršen run.
+    async function odgovoriNaQ1(tocno) {
+      for (let pokusaj = 0; pokusaj < 4; pokusaj++) {
+        const r = await startJwt(jwt);
+        let nasao = false;
+        for (let i = 0; i < 40 && !nasao; i++) {
+          const p = await rpc('game_next_question', { p_run: r.b.run }, jwt);
+          if (p.status !== 200 || p.b.gotovo) break;
+          const t = await tocanZa(p.b.pitanje);
+          let odg = t;
+          if (p.b.pitanje === Q1) { nasao = true; if (!tocno) odg = p.b.opcije.find((x) => x !== t); }
+          const o = await rpc('game_answer', { p_run: r.b.run, p_odgovor: odg }, jwt);
+          if (o.b.gotovo) break;
+        }
+        await dovrsi(r.b.run, jwt);
+        if (nasao) return true;
+      }
+      return false;
+    }
+
+    // I11b `puta`: još jedan KRIV odgovor na isto pitanje → puta = prije + 1 (razlika ne ovisi o staroj povijesti)
+    const PUTA_RAZLIKA = 1;
+    const prijePuta = sad && sad.puta;
+    if (await odgovoriNaQ1(false)) {
+      const nPuta = await rpc('game_my_progress', { p_subject: null }, jwt);
+      const poslije = (nPuta.b.promaseno || []).find((x) => x.predmet === SID && x.kljuc === k1);
+      tvrdi(!!poslije && poslije.puta === prijePuta + PUTA_RAZLIKA, 'I11 `puta`: novi krivi odgovor na isto pitanje → puta = prije + ' + PUTA_RAZLIKA,
+        JSON.stringify({ prije: prijePuta, poslije: poslije && poslije.puta }));
+    } else console.log('  ⏭️  I11 `puta` preskočeno: isto pitanje se nije pojavilo u 4 nova runa (slučajni redoslijed)');
+
+    // I11 točan odgovor skida pitanje s popisa
+    if (await odgovoriNaQ1(true)) {
+      const n2 = await rpc('game_my_progress', { p_subject: null }, jwt);
+      tvrdi(n2.status === 200 && !(n2.b.promaseno || []).some((x) => x.predmet === SID && x.kljuc === k1),
+        'I11 poslije TOČNOG odgovora na isto pitanje više NIJE u `promaseno`');
+    } else console.log('  ⏭️  I11 „točan odgovor skida promašeno" preskočeno: isto pitanje se nije pojavilo u 4 nova runa (slučajni redoslijed)');
+
+    // I12 filter
+    const nep = await rpc('game_my_progress', { p_subject: 'nema-takvog-predmeta' }, jwt);
+    tvrdi(nep.status === 200 && nep.b.predmeti.length === 0 && nep.b.igre.length === 0 && nep.b.promaseno.length === 0,
+      'I12 nepostojeći predmet → prazne liste', JSON.stringify(nep.b).slice(0, 120));
+    const filtrirano = await rpc('game_my_progress', { p_subject: SID }, jwt);
+    tvrdi(filtrirano.status === 200 && filtrirano.b.predmeti.every((x) => x.predmet === SID) && filtrirano.b.igre.every((x) => x.predmet === SID),
+      'I12 filter na ' + SID + ' vraća samo taj predmet');
+    const prazan = await rpc('game_my_progress', { p_subject: '' }, jwt);
+    tvrdi(prazan.status >= 400 && JSON.stringify(prazan.b).includes('22023'), 'I12 prazan string = greška 22023', JSON.stringify(prazan.b).slice(0, 100));
+    const dug = await rpc('game_my_progress', { p_subject: 'x'.repeat(101) }, jwt);
+    tvrdi(dug.status >= 400 && JSON.stringify(dug.b).includes('22023'), 'I12 predmet > 100 znakova = greška 22023', JSON.stringify(dug.b).slice(0, 100));
   }
 
   console.log(`\n${pal ? '❌' : '✅'} ${ukupno - pal}/${ukupno} prošlo`);

@@ -31,7 +31,7 @@ pitanje, karta s animacijom, kraj puta)
 | 0 | **ODLUKE** | — ✅ ime, cilj, pravila igre i generator zatvoreni 15.12.; plan i ADR-048 na `main`-u | ova |
 | 1 | **IGRA SAM** — bez prijave, bez baze · 🟦 na grani `feat/igra-faza-1` (15.12.) | …izabrati godinu i predmet, igrati dok ne izgubi 3 života, uz sve teža pitanja kako ide prema jugu, gledati put kartom i vidjeti svoj rekord u km | 2 |
 | 2 | **PRAVA TEŽINA** — mjerenje u bazi · 🟦 grana `feat/igra-faza-2`, SQL na STAGINGU (15.12.) | …dobiti kilometre prema tome koliko je studenata stvarno točno odgovorilo na to pitanje | 1 |
-| 3 | **PRIJAVA I RANG** — ljestvica po predmetu · 🟦 3/1–3/3 (baza, izazov, ljestvica) na STAGINGU (15.12.) | …odigrati dnevni izazov predmeta i vidjeti gdje je u odnosu na sve koji su ga igrali — **gost** vidi svoje mjesto, **prijavljeni** ulazi na ljestvicu (dan · tjedan · svih vremena) i ima spremljen cijeli napredak igre na svakom uređaju | 2 |
+| 3 | **PRIJAVA I RANG** — ljestvica po predmetu · 🟦 3/1–3/4 (baza, izazov, ljestvica, napredak) na STAGINGU | …odigrati dnevni izazov predmeta i vidjeti gdje je u odnosu na sve koji su ga igrali — **gost** vidi svoje mjesto, **prijavljeni** ulazi na ljestvicu (dan · tjedan · svih vremena) i ima spremljen cijeli napredak igre na svakom uređaju | 2 |
 | 4 | **DRUŠTVO** — lige i dvoboji | …napraviti ligu s kodom za svoju grupu, izazvati kolegu na isti set pitanja i podijeliti rezultat linkom | 2–3 |
 | 5 | **PILOT I MJERENJE** | — FMTU 1. godina igra 2 tjedna; odluka po brojkama (§4) prije širenja na druge fakultete | 1 |
 

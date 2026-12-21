@@ -10301,6 +10301,32 @@ sokrat-modal.auth-modal > * {
 .profile-ai-note {
   margin-top: 0.75rem;
 }
+.profil-igra[hidden] {
+  display: none;
+}
+.profil-igra-niz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-line);
+}
+.profil-igra-tekst {
+  font-weight: 700;
+  color: var(--color-ink-0);
+}
+.profil-igra-veza {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-brand-500);
+  text-decoration: none;
+}
 .mm {
   margin-top: 16px;
 }
@@ -11749,6 +11775,153 @@ button.igra-predmet {
 .igra-lj-razmak {
   text-align: center;
   color: var(--color-ink-2);
+}
+.igra-napredak-ulaz {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink-0);
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--color-surface-1);
+}
+.igra-napredak-sadrzaj {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.igra-napredak-gost, .igra-napredak-prazno {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.igra-gumb--poveznica {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  text-decoration: none;
+}
+.igra-niz {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, #4f46e5 8%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
+  }
+}
+.igra-niz-broj {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-ink-0);
+  font-variant-numeric: tabular-nums;
+}
+.igra-niz-opis, .igra-napredak-napomena {
+  margin: 4px 0 0;
+  font-size: .86rem;
+  line-height: 1.4;
+  color: var(--color-ink-2);
+}
+.igra-napredak-naslov {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink-0);
+}
+.igra-napredak-predmet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-line);
+}
+.igra-napredak-predmet .igra-predmet-ime {
+  grid-column: 1;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--color-ink-0);
+}
+.igra-napredak-predmet .igra-predmet-rekord {
+  grid-column: 1;
+  font-size: 13px;
+  color: var(--color-ink-2);
+}
+.igra-napredak-igraj {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  font-weight: 600;
+  color: var(--color-brand-500);
+  text-decoration: none;
+}
+.igra-napredak-igre, .igra-promaseno {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.igra-napredak-igra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-line);
+}
+.igra-napredak-igra-ime {
+  font-weight: 600;
+  color: var(--color-ink-0);
+  overflow-wrap: anywhere;
+}
+.igra-napredak-igra-opis, .igra-promaseno-meta {
+  font-size: 13px;
+  color: var(--color-ink-2);
+}
+.igra-promaseno-stavka {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-line);
+}
+.igra-promaseno-stavka p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.igra-promaseno-pitanje {
+  font-weight: 700;
+  color: var(--color-ink-0);
+  line-height: 1.35;
+}
+.igra-promaseno-odgovor {
+  font-size: 14px;
+  color: var(--color-ink-1);
+}
+.igra-promaseno-kviz {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-brand-500);
+  text-decoration: none;
 }
 .rokovi-page {
   display: none;
