@@ -187,6 +187,50 @@ for (const s of SOKRAT_CATALOG.subjects) {
   }
 }
 
+// 9b) ŠKOLE (`SOKRAT_CATALOG.schools`, vježbanje bez računa).
+//
+//    Škola je zaseban ključ da je ne bi pogazili potrošači koji hodaju `faculties`/`subjects` i
+//    pretpostavljaju špilove (v. komentar uz `schools` u data/catalog.js). Zato je ovdje
+//    posebna provjera, ne dio petlje gore: id-evi jedinstveni, razredi jedinstveni, svaki
+//    predmet nosi `content.practice.units`, a svaka navedena jedinica POSTOJI u vendoranom
+//    motoru (`js/vendor/practice-engine.js`) — ime koje motor ne zna bi se tek na ekranu
+//    pokazalo kao prazna lista vježbi.
+{
+  const schools = SOKRAT_CATALOG.schools || [];
+  const engine = readFile('js/vendor/practice-engine.js');
+  const seenSchool = new Set();
+  const seenGrade = new Set();
+  const seenSubject = new Set(SOKRAT_CATALOG.subjects.map((x) => x.id));
+  const seenKeys = new Set(SOKRAT_CATALOG.subjects.map((x) => x.storageKey));
+  console.log(`[škole] ${schools.length} ustanova`);
+  for (const sc of schools) {
+    if (!sc.id || !sc.name) fail('škola bez id/name');
+    if (seenSchool.has(sc.id)) fail(`duplikat id škole "${sc.id}"`); else seenSchool.add(sc.id);
+    if ((SOKRAT_CATALOG.faculties || []).some((f) => f.id === sc.id)) fail(`id škole "${sc.id}" sudara se s fakultetom`);
+    for (const p of (sc.programs || [])) {
+      if (!Number.isInteger(p.grade) || p.grade < 1 || p.grade > 8) fail(`program "${p.id}": grade mora biti cijeli broj 1–8`);
+      if (seenGrade.has(p.grade)) fail(`dva programa za razred ${p.grade}`); else seenGrade.add(p.grade);
+      if (getProgram(p.id)) fail(`id programa škole "${p.id}" sudara se s programom fakulteta`);
+      if (!(p.subjects || []).length) fail(`program "${p.id}" nema predmeta`);
+      for (const sub of (p.subjects || [])) {
+        const miss = ['id', 'slug', 'name', 'icon', 'color', 'description', 'storageKey'].filter((f) => !sub[f]);
+        if (miss.length) fail(`predmet škole "${sub.id}": nedostaju polja ${miss.join(', ')}`);
+        if (seenSubject.has(sub.id)) fail(`predmet škole "${sub.id}" ima isti id kao drugi predmet`); else seenSubject.add(sub.id);
+        if (seenKeys.has(sub.storageKey)) fail(`storageKey "${sub.storageKey}" već postoji`); else seenKeys.add(sub.storageKey);
+        const units = sub.content && sub.content.practice && sub.content.practice.units;
+        if (!Array.isArray(units) || !units.length) { fail(`predmet škole "${sub.id}": content.practice.units je prazan`); continue; }
+        if (sub.content.scripts || sub.content.resolve) fail(`predmet škole "${sub.id}" nosi špilove (scripts/resolve) — škola vježba, ne uči iz špilova`);
+        for (const u of units) {
+          if (engine === null) { fail('js/vendor/practice-engine.js ne postoji (cd platform && pnpm --filter @sokrat/practice build)'); break; }
+          if (!new RegExp(`id:\\s*["']${u}["']`).test(engine)) fail(`predmet "${sub.id}": jedinica "${u}" ne postoji u js/vendor/practice-engine.js`);
+        }
+        ok(`škola ${sc.id} › ${p.name} › ${sub.name}: ${units.length} jedinica u motoru`);
+      }
+    }
+  }
+  console.log('');
+}
+
 // 10) STATIČNI FALLBACK BROJA PREDMETA u `index.html` mora pratiti katalog.
 //
 //    Landing broj računa `renderLandingMeta()` iz `allReachableSubjects()`, pa je točan

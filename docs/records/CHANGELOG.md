@@ -5,6 +5,42 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **📝 RELOAD NE „GUBI" NACRT u Studiju (grana `fix/nacrt-reload`, 20.12., issue #33)** — osobni materijal s neobjavljenim nacrtom nakon reloada se otvara
+  ravno u uređivanju (chip `dirty`, kartica vidljiva, toast `admin.draftRestored`), bez klika na „Uredi". Novi `SokratDraft.peek` samo čita autosave (ne briše);
+  `studioBridge.hasNodeDraft` ga zove iz `loadNode`. Bez nacrta (ili kad se otisak baze razlikuje) ostaje read-only pregled. Katalog i `publish_document` nedirnuti.
+
+- **↩️ NATRAG usred kviza vodi na početnu lekcije, ne na naslovnicu (grana `fix/kviz-povijest`, 20.12., issue #34)** — ulazak u mod s početne
+  stranice lekcije gura jedan unos u povijest (`syncSectionRoute(prethodnaSekcija)`), prebacivanje između modova ga samo zamjenjuje (i čuva `history.state`,
+  inače bi se gubila `sokratDubina`). Natrag/Naprijed unutar već učitane lekcije samo prebacuje mod (`applyRoute` + `ucitanaLekcija`), pa `AppState.quiz`
+  i DOM kviza ostaju: nedovršeni kviz preživi, isto pitanje i isti rezultat. Bez čuvara koji guta klikove (razlika od zatvorenog PR-a #40).
+  Tab „Početna" iz moda vraća korak (`history.back()`, unos nosi `sokratMod`), ne dodaje dupli unos. ⚠️ Kviz preživi Natrag/Naprijed UNUTAR lekcije, ali NE odlazak
+  na drugu stranicu niti reload. Test: `tests/kviz-povijest.spec.js` (6 tvrdnji; na starom kodu padaju). **Na produkciji 20.12. (PR #70).**
+- **🌐 JEZICI: it/de su lijeni beta-paketi i biraju se samo izričito (grana `fix/lanac-jezici`, 17.12., [ADR-050](DECISIONS.md))** — uređaj `it`/`de`
+  bez spremljenog izbora dobiva engleski (kao prije PR-a #66); prijevodi su u `js/i18n-it.js` / `js/i18n-de.js` i dolaze tek kad korisnik izabere jezik
+  (spremljen izbor ili klik u izborniku). Prvi kadar posjetitelja 188,8 → 164,2 KiB gzip. Dok paket putuje (ili offline) sučelje je englesko, bez petlje pokušaja.
+  Uz to: `:hover` izbornika jezika pod `:where(:root:not([data-hover-paused]))` + `check:hover` ga čuva; `legal.lang` navodi i njemački; `check:i18n` čita pakete,
+  `check:budget` brani posjetiteljev put od njih.
+
+- **🏫 ŠKOLA › pisano zbrajanje i oduzimanje u STUPCIMA (grana `feat/skola-pisano-zbrajanje`, 17.12.)** — nov oblik odgovora `column`
+  (rešetka kao u bilježnici: mala bilješka iznad, dva broja, crta, rezultat po znamenkama; unos brojčanikom, fokus ide zdesna nalijevo, strelice i ⌫ na računalu).
+  Bilješka iznad stupca: kod zbrajanja prijenos 1, kod oduzimanja **umanjena gornja znamenka** (7 postaje 6, nula koja posuđuje dalje postaje 9); neobavezna, kriva
+  bilješka nije greška nego trag za dijagnozu. Poslije „Provjeri" je označen svaki stupac rezultata, lekcija o grešci ističe prvi pogrešan stupac i imenuje uzrok
+  (zaboravljen prijenos, prijenos napisan a ne zbrojen, prijenos/posudba bez potrebe, posudba preko nule, manja od veće). `pzb`/`poo`: pisani zadatci su `column`,
+  `pick*` ostaju `mc`. Testovi: `column.test.ts` (fuzz), `skola.spec.js`, ekran `skola:stupac` u phone-gateu.
+
+- **🏫 ŠKOLA › VJEŽBAJ — osnovna škola, 4. razred, Matematika, bez računa (grana `feat/skola-vjezbaj`, 16.12., [ADR-049](DECISIONS.md))** —
+  ruta `#/skola[/4[/matematika]]`, ulaz na naslovnici i uz fakultete u katalogu; motor vježbi (`platform/packages/practice`, 119 vitest
+  testova) pakiran esbuildom u JEDAN ES modul `js/vendor/practice-engine.js` (vendoran, zaglavlje „GENERATED", drift-brana `check:practice`).
+  Dvije izgrađene jedinice (Brojevi do milijun · Zadatci riječima), runde od 5/10/20, brojčanik bez sistemske tipkovnice, „Tvoj odgovor / Točno je"
+  (nikad alarmno crveno), lekcija o grešci korak po korak + „Sad ti!", teorija po temi, sažetak i „Popravi greške". Napredak u `localStorage`
+  (`sokrat-vjezbaj:<predmet>`), bez računa i bez poslužitelja; u traci nema prijave. Katalog: novi ključ `schools[]` (v. CONTENT_SCHEMA §Škole).
+  `privacy.html` §8a (HR+EN) **čeka Leonov pregled**. Brane: 12 unit tvrdnji · `tests/skola.spec.js` · 4 ekrana u `phone.spec` · `check:contrast:live`.
+- **🔌 MCP: claude.ai prepoznaje OAuth sam (grana `feat/mcp-well-known`, 16.12., issue #58)** — `/.well-known/oauth-protected-resource`
+  i `/.well-known/oauth-protected-resource/mcp` vraćali su **404**, pa je claude.ai kod „Add custom connector" nudio **API key**
+  umjesto OAuth-a. Dva nova rewritea u `vercel.json` (prod `www` + staging preview) vode na dokument koji već poslužuje
+  `/mcp/oauth-protected-resource`; `resource` ostaje `https://www.sokratstudy.com/mcp`. `check:mcp-rewrite` zna nove adrese
+  (T2/T5/T6 offline, **Z8** živo); četiri mutacije (maknuto pravilo, krivi ref, `delete-account`, bez repa) sve crvene.
+
 - **🗺️ IGRA „Od Lovrana do Dubrovnika" — faza 1 „Igra sam" (grana `feat/igra-faza-1`, 15.12., [ADR-048](DECISIONS.md))** —
   ruta `#/igra[/<predmet>]` i gumb „Igraj" na predmetu: ispitna pitanja iz gradiva, 3 života, 20 s, težina po dionicama,
   karta iz OSM-a i AWS reljefa (211 KB) s kamerom koja prati putnika, kraj puta s rekordom i „Ponovi put". Bez backenda
@@ -73,9 +109,15 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
-## 2026-12-13 (OPUS) — 🚀 **PROP `knjiga` U KNJIŽNICI VIDEA** — PR #30 (`5ae1c46d`, Dkhub23), token `20261213112842`
+## 2026-12-20 (OPUS) — 🚀 **PLATFORMA · ROKOVI · ŠKOLA · JEZICI + BACK U KVIZU + PRIJEVOD EDITORA** — PR #62–#70, `main` = `3336eb18`, token `20261220011237`
 
-- Drugi vanjski doprinositelj: otvorena knjiga kao novi predmet u `js/video-likovi.js` (`PREDMETI.knjiga`, statični SVG)
-  i u enumu `prop.p` u `schema/subject-content.schema.json`. Knjižnica 16 → 17 predmeta. Zatvara issue #21.
-- Authed lokalno nad spojenim kodom: 155/156. Pad `studio-mobile.authed:112` (ladica se ne zatvara) **nije od PR-a**:
-  na čistom `main`-u pada 2/3, na PR-u 3/3 → kvar postoji na `main`-u, istražuje se zasebno.
+Isporučeno 19.–20.12. (svaki merge: CI zelen, Vercel deploy uspješan, produkcija bez JS grešaka na naslovnici, Školi, Rokovima i igri):
+- **#62** `platform/` (Simon): aplikacija za telefon, Sokrat Study API, čitač PDF-a i motor vježbi.
+- **#63** Rokovi (Simon): rokovi, Moj studij i Merlin za prijavljene.
+- **#64** Škola › Vježbaj (Simon): 4. razred, Matematika, bez računa ([ADR-049](DECISIONS.md)).
+- **#66** izbornik jezika, talijanski i njemački kao lijeni beta-paketi ([ADR-050](DECISIONS.md)); Rokovi i igra se preslikaju na `sokrat:lang`.
+- **#67** Škola: Priroda i društvo, Prošlost moje domovine (Simon). **#69** Škola: Podatci i vjerojatnost (Simon).
+- **#70** Natrag usred kviza vodi na početnu lekcije, nedovršeni kviz preživi Natrag/Naprijed (issue #34; zamjenjuje zatvoreni #40).
+- **#68** editor Learn blokova prati jezik sučelja (Dkhub23; issuei #43–#46). Authed suite za fork pokrenut lokalno nad stagingom.
+- #67 i #69 rađeni su prije #66 → u grane je spojen `main`; konflikti su bili samo `?v=` tokeni (`npm run bump`).
+- ⚠️ Otvoreno: dvije PROD tajne za `delete-account` (`SOKRAT_API_URL`, `SOKRAT_API_INTERNAL_SECRET`) — bez njih Merlin podaci ostaju kod Sokrat API-ja nakon brisanja računa.

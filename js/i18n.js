@@ -5,15 +5,44 @@
 // Korištenje:
 //   - statički HTML: <span data-i18n="nav.flashcards">Flashcards</span>  → applyTranslations() postavi tekst
 //   - iz JS-a: t('quiz.correct')  → vrati string na trenutnom jeziku (fallback en → ključ)
-//   - prebacivanje: setUiLang('hr'|'en') ili setUiLangForSubject(subjectId)
+//   - prebacivanje: setUiLang('hr'|'en'|'it'|'de') ili setUiLangForSubject(subjectId)
 //
 // Engine sadržaja se NE dira. Default je 'en' → EN iskustvo nepromijenjeno.
+//
+// ⚠️ TALIJANSKI (`it`) I NJEMAČKI (`de`) SU STROJNO IZRAĐENI NACRTI (BETA), JOŠ IH NIJE PROČITAO IZVORNI GOVORNIK.
+// Napisani su za sučelje (svih ključeva), ne za pravne stranice ni za sadržaj kataloga. Popis što provjeriti:
+// `docs/i18n/IT-REVIEW.md` i `docs/i18n/DE-REVIEW.md`. Izbornik jezika ih označava kao „beta", a pravne
+// stranice za njih pokazuju engleski tekst.
+//
+// JEZICI (issue #65, ADR-050): popis `LANGS` niže je JEDINI izvor „koji jezici sučelja postoje".
+// Jezgra (ova datoteka) nosi SAMO `en` i `hr`. Ostali jezici (`it`, `de`) žive u LIJENIM PAKETIMA
+// `js/i18n-<šifra>.js` koji se dovlače tek kad ih korisnik IZABERE (spremljen izbor ili klik u izborniku)
+// i upisuju se u DICT kroz `window.SokratI18nPaket(šifra, { ključ: 'tekst' })`. Nikad se ne biraju po
+// uređaju (boot.js to ne zna) i nikad nisu na posjetiteljevom putu (`check:budget`). Dok paket ne stigne
+// (ili ako ne stigne, npr. offline) ključ pada na `en`, pa na `hr`, a nikad ne ostaje prazan.
+// Šifre koje boot.js zna prije prvog crtanja (`JEZICI`) moraju biti isti popis (čuva `tests/unit/jezik-boot.test.js`).
 
 (function () {
   'use strict';
 
-  // ---- Rječnik (en je izvor; hr je prijevod). Ključevi su točkasti za grupiranje. ----
-  /** @type {Record<string, { en: string, hr: string }>} */
+  // ---- Jezici sučelja. Redoslijed = redoslijed u izborniku. `beta` = nacrt, čeka recenziju. ----
+  // `paket: true` = jezik NIJE u jezgri nego u lijenom paketu `js/i18n-<šifra>.js`.
+  /** @type {ReadonlyArray<{ code: string, name: string, beta?: boolean, paket?: boolean }>} */
+  const LANGS = [
+    { code: 'hr', name: 'Hrvatski' },
+    { code: 'en', name: 'English' },
+    { code: 'it', name: 'Italiano', beta: true, paket: true },
+    { code: 'de', name: 'Deutsch', beta: true, paket: true },
+  ];
+  const CODES = LANGS.map(function (l) { return l.code; });
+  /** @param {unknown} v */
+  const isLang = function (v) { return typeof v === 'string' && CODES.indexOf(v) >= 0; };
+  // Kojim redom se traži prijevod kad trenutni jezik nema ključ (iza samog jezika).
+  const FALLBACK = ['en', 'hr'];
+
+  // ---- Rječnik (en je izvor; hr je prijevod; ostali jezici dolaze iz lijenih paketa). Ključevi su točkasti za grupiranje. ----
+  // ⚠️ Jedini `it`/`de` koji ostaje ovdje je `topbar.langCode`: oznaka u gumbu mora biti točna od prvog kadra.
+  /** @type {Record<string, { en: string, hr: string, [jezik: string]: string | undefined }>} */
   const DICT = {
     // Study navigacija (tabovi) + home kartice
     'nav.home': { en: 'Home', hr: 'Početna' },
@@ -188,6 +217,9 @@
     'learn.image': { en: 'Learn image', hr: 'Slika' },
     'learn.noContent': { en: 'No content available. Please select a lesson.', hr: 'Nema sadržaja. Odaberi lekciju.' },
     'learn.noCategories': { en: 'No categories found in this lesson.', hr: 'U ovoj lekciji još nema sadržaja.' },
+    'learn.noContentForCategory': { en: 'No learn content available for this category.', hr: 'Za ovu kategoriju nema sadržaja za učenje.' },
+    'learn.terms': { en: '{n} terms', hr: 'pojmova: {n}' },
+    'progress.allCategories': { en: 'All Categories', hr: 'Sve kategorije' },
 
     // Flashcards
     'fc.title': { en: 'Flashcards', hr: 'Kartice' },
@@ -239,6 +271,9 @@
     'quiz.correct': { en: 'Correct!', hr: 'Točno!' },
     'quiz.incorrect': { en: 'Incorrect', hr: 'Netočno' },
     'quiz.question': { en: 'Question', hr: 'Pitanje' },
+    'quiz.review.question': { en: 'Question:', hr: 'Pitanje:' },
+    'quiz.review.yourAnswer': { en: 'Your answer:', hr: 'Tvoj odgovor:' },
+    'quiz.review.correctAnswer': { en: 'Correct answer:', hr: 'Točan odgovor:' },
     'quiz.time': { en: 'Time', hr: 'Vrijeme' },
     // Quiz rezultat — naslovi/poruke po postotku (EN = ORIGINALNI tekst → EN nepromijenjen)
     'quiz.res.perfect.t': { en: 'Excellent!', hr: 'Izvrsno!' },
@@ -712,7 +747,7 @@
     'oauth.denied': { en: 'Not connected — returning to your AI app…', hr: 'Nije povezano — vraćamo te u tvoju AI aplikaciju…' },
     // F3/1: pravne stranice (contact/faq/privacy/terms) i odjava dijele zaglavlje — tekst TIJELA
     // pravnih stranica NIJE ovdje nego u jezičnim blokovima same stranice (`.jezik[lang]`).
-    'legal.lang': { en: 'Language: English / Croatian', hr: 'Jezik: hrvatski / engleski' },
+    'legal.lang': { en: 'Language: English / Croatian / Italian / German', hr: 'Jezik: hrvatski / engleski / talijanski / njemački' },
     'legal.back': { en: '← Back to app', hr: '← Natrag u aplikaciju' },
     'legal.title.contact': { en: 'Contact — Sokrat Study', hr: 'Kontakt — Sokrat Study' },
     'legal.title.faq': { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' },
@@ -760,7 +795,12 @@
     // F3/2 (Leon, 16.09.): ime prekidača je NAMJERNO dvojezično u oba jezika — tko ne razumije
     // trenutni jezik, mora ipak naći gumb koji ga mijenja. Oznaka na gumbu = trenutni jezik.
     'topbar.lang': { en: 'Language / Jezik', hr: 'Jezik / Language' },
-    'topbar.langCode': { en: 'EN', hr: 'HR' },
+    'topbar.langCode': { en: 'EN', hr: 'HR', it: 'IT', de: 'DE' },
+    // Nazivi godina studija ({n} = broj, {ord} = engleski redni broj) — prije zakucani u navigation.js / studio.js
+    'year.name': { en: 'Year {n}', hr: '{n}. godina' },
+    'year.ordinal': { en: '{ord} Year', hr: '{n}. godina' },
+    'year.subjects': { en: 'Year {n} subjects', hr: 'Predmeti {n}. godine' },
+    'lang.beta': { en: 'beta', hr: 'beta' },
 
     // „Moji materijali" (F2) — osobni UGC-graditelj
     'materials.title': { en: 'My materials', hr: 'Moji materijali' },
@@ -831,6 +871,76 @@
     'studio.emptyTitle': { en: 'Select a script from the tree on the left', hr: 'Odaberi skriptu iz stabla lijevo' },
     'studio.colors': { en: 'Section colours', hr: 'Boje sekcija' },
     'studio.colorsHint': { en: 'Click the square beside a section title to set its colour. Cards, quiz, fill and learn inherit it.', hr: 'Klikni kvadratić uz naslov sekcije — boja se nasljeđuje na kartice, kviz, dopune i learn.' },
+    'studio.block.type.heading': { en: 'Heading', hr: 'Naslov' },
+    'studio.block.type.paragraph': { en: 'Text', hr: 'Tekst' },
+    'studio.block.type.list': { en: 'List', hr: 'Lista' },
+    'studio.block.type.callout': { en: 'Callout', hr: 'Isticanje' },
+    'studio.block.type.image': { en: 'Image', hr: 'Slika' },
+    'studio.block.type.video': { en: 'Video', hr: 'Video' },
+    'studio.block.type.formula': { en: 'Formula', hr: 'Formula' },
+    'studio.block.type.table': { en: 'Table', hr: 'Tablica' },
+    'studio.block.type.unknown': { en: 'Block', hr: 'Blok' },
+    'studio.block.color.red': { en: 'Red', hr: 'Crvena' },
+    'studio.block.color.amber': { en: 'Amber', hr: 'Jantar' },
+    'studio.block.color.green': { en: 'Green', hr: 'Zelena' },
+    'studio.block.color.cyan': { en: 'Cyan', hr: 'Tirkiz' },
+    'studio.block.color.blue': { en: 'Blue', hr: 'Plava' },
+    'studio.block.color.indigo': { en: 'Indigo', hr: 'Indigo' },
+    'studio.block.color.violet': { en: 'Violet', hr: 'Ljubičasta' },
+    'studio.block.color.pink': { en: 'Pink', hr: 'Roza' },
+    'studio.block.colorLabel': { en: 'Block color', hr: 'Boja bloka' },
+    'studio.block.callout.info': { en: 'ℹ️ Info', hr: 'ℹ️ Info' },
+    'studio.block.callout.warning': { en: '⚠️ Warning', hr: '⚠️ Upozorenje' },
+    'studio.block.callout.tip': { en: '💡 Tip', hr: '💡 Savjet' },
+    'studio.block.placeholder.heading': { en: 'Heading…', hr: 'Naslov…' },
+    'studio.block.placeholder.paragraph': { en: 'Write text…', hr: 'Piši tekst…' },
+    'studio.block.placeholder.calloutTitle': { en: 'Callout title (optional)', hr: 'Naslov isticanja (opcionalno)' },
+    'studio.block.placeholder.calloutText': { en: 'Callout text…', hr: 'Tekst isticanja…' },
+    'studio.block.placeholder.listItem': { en: 'List item…', hr: 'Stavka…' },
+    'studio.block.dragTitle': { en: 'Drag to reorder', hr: 'Povuci za preslagivanje' },
+    'studio.block.dragLabel': { en: 'Drag block', hr: 'Povuci blok' },
+    'studio.block.remove': { en: 'Remove block', hr: 'Ukloni blok' },
+    'studio.block.addHere': { en: 'Add block here', hr: 'Dodaj blok ovdje' },
+    'studio.block.add': { en: 'Add block', hr: 'Dodaj blok' },
+    'studio.block.empty': { en: 'No blocks yet — add the first one ↓', hr: 'Još nema blokova — dodaj prvi ↓' },
+    'studio.block.addSummary': { en: '＋ Add a block (heading · text · image · video …)', hr: '＋ Dodaj blok (naslov · tekst · slika · video …)' },
+    'studio.block.toolbar.bold': { en: 'Bold', hr: 'Podebljano' },
+    'studio.block.toolbar.italic': { en: 'Italic', hr: 'Kurziv' },
+    'studio.block.toolbar.removeColor': { en: 'Remove color', hr: 'Ukloni boju' },
+    'studio.block.toolbar.link': { en: 'Link (leave blank to remove)', hr: 'Link (prazno = ukloni)' },
+    'studio.block.toolbar.inlineMath': { en: 'Inline math (click again to return to text)', hr: 'Matematika u rečenici (ponovni klik = natrag u tekst)' },
+    'studio.block.prompt.linkUrl': { en: 'Link URL (leave blank to remove):', hr: 'URL linka (prazno = ukloni):' },
+    'studio.block.upload.loading': { en: 'Uploading…', hr: 'Prenosim…' },
+    'studio.block.upload.success': { en: '✓ Uploaded', hr: '✓ Preneseno' },
+    'studio.block.upload.error': { en: 'Upload error', hr: 'Greška pri uploadu' },
+    'studio.block.image.placeholder': { en: 'Paste image URL ↓', hr: 'Zalijepi URL slike ↓' },
+    'studio.block.image.resizeTitle': { en: 'Drag to resize image', hr: 'Povuci za širinu slike' },
+    'studio.block.image.resizeLabel': { en: 'Resize image', hr: 'Promijeni širinu slike' },
+    'studio.block.image.choose': { en: '📁 Choose image', hr: '📁 Odaberi sliku' },
+    'studio.block.image.dragHint': { en: 'or drag an image here', hr: 'ili povuci sliku ovamo' },
+    'studio.block.image.alt': { en: 'Accessibility description (alt text)', hr: 'Opis za pristupačnost (alt)' },
+    'studio.block.image.caption': { en: 'Caption (optional)', hr: 'Naslov ispod (opcionalno)' },
+    'studio.block.upload.noFile': { en: 'No file selected.', hr: 'Nema datoteke.' },
+    'studio.block.upload.allowedFormats': { en: 'Allowed formats: PNG, JPG, WEBP, GIF.', hr: 'Dopušteni formati: PNG, JPG, WEBP, GIF.' },
+    'studio.block.upload.tooLarge': { en: 'Image is too large (max 5 MB).', hr: 'Slika je prevelika (max 5 MB).' },
+    'studio.block.upload.authNotReady': { en: 'Sign-in is not ready. Please sign in and try again.', hr: 'Prijava nije spremna — uloguj se pa pokušaj ponovno.' },
+    'studio.block.upload.authRequired': { en: 'Sign in to upload an image.', hr: 'Prijavi se za upload slike.' },
+    'studio.block.upload.displayFailed': { en: 'The image uploaded, but could not be displayed.', hr: 'Upload je uspio, ali slika se nije mogla prikazati.' },
+    'studio.block.upload.failed': { en: 'Upload failed.', hr: 'Upload nije uspio.' },
+    'studio.block.upload.urlMissing': { en: 'Upload succeeded, but no URL was returned.', hr: 'Upload uspio, ali URL nije dobiven.' },
+    'studio.block.video.placeholder': { en: 'Paste YouTube link or ID ↓', hr: 'Zalijepi YouTube link ili ID ↓' },
+    'studio.block.video.url': { en: 'YouTube link or ID (e.g. youtu.be/abc123)', hr: 'YouTube link ili ID (npr. youtu.be/abc123)' },
+    'studio.block.formula.placeholder': { en: 'LaTeX (e.g. E = mc^2)', hr: 'LaTeX (npr. E = mc^2)' },
+    'studio.block.formula.fallbackPlaceholder': { en: 'LaTeX (e.g. E = mc^2  ·  \\frac{a}{b})', hr: 'LaTeX (npr. E = mc^2  ·  \\frac{a}{b})' },
+    'studio.block.formula.empty': { en: 'Enter LaTeX formula ↓', hr: 'Upiši LaTeX formulu ↓' },
+    'studio.block.formula.display': { en: 'Display as a centered block (turn off for an inline formula)', hr: 'Veliki blok (centrirano) — isključi za formulu u redu s tekstom' },
+    'studio.block.table.empty': { en: 'Fill in table cells ↓', hr: 'Ispuni ćelije tablice ↓' },
+    'studio.block.table.headerPlaceholder': { en: 'Header', hr: 'Zaglavlje' },
+    'studio.block.table.removeRow': { en: 'Remove row', hr: 'Ukloni red' },
+    'studio.block.table.removeColumn': { en: 'Remove column', hr: 'Ukloni stupac' },
+    'studio.block.table.header': { en: 'First row = header', hr: 'Prvi red = zaglavlje' },
+    'studio.block.table.addRow': { en: '＋ row', hr: '＋ red' },
+    'studio.block.table.addColumn': { en: '＋ column', hr: '＋ stupac' },
     'studio.howEdit': { en: 'How to edit', hr: 'Kako urediti' },
     'studio.howEditHint': { en: 'Click Edit above to change titles, text and colours. Drag the handle to reorder blocks and sections.', hr: 'Klikni Uredi gore pa mijenjaj naslove, tekst i boje. Povuci ručku za preslagivanje blokova i sekcija.' },
     'studio.publishHint': { en: 'Publish saves your changes and checks for conflicts.', hr: 'Objava sprema promjene i provjerava sukobe.' },
@@ -995,7 +1105,10 @@
     'igra.kicker': { en: 'Game · exam questions', hr: 'Igra · ispitna pitanja' },
     'igra.title': { en: 'From Lovran to Dubrovnik', hr: 'Od Lovrana do Dubrovnika' },
     'igra.intro': { en: 'Answer exam questions and travel down the coast. The fewer people know an answer, the further it takes you. Three lives, 20 seconds per question, and the questions get harder as you head south.', hr: 'Odgovaraj na ispitna pitanja i putuj niz obalu. Što manje ljudi zna odgovor, to te dalje nosi. Tri života, 20 sekundi po pitanju, a pitanja su sve teža što si južnije.' },
-    'igra.program': { en: 'Study programme', hr: 'Studij' },
+    'igra.stepFaculty': { en: 'Which faculty do you study at?', hr: 'Na kojem fakultetu studiraš?' },
+    'igra.stepProgram': { en: 'Which programme?', hr: 'Koji studij?' },
+    'igra.stepSubject': { en: 'Choose a subject', hr: 'Izaberi predmet' },
+    'igra.back': { en: 'Back', hr: 'Natrag' },
     'igra.year': { en: 'Year of study', hr: 'Godina studija' },
     'igra.yearN': { en: 'Year {n}', hr: '{n}. godina' },
     'igra.best': { en: 'best {km} km', hr: 'rekord {km} km' },
@@ -1030,24 +1143,288 @@
     'igra.bestWas': { en: 'Your best: {km} km.', hr: 'Tvoj rekord: {km} km.' },
     'igra.replay': { en: 'Replay the trip', hr: 'Ponovi put' },
     'igra.again': { en: 'Play again', hr: 'Igraj ponovno' },
+    // ŠKOLA › VJEŽBAJ (osnovna škola, bez računa). Sadržaj zadataka dolazi iz motora (hrvatski); ovdje je samo sučelje.
+    'skola.title': { en: 'School', hr: 'Škola' },
+    'skola.kicker': { en: 'School · practice', hr: 'Škola · vježbanje' },
+    'skola.entry.k': { en: 'School · practice', hr: 'Škola · vježbanje' },
+    'skola.entry.t': { en: 'Primary school', hr: 'Osnovna škola' },
+    'skola.entry.d': { en: 'Practise maths for 4th grade. No account needed.', hr: 'Vježbaj matematiku za 4. razred. Račun ti ne treba.' },
+    'skola.grades.one': { en: '{n} grade', hr: '{n} razred' },
+    'skola.grades.other': { en: '{n} grades', hr: '{n} razreda' },
+    'skola.pickGrade': { en: 'Pick your grade', hr: 'Odaberi razred' },
+    'skola.pickSubject': { en: 'Pick a subject', hr: 'Odaberi predmet' },
+    'skola.gradeN': { en: 'Grade {n}', hr: '{n}. razred' },
+    'skola.practice': { en: 'Practise', hr: 'Vježbaj' },
+    'skola.noAccount': { en: 'No account needed. Your progress stays on this device.', hr: 'Račun ti ne treba. Napredak ostaje na ovom uređaju.' },
+    'skola.privacy': { en: 'Privacy for children', hr: 'Privatnost za djecu' },
+    'skola.back': { en: 'Back', hr: 'Natrag' },
+    'skola.today': { en: 'What shall we do today?', hr: 'Što ćemo danas?' },
+    'skola.howMany': { en: 'How many tasks:', hr: 'Koliko zadataka:' },
+    'skola.unitMeta': { en: '{n} tasks · about {n} minutes · Start', hr: '{n} zadataka · oko {n} minuta · Kreni' },
+    'skola.fix': { en: 'Fix mistakes ({n})', hr: 'Popravi greške ({n})' },
+    'skola.fixSub': { en: 'Old tasks in new clothes', hr: 'Stari zadaci u novom ruhu' },
+    'skola.theory': { en: 'Theory', hr: 'Teorija' },
+    'skola.theorySub': { en: 'Rules and examples for every topic', hr: 'Pravila i primjeri za svaku temu' },
+    'skola.week.one': { en: 'This week: {n} round', hr: 'Ovaj tjedan: {n} runda' },
+    'skola.week.few': { en: 'This week: {n} rounds', hr: 'Ovaj tjedan: {n} runde' },
+    'skola.week.other': { en: 'This week: {n} rounds', hr: 'Ovaj tjedan: {n} rundi' },
+    'skola.loading': { en: 'Opening…', hr: 'Otvaram…' },
+    'skola.loadError': { en: 'Could not open practice. Please try again.', hr: 'Vježbanje se nije otvorilo. Pokušaj ponovno.' },
+    'skola.taskOf': { en: 'Task {n} of {total}', hr: 'Zadatak {n} od {total}' },
+    'skola.exit': { en: 'Leave this round', hr: 'Izađi iz runde' },
+    'skola.check': { en: 'Check', hr: 'Provjeri' },
+    'skola.next': { en: 'Next', hr: 'Dalje' },
+    'skola.result': { en: 'Result', hr: 'Rezultat' },
+    'skola.right': { en: 'Correct!', hr: 'Točno!' },
+    'skola.wrong': { en: 'Not quite.', hr: 'Nije točno.' },
+    'skola.correctIs': { en: 'The answer is: {x}', hr: 'Točno je: {x}' },
+    'skola.explain': { en: 'Explain it to me', hr: 'Objasni mi' },
+    'skola.yourAnswer': { en: 'Your answer', hr: 'Tvoj odgovor' },
+    'skola.correctAnswer': { en: 'Correct answer', hr: 'Točno je' },
+    'skola.pad': { en: 'Number pad', hr: 'Brojčanik' },
+    'skola.pad.delete': { en: 'Delete', hr: 'Obriši' },
+    'skola.column.group': { en: 'Written calculation in columns', hr: 'Pisano računanje u stupcima' },
+    'skola.column.hint': { en: 'Write the result from right to left. You can write a carry in the small boxes above.', hr: 'Upiši rezultat zdesna nalijevo. Prijenos možeš upisati u mala polja iznad.' },
+    'skola.column.hintSub': { en: 'Write the result from right to left. When you borrow, write the smaller digit in the small box above.', hr: 'Upiši rezultat zdesna nalijevo. Kad posuđuješ, u malo polje iznad upiši manju znamenku.' },
+    'skola.column.row1': { en: 'First number: {x}', hr: 'Prvi broj: {x}' },
+    'skola.column.row2': { en: 'Second number: {x}', hr: 'Drugi broj: {x}' },
+    'skola.column.result': { en: '{place}, result', hr: '{place}, rezultat' },
+    'skola.column.carry': { en: '{place}, carry', hr: '{place}, prijenos' },
+    'skola.column.borrow': { en: '{place}, smaller digit after borrowing', hr: '{place}, manja znamenka nakon posudbe' },
+    'skola.column.right': { en: 'correct', hr: 'točno' },
+    'skola.column.wrong': { en: 'not correct', hr: 'netočno' },
+    'skola.column.empty': { en: 'empty', hr: 'prazno' },
+    'skola.column.yours': { en: 'Your calculation', hr: 'Tvoj račun' },
+    'skola.column.place.0': { en: 'ones', hr: 'jedinice' },
+    'skola.column.place.1': { en: 'tens', hr: 'desetice' },
+    'skola.column.place.2': { en: 'hundreds', hr: 'stotice' },
+    'skola.column.place.3': { en: 'thousands', hr: 'tisućice' },
+    'skola.column.place.4': { en: 'ten thousands', hr: 'desettisućice' },
+    'skola.column.place.5': { en: 'hundred thousands', hr: 'stotisućice' },
+    'skola.column.place.6': { en: 'millions', hr: 'milijuni' },
+    'skola.blankN': { en: 'Field {n}', hr: 'Polje {n}' },
+    'skola.placeN': { en: 'Place {p}', hr: 'Mjesto {p}' },
+    'skola.numberLine': { en: 'Number line with an arrow where the number is missing', hr: 'Brojevni pravac sa strelicom na mjestu broja koji nedostaje' },
+    'skola.mistakes.zero': { en: 'All correct!', hr: 'Sve točno!' },
+    'skola.mistakes.one': { en: 'One mistake. Let us look at it together.', hr: 'Jedna greška. Pogledajmo je zajedno.' },
+    'skola.mistakes.few': { en: '{n} mistakes. Let us look at them together.', hr: '{n} greške. Pogledajmo ih zajedno.' },
+    'skola.mistakes.other': { en: '{n} mistakes. Let us look at them together.', hr: '{n} grešaka. Pogledajmo ih zajedno.' },
+    'skola.headline.great': { en: 'Bravo!', hr: 'Bravo!' },
+    'skola.headline.good': { en: 'Well done!', hr: 'Dobro je!' },
+    'skola.headline.again': { en: 'Let us go again!', hr: 'Idemo još jednom!' },
+    'skola.scoreLine': { en: '{c} of {t}. {h}', hr: '{c} od {t}. {h}' },
+    'skola.stars': { en: '{n} of 5 stars', hr: '{n} od 5 zvjezdica' },
+    'skola.again': { en: 'New round', hr: 'Nova runda' },
+    'skola.home': { en: 'Back to start', hr: 'Početna' },
+    'skola.learned': { en: 'Learned ✓', hr: 'Naučeno ✓' },
+    'skola.keepPracticing': { en: 'Keep practising', hr: 'Još vježbaj' },
+    'skola.lesson.close': { en: 'Close the lesson', hr: 'Zatvori lekciju' },
+    'skola.lesson.mistake': { en: 'Your mistake', hr: 'Tvoja greška' },
+    'skola.lesson.reminder': { en: 'Reminder', hr: 'Podsjetnik' },
+    'skola.lesson.yourTurn': { en: 'Your turn!', hr: 'Sad ti!' },
+    'skola.lesson.your': { en: 'your answer', hr: 'tvoj odgovor' },
+    'skola.lesson.correct': { en: 'correct answer', hr: 'točno je' },
+    'skola.lesson.lookTogether': { en: 'Let us look together.', hr: 'Pogledajmo zajedno.' },
+    'skola.lesson.lookTogetherText': { en: 'Compare your answer with the correct one. The next steps show the way to it.', hr: 'Usporedi svoj odgovor s točnim. U sljedećim koracima je put do točnog rješenja.' },
+    'skola.lesson.done': { en: 'Done', hr: 'Gotovo' },
+    'skola.lesson.similar': { en: 'Words that sound alike', hr: 'Riječi koje zvuče slično' },
+    // ── ROKOVI / MOJ STUDIJ / MERLIN (js/rokovi.js) ──
+    'rokovi.title': { en: 'Deadlines', hr: 'Rokovi' },
+    'rokovi.nav': { en: 'Deadlines, my studies and Merlin', hr: 'Rokovi, moj studij i Merlin' },
+    'rokovi.tab.deadlines': { en: 'Deadlines', hr: 'Rokovi' },
+    'rokovi.tab.studies': { en: 'My studies', hr: 'Moj studij' },
+    'rokovi.tab.merlin': { en: 'Merlin', hr: 'Merlin' },
+    'rokovi.entry.t': { en: 'Deadlines from Merlin', hr: 'Rokovi iz Merlina' },
+    'rokovi.entry.d': { en: 'Your deadlines and courses on one page.', hr: 'Tvoji rokovi i kolegiji na jednoj stranici.' },
+    'rokovi.entry.k': { en: 'Deadlines · My studies', hr: 'Rokovi · Moj studij' },
+    'rokovi.signin.t': { en: 'Sign in to see your deadlines', hr: 'Prijavi se da vidiš svoje rokove' },
+    'rokovi.signin.d': { en: 'Your deadlines and courses from Merlin in one place.', hr: 'Tvoji rokovi i kolegiji iz Merlina na jednom mjestu.' },
+    'rokovi.signin.btn': { en: 'Sign in', hr: 'Prijavi se' },
+    'rokovi.loading': { en: 'Loading...', hr: 'Učitavam...' },
+    'rokovi.loadFailed': { en: 'The data did not load.', hr: 'Podaci se nisu učitali.' },
+    'rokovi.retry': { en: 'Try again', hr: 'Pokušaj ponovno' },
+    'rokovi.notEnabled.t': { en: 'Merlin is not switched on yet', hr: 'Merlin još nije uključen' },
+    'rokovi.notEnabled.d': { en: 'Merlin in the cloud is only open for a closed test for now. Once it is switched on for you, your deadlines and studies show up here.', hr: 'Merlin u oblaku zasad je samo za zatvoreno testiranje. Kad ti ga uključimo, ovdje vidiš rokove i svoj studij.' },
+    'rokovi.notEnabled.contact': { en: 'Questions? Contact us', hr: 'Pitanja? Javi nam se' },
+    'rokovi.group.today': { en: 'Today', hr: 'Danas' },
+    'rokovi.group.week': { en: 'This week', hr: 'Ovaj tjedan' },
+    'rokovi.group.later': { en: 'Later', hr: 'Kasnije' },
+    'rokovi.none.nolink': { en: 'You have not connected Merlin yet.', hr: 'Još nisi povezao Merlin.' },
+    'rokovi.none.empty': { en: 'No deadlines ahead of you.', hr: 'Nema rokova pred tobom.' },
+    'rokovi.connect': { en: 'Connect Merlin', hr: 'Poveži Merlin' },
+    'rokovi.due': { en: '{weekday} {day}/{month} at {time}', hr: '{weekday}, {day}. {month}. u {time}' },
+    'rokovi.ownGroup': { en: 'Your group: {group}, at {time}', hr: 'Tvoja grupa: {group}, u {time}' },
+    'rokovi.byGroup': { en: 'By group: {list}. Check your group.', hr: 'Po grupama: {list}. Provjeri svoju grupu.' },
+    'rokovi.sitting': { en: 'Your slot: {line}', hr: 'Tvoj termin: {line}' },
+    'rokovi.sittingRange': { en: '{from} to {to}', hr: '{from} do {to}' },
+    'rokovi.sittingSource': { en: 'from the list in Merlin', hr: 'iz popisa u Merlinu' },
+    'rokovi.sittingPosted': { en: '(posted {day}/{month})', hr: '(objavljen {day}. {month}.)' },
+    'rokovi.listed': { en: 'The group list is posted,', hr: 'Popis grupa je objavljen,' },
+    'rokovi.listedLink': { en: 'open it in Merlin', hr: 'otvori ga u Merlinu' },
+    'rokovi.open': { en: 'Open in Merlin', hr: 'Otvori u Merlinu' },
+    'rokovi.studies.none': { en: 'Your studies show up once you connect Merlin with full access.', hr: 'Tvoj studij se vidi nakon što povežeš Merlin s punim pristupom.' },
+    'rokovi.studies.go': { en: 'Go to Merlin', hr: 'Idi na Merlin' },
+    'rokovi.studies.university': { en: 'University', hr: 'Sveučilište' },
+    'rokovi.studies.faculty': { en: 'Faculty', hr: 'Fakultet' },
+    'rokovi.studies.programme': { en: 'Programme', hr: 'Studij' },
+    'rokovi.studies.courses': { en: 'Courses', hr: 'Kolegiji' },
+    'rokovi.course.isvu': { en: 'ISVU {code}', hr: 'ISVU {code}' },
+    'rokovi.course.hasSet': { en: 'Set on Sokrat Study', hr: 'Set u Sokrat Studyju' },
+    'rokovi.course.noSet': { en: 'No set yet', hr: 'Još nema seta' },
+    'rokovi.merlin.notice': { en: 'Sokrat Study stores this access encrypted, uses it only to read from Merlin and never sends anything into it. You can remove it whenever you like.', hr: 'Sokrat Study sprema ovaj pristup šifriran, koristi ga samo za čitanje iz Merlina i ništa ne šalje u njega. Možeš ga ukloniti kad god želiš.' },
+    'rokovi.cal.title': { en: 'Calendar link', hr: 'Link kalendara' },
+    'rokovi.cal.rec': { en: 'Recommended', hr: 'Preporučeno' },
+    'rokovi.cal.d': { en: 'Enough for deadlines, and it reveals nothing to Merlin except the calendar.', hr: 'Dovoljan je za rokove, a Merlinu ne otkriva ništa osim kalendara.' },
+    'rokovi.cal.s1': { en: 'Open Merlin and choose Calendar on the home page.', hr: 'Otvori Merlin i na početnoj stranici odaberi Kalendar.' },
+    'rokovi.cal.s2': { en: 'Choose Import or export calendars, then Export calendar.', hr: 'Odaberi Uvoz ili izvoz kalendara, pa Izvoz kalendara.' },
+    'rokovi.cal.s3': { en: 'For events choose All events, for the period Recent and upcoming.', hr: 'Za događaje odaberi Svi događaji, za razdoblje Nedavno i nadolazeće.' },
+    'rokovi.cal.s4': { en: 'Click Get calendar URL and copy the link.', hr: 'Klikni Dohvati URL kalendara i kopiraj link.' },
+    'rokovi.cal.labelNew': { en: 'New calendar link', hr: 'Novi link kalendara' },
+    'rokovi.cal.labelPaste': { en: 'Paste the calendar link', hr: 'Zalijepi link kalendara' },
+    'rokovi.cal.bad': { en: 'This does not look like a calendar link from Merlin. Copy it again.', hr: 'Ovo ne izgleda kao link kalendara s Merlina. Kopiraj ga ponovno.' },
+    'rokovi.cal.connect': { en: 'Connect calendar', hr: 'Poveži kalendar' },
+    'rokovi.connecting': { en: 'Connecting...', hr: 'Povezujem...' },
+    'rokovi.tok.title': { en: 'Full access', hr: 'Puni pristup' },
+    'rokovi.tok.d': { en: 'Sign in through Merlin with AAI@EduHr. Besides the calendar, Sokrat Study then also sees your courses and studies. We never see your password.', hr: 'Prijava preko Merlina uz AAI@EduHr. Uz kalendar, Sokrat Study tako vidi i tvoje kolegije i studij. Lozinku ne vidimo.' },
+    'rokovi.tok.year': { en: 'Academic year', hr: 'Akademska godina' },
+    'rokovi.tok.browsers': { en: 'On the web this works in Firefox or Chrome (the steps appear after the first click). Safari does not work here.', hr: 'Na webu radi u Firefoxu ili Chromeu (upute se pokažu nakon prvog klika). Safari tu ne radi.' },
+    'rokovi.tok.start': { en: 'Sign in to Merlin', hr: 'Prijavi se u Merlin' },
+    'rokovi.tok.intro': { en: 'At the end of the sign-in the browser tries to open an address that starts with merlin-token:// and fails. Copy that address and paste it here:', hr: 'Na kraju prijave preglednik pokuša otvoriti adresu koja počinje s merlin-token:// i ne uspije. Tu adresu treba kopirati i zalijepiti ovdje:' },
+    'rokovi.tok.firefoxB': { en: 'Firefox (easiest):', hr: 'Firefox (najlakše):' },
+    'rokovi.tok.firefox': { en: 'it shows an error page, and the whole address is in the address bar. Copy it.', hr: 'pokaže stranicu s greškom, a cijela adresa je u traci za adresu. Kopiraj je.' },
+    'rokovi.tok.chromeB': { en: 'Chrome or Edge:', hr: 'Chrome ili Edge:' },
+    'rokovi.tok.chrome': { en: 'before you click, open the developer tools (F12), the Network tab, and switch on Preserve log. After the sign-in click the launch.php row and copy the Location value.', hr: 'prije klika otvori alate za razvojnike (F12), karticu Network i uključi Preserve log. Nakon prijave klikni redak launch.php i kopiraj vrijednost Location.' },
+    'rokovi.tok.safariB': { en: 'Safari', hr: 'Safari' },
+    'rokovi.tok.safari': { en: 'does not show that address anywhere. Use Firefox or Chrome, or just the calendar link.', hr: 'tu adresu ne pokazuje nigdje. Koristi Firefox ili Chrome, ili samo link kalendara.' },
+    'rokovi.tok.back': { en: 'Then come back to Sokrat Study (Back) and paste the address here.', hr: 'Zatim se vrati na Sokrat Study (Back) i zalijepi adresu ovdje.' },
+    'rokovi.tok.answer': { en: 'Address from the end of the sign-in', hr: 'Adresa s kraja prijave' },
+    'rokovi.tok.answerPh': { en: 'merlin-token://token=...', hr: 'merlin-token://token=...' },
+    'rokovi.tok.bad': { en: 'This is not the answer of the sign-in this page started. Start the sign-in again.', hr: 'Ovo nije odgovor prijave koju je pokrenula ova stranica. Pokreni prijavu ponovno.' },
+    'rokovi.status.relogin': { en: 'Sign in again', hr: 'Prijavi se ponovno' },
+    'rokovi.status.ok': { en: 'Connected, refreshed {ago}', hr: 'Povezano, osvježeno {ago}' },
+    'rokovi.status.never': { en: 'Connected, not refreshed yet', hr: 'Povezano, još nije osvježeno' },
+    'rokovi.status.failed': { en: 'Refreshing did not work. Try again.', hr: 'Osvježavanje nije uspjelo. Pokušaj ponovno.' },
+    'rokovi.ago.now': { en: 'just now', hr: 'upravo sada' },
+    'rokovi.ago.min': { en: '{n} min ago', hr: 'prije {n} min' },
+    'rokovi.ago.h': { en: '{n} h ago', hr: 'prije {n} h' },
+    'rokovi.ago.d': { en: '{n} d ago', hr: 'prije {n} d' },
+    'rokovi.refresh': { en: 'Refresh now', hr: 'Osvježi sada' },
+    'rokovi.disconnect': { en: 'Disconnect', hr: 'Odspoji' },
+    'rokovi.disconnect.q': { en: 'Disconnect?', hr: 'Odspojiti?' },
+    'rokovi.disconnect.m': { en: 'This deletes the stored access and all saved deadlines and study data for it.', hr: 'Ovo briše spremljeni pristup i sve spremljene rokove i podatke o studiju za njega.' },
+    'rokovi.cancel': { en: 'Cancel', hr: 'Odustani' },
+    'rokovi.syncSoon': { en: 'Refreshing is possible once every 10 minutes.', hr: 'Osvježavanje je moguće jednom u 10 minuta.' },
+    'rokovi.err.offline': { en: 'No connection to the server. Check your internet and try again.', hr: 'Nema veze s poslužiteljem. Provjeri internet i pokušaj ponovno.' },
+    'rokovi.err.rate_limited': { en: 'Too many attempts. Wait a moment and try again.', hr: 'Previše pokušaja. Pričekaj malo pa pokušaj ponovno.' },
+    'rokovi.err.calendar_broken': { en: 'This link does not work. Copy it again from Merlin.', hr: 'Ovaj link ne radi. Kopiraj ga ponovno iz Merlina.' },
+    'rokovi.err.too_soon': { en: 'Too many connection attempts. Wait a moment and try again.', hr: 'Previše pokušaja povezivanja. Pričekaj malo pa pokušaj ponovno.' },
+    'rokovi.err.merlin_not_enabled': { en: 'Connecting to Merlin is not open for your account yet.', hr: 'Povezivanje s Merlinom još nije otvoreno za tvoj račun.' },
+    'rokovi.err.token_invalid': { en: 'The sign-in did not go through. Start it again.', hr: 'Prijava nije prošla. Pokreni je ponovno.' },
+    'rokovi.err.unauthorized': { en: 'Your session has expired. Sign in again.', hr: 'Sesija je istekla. Prijavi se ponovno.' },
+    'rokovi.err.error': { en: 'Something went wrong. Try again.', hr: 'Nešto je pošlo krivo. Pokušaj ponovno.' },
   };
 
   const LS_KEY = 'sokrat-ui-lang';   // GLOBALNI izbor jezika sučelja (master); sadržaj se NE dira
 
   function readStored() {
-    try { const v = localStorage.getItem(LS_KEY); return (v === 'hr' || v === 'en') ? v : null; } catch (_) { return null; }
+    try { const v = localStorage.getItem(LS_KEY); return isLang(v) ? v : null; } catch (_) { return null; }
   }
   // Početni jezik = spremljeni izbor korisnika, inače jezik UREĐAJA (F3/2 cigla 3). Pravilo „koji
   // uređaj je hrvatski" zna samo `boot.js`; bez boota (sandbox) ostaje engleski.
-  /** @type {'en' | 'hr'} */
+  /** @type {string} */
   let uiLang = readStored()
     || (typeof window.__sokratJezikUredjaja === 'function' ? window.__sokratJezikUredjaja() : 'en');
 
+  // ---- Lijeni paketi jezika (`js/i18n-it.js`, `js/i18n-de.js`) ----
+  // ⚠️ Zašto OVDJE, a ne kroz `SokratLoad` (`js/loader.js`): `i18n.js` je na stranicama koje loader
+  // nemaju (pravne, odjava, odobrenje, editor, generirane stranice predmeta) — paket mora doći
+  // svugdje gdje i prekidač jezika. Adresa i `?v=` token se izvode iz adrese OVE skripte (isti
+  // razlog kao u loaderu: `npm run bump` ne piše tokene u `js/**`), pa radi i za `/js/i18n.js`
+  // iz podmape. CSP: običan `<script src>` s iste domene, bez inline koda.
+  const SKRIPTA = (typeof document !== 'undefined' && document.currentScript && /** @type {HTMLScriptElement} */ (document.currentScript).src) || '';
+  /** @type {Record<string, 'ucitava' | 'ok' | 'pad'>} */
+  const paketStanje = {};
+
+  /** @param {string} lang */
+  function jePaketni(lang) { return LANGS.some(function (l) { return l.code === lang && l.paket === true; }); }
+
+  /** @param {string} lang @returns {string} */
+  function paketAdresa(lang) {
+    const m = /^(.*\/)i18n\.js(\?.*)?$/.exec(SKRIPTA);
+    return (m ? m[1] : 'js/') + 'i18n-' + lang + '.js' + (m && m[2] ? m[2] : '');
+  }
+
+  // Dovuci paket jezika. Jedan pokušaj po učitavanju stranice; pad (offline, 404) NE ruši ništa:
+  // ostaje englesko sučelje, izbor ostaje spremljen, a nove pokušaje otvara samo IZRIČIT klik
+  // korisnika na taj jezik (`ponovi`) — nikad petlja.
+  /** @param {string} lang @param {boolean} [ponovi] */
+  function ucitajPaket(lang, ponovi) {
+    if (!jePaketni(lang)) return;
+    const st = paketStanje[lang];
+    if (st === 'ucitava' || st === 'ok' || (st === 'pad' && !ponovi)) return;
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;   // sandbox bez DOM-a
+    paketStanje[lang] = 'ucitava';
+    try {
+      const el = document.createElement('script');
+      el.src = paketAdresa(lang);
+      el.async = true;
+      el.addEventListener('load', function () { if (paketStanje[lang] !== 'ok') paketStanje[lang] = 'pad'; });
+      el.addEventListener('error', function () { paketStanje[lang] = 'pad'; el.remove(); });
+      (document.head || document.documentElement).appendChild(el);
+    } catch (_) { paketStanje[lang] = 'pad'; }
+  }
+
+  // `<html lang>` za trenutni jezik: za jezik iz paketa ostaje `en` DOK paket ne stigne (ili ako ne stigne),
+  // jer je tekst do tada engleski, a pogrešan `lang` čitaču ekrana daje krivi glas (WCAG 3.1.1).
+  // `data-ui-lang` (boot.js) i dalje nosi IZABRANI jezik.
+  function primijeniAtribute() {
+    const tekst = (jePaketni(uiLang) && paketStanje[uiLang] !== 'ok') ? 'en' : uiLang;
+    if (typeof window.__sokratPrimijeniJezik === 'function') window.__sokratPrimijeniJezik(uiLang, tekst);
+    else document.documentElement.setAttribute('lang', tekst);
+  }
+
+  // DOGAĐAJ `sokrat:lang` (document, `detail: { lang }`): okine se kad je jezik postavljen i kad
+  // lijeni paket stigne — moduli koji su već ispisali `t()` tekst mogu se po njemu precrtati.
+  // Nijedan modul ga još ne sluša (ADR-050); `applyTranslations()` pokriva ono što je već ožičeno.
+  function javiJezik() {
+    try {
+      if (typeof CustomEvent === 'function' && typeof document.dispatchEvent === 'function') {
+        document.dispatchEvent(new CustomEvent('sokrat:lang', { detail: { lang: uiLang } }));
+      }
+    } catch (_) { /* sandbox bez događaja */ }
+  }
+
+  // Poziva ga SAM paket. Ključ kojeg nema u DICT-u se ignorira (statički ga lovi `check:i18n`).
+  // Ako je taj jezik upravo aktivan, sve vidljivo se ponovno prevodi — time paket koji stigne
+  // nakon prvog crtanja (uvijek tako) zamjenjuje engleski rezervni tekst.
+  /** @param {string} lang @param {Record<string, string>} rjecnik */
+  window.SokratI18nPaket = function (lang, rjecnik) {
+    if (!jePaketni(lang) || !rjecnik) return;
+    Object.keys(rjecnik).forEach(function (k) {
+      const e = DICT[k];
+      if (e && typeof rjecnik[k] === 'string') e[lang] = rjecnik[k];
+    });
+    paketStanje[lang] = 'ok';
+    if (uiLang === lang) {
+      primijeniAtribute();   // tek sad `<html lang>` smije reći it/de — tekst je doista na njemu
+      applyTranslations();
+      javiJezik();
+    }
+  };
+
   /** @param {string} key @returns {string} */
   function t(key) {
+    /** @type {Record<string, string | undefined> | undefined} */
     const e = DICT[key];
     if (!e) return key;                       // nepoznat ključ → vrati ključ (vidljivo u dev-u)
-    return e[uiLang] != null ? e[uiLang] : (e.en != null ? e.en : key);
+    // Trenutni jezik, pa en, pa hr. Prazan niz se računa kao „nema" (nikad prazan ekran);
+    // samo ako SVI jezici nemaju ništa, vraća se ključ.
+    const chain = [uiLang].concat(FALLBACK);
+    for (let i = 0; i < chain.length; i++) {
+      const v = e[chain[i]];
+      if (v != null && v !== '') return v;
+    }
+    return key;
   }
 
   // Postavi tekst svih [data-i18n] / [data-i18n-placeholder|-value|-aria|-title] + precrtaj liste.
@@ -1088,6 +1465,7 @@
     // rječnika; sad nosi `data-i18n="topbar.langCode"` kao svaki drugi tekst.
     // auth nav-gumb ima dinamičan tekst (ime / „Sign in") → prepusti njemu da se osvježi
     if (typeof window.refreshAuthNav === 'function') window.refreshAuthNav();
+    enhanceLangButtons();
     // Liste renderirane iz catalog-a (innerHTML) ne hvataju [data-i18n] → re-renderiraj ih na promjenu jezika.
     if (typeof window.renderSubjectsSidebar === 'function') window.renderSubjectsSidebar();
     // Gumbi filtra nose ime programa i riječ „Svi" → i oni se moraju precrtati na
@@ -1097,6 +1475,8 @@
     // K2b: mrvicu crta JavaScript u `textContent` (nikad `innerHTML`), pa je `[data-i18n]`
     // ne dohvaća — mora se precrtati kao i ostale liste iz kataloga.
     if (typeof window.renderPathbar === 'function') window.renderPathbar();
+    // ŠKOLA › VJEŽBAJ: ekran se crta JS-om iz stanja (runda u tijeku ostaje) → precrtaj ga na promjenu jezika.
+    if (typeof window.renderSkolaText === 'function') window.renderSkolaText();
     // F3/2: poruke slijepe karte ovise o STANJU (odabrane koordinate, završni rezultat) → precrtaj
     // ih iz stanja. Kuka postoji tek kad je paket `blind-map` učitan.
     if (typeof window.renderBlindMapText === 'function') window.renderBlindMapText();
@@ -1118,21 +1498,144 @@
   // Postavi jezik sučelja. persist=true → zapamti kao globalni izbor (default).
   /** @param {string} lang @param {boolean} [persist] @returns {boolean} */
   function setUiLang(lang, persist) {
-    const next = lang === 'hr' ? 'hr' : 'en';
+    if (!isLang(lang)) return false;          // nepoznata šifra se ignorira, ne pretvara u en
+    const next = /** @type {string} */ (lang);
     const changed = next !== uiLang;
     uiLang = next;
+    // Jezik izvan jezgre: paket kreće odmah. Do njegova dolaska t() daje engleski.
+    // `persist !== false` = izričit korisnikov izbor → smije ponoviti pokušaj nakon pada.
+    ucitajPaket(next, persist !== false);
     // F3/1: `lang` + `data-ui-lang` postavlja `boot.js` (jedno mjesto; `data-ui-lang` bira blok
     // pravne stranice). Bez boota (npr. test u sandboxu) ostaje barem `lang`.
-    if (typeof window.__sokratPrimijeniJezik === 'function') window.__sokratPrimijeniJezik(uiLang);
-    else document.documentElement.setAttribute('lang', uiLang);
+    primijeniAtribute();
     if (persist !== false) { try { localStorage.setItem(LS_KEY, uiLang); } catch (_) { /* ignore */ } }
     // uvijek primijeni (i kad nema promjene) — npr. inicijalno bojanje toggle-labela
     applyTranslations();
+    javiJezik();
     return changed;
   }
 
-  // Globalni toggle: HR ↔ EN (korisnikov eksplicitni izbor → pamti se).
+  // Programski alias iz doba dvaju jezika: HR ↔ EN (korisnikov eksplicitni izbor → pamti se).
+  // Iz bilo kojeg trećeg jezika vodi na hr. KLIK na gumb `[data-action="toggleUiLang"]` više
+  // ne prebacuje nego otvara izbornik jezika (dolje).
   function toggleUiLang() { setUiLang(uiLang === 'hr' ? 'en' : 'hr', true); }
+
+  // ---- Izbornik jezika (zamjena za dvostrani prekidač) ----
+  // Gumb ostaje isti (`data-action="toggleUiLang"`, oznaka = šifra jezika); klik otvara mali
+  // izbornik `role="menu"` s `menuitemradio` stavkama. Tipkovnica: ↑ ↓ Home End kreću se po
+  // stavkama, Enter/razmak bira, Esc zatvara i vraća fokus na gumb, Tab zatvara. Stavke su
+  // ≥ 44 px, a položaj se stežu u vidljivo područje (radi i na 320 px). Stil: css/lang-picker.css.
+  /** @type {HTMLElement | null} */
+  let menuEl = null;
+  /** @type {HTMLElement | null} */
+  let menuOwner = null;
+
+  function menuItems() {
+    return menuEl ? Array.prototype.slice.call(menuEl.querySelectorAll('[role="menuitemradio"]')) : [];
+  }
+
+  function positionMenu() {
+    if (!menuEl || !menuOwner) return;
+    const r = menuOwner.getBoundingClientRect();
+    const w = menuEl.offsetWidth, h = menuEl.offsetHeight;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const left = Math.max(8, Math.min(r.right - w, vw - w - 8));
+    let top = r.bottom + 6;
+    if (top + h + 8 > vh && r.top - h - 6 >= 8) top = r.top - h - 6;   // nema mjesta dolje → iznad
+    menuEl.style.left = left + 'px';
+    menuEl.style.top = Math.max(8, top) + 'px';
+  }
+
+  /** @param {boolean} [vratiFokus] */
+  function closeLangPicker(vratiFokus) {
+    if (!menuEl || menuEl.hidden) return;
+    menuEl.hidden = true;
+    const owner = menuOwner;
+    menuOwner = null;
+    if (owner) {
+      owner.setAttribute('aria-expanded', 'false');
+      if (vratiFokus) owner.focus();
+    }
+  }
+
+  /** @param {HTMLElement} btn */
+  function openLangPicker(btn) {
+    if (!menuEl) {
+      menuEl = document.createElement('div');
+      menuEl.id = 'lang-menu';
+      menuEl.className = 'lang-menu';
+      menuEl.setAttribute('role', 'menu');
+      menuEl.hidden = true;
+      document.body.appendChild(menuEl);
+    }
+    closeLangPicker(false);
+    const menu = menuEl;
+    menu.setAttribute('aria-label', t('topbar.lang'));
+    menu.textContent = '';
+    LANGS.forEach(function (l) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lang-menu-item';
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', l.code === uiLang ? 'true' : 'false');
+      b.setAttribute('data-lang', l.code);
+      b.setAttribute('lang', l.code);     // čitač ekrana izgovara ime jezika njegovim glasom
+      b.tabIndex = -1;
+      const ime = document.createElement('span');
+      ime.textContent = l.name;
+      b.appendChild(ime);
+      if (l.beta) {
+        const tag = document.createElement('span');
+        tag.className = 'lang-menu-beta';
+        tag.textContent = t('lang.beta');
+        b.appendChild(tag);
+      }
+      menu.appendChild(b);
+    });
+    slusajMenu();
+    menuOwner = btn;
+    menuEl.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-controls', 'lang-menu');
+    positionMenu();
+    const aktivna = menuEl.querySelector('[aria-checked="true"]') || menuEl.querySelector('[role="menuitemradio"]');
+    if (aktivna) /** @type {HTMLElement} */ (aktivna).focus();
+  }
+
+  // Gumbi za jezik su u markupu bez ARIA-e izbornika (stari markup, 8 stranica); JS im je dodaje.
+  function enhanceLangButtons() {
+    document.querySelectorAll('[data-action="toggleUiLang"]').forEach(function (b) {
+      if (!b.hasAttribute('aria-haspopup')) b.setAttribute('aria-haspopup', 'menu');
+      if (!b.hasAttribute('aria-expanded')) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    const btn = e.target instanceof Element ? e.target.closest('[data-action="toggleUiLang"]') : null;
+    if (btn && !(menuEl && !menuEl.hidden) && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      openLangPicker(/** @type {HTMLElement} */ (btn));
+      return;
+    }
+    if (!menuEl || menuEl.hidden) return;
+    const items = menuItems();
+    const i = items.indexOf(/** @type {any} */ (document.activeElement));
+    if (e.key === 'Escape') { e.preventDefault(); closeLangPicker(true); }
+    else if (e.key === 'Tab') closeLangPicker(false);
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i <= 0 ? items.length : i) - 1].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  });
+  // Preglednik promijeni veličinu / stranica se pomakne → izbornik bi ostao na starom mjestu; zatvori ga.
+  // Veže se tek pri prvom otvaranju (sandbox bez `window.addEventListener` ne smije pasti pri učitavanju).
+  let menuSlusa = false;
+  function slusajMenu() {
+    if (menuSlusa || typeof window.addEventListener !== 'function') return;
+    menuSlusa = true;
+    window.addEventListener('resize', function () { closeLangPicker(false); });
+    window.addEventListener('scroll', function () { closeLangPicker(false); }, true);
+  }
 
   // Blagi prijedlog: ako korisnik NIJE eksplicitno birao jezik, a otvara HR program →
   // predloži hrvatsko sučelje (i zapamti). Ako je već birao, toggle je gospodar → ništa.
@@ -1159,6 +1662,9 @@
   // a `en` je oboje — samo nije istina. `persist: false` jer ovo nije korisnikov izbor
   // nego primjena već zapamćenog.
   const primijeniSpremljeni = function () { setUiLang(uiLang, false); };
+  // Spremljen it/de: paket kreće ČIM se i18n.js izvrši (ne tek na DOMContentLoaded), da vrijeme
+  // u kojem se vidi engleski bude što kraće.
+  ucitajPaket(uiLang);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', primijeniSpremljeni);
   } else { primijeniSpremljeni(); }
@@ -1166,10 +1672,19 @@
   // Jezični gumb je nosio onclick atribut; CSP (D1) ga zabranjuje. Vezan OVDJE (ne u
   // navigation.js) jer editor.html nema navigation.js, a i18n.js je na objema stranicama.
   document.addEventListener('click', function (e) {
-    var btn = e.target instanceof Element ? e.target.closest('[data-action="toggleUiLang"]') : null;
-    if (!btn) return;
+    var el = e.target instanceof Element ? e.target : null;
+    var stavka = el ? el.closest('.lang-menu-item') : null;
+    if (stavka) {
+      e.preventDefault();
+      setUiLang(stavka.getAttribute('data-lang') || '', true);
+      closeLangPicker(true);
+      return;
+    }
+    var btn = el ? el.closest('[data-action="toggleUiLang"]') : null;
+    if (!btn) { closeLangPicker(false); return; }   // klik izvan izbornika zatvara ga
     e.preventDefault();
-    toggleUiLang();
+    if (menuEl && !menuEl.hidden && menuOwner === btn) closeLangPicker(false);
+    else openLangPicker(/** @type {HTMLElement} */ (btn));
   });
 
   // Globalno
@@ -1181,4 +1696,5 @@
   // natrag-kompatibilnost: stari poziv setUiLangForSubject sad samo „predloži"
   window.setUiLangForSubject = suggestLangForSubject;
   window.getUiLang = function () { return uiLang; };
+  window.getUiLangs = function () { return CODES.slice(); };
 })();

@@ -51,7 +51,7 @@ const SokratStudio = (function () {
     });
   }
   function yearLabel(y) {
-    return (typeof getUiLang === 'function' && getUiLang() === 'hr') ? (y + '. godina') : ('Year ' + y);
+    return (typeof window.t === 'function') ? window.t('year.name').replace('{n}', y) : ('Year ' + y);
   }
   // learn-stanje kategorije: 'v2' (blocks) · 'v1' (content, bez blocks) · '' (nema learn)
   function learnKind(c) {
@@ -906,6 +906,13 @@ const SokratStudio = (function () {
     }
     if (bridge() && typeof bridge().setNode === 'function') {
       try { bridge().setNode(_node.id, _node.name, _data); } catch (e) { /* bridge opcionalan */ }
+      // Neobjavljen nacrt preživio reload → odmah u uređivanje (isti put kao klik na „Uredi"),
+      // inače korisnik vidi „nema sadržaja" i misli da je rad izgubljen. Bez nacrta: read-only.
+      try {
+        if (typeof bridge().hasNodeDraft === 'function' && bridge().hasNodeDraft(_node.id, _data)) {
+          await bridge().enter();
+        }
+      } catch (e) { /* ostaje pregled; „Uredi" i dalje vraća nacrt */ }
     }
     // F4: potpiši sve `node-img:` oznake PRIJE prvog crtanja — inače bi renderer fail-safe izostavio
     // slike na jedan kadar. `prefetch` nikad ne baca: neuspjeh potpisa ne smije srušiti otvaranje čvora.

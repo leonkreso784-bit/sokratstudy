@@ -27,6 +27,32 @@ test.describe('a11y — 0 gateanih axe prekršaja (WCAG A/AA ∪ serious/critica
     expect(await skeniraj(page, 'LANDING')).toEqual([]);
   });
 
+  // ŠKOLA › VJEŽBAJ: djeca ne smiju dobiti lošiji pristup nego studenti. Skenira se izbor razreda, početna,
+  // zadatak s brojčanikom, povratna informacija o krivom odgovoru, lekcija o grešci i sažetak.
+  test('škola › vježbaj — izbor, zadatak, povratna informacija, lekcija, sažetak', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'iPhone-SE-375', 'a11y se skenira na jednom viewportu');
+    test.setTimeout(120000);
+    const S = require('./helpers/skola');
+    await S.pripremi(page);
+    await page.goto('/#/skola');
+    await page.waitForSelector('.vj-kartica');
+    const nalazi = [].concat(await skeniraj(page, 'ŠKOLA (razredi)'));
+    await S.udiUHub(page);
+    nalazi.push(...await skeniraj(page, 'ŠKOLA (početna)'));
+    const plan = await S.planRunde(page, { jedinica: 0, n: 5 });
+    await page.locator('.vj-jedinica').first().click();
+    await page.waitForSelector('.vj-pitanje');
+    nalazi.push(...await skeniraj(page, 'ŠKOLA (zadatak)'));
+    await S.unesi(page, plan[0], plan[0].kriv);
+    await page.getByRole('button', { name: 'Provjeri' }).click();
+    await page.waitForSelector('.vj-povrat.je-netocno');
+    nalazi.push(...await skeniraj(page, 'ŠKOLA (povratna informacija)'));
+    await page.getByRole('button', { name: 'Objasni mi' }).click();
+    await page.waitForSelector('.vj-dijagnoza');
+    nalazi.push(...await skeniraj(page, 'ŠKOLA (lekcija)'));
+    expect(nalazi).toEqual([]);
+  });
+
   // F2/4: stranica do koje vodi „Odjavi se" iz SVAKOG maila — dolazi netko tko nije nužno
   // prijavljen, često s mobitela. Skenira se prije klika i u stanju „Gotovo" (odgovor podmetnut).
   test('odjava od obavijesti (odjava.html) — prije i poslije klika', async ({ page }, testInfo) => {

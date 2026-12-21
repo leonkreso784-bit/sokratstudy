@@ -24,6 +24,11 @@ test('all sections render for all subjects without errors or overflow', async ({
       .filter(Boolean)
   );
 
+  // Rok RASTE s katalogom (2026-12-15): fiksnih 120 s postavljeno je kad je predmeta bilo 8; sa 64
+  // predmeta test traje 1,6–2,0 min na CI-ju i polegnuti profil je pao na ISTEKU, ne na kvaru.
+  // ~3,5 s po predmetu je izmjereni trošak (6 sekcija + učitavanje) uz rezervu ×2.
+  test.setTimeout(Math.max(120000, subjects.length * 3500));
+
   const problems = [];
 
   for (const s of subjects) {

@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+apps/app/ios/
+apps/app/android/
+# built by `pnpm --filter @sokrat/api catalogue`
+services/api/public/
+.wrangler/

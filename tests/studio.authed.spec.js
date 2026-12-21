@@ -9,6 +9,12 @@ const { test, expect } = require('@playwright/test');
 // T6: editor ima vlastitu adresu — gdje točno, zna helper (jedno mjesto, ne sedamnaest).
 const { otvoriStudio } = require('./helpers/studio-entry');
 
+// Studio od #68 prati jezik sučelja; ovi testovi tvrde HRVATSKE nazive (izbornik blokova, traka),
+// pa jezik zakucaju na hr — inače bi na engleskom uređaju tražili „Tekst" a vidjeli „Text".
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-ui-lang', 'hr'); } catch (e) { /* private */ } });
+});
+
 /** Uđi u Studio i otvori te2 skriptu iz stabla. */
 async function openStudioLesson(page) {
   await otvoriStudio(page);

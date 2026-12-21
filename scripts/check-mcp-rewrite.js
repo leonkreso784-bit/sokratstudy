@@ -76,6 +76,17 @@ const VERCEL = path.join(ROOT, 'vercel.json');
 const METAPODACI = '/oauth-protected-resource';
 
 /**
+ * Adrese na kojima klijent TRAŽI RFC 9728 dokument prije nego išta pošalje na `/mcp` (issue #58).
+ * Za resurs `<host>/mcp` RFC 9728 §3.1 umeće `/.well-known/oauth-protected-resource` ispred puta
+ * (`…/oauth-protected-resource/mcp`); klijenti koji to ne nađu probaju i goli oblik bez puta.
+ * claude.ai je, dok su obje vraćale 404, prijavu prepoznavao kao „API key" umjesto OAuth-a.
+ * Obje vode na ISTI dokument koji već poslužuje `/mcp` + METAPODACI — pa je ovdje rep destinationa
+ * baš METAPODACI, a ne `/:put*`, i ta pravila nemaju golo/podput par (T2, T4 ih sude posebno).
+ */
+const OTKRIVANJE = ['/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'];
+const jeOtkrivanje = (baza) => OTKRIVANJE.indexOf(baza) !== -1;
+
+/**
  * Javne adrese koje izlažemo i projekt koji iza njih stoji.
  *
  * ⚠️ Hostovi su PREPISANI IZ VERCELOVOG POPISA DOMENA projekta `studymaster` (provjereno 23.09.
@@ -133,7 +144,7 @@ const BEZ_REWRITEA = [
  * a ljuska i dalje vidi ✅ — isti razred kao `note()` koji ne diže brojač u `mcp-brava-check.js`.
  */
 const OCEKIVANO_OFFLINE = 8;
-const OCEKIVANO_ZIVO = 7;
+const OCEKIVANO_ZIVO = 8;
 const OCEKIVANO_KONTROLA = 2;
 
 /**
@@ -288,9 +299,11 @@ function offline() {
     // ⚠️ Rep se sudi, ne baca (vidi `refOd`): parametar iz `source`-a mora završiti U PUTU.
     const mjera = izvorUMjeru(p.source);
     if (!mjera) { t2loše.push(`ne znam suditi \`source\`: ${JSON.stringify(p.source)}`); continue; }
-    if (d.rep !== mjera.ocekivaniRep) {
+    // Pravilo otkrivanja vodi na sam dokument, pa mu je rep METAPODACI (vidi `OTKRIVANJE`).
+    const ocekivaniRep = jeOtkrivanje(mjera.baza) && !mjera.zvijezda ? METAPODACI : mjera.ocekivaniRep;
+    if (d.rep !== ocekivaniRep) {
       t2loše.push(`\`${p.source}\` → destination završava ${JSON.stringify(d.rep)}, a mora `
-        + `${JSON.stringify(mjera.ocekivaniRep)} — inače Vercel parametar zalijepi kao UPIT i podput `
+        + `${JSON.stringify(ocekivaniRep)} — inače Vercel parametar zalijepi kao UPIT i podput `
         + 'nikad ne stigne do funkcije');
     }
   }
@@ -314,7 +327,7 @@ function offline() {
   const grupe = new Map();
   for (const p of pravila) {
     const mjera = izvorUMjeru(p.source);
-    if (!mjera) continue;
+    if (!mjera || jeOtkrivanje(mjera.baza)) continue;   // pravila otkrivanja nisu par (T5 ih sudi)
     const kljuc = JSON.stringify(p.has || []) + '|' + mjera.baza;
     if (!grupe.has(kljuc)) grupe.set(kljuc, { baza: mjera.baza, golo: null, podput: null });
     const g = grupe.get(kljuc);
@@ -340,7 +353,7 @@ function offline() {
   // ── T5: usmjerenje — imenovani host završi na očekivanom projektu, i na golom putu i na podputu
   let t5 = true; const t5loše = [];
   for (const u of USMJERENJE) {
-    for (const put of ['/mcp', '/mcp' + METAPODACI]) {
+    for (const put of ['/mcp', '/mcp' + METAPODACI, ...OTKRIVANJE]) {
       const r = usmjeri(pravila, u.host, put);
       if (r.greska) { t5 = false; t5loše.push(`${u.host}${put}: ${r.greska}`); continue; }
       if (!r.pravilo) { t5 = false; t5loše.push(`${u.host}${put}: nijedno pravilo ne hvata`); continue; }
@@ -349,15 +362,19 @@ function offline() {
       if (!d || d.ref !== ocekivan) {
         t5 = false;
         t5loše.push(`${u.host}${put}: vodi na \`${d ? d.ref : '?'}\`, a mora na \`${ocekivan}\` (${u.projekt})`);
+      } else if (jeOtkrivanje(put) && (d.slug !== 'mcp' || d.rep !== METAPODACI)) {
+        // Isti ref nije isti dokument: otkrivanje mora završiti baš na `mcp` + METAPODACI.
+        t5 = false;
+        t5loše.push(`${u.host}${put}: vodi na \`${d.slug}${d.rep}\`, a mora na \`mcp${METAPODACI}\``);
       }
     }
   }
-  tvrdi(`T5 imenovani hostovi idu na svoj projekt (${USMJERENJE.length} × 2 puta)`, t5, t5loše.join(' · '));
+  tvrdi(`T5 imenovani hostovi idu na svoj projekt (${USMJERENJE.length} × ${2 + OTKRIVANJE.length} puta)`, t5, t5loše.join(' · '));
 
   // ── T6: PADA ZATVORENO — nepoznat host ne smije dobiti nijedan rewrite ────────────────────────
   let t6 = true; const t6loše = [];
   for (const b of BEZ_REWRITEA) {
-    for (const put of ['/mcp', '/mcp' + METAPODACI]) {
+    for (const put of ['/mcp', '/mcp' + METAPODACI, ...OTKRIVANJE]) {
       const r = usmjeri(pravila, b.host, put);
       if (r.greska) { t6 = false; t6loše.push(`${b.host}${put}: ${r.greska}`); continue; }
       if (r.pravilo) {
@@ -367,7 +384,7 @@ function offline() {
       }
     }
   }
-  tvrdi(`T6 nepoznat host ne dobiva rewrite (${BEZ_REWRITEA.length} × 2 puta)`, t6, t6loše.join(' · '));
+  tvrdi(`T6 nepoznat host ne dobiva rewrite (${BEZ_REWRITEA.length} × ${2 + OTKRIVANJE.length} puta)`, t6, t6loše.join(' · '));
 
   // ── T7: DOSEG — prazan popis ne smije prolaziti (vidi `DOSEG`) ────────────────────────────────
   const t7loše = [];
@@ -384,7 +401,7 @@ function offline() {
     t7loše.length === 0, t7loše.join(' · '));
 
   console.log(`\n  dotaknuto: ${pravila.length} rewrite pravila · ${grupe.size} parova · `
-    + `${(USMJERENJE.length + BEZ_REWRITEA.length) * 2} (host, put) slučajeva · ${izmjereno} tvrdnji`);
+    + `${(USMJERENJE.length + BEZ_REWRITEA.length) * (2 + OTKRIVANJE.length)} (host, put) slučajeva · ${izmjereno} tvrdnji`);
   if (izmjereno !== OCEKIVANO_OFFLINE) {
     nalazi.push(`doseg: izvedeno ${izmjereno} tvrdnji, a očekivano ${OCEKIVANO_OFFLINE}`);
     console.log(`  ✗ ČEGRTALJKA — izvedeno ${izmjereno} tvrdnji, očekivano ${OCEKIVANO_OFFLINE};`
@@ -639,13 +656,25 @@ async function zivo(baza, kontrola) {
       ? `dobiven ${pod.status} — rewrite ne pokriva podputove, pa otkrivanje prijave staje`
       : `200, ali tijelo nije dokument našeg resursa: ${JSON.stringify(podTijelo).slice(0, 140)}`);
 
+  // Z8 — OTKRIVANJE kroz NAŠU domenu (issue #58): klijent dokument traži ovdje PRIJE prvog
+  // zahtjeva na `/mcp`. Sudi se tijelo, ne broj, iz istog razloga kao kod Z7.
+  const z8loše = [];
+  for (const put of OTKRIVANJE) {
+    const r = await zahtjev(baza + put, baza);
+    const t = r.status === 200 ? r.json() : null;
+    if (r.status !== 200) z8loše.push(`${put} → ${r.status}`);
+    else if (!t || !opisujeNas(t.resource)) z8loše.push(`${put} → 200, ali nije dokument našeg resursa`);
+  }
+  tvrdi(`Z8 \`/.well-known\` adrese (${OTKRIVANJE.length}) vraćaju RFC 9728 dokument NAŠEG resursa`,
+    z8loše.length === 0, z8loše.join(' · '));
+
   // ⚠️ POŠTENJE ISPISA (nalaz revizije 23.09.): „7/7" bi nadglasilo. NAŠU adresu dodiruju
   // Z1, Z2, Z3 i Z7; Z4–Z6 idu IZRAVNO na `*.supabase.co`, jer je `resource` danas Supabaseova
   // adresa (`MCP_RESOURCE_URL` je svjesno nepostavljen — flip je korak u F7). Dok je tako, lanac
   // otkrivanja poslije prvog skoka NAPUŠTA našu domenu, i to se mora vidjeti u ispisu.
   const metaHost = (() => { try { return new URL(String(zadnjiResurs || '')).host; } catch (_e) { return '?'; } })();
   console.log(`\n  dotaknuto: ${izmjereno} tvrdnji protiv ${baza}`);
-  console.log(`  ⓘ kroz NAŠU adresu: Z1 Z2 Z3 Z7 · izravno na \`${metaHost}\`: Z4 Z5 Z6`);
+  console.log(`  ⓘ kroz NAŠU adresu: Z1 Z2 Z3 Z7 Z8 · izravno na \`${metaHost}\`: Z4 Z5 Z6`);
   console.log('     (bez `MCP_RESOURCE_URL` — staging — resurs se oglašava Supabaseovom adresom)\n');
   if (izmjereno !== OCEKIVANO_ZIVO) {
     nalazi.push(`doseg: izvedeno ${izmjereno} živih tvrdnji, a očekivano ${OCEKIVANO_ZIVO}`);

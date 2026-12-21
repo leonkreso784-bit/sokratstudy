@@ -5,6 +5,99 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-21 — DOCS › CLAUDE.md: tim je Leon + Simon (grana `docs/claude-md-simon`)
+
+- Zaglavlje više ne tvrdi „jedan suradnik": Simon Seifert je suosnivač od 16.12. (write na repo, Developer u Supabase orgu); push na `main` i dalje traži Leonov OK.
+- Stavka o otkazanom content-suradniku skraćena (ponavljala je zaglavlje) → CLAUDE.md ostaje ispod budžeta `check:docs` bez dizanja praga.
+
+---
+
+## 2026-12-20 — STUDIO › nacrt preživi reload i otvara se u uređivanju (grana `fix/nacrt-reload`, issue #33)
+
+- Uzrok: nacrt živi samo u localStorageu, a `loadNode` je čitao samo `node_content` → `_draftMode=false` → „Ova skripta još nema sadržaja"; nacrt se vraćao tek klikom na Uredi.
+- Popravak: `SokratDraft.peek` (`js/draft-store.js`), `studioBridge.hasNodeDraft` (`js/admin.js`), u `loadNode` poslije `setNode` → `bridge().enter()` (`js/studio.js`).
+- Testovi: 4 unit testa za `peek`; authed `reload:` u `tests/node-editor.authed.spec.js` (obrnuta provjera: bez poziva pada).
+
+---
+
+## 2026-12-20 — NAVIGACIJA › Natrag iz moda / kviz preživi Natrag+Naprijed (grana `fix/kviz-povijest`, issue #34)
+
+- Uzrok: `syncSectionRoute` je mod mijenjao `replaceState`-om, pa je unos lekcije bio JEDINI unos → Natrag je izlazio na naslovnicu; Naprijed je pozivao
+  `navigateTo('study')` koji lekciju učitava ispočetka (kviz resetiran).
+- Popravak (`js/navigation.js`): push samo pri prijelazu home → mod, inače replace (uz `history.state`); `applyRoute` za istu učitanu lekciju zove samo
+  `switchSection`; `navigateTo('study')` postavlja `nav.section` na `data.section || 'home'` (nije naslijeđen mod prošle lekcije). Pokušaj iz PR-a #40 (čuvar u
+  `switchSection`) NIJE preuzet: gutao je klikove na tabove dok se lekcija učitava.
+- Mjereno: `tests/kviz-povijest.spec.js` 4/4 zeleno; obrnuto (stari `navigation.js`) 4/4 pada.
+
+---
+
+## 2026-12-17 — JEZICI › it/de kao lijeni paketi, samo na izbor (grana `fix/lanac-jezici`, PR #66, [ADR-050](DECISIONS.md))
+
+- Odluka (Leon, recenzija): uređaj `it`/`de` bez spremljenog izbora dobiva **engleski**; it/de samo kad ih korisnik izabere. Rječnici se ne šalju svakom posjetitelju.
+- `js/i18n.js` zadržava en+hr (202 KB → 125 KB sirovo); `it`/`de` su izvučeni u `js/i18n-it.js` / `js/i18n-de.js` (964 vrijednosti svaki + `topbar.langCode` ostaje u jezgri;
+  prije 965 it / 965 de, izmjereno kroz `vm` obje verzije). `i18n.js` ih dovlači dinamičkim `<script>` s istim `?v=` tokenom, pad = engleski bez petlje.
+- `boot.js`: bez izbora samo `hr` uređaj → `hr`, ostalo `en`. `check:i18n` čita pakete (ključ izvan DICT-a = pad), `check:budget` pada ako paket dospije na posjetiteljev put
+  (prvi kadar 188,8 → 164,2 KiB), `check:hover` sada čuva i `css/lang-picker.css` (hover bez prefiksa je bio nalaz, popravljeno).
+- `legal.lang` nabraja sva četiri jezika (bez njemačkog bio netočan); komentar u `js/video-player.js` ispravljen (glas ide po `<html lang>`, ne po jeziku gradiva).
+- `CLAUDE.md` vraćen ispod budžeta `check:docs` (redak o i18n skraćen na pointer).
+
+---
+
+## 2026-12-16 — ŠKOLA › treća jedinica „Pisano zbrajanje i oduzimanje" (grana `feat/skola-pisano-zbrajanje`)
+
+- Motor: jedinica `pisano-zbrajanje-oduzimanje` (MAT OŠ A.4.2 i B.4.1), pet tema: `pzb` pisano zbrajanje, `poo` pisano oduzimanje (uklj. nule u
+  umanjeniku), `veza` veza zbrajanja i oduzimanja (nepoznati član, provjera), `jed` nepoznati broj u jednakosti (slovo kao broj), `nej` nejednakosti.
+  Izvor: `src/topics/pisano.ts`, `src/topics/jednakost.ts`, `src/written.ts` (stupci, prijenos/posudba, opis po stupcima); `Question` dobiva
+  `written` i `rel` da dijagnoza i lekcija vide račun. Novi nazivi greške: prijenos, posudba, posudba preko nule, manja od veće, granica.
+- Svaki odgovor se izračuna iz operanada. `test/pisano.test.ts` (3000 sjemena po generatoru) čita zadatak natrag IZ TEKSTA i ponovno ga računa
+  neovisnim kodom; fuzz provjerava i „undefined/NaN". Račun je jedan veliki redak (`big`); stupčani prikaz za pitanje traži novu `Visual` + CSS (lekcija ga već ima).
+- Katalog: jedinica dodana u `content.practice.units`; `tests/skola.spec.js` dobiva test treće jedinice i `compare` iz nje.
+
+---
+
+## 2026-12-16 — ŠKOLA › VJEŽBAJ (grana `feat/skola-vjezbaj`)
+
+- Osnovna škola dolazi na Sokrat bez računa: `#/skola` → razred → predmet → vježbanje (4. razred, Matematika). Zadatci, provjera, lekcija o
+  grešci i napredak su iz motora vježbi (`platform/packages/practice`, vitest u pnpm workspaceu), koji se esbuildom (točna verzija) pakira u
+  `js/vendor/practice-engine.js`; sučelje `js/vjezbaj.js` + `js/vjezbaj-jezgra.js` (lijepilo bez DOM-a) + `css/skola.css`, paket `vjezbaj`.
+- Katalog: zaseban ključ `schools[]` (ne `faculties`/`subjects`, jer ih dvadesetak potrošača čita kao špilove); `npm run verify` provjerava da svaka
+  `content.practice.units` jedinica postoji u vendoranom motoru. Brana `npm run check:practice` (node-only hash izvora u zaglavlju) je u preflightu i CI-ju.
+- Dječje područje: u traci nema „Sign in" ni „My materials" (`body.on-skola`), nikakav upis prema poslužitelju (test to mjeri), mete ≥ 48 px, bez
+  timera/ljestvice/chata. Ljepljiva je samo donja ploča s gumbom; brojčanik teče sa stranicom (ljepljiv brojčanik je padao na `phone.spec` ② i ④).
+- `privacy.html` §8a „Djeca i područje Škola" (HR+EN). **Pravni tekst čeka Leonov pregled.**
+
+---
+
+## 2026-12-16 — ROKOVI / MOJ STUDIJ / MERLIN (grana `feat/merlin-rokovi`)
+
+- Nova ruta `#/rokovi` (+ `/studij`, `/merlin`) za prijavljene: rokovi (Danas / Ovaj tjedan / Kasnije, zagrebačko vrijeme,
+  grupe i "Tvoj termin"), Moj studij i povezivanje Merlina (link kalendara, puni pristup uz `launch.php`). Ulaz je na
+  naslovnici samo za prijavljene (`#landingRokovi`). Podaci iz Sokratova API-ja (`/v1/merlin*`) s Supabase pristupnim
+  tokenom kao `Bearer`; `connect-src` u `vercel.json` dopunjen za `sokrat-api.sokrat-api.workers.dev`.
+- Paket `rokovi` u `js/loader.js`; čista jezgra `js/rokovi-jezgra.js` (unit: `tests/unit/rokovi-jezgra.test.js`);
+  sučelje `js/rokovi.js` + `css/rokovi.css`; `tests/rokovi.spec.js` (lažan Supabase i API, mjerač telefona 320/393/430).
+- `privacy.html`: nov odlomak "Merlin u oblaku" (HR i EN) uz obrađivače Cloudflare i Neon. **Pravni tekst čeka Leonov pregled.**
+
+---
+
+## 2026-12-16 — MCP: `/.well-known` adrese za otkrivanje prijave (issue #58)
+
+- Izmjereno uživo: obje `/.well-known/oauth-protected-resource[/mcp]` adrese na `www` → **404**, a dokument postoji samo na
+  `/mcp/oauth-protected-resource`. Klijenti (claude.ai) traže RFC 9728 dokument na `.well-known` PRIJE prvog zahtjeva, pa je
+  bez njega prijava ispadala „API key".
+- `vercel.json`: 4 nova rewritea (2 adrese × prod/staging), isti host-uvjeti kao `/mcp`, destination `…/mcp/oauth-protected-resource`.
+- `check:mcp-rewrite`: `OTKRIVANJE` popis; T2 za njih traži rep = METAPODACI, T4 ih ne sudi kao par, T5/T6 ih usmjeravaju
+  (28 slučajeva umjesto 14), živi **Z8** traži RFC 9728 tijelo našeg resursa (`OCEKIVANO_ZIVO` 7 → 8). Mutacije: 4/4 crvene.
+- Preflight EXIT 0. ⏳ Živa mjera (`--zivo`) na previewu i na `www` nakon deploya.
+
+## 2026-12-15 — IGRA: izbor fakulteta prije predmeta
+
+- Ulaz u igru bez predmeta (`#/igra`) sada vodi **fakultet → studij → godina/predmet**; fakultet s jednim studijem
+  preskače korak studija, svaki korak ima traku `.igra-put` s gumbom „Natrag". `<select>` programa maknut; izbor se ne
+  pamti između posjeta; ulaz s predmeta (`#/igra/<predmet>`) ide ravno u igru.
+
+---
+
 ## 2026-12-15 (OPUS, večer) — IGRA faza 3, cigla 3/1: izazov koji vodi server (STAGING)
 
 - `supabase/g3-igra-izazov.sql`: `game_daily` (popis dana, isti svima) · `game_runs` · `game_start_run` /

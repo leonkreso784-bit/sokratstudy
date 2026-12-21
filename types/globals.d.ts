@@ -43,8 +43,11 @@ declare global {
     suggestLangForSubject?: (subjectId?: string) => void;
     setUiLangForSubject?: (subjectId?: string) => void;
     getUiLang?: () => string;
+    getUiLangs?: () => string[];
+    // Lijeni paketi jezika (js/i18n-it.js, js/i18n-de.js) upisuju se u DICT kroz ovo (ADR-049)
+    SokratI18nPaket?: (lang: string, rjecnik: Record<string, string>) => void;
     // js/boot.js (F3/1): primjena jezika na <html> (lang + data-ui-lang) prije prvog crtanja; i18n.js je zove pri prebacivanju
-    __sokratPrimijeniJezik?: (lang: string | null) => string;
+    __sokratPrimijeniJezik?: (lang: string | null, jezikTeksta?: string) => string;
     // js/boot.js (F3/2): jezik uređaja kad nema izbora — jedino mjesto koje zna koji je uređaj hrvatski
     __sokratJezikUredjaja?: () => 'en' | 'hr';
 
@@ -67,6 +70,7 @@ declare global {
     renderPathbar?: () => void;
     // F3/2: poruke slijepe karte ovise o stanju (koordinate, rezultat) — i18n ih precrta.
     renderBlindMapText?: () => void;
+    renderSkolaText?: () => void;
     initTopbar?: () => void;
   }
 }
