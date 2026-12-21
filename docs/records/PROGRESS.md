@@ -8,6 +8,8 @@ testirano, što slijedi.
 ## 2026-12-21 — IGRA faza 3, cigla 3/6: GA4 događaji igre
 
 - `js/igra.js` šalje kroz `SokratMetrika.dogadaj` (tih bez pristanka): `igra_start`, `igra_kraj` (km, pitanja, točnih, mjesto = stanica, prijavljen), `igra_ponovi_put`, `igra_u_gradivo` (samo s „Moj napredak"; kraj igre nema vezu u gradivo), `igra_prijava_s_kraja`. Bez teksta pitanja i nadimka. Popis u komentaru uz `SokratMetrika` u `js/consent.js` (gate nedirnut).
+- `game_start_run` (g3) vraća `nastavljen`/`tocnih` — nastavljena igra ne šalje drugi `igra_start`. Izmjereno: preflight 0 · Playwright 215 passed / 0 failed / 213 skipped · `test:igra-izazov` 50/50 (te2) i 51/51 (macroeconomics-hr, put nastavka) · **CI na `7a25ef63` zelen na svim poslovima** (lint, authed, 3 sharda, gate).
+- **Faza 3 staje (zastanak na kraju faze).** Ostaje 3/7: PROD SQL redom `f2-temelj-mreze` → `g3` → `g3b` → `g3c`, pa merge grane na `main` — oboje samo uz Leonov OK. Otvoreno za Leona: top 3 naslovnice samo javni profili (prazan do F7) · gosti/pejsmejker na ljestvici · veza s kraja igre u kartice/kviz.
 
 ## 2026-12-21 — IGRA faza 3, cigla 3/5: živa kartica na naslovnici (klijent)
 
