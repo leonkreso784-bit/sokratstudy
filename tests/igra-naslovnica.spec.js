@@ -8,7 +8,8 @@
 // `.hero-igra-uzivo` unutar kartice (danas · predmet iz kataloga · top 3 kao ol/li · poziv) i `href="#/igra/<predmet>"`;
 // bez podataka / greška / bez odgovora → kartica kakva je bila (`href="#/igra"`, bez `.hero-igra-uzivo`);
 // ime ide kao TEKST; keš 5 min u kartici preglednika; 320 px bez prelijevanja.
-// Poslužiteljsku stranu (privatni profili ne ulaze u `top`, bez uuid-a) mjeri `npm run test:igra-izazov` (I13).
+// Ime po pravilu ljestvice: nadimak, a `ime: null` (bez nadimka) → „Igrač” / „Player”, nikad „null”.
+// Poslužiteljsku stranu (`top` s imenima ili null, bez uuid-a) mjeri `npm run test:igra-izazov` (I13).
 const { test, expect } = require('@playwright/test');
 
 const SUPA = 'https://igranaslovnica.supabase.co';
@@ -197,6 +198,24 @@ test('ime je TEKST: <img onerror> se ne izvršava i ne postaje element', async (
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
   await ctx.close();
 });
+
+// ===== 3b. ime bez nadimka =====
+
+for (const [lang, rijec] of [['hr', 'Igrač'], ['en', 'Player']]) {
+  test('ime: null → "' + rijec + '" (' + lang + '), nikad "null"', async ({ browser, baseURL }) => {
+    const st = novoStanje(zivi({ top: [{ mjesto: 1, ime: null, km: 310 }, { mjesto: 2, ime: 'Ivo', km: 220 }, { mjesto: 3, ime: '', km: 180 }] }));
+    const { ctx, page } = await otvori(browser, baseURL, st, { lang });
+    await naNaslovnicu(page);
+    const li = page.locator('#landingIgra ol.hero-igra-top li');
+    await expect(li).toHaveCount(3, { timeout: 30000 });
+    await expect(li.nth(0)).toHaveText('1. ' + rijec + ' · 310 km');
+    await expect(li.nth(1)).toHaveText('2. Ivo · 220 km');
+    await expect(li.nth(2)).toHaveText('3. ' + rijec + ' · 180 km');
+    expect(await page.locator('#landingIgra').innerText()).not.toMatch(/null/i);
+    expect(st.pageerrors).toEqual([]);
+    await ctx.close();
+  });
+}
 
 // ===== 4. HR množina =====
 

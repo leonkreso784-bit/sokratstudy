@@ -44,8 +44,7 @@ pitanje, karta s animacijom, kraj puta)
 2. ✅ **Mod `igra`** (paket `igra`; ulaz na naslovnici i predmetu): `#/igra[/<predmet>]`, izbor **iz kataloga**.
    Pitanja: `examPractice` i kviz, bez ponavljanja i **bez računanja** (`jeRacun`).
 3. **Pravila (Leon 15.12.):** broj pitanja **nije ograničen** — igra traje dok igrač ne izgubi **3 života**
-   (krivi odgovor ili isteklo vrijeme, 20 s po pitanju). **Dubrovnik je cilj, ne kraj:** stigao-do-cilja je oznaka,
-   a km se i dalje zbrajaju i rangiraju. Pobjednik je tko je stigao **najdalje**.
+   (krivo ili isteklo, 20 s po pitanju). **Dubrovnik je cilj, ne kraj:** km se zbrajaju i dalje; pobjeđuje tko je stigao **najdalje**.
 4. **Težina po dionicama:** Kvarner lakša · Rab–Zadar srednja · Zadar–Split teška · Split–Dubrovnik i dalje najteža.
    U fazi 1 težina je **procjena** (oznaka `tezina` na pitanju; bez nje: kviz = lako/srednje, `examPractice` = teško);
    faza 2 je zamjenjuje izmjerenim udjelom točnih.
@@ -55,7 +54,7 @@ pitanje, karta s animacijom, kraj puta)
    iz susjedne. Kad krene dopuna (prijedlog: < 40 lakših, < 30 teških po razini), pitanja piše content-generator i
    prolaze `content-review`; AI nikad ne stvara pitanja usred igre (ADR-031).
 7. **Bodovanje:** osnovica razine × brzina (≤ 5 s ×1,3 · ≤ 12 s ×1,15); krivo/isteklo = 0 km (čista funkcija, unit test).
-8. **Karta:** kamera uvijek na putniku, let po prijeđenom putu, oblačić, odmak na kraju, „Ponovi put"; reduced-motion bez leta.
+8. **Karta:** kamera na putniku, let po putu, „Ponovi put"; reduced-motion bez leta.
 9. **Rekord** po predmetu u `localStorage`.
 10. **Brane:** ✅ unit `tests/unit/igra-jezgra.test.js` (22 tvrdnje: bodovanje, životi, dionice, položaj, generator) ·
    ✅ `tests/phone.spec.js` mjeri `igra` i `igra:pitanje` na 320/393/430 px i polegnuto (osnovica ostaje prazna) ·
@@ -106,7 +105,8 @@ pitanje, karta s animacijom, kraj puta)
 - Niz uzastopnih dana na profilu.
 - **Naslovnica (Leon 15.12.):** kartica igre (`#landingIgra`) postaje živa, bez nove sekcije — *Dnevni izazov* ·
   broj igrača danas · **top 3 dana** (`handle` + km; tvoj studij, gostu najigraniji) · *Igraj današnji izazov*.
-  Samo javni profili (ADR-047); bez podataka ostaje kartica iz faze 1.
+  **Ime po pravilu ljestvice** (Leon 22.12., „imena odmah“): nadimak, bez njega „Igrač“; `visibility` vlada profilom, ne imenom.
+  Bez podataka ostaje kartica iz faze 1. **Gosti i pejsmejker na ljestvici: kasnije** (Leon 22.12.).
 
 ### 4 · DRUŠTVO
 
@@ -129,19 +129,19 @@ ostane* — glavni lijevak gost → račun).
 
 ## 3 · Otvoreno — Leonova odluka (faza 0)
 
-Zatvoreno 15.12. (Leon): ime **„Od Lovrana do Dubrovnika"** · **cilj je Dubrovnik** (ruta Lovran → … → Split → Makarska → Ston → Dubrovnik) ·
+Zatvoreno 15.12. (Leon): ime **„Od Lovrana do Dubrovnika"** · **cilj je Dubrovnik** ·
 **pitanja bez ograničenja, 3 života, 20 s po pitanju** · **Dubrovnik je cilj, km se broje i dalje** ·
 **težina raste po dionicama rute** · **svaka igra ima druga pitanja** (§2 t.3–6).
 
 · **generator = nasumičan izbor iz postojećih pitanja + AI dopuna unaprijed** (content-generator, pa `content-review`,
 pa u gradivo; AI nikad uživo u igri).
 
+Zatvoreno 22.12. (Leon): top 3 naslovnice s imenima odmah · gosti/pejsmejker na ljestvici kasnije · **veza s kraja igre u kartice/kviz DA** (cigla 4/0) · 3/7 (PROD SQL + merge) **ne još**.
+
 Još otvoreno (ne blokira fazu 1):
 1. Druge rute za druge fakultete (npr. Zagreb, Pula) — sada ili poslije?
 2. **Igra i po lekciji**, ili samo po predmetu?
-3. ~~Neprijavljeni u statistici~~ → **zatvoreno 15.12.:** da, anonimno (§2 faza 2). Gost se natječe, ali ne ulazi
-   na ljestvicu i ništa mu se ne sprema na serveru; prijavljenom se sprema cijeli napredak; ljestvica po predmetu
-   dan · tjedan · svih vremena (§2 faza 3).
+3. ~~Neprijavljeni u statistici~~ → zatvoreno 15.12. (§2 faza 3).
 4. **Odnos s HotelixSimom:** koliko sesija tjedno ide na igru.
 
 ## 4 · Odluka po mjerenju (kraj faze 5)

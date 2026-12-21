@@ -5,11 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 3, cigla 3/5b: top 3 naslovnice s imenima po pravilu ljestvice
+
+- **Leonove odluke 22.12.:** 3/7 (PROD SQL + merge) **ne još** · top 3 naslovnice **imena odmah** · gosti/pejsmejker na ljestvici **kasnije** · veza s kraja igre u kartice/kviz **da** (cigla 4/0) · cigle faze 4 (4/0–4/6) **OK**, dijeljenje rezultata (4/5) **kroz Edge Function**.
+- `game_landing` (g3c) više ne filtrira `visibility = 'public'`: top 3 = prva tri ljestvice „Danas", `ime` = nadimak ili NULL (prvo `limit 3`, pa tek onda join na ime). Klijent NULL crta kao „Igrač"/„Player" (`igra.player`). Primijenjeno na STAGING.
+- Provjera: `npm run preflight` izlaz 0 · `test:igra-izazov` 52/52 (I13: nadimak privatnog računa JE u top 3 s točnim mjestom/km; nadimak vraćen u `finally`) · `igra-naslovnica.spec` 25/25 · obrnuta provjera: klijent bez zamjene → `1. null · 310 km`, pada; simuliran filter → I13 pada.
+
 ## 2026-12-21 — IGRA faza 3, cigla 3/6: GA4 događaji igre
 
 - `js/igra.js` šalje kroz `SokratMetrika.dogadaj` (tih bez pristanka): `igra_start`, `igra_kraj` (km, pitanja, točnih, mjesto = stanica, prijavljen), `igra_ponovi_put`, `igra_u_gradivo` (samo s „Moj napredak"; kraj igre nema vezu u gradivo), `igra_prijava_s_kraja`. Bez teksta pitanja i nadimka. Popis u komentaru uz `SokratMetrika` u `js/consent.js` (gate nedirnut).
 - `game_start_run` (g3) vraća `nastavljen`/`tocnih` — nastavljena igra ne šalje drugi `igra_start`. Izmjereno: preflight 0 · Playwright 215 passed / 0 failed / 213 skipped · `test:igra-izazov` 50/50 (te2) i 51/51 (macroeconomics-hr, put nastavka) · **CI na `7a25ef63` zelen na svim poslovima** (lint, authed, 3 sharda, gate).
-- **Faza 3 staje (zastanak na kraju faze).** Ostaje 3/7: PROD SQL redom `f2-temelj-mreze` → `g3` → `g3b` → `g3c`, pa merge grane na `main` — oboje samo uz Leonov OK. Otvoreno za Leona: top 3 naslovnice samo javni profili (prazan do F7) · gosti/pejsmejker na ljestvici · veza s kraja igre u kartice/kviz.
+- **Faza 3 staje (zastanak na kraju faze).** Ostaje 3/7: PROD SQL redom `f2-temelj-mreze` → `g3` → `g3b` → `g3c`, pa merge grane na `main` — oboje samo uz Leonov OK. Odluke 22.12. (Leon) su u zapisu 3/5b.
 
 ## 2026-12-21 — IGRA faza 3, cigla 3/5: živa kartica na naslovnici (klijent)
 

@@ -22,9 +22,11 @@
 //        (AI-token se ne testira: ne može se lako napraviti)
 //   I13 naslovnica (`game_landing`, g3c): anon → 200 i sva polja prava tipa (danas, igraca_danas, predmet, igraca_predmet, top[≤3]);
 //        u serijaliziranom izlazu NEMA `user_id` ni ničeg što liči na uuid; poslije izazova prijavljenog: igraca_danas ≥ 1,
-//        a za p_subject = SID → predmet === SID i igraca_predmet ≥ 1; PRIVATNOST: staging račun nije javan, pa njegov nadimak
-//        dobiva PRIVREMEN nadimak service ključem (vraća se u finally — račun dijeli test:authed), ostaje visibility='private', igra
-//        (igraca_predmet ≥ 1) i njegov nadimak NIJE nigdje u izlazu `game_landing` — ni u `top`; nepostojeći p_subject → predmet pada na najigraniji (nije null, igraca_danas > 0);
+//        a za p_subject = SID → predmet === SID i igraca_predmet ≥ 1; `ime` je string ILI null (null = bez nadimka → klijent „Igrač");
+//        IME PO PRAVILU LJESTVICE (Leon 22.12., g3c): visibility se NE filtrira — staging račun dobiva PRIVREMEN nadimak service
+//        ključem (vraća se u finally — račun dijeli test:authed), ostaje visibility='private', i AKO je u top 3 predmeta SID
+//        (mjesto iz `game_leaderboard(SID,'dan').ja`), njegov nadimak JE u `top` s točnim mjestom/km; inače ⏭️ uz razlog;
+//        nepostojeći p_subject → predmet pada na najigraniji (nije null, igraca_danas > 0);
 //        '' ili 101 znak → 22023. Javni put (visibility='public') se kroz REST ne može postaviti → mjeri ga SQL, ne ova skripta.
 
 const fs = require('fs');
@@ -300,7 +302,7 @@ async function tocanZa(pitanje) {
     tvrdi(an.status === 200 && typeof A.danas === 'string' && typeof A.igraca_danas === 'number' && typeof A.igraca_predmet === 'number'
       && (A.predmet === null || typeof A.predmet === 'string') && Array.isArray(A.top) && A.top.length <= 3,
       'I13 anon game_landing: 200, polja danas/igraca_danas/predmet/igraca_predmet/top[≤3] prava tipa', an.status + ' ' + JSON.stringify(an.b).slice(0, 160));
-    tvrdi(A.top.every((x) => typeof x.mjesto === 'number' && typeof x.ime === 'string' && typeof x.km === 'number' && Object.keys(x).sort().join() === 'ime,km,mjesto'),
+    tvrdi(A.top.every((x) => typeof x.mjesto === 'number' && (typeof x.ime === 'string' || x.ime === null) && typeof x.km === 'number' && Object.keys(x).sort().join() === 'ime,km,mjesto'),
       'I13 svaka stavka `top` ima SAMO mjesto/ime/km', JSON.stringify(A.top));
     const ser = JSON.stringify(an.b);
     tvrdi(!/user_id/i.test(ser) && !UUID.test(ser), 'I13 izlaz nema `user_id` ni ičeg nalik uuid-u', ser.slice(0, 160));
@@ -330,10 +332,24 @@ async function tocanZa(pitanje) {
         }
         tvrdi(!staro || staro.visibility === 'private', 'I13 priprema: račun je visibility = private', JSON.stringify(staro));
         const zaPriv = await rpc('game_landing', { p_subject: SID });
-        const sviTop = [].concat(A.top, zaPriv.b.top);
-        tvrdi(zaPriv.b.igraca_predmet >= 1 && !JSON.stringify([an.b, zaPriv.b]).includes(nadimak) && !sviTop.some((x) => x.ime === nadimak),
-          'I13 PRIVATNOST: privatni račun s nadimkom „' + nadimak + '" je igrao (igraca_predmet ≥ 1), a NIJE u `top` ni igdje u izlazu',
-          JSON.stringify(zaPriv.b).slice(0, 200));
+        const lj = await rpc('game_leaderboard', { p_subject: SID, p_razdoblje: 'dan' }, jwt);
+        const ja = lj.b && lj.b.ja;
+        tvrdi(zaPriv.status === 200 && zaPriv.b.igraca_predmet >= 1 && ja && ja.mjesto >= 1,
+          'I13 priprema: privatni račun je igrao SID i ima mjesto na ljestvici „dan"', JSON.stringify(lj.b && lj.b.ja));
+        const ser2 = JSON.stringify(zaPriv.b);
+        tvrdi(!/user_id/i.test(ser2) && !UUID.test(ser2), 'I13 izlaz s imenima nema `user_id` ni uuid', ser2.slice(0, 160));
+        if (!ja || ja.mjesto > 3) {
+          console.log('  ⏭️  I13 IME U TOP 3 preskočeno: račun je na mjestu ' + (ja && ja.mjesto) + ' (> 3) na ljestvici „dan" za ' + SID + ' — njegov nadimak legitimno nije u top 3');
+        } else if (zaPriv.b.top.length === 3 && zaPriv.b.top.every((x) => x.mjesto === ja.mjesto) && !zaPriv.b.top.some((x) => x.ime === nadimak)) {
+          // izjednačenje (recenzija 22.12.): više od tri igrača dijeli mjesto računa → `limit 3` ga legitimno izostavi
+          console.log('  ⏭️  I13 IME U TOP 3 preskočeno: više od tri igrača dijeli mjesto ' + ja.mjesto + ' pa račun legitimno ne stane u top 3');
+        } else {
+          const stavka = zaPriv.b.top.find((x) => x.ime === nadimak);
+          const km = ja.km;
+          tvrdi(!!stavka && stavka.mjesto === ja.mjesto && typeof km === 'number' && stavka.km === km,
+            'I13 IME PO PRAVILU LJESTVICE: privatni račun s nadimkom „' + nadimak + '" (mjesto ' + ja.mjesto + ') JE u `top` s točnim mjestom/km',
+            JSON.stringify(zaPriv.b.top) + ' · ljestvica ja=' + JSON.stringify(ja) + ' km=' + km);
+        }
       } finally {
         if (!staro || !staro.handle) {
           const vr = await servis('/rest/v1/profile_identity?user_id=eq.' + uid, { method: 'PATCH',

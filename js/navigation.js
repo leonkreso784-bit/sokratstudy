@@ -975,7 +975,9 @@ function _igraNaslNacrtaj(d) {
         ol.className = 'hero-igra-top';
         top.forEach((r) => {
             const li = document.createElement('li');
-            li.textContent = r.mjesto + '. ' + r.ime + ' · ' + r.km + ' km';
+            // Ime po pravilu ljestvice (g3c, Leon 22.12.): nadimak, a bez njega „Igrač".
+            const ime = (typeof r.ime === 'string' && r.ime) ? r.ime : _t('igra.player');
+            li.textContent = r.mjesto + '. ' + ime + ' · ' + r.km + ' km';
             ol.appendChild(li);
         });
         uzivo.appendChild(ol);

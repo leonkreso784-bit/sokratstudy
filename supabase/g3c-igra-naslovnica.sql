@@ -6,23 +6,25 @@
 --
 -- ── ŠTO JE U NJEMU ──────────────────────────────────────────────────────────────────────
 -- `game_landing(p_subject)`  dnevni izazov za naslovnicu: koliko je ljudi danas igralo, koji se
---                            predmet pokazuje i njegovih top 3 dana (samo JAVNI profili)
+--                            predmet pokazuje i njegovih top 3 dana (ime po pravilu ljestvice)
 --
 -- ── ODLUKE (plan/IGRA.md §3 „Naslovnica", Leon 15.12.) ─────────────────────────────────
 --   • Kartica ostaje ista (`#landingIgra`), bez nove sekcije; bez podataka klijent pokazuje karticu faze 1.
 --   • Predmet = „tvoj" (klijent ga šalje iz lokalne povijesti igre/učenja) AKO je danas igran;
 --     inače najigraniji predmet dana. Server ništa ne pamti o tome tko je pitao.
 --   • „Igrača danas" = različiti PRIJAVLJENI s izazovom danas, preko svih predmeta. Gost se ne broji:
---     njegov run se briše na kraju igre (g3). Brojanje gostiju je Leonovo otvoreno pitanje.
---   • Top 3 = isto bodovanje kao ljestvica „Danas" (`game_leaderboard`), ali se POKAZUJU samo profili
---     s `visibility = 'public'` i nadimkom (ADR-047: naslovnica je najjavnija površina). `mjesto`
---     je STVARNO mjesto na ljestvici, pa „1., 3., 4." znači da je 2. privatan — ne preslaguje se.
---     Dok F7 ne da prekidač vidljivosti, javnih nema → top 3 je prazan, a kartica pokazuje broj i poziv.
+--     njegov run se briše na kraju igre (g3). Gosti na ljestvici: Leon 22.12. „kasnije“.
+--   • Top 3 = PRVA TRI s ljestvice „Danas" (`game_leaderboard`), s imenom PO ISTOM PRAVILU kao ljestvica:
+--     `ime` = nadimak (`handle`) ako ga igrač ima, inače NULL → klijent piše „Igrač" (`igra.player`).
+--     Leon 22.12. („imena odmah"): prva verzija (3/5) pokazivala je samo `visibility = 'public'`, pa je do F7
+--     top 3 bio prazan, a naslovnica i ljestvica su za istog igrača govorile različito. Nadimak je javan
+--     ime koje igrač sam bira (f2-temelj ①, popis rezerviranih imena); `visibility` i dalje vlada PROFILOM
+--     (stranica `@handle`), ne imenom na ljestvici. Ništa drugo o igraču ne izlazi (bez `user_id`, bez profila).
 --
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
 --   • Read-only, `stable`, SECURITY DEFINER (tablice su zatvorene, g3), `search_path` zaključan.
 --   • Dostupno i `anon`-u (naslovnicu vidi svatko); van izlaze samo agregati i javni nadimci —
---     nikad `user_id`, ni privatni nadimak, ni ičiji km bez javnog profila.
+--     nikad `user_id` ni ičiji podatak osim nadimka, km i mjesta (isto što pokazuje `game_leaderboard`).
 --   • AI-token odbijen; `mcp_klijent` nema ništa. Predmet ≤ 100 znakova.
 --   • Nema brane učestalosti: anon čita samo agregat dana kroz index-only scan (klijent kešira 5 min).
 --     Ako promet naraste, sljedeći korak je agregat u tablici koju osvježava `game_answer`.
@@ -71,11 +73,9 @@ begin
     'predmet', (select subject_id from odabran),
     'igraca_predmet', (select count(*) from poredak),
     'top', coalesce((select jsonb_agg(jsonb_build_object('mjesto', t.mjesto, 'ime', t.handle, 'km', t.km) order by t.mjesto, t.km desc)
-                       from (select p.mjesto, p.km, pi.handle
-                               from poredak p join public.profile_identity pi on pi.user_id = p.user_id
-                              where pi.visibility = 'public' and pi.handle is not null
-                              order by p.mjesto, p.km desc
-                              limit 3) t), '[]'::jsonb)
+                       from (select t3.mjesto, t3.km, pi.handle
+                               from (select * from poredak order by mjesto, km desc limit 3) t3   -- prvo 3, pa tek onda ime
+                               left join public.profile_identity pi on pi.user_id = t3.user_id) t), '[]'::jsonb)
   ) into v;
   return v;
 end $$;
