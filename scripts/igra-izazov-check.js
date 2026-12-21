@@ -23,7 +23,7 @@
 //   I13 naslovnica (`game_landing`, g3c): anon → 200 i sva polja prava tipa (danas, igraca_danas, predmet, igraca_predmet, top[≤3]);
 //        u serijaliziranom izlazu NEMA `user_id` ni ničeg što liči na uuid; poslije izazova prijavljenog: igraca_danas ≥ 1,
 //        a za p_subject = SID → predmet === SID i igraca_predmet ≥ 1; PRIVATNOST: staging račun nije javan, pa njegov nadimak
-//        dobiva nadimak kroz `set_profile_handle` (ako ga nema; postojeći se ne mijenja), ostaje visibility='private', igra
+//        dobiva PRIVREMEN nadimak service ključem (vraća se u finally — račun dijeli test:authed), ostaje visibility='private', igra
 //        (igraca_predmet ≥ 1) i njegov nadimak NIJE nigdje u izlazu `game_landing` — ni u `top`; nepostojeći p_subject → predmet pada na najigraniji (nije null, igraca_danas > 0);
 //        '' ili 101 znak → 22023. Javni put (visibility='public') se kroz REST ne može postaviti → mjeri ga SQL, ne ova skripta.
 
@@ -304,24 +304,39 @@ async function tocanZa(pitanje) {
     tvrdi(zaS.status === 200 && zaS.b.predmet === SID && zaS.b.igraca_predmet >= 1,
       'I13 p_subject = ' + SID + ' (igran danas) → predmet === ' + SID + ', igraca_predmet ≥ 1', JSON.stringify(zaS.b).slice(0, 160));
     // PRIVATNOST (stvarna): račun MORA imati nadimak (inače bi ga `top` izostavio i zbog `handle is null`), a ostaje `private`.
-    // Postojeći nadimak se NE mijenja; ako ga nema, postavlja se kroz RPC `set_profile_handle` (prvo postavljanje je slobodno).
+    // ⚠️ Račun je ZAJEDNIČKI s `test:authed` (jedan staging račun): nadimak koji ostane ruši profilne authed testove
+    // (21.12.: profile-shelf ⑤ i profile-jezik ③ pali čim je računu ostao nadimak). Zato se nadimak postavlja SAMO
+    // privremeno, service ključem (RPC ga ne zna obrisati i ima 30 dana zabrane promjene), i u `finally` VRAĆA.
     const uid = (JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString()) || {}).sub;
-    let red = await rest('/rest/v1/profile_identity?select=handle,visibility&user_id=eq.' + uid, { method: 'GET' }, jwt);
-    let moj = Array.isArray(red.b) && red.b[0];
-    if (!moj || !moj.handle) {
-      const h = 'igra_' + crypto.randomBytes(4).toString('hex');
-      const sp = await rpc('set_profile_handle', { p_handle: h }, jwt);
-      tvrdi(sp.status === 200, 'I13 priprema: računu postavljen nadimak ' + h + ' (set_profile_handle)', JSON.stringify(sp.b).slice(0, 120));
-      red = await rest('/rest/v1/profile_identity?select=handle,visibility&user_id=eq.' + uid, { method: 'GET' }, jwt);
-      moj = Array.isArray(red.b) && red.b[0];
+    const SERVIS = env.STAGING_SUPABASE_SERVICE_KEY;
+    const servis = (put, opt) => fetch(URL + put, Object.assign({}, opt, {
+      headers: { apikey: SERVIS, Authorization: 'Bearer ' + SERVIS, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    })).then(async (r) => ({ status: r.status, b: await r.json().catch(() => null) }));
+    if (!SERVIS) {
+      console.log('  ⏭️  I13 PRIVATNOST preskočena: nema STAGING_SUPABASE_SERVICE_KEY (nadimak se ne smije ostaviti na zajedničkom računu)');
+    } else {
+      const prije = await servis('/rest/v1/profile_identity?select=handle,handle_changed_at,visibility&user_id=eq.' + uid, { method: 'GET' });
+      const staro = Array.isArray(prije.b) && prije.b[0];
+      const nadimak = (staro && staro.handle) || ('igra_' + crypto.randomBytes(4).toString('hex'));
+      try {
+        if (!staro || !staro.handle) {
+          const up = await servis('/rest/v1/profile_identity?user_id=eq.' + uid, { method: 'PATCH', body: JSON.stringify({ handle: nadimak }) });
+          tvrdi(up.status === 200 && Array.isArray(up.b) && up.b.length === 1, 'I13 priprema: privremeni nadimak ' + nadimak, JSON.stringify(up.b).slice(0, 120));
+        }
+        tvrdi(!staro || staro.visibility === 'private', 'I13 priprema: račun je visibility = private', JSON.stringify(staro));
+        const zaPriv = await rpc('game_landing', { p_subject: SID });
+        const sviTop = [].concat(A.top, zaPriv.b.top);
+        tvrdi(zaPriv.b.igraca_predmet >= 1 && !JSON.stringify([an.b, zaPriv.b]).includes(nadimak) && !sviTop.some((x) => x.ime === nadimak),
+          'I13 PRIVATNOST: privatni račun s nadimkom „' + nadimak + '" je igrao (igraca_predmet ≥ 1), a NIJE u `top` ni igdje u izlazu',
+          JSON.stringify(zaPriv.b).slice(0, 200));
+      } finally {
+        if (!staro || !staro.handle) {
+          const vr = await servis('/rest/v1/profile_identity?user_id=eq.' + uid, { method: 'PATCH',
+            body: JSON.stringify({ handle: null, handle_changed_at: staro ? staro.handle_changed_at : null }) });
+          tvrdi(vr.status === 200, 'I13 pospremanje: nadimak vraćen na prazno (račun kakav je bio)', JSON.stringify(vr.b).slice(0, 120));
+        }
+      }
     }
-    const nadimak = moj && moj.handle;
-    tvrdi(!!nadimak && moj.visibility === 'private', 'I13 priprema: račun ima nadimak i visibility = private', JSON.stringify(moj));
-    const zaPriv = await rpc('game_landing', { p_subject: SID });
-    const sviTop = [].concat(A.top, zaPriv.b.top);
-    tvrdi(nadimak && zaPriv.b.igraca_predmet >= 1 && !JSON.stringify([an.b, zaPriv.b]).includes(nadimak) && !sviTop.some((x) => x.ime === nadimak),
-      'I13 PRIVATNOST: privatni račun s nadimkom „' + nadimak + '" je igrao (igraca_predmet ≥ 1), a NIJE u `top` ni igdje u izlazu',
-      JSON.stringify(zaPriv.b).slice(0, 200));
     const nepL = await rpc('game_landing', { p_subject: 'nema-takvog-predmeta' });
     tvrdi(nepL.status === 200 && typeof nepL.b.predmet === 'string' && nepL.b.predmet !== 'nema-takvog-predmeta' && nepL.b.igraca_danas >= 1,
       'I13 nepostojeći p_subject → predmet pada na najigraniji dana (nije null)', JSON.stringify(nepL.b).slice(0, 160));
