@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-21 — DOCS › CLAUDE.md: tim je Leon + Simon (grana `docs/claude-md-simon`)
+
+- Zaglavlje više ne tvrdi „jedan suradnik": Simon Seifert je suosnivač od 16.12. (write na repo, Developer u Supabase orgu); push na `main` i dalje traži Leonov OK.
+- Stavka o otkazanom content-suradniku skraćena (ponavljala je zaglavlje) → CLAUDE.md ostaje ispod budžeta `check:docs` bez dizanja praga.
+
+---
+
 ## 2026-12-20 — STUDIO › nacrt preživi reload i otvara se u uređivanju (grana `fix/nacrt-reload`, issue #33)
 
 - Uzrok: nacrt živi samo u localStorageu, a `loadNode` je čitao samo `node_content` → `_draftMode=false` → „Ova skripta još nema sadržaja"; nacrt se vraćao tek klikom na Uredi.

@@ -3,13 +3,14 @@
 > Ovaj fajl se učitava SVAKU sesiju. **Drži ga sažetim — samo TRENUTNO stanje, pravila i pointeri.**
 > Povijest milestone-a: `docs/records/HISTORY.md` · stanje predmeta: `docs/subjects/README.md` · dnevnik: `docs/records/PROGRESS.md`.
 
-> **👤 Repo ima JEDNOG suradnika: Leona.** Content-suradnik je otkazan 2026-09-04 → **role-router je
-> ukinut**, `git config user.name` se više ne provjerava. Povijest tog modela: `docs/archive/TEAM.md`,
-> ADR-023 (otkazan). HR predmeti koje je proizveo **ostaju na produkciji**.
+> **👥 Tim: Leon + Simon Seifert** (GitHub `simonseifert`, **suosnivač od 2026-12-16**). Simon je član tima,
+> ne vanjski doprinositelj: write na repo, Developer u Supabase orgu; njegove aplikacije smiju se prijavljivati
+> Sokrat računom (#59). **Push na `main` i deploy i dalje traže Leonov izričit OK** (pravilo #2).
+> Content-suradnik je otkazan 2026-09-04 → role-router ukinut (`docs/archive/TEAM.md`, ADR-023).
 
 ## Što je projekt
 Interaktivna platforma za učenje (flashcards / quiz / fill / learn + interaktivne vježbe). Live: **www.sokratstudy.com**.
-Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-platforma za SVE** (bilo koji student / škola / sveučilište, bilo koji sadržaj) — **FMTU je samo odskočna daska.** Kasnije: AI tutor + natjecanje. Vlasnik/jedini autor: **Leon Kreso**. Vizualni stil: **„čisto i bogato"**; zadana tema je **svijetla** (§7.3).
+Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-platforma za SVE** (bilo koji student / škola / sveučilište, bilo koji sadržaj) — **FMTU je samo odskočna daska.** Kasnije: AI tutor + natjecanje. Vlasnik: **Leon Kreso**; suosnivač: **Simon Seifert**. Vizualni stil: **„čisto i bogato"**; zadana tema je **svijetla** (§7.3).
 
 ## Stack
 - Frontend: **statički, vanilla JS, BEZ build-koraka/frameworka** (biblioteke preko CDN-a/vendorane su OK). Hosting: **Vercel** (git push na `main` = produkcijski deploy; grane = preview).
@@ -249,10 +250,8 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 - **⏸️ KARTICE parkirane** (Leon 08.09.): `feat/tinder-kadar` se ne otvara bez njegove riječi (CI ondje crven); BUG-045/046 → samo cherry-pick.
 - **⏳ Grane izvan `main`-a:** zna ih `git branch --no-merged main`, ne ova datoteka. ⚠️ Grana zna
   izgledati kao platformski zahvat a nositi samo `?v=` tokene → *uzmi `main`, pa `npm run bump`*.
-- **⚰️ Content-suradnik OTKAZAN 2026-09-04** (Leon) — role-router ukinut, `docs/archive/TEAM.md` je
-  povijest, ADR-023 nosi pečat. **Gradivo ostaje** i živo je. **S4+S5** (kvantitativni HR
-  predmeti s vježbama) izgradili smo mi 27.–29.09.; stanje po predmetu: `docs/subjects/README.md`.
-  `content-review` agent i dalje vrijedi za bilo koji content-zahvat. [[content-model-standard]]
+- **⚰️ Gradivo otkazanog content-suradnika ostaje živo** (vidi zaglavlje); S4+S5 izgradili smo mi
+  27.–29.09. (`docs/subjects/README.md`); `content-review` agent vrijedi za svaki content-zahvat. [[content-model-standard]]
 - **HR-ekspanzija:** HR 1. god × 3 smjera FMTU dijele vezne predmete (ADR-022). Kad HR program
   bude potpun → **HR u Supabase** (`migrate-content.js`). [[hrv-program]]
 - **PAUZIRANO za nas:** 3. godina · novi EN sadržaj (ADR-018: student uploada PODATKE, nikad KOD).
