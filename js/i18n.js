@@ -1167,6 +1167,8 @@
     'igra.newBest': { en: 'New personal best!', hr: 'Novi osobni rekord!' },
     'igra.bestWas': { en: 'Your best: {km} km.', hr: 'Tvoj rekord: {km} km.' },
     'igra.replay': { en: 'Replay the trip', hr: 'Ponovi put' },
+    'igra.endFlashcards': { en: 'Review flashcards', hr: 'Ponovi kartice' },
+    'igra.endQuiz': { en: 'Take the quiz', hr: 'Riješi kviz' },
     'igra.again': { en: 'Play again', hr: 'Igraj ponovno' },
     // ŠKOLA › VJEŽBAJ (osnovna škola, bez računa). Sadržaj zadataka dolazi iz motora (hrvatski); ovdje je samo sučelje.
     'skola.title': { en: 'School', hr: 'Škola' },

@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/0: veza s kraja igre u kartice/kviz
+
+- Ekran kraja (gost i prijavljeni, izazov i vježba) ima `div.igra-u-gradivo` s dva pravila `<a class="igra-u-gradivo-veza" data-mod="flashcards|quiz">` (href `#/subject/<sid>/<lekcija>/<mod>`), ispod reda `igra-gumbi`. Klik: `metrika('igra_u_gradivo', {predmet, odakle:'kraj', mod})` jednom, pa `navigateTo('study')`.
+- Lekcija: ona s najviše promašaja u igri (pitanja bazena sad nose `lekcija`); inače `final`/prva iz kataloga; neodrediva = veza se ne crta. Izbor lekcija izvučen u `izvorLekcija()` (dijele ga bazen, „Moj napredak" i kraj) — nema kopije.
+- i18n `igra.endFlashcards`/`igra.endQuiz`; CSS u `css/igra.css`; komentar događaja u `js/consent.js` (GA ponašanje netaknuto).
+
 ## 2026-12-22 — IGRA faza 3, cigla 3/5b: top 3 naslovnice s imenima po pravilu ljestvice
 
 - **Leonove odluke 22.12.:** 3/7 (PROD SQL + merge) **ne još** · top 3 naslovnice **imena odmah** · gosti/pejsmejker na ljestvici **kasnije** · veza s kraja igre u kartice/kviz **da** (cigla 4/0) · cigle faze 4 (4/0–4/6) **OK**, dijeljenje rezultata (4/5) **kroz Edge Function**.

@@ -176,7 +176,7 @@
     /**
      * Dogadaji igre (js/igra.js, samo brojke/kratki kodovi — NIKAD tekst pitanja ni nadimak):
      *   igra_start {predmet, izazov 1|0} · igra_kraj {predmet, izazov, km, pitanja, tocnih, mjesto (stanica), prijavljen 1|0} ·
-     *   igra_ponovi_put {predmet} · igra_u_gradivo {predmet, odakle:'napredak'} · igra_prijava_s_kraja {predmet}.
+     *   igra_ponovi_put {predmet} · igra_u_gradivo {predmet, odakle:'napredak'|'kraj', mod:'flashcards'|'quiz' (samo s kraja)} · igra_prijava_s_kraja {predmet}.
      *   Zasto: koliko se igara pokrece/zavrsava, tko ponavlja, tko iz igre ide u gradivo, koliko gostiju klikne prijavu.
      *
      * Jedini nas put do GA4 dogadaja. Bez pristanka je TIH — ne salje, ne zapisuje, ne javlja

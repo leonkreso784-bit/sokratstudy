@@ -315,3 +315,60 @@ test('nastavak prije prvog odgovora (broj 0): i dalje 0× igra_start', async ({ 
   expect(await broj(page, 'igra_start'), 'start je već poslan pri prvom otvaranju').toHaveLength(0);
   expect(await broj(page, 'igra_kraj')).toHaveLength(1);
 });
+
+// ── kraj igre → kartice / kviz predmeta (cigla 4/0) ──────────────────────────────────────────────
+// Kriterij: s ekrana kraja jednim dodirom u KARTICE ili KVIZ tog predmeta; uz pristanak
+// `igra_u_gradivo{predmet, odakle:'kraj', mod}` TOČNO 1× po kliku. te2 ima `final` → lekcija je `final`.
+const MODOVI = [
+  { mod: 'flashcards', sekcija: '#flashcards', drugi: '#quiz' },
+  { mod: 'quiz', sekcija: '#quiz', drugi: '#flashcards' }
+];
+
+/** Klik na vezu moda s ekrana kraja; tvrdi href, hash rute, otvorenu study-stranicu u tom modu i točno 1 događaj. */
+async function kliknuVezuKraja(page, { mod, sekcija, drugi }) {
+  const veza = page.locator('.igra-ploca--kraj .igra-u-gradivo a.igra-u-gradivo-veza[data-mod="' + mod + '"]');
+  await expect(veza).toBeVisible();
+  await expect(veza).toHaveAttribute('href', '#/subject/' + SID + '/final/' + mod);
+  expect(await broj(page, 'igra_u_gradivo'), 'prije klika ništa').toHaveLength(0);
+  await veza.click();
+  await expect(page).toHaveURL(new RegExp('#/subject/' + SID + '/final/' + mod + '$'));
+  await expect(page.locator('#study-page')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(sekcija)).toBeVisible({ timeout: 30000 });   // otvoren u TOM modu
+  await expect(page.locator(drugi)).toBeHidden();
+  await expect.poll(async () => (await broj(page, 'igra_u_gradivo')).length).toBe(1);
+  expect((await broj(page, 'igra_u_gradivo'))[0].params).toEqual({ predmet: SID, odakle: 'kraj', mod });
+}
+
+for (const m of MODOVI) {
+  test('kraj lokalne igre (gost): veza „' + m.mod + '" otvara gradivo i šalje igra_u_gradivo{kraj} 1×; privatnost', async ({ page }) => {
+    test.setTimeout(90000);
+    await pripremi(page, 'granted');
+    const vidjeno = await odigrajDoKraja(page);
+    await kliknuVezuKraja(page, m);
+    const sve = JSON.stringify(await igraDogadaji(page));
+    expect(sve).not.toContain(NADIMAK);
+    for (const tekst of vidjeno) {
+      if (tekst.trim().length < 4) continue;
+      expect(sve, 'param ne smije sadržavati: ' + tekst.slice(0, 40)).not.toContain(JSON.stringify(tekst).slice(1, -1));
+    }
+    expect(await broj(page, 'igra_u_gradivo'), 'i dalje točno jedan').toHaveLength(1);
+  });
+
+  test('kraj serverskog izazova (lažni server): veza „' + m.mod + '" šalje igra_u_gradivo{kraj} 1×', async ({ page }) => {
+    test.setTimeout(60000);
+    await gostDoKraja(page, 'Lažno pitanje za mjerenje?');
+    await kliknuVezuKraja(page, m);
+    expect(await broj(page, 'igra_u_gradivo')).toHaveLength(1);
+  });
+}
+
+test('bez pristanka: klik na vezu s kraja otvara gradivo, ali ne šalje igra_u_gradivo', async ({ page }) => {
+  test.setTimeout(90000);
+  await pripremi(page, 'denied');
+  await odigrajDoKraja(page);
+  await page.locator('.igra-u-gradivo-veza[data-mod="quiz"]').click();
+  await expect(page).toHaveURL(new RegExp('#/subject/' + SID + '/final/quiz$'));
+  await expect(page.locator('#quiz')).toBeVisible({ timeout: 30000 });
+  expect(await page.evaluate(() => window.__ga.some((a) => a[0] === 'consent')), 'gtag bilježnica je živa').toBe(true);
+  expect(await igraDogadaji(page)).toEqual([]);
+});

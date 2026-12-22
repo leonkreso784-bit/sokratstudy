@@ -73,19 +73,27 @@
     var par = parseInt(kljuc.slice(-1), 36) % 2;
     return izIspita ? 3 + par : 1 + par;
   }
+  /**
+   * Lekcije iz kojih predmet crpi gradivo: `final` = M1 ⊕ M2 + examPractice (CLAUDE.md) → dovoljan sam;
+   * inače unija. Jedino mjesto te logike (bazen igre, „Moj napredak" i veza s kraja igre).
+   */
+  function izvorLekcija(sid) {
+    var sub = SokratCatalog.getSubject(sid);
+    var lekcije = ((sub && sub.lessons) || []).filter(function (l) { return !SokratCatalog.isLessonComingSoon(sid, l.id); });
+    var fin = lekcije.filter(function (l) { return l.id === 'final'; });
+    return fin.length ? fin : lekcije;
+  }
   function bazenPredmeta(sid) {
     var sub = SokratCatalog.getSubject(sid);
     if (!sub || !window.SokratContent) return Promise.resolve([]);
-    var lekcije = (sub.lessons || []).filter(function (l) { return !SokratCatalog.isLessonComingSoon(sid, l.id); });
-    // `final` = M1 ⊕ M2 + examPractice (CLAUDE.md) → dovoljan sam; inače unija bez dvojnika.
-    var fin = lekcije.filter(function (l) { return l.id === 'final'; });
-    var izvor = fin.length ? fin : lekcije;
+    var izvor = izvorLekcija(sid);
     return Promise.all(izvor.map(function (l) {
-      return Promise.resolve(window.SokratContent.loadLesson(sid, l.id)).catch(function () { return null; });
+      return Promise.resolve(window.SokratContent.loadLesson(sid, l.id)).then(function (d) { return { l: l.id, d: d }; }).catch(function () { return null; });
     })).then(function (podaci) {
       var vidjeno = {}, out = [];
-      podaci.forEach(function (d) {
-        if (!d) return;
+      podaci.forEach(function (pd) {
+        if (!pd || !pd.d) return;
+        var d = pd.d;
         Object.keys(d).forEach(function (kat) {
           var c = d[kat];
           if (!c || typeof c !== 'object' || !Array.isArray(c.quiz)) return;
@@ -95,7 +103,7 @@
             var kljuc = sid + ':' + (q.id || sazetak(q.question));
             if (vidjeno[kljuc]) return;
             vidjeno[kljuc] = true;
-            out.push({ kljuc: kljuc, razina: razina(q, kat === 'examPractice', kljuc), q: q });
+            out.push({ kljuc: kljuc, razina: razina(q, kat === 'examPractice', kljuc), q: q, lekcija: pd.l });
           });
         });
       });
@@ -831,6 +839,8 @@
       lj.addEventListener('click', function () { navigateTo('igra', { subject: igra.sid, ljestvica: true }); });
       pl.appendChild(lj);
     }
+    var uGradivo = crtajUGradivo(lekcijaKraja());
+    if (uGradivo) pl.appendChild(uGradivo);
     if (igra.server && !igra.server.gost) pl.appendChild(napredakVeza());
     var drugi = el('button', 'igra-gumb igra-gumb--tekst', t('igra.otherSubject'));
     drugi.type = 'button';
@@ -838,6 +848,41 @@
     pl.appendChild(drugi);
     putuj(s.km, s.km, pregledZoom(), 1200);
     opet.focus({ preventScroll: true });
+  }
+
+  /** Lekcija za vezu s kraja: ona s najviše promašaja u ovoj igri; inače `final`/prva iz kataloga. null = ne crtaj. */
+  function lekcijaKraja() {
+    var poLekciji = {}, najbolja = null;
+    ((igra.stanje && igra.stanje.povijest) || []).forEach(function (z) {
+      if (!z || z.tocno) return;
+      var p = (igra.bazen || []).filter(function (b) { return b.kljuc === z.kljuc; })[0];
+      if (!p || !p.lekcija) return;
+      poLekciji[p.lekcija] = (poLekciji[p.lekcija] || 0) + 1;
+      if (!najbolja || poLekciji[p.lekcija] > poLekciji[najbolja]) najbolja = p.lekcija;
+    });
+    if (najbolja) return najbolja;
+    var izvor = izvorLekcija(igra.sid);
+    if (izvor.length) return izvor[0].id;   // `final` ako postoji (izvorLekcija ga vraća samog), inače prva
+    return null;
+  }
+
+  /** Kartice / kviz tog predmeta jednim dodirom (pravi href; klik = metrika pa navigacija). */
+  function crtajUGradivo(lekcija) {
+    if (!lekcija) return null;
+    var sid = igra.sid;
+    var w = el('div', 'igra-u-gradivo');
+    [['flashcards', 'igra.endFlashcards'], ['quiz', 'igra.endQuiz']].forEach(function (m) {
+      var a = el('a', 'igra-u-gradivo-veza', t(m[1]));
+      a.dataset.mod = m[0];
+      a.href = '#/subject/' + encodeURIComponent(sid) + '/' + encodeURIComponent(lekcija) + '/' + m[0];
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        metrika('igra_u_gradivo', { predmet: sid, odakle: 'kraj', mod: m[0] });
+        navigateTo('study', { subject: sid, lesson: lekcija, section: m[0] });
+      });
+      w.appendChild(a);
+    });
+    return w;
   }
 
   /** Kraj izazova: prijavljeni vidi svoje mjesto danas, gost gdje BI bio (i kako da ostane). */
@@ -999,10 +1044,7 @@
   function gradivoPoKljucu(sid) {
     var sub = SokratCatalog.getSubject(sid);
     if (!sub || !window.SokratContent || !window.crypto || !crypto.subtle) return Promise.resolve({});
-    var lekcije = (sub.lessons || []).filter(function (l) { return !SokratCatalog.isLessonComingSoon(sid, l.id); });
-    var fin = lekcije.filter(function (l) { return l.id === 'final'; });
-    var izvor = fin.length ? fin : lekcije;
-    return Promise.all(izvor.map(function (l) {
+    return Promise.all(izvorLekcija(sid).map(function (l) {
       return Promise.resolve(window.SokratContent.loadLesson(sid, l.id)).then(function (d) { return { l: l.id, d: d }; }).catch(function () { return null; });
     })).then(function (podaci) {
       var pitanja = [];
