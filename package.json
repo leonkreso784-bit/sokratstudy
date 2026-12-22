@@ -22,6 +22,8 @@
     "test:igra-dvoboj": "node scripts/igra-dvoboj-check.js",
     "test:igra-odrzavanje": "node scripts/igra-odrzavanje-check.js",
     "test:igra-ponoc": "node scripts/igra-ponoc-check.js",
+    "test:igra-pilot": "node scripts/igra-pilot-check.js",
+    "igra:pilot": "node scripts/igra-pilot.js",
     "igra:pocetni": "node scripts/igra-pocetni-igraci.js",
     "test:delete-account": "node scripts/delete-account-check.js",
     "mcp:brava": "node scripts/mcp-brava-check.js",
