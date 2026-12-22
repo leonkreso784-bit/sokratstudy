@@ -220,6 +220,7 @@ button.igra-predmet { width: 100%; font: inherit; text-align: left; cursor: poin
 .igra-dvoboj-link { margin: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 13px; color: var(--color-ink-2); }
 .igra-dvoboj-pozvan, .igra-dvoboj-nastavak, .igra-dvoboj-ishod { display: flex; flex-direction: column; gap: 12px; }
 .igra-dvoboj-poruka:empty { margin: 0; min-height: 0; }
+.igra-dvoboj-izazov-tekst { overflow-wrap: anywhere; }   /* nadimak do 20 znakova bez razmaka (npr. „WWWW…") ne smije gurnuti 320 px (CI 22.12., Linux fontovi) */
 .igra-dvoboj-ishod-naslov { margin: 0; font-size: 28px; line-height: 1.15; color: var(--color-ink-0); }
 .igra-dvoboj-igrac { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; border-radius: var(--radius-md);
   background: var(--color-surface-1); border: 1px solid var(--color-line); }
