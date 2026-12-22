@@ -50,12 +50,15 @@ begin
      where user_id = v_uid and (p_subject is null or subject_id = p_subject)
   ),
   predmeti as (
-    select subject_id, max(km)::int as rekord, count(*)::int as igara, max(dan) as zadnja
+    select subject_id, max(km)::int as rekord, count(*)::int as igara,
+           max((pocetak at time zone 'Europe/Zagreb')::date) as zadnja
       from moje group by subject_id
   ),
   dani as (
-    -- niz se broji preko SVIH predmeta, i kad je zatraženo samo jedan
-    select distinct dan from public.game_runs where user_id = v_uid
+    -- niz se broji preko SVIH predmeta, i kad je zatraženo samo jedan. Dan = kad je STVARNO igrano (HR), ne
+    -- `dan` popisa pitanja: dvoboj (g4b) igra na popisu izazivačevog dana, pa bi stari `dan` popunio rupu u nizu
+    -- (recenzija 4/3, 22.12.). Za obične runove je isto (`dan` = `_igra_dan()` pri startu).
+    select distinct (pocetak at time zone 'Europe/Zagreb')::date as dan from public.game_runs where user_id = v_uid
   ),
   otoci as (
     select dan, dan - (row_number() over (order by dan))::int as grupa from dani

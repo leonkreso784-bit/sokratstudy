@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/3: dvoboj na isti set (SQL, STAGING)
+
+- `supabase/g4b-igra-dvoboj.sql`: izazov iz SVOG izazova dana (ne vježbe) → link; protivnik (prvi prijavljeni) igra run s istim `dan` (isti bazen i poredak, isto prvo pitanje); ishod tek kad oba završe, samo sudionicima; rok 7 dana; 20 dnevno; napušten run (> 1 h) se zaključa pri prvom čitanju ishoda. Protivnikov run ne broji za ljestvicu.
+- Recenzija: km otkriveni pa igra dalje (→ zaključavanje), niz dana kroz stari `dan` (→ `g3b` broji dan STVARNE igre po `pocetak`), branje najboljeg runa (→ samo izazov dana), indeksi FK-ova. Test našao `nastavljen: null` (→ boolean).
+- Provjera: `npm run test:igra-dvoboj` 82/82 (⏭️ D10: granica 20/dan nije mjerena), `test:igra-izazov` 52/52 poslije izmjene g3b; obrnuta provjera 5 tvrdnji.
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/2: klijent lige
 
 - **4/2** `js/igra.js` (odjeljak 6 „LIGE"), `js/navigation.js`, `css/igra.css`, `js/i18n.js` (HR+EN). Rute `#/igra/lige` (moje lige · osnuj · uđi kodom) i `#/igra/liga/<KOD>` (ljestvica Danas · Ovaj tjedan · Svih vremena, podijeli, izađi, vlasnik izbacuje). Član lige odmah vidi ljestvicu (bez `join`); nečlan dobiva gumb za ulazak, `ok:false` → poruka po razlogu. Gost vidi poziv na prijavu i NE zove bazu. Ime lige ne postoji (nema slobodnog teksta): „predmet · kod". Poveznica `a.igra-lige-ulaz` na izboru predmeta i u „Moj napredak". Bez SQL-a, bez GA4 (to je 4/6).
