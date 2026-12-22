@@ -214,7 +214,7 @@ function navigateTo(page, data = {}) {
             document.getElementById('igra-page').classList.add('active');
             closeSidebar();
             SokratLoad.paket('igra')
-                .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject, !!data.ljestvica, !!data.napredak, { lige: !!data.lige, liga: data.liga || null }); })
+                .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject, !!data.ljestvica, !!data.napredak, { lige: !!data.lige, liga: data.liga || null, dvoboj: data.dvoboj || null }); })
                 .catch(pakerPao);
             break;
         case 'skola':
@@ -312,6 +312,7 @@ function routeFor(page, data) {
         case 'igra':      if (d.napredak) return '#/igra/napredak';
                       if (d.lige) return '#/igra/lige';
                       if (d.liga) return '#/igra/liga/' + enc(String(d.liga).toUpperCase());
+                      if (d.dvoboj) return '#/igra/dvoboj/' + enc(String(d.dvoboj));
                       return d.subject ? '#/igra/' + enc(d.subject) + (d.ljestvica ? '/ljestvica' : '') : '#/igra';
         case 'skola':     return d.grade ? (d.slug ? '#/skola/' + enc(d.grade) + '/' + enc(d.slug) : '#/skola/' + enc(d.grade)) : '#/skola';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
@@ -343,6 +344,7 @@ function parseRoute(hash) {
     }
     if (parts[0] === 'igra' && parts.length === 2 && (parts[1] === 'lige' || parts[1] === 'liga')) return { page: 'igra', data: { lige: true } };
     if (parts[0] === 'igra' && parts.length === 3 && parts[1] === 'liga') return { page: 'igra', data: { liga: String(parts[2]).toUpperCase() } };
+    if (parts[0] === 'igra' && parts.length === 3 && parts[1] === 'dvoboj') return { page: 'igra', data: { dvoboj: String(parts[2]) } };
     if (parts[0] === 'igra' && parts.length === 2 && parts[1] === 'napredak') return { page: 'igra', data: { napredak: true } };
     if (parts[0] === 'igra' && parts.length <= 2) return { page: 'igra', data: parts[1] ? { subject: parts[1] } : {} };
     if (parts[0] === 'igra' && parts.length === 3 && parts[2] === 'ljestvica') return { page: 'igra', data: { subject: parts[1], ljestvica: true } };

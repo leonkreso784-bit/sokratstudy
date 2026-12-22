@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/4: klijent dvoboja
+
+- `js/igra.js` (odjeljak 7): ruta `#/igra/dvoboj/<uuid>` (neispravan uuid = poruka, nula RPC; gost = poziv na prijavu, nula `game_duel*`); stanja iz `game_duel_view` (poziv + prihvati · zauzet · isteklo · čeka · protivnik igra · nastavi · ishod). Utrke kao u ligama (`ligeSeq`), dvoklik na prihvati/nastavi = jedan poziv.
+- Igra postojećeg runa: `zapocni(sid, dv)` (bez kopije logike igre); kraj dvoboja bez mjesta dana i bez „Igraj ponovno", s vezom na ishod, rekord vježbe se ne dira. Kraj izazova dana (prijavljen): `Izazovi kolegu` → link + dijeli. „Moj napredak": sekcija `.igra-dvoboji` iz `game_my_duels`.
+- `js/navigation.js` (ruta), `js/i18n.js` (HR+EN `igra.duel*`), `css/igra.css`. Nije rađeno: GA4 (4/6), slika rezultata (4/5), tests/ (tester).
+- Recenzija 4/4: (1) protivnik bez drugih igara vidi dvoboje (prazno stanje se provjerava i po dvobojima), (2) `game_my_duels` najviše 2,5 s čekanja, (3) ako karta ne stigne poslije prihvata, `Nastavi` ponovno zove accept.
+- Provjera: `npm run preflight` izlaz 0. Playwright specove vrti tester.
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/3: dvoboj na isti set (SQL, STAGING)
 
 - `supabase/g4b-igra-dvoboj.sql`: izazov iz SVOG izazova dana (ne vježbe) → link; protivnik (prvi prijavljeni) igra run s istim `dan` (isti bazen i poredak, isto prvo pitanje); ishod tek kad oba završe, samo sudionicima; rok 7 dana; 20 dnevno; napušten run (> 1 h) se zaključa pri prvom čitanju ishoda. Protivnikov run ne broji za ljestvicu.

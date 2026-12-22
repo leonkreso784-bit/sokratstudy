@@ -48,6 +48,8 @@ async function otvori(browser, baseURL, stanje, opts) {
       if (stanje.odgovor === 500) return route.fulfill({ status: 500, headers: cors, contentType: 'application/json', body: '{"message":"boom"}' });
       return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(stanje.odgovor) });
     }
+    // 4/4: „Moj napredak" čita i dvoboje (read-only) — lažno prazan popis; sve ostalo `game_` i dalje se blokira
+    if (u.pathname === '/rest/v1/rpc/game_my_duels') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '[]' });
     if (u.pathname.indexOf('/rest/v1/rpc/game_') === 0) { stanje.ostaliGame.push(r.url()); return route.abort(); }
     return route.fulfill({ status: 404, headers: cors, contentType: 'application/json', body: '{}' });
   });
