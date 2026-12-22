@@ -109,6 +109,16 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Brane: `connect-ai.test.js` (PROD adresa == očekivanje u `check-edge-functions`, hero ulaz kroz paket) · `landing.spec`
   (klik → prozor s PROD adresom, modul nije učitan prije klika). Anketa 17.11.: i Claudeov imenik + video vodič (slijede).
 
+## 2026-12-23 (OPUS) — 🚀 **IGRA faze 2–4: težina · dnevni izazov · ljestvice · lige · dvoboji · kartica rezultata** — PR #74, `main` = `c44b8088`, token `20261222181205`
+
+Baza igre na PROD-u od 22.12. (8 migracija, PROD == STAGING po tijelu funkcija, tablicama, indeksima i cronu; 20 početnih igrača, ADR-051). Ovaj merge isporučuje klijent:
+- **Faza 2:** odgovori u bazu, težina iz udjela točnih.
+- **Faza 3:** dnevni izazov koji vodi server · ljestvica predmeta (dan/tjedan/sve) · `#/igra/napredak` · živa kartica igre s top 3 na naslovnici · GA4 događaji.
+- **Faza 4:** s kraja igre u kartice i kviz · lige s kodom (`#/igra/lige`, `#/igra/liga/<KOD>`) · dvoboj na isti set (`#/igra/dvoboj/<id>`) · kartica rezultata (PNG 1080×1350, Web Share, rezerva preuzimanjem) · GA4 za lige, dvoboje i dijeljenje.
+- **Privatnost (HR/EN):** što igra čuva za gosta i prijavljenog, nadimak, lige, dvoboji, brisanje.
+- CI: četvrti Playwright shard. Merge kroz admin-bypass pravila „1 review" (kao #71–#73).
+- Provjereno poslije mergea: Vercel produkcija READY, živi token == commit, `privacy.html` nosi odjeljak igre; cron na PROD-u: `igra-pocetni` (21:07, 22:07 UTC) i `igra-odrzavanje-22/23` (22:01, 23:01 UTC) uspješni.
+
 ## 2026-12-20 (OPUS) — 🚀 **PLATFORMA · ROKOVI · ŠKOLA · JEZICI + BACK U KVIZU + PRIJEVOD EDITORA** — PR #62–#70, `main` = `3336eb18`, token `20261220011237`
 
 Isporučeno 19.–20.12. (svaki merge: CI zelen, Vercel deploy uspješan, produkcija bez JS grešaka na naslovnici, Školi, Rokovima i igri):
