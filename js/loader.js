@@ -115,7 +115,8 @@
             { src: KATEX_AUTORENDER_SRC, sri: KATEX_AUTORENDER_SRI, neobavezno: true },
             'js/math.js',
             'js/igra-jezgra.js',
-            'js/igra.js'
+            'js/igra.js',
+            'js/igra-kartica.js'
         ]
     };
 

@@ -270,6 +270,10 @@ test('nesudionik: ime + predmet + prihvati; DVOKLIK = jedan accept; igra na acce
   await expect(page.locator('.igra-mjesto-dana')).toHaveCount(0);
   await expect(page.locator('.igra-ploca--kraj .igra-gumb', { hasText: 'Igraj ponovno' })).toHaveCount(0);
   await expect(page.locator('button.igra-dvoboj-izazovi')).toHaveCount(0);
+  // 4/5 × 4/4: kartica rezultata odala bi km protivniku prije njegove igre — u dvoboju je nema
+  // (prvo: modul kartice je STIGAO, inače bi „nema gumba" prošlo i bez provjere u kodu)
+  expect(await page.evaluate(() => typeof window.SokratIgraKartica), 'modul kartice je učitan').toBe('object');
+  await expect(page.locator('.igra-ploca--kraj .igra-podijeli-rezultat'), 'kraj dvoboja nema „Podijeli rezultat"').toHaveCount(0);
   expect(poziv(st, 'game_duel_create')).toHaveLength(0);
   expect(drugiGame(st)).toEqual([]);
   expect(st.pageerrors).toEqual([]);

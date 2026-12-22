@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4: spoj 4/5 u fazu (kartica × dvoboj)
+
+- Recenzija 4/5, nalaz #1: kraj DVOBOJA nudio je „Podijeli rezultat" — prvi koji završi poslao bi km protivniku prije njegove igre (4/4 ih skriva dok oba ne završe). Popravak u spoju: `zavrsi()` u dvoboju ne crta karticu (`js/igra.js`). Test u `tests/igra-dvoboj.spec.js` (nesudionik do kraja): modul kartice JE učitan, a gumba nema; obrnuta provjera bez uvjeta pada.
+- Konflikti spoja: ~80 datoteka samo `?v=` tokeni (provjereno skriptom da se hunkovi razlikuju jedino u tokenu) → `npm run bump`; PROGRESS oba unosa.
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/6 (prvi dio): GA4 lige i dvoboji
 
 - `js/igra.js` (odjeljci 6 i 7) šalje kroz `SokratMetrika.dogadaj` (gate u `consent.js` nedirnut; tamo samo popis u komentaru): `igra_liga_osnovana|ulaz|izlaz|izbacen_clan {predmet}`, `igra_liga_ulaz_neuspjeh {razlog: nema|izbacen|puna|tvoja_granica|ostalo}`, `igra_dvoboj_stvoren|prihvacen {predmet}`, `igra_dvoboj_otvoren {predmet, uloga}`, `igra_dvoboj_kraj {predmet, ishod: pobjeda|poraz|nerijeseno}`. Parametri nikad ne nose kod lige, id dvoboja ni nadimak. Liga i dvoboj okidaju tek po uspjehu RPC-a (izlaz/izbacivanje poslije potvrde); `otvoren` i `kraj` jednom po dvoboju u učitavanju stranice (`dvobojVidjeno`), pa ponovno crtanje i popstate+hashchange ne udvostručuju.
@@ -25,6 +30,14 @@ testirano, što slijedi.
 - Recenzija 4/4: (1) protivnik bez drugih igara vidi dvoboje (prazno stanje se provjerava i po dvobojima), (2) `game_my_duels` najviše 2,5 s čekanja, (3) ako karta ne stigne poslije prihvata, `Nastavi` ponovno zove accept.
 - Provjera: `npm run preflight` izlaz 0. Playwright specove vrti tester.
 
+## 2026-12-22 — IGRA faza 4, cigla 4/5: dijeljenje rezultata kao slike
+
+- `js/igra-kartica.js` (`SokratIgraKartica.nacrtaj/podijeli`): canvas 1080×1350 u AKTIVNOJ temi (tokeni iz :root; zasebna svijetla paleta bila bi kopija boja), obala + ruta + točka iz `karta.json` (položaj kroz `SokratIgra.polozaj`), tekst kroz `fillText` s „…" po širini. Web Share s datotekom; bez njega preuzimanje + link u međuspremnik. Bez poslužitelja i vanjskih zahtjeva.
+- Kuka u `zavrsi()`: samo `crtajPodijeli()` + gumb `.igra-podijeli-rezultat`; slika se crta unaprijed da klik ostane unutar geste. Paket `igra` u `loader.js`.
+- `@handle` na kartici: kartica ga crta samo ako joj `p.ime` stigne, a `zavrsi()` u `js/igra.js` šalje `ime: null` → **danas kartica nikad nema handlea**. Čitanje `profile_identity` NIJE napravljeno (nije u opsegu 4/5; ako se želi, zasebna cigla). Bez SQL-a.
+- Rezerva Web Sharea: greška iz `navigator.share` koja nije `AbortError` pada na preuzimanje + kopiranje linka; `AbortError` = tišina.
+
+---
 
 ## 2026-12-22 — IGRA faza 4, cigla 4/3: dvoboj na isti set (SQL, STAGING)
 

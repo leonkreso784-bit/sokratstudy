@@ -158,7 +158,12 @@
   var kamera = { x: 0, y: 0, zoom: ZOOM_PRATI, km: 0 };
   var raf = 0;
 
-  function ocisti() { cancelAnimationFrame(raf); if (igra && igra.tajmer) clearTimeout(igra.tajmer); }
+  function ocisti() {
+    cancelAnimationFrame(raf);
+    if (igra && igra.tajmer) clearTimeout(igra.tajmer);
+    var K = window.SokratIgraKartica;
+    if (K && K.oslobodi) K.oslobodi();   // blob URL kartice s prošlog kraja ne ostaje živ
+  }
 
   // ── 1) IZBOR PREDMETA ──────────────────────────────────────────────────────────────────────
   var izbor = { fakultet: null, program: null, godina: null, preskocen: false };
@@ -871,6 +876,9 @@
       lj.addEventListener('click', function () { navigateTo('igra', { subject: igra.sid, ljestvica: true }); });
       pl.appendChild(lj);
     }
+    // dvoboj: km se ne pokazuju dok oba ne završe (4/4) — kartica bi ih odala protivniku prije njegove igre
+    var dijeli = igra.dvoboj ? null : crtajPodijeli(cilj, o, km);
+    if (dijeli) pl.appendChild(dijeli);
     var uGradivo = crtajUGradivo(lekcijaKraja());
     if (uGradivo) pl.appendChild(uGradivo);
     if (igra.server && !igra.server.gost) pl.appendChild(napredakVeza());
@@ -880,6 +888,31 @@
     pl.appendChild(drugi);
     putuj(s.km, s.km, pregledZoom(), 1200);
     (igra.dvoboj ? pl.querySelector('.igra-dvoboj-ishod-veza') : opet).focus({ preventScroll: true });
+  }
+
+  /** Gumb „Podijeli rezultat" (slika iz `js/igra-kartica.js`); null ako modul nije stigao. */
+  function crtajPodijeli(cilj, o, km) {
+    var K = window.SokratIgraKartica;
+    if (!K) return null;
+    var s = igra.stanje;
+    var podaci = { predmetId: igra.sid, predmetIme: SokratCatalog.getSubject(igra.sid).name, km: s.km,
+      stanica: cilj && s.km >= cilj.km ? cilj.ime : o.ovdje.ime, cilj: !!(cilj && s.km >= cilj.km),
+      tocnih: s.tocnih, pitanja: s.broj, ime: null, izazov: !!izazovBroj(), karta: karta };   // ime: null — kartica crta `p.ime` samo ako stigne; nadimak se ovdje (još) ne prosljeđuje
+    var w = el('div', 'igra-podijeli');
+    var b = el('button', 'igra-gumb igra-gumb--drugi igra-podijeli-rezultat', t('igra.shareResult'));
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      b.disabled = true;
+      K.podijeli(podaci, w).then(function () { b.disabled = false; }, function () { b.disabled = false; });
+    });
+    w.appendChild(b);
+    // gotova slika = dijeljenje unutar geste; crta se u mirovanju da ne trza let od 1,2 s. Klik prije toga crta odmah
+    // (`nacrtaj` je keširan po podacima pa se ne crta dvaput); napuštena ploča ne crta ništa.
+    function unaprijed() { if (w.isConnected) K.nacrtaj(podaci).catch(function () { /* greška se pokaže tek na klik */ }); }
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(unaprijed, { timeout: 2500 });
+    else setTimeout(unaprijed, 1300);
+    return w;
   }
 
   /** Lekcija za vezu s kraja: ona s najviše promašaja u ovoj igri; inače `final`/prva iz kataloga. null = ne crtaj. */

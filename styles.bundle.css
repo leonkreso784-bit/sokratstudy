@@ -11735,6 +11735,25 @@ button.igra-predmet {
   color: var(--color-ink-0);
   font-weight: 600;
 }
+.igra-podijeli {
+  display: grid;
+  gap: 8px;
+}
+.igra-podijeli .igra-gumb:disabled {
+  opacity: .6;
+  cursor: default;
+}
+.igra-kartica-poruka {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-ink-1);
+}
+.igra-kartica-preuzmi {
+  color: var(--color-brand-ink);
+  font-weight: 600;
+  font-size: 14px;
+}
 .igra-izvor {
   position: absolute;
   right: 6px;
