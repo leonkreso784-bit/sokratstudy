@@ -77,6 +77,7 @@ create table if not exists public.game_league_bans (
   kad       timestamptz not null default now(),
   primary key (league_id, user_id)
 );
+create index if not exists game_league_bans_user_idx on public.game_league_bans (user_id);   -- cascade pri brisanju računa
 drop index if exists public.game_league_attempts_idx;
 create index if not exists game_league_attempts_vrsta_idx on public.game_league_attempts (user_id, vrsta, kad);
 

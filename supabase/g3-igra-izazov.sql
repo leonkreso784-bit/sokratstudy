@@ -133,18 +133,30 @@ revoke all on public.game_runs from public, anon, authenticated;
 create or replace function public._igra_mjeri(p_subject text, p_kljuc text, p_tocno boolean, p_ms integer, p_uid uuid)
 returns void language plpgsql volatile set search_path = public, pg_temp
 as $$
-declare v_n integer;
+declare v_n integer; v_glas boolean := true;
 begin
   if p_uid is null then
     select count(*) into v_n from public.game_answers
      where user_id is null and subject_id = p_subject and kljuc = p_kljuc and kad > now() - interval '1 hour';
     if v_n >= 120 then return; end if;
+  else
+    -- 4/H (holistička recenzija 22.12.): i prijavljeni imaju branu — 60 odgovora u minuti (brz igrač odgovara
+    -- za 1–2 s, pa g2-ovih 30 ovdje bi rezalo pravu igru), inače skripta s jednim računom puni `game_answers` i
+    -- krivi težinu pitanja. Igra se NE prekida, samo se ne mjeri.
+    select count(*) into v_n from public.game_answers where user_id = p_uid and kad > now() - interval '1 minute';
+    if v_n >= 60 then return; end if;
+    -- u agregat težine ide samo PRVI odgovor korisnika na to pitanje u danu (vježba istog pitanja ne pomiče težinu)
+    v_glas := not exists (select 1 from public.game_answers
+                           where user_id = p_uid and subject_id = p_subject and kljuc = p_kljuc
+                             and kad > now() - interval '1 day');
   end if;
   insert into public.game_answers (subject_id, kljuc, tocno, ms, user_id)
   values (p_subject, p_kljuc, p_tocno, greatest(0, least(p_ms, 20000)), p_uid);
-  insert into public.game_question_stats as s (subject_id, kljuc, pokusaja, tocnih)
-  values (p_subject, p_kljuc, 1, case when p_tocno then 1 else 0 end)
-  on conflict (subject_id, kljuc) do update set pokusaja = s.pokusaja + 1, tocnih = s.tocnih + excluded.tocnih;
+  if v_glas then
+    insert into public.game_question_stats as s (subject_id, kljuc, pokusaja, tocnih)
+    values (p_subject, p_kljuc, 1, case when p_tocno then 1 else 0 end)
+    on conflict (subject_id, kljuc) do update set pokusaja = s.pokusaja + 1, tocnih = s.tocnih + excluded.tocnih;
+  end if;
 end $$;
 revoke execute on function public._igra_mjeri(text, text, boolean, integer, uuid) from public, anon, authenticated;
 
@@ -157,6 +169,10 @@ returns jsonb language plpgsql volatile set search_path = public, pg_temp
 as $$
 declare v jsonb;
 begin
+  select pitanja into v from public.game_daily where subject_id = p_subject and dan = p_dan;
+  if v is not null then return v; end if;
+  -- 4/H: N istodobnih prvih poziva dana računa JEDNOM (ostali čekaju bravu pa čitaju gotov red)
+  perform pg_advisory_xact_lock(hashtextextended('igra-dnevni:' || p_subject || ':' || p_dan::text, 0));
   select pitanja into v from public.game_daily where subject_id = p_subject and dan = p_dan;
   if v is not null then return v; end if;
   with sva as (
@@ -183,6 +199,8 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('k', k, 'r', r, 'q', q ->> 'question', 'o', q -> 'options', 'c', (q ->> 'correct')::int)
                             order by encode(sha256(convert_to(p_dan::text || '·' || p_subject || '·' || k, 'UTF8')), 'hex')), '[]'::jsonb)
     into v from raz;
+  -- 4/H: prazan popis se NE pamti (predmet bez pitanja danas ne smije ostati zaključan i kad gradivo stigne)
+  if jsonb_array_length(v) = 0 then return v; end if;
   insert into public.game_daily (subject_id, dan, pitanja) values (p_subject, p_dan, v)
   on conflict (subject_id, dan) do nothing;
   select pitanja into v from public.game_daily where subject_id = p_subject and dan = p_dan;
@@ -222,6 +240,8 @@ begin
     if v_n >= 300 then raise exception 'igra_ucestalost: previše novih igara, pokušaj za minutu' using errcode = '53400'; end if;
     insert into public.game_runs (subject_id, dan, user_id, izazov) values (p_subject, v_dan, null, false) returning * into v_run;
   else
+    -- 4/H: dvije kartice/dvoklik istodobno → drugi čeka i NASTAVLJA (prije: 23505 na game_runs_izazov_uq)
+    perform pg_advisory_xact_lock(hashtextextended('igra-start:' || v_uid::text, 0));
     -- nedovršen izazov danas → NASTAVI ga (ne može se pobjeći od loše igre novom)
     select * into v_run from public.game_runs
      where user_id = v_uid and subject_id = p_subject and dan = v_dan and izazov and not gotovo;
@@ -258,6 +278,13 @@ begin
   select * into r from public.game_runs where id = p_run for update;
   if not found or r.user_id is distinct from v_uid then raise exception 'igra_nema_runa' using errcode = 'P0002'; end if;
   if r.gotovo then raise exception 'igra_gotova' using errcode = '22023'; end if;
+  -- 4/H: izazov od JUČER (ili ranije) je zatvoren — ljestvica ga već broji, km se unatrag ne mijenjaju.
+  -- Dvoboj-run (izazov=false) legitimno nosi stari `dan` pa ga ovo ne dira.
+  if r.izazov and r.dan < public._igra_dan() then
+    update public.game_runs set gotovo = true, kraj = coalesce(kraj, now()), pitanje_kljuc = null, pitanje_izdano = null
+     where id = r.id;
+    return jsonb_build_object('gotovo', true, 'razlog', 'zatvoren_dan');
+  end if;
 
   v_lista := public._igra_dnevni(r.subject_id, r.dan);
   if r.pitanje_kljuc is not null then
@@ -305,6 +332,7 @@ begin
   select * into r from public.game_runs where id = p_run for update;
   if not found or r.user_id is distinct from v_uid then raise exception 'igra_nema_runa' using errcode = 'P0002'; end if;
   if r.gotovo or r.pitanje_kljuc is null then raise exception 'igra_nema_pitanja' using errcode = '22023'; end if;
+  if r.izazov and r.dan < public._igra_dan() then raise exception 'igra_gotova: izazov je zatvoren' using errcode = '22023'; end if;
 
   select e into v_p from jsonb_array_elements(public._igra_dnevni(r.subject_id, r.dan)) e where e ->> 'k' = r.pitanje_kljuc limit 1;
   v_tocan := (v_p -> 'o') ->> ((v_p ->> 'c')::int);

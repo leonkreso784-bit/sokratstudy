@@ -18,8 +18,10 @@
 --     dnevno), samo ako predmet ima dnevni izazov (≥ 30 pitanja). Run je ZAVRŠEN izazov s km po razini
 --     (normalna razdioba, ±35 %), `broj`/`tocnih` usklađeni s km (kraj = 3 izgubljena života).
 --   • NE upisuje u `game_answers` ni `game_question_stats` → mjerenje težine pitanja (faza 2) ostaje čisto.
---   • GA4 ih nikad ne vidi (ne učitavaju klijent) → pilot (§4) mjeri samo prave ljude u GA4; server-strana
---     brojanja isključuju ih kroz `game_seed_users`.
+--   • GA4 ih nikad ne vidi (ne učitavaju klijent) → pilot (§4) mjeri samo prave ljude u GA4.
+--   • Na serveru su NAMJERNO vidljivi svugdje gdje i pravi igrači (ljestvica, naslovnica, „bio bi N." gostu) —
+--     to je svrha (ADR-051). Analiza ih isključuje JEDNIM uvjetom: `not public._igra_je_seed(user_id)`
+--     (holistička recenzija 22.12.: prije je ovdje pisalo da se brojanja već filtriraju — nije bilo točno).
 --
 -- ── UKLANJANJE (jedna naredba, cascade odnese runove, članstva lige, identitet) ─────────
 --   select cron.unschedule('igra-pocetni');
@@ -35,6 +37,12 @@ create table if not exists public.game_seed_users (
 );
 alter table public.game_seed_users enable row level security;
 revoke all on public.game_seed_users from public, anon, authenticated;
+
+-- za analizu (SQL editor / service): je li korisnik početni igrač
+create or replace function public._igra_je_seed(p_uid uuid)
+returns boolean language sql stable set search_path = public, pg_temp
+as $$ select exists (select 1 from public.game_seed_users where user_id = p_uid) $$;
+revoke execute on function public._igra_je_seed(uuid) from public, anon, authenticated;
 
 create or replace function public._igra_pocetni_sat()
 returns integer language plpgsql volatile security definer set search_path = public, pg_temp

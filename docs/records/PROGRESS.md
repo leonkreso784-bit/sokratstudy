@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/H: otpornost SQL-a igre (STAGING)
+
+- Iz holističke recenzije SQL-a igre: `g2` brana PRIJE skena gradiva · `g3` `_igra_mjeri` 60/min + jedan glas po pitanju u danu, `_igra_dnevni` brava (advisory) i ne pamti prazan popis, `game_start_run` advisory lock, izazov od jučer zatvoren (`zatvoren_dan`) · `g4` indeks `game_league_bans(user_id)` · `g4s` `_igra_je_seed` · novi `g4h`: noćni posao + `admin_clear_handle` (is_admin, nadimak se REZERVIRA).
+- Recenzija cigle → popravljeno: ① `game_record_answer` (put obične igre) broji u težinu samo PRVI odgovor prijavljenog na pitanje u danu (prije: skripta s jednim računom ~43 000 glasova/dan); ② noćni posao je procedura `_igra_noc()` s COMMIT-om PO PREDMETU (kao jedna funkcija držao je bravu i necommitan red svakog predmeta do kraja posla → prvi gost dana čekao). Procedura namjerno nema `security definer`/`set search_path` — Postgres inače ne dopušta COMMIT; EXECUTE nema nitko, cron radi kao vlasnik. Cron 22:01 i 23:01 UTC (HR ponoć zimi i ljeti).
+- Provjera (STAGING): `test:igra-tezina` 12/12 (T7 sad na jednokratnom korisniku — zajednički račun je pitanje već odgovorio danas; novi T8 „drugi odgovor ne pomiče težinu", obrnuta provjera: s `v_glas := true` T8 pada 244→245), novi `test:igra-odrzavanje` 16/16 (anon/ne-admin = točno 42501, admin čisti i rezervira nadimak; obrnuta provjera 13/16), `test:igra-izazov` 52/52, `lige` 81/81, `dvoboj` 82/82; probni cron `call public._igra_noc()` = succeeded. Preflight zelen.
+- Odgođeno (ne gubi km): `game_answer` u trenutku ponoći vraća grešku umjesto `{gotovo, razlog:'zatvoren_dan'}` → cigla klijent+SQL · `admin_clear_handle` ne pokreće 30-dnevni cooldown i nema audit. PROD ništa od ovoga nema (3/7).
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/3: dvoboj na isti set (SQL, STAGING)
 
 - `supabase/g4b-igra-dvoboj.sql`: izazov iz SVOG izazova dana (ne vježbe) → link; protivnik (prvi prijavljeni) igra run s istim `dan` (isti bazen i poredak, isto prvo pitanje); ishod tek kad oba završe, samo sudionicima; rok 7 dana; 20 dnevno; napušten run (> 1 h) se zaključa pri prvom čitanju ishoda. Protivnikov run ne broji za ljestvicu.

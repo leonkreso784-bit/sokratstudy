@@ -16,7 +16,8 @@
 //   T4 ključ iz preglednika (SHA-256 teksta, 16 hex) == ključ baze (agregat se pojavi pod njim)
 //   T5 gostova brana: 121. odgovor na isto pitanje u satu se vrati, ali se NE broji
 //   T6 game_tezina vraća samo pitanja s ≥ 30 pokušaja
-//   T7 prijavljeni: odgovor se bilježi pod user_id (pokušaj raste)
+//   T7 prijavljeni: prvi odgovor u danu se bilježi pod user_id (pokušaj +1)
+//   T8 prijavljeni: drugi odgovor na ISTO pitanje u danu se bilježi, ali težinu NE pomiče (4/H)
 
 const fs = require('fs');
 const path = require('path');
@@ -105,18 +106,33 @@ const kljuc = (tekst) => crypto.createHash('sha256').update(tekst, 'utf8').diges
   tvrdi(!!red, 'T4 ključ iz preglednika (SHA-256, 16 hex) == ključ baze', JSON.stringify(t.tijelo).slice(0, 120));
   tvrdi(Array.isArray(t.tijelo) && t.tijelo.every((x) => x.pokusaja >= 30), 'T6 game_tezina vraća samo ≥ 30 pokušaja');
 
-  // T7 prijavljeni (staging test-admin)
-  if (env.STAGING_TEST_ADMIN_EMAIL && env.STAGING_TEST_ADMIN_PASSWORD) {
-    const tok = await rest('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: env.STAGING_TEST_ADMIN_EMAIL, password: env.STAGING_TEST_ADMIN_PASSWORD }) });
-    const jwt = tok.tijelo && tok.tijelo.access_token;
-    const prije = red ? red.pokusaja : 0;
-    const f = await rpc('game_record_answer', { p_subject: SID, p_pitanje: q.question, p_odgovor: tocan, p_ms: 2000 }, jwt);
-    const t2 = await rpc('game_tezina', { p_subject: SID });
-    const red2 = (t2.tijelo || []).find((x) => x.kljuc === kljuc(q.question));
-    tvrdi(f.status === 200 && f.tijelo.zabiljezeno === true && red2 && red2.pokusaja === prije + 1,
-      'T7 prijavljeni: zabilježeno i mimo gostove brane (pokušaj +1)', JSON.stringify(f.tijelo) + ' ' + prije + '→' + (red2 && red2.pokusaja));
+  // T7 prijavljeni — JEDNOKRATNI korisnik (zajednički admin je pitanje već mogao odgovoriti danas, a 4/H
+  // broji samo PRVI odgovor prijavljenog na pitanje u danu → s njim mjera ne bi razlikovala +1 od +0)
+  if (env.STAGING_SUPABASE_SERVICE_KEY) {
+    for (const [k, v] of Object.entries(env)) if (process.env[k] === undefined) process.env[k] = v;
+    const so = require('./lib/staging-oauth');
+    try {
+      const k = await so.noviKorisnik({ prefiks: 'igra-tezina' });
+      const jwt = await so.prijava(k.email, k.password);
+      const pokusaja = async () => {
+        const t2 = await rpc('game_tezina', { p_subject: SID });
+        const r = (t2.tijelo || []).find((x) => x.kljuc === kljuc(q.question));
+        return r ? r.pokusaja : 0;
+      };
+      const prije = await pokusaja();
+      const f = await rpc('game_record_answer', { p_subject: SID, p_pitanje: q.question, p_odgovor: tocan, p_ms: 2000 }, jwt);
+      const poslije1 = await pokusaja();
+      tvrdi(f.status === 200 && f.tijelo.zabiljezeno === true && poslije1 === prije + 1,
+        'T7 prijavljeni: prvi odgovor u danu se broji (pokušaj +1)', JSON.stringify(f.tijelo) + ' ' + prije + '→' + poslije1);
+      const g = await rpc('game_record_answer', { p_subject: SID, p_pitanje: q.question, p_odgovor: kriv, p_ms: 2000 }, jwt);
+      const poslije2 = await pokusaja();
+      tvrdi(g.status === 200 && g.tijelo.zabiljezeno === true && poslije2 === poslije1,
+        'T8 prijavljeni: drugi odgovor na isto pitanje u danu NE pomiče težinu (4/H)', JSON.stringify(g.tijelo) + ' ' + poslije1 + '→' + poslije2);
+    } finally {
+      await so.pometi();
+    }
   } else {
-    console.log('  ⏭️  T7 preskočen: nema STAGING_TEST_ADMIN_* u .env');
+    console.log('  ⏭️  T7/T8 preskočeni: nema STAGING_SUPABASE_SERVICE_KEY u .env');
   }
 
   console.log(`\n${pal ? '❌' : '✅'} ${ukupno - pal}/${ukupno} prošlo`);
