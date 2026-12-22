@@ -564,3 +564,72 @@ test('dvoboj: neispravan link i gost ne šalju događaj', async ({ page }, testI
   await page.waitForTimeout(500);
   expect(await imena(page)).toEqual([]);
 });
+
+// ── dijeljenje kartice rezultata (cigla 4/6) ─────────────────────────────────────────────────────
+// `igra_podijeli{predmet, izazov}` na klik + `igra_podijeli_ishod{predmet, nacin}`; nikad km, nadimak, link ni tekst.
+/** Stub preglednika za jedan od ishoda; `greska` = crtanje PNG-a ne uspije. */
+async function stubDijeljenja(page, nacin) {
+  await page.addInitScript((n) => {
+    const def = (o, k, v) => Object.defineProperty(o, k, { value: v, configurable: true, writable: true });
+    window.__shareN = 0;
+    if (n === 'preuzimanje') { def(navigator, 'canShare', undefined); def(navigator, 'share', undefined); }
+    else {
+      def(navigator, 'canShare', () => true);
+      def(navigator, 'share', () => {
+        window.__shareN++;
+        if (n === 'odustao') return Promise.reject(new DOMException('odustao', 'AbortError'));
+        return new Promise((ok) => setTimeout(ok, 300));
+      });
+    }
+    def(navigator, 'clipboard', { writeText: () => Promise.resolve() });
+    if (n === 'greska') HTMLCanvasElement.prototype.toBlob = function (cb) { cb(null); };
+  }, nacin);
+}
+const gumbPodijeli = (page) => page.locator('.igra-ploca--kraj button.igra-podijeli-rezultat');
+const podijeliDogadaji = async (page) => (await igraDogadaji(page)).filter((e) => /^igra_podijeli/.test(e.ime));
+
+for (const nacin of ['share', 'odustao', 'preuzimanje', 'greska']) {
+  test('dijeljenje (' + nacin + '): 1× igra_podijeli i 1× ishod po pokušaju; privatnost', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'iPhone-15Pro-393', 'sučelje se ispituje jednom');
+    test.setTimeout(60000);
+    await stubDijeljenja(page, nacin);
+    await gostDoKraja(page, 'Lažno pitanje za mjerenje?');
+    expect(await podijeliDogadaji(page), 'prije klika ništa').toEqual([]);
+    // gumb je zaključan SAMO dok dijeljenje traje: dvoklik se ispituje na `share` (300 ms);
+    // kod trenutnog ishoda drugi klik je novi, stvarni pokušaj
+    if (nacin === 'share') await gumbPodijeli(page).dblclick();
+    else await gumbPodijeli(page).click();
+    await expect.poll(async () => (await broj(page, 'igra_podijeli_ishod')).length, { timeout: 15000 }).toBe(1);
+    await expect(gumbPodijeli(page)).toBeEnabled({ timeout: 5000 });
+    const klik = await broj(page, 'igra_podijeli');
+    const ishod = await broj(page, 'igra_podijeli_ishod');
+    expect(klik.map((e) => e.params)).toEqual([{ predmet: SID, izazov: 1 }]);
+    expect(ishod.map((e) => e.params)).toEqual([{ predmet: SID, nacin }]);
+    if (nacin === 'share') expect(await page.evaluate(() => window.__shareN), 'dvoklik = jedno dijeljenje').toBe(1);
+    await bezOsobnog(page);
+    expect(JSON.stringify(await podijeliDogadaji(page))).not.toContain('http');
+  });
+}
+
+test('dijeljenje u lokalnoj vježbi: izazov 0', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'iPhone-15Pro-393', 'sučelje se ispituje jednom');
+  test.setTimeout(90000);
+  await pripremi(page, 'granted');
+  await stubDijeljenja(page, 'share');
+  await odigrajDoKraja(page);
+  await gumbPodijeli(page).click();
+  await expect.poll(async () => (await broj(page, 'igra_podijeli_ishod')).length, { timeout: 15000 }).toBe(1);
+  expect((await broj(page, 'igra_podijeli'))[0].params).toEqual({ predmet: SID, izazov: 0 });
+});
+
+test('dijeljenje bez pristanka: share radi, nijedan igra_* događaj', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'iPhone-15Pro-393', 'sučelje se ispituje jednom');
+  test.setTimeout(90000);
+  await pripremi(page, 'denied');
+  await stubDijeljenja(page, 'share');
+  await odigrajDoKraja(page);
+  await gumbPodijeli(page).click();
+  await expect.poll(() => page.evaluate(() => window.__shareN), { timeout: 15000 }).toBe(1);
+  await expect(gumbPodijeli(page)).toBeEnabled({ timeout: 5000 });
+  expect(await igraDogadaji(page)).toEqual([]);
+});

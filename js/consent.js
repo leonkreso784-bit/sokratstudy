@@ -182,6 +182,7 @@
      *   igra_liga_izlaz {predmet} · igra_liga_izbacen_clan {predmet} · igra_dvoboj_stvoren {predmet} ·
      *   igra_dvoboj_otvoren {predmet, uloga: izazivac|protivnik|nesudionik} · igra_dvoboj_prihvacen {predmet} ·
      *   igra_dvoboj_kraj {predmet, ishod: pobjeda|poraz|nerijeseno}.
+     *   igra_podijeli {predmet, izazov 1|0} · igra_podijeli_ishod {predmet, nacin: share|odustao|preuzimanje|greska}.
      *   Zasto: koliko se igara pokrece/zavrsava, tko ponavlja, tko iz igre ide u gradivo, koliko gostiju klikne prijavu.
      *
      * Jedini nas put do GA4 dogadaja. Bez pristanka je TIH — ne salje, ne zapisuje, ne javlja

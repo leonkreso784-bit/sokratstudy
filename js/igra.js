@@ -904,7 +904,12 @@
     b.addEventListener('click', function () {
       if (b.disabled) return;
       b.disabled = true;
-      K.podijeli(podaci, w).then(function () { b.disabled = false; }, function () { b.disabled = false; });
+      var params = { predmet: podaci.predmetId, izazov: podaci.izazov ? 1 : 0 };   // nikad km, nadimak ni link
+      metrika('igra_podijeli', params);
+      K.podijeli(podaci, w).then(function (nacin) {
+        b.disabled = false;
+        metrika('igra_podijeli_ishod', { predmet: params.predmet, nacin: nacin });
+      }, function () { b.disabled = false; });
     });
     w.appendChild(b);
     // gotova slika = dijeljenje unutar geste; crta se u mirovanju da ne trza let od 1,2 s. Klik prije toga crta odmah

@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/6 (drugi dio, 4/6 gotov): GA4 dijeljenja kartice
+
+- `js/igra.js` `crtajPodijeli`: `igra_podijeli {predmet, izazov 1|0}` na klik i `igra_podijeli_ishod {predmet, nacin: share|odustao|preuzimanje|greska}`; `SokratIgraKartica.podijeli()` sad razrješuje Promise nazivom ishoda (ponašanje za korisnika isto). Nikad km, nadimak, link ni tekst.
+- Testovi: `tests/igra-metrika.spec.js` +6 (4 ishoda, dvoklik na `share`, lokalna vježba, bez pristanka).
+
 ## 2026-12-22 — IGRA faza 4: spoj 4/5 u fazu (kartica × dvoboj)
 
 - Recenzija 4/5, nalaz #1: kraj DVOBOJA nudio je „Podijeli rezultat" — prvi koji završi poslao bi km protivniku prije njegove igre (4/4 ih skriva dok oba ne završe). Popravak u spoju: `zavrsi()` u dvoboju ne crta karticu (`js/igra.js`). Test u `tests/igra-dvoboj.spec.js` (nesudionik do kraja): modul kartice JE učitan, a gumba nema; obrnuta provjera bez uvjeta pada.

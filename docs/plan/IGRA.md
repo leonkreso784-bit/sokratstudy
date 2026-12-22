@@ -115,7 +115,7 @@ pitanje, karta s animacijom, kraj puta)
   ADR-047 nije riješena → nema tuđeg teksta na ekranu osim `handle`-a s popisom rezerviranih imena).
 - **Dijeljenje:** slika iz preglednika (Web Share), bez og:image — Supabase ne poslužuje HTML (22.12.).
 - Profil igrača je javan **samo** uz `visibility = public` (f2-temelj-mreze t.②).
-- ✅ 4/6 GA4 lige/dvoboji: `js/consent.js`.
+- ✅ 4/6 GA4 (i dijeljenje): `js/consent.js`.
 
 ### 5 · PILOT I MJERENJE
 

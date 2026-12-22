@@ -147,7 +147,10 @@
     m.textContent = tekst;
   }
 
-  /** @param {object} p v. zaglavlje · @param {Element} [korijen] gdje se prikazuju poruka i veza za preuzimanje */
+  /**
+   * @param {object} p v. zaglavlje · @param {Element} [korijen] gdje se prikazuju poruka i veza za preuzimanje
+   * @returns {Promise<'share'|'odustao'|'preuzimanje'|'greska'>} ishod (za mjerenje); nikad ne odbija
+   */
   function podijeli(p, korijen) {
     korijen = korijen || document.body;
     var url = location.origin + '/#/igra/' + encodeURIComponent(p.predmetId);
@@ -169,7 +172,7 @@
         var kopirano = navigator.clipboard && navigator.clipboard.writeText
           ? navigator.clipboard.writeText(url).then(function () { return true; }, function () { return false; })
           : Promise.resolve(false);
-        return kopirano.then(function (da) { poruka(korijen, t(da ? 'igra.cardCopied' : 'igra.cardSaved')); });
+        return kopirano.then(function (da) { poruka(korijen, t(da ? 'igra.cardCopied' : 'igra.cardSaved')); return 'preuzimanje'; });
       }
       // neki preglednici bacaju TypeError za canShare({files}): to je „ne može", ne greška → preuzimanje
       var moze = false;
@@ -180,13 +183,14 @@
           oslobodi();
           var stara = korijen.querySelector('.igra-kartica-preuzmi'); if (stara) stara.remove();
           var por = korijen.querySelector('.igra-kartica-poruka'); if (por) por.remove();
+          return 'share';
         }, function (e) {
-          if (e && e.name === 'AbortError') return;   // korisnik je odustao: nije greška
+          if (e && e.name === 'AbortError') return 'odustao';   // korisnik je odustao: nije greška
           return preuzmi();                            // share nije uspio (npr. NotAllowedError): isti put kao bez canShare
         });
       }
       return preuzmi();
-    }).catch(function () { poruka(korijen, t('igra.cardError')); });
+    }).catch(function () { poruka(korijen, t('igra.cardError')); return 'greska'; });
   }
 
   window.SokratIgraKartica = { nacrtaj: nacrtaj, podijeli: podijeli, oslobodi: oslobodi };
