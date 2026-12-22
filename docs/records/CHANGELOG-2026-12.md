@@ -3,6 +3,19 @@
 > **Arhiva jednog mjeseca** — ovamo ju je premjestio `npm run docs:rotate`; tekst unosa je nepromijenjen.
 > Tekući zapis: [CHANGELOG.md](CHANGELOG.md) · svi mjeseci: [docs/README.md](../README.md).
 
+## 2026-12-20 (OPUS) — 🚀 **PLATFORMA · ROKOVI · ŠKOLA · JEZICI + BACK U KVIZU + PRIJEVOD EDITORA** — PR #62–#70, `main` = `3336eb18`, token `20261220011237`
+
+Isporučeno 19.–20.12. (svaki merge: CI zelen, Vercel deploy uspješan, produkcija bez JS grešaka na naslovnici, Školi, Rokovima i igri):
+- **#62** `platform/` (Simon): aplikacija za telefon, Sokrat Study API, čitač PDF-a i motor vježbi.
+- **#63** Rokovi (Simon): rokovi, Moj studij i Merlin za prijavljene.
+- **#64** Škola › Vježbaj (Simon): 4. razred, Matematika, bez računa ([ADR-049](DECISIONS.md)).
+- **#66** izbornik jezika, talijanski i njemački kao lijeni beta-paketi ([ADR-050](DECISIONS.md)); Rokovi i igra se preslikaju na `sokrat:lang`.
+- **#67** Škola: Priroda i društvo, Prošlost moje domovine (Simon). **#69** Škola: Podatci i vjerojatnost (Simon).
+- **#70** Natrag usred kviza vodi na početnu lekcije, nedovršeni kviz preživi Natrag/Naprijed (issue #34; zamjenjuje zatvoreni #40).
+- **#68** editor Learn blokova prati jezik sučelja (Dkhub23; issuei #43–#46). Authed suite za fork pokrenut lokalno nad stagingom.
+- #67 i #69 rađeni su prije #66 → u grane je spojen `main`; konflikti su bili samo `?v=` tokeni (`npm run bump`).
+- ⚠️ Otvoreno: dvije PROD tajne za `delete-account` (`SOKRAT_API_URL`, `SOKRAT_API_INTERNAL_SECRET`) — bez njih Merlin podaci ostaju kod Sokrat API-ja nakon brisanja računa.
+
 ## 2026-12-16 (OPUS) — 🚀 **IGRA: izbor fakulteta + MCP metapodaci + prijevod kviza** — PR #54, #60, #52, #61, `main` = `97af4bbb`, token `20261216105626`
 
 - **#54** igra: fakultet → studij → predmet, otvoreni rubovi karte na računalu.
