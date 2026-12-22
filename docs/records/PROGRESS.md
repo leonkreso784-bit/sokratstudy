@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
+
+- Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).
+- Primijenjeno redom, svaka datoteka kao svoja migracija: `g2` (ponovno, zbog glasa 4/H) → `g3` → `g3b` → `g3c` → `g4` → `g4s` → `g4b` → `g4h`.
+- Provjera: PROD == STAGING za sve 47 funkcija (tijelo bez komentara i razmaka · `security definer` · `search_path` · granovi), 10 tablica (RLS bez politika, granovi, stupci), 32 indeksa, okidač i 3 cron posla. Živo kroz anon REST: `game_landing`/`game_leaderboard`/`game_rank_preview`/`game_tezina` 200, `game_my_leagues` i `_igra_odrzavanje` 42501.
+- Početni igrači (Leon 22.12., privremena iznimka od ADR-045): `scripts/igra-pocetni-igraci.js` dobio izričitu zastavicu `--produkcija` (bez nje i dalje samo staging; uz nju mora biti PROD ref) — obrnuto provjereno oba odbijanja; na PROD-u 20/20, nadimci prethodno provjereni (nijedan zauzet ni rezerviran), svih 15 njihovih predmeta u bazi s ≥ 54 pitanja.
+- Ostaje za 3/7: PR grane na `main` (klijent faza 2–4 + privacy 2a) — zaseban izričit OK.
+- Iz ranije, nezapisano: 4. Playwright shard u `ci.yml` (shard 3/3 je udario 25 min) i `overflow-wrap` na pozivu u dvoboj (320 px pucao s 'W'×20 na Linux fontovima).
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/6 (drugi dio, 4/6 gotov): GA4 dijeljenja kartice
 
 - `js/igra.js` `crtajPodijeli`: `igra_podijeli {predmet, izazov 1|0}` na klik i `igra_podijeli_ishod {predmet, nacin: share|odustao|preuzimanje|greska}`; `SokratIgraKartica.podijeli()` sad razrješuje Promise nazivom ishoda (ponašanje za korisnika isto). Nikad km, nadimak, link ni tekst.

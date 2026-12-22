@@ -9,12 +9,23 @@
 // (supabase/g4s-igra-pocetni.sql), pa ih mjerenje pilota izuzima, a uklanjanje je jedna naredba.
 // Igre im upisuje satni pg_cron posao `_igra_pocetni_sat()` (isti SQL), ne ova skripta.
 //
-// ⚠️ ZASAD SAMO STAGING. Produkcija ide uz 3/7 i Leonov izričit OK — tada se ova brana svjesno mijenja.
+// Cilj: STAGING po defaultu. PRODUKCIJA samo izričitom zastavicom `--produkcija` (3/7, Leonov OK 22.12.):
+//   npm run igra:pocetni -- --produkcija   (SUPABASE_URL + SUPABASE_SERVICE_KEY iz .env, mora biti PROD ref)
 // Lozinke su slučajne i NIGDJE se ne spremaju: na te se račune nitko ne prijavljuje.
 // Nadimci su provjereni protiv `.imena-zabrana.txt` (check:names) i `reserved_handles`.
 
 const crypto = require('crypto');
-const { BASE, ANON, SERVICE, http, svcHeaders, ref, jeProdukcija } = require('./lib/staging-oauth');
+const S = require('./lib/staging-oauth');
+
+// Bez zastavice NIŠTA se ne mijenja: staging, a staging koji gađa produkciju se odbija.
+const PROD = process.argv.includes('--produkcija');
+const BASE = PROD ? (process.env.SUPABASE_URL || '').replace(/\/+$/, '') : S.BASE;
+const SERVICE = PROD ? process.env.SUPABASE_SERVICE_KEY : S.SERVICE;
+const ANON = PROD ? 'nije-potreban' : S.ANON;
+const ref = () => (BASE.match(/https:\/\/([a-z0-9]+)\.supabase\.co/) || [])[1] || '';
+const svcHeaders = () => ({ apikey: SERVICE, Authorization: 'Bearer ' + SERVICE, 'Content-Type': 'application/json' });
+const http = (put, opts) => fetch(BASE + put, Object.assign({ signal: AbortSignal.timeout(30000) }, opts));
+const cilj = () => (PROD ? 'PRODUKCIJA ' : 'staging ') + ref();
 
 const DOMENA = '@sokrat-pocetni.invalid';
 const HR = ['business-informatics-hr', 'statistics-hr', 'microeconomics-hr', 'academic-writing-hr', 'math-hr',
@@ -54,18 +65,22 @@ async function rest(put, method, tijelo, prefer) {
 }
 
 (async () => {
-  if (!BASE || !ANON || !SERVICE) { console.log('❌ Treba STAGING_SUPABASE_URL / _ANON / _SERVICE_KEY u .env.'); process.exit(2); }
-  if (jeProdukcija()) { console.log('❌ ODBIJENO: zasad samo STAGING (produkcija uz 3/7 i Leonov OK).'); process.exit(2); }
+  if (!BASE || !ANON || !SERVICE) {
+    console.log(PROD ? '❌ Treba SUPABASE_URL / SUPABASE_SERVICE_KEY u .env.' : '❌ Treba STAGING_SUPABASE_URL / _ANON / _SERVICE_KEY u .env.');
+    process.exit(2);
+  }
+  if (PROD && ref() !== S.PROD_REF) { console.log('❌ ODBIJENO: --produkcija, a SUPABASE_URL nije produkcija (' + ref() + ').'); process.exit(2); }
+  if (!PROD && S.jeProdukcija()) { console.log('❌ ODBIJENO: staging-varijable gađaju produkciju; za nju je potrebna zastavica --produkcija.'); process.exit(2); }
   const postojeci = await sviPocetni();
 
   if (process.argv.includes('--ukloni')) {
     for (const u of postojeci) await rest('/auth/v1/admin/users/' + u.id, 'DELETE');
     const ostalo = await sviPocetni();
-    console.log((ostalo.length ? '❌' : '✅') + ' uklonjeno ' + postojeci.length + ', ostalo ' + ostalo.length + ' (staging ' + ref() + ')');
+    console.log((ostalo.length ? '❌' : '✅') + ' uklonjeno ' + postojeci.length + ', ostalo ' + ostalo.length + ' (' + cilj() + ')');
     process.exit(ostalo.length ? 1 : 0);
   }
 
-  console.log('\n=== početni igrači === (staging ' + ref() + ')\n');
+  console.log('\n=== početni igrači === (' + cilj() + ')\n');
   let novih = 0;
   for (const [nadimak, razina, predmeti] of IGRACI) {
     const email = 'pocetni-' + nadimak.replace(/_/g, '-') + DOMENA;
