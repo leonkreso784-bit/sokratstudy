@@ -18,6 +18,7 @@
     "test:storage": "node scripts/storage-check.js",
     "test:igra-tezina": "node scripts/igra-tezina-check.js",
     "test:igra-izazov": "node scripts/igra-izazov-check.js",
+    "test:igra-lige": "node scripts/igra-lige-check.js",
     "test:delete-account": "node scripts/delete-account-check.js",
     "mcp:brava": "node scripts/mcp-brava-check.js",
     "mcp:nacrt": "node scripts/mcp-nacrt-check.js",

@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/1: lige s kodom (SQL, STAGING) + početni igrači (ADR-051)
+
+- **4/1** `supabase/g4-igra-lige.sql` (STAGING): lige vezane za predmet, kod od 6 znakova (32-slovna abeceda, `gen_random_uuid`), osnivač = vlasnik, izlazak bilo kad, predaja najstarijem članu (okidač; i brisanje računa), zadnji izađe → liga nestaje. `kick` + `game_league_bans` (izbačeni ne može natrag). Ljestvica lige = pravila `game_leaderboard`, svi članovi i s 0 km, ime = handle ili NULL. Granice: 200 članova · 20 liga · 5 osnivanja/dan (zapis, ne živi retci) · 20 krivih kodova/sat. Recenzija našla 2 utrke (okidač predaje, rate-limit paralelno) → advisory lock po korisniku + `for update`; ispravljeno.
+- Provjera: `npm run test:igra-lige` **81/81** dvaput (6 jednokratnih korisnika, sve pometeno uklj. račune; L13: 25 paralelnih krivih kodova → točno 20 + 5×53400) · obrnuta provjera: L6/L7/L9/L13 padaju kad se očekivanje pokvari.
+- **Početni igrači (ADR-051, Leon: privremeno):** `supabase/g4s-igra-pocetni.sql` + `npm run igra:pocetni` (STAGING): 20 računa (`@sokrat-pocetni.invalid`), `game_seed_users`, `pg_cron` `igra-pocetni` svaki sat u :07 (8–23 h HR). Ručni jednokratni dan: 35 izazova; naslovnica `statistics-hr` top 3 + 19 igrača danas. Uklanjanje: `npm run igra:pocetni -- --ukloni`. ⚠️ Prije PROD-a uskladiti predmete s onima koji na PROD-u imaju dnevni izazov (na stagingu `mia_h` nema nijedan).
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/0: veza s kraja igre u kartice/kviz
 
 - Ekran kraja (gost i prijavljeni, izazov i vježba) ima `div.igra-u-gradivo` s dva pravila `<a class="igra-u-gradivo-veza" data-mod="flashcards|quiz">` (href `#/subject/<sid>/<lekcija>/<mod>`), ispod reda `igra-gumbi`. Klik: `metrika('igra_u_gradivo', {predmet, odakle:'kraj', mod})` jednom, pa `navigateTo('study')`.
