@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — IGRA faza 4 na PRODUKCIJI (PR #74) · faza 5 priprema pilota (grana `feat/igra-faza-5`)
+
+- **PR #74 mergan 00:01** (Leonov OK; admin-bypass pravila „1 review" kao #71–#73): Vercel prod READY, živi token == commit, `privacy.html` nosi igru. CI na `main` otkazan (`cancel-in-progress` — zamijenio ga je run za PR #75), novi run na `9dcaf964` zelen svih 7 poslova. Cron na PROD-u: `igra-pocetni` i `igra-odrzavanje-22/23` uspješni. CHANGELOG 🚀 = PR #75.
+- **Leon za fazu 5:** pilot **poslije praznika** · pragovi §4 potvrđeni (30 % sutra, 20 % u gradivo) · mjerenje baza + GA4 · poziv šalje Leon, tekst mi.
+- **5/1 ponoć** (`d2eb2d1e`): `game_answer` za izazov kojem je prošao dan zatvori run i vrati `{gotovo, razlog:'zatvoren_dan', …}` umjesto 22023; odgovor se ne broji; klijent crta kraj s rečenicom o ponoći. `g5-igra-ponoc.sql` (STAGING; živi `game_answer` je prije bio == g3) · `test:igra-ponoc` 10/10 (na starom SQL-u 5/10) · `igra-ponoc.spec` 3 slučaja (stari klijent pada na 2) · `test:igra-izazov` 53/53 · `test:igra-dvoboj` 82/82.
+- **5/2 izvještaj** (`8b074223`): `game_pilot_izvjestaj(od, do)` — read-only, EXECUTE samo `service_role`, samo zbrojevi; isključeni početni igrači i administratori, `dotaknuto` ih broji. `npm run igra:pilot` (PROD po defaultu, `--staging`, `--json`). `test:igra-pilot` 22/22 nad podacima poznatog ishoda; obrnuto: bez isključenja početnih pada 8 tvrdnji (povratak 33 % → 50 %).
+- **IGRA.md** prepisan na 6,7 k znakova: faze 1–4 svedene na pravila koja vrijede, faza 5 ima odluke, alate i GA4 popis (custom dimenzije prije početka — ne vrijede unatrag · retencija 14 mj. · interni promet).
+- Čeka Leona: GA4 postavke · `g5` + `g5b` na PROD · grana → `main`. STAGING: `game_answer` i `game_pilot_izvjestaj` su sad g5/g5b.
+
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
 - Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).
