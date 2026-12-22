@@ -1403,8 +1403,10 @@
         if (!sel.value) return;
         pot.disabled = true;
         poruka.textContent = '';
+        var predmetLige = sel.value;
         rpcIgre('game_league_create', { p_subject: sel.value }, 10000).then(function (d) {
           if (!d || !d.kod) throw new Error('bez_koda');
+          metrika('igra_liga_osnovana', { predmet: predmetLige });
           navigateTo('igra', { liga: String(d.kod) });
         }).catch(function (e) {
           console.warn('[igra] liga osnivanje', e);
@@ -1511,7 +1513,7 @@
           : Promise.resolve(true);
         Promise.resolve(radi).then(function (ok) {
           if (!ok) { izadi.disabled = false; return; }
-          return rpcIgre('game_league_leave', { p_league: liga.liga }, 10000).then(function () { navigateTo('igra', { lige: true }); });
+          return rpcIgre('game_league_leave', { p_league: liga.liga }, 10000).then(function () { metrika('igra_liga_izlaz', { predmet: liga.predmet }); navigateTo('igra', { lige: true }); });
         }).catch(function (e) { console.warn('[igra] liga izlaz', e); izadi.disabled = false; poruka.textContent = t(ligaGreska(e)); });
       });
       sad.appendChild(podijeli);
@@ -1549,7 +1551,7 @@
                   : Promise.resolve(true);
                 Promise.resolve(radi).then(function (ok) {
                   if (!ok) { ib.disabled = false; return; }
-                  return rpcIgre('game_league_kick', { p_league: liga.liga, p_clan: x.clan }, 10000).then(function () { if (zivo()) ucitaj(r); });
+                  return rpcIgre('game_league_kick', { p_league: liga.liga, p_clan: x.clan }, 10000).then(function () { metrika('igra_liga_izbacen_clan', { predmet: liga.predmet }); if (zivo()) ucitaj(r); });
                 }).catch(function (e) { console.warn('[igra] liga izbacivanje', e); ib.disabled = false; poruka.textContent = t(ligaGreska(e)); });
               });
               li.appendChild(ib);
@@ -1585,10 +1587,12 @@
           b.disabled = true;
           poruka.textContent = '';
           rpcIgre('game_league_join', { p_kod: kod }, 10000).then(function (r) {
+            if (r && r.ok && !r.vec_clan) metrika('igra_liga_ulaz', { predmet: r.predmet });
             if (!zivo()) return;
             if (r && r.ok) { nacrtaj({ liga: r.liga, kod: r.kod || kod, predmet: r.predmet }, 'dan'); return; }
             b.disabled = false;
             var razlog = r && r.razlog;
+            metrika('igra_liga_ulaz_neuspjeh', { razlog: ({ nema: 1, izbacen: 1, puna: 1, tvoja_granica: 1 })[razlog] ? razlog : 'ostalo' });
             poruka.textContent = t(({ nema: 'igra.leagueNone', izbacen: 'igra.leagueBanned', puna: 'igra.leagueFull', tvoja_granica: 'igra.leagueLimit' })[razlog] || 'igra.leagueUnavailable');
           }).catch(function (e) {
             if (!zivo()) return;
@@ -1614,6 +1618,13 @@
   // Ime = `handle` ili „Igrač" → samo `textContent`. Gost NE zove bazu.
   var DVOBOJ_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var DVOBOJ_STANJE = { ceka_protivnika: 'igra.duelStateWaiting', igra_protivnik: 'igra.duelStatePlaying', gotovo: 'igra.duelStateDone', isteklo: 'igra.duelStateExpired' };
+  /** GA4 dvoboja: jednom po dvoboju i radnji u ovom učitavanju stranice (ponovno crtanje / popstate+hashchange ne udvostručuje). Samo predmet + enum. */
+  var dvobojVidjeno = {};
+  function dvobojMetrika(kljuc, ime, params) {
+    if (dvobojVidjeno[kljuc]) return;
+    dvobojVidjeno[kljuc] = 1;
+    metrika(ime, params);
+  }
   var dvobojLink = function (id) { return location.origin + '/#/igra/dvoboj/' + id; };
   function ime(x) { return x ? '@' + x : t('igra.player'); }
   function dvobojGreska(e) {
@@ -1653,6 +1664,7 @@
       poruka.textContent = '';
       rpcIgre('game_duel_create', { p_run: run }, 10000).then(function (d) {
         if (!d || !d.dvoboj || !DVOBOJ_UUID.test(String(d.dvoboj))) throw new Error('bez_dvoboja');
+        metrika('igra_dvoboj_stvoren', { predmet: sid });
         var poziv = el('div', 'igra-dvoboj-poziv');
         poziv.appendChild(el('p', 'igra-uvod', t('igra.duelInvite')));
         poziv.appendChild(el('p', 'igra-dvoboj-link', dvobojLink(d.dvoboj)));
@@ -1697,6 +1709,7 @@
         sad.innerHTML = '';
         var moja = r.izazivac && r.izazivac.ja ? 'izazivac' : (r.protivnik && r.protivnik.ja ? 'protivnik' : null);
         var kljuc = r.pobjednik === 'nerijeseno' ? 'igra.duelDraw' : (r.pobjednik === moja ? 'igra.duelWin' : 'igra.duelLose');
+        dvobojMetrika('k:' + id, 'igra_dvoboj_kraj', { predmet: r.predmet, ishod: r.pobjednik === 'nerijeseno' ? 'nerijeseno' : (r.pobjednik === moja ? 'pobjeda' : 'poraz') });
         var o = el('div', 'igra-dvoboj-ishod');
         o.appendChild(el('h2', 'igra-dvoboj-ishod-naslov', t(kljuc)));
         o.appendChild(el('p', 'igra-nadnaslov', imePredmeta(r.predmet)));
@@ -1727,6 +1740,7 @@
         b.disabled = true;
         por.textContent = '';
         rpcIgre('game_duel_accept', { p_duel: id }, 10000).then(function (d) {
+          if (d && d.run && d.predmet) metrika('igra_dvoboj_prihvacen', { predmet: d.predmet });
           if (!zivo()) return;    // otišao je s ekrana: run ostaje, nastavlja se s linka
           if (!d || !d.run || !SokratCatalog.getSubject(d.predmet)) throw new Error('bez_runa');
           if (d.gotovo) { crtajDvoboj(id); return; }
@@ -1780,6 +1794,7 @@
       return rpcIgre('game_duel_view', { p_duel: id }, 10000).then(function (v) {
         if (!zivo()) return;
         v = v || {};
+        dvobojMetrika('o:' + id, 'igra_dvoboj_otvoren', { predmet: v.predmet, uloga: v.ja === 'izazivac' ? 'izazivac' : (v.ja === 'protivnik' ? 'protivnik' : 'nesudionik') });
         var por = el('p', 'igra-mjesto-dana-opis igra-dvoboj-poruka');
         por.setAttribute('role', 'status');
         if (v.stanje === 'gotovo' && v.ja) return ishod();

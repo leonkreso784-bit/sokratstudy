@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/6 (prvi dio): GA4 lige i dvoboji
+
+- `js/igra.js` (odjeljci 6 i 7) šalje kroz `SokratMetrika.dogadaj` (gate u `consent.js` nedirnut; tamo samo popis u komentaru): `igra_liga_osnovana|ulaz|izlaz|izbacen_clan {predmet}`, `igra_liga_ulaz_neuspjeh {razlog: nema|izbacen|puna|tvoja_granica|ostalo}`, `igra_dvoboj_stvoren|prihvacen {predmet}`, `igra_dvoboj_otvoren {predmet, uloga}`, `igra_dvoboj_kraj {predmet, ishod: pobjeda|poraz|nerijeseno}`. Parametri nikad ne nose kod lige, id dvoboja ni nadimak. Liga i dvoboj okidaju tek po uspjehu RPC-a (izlaz/izbacivanje poslije potvrde); `otvoren` i `kraj` jednom po dvoboju u učitavanju stranice (`dvobojVidjeno`), pa ponovno crtanje i popstate+hashchange ne udvostručuju.
+- Testovi: `tests/igra-metrika.spec.js` +14 (lažni Supabase, tvrdnja da JSON događaja ne sadrži kod/id/nadimak). Obrnuta provjera: bez `igra_liga_izlaz` i bez dedupe-a pada 5 testova.
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/H: otpornost SQL-a igre (STAGING)
 
 - Iz holističke recenzije SQL-a igre: `g2` brana PRIJE skena gradiva · `g3` `_igra_mjeri` 60/min + jedan glas po pitanju u danu, `_igra_dnevni` brava (advisory) i ne pamti prazan popis, `game_start_run` advisory lock, izazov od jučer zatvoren (`zatvoren_dan`) · `g4` indeks `game_league_bans(user_id)` · `g4s` `_igra_je_seed` · novi `g4h`: noćni posao + `admin_clear_handle` (is_admin, nadimak se REZERVIRA).

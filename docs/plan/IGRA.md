@@ -115,6 +115,7 @@ pitanje, karta s animacijom, kraj puta)
   ADR-047 nije riješena → nema tuđeg teksta na ekranu osim `handle`-a s popisom rezerviranih imena).
 - **Dijeljenje rezultata:** slika kraja puta + link (`og:image` po rezultatu, bez osobnih podataka osim `handle`-a).
 - Profil igrača je javan **samo** uz `visibility = public` (f2-temelj-mreze t.②).
+- ✅ 4/6 GA4 lige/dvoboji: `js/consent.js`.
 
 ### 5 · PILOT I MJERENJE
 
