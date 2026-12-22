@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/2: klijent lige
+
+- **4/2** `js/igra.js` (odjeljak 6 „LIGE"), `js/navigation.js`, `css/igra.css`, `js/i18n.js` (HR+EN). Rute `#/igra/lige` (moje lige · osnuj · uđi kodom) i `#/igra/liga/<KOD>` (ljestvica Danas · Ovaj tjedan · Svih vremena, podijeli, izađi, vlasnik izbacuje). Član lige odmah vidi ljestvicu (bez `join`); nečlan dobiva gumb za ulazak, `ok:false` → poruka po razlogu. Gost vidi poziv na prijavu i NE zove bazu. Ime lige ne postoji (nema slobodnog teksta): „predmet · kod". Poveznica `a.igra-lige-ulaz` na izboru predmeta i u „Moj napredak". Bez SQL-a, bez GA4 (to je 4/6).
+- **4/2 recenzija:** utrka razdoblja (brojač po pozivu) · izbor predmeta samo iz `subject_content` (uz pad na puni popis) + 22023 → `igra.leagueBadSubject` · ponovljeni SIGNED_IN ne briše ekran (precrtava se samo kad se promijeni `user.id`) · oznaka koda samo uz ispravan oblik · zaštita od dvoklika (Izađi/Izbaci) · poruka ostaje u DOM-u (bez `display:none`) da čitač zvuka objavi `role=status`.
+
+---
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/1: lige s kodom (SQL, STAGING) + početni igrači (ADR-051)
 
 - **4/1** `supabase/g4-igra-lige.sql` (STAGING): lige vezane za predmet, kod od 6 znakova (32-slovna abeceda, `gen_random_uuid`), osnivač = vlasnik, izlazak bilo kad, predaja najstarijem članu (okidač; i brisanje računa), zadnji izađe → liga nestaje. `kick` + `game_league_bans` (izbačeni ne može natrag). Ljestvica lige = pravila `game_leaderboard`, svi članovi i s 0 km, ime = handle ili NULL. Granice: 200 članova · 20 liga · 5 osnivanja/dan (zapis, ne živi retci) · 20 krivih kodova/sat. Recenzija našla 2 utrke (okidač predaje, rate-limit paralelno) → advisory lock po korisniku + `for update`; ispravljeno.

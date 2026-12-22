@@ -1028,6 +1028,11 @@
       var v = napredakVeza();
       if (glava && glava.nextSibling) w.insertBefore(v, glava.nextSibling); else w.appendChild(v);
     } else if (!user && ima) ima.remove();
+    // lige: poveznica je vidljiva i gostu (ruta mu pokaže poziv na prijavu, bez poziva baze)
+    if (!w.querySelector('.igra-lige-ulaz')) {
+      var gl = w.querySelector('.igra-glava');
+      if (gl) w.insertBefore(ligeVeza(), (w.querySelector('.igra-napredak-ulaz') || gl).nextSibling); else w.appendChild(ligeVeza());
+    }
   }
 
   function imePredmeta(id) {
@@ -1075,6 +1080,7 @@
     glava.appendChild(el('p', 'igra-nadnaslov', t('igra.kicker')));
     glava.appendChild(el('h1', 'igra-naslov', t('igra.progressTitle')));
     w.appendChild(glava);
+    w.appendChild(ligeVeza());
     var sadrzaj = el('div', 'igra-napredak-sadrzaj');
     sadrzaj.appendChild(el('p', 'igra-ucitavanje', t('igra.loading')));
     w.appendChild(sadrzaj);
@@ -1205,15 +1211,368 @@
     if (nema) sadrzaj.appendChild(el('p', 'igra-napredak-napomena', fmt('igra.progGone', { n: nema })));
   }
 
+  // ── 6) LIGE (faza 4, cigla 4/2) ────────────────────────────────────────────────────────────
+  // Liga = predmet + kod od 6 znakova; NEMA slobodnog teksta (ime lige ne postoji). Poredak i članstvo
+  // računa baza (`game_league_*`); ovdje se samo crta. Jedini tuđi tekst je `handle` → samo `textContent`.
+  // Gost NE zove bazu: vidi poziv na prijavu.
+  var KOD_OBLIK = /^[A-HJ-NP-Z2-9]{6}$/;
+  var ligeSeq = 0;
+  var ligeKorisnik;        // tko je bio prijavljen pri zadnjem crtanju (undefined = još nepoznato)
+  var ligeObnovi = null;   // zadnji crtač lige (prijava/odjava ga zove ponovno)
+
+  function ligeVeza() {
+    var a = el('a', 'igra-lige-ulaz', t('igra.leaguesLink'));
+    a.href = '#/igra/lige';
+    a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('igra', { lige: true }); });
+    return a;
+  }
+  function ligaGost(w) {
+    var g = el('div', 'igra-liga-prijava');
+    g.appendChild(el('p', 'igra-uvod', t('igra.leagueGuest')));
+    var b = el('button', 'igra-gumb', t('igra.progSignIn'));
+    b.type = 'button';
+    b.addEventListener('click', function () { if (typeof SokratAuth !== 'undefined' && SokratAuth.openModal) SokratAuth.openModal(); });
+    g.appendChild(b);
+    w.appendChild(g);
+  }
+  function ligaOkvir(klasa, naslov) {
+    ocisti();
+    root.innerHTML = '';
+    var w = el('div', 'igra-izbor ' + klasa);
+    var glava = el('header', 'igra-glava');
+    glava.appendChild(el('p', 'igra-nadnaslov', t('igra.kicker')));
+    glava.appendChild(el('h1', 'igra-naslov', naslov));
+    w.appendChild(glava);
+    root.appendChild(w);
+    return w;
+  }
+  function ligaNatrag(w, kamo) {
+    var b = el('button', 'igra-gumb igra-gumb--tekst', t(kamo ? 'igra.leaguesBack' : 'igra.otherSubject'));
+    b.type = 'button';
+    b.addEventListener('click', function () { navigateTo('igra', kamo ? { lige: true } : {}); });
+    w.appendChild(b);
+  }
+  function ligaGreska(e) {
+    if (e && e.code === '22023') return 'igra.leagueBadSubject';
+    return (e && e.code === '53400') ? 'igra.leagueWait' : 'igra.leagueUnavailable';
+  }
+  /** Predmeti za osnivanje: svi iz kataloga, grupirani po programu; opcija = id predmeta. */
+  /** Id-ovi predmeta koji postoje u bazi (`subject_content`; `game_league_create` ostalo odbija s 22023). Nema = null → puni popis. */
+  function predmetiUBazi() {
+    var c = klijent();
+    if (!c) return Promise.resolve(null);
+    var upit = Promise.resolve(c.from('subject_content').select('subject_id')).then(function (res) {
+      if (!res || res.error || !Array.isArray(res.data) || !res.data.length) return null;
+      var m = {};
+      res.data.forEach(function (r) { if (r && r.subject_id) m[r.subject_id] = 1; });
+      return m;
+    });
+    var rok = new Promise(function (ok) { setTimeout(function () { ok(null); }, 4000); });
+    return Promise.race([upit, rok]).catch(function () { return null; });
+  }
+  function predmetiZaLigu(sel, uBazi) {
+    var viden = {};
+    SokratCatalog.faculties().forEach(function (f) {
+      SokratCatalog.programsOf(f.id).forEach(function (p) {
+        var grupa = document.createElement('optgroup');
+        grupa.label = kratko(f) + ' · ' + p.name;
+        SokratCatalog.yearsOf(p.id).forEach(function (g) {
+          SokratCatalog.subjectsOf(p.id, g).forEach(function (s) {
+            if (viden[s.id] || (uBazi && !uBazi[s.id])) return;
+            viden[s.id] = 1;
+            var o = document.createElement('option');
+            o.value = s.id;
+            o.textContent = s.name;
+            grupa.appendChild(o);
+          });
+        });
+        if (grupa.children.length) sel.appendChild(grupa);
+      });
+    });
+  }
+
+  function crtajLige() {
+    var seq = ++ligeSeq;
+    ligeObnovi = crtajLige;
+    var w = ligaOkvir('igra-lige', t('igra.leaguesTitle'));
+    var sad = el('div', 'igra-liga-sadrzaj');
+    w.appendChild(sad);
+    sad.appendChild(el('p', 'igra-ucitavanje', t('igra.loading')));
+    ligaNatrag(w, false);
+    function zivo() { return seq === ligeSeq && sad.isConnected; }
+
+    cekajKlijenta(3000).then(idPrijavljenog).then(function (uid) {
+      if (!zivo()) return;
+      ligeKorisnik = uid;
+      sad.innerHTML = '';
+      if (!uid) { ligaGost(sad); return; }
+      var poruka = el('p', 'igra-liga-poruka igra-mjesto-dana-opis');
+      poruka.setAttribute('role', 'status');
+      var lista = el('div', 'igra-predmeti');
+
+      var forma = el('form', 'igra-liga-ulaz');
+      var lab = el('label', 'igra-napredak-naslov', t('igra.leagueJoinTitle'));
+      var inp = el('input', 'igra-liga-kod');
+      inp.type = 'text';
+      inp.maxLength = 6;
+      inp.autocomplete = 'off';
+      inp.setAttribute('autocapitalize', 'characters');
+      inp.setAttribute('autocorrect', 'off');
+      inp.spellcheck = false;
+      inp.id = 'igraLigaKod';
+      inp.setAttribute('placeholder', t('igra.leagueCodePh'));
+      lab.setAttribute('for', 'igraLigaKod');
+      var ul = el('button', 'igra-gumb', t('igra.leagueJoin'));
+      ul.type = 'submit';
+      forma.appendChild(lab); forma.appendChild(inp); forma.appendChild(ul);
+      forma.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var kod = inp.value.trim().toUpperCase();
+        if (!KOD_OBLIK.test(kod)) { poruka.textContent = t('igra.leagueBadCode'); return; }
+        navigateTo('igra', { liga: kod });
+      });
+
+      var osnuj = el('div', 'igra-liga-osnivanje');
+      var ob = el('button', 'igra-gumb igra-gumb--drugi igra-liga-osnuj', t('igra.leagueCreate'));
+      ob.type = 'button';
+      var oblast = el('div', 'igra-liga-osnuj-forma');
+      oblast.hidden = true;
+      var sel = el('select', 'igra-liga-predmet');
+      sel.setAttribute('aria-label', t('igra.leagueSubject'));
+      predmetiUBazi().then(function (m) { predmetiZaLigu(sel, m); });
+      var pot = el('button', 'igra-gumb igra-liga-osnuj-potvrdi', t('igra.leagueCreateGo'));
+      pot.type = 'button';
+      oblast.appendChild(sel); oblast.appendChild(pot);
+      ob.setAttribute('aria-expanded', 'false');
+      ob.addEventListener('click', function () {
+        oblast.hidden = !oblast.hidden;
+        ob.setAttribute('aria-expanded', String(!oblast.hidden));
+        if (!oblast.hidden) sel.focus();
+      });
+      pot.addEventListener('click', function () {
+        if (!sel.value) return;
+        pot.disabled = true;
+        poruka.textContent = '';
+        rpcIgre('game_league_create', { p_subject: sel.value }, 10000).then(function (d) {
+          if (!d || !d.kod) throw new Error('bez_koda');
+          navigateTo('igra', { liga: String(d.kod) });
+        }).catch(function (e) {
+          console.warn('[igra] liga osnivanje', e);
+          pot.disabled = false;
+          poruka.textContent = t(ligaGreska(e));
+        });
+      });
+
+      var moje = el('div', 'igra-liga-moje');
+      moje.appendChild(el('h2', 'igra-napredak-naslov', t('igra.leaguesMine')));
+      moje.appendChild(lista);
+      sad.appendChild(moje);
+      osnuj.appendChild(ob); osnuj.appendChild(oblast);
+      sad.appendChild(osnuj);
+      sad.appendChild(forma);
+      sad.appendChild(poruka);
+
+      return rpcIgre('game_my_leagues', {}).then(function (d) {
+        if (!zivo()) return;
+        var niz = Array.isArray(d) ? d : [];
+        if (!niz.length) { lista.appendChild(el('p', 'igra-uvod', t('igra.leaguesNone'))); return; }
+        niz.forEach(function (l) {
+          var a = el('a', 'igra-predmet igra-liga-stavka');
+          a.dataset.kod = String(l.kod);
+          a.href = '#/igra/liga/' + encodeURIComponent(l.kod);
+          a.appendChild(el('span', 'igra-predmet-ime', imePredmeta(l.predmet) + ' · ' + l.kod));
+          a.appendChild(el('span', 'igra-predmet-rekord', fmt('igra.leagueMembers', { n: l.clanova || 0 })));
+          a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('igra', { liga: String(l.kod) }); });
+          lista.appendChild(a);
+        });
+      }).catch(function (e) {
+        if (!zivo()) return;
+        console.warn('[igra] moje lige', e);
+        lista.appendChild(el('p', 'igra-uvod', t('igra.leagueUnavailable')));
+      });
+    }).catch(function (e) {
+      if (!zivo()) return;
+      console.warn('[igra] lige', e);
+      sad.innerHTML = '';
+      sad.appendChild(el('p', 'igra-uvod igra-liga-poruka', t('igra.leagueUnavailable')));
+    });
+  }
+
+  function crtajLigu(kodUlaz) {
+    var seq = ++ligeSeq;
+    var kod = String(kodUlaz || '').toUpperCase();
+    ligeObnovi = function () { crtajLigu(kod); };
+    var w = ligaOkvir('igra-liga', t('igra.leagueTitle'));
+    var naslov = w.querySelector('.igra-naslov');
+    if (KOD_OBLIK.test(kod)) w.querySelector('.igra-glava').appendChild(el('p', 'igra-liga-kod-oznaka', kod));
+    var sad = el('div', 'igra-liga-sadrzaj');
+    w.appendChild(sad);
+    ligaNatrag(w, true);
+    function zivo() { return seq === ligeSeq && sad.isConnected; }
+
+    if (!KOD_OBLIK.test(kod)) {
+      var bp = el('p', 'igra-uvod igra-liga-poruka', t('igra.leagueBadCode'));
+      bp.setAttribute('role', 'status');
+      sad.appendChild(bp);
+      return;
+    }
+    sad.appendChild(el('p', 'igra-ucitavanje', t('igra.loading')));
+
+    function nacrtaj(liga, razdoblje) {
+      sad.innerHTML = '';
+      var imeP = imePredmeta(liga.predmet);
+      naslov.textContent = imeP;
+      var poruka = el('p', 'igra-liga-poruka igra-mjesto-dana-opis');
+      poruka.setAttribute('role', 'status');
+
+      var tabovi = el('div', 'igra-godine');
+      RAZDOBLJA.forEach(function (r) {
+        var b = el('button', 'igra-godina igra-liga-razdoblje', t(r[1]));
+        b.type = 'button';
+        b.dataset.razdoblje = r[0];
+        b.setAttribute('aria-pressed', String(r[0] === razdoblje));
+        b.addEventListener('click', function () { ucitaj(r[0]); });
+        tabovi.appendChild(b);
+      });
+      sad.appendChild(tabovi);
+      var popis = el('ol', 'igra-lj-popis igra-liga-ljestvica');
+      popis.setAttribute('aria-busy', 'true');
+      sad.appendChild(popis);
+      var meta = el('p', 'igra-mjesto-dana-opis igra-liga-meta');
+      sad.appendChild(meta);
+
+      var podijeli = el('button', 'igra-gumb igra-liga-podijeli', t('igra.leagueShare'));
+      podijeli.type = 'button';
+      podijeli.addEventListener('click', function () {
+        var url = location.origin + '/#/igra/liga/' + kod;
+        if (navigator.share) {
+          Promise.resolve(navigator.share({ url: url, title: imeP + ' · ' + kod })).catch(function () { /* odustao */ });
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { poruka.textContent = t('igra.leagueCopied'); }, function () { poruka.textContent = url; });
+        } else { poruka.textContent = url; }
+      });
+      var izadi = el('button', 'igra-gumb igra-gumb--drugi igra-liga-izadi', t('igra.leagueLeave'));
+      izadi.type = 'button';
+      izadi.addEventListener('click', function () {
+        if (izadi.disabled) return;
+        izadi.disabled = true;
+        var radi = typeof window.askConfirm === 'function'
+          ? window.askConfirm({ title: t('igra.leagueLeaveTitle'), message: t('igra.leagueLeaveMsg'), confirmText: t('igra.leagueLeave'), danger: true })
+          : Promise.resolve(true);
+        Promise.resolve(radi).then(function (ok) {
+          if (!ok) { izadi.disabled = false; return; }
+          return rpcIgre('game_league_leave', { p_league: liga.liga }, 10000).then(function () { navigateTo('igra', { lige: true }); });
+        }).catch(function (e) { console.warn('[igra] liga izlaz', e); izadi.disabled = false; poruka.textContent = t(ligaGreska(e)); });
+      });
+      sad.appendChild(podijeli);
+      sad.appendChild(izadi);
+      sad.appendChild(poruka);
+
+      var razSeq = 0;
+      function ucitaj(r) {
+        var moj = ++razSeq;
+        tabovi.querySelectorAll('.igra-liga-razdoblje').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.razdoblje === r)); });
+        popis.setAttribute('aria-busy', 'true');
+        rpcIgre('game_league_board', { p_league: liga.liga, p_razdoblje: r }).then(function (d) {
+          if (!zivo() || moj !== razSeq) return;
+          popis.removeAttribute('aria-busy');
+          popis.innerHTML = '';
+          d = d || {};
+          meta.textContent = fmt('igra.leagueMembers', { n: d.clanova || 0 });
+          (d.redovi || []).forEach(function (x) {
+            var li = el('li', 'igra-lj-red igra-liga-red' + (x.ja ? ' je-ja' : ''));
+            li.dataset.clan = String(x.clan);
+            li.appendChild(el('span', 'igra-lj-mjesto', String(x.mjesto)));
+            var im = el('span', 'igra-lj-ime' + (x.ime ? '' : ' je-bez-imena'), x.ime ? '@' + x.ime : t('igra.player'));
+            if (x.vlasnik) im.appendChild(el('span', 'igra-liga-vlasnik-oznaka', t('igra.leagueOwner')));
+            li.appendChild(im);
+            li.appendChild(el('span', 'igra-lj-km', x.km + ' km'));
+            if (d.vlasnik && !x.ja) {
+              var ib = el('button', 'igra-liga-izbaci', t('igra.leagueKick'));
+              ib.type = 'button';
+              ib.dataset.clan = String(x.clan);
+              ib.addEventListener('click', function () {
+                if (ib.disabled) return;
+                ib.disabled = true;
+                var radi = typeof window.askConfirm === 'function'
+                  ? window.askConfirm({ title: t('igra.leagueKickTitle'), message: t('igra.leagueKickMsg'), confirmText: t('igra.leagueKick'), danger: true })
+                  : Promise.resolve(true);
+                Promise.resolve(radi).then(function (ok) {
+                  if (!ok) { ib.disabled = false; return; }
+                  return rpcIgre('game_league_kick', { p_league: liga.liga, p_clan: x.clan }, 10000).then(function () { if (zivo()) ucitaj(r); });
+                }).catch(function (e) { console.warn('[igra] liga izbacivanje', e); ib.disabled = false; poruka.textContent = t(ligaGreska(e)); });
+              });
+              li.appendChild(ib);
+            }
+            popis.appendChild(li);
+          });
+          if (!(d.redovi || []).length) popis.appendChild(el('li', 'igra-lj-razmak', t('igra.lbEmpty')));
+        }).catch(function (e) {
+          if (!zivo() || moj !== razSeq) return;
+          console.warn('[igra] ljestvica lige', e);
+          popis.removeAttribute('aria-busy');
+          poruka.textContent = t(ligaGreska(e));
+        });
+      }
+      ucitaj(razdoblje);
+    }
+
+    cekajKlijenta(3000).then(idPrijavljenog).then(function (uid) {
+      if (!zivo()) return;
+      ligeKorisnik = uid;
+      if (!uid) { sad.innerHTML = ''; ligaGost(sad); return; }
+      return rpcIgre('game_my_leagues', {}).then(function (d) {
+        if (!zivo()) return;
+        var moja = (Array.isArray(d) ? d : []).filter(function (l) { return String(l.kod).toUpperCase() === kod; })[0];
+        if (moja) { nacrtaj(moja, 'dan'); return; }
+        sad.innerHTML = '';
+        sad.appendChild(el('p', 'igra-uvod', t('igra.leagueInvite')));
+        var b = el('button', 'igra-gumb igra-liga-pridruzi', t('igra.leagueJoin'));
+        b.type = 'button';
+        var poruka = el('p', 'igra-liga-poruka igra-mjesto-dana-opis');
+        poruka.setAttribute('role', 'status');
+        b.addEventListener('click', function () {
+          b.disabled = true;
+          poruka.textContent = '';
+          rpcIgre('game_league_join', { p_kod: kod }, 10000).then(function (r) {
+            if (!zivo()) return;
+            if (r && r.ok) { nacrtaj({ liga: r.liga, kod: r.kod || kod, predmet: r.predmet }, 'dan'); return; }
+            b.disabled = false;
+            var razlog = r && r.razlog;
+            poruka.textContent = t(({ nema: 'igra.leagueNone', izbacen: 'igra.leagueBanned', puna: 'igra.leagueFull', tvoja_granica: 'igra.leagueLimit' })[razlog] || 'igra.leagueUnavailable');
+          }).catch(function (e) {
+            if (!zivo()) return;
+            console.warn('[igra] liga ulaz', e);
+            b.disabled = false;
+            poruka.textContent = t(ligaGreska(e));
+          });
+        });
+        sad.appendChild(b);
+        sad.appendChild(poruka);
+      });
+    }).catch(function (e) {
+      if (!zivo()) return;
+      console.warn('[igra] liga', e);
+      sad.innerHTML = '';
+      sad.appendChild(el('p', 'igra-uvod igra-liga-poruka', t('igra.leagueUnavailable')));
+    });
+  }
+
   // ── ulaz ───────────────────────────────────────────────────────────────────────────────────
   /** Poziva `navigateTo('igra', { subject })`. Bez predmeta = izbor. */
-  function initIgra(sid, ljestvica, napredak) {
+  function initIgra(sid, ljestvica, napredak, lige) {
     root = document.getElementById('igraRoot');
     if (!root) return;
     if (!ulazVezan && typeof SokratAuth !== 'undefined' && SokratAuth.onChange) {
       ulazVezan = true;
       SokratAuth.onChange(function (user, event) {
         if (!root || !root.isConnected) return;
+        if (root.querySelector('.igra-lige, .igra-liga')) {
+          // samo stvarna promjena računa; ponovljeni SIGNED_IN (povratak na karticu) ne briše upisani kod ni razdoblje
+          var lid = (user && user.id) || null;
+          if ((event === 'SIGNED_IN' || event === 'SIGNED_OUT') && ligeObnovi && lid !== ligeKorisnik) ligeObnovi();
+          return;
+        }
         if (root.querySelector('.igra-napredak')) {
           // samo stvarna prijava/odjava; INITIAL_SESSION i obnova tokena ne mijenjaju tko gleda
           if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
@@ -1226,7 +1585,9 @@
       });
     }
     if (!napredak) napredakPodaci = null;
-    if (napredak) crtajNapredak();
+    if (lige && lige.liga) crtajLigu(lige.liga);
+    else if (lige && lige.lige) crtajLige();
+    else if (napredak) crtajNapredak();
     else if (sid && SokratCatalog.getSubject(sid)) { if (ljestvica) crtajLjestvicu(sid, 'dan'); else zapocni(sid); }
     else { izbor = { fakultet: null, program: null, godina: null, preskocen: false }; izborIzPredmeta(); crtajIzbor(); }
   }
