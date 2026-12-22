@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA faza 4, cigla 4/5: dijeljenje rezultata kao slike
+
+- `js/igra-kartica.js` (`SokratIgraKartica.nacrtaj/podijeli`): canvas 1080×1350 u AKTIVNOJ temi (tokeni iz :root; zasebna svijetla paleta bila bi kopija boja), obala + ruta + točka iz `karta.json` (položaj kroz `SokratIgra.polozaj`), tekst kroz `fillText` s „…" po širini. Web Share s datotekom; bez njega preuzimanje + link u međuspremnik. Bez poslužitelja i vanjskih zahtjeva.
+- Kuka u `zavrsi()`: samo `crtajPodijeli()` + gumb `.igra-podijeli-rezultat`; slika se crta unaprijed da klik ostane unutar geste. Paket `igra` u `loader.js`.
+- `@handle` na kartici: kartica ga crta samo ako joj `p.ime` stigne, a `zavrsi()` u `js/igra.js` šalje `ime: null` → **danas kartica nikad nema handlea**. Čitanje `profile_identity` NIJE napravljeno (nije u opsegu 4/5; ako se želi, zasebna cigla). Bez SQL-a.
+- Rezerva Web Sharea: greška iz `navigator.share` koja nije `AbortError` pada na preuzimanje + kopiranje linka; `AbortError` = tišina.
+
+---
+
 ## 2026-12-22 — IGRA faza 4, cigla 4/3: dvoboj na isti set (SQL, STAGING)
 
 - `supabase/g4b-igra-dvoboj.sql`: izazov iz SVOG izazova dana (ne vježbe) → link; protivnik (prvi prijavljeni) igra run s istim `dan` (isti bazen i poredak, isto prvo pitanje); ishod tek kad oba završe, samo sudionicima; rok 7 dana; 20 dnevno; napušten run (> 1 h) se zaključa pri prvom čitanju ishoda. Protivnikov run ne broji za ljestvicu.

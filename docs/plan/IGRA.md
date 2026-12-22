@@ -113,7 +113,7 @@ pitanje, karta s animacijom, kraj puta)
 - **Lige:** grupa s kodom (studijska grupa, godina); vlasnik lige je osnivač; izlazak bilo kad.
 - **Dvoboj:** izazovi kolegu na **isti** set; rezultat kad oba završe. Bez chata i slobodnog teksta (moderacija
   ADR-047 nije riješena → nema tuđeg teksta na ekranu osim `handle`-a s popisom rezerviranih imena).
-- **Dijeljenje rezultata:** slika kraja puta + link (`og:image` po rezultatu, bez osobnih podataka osim `handle`-a).
+- **Dijeljenje:** slika iz preglednika (Web Share), bez og:image — Supabase ne poslužuje HTML (22.12.).
 - Profil igrača je javan **samo** uz `visibility = public` (f2-temelj-mreze t.②).
 
 ### 5 · PILOT I MJERENJE
