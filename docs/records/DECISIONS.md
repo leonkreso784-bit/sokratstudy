@@ -4,6 +4,30 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-051 — Početni igrači igre: 20 računa da ljestvica pri prvom dolasku nije prazna (PRIVREMENO)
+
+**Datum:** 2026-12-22 · **Odlučio:** Leon · **Vezano:** svjesna, privremena iznimka od [ADR-045](#adr-045) t.6
+(„lažni korisnički profili se ne rade"), [ADR-048](#adr-048) · **Kod:** `supabase/g4s-igra-pocetni.sql`, `scripts/igra-pocetni-igraci.js`
+
+**Kontekst.** Ljestvica igre i top 3 naslovnice su na početku prazni. Orkestrator je predložio označen pejsmejker
+i poruku „prvi si danas" te upozorio na povjerenje u ljestvicu i na mjerenje pilota. Leon: *„ovo je moja odluka
+privremena"* (precedent: Reddit na početku).
+
+**Odluka.**
+1. 20 računa s nadimcima i razinom (slabiji · srednji · jaki), svaki „uči" 2–4 predmeta FMTU 1. godine.
+2. Igre im upisuje satni `pg_cron` posao (8–23 h HR, ~65 % predmeta dnevno, km po razini) kao završene izazove.
+   Ne pišu u `game_answers`/`game_question_stats` (težina pitanja ostaje čista), GA4 ih ne vidi.
+3. Interni biljeg `game_seed_users`: mjerenje pilota (IGRA §4) ih izuzima; **uklanjanje = jedna naredba**
+   (`npm run igra:pocetni -- --ukloni` ili `delete from auth.users where id in (select user_id from game_seed_users)` + `cron.unschedule`).
+4. Prvo STAGING; produkcija zajedno s 3/7, uz Leonov izričit OK.
+
+**Posljedice.**
+- ➕ Ljestvica, lige i naslovnica nisu prazne pri prvom dolasku.
+- ➖ Brojke „igrača danas" na serveru uključuju početne igrače; svaka analiza mora filtrirati `game_seed_users`.
+- ➖ Rizik povjerenja ako se otkrije; zato privremeno i potpuno uklonjivo. **Kada se uklanjaju — Leonova odluka.**
+
+---
+
 ## ADR-050 — N jezika sučelja: jezgra je EN+HR, ostali su beta-paketi koji se dovlače samo na izbor
 
 **Datum:** 2026-12-17 · **Odlučio:** Leon (recenzija PR-a „Languages: language picker, Italian and German (beta)") · **Vezano:**
