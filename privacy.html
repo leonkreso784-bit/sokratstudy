@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="Privacy Policy — Sokrat Study">
     <meta name="twitter:description" content="Privacy Policy for Sokrat Study — what data we collect, how we use it, and your rights (GDPR).">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261222032247">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261222032603">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261222032247">
-    <link rel="stylesheet" href="css/legal.css?v=20261222032247">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261222032603">
+    <link rel="stylesheet" href="css/legal.css?v=20261222032603">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261222032247">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261222032247">
+    <link rel="stylesheet" href="css/consent.css?v=20261222032603">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261222032603">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261222032247" defer></script>
-    <script src="js/consent.js?v=20261222032247" defer></script>
+    <script src="js/i18n.js?v=20261222032603" defer></script>
+    <script src="js/consent.js?v=20261222032603" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261222032247" defer></script>
+    <script src="js/no-zoom.js?v=20261222032603" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261222032247"></script>
+<script src="js/boot.js?v=20261222032603"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261222032247" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261222032603" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -60,7 +60,7 @@
              Blokovi moraju imati ISTI oblik (naslovi · odlomci · stavke · poveznice) — `npm run check:i18n`. -->
         <div class="jezik" lang="en">
             <h1>Privacy Policy</h1>
-            <p class="legal-updated">Last updated: 16 December 2026 (Merlin in the cloud and the School area added)</p>
+            <p class="legal-updated">Last updated: 22 December 2026 (the game added)</p>
 
             <p>Sokrat Study ("we", "us") is a free study platform available at
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, operated by
@@ -118,6 +118,42 @@
                     Everything else on your profile is currently visible only to you. Images in your personal
                     materials are private.</li>
                 <li>We do <strong>not</strong> sell or share your data with third parties for marketing.</li>
+            </ul>
+
+            <h2 id="igra">2a. The game</h2>
+            <p>The game (daily challenge, leaderboards, leagues and duels) can be played with or without an account.
+            What we keep is different in each case.</p>
+            <ul>
+                <li><strong>Without an account (guest):</strong> your answers are stored anonymously, only to measure how
+                    hard each question is: the question, whether you were right and how long you took. Nothing that
+                    identifies you is stored with them &mdash; no name, no IP address, no session. The raw record is
+                    deleted after about a day; only the anonymous total per question stays. A guest's game is deleted
+                    from the server when it ends (or within a day if it is abandoned), and a guest never appears on a
+                    leaderboard.</li>
+                <li><strong>With an account:</strong> we keep your games (km, lives, number of questions and correct
+                    answers, date) and your answers to game questions. From them we work out your km, your streak of days,
+                    your place on the leaderboards and the questions you got wrong, so the game can suggest revising them.
+                    Only you see these details; others see only what the next points describe.</li>
+                <li><strong>Your username in the game:</strong> the username from your profile is your name in the game.
+                    Starting the daily challenge with a username counts as agreeing that your username, km and place are
+                    shown: on the leaderboard (open to anyone, signed in or not), among the top 3 on the home page, in the
+                    leagues you belong to and in duels. Without a username you appear as &ldquo;Player&rdquo;, with no
+                    name. In the game the username is shown even if your profile is not public; nothing else from your
+                    profile and no account identifier is shown.</li>
+                <li><strong>Leagues:</strong> you can create a league for a subject or join one with a six-character
+                    code. Members of a league see each other's username, km and place in that league. The person who created the
+                    league can remove a member, who then cannot rejoin with the same code. A league has no name or any other
+                    free text. If the owner leaves or deletes their account, the league passes to its longest-standing
+                    member; when the last member leaves, the league disappears. Guests cannot join leagues.</li>
+                <li><strong>Duels:</strong> after your daily challenge you can challenge someone with a link. Any signed-in
+                    person who opens the link sees the subject, your username and the state of the duel, but not the
+                    km until both of you have finished; the result is then visible only to the two of you. The first
+                    signed-in person to accept becomes your opponent. The link is valid for 7 days.</li>
+                <li><strong>Moderation:</strong> the administrator can remove a username from the game and reserve it, so
+                    that nobody takes it again.</li>
+                <li><strong>Deleting:</strong> deleting your account (see section 7) also erases your games, answers and km,
+                    your league memberships and bans, and the duels you took part in, which then also disappear for the other
+                    person. Only the anonymous per-question totals stay, because they cannot be linked to anyone.</li>
             </ul>
 
             <h2>3. Legal basis</h2>
@@ -258,7 +294,7 @@
 
         <div class="jezik" lang="hr">
             <h1>Pravila privatnosti</h1>
-            <p class="legal-updated">Zadnja izmjena: 16. prosinca 2026. (dodani Merlin u oblaku i područje Škola)</p>
+            <p class="legal-updated">Zadnja izmjena: 22. prosinca 2026. (dodana igra)</p>
 
             <p>Sokrat Study („mi“) je besplatna platforma za učenje dostupna na
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, kojom upravlja
@@ -312,6 +348,40 @@
                     spremljene su tako da ih <strong>može otvoriti svatko tko ima izravnu poveznicu na sliku</strong>.
                     Sve ostalo na tvom profilu zasad vidiš samo ti. Slike u osobnim materijalima su privatne.</li>
                 <li>Tvoje podatke <strong>ne</strong> prodajemo niti ih dijelimo s trećima u marketinške svrhe.</li>
+            </ul>
+
+            <h2 id="igra-hr">2a. Igra</h2>
+            <p>Igru (dnevni izazov, ljestvice, lige i dvoboji) možeš igrati s računom i bez njega. Što čuvamo, razlikuje
+            se u ta dva slučaja.</p>
+            <ul>
+                <li><strong>Bez računa (gost):</strong> tvoji se odgovori spremaju anonimno, samo da izmjerimo koliko je
+                    koje pitanje teško: pitanje, jesi li pogodio i koliko ti je trebalo. Uz njih se ne sprema ništa što te
+                    identificira &mdash; ni ime, ni IP adresa, ni sesija. Sirovi zapis briše se nakon otprilike jednog dana;
+                    ostaje samo anonimni zbroj po pitanju. Gostova igra briše se sa poslužitelja kad završi (ili u roku
+                    dana ako je napusti), a gost se nikad ne pojavljuje na ljestvici.</li>
+                <li><strong>S računom:</strong> čuvamo tvoje igre (km, živote, broj pitanja i točnih odgovora, datum) i
+                    tvoje odgovore na pitanja igre. Iz njih računamo tvoje km, niz dana, mjesto na ljestvicama i pitanja koja
+                    si promašio, kako bi ti igra mogla predložiti da ih ponoviš. Te pojedinosti vidiš samo ti; drugi vide
+                    samo ono što opisuju sljedeće točke.</li>
+                <li><strong>Tvoj nadimak u igri:</strong> korisničko ime s tvog profila tvoje je ime u igri. Početak dnevnog
+                    izazova s nadimkom znači da pristaješ da se nadimak, km i mjesto prikažu: na ljestvici (otvorena je
+                    svakome, prijavljenom ili ne), među prva 3 na naslovnici, u ligama kojima pripadaš i u dvobojima. Bez
+                    nadimka pojavljuješ se kao &bdquo;Igrač&ldquo;, bez imena. U igri se nadimak prikazuje i kad tvoj profil
+                    nije javan; ništa drugo s tvog profila ni oznaka računa ne prikazuje se.</li>
+                <li><strong>Lige:</strong> možeš osnovati ligu za predmet ili ući u nju šesteroznamenkastim kodom. Članovi
+                    lige vide međusobno nadimke, km i mjesta u toj ligi. Tko je osnovao ligu može izbaciti člana, koji se
+                    tada ne može vratiti istim kodom. Liga nema imena ni drugog slobodnog teksta. Ako vlasnik izađe ili
+                    obriše račun, liga prelazi na člana koji je u njoj najdulje; kad izađe zadnji član, liga nestaje. Gosti
+                    ne mogu u lige.</li>
+                <li><strong>Dvoboji:</strong> nakon dnevnog izazova nekoga možeš izazvati poveznicom. Svatko prijavljen tko
+                    otvori poveznicu vidi predmet, tvoj nadimak i stanje dvoboja, ali ne i km dok oboje ne završite;
+                    rezultat tada vidite samo vas dvoje. Prvi prijavljeni koji prihvati postaje tvoj protivnik. Poveznica
+                    vrijedi 7 dana.</li>
+                <li><strong>Moderacija:</strong> administrator može ukloniti nadimak iz igre i rezervirati ga, da ga nitko
+                    drugi ne uzme ponovno.</li>
+                <li><strong>Brisanje:</strong> brisanjem računa (vidi odjeljak 7) brišu se i tvoje igre, odgovori i km,
+                    članstva i zabrane u ligama te dvoboji u kojima si sudjelovao, koji tada nestaju i drugoj osobi. Ostaju
+                    samo anonimni zbrojevi po pitanju, jer se ne mogu povezati ni s kim.</li>
             </ul>
 
             <h2>3. Pravna osnova</h2>
