@@ -1229,6 +1229,7 @@
     'igra.summary': { en: '{km} km in {n} questions, {tocnih} correct.', hr: '{km} km u {n} pitanja, točnih {tocnih}.' },
     'igra.newBest': { en: 'New personal best!', hr: 'Novi osobni rekord!' },
     'igra.bestWas': { en: 'Your best: {km} km.', hr: 'Tvoj rekord: {km} km.' },
+    'igra.dayClosed': { en: 'The daily challenge closed at midnight. Your distance up to midnight counts on the leaderboard.', hr: 'Dnevni izazov zatvoren je u ponoć. Na ljestvici vrijede kilometri do ponoći.' },
     'igra.replay': { en: 'Replay the trip', hr: 'Ponovi put' },
     'igra.endFlashcards': { en: 'Review flashcards', hr: 'Ponovi kartice' },
     'igra.endQuiz': { en: 'Take the quiz', hr: 'Riješi kviz' },

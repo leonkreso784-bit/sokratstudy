@@ -629,7 +629,7 @@
   function sljedecePitanje() {
     if (igra.server) {
       rpcIgre('game_next_question', { p_run: igra.server.run }).then(function (d) {
-        if (!d || d.gotovo) { igra.stanje.gotovo = true; zavrsi(); return; }
+        if (!d || d.gotovo) { igra.stanje.gotovo = true; igra.zatvorenDan = !!(d && d.razlog === 'zatvoren_dan'); zavrsi(); return; }
         var p = { kljuc: d.pitanje, q: { question: d.pitanje, options: d.opcije || [] } };
         igra.pitanje = p;
         igra.preostalo = typeof d.preostalo_ms === 'number' ? d.preostalo_ms : J.ROK_MS;
@@ -743,6 +743,14 @@
     var cekaj = new Promise(function (ok) { setTimeout(ok, 650); });
     Promise.all([rpcIgre('game_answer', { p_run: igra.server.run, p_odgovor: odabrano }), cekaj]).then(function (r) {
       var d = r[0];
+      // 5/1: pitanje izdano prije ponoći, odgovor poslije — server zatvori izazov; odgovor se ne broji
+      if (d && d.razlog === 'zatvoren_dan') {
+        igra.stanje = { km: d.km, zivoti: d.zivoti, broj: d.broj, tocnih: d.tocnih, gotovo: true, povijest: igra.stanje.povijest };
+        igra.mjesto = d.mjesto || null;
+        igra.zatvorenDan = true;
+        zavrsi();
+        return;
+      }
       gumbi.forEach(function (b) {
         if (b.dataset.tekst === String(d.tocan)) b.classList.add('je-tocan');
         else if (Number(b.dataset.idx) === idx) b.classList.add('je-kriv');
@@ -852,6 +860,7 @@
     pl.appendChild(el('h2', 'igra-kraj-mjesto', cilj && s.km >= cilj.km ? fmt('igra.reachedGoal', { ime: cilj.ime }) : fmt('igra.reached', { ime: o.ovdje.ime })));
     pl.appendChild(el('p', 'igra-kraj-opis', fmt('igra.summary', { km: km, n: s.broj, tocnih: s.tocnih }) + ' ' +
       (igra.dvoboj ? '' : (novi ? t('igra.newBest') : fmt('igra.bestWas', { km: stari })))));
+    if (igra.zatvorenDan) pl.appendChild(el('p', 'igra-kraj-opis', t('igra.dayClosed')));
     if (igra.server && !igra.dvoboj) pl.appendChild(crtajMjesto());
     var red = el('div', 'igra-gumbi');
     var ponovi = el('button', 'igra-gumb igra-gumb--drugi', t('igra.replay'));
