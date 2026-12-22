@@ -154,8 +154,22 @@
     return podaci.length >= 2;
   }
 
+  // ── prava težina (faza 2): udio točnih iz baze → razina 1–4 ────────────────────────────────
+  // Ispod MIN_POKUSAJA pitanje ostaje na procjeni (inače prvi igrači određuju težinu svima);
+  // baza ionako vraća samo ≥ 30 (`game_tezina`), ovdje je ista granica da jezgra ne ovisi o tome.
+  var MIN_POKUSAJA = 30;
+  /** Razina iz izmjerenog udjela točnih (plan/IGRA.md §2 faza 2): ≥ 70 % → 1 · 40–70 → 2 · 20–40 → 3 · < 20 → 4. */
+  function razinaIzUdjela(pokusaja, tocnih) {
+    if (!(pokusaja >= MIN_POKUSAJA)) return null;
+    var u = tocnih / pokusaja;
+    if (u >= 0.7) return 1;
+    if (u >= 0.4) return 2;
+    if (u >= 0.2) return 3;
+    return 4;
+  }
+
   var api = { ZIVOTA: ZIVOTA, ROK_MS: ROK_MS, OSNOVICA: OSNOVICA, brzina: brzina, km: km, razinaNa: razinaNa,
-    polozaj: polozaj, rng: rng, sljedece: sljedece, nova: nova, odgovor: odgovor, jeRacun: jeRacun };
+    polozaj: polozaj, rng: rng, sljedece: sljedece, nova: nova, odgovor: odgovor, jeRacun: jeRacun, razinaIzUdjela: razinaIzUdjela, MIN_POKUSAJA: MIN_POKUSAJA };
   root.SokratIgra = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);

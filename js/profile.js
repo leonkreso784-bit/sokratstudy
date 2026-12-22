@@ -580,6 +580,40 @@ async function toggleMailConsent(btn) {
     }
 }
 
+// ── NIZ IGRE NA PROFILU (IGRA faza 3, cigla 3/4) ─────────────────────────────
+// Samostalan poziv (paket `profile` ne smije posezati u `igra.js`). Pada li RPC (nema SQL-a, mreža), red se
+// jednostavno NE prikazuje. Broj je broj → `textContent`, nikad innerHTML.
+let _igraNizSeq = 0;
+function fillIgraNiz() {
+    const holder = document.getElementById('profilIgra');
+    const c = (typeof SokratAuth !== 'undefined' && SokratAuth.getClient) ? SokratAuth.getClient() : null;
+    if (!holder || !c) return;
+    const seq = ++_igraNizSeq;
+    Promise.resolve(c.rpc('game_my_progress', { p_subject: null })).then(function (res) {
+        if (seq !== _igraNizSeq || !res || res.error || !res.data || !res.data.niz) return;
+        const h = document.getElementById('profilIgra');
+        if (!h) return;
+        const niz = res.data.niz;
+        // nikad igrao = nema što pokazati (niz 0 · najdulji 0 bi samo zbunjivao)
+        if (!(niz.najdulji > 0) && !((res.data.predmeti || []).length > 0)) return;
+        h.textContent = '';
+        const red = document.createElement('div');
+        red.className = 'profil-igra-niz';
+        const tekst = document.createElement('span');
+        tekst.className = 'profil-igra-tekst';
+        tekst.textContent = pt('igra.streak', 'Day streak: {n} · longest {m}')
+            .replace('{n}', String(niz.trenutni || 0)).replace('{m}', String(niz.najdulji || 0));
+        const a = document.createElement('a');
+        a.className = 'profil-igra-veza';
+        a.href = '#/igra/napredak';
+        a.textContent = pt('igra.progressLink', 'My progress');
+        red.appendChild(tekst);
+        red.appendChild(a);
+        h.appendChild(red);
+        h.hidden = false;
+    }).catch(function () { /* red se ne prikazuje */ });
+}
+
 function renderProfilePage() {
     const root = document.getElementById('profileContent');
     if (!root) return;
@@ -615,6 +649,7 @@ function renderProfilePage() {
 
         wallHtml(user, displayName, memberSince) +
         shelfHtml(user.id) +
+        '<div class="profil-igra" id="profilIgra" hidden></div>' +
 
         // Granica: sve ispod ovog naslova je ADMINISTRACIJA. Prije F2/3a je bila prva
         // stvar na stranici, pa je profil čitao kao popis postavki, a ne kao osoba.
@@ -713,6 +748,7 @@ function renderProfilePage() {
 
     renderProfileStats();
     fillShelf(user.id);
+    fillIgraNiz();
     fillAiGrants();
     // Zid se crta asinkrono i ponovno pri svakom crtežu profila → JEDAN delegat na `#profileContent`
     // (on sam preživi `innerHTML`). „Svi materijali" i prazna pločica idu kroz globalni

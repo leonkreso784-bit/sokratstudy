@@ -12,6 +12,13 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ reducedMotion: 'reduce' });
 
+// ⚠️ RPC-ovi igre se BLOKIRAJU: čim je SQL faze 3 na bazi, igra bi kao gost otvorila izazov i pisala
+// u PRODUKCIJU. Ovdje se mjeri lokalna vježba (rezerva); izazov mjeri `igra-izazov.spec.js` na stagingu.
+const bezBazeIgre = (page) => page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
+// Za SVAKI test u datoteci, ne po testu: testovi izbora (s main-a) klikom na predmet otvaraju igru,
+// a nisu znali za izazov — bez ovoga bi pisali u produkciju.
+test.beforeEach(async ({ page }) => { await bezBazeIgre(page); });
+
 /** Izvorni indeks točnog odgovora za pitanje koje je trenutno na ploči. */
 async function tocanIndeks(page, sid) {
   return page.evaluate(async (s) => {
@@ -53,6 +60,7 @@ const polozaj = (page) => page.evaluate(() => {
 
 test('igra: izbor → pitanje → karta → kraj nakon 3 života → ponovi put', async ({ page }) => {
   test.setTimeout(90000);
+  await bezBazeIgre(page);
   await page.addInitScript(() => {
     try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); } catch (e) {}
   });
@@ -129,6 +137,7 @@ test('igra: izbor → pitanje → karta → kraj nakon 3 života → ponovi put'
 
 // Leon 15.12.: igra mora imati ulaz na POČETNOJ stranici. Klik s naslovnice vodi na izbor predmeta.
 test('igra: ulaz s naslovnice vodi na izbor fakulteta', async ({ page }) => {
+  await bezBazeIgre(page);
   await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) {} });
   await page.goto('/');
   const ulaz = page.locator('#landing-page #landingIgra');
@@ -358,4 +367,100 @@ test('igra: izbor: nakon povratka fokus je na naslovu koraka', async ({ page }) 
   await page.locator('.igra-fakultet[data-fakultet="' + facultyId + '"]').click();
   await page.locator('.igra-put-natrag').click();
   await expect(page.locator('.igra-korak-naslov')).toBeFocused();
+});
+
+// Bez baze (RPC blokiran) ljestvica kaže da nije dostupna — ne prazan ekran ni beskonačno učitavanje.
+test('igra: ljestvica bez baze pokaže poruku, a izazov ostaje dohvatljiv', async ({ page }) => {
+  await bezBazeIgre(page);
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) {} });
+  await page.goto('/#/igra/te2/ljestvica');
+  await expect(page.locator('.igra-ljestvica .igra-lj-prazno')).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('.igra-ljestvica [role="tab"]')).toHaveCount(3);
+  await page.locator('.igra-ljestvica > .igra-gumb:not(.igra-gumb--tekst)').click();
+  await expect(page).toHaveURL(/#\/igra\/te2$/);
+});
+
+// ── cigla 4/0: kraj igre vodi u kartice / kviz predmeta ──────────────────────────────────────────
+// Lokalna vježba (RPC blokiran u beforeEach). te2 ima `final` → veze vode u lekciju `final`.
+test('igra: kraj → dvije veze u gradivo (kartice, kviz) s ispravnim adresama i HR/EN tekstom', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.addInitScript(() => {
+    try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); localStorage.setItem('sokrat-ui-lang', 'hr'); sessionStorage.setItem('sokrat-igra-sjeme', '12345'); } catch (e) {}
+  });
+  await page.goto('/#/igra/te2');
+  await expect(page.locator('.igra-opcija').first()).toBeVisible({ timeout: 30000 });
+  for (let k = 0; k < 4; k++) {
+    const t = await tocanIndeks(page, 'te2');
+    expect(t).not.toBeNull();
+    const gumb = k === 0 ? '.igra-opcija[data-idx="' + t + '"]' : '.igra-opcija:not([data-idx="' + t + '"])';
+    await page.locator(gumb).first().click();
+    await expect(page.locator('.igra-ploca.je-tocno, .igra-ploca.je-krivo')).toBeVisible();
+    await expect(page.locator('.igra-ploca .igra-gumb')).toBeFocused({ timeout: 10000 });
+    await page.locator('.igra-ploca .igra-gumb').click();
+    if (k < 3) await expect(page.locator('.igra-opcija').first()).toBeVisible();
+  }
+  await expect(page.locator('.igra-ploca--kraj')).toBeVisible();
+
+  const omot = page.locator('.igra-ploca--kraj .igra-u-gradivo');
+  await expect(omot.locator('a.igra-u-gradivo-veza')).toHaveCount(2);
+  const kartice = omot.locator('a[data-mod="flashcards"]');
+  const kviz = omot.locator('a[data-mod="quiz"]');
+  await expect(kartice).toHaveAttribute('href', '#/subject/te2/final/flashcards');
+  await expect(kviz).toHaveAttribute('href', '#/subject/te2/final/quiz');
+  await expect(kartice).toHaveText('Ponovi kartice');
+  await expect(kviz).toHaveText('Riješi kviz');
+
+  // klik na kartice otvara study u modu kartica
+  await kartice.click();
+  await expect(page).toHaveURL(/#\/subject\/te2\/final\/flashcards$/);
+  await expect(page.locator('#flashcards')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('#quiz')).toBeHidden();
+});
+
+test('igra: kraj, EN sučelje: veze „Review flashcards" / „Take the quiz"', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.addInitScript(() => {
+    try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); localStorage.setItem('sokrat-ui-lang', 'en'); sessionStorage.setItem('sokrat-igra-sjeme', '12345'); } catch (e) {}
+  });
+  await page.goto('/#/igra/te2');
+  await expect(page.locator('.igra-opcija').first()).toBeVisible({ timeout: 30000 });
+  for (let k = 0; k < 3; k++) {
+    const t = await tocanIndeks(page, 'te2');
+    await page.locator('.igra-opcija:not([data-idx="' + t + '"])').first().click();
+    await expect(page.locator('.igra-ploca.je-krivo')).toBeVisible();
+    await expect(page.locator('.igra-ploca .igra-gumb')).toBeFocused({ timeout: 10000 });
+    await page.locator('.igra-ploca .igra-gumb').click();
+    if (k < 2) await expect(page.locator('.igra-opcija').first()).toBeVisible();
+  }
+  await expect(page.locator('.igra-ploca--kraj')).toBeVisible();
+  await expect(page.locator('.igra-u-gradivo a[data-mod="flashcards"]')).toHaveText('Review flashcards');
+  await expect(page.locator('.igra-u-gradivo a[data-mod="quiz"]')).toHaveText('Take the quiz');
+});
+
+test('telefon 320 px: kraj igre s vezama u gradivo bez vodoravnog prelijevanja', async ({ browser, baseURL }) => {
+  test.setTimeout(90000);
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce', baseURL });
+  const page = await ctx.newPage();
+  await bezBazeIgre(page);
+  await page.addInitScript(() => {
+    try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); localStorage.setItem('sokrat-ui-lang', 'en'); sessionStorage.setItem('sokrat-igra-sjeme', '12345'); } catch (e) {}
+  });
+  await page.goto('/#/igra/te2');
+  await expect(page.locator('.igra-opcija').first()).toBeVisible({ timeout: 30000 });
+  for (let k = 0; k < 3; k++) {
+    const t = await tocanIndeks(page, 'te2');
+    await page.locator('.igra-opcija:not([data-idx="' + t + '"])').first().click();
+    await expect(page.locator('.igra-ploca.je-krivo')).toBeVisible();
+    await expect(page.locator('.igra-ploca .igra-gumb')).toBeFocused({ timeout: 10000 });
+    await page.locator('.igra-ploca .igra-gumb').click();
+    if (k < 2) await expect(page.locator('.igra-opcija').first()).toBeVisible();
+  }
+  await expect(page.locator('.igra-u-gradivo a.igra-u-gradivo-veza')).toHaveCount(2);
+  const m = await page.evaluate(() => {
+    const desno = Math.max(...Array.from(document.querySelectorAll('.igra-u-gradivo-veza')).map((a) => a.getBoundingClientRect().right));
+    return { sw: document.documentElement.scrollWidth, iw: window.innerWidth, desno };
+  });
+  expect(m.sw, 'nema vodoravnog prelijevanja').toBeLessThanOrEqual(m.iw);
+  expect(m.desno, 'veze stanu u širinu ekrana').toBeLessThanOrEqual(m.iw);
+  await ctx.close();
 });

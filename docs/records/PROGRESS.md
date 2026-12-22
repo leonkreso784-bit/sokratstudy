@@ -5,6 +5,103 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
+
+- Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).
+- Primijenjeno redom, svaka datoteka kao svoja migracija: `g2` (ponovno, zbog glasa 4/H) → `g3` → `g3b` → `g3c` → `g4` → `g4s` → `g4b` → `g4h`.
+- Provjera: PROD == STAGING za sve 47 funkcija (tijelo bez komentara i razmaka · `security definer` · `search_path` · granovi), 10 tablica (RLS bez politika, granovi, stupci), 32 indeksa, okidač i 3 cron posla. Živo kroz anon REST: `game_landing`/`game_leaderboard`/`game_rank_preview`/`game_tezina` 200, `game_my_leagues` i `_igra_odrzavanje` 42501.
+- Početni igrači (Leon 22.12., privremena iznimka od ADR-045): `scripts/igra-pocetni-igraci.js` dobio izričitu zastavicu `--produkcija` (bez nje i dalje samo staging; uz nju mora biti PROD ref) — obrnuto provjereno oba odbijanja; na PROD-u 20/20, nadimci prethodno provjereni (nijedan zauzet ni rezerviran), svih 15 njihovih predmeta u bazi s ≥ 54 pitanja.
+- Ostaje za 3/7: PR grane na `main` (klijent faza 2–4 + privacy 2a) — zaseban izričit OK.
+- Iz ranije, nezapisano: 4. Playwright shard u `ci.yml` (shard 3/3 je udario 25 min) i `overflow-wrap` na pozivu u dvoboj (320 px pucao s 'W'×20 na Linux fontovima).
+
+## 2026-12-22 — IGRA faza 4, cigla 4/6 (drugi dio, 4/6 gotov): GA4 dijeljenja kartice
+
+- `js/igra.js` `crtajPodijeli`: `igra_podijeli {predmet, izazov 1|0}` na klik i `igra_podijeli_ishod {predmet, nacin: share|odustao|preuzimanje|greska}`; `SokratIgraKartica.podijeli()` sad razrješuje Promise nazivom ishoda (ponašanje za korisnika isto). Nikad km, nadimak, link ni tekst.
+- Testovi: `tests/igra-metrika.spec.js` +6 (4 ishoda, dvoklik na `share`, lokalna vježba, bez pristanka).
+
+## 2026-12-22 — IGRA faza 4: spoj 4/5 u fazu (kartica × dvoboj)
+
+- Recenzija 4/5, nalaz #1: kraj DVOBOJA nudio je „Podijeli rezultat" — prvi koji završi poslao bi km protivniku prije njegove igre (4/4 ih skriva dok oba ne završe). Popravak u spoju: `zavrsi()` u dvoboju ne crta karticu (`js/igra.js`). Test u `tests/igra-dvoboj.spec.js` (nesudionik do kraja): modul kartice JE učitan, a gumba nema; obrnuta provjera bez uvjeta pada.
+- Konflikti spoja: ~80 datoteka samo `?v=` tokeni (provjereno skriptom da se hunkovi razlikuju jedino u tokenu) → `npm run bump`; PROGRESS oba unosa.
+
+## 2026-12-22 — IGRA faza 4, cigla 4/6 (prvi dio): GA4 lige i dvoboji
+
+- `js/igra.js` (odjeljci 6 i 7) šalje kroz `SokratMetrika.dogadaj` (gate u `consent.js` nedirnut; tamo samo popis u komentaru): `igra_liga_osnovana|ulaz|izlaz|izbacen_clan {predmet}`, `igra_liga_ulaz_neuspjeh {razlog: nema|izbacen|puna|tvoja_granica|ostalo}`, `igra_dvoboj_stvoren|prihvacen {predmet}`, `igra_dvoboj_otvoren {predmet, uloga}`, `igra_dvoboj_kraj {predmet, ishod: pobjeda|poraz|nerijeseno}`. Parametri nikad ne nose kod lige, id dvoboja ni nadimak. Liga i dvoboj okidaju tek po uspjehu RPC-a (izlaz/izbacivanje poslije potvrde); `otvoren` i `kraj` jednom po dvoboju u učitavanju stranice (`dvobojVidjeno`), pa ponovno crtanje i popstate+hashchange ne udvostručuju.
+- Testovi: `tests/igra-metrika.spec.js` +14 (lažni Supabase, tvrdnja da JSON događaja ne sadrži kod/id/nadimak). Obrnuta provjera: bez `igra_liga_izlaz` i bez dedupe-a pada 5 testova.
+
+## 2026-12-22 — IGRA faza 4, cigla 4/H: otpornost SQL-a igre (STAGING)
+
+- Iz holističke recenzije SQL-a igre: `g2` brana PRIJE skena gradiva · `g3` `_igra_mjeri` 60/min + jedan glas po pitanju u danu, `_igra_dnevni` brava (advisory) i ne pamti prazan popis, `game_start_run` advisory lock, izazov od jučer zatvoren (`zatvoren_dan`) · `g4` indeks `game_league_bans(user_id)` · `g4s` `_igra_je_seed` · novi `g4h`: noćni posao + `admin_clear_handle` (is_admin, nadimak se REZERVIRA).
+- Recenzija cigle → popravljeno: ① `game_record_answer` (put obične igre) broji u težinu samo PRVI odgovor prijavljenog na pitanje u danu (prije: skripta s jednim računom ~43 000 glasova/dan); ② noćni posao je procedura `_igra_noc()` s COMMIT-om PO PREDMETU (kao jedna funkcija držao je bravu i necommitan red svakog predmeta do kraja posla → prvi gost dana čekao). Procedura namjerno nema `security definer`/`set search_path` — Postgres inače ne dopušta COMMIT; EXECUTE nema nitko, cron radi kao vlasnik. Cron 22:01 i 23:01 UTC (HR ponoć zimi i ljeti).
+- Provjera (STAGING): `test:igra-tezina` 12/12 (T7 sad na jednokratnom korisniku — zajednički račun je pitanje već odgovorio danas; novi T8 „drugi odgovor ne pomiče težinu", obrnuta provjera: s `v_glas := true` T8 pada 244→245), novi `test:igra-odrzavanje` 16/16 (anon/ne-admin = točno 42501, admin čisti i rezervira nadimak; obrnuta provjera 13/16), `test:igra-izazov` 52/52, `lige` 81/81, `dvoboj` 82/82; probni cron `call public._igra_noc()` = succeeded. Preflight zelen.
+- Odgođeno (ne gubi km): `game_answer` u trenutku ponoći vraća grešku umjesto `{gotovo, razlog:'zatvoren_dan'}` → cigla klijent+SQL · `admin_clear_handle` ne pokreće 30-dnevni cooldown i nema audit. PROD ništa od ovoga nema (3/7).
+
+## 2026-12-22 — IGRA faza 4, cigla 4/4: klijent dvoboja
+
+- `js/igra.js` (odjeljak 7): ruta `#/igra/dvoboj/<uuid>` (neispravan uuid = poruka, nula RPC; gost = poziv na prijavu, nula `game_duel*`); stanja iz `game_duel_view` (poziv + prihvati · zauzet · isteklo · čeka · protivnik igra · nastavi · ishod). Utrke kao u ligama (`ligeSeq`), dvoklik na prihvati/nastavi = jedan poziv.
+- Igra postojećeg runa: `zapocni(sid, dv)` (bez kopije logike igre); kraj dvoboja bez mjesta dana i bez „Igraj ponovno", s vezom na ishod, rekord vježbe se ne dira. Kraj izazova dana (prijavljen): `Izazovi kolegu` → link + dijeli. „Moj napredak": sekcija `.igra-dvoboji` iz `game_my_duels`.
+- `js/navigation.js` (ruta), `js/i18n.js` (HR+EN `igra.duel*`), `css/igra.css`. Nije rađeno: GA4 (4/6), slika rezultata (4/5), tests/ (tester).
+- Recenzija 4/4: (1) protivnik bez drugih igara vidi dvoboje (prazno stanje se provjerava i po dvobojima), (2) `game_my_duels` najviše 2,5 s čekanja, (3) ako karta ne stigne poslije prihvata, `Nastavi` ponovno zove accept.
+- Provjera: `npm run preflight` izlaz 0. Playwright specove vrti tester.
+
+## 2026-12-22 — IGRA faza 4, cigla 4/5: dijeljenje rezultata kao slike
+
+- `js/igra-kartica.js` (`SokratIgraKartica.nacrtaj/podijeli`): canvas 1080×1350 u AKTIVNOJ temi (tokeni iz :root; zasebna svijetla paleta bila bi kopija boja), obala + ruta + točka iz `karta.json` (položaj kroz `SokratIgra.polozaj`), tekst kroz `fillText` s „…" po širini. Web Share s datotekom; bez njega preuzimanje + link u međuspremnik. Bez poslužitelja i vanjskih zahtjeva.
+- Kuka u `zavrsi()`: samo `crtajPodijeli()` + gumb `.igra-podijeli-rezultat`; slika se crta unaprijed da klik ostane unutar geste. Paket `igra` u `loader.js`.
+- `@handle` na kartici: kartica ga crta samo ako joj `p.ime` stigne, a `zavrsi()` u `js/igra.js` šalje `ime: null` → **danas kartica nikad nema handlea**. Čitanje `profile_identity` NIJE napravljeno (nije u opsegu 4/5; ako se želi, zasebna cigla). Bez SQL-a.
+- Rezerva Web Sharea: greška iz `navigator.share` koja nije `AbortError` pada na preuzimanje + kopiranje linka; `AbortError` = tišina.
+
+---
+
+## 2026-12-22 — IGRA faza 4, cigla 4/3: dvoboj na isti set (SQL, STAGING)
+
+- `supabase/g4b-igra-dvoboj.sql`: izazov iz SVOG izazova dana (ne vježbe) → link; protivnik (prvi prijavljeni) igra run s istim `dan` (isti bazen i poredak, isto prvo pitanje); ishod tek kad oba završe, samo sudionicima; rok 7 dana; 20 dnevno; napušten run (> 1 h) se zaključa pri prvom čitanju ishoda. Protivnikov run ne broji za ljestvicu.
+- Recenzija: km otkriveni pa igra dalje (→ zaključavanje), niz dana kroz stari `dan` (→ `g3b` broji dan STVARNE igre po `pocetak`), branje najboljeg runa (→ samo izazov dana), indeksi FK-ova. Test našao `nastavljen: null` (→ boolean).
+- Provjera: `npm run test:igra-dvoboj` 82/82 (⏭️ D10: granica 20/dan nije mjerena), `test:igra-izazov` 52/52 poslije izmjene g3b; obrnuta provjera 5 tvrdnji.
+
+## 2026-12-22 — IGRA faza 4, cigla 4/2: klijent lige
+
+- **4/2** `js/igra.js` (odjeljak 6 „LIGE"), `js/navigation.js`, `css/igra.css`, `js/i18n.js` (HR+EN). Rute `#/igra/lige` (moje lige · osnuj · uđi kodom) i `#/igra/liga/<KOD>` (ljestvica Danas · Ovaj tjedan · Svih vremena, podijeli, izađi, vlasnik izbacuje). Član lige odmah vidi ljestvicu (bez `join`); nečlan dobiva gumb za ulazak, `ok:false` → poruka po razlogu. Gost vidi poziv na prijavu i NE zove bazu. Ime lige ne postoji (nema slobodnog teksta): „predmet · kod". Poveznica `a.igra-lige-ulaz` na izboru predmeta i u „Moj napredak". Bez SQL-a, bez GA4 (to je 4/6).
+- **4/2 recenzija:** utrka razdoblja (brojač po pozivu) · izbor predmeta samo iz `subject_content` (uz pad na puni popis) + 22023 → `igra.leagueBadSubject` · ponovljeni SIGNED_IN ne briše ekran (precrtava se samo kad se promijeni `user.id`) · oznaka koda samo uz ispravan oblik · zaštita od dvoklika (Izađi/Izbaci) · poruka ostaje u DOM-u (bez `display:none`) da čitač zvuka objavi `role=status`.
+
+---
+
+## 2026-12-22 — IGRA faza 4, cigla 4/1: lige s kodom (SQL, STAGING) + početni igrači (ADR-051)
+
+- **4/1** `supabase/g4-igra-lige.sql` (STAGING): lige vezane za predmet, kod od 6 znakova (32-slovna abeceda, `gen_random_uuid`), osnivač = vlasnik, izlazak bilo kad, predaja najstarijem članu (okidač; i brisanje računa), zadnji izađe → liga nestaje. `kick` + `game_league_bans` (izbačeni ne može natrag). Ljestvica lige = pravila `game_leaderboard`, svi članovi i s 0 km, ime = handle ili NULL. Granice: 200 članova · 20 liga · 5 osnivanja/dan (zapis, ne živi retci) · 20 krivih kodova/sat. Recenzija našla 2 utrke (okidač predaje, rate-limit paralelno) → advisory lock po korisniku + `for update`; ispravljeno.
+- Provjera: `npm run test:igra-lige` **81/81** dvaput (6 jednokratnih korisnika, sve pometeno uklj. račune; L13: 25 paralelnih krivih kodova → točno 20 + 5×53400) · obrnuta provjera: L6/L7/L9/L13 padaju kad se očekivanje pokvari.
+- **Početni igrači (ADR-051, Leon: privremeno):** `supabase/g4s-igra-pocetni.sql` + `npm run igra:pocetni` (STAGING): 20 računa (`@sokrat-pocetni.invalid`), `game_seed_users`, `pg_cron` `igra-pocetni` svaki sat u :07 (8–23 h HR). Ručni jednokratni dan: 35 izazova; naslovnica `statistics-hr` top 3 + 19 igrača danas. Uklanjanje: `npm run igra:pocetni -- --ukloni`. ⚠️ Prije PROD-a uskladiti predmete s onima koji na PROD-u imaju dnevni izazov (na stagingu `mia_h` nema nijedan).
+
+## 2026-12-22 — IGRA faza 4, cigla 4/0: veza s kraja igre u kartice/kviz
+
+- Ekran kraja (gost i prijavljeni, izazov i vježba) ima `div.igra-u-gradivo` s dva pravila `<a class="igra-u-gradivo-veza" data-mod="flashcards|quiz">` (href `#/subject/<sid>/<lekcija>/<mod>`), ispod reda `igra-gumbi`. Klik: `metrika('igra_u_gradivo', {predmet, odakle:'kraj', mod})` jednom, pa `navigateTo('study')`.
+- Lekcija: ona s najviše promašaja u igri (pitanja bazena sad nose `lekcija`); inače `final`/prva iz kataloga; neodrediva = veza se ne crta. Izbor lekcija izvučen u `izvorLekcija()` (dijele ga bazen, „Moj napredak" i kraj) — nema kopije.
+- i18n `igra.endFlashcards`/`igra.endQuiz`; CSS u `css/igra.css`; komentar događaja u `js/consent.js` (GA ponašanje netaknuto).
+
+## 2026-12-22 — IGRA faza 3, cigla 3/5b: top 3 naslovnice s imenima po pravilu ljestvice
+
+- **Leonove odluke 22.12.:** 3/7 (PROD SQL + merge) **ne još** · top 3 naslovnice **imena odmah** · gosti/pejsmejker na ljestvici **kasnije** · veza s kraja igre u kartice/kviz **da** (cigla 4/0) · cigle faze 4 (4/0–4/6) **OK**, dijeljenje rezultata (4/5) **kroz Edge Function**.
+- `game_landing` (g3c) više ne filtrira `visibility = 'public'`: top 3 = prva tri ljestvice „Danas", `ime` = nadimak ili NULL (prvo `limit 3`, pa tek onda join na ime). Klijent NULL crta kao „Igrač"/„Player" (`igra.player`). Primijenjeno na STAGING.
+- Provjera: `npm run preflight` izlaz 0 · `test:igra-izazov` 52/52 (I13: nadimak privatnog računa JE u top 3 s točnim mjestom/km; nadimak vraćen u `finally`) · `igra-naslovnica.spec` 25/25 · obrnuta provjera: klijent bez zamjene → `1. null · 310 km`, pada; simuliran filter → I13 pada.
+
+## 2026-12-21 — IGRA faza 3, cigla 3/6: GA4 događaji igre
+
+- `js/igra.js` šalje kroz `SokratMetrika.dogadaj` (tih bez pristanka): `igra_start`, `igra_kraj` (km, pitanja, točnih, mjesto = stanica, prijavljen), `igra_ponovi_put`, `igra_u_gradivo` (samo s „Moj napredak"; kraj igre nema vezu u gradivo), `igra_prijava_s_kraja`. Bez teksta pitanja i nadimka. Popis u komentaru uz `SokratMetrika` u `js/consent.js` (gate nedirnut).
+- `game_start_run` (g3) vraća `nastavljen`/`tocnih` — nastavljena igra ne šalje drugi `igra_start`. Izmjereno: preflight 0 · Playwright 215 passed / 0 failed / 213 skipped · `test:igra-izazov` 50/50 (te2) i 51/51 (macroeconomics-hr, put nastavka) · **CI na `7a25ef63` zelen na svim poslovima** (lint, authed, 3 sharda, gate).
+- **Faza 3 staje (zastanak na kraju faze).** Ostaje 3/7: PROD SQL redom `f2-temelj-mreze` → `g3` → `g3b` → `g3c`, pa merge grane na `main` — oboje samo uz Leonov OK. Odluke 22.12. (Leon) su u zapisu 3/5b.
+
+## 2026-12-21 — IGRA faza 3, cigla 3/5: živa kartica na naslovnici (klijent)
+
+- `#landingIgra` dobiva `.hero-igra-uzivo` (broj igrača danas s HR množinom, predmet, top 3, poziv) iz RPC-a `game_landing`; `href` → `#/igra/<predmet>`. Bez podataka/greške kartica ostaje faza 1. Keš 5 min u `sessionStorage` (`sokrat-igra-naslovnica`); `sokrat:lang` precrta iz keša.
+- Kod u `js/navigation.js` (paket `igra` se na naslovnici ne učitava); `js/igra.js` sad sprema `zadnji` predmet; `js/i18n.js`, `css/landing.css`. Treba `g3c-igra-naslovnica.sql` na bazi.
+- Provjera: `npm run preflight` izlaz 0; `tests/igra.spec.js` 36 prošlo.
+
+## 2026-12-21 — IGRA faza 3, cigla 3/4: napredak prijavljenog (klijent)
+
+- Ruta `#/igra/napredak` (`navigateTo('igra', { napredak: true })`): niz dana, rekord po predmetu, zadnje igre, promašena pitanja (tekst + točan odgovor iz gradiva, hash `kljucTeksta`) s vezom na `#/subject/<id>/<lekcija>/quiz`; gost vidi poruku i prijavu; RPC `game_my_progress`, pad = poruka, ne greška.
+- Ulazi: izbor igre i kraj izazova (`a.igra-napredak-ulaz`), profil (`.profil-igra-niz`, samostalan RPC poziv). Datoteke: `js/igra.js`, `js/navigation.js`, `js/profile.js`, `js/i18n.js`, `css/igra.css`, `css/profile.css`.
+- Provjera: `npm run preflight` izlaz 0; `tests/igra.spec.js` 36 prošlo.
+
 ## 2026-12-21 — DOCS › CLAUDE.md: tim je Leon + Simon (grana `docs/claude-md-simon`)
 
 - Zaglavlje više ne tvrdi „jedan suradnik": Simon Seifert je suosnivač od 16.12. (write na repo, Developer u Supabase orgu); push na `main` i dalje traži Leonov OK.
@@ -95,6 +192,40 @@ testirano, što slijedi.
 - Ulaz u igru bez predmeta (`#/igra`) sada vodi **fakultet → studij → godina/predmet**; fakultet s jednim studijem
   preskače korak studija, svaki korak ima traku `.igra-put` s gumbom „Natrag". `<select>` programa maknut; izbor se ne
   pamti između posjeta; ulaz s predmeta (`#/igra/<predmet>`) ide ravno u igru.
+
+---
+
+## 2026-12-15 (OPUS, večer) — IGRA faza 3, cigla 3/1: izazov koji vodi server (STAGING)
+
+- `supabase/g3-igra-izazov.sql`: `game_daily` (popis dana, isti svima) · `game_runs` · `game_start_run` /
+  `game_next_question` (bez točnog odgovora, isto neodgovoreno pitanje na ponovni poziv) / `game_answer` (serverski sat,
+  server broji km i živote; gostov run se briše na kraju) · `game_leaderboard` (dan/tjedan/sve + `ja`) · `game_rank_preview`.
+- Pravila u SQL-u (`_igra_pravila`) == jezgra == karta: unit test čita literal iz `.sql` (obrnuto: 50→51 pada).
+  `_igra_je_racun` == `SokratIgra.jeRacun` na 29 predmeta stagingu (izmjereno).
+- `npm run test:igra-izazov` **20/20** na stagingu. **Leon:** na ljestvici ime = `handle` ako postoji, inače „Igrač".
+  Lažni korisnici odbijeni (ADR-045); prijedlog: brojati i goste („N igara danas") + označen pejsmejker.
+- **3/2 klijent:** `#/igra/<predmet>` otvara **dnevni izazov** (server vodi pitanja, vrijeme, km, živote); bez klijenta /
+  baze / kad server odbije → lokalna vježba (faza 1). Kraj: prijavljeni „danas si N. od M", gost „bio bi N." + prijava.
+  Klijent stiže asinkrono → čeka se do 3 s (inače izravan dolazak uvijek pada na vježbu — uhvaćeno testom).
+  `tests/igra-izazov.spec.js` (staging) zelen, obrnuto: km mimo servera pada. ⚠️ `igra.spec`, mjera telefona i
+  `check:contrast:live` **blokiraju RPC-ove igre** — inače bi kao gost pisali u PRODUKCIJU.
+- **3/3 ljestvica:** `#/igra/<predmet>/ljestvica` — Danas · Ovaj tjedan · Svih vremena, tvoj red i izvan top 50,
+  „Igrač" bez nadimka (+ uputa), prazno stanje „budi prvi", bez baze poruka. Gumb s kraja izazova. Mjera telefona
+  mjeri i `igra:ljestvica`. 65/65 Playwright, preflight zelen. **Sljedeće:** 3/4 napredak · 3/5 naslovnica · 3/6 GA4 ·
+  3/7 PROD (uz OK) — ali najprije TEMELJ ZA AGENTE (Leon 15.12.).
+
+## 2026-12-15 (OPUS, popodne) — IGRA faza 2 „PRAVA TEŽINA" (grana `feat/igra-faza-2`)
+
+- **Leon:** gost piše anonimno kroz RPC koji SAM provjerava točnost; 24 predmeta kojih nema u bazi idu u bazu prvo.
+- `supabase/g2-igra-tezina.sql` na **STAGINGU**: `game_answers` · `game_question_stats` · `game_record_answer`
+  (točnost iz `subject_content`, gost ≤ 120/h po pitanju, prijavljeni ≤ 30/min, gostov redak živi 24 h) ·
+  `game_tezina` (≥ 30 pokušaja). Ključ = SHA-256 teksta pitanja (27 % stavki nema `id`).
+- `npm run test:igra-tezina` 11/11 na `te2` i `macroeconomics-hr`; `tests/igra-tezina.spec.js` (preglednik → staging)
+  zelen, obrnuto: slanje indeksa umjesto teksta pada. Advisor: samo namjerni nalazi.
+- Proba migracije na stagingu: 24 predmeta po id-u (5 → 29).
+- **PROD (Leon OK):** 24 predmeta upisana po id-u (prije: 0 njihovih redaka) → **64/64 u bazi**, `diff:db` bez razlika,
+  `check:final` 61 ✓ (osnovica sad imenuje 3 ne-3-dijelna umjesto 18 nemigriranih). SQL faze 2 primijenjen; kao gost
+  kroz REST: `game_tezina` = [], tablica 401, nepostojeće pitanje odbijeno, 0 redaka. Klijent čeka merge.
 
 ## 2026-12-15 (OPUS, dan) — IGRA: Leonov pregled preview-a
 

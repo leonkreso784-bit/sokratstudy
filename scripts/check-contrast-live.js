@@ -210,6 +210,8 @@ async function skolaStanje(page, stanje) {
     const [ruta, stanje] = punaRuta.split('@');
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) {} });
+    // igra: bez RPC-ova — mjera ne smije otvarati izazov na produkciji (lokalna vježba ima isti ekran)
+    await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
     if (stanje) await require('../tests/helpers/skola').pripremi(page);
     await page.goto(BAZA + ruta, { waitUntil: 'domcontentloaded' });
     if (stanje) await skolaStanje(page, stanje);

@@ -174,6 +174,17 @@
     }
 
     /**
+     * Dogadaji igre (js/igra.js, samo brojke/kratki kodovi — NIKAD tekst pitanja ni nadimak):
+     *   igra_start {predmet, izazov 1|0} · igra_kraj {predmet, izazov, km, pitanja, tocnih, mjesto (stanica), prijavljen 1|0} ·
+     *   igra_ponovi_put {predmet} · igra_u_gradivo {predmet, odakle:'napredak'|'kraj', mod:'flashcards'|'quiz' (samo s kraja)} · igra_prijava_s_kraja {predmet}.
+     *   Lige i dvoboji (4/6; samo predmet + enum, NIKAD kod lige, id dvoboja ni nadimak):
+     *   igra_liga_osnovana {predmet} · igra_liga_ulaz {predmet} · igra_liga_ulaz_neuspjeh {razlog: nema|izbacen|puna|tvoja_granica|ostalo} ·
+     *   igra_liga_izlaz {predmet} · igra_liga_izbacen_clan {predmet} · igra_dvoboj_stvoren {predmet} ·
+     *   igra_dvoboj_otvoren {predmet, uloga: izazivac|protivnik|nesudionik} · igra_dvoboj_prihvacen {predmet} ·
+     *   igra_dvoboj_kraj {predmet, ishod: pobjeda|poraz|nerijeseno}.
+     *   igra_podijeli {predmet, izazov 1|0} · igra_podijeli_ishod {predmet, nacin: share|odustao|preuzimanje|greska}.
+     *   Zasto: koliko se igara pokrece/zavrsava, tko ponavlja, tko iz igre ide u gradivo, koliko gostiju klikne prijavu.
+     *
      * Jedini nas put do GA4 dogadaja. Bez pristanka je TIH — ne salje, ne zapisuje, ne javlja
      * gresku; pozivatelj ne mora znati je li posjetitelj pristao. Vraca je li dogadaj otisao,
      * sto brana i koristi kao dokaz.

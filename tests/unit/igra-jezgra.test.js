@@ -81,5 +81,45 @@ tvrdi(!I.jeRacun(q('Koliko od 300 senatora skupština imenuje doživotno?', ['30
 tvrdi(!I.jeRacun(q('\\(\\int x^n\\,dx = \\) ? (for \\(n\\neq -1\\))', ['\\(n x^{n-1}+C\\)', '\\(\\frac{1}{n+1}x^{n+1}+C\\)', '\\(x^n\\)', '\\(C\\)'])), 'formula za prepoznavanje ostaje');
 tvrdi(!I.jeRacun(q('The most frequently occurring value is the:', ['Median', 'Mode', 'Mean', 'Midrange'])), 'pojam ostaje');
 
+// prava težina (faza 2)
+tvrdi(I.razinaIzUdjela(29, 29) === null, 'ispod 30 pokušaja → bez mjere (procjena ostaje)');
+tvrdi(I.razinaIzUdjela(100, 70) === 1 && I.razinaIzUdjela(100, 69) === 2, 'granica 70 % (lako/srednje)');
+tvrdi(I.razinaIzUdjela(100, 40) === 2 && I.razinaIzUdjela(100, 39) === 3, 'granica 40 % (srednje/teško)');
+tvrdi(I.razinaIzUdjela(100, 20) === 3 && I.razinaIzUdjela(100, 19) === 4, 'granica 20 % (teško/najteže)');
+
+// faza 3: pravila u SQL-u (server broji km izazova) == jezgra == karta. JEDAN izvor istine po
+// značenju: ako se pomakne bilo koja strana, km na ljestvici i km u igri se tiho raziđu.
+{
+  const fs = require('fs');
+  const path = require('path');
+  const sql = fs.readFileSync(path.join(__dirname, '../../supabase/g3-igra-izazov.sql'), 'utf8');
+  const blok = sql.slice(sql.indexOf('-- PRAVILA-POCETAK'), sql.indexOf('-- PRAVILA-KRAJ'));
+  const P = JSON.parse(/'(\{.*\})'::jsonb/.exec(blok)[1]);
+  const karta = JSON.parse(fs.readFileSync(path.join(__dirname, '../../assets/igra/karta.json'), 'utf8'));
+  tvrdi(P.zivota === I.ZIVOTA && P.rok_ms === I.ROK_MS, 'SQL: životi i rok == jezgra');
+  tvrdi([1, 2, 3, 4].every((r) => P.osnovica[r] === I.OSNOVICA[r]), 'SQL: osnovica po razini == jezgra');
+  tvrdi(P.brzina.every(([ms, x]) => I.brzina(ms) === x && I.brzina(ms + 1) !== x) && I.brzina(P.brzina[P.brzina.length - 1][0] + 1) === 1,
+    'SQL: granice brzine == jezgra');
+  const stanica = (ime) => (karta.ruta.find((t) => t.ime === ime) || {}).km;
+  const ocekivano = karta.dionice.filter((d) => d.do !== null).map((d) => [stanica(d.do), d.razina]);
+  tvrdi(JSON.stringify(P.dionice) === JSON.stringify(ocekivano) && P.zadnja_razina === karta.dionice[karta.dionice.length - 1].razina,
+    'SQL: dionice (km stanice, razina) == karta.json', JSON.stringify(P.dionice) + ' vs ' + JSON.stringify(ocekivano));
+}
+
+{
+  // Naslovnica (g3c) raspisuje `_igra_broji` (g3) radi index-only scana → pravilo brojanja mora biti ISTO.
+  // Usporedba bez prefiksa retka (`r.`/`g.`) i bez razmaka; `g.dan = …` je uvjet dana, ne pravila.
+  const fs = require('fs');
+  const path = require('path');
+  const g3 = fs.readFileSync(path.join(__dirname, '../../supabase/g3-igra-izazov.sql'), 'utf8');
+  const g3c = fs.readFileSync(path.join(__dirname, '../../supabase/g3c-igra-naslovnica.sql'), 'utf8');
+  const golo = (s) => s.replace(/\b[rg]\./g, '').replace(/\s+/g, '');
+  const pravilo = /_igra_broji\(r public\.game_runs\)[\s\S]*?\$\$ select ([\s\S]*?) \$\$/.exec(g3);
+  const raspisano = /where g\.dan = v_dan and ([\s\S]*?)\n\s*\),/.exec(g3c.replace(/^\s*--.*$/gm, ''));
+  tvrdi(!!pravilo && !!raspisano && golo(pravilo[1]) === golo(raspisano[1]),
+    'SQL: naslovnica broji runove ISTO kao `_igra_broji`',
+    (pravilo && golo(pravilo[1])) + ' vs ' + (raspisano && golo(raspisano[1])));
+}
+
 console.log(`\n${failed ? '❌' : '✅'} ${ukupno - failed}/${ukupno} prošlo`);
 process.exit(failed ? 1 : 0);

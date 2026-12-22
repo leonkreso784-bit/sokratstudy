@@ -127,10 +127,17 @@ button.igra-predmet { width: 100%; font: inherit; text-align: left; cursor: poin
 .igra-kraj-mjesto { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; color: var(--color-ink-0); }
 .igra-kraj-opis { margin: 0; font-size: 14px; line-height: 1.45; color: var(--color-ink-1); }
 .igra-gumbi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.igra-u-gradivo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.igra-u-gradivo-veza { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; text-align: center;
+  font-weight: 600; color: var(--color-brand-ink); text-decoration: none; border: 1px solid var(--color-line-strong); border-radius: 14px; }
 .igra-gumb { min-height: 48px; border: 0; border-radius: 14px; background: var(--color-ink-0); color: var(--color-surface-1);
   font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .igra-gumb--drugi { background: var(--color-surface-1); color: var(--color-ink-0); border: 1px solid var(--color-line-strong); }
 .igra-gumb--tekst { min-height: 44px; background: transparent; color: var(--color-ink-0); font-weight: 600; }
+.igra-podijeli { display: grid; gap: 8px; }
+.igra-podijeli .igra-gumb:disabled { opacity: .6; cursor: default; }
+.igra-kartica-poruka { margin: 0; font-size: 13px; line-height: 1.45; color: var(--color-ink-1); }
+.igra-kartica-preuzmi { color: var(--color-brand-ink); font-weight: 600; font-size: 14px; }
 .igra-izvor { position: absolute; right: 6px; top: calc(100% - 14px); font-size: 9px; color: #36455c; pointer-events: none; }
 
 /* ulaz sa stranice predmeta */
@@ -138,3 +145,89 @@ button.igra-predmet { width: 100%; font: inherit; text-align: left; cursor: poin
   border-radius: 999px; background: var(--color-brand-500); color: var(--color-on-brand); font-weight: 700; text-decoration: none; }
 .igra-ulaz[hidden] { display: none; }
 
+
+/* Kraj izazova (faza 3): mjesto na ljestvici; gostu i put do prijave. */
+.igra-mjesto-dana { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; padding: 10px 12px;
+  border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-brand-500) 8%, transparent); }
+.igra-mjesto-dana-tekst { margin: 0; font-weight: 700; color: var(--color-ink-0); }
+.igra-mjesto-dana-opis { margin: 0; font-size: .86rem; line-height: 1.4; color: var(--color-ink-2); }
+
+/* Ljestvica (faza 3): poredak računa baza, ovdje samo redovi. Tvoj red nosi akcent. */
+.igra-lj-popis { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.igra-lj-red { display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; gap: 10px; min-height: 44px;
+  padding: 0 12px; border-radius: var(--radius-md); background: var(--color-surface-1); border: 1px solid var(--color-line); }
+.igra-lj-red.je-ja { border-color: var(--color-brand-500); background: color-mix(in srgb, var(--color-brand-500) 8%, var(--color-surface-1)); }
+.igra-lj-mjesto { font-weight: 700; color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.igra-lj-ime { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink-0); font-weight: 600; }
+.igra-lj-ime.je-bez-imena { font-weight: 400; color: var(--color-ink-2); }
+.igra-lj-km { font-weight: 700; color: var(--color-ink-0); font-variant-numeric: tabular-nums; }
+.igra-lj-razmak { text-align: center; color: var(--color-ink-2); }
+
+/* Napredak prijavljenog (faza 3, cigla 3/4): niz, rekordi, zadnje igre, promašena pitanja. */
+.igra-napredak-ulaz { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--color-line-strong); color: var(--color-ink-0); font-weight: 600; text-decoration: none; background: var(--color-surface-1); }
+.igra-napredak-sadrzaj { display: flex; flex-direction: column; gap: 14px; }
+.igra-napredak-gost, .igra-napredak-prazno { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.igra-gumb--poveznica { display: inline-flex; align-items: center; justify-content: center; padding: 0 20px; text-decoration: none; }
+.igra-niz { padding: 12px 14px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-brand-500) 8%, transparent); }
+.igra-niz-broj { margin: 0; font-size: 20px; font-weight: 800; color: var(--color-ink-0); font-variant-numeric: tabular-nums; }
+.igra-niz-opis, .igra-napredak-napomena { margin: 4px 0 0; font-size: .86rem; line-height: 1.4; color: var(--color-ink-2); }
+.igra-napredak-naslov { margin: 8px 0 0; font-size: 15px; font-weight: 700; color: var(--color-ink-0); }
+.igra-napredak-predmet { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 10px 12px;
+  border-radius: var(--radius-md); background: var(--color-surface-1); border: 1px solid var(--color-line); }
+.igra-napredak-predmet .igra-predmet-ime { grid-column: 1; overflow-wrap: anywhere; font-weight: 600; color: var(--color-ink-0); }
+.igra-napredak-predmet .igra-predmet-rekord { grid-column: 1; font-size: 13px; color: var(--color-ink-2); }
+.igra-napredak-igraj { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-weight: 600; color: var(--color-brand-500); text-decoration: none; }
+.igra-napredak-igre, .igra-promaseno { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.igra-napredak-igra { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--color-surface-1); border: 1px solid var(--color-line); }
+.igra-napredak-igra-ime { font-weight: 600; color: var(--color-ink-0); overflow-wrap: anywhere; }
+.igra-napredak-igra-opis, .igra-promaseno-meta { font-size: 13px; color: var(--color-ink-2); }
+.igra-promaseno-stavka { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--color-surface-1); border: 1px solid var(--color-line); }
+.igra-promaseno-stavka p { margin: 0; overflow-wrap: anywhere; }
+.igra-promaseno-pitanje { font-weight: 700; color: var(--color-ink-0); line-height: 1.35; }
+.igra-promaseno-odgovor { font-size: 14px; color: var(--color-ink-1); }
+.igra-promaseno-kviz { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--color-brand-500); text-decoration: none; }
+
+/* Lige (faza 4, cigla 4/2): predmet + kod, bez slobodnog teksta. Ljestvica dijeli izgled s `.igra-lj-*`. */
+.igra-lige-ulaz { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--color-line-strong); color: var(--color-ink-0); font-weight: 600; text-decoration: none; background: var(--color-surface-1); }
+.igra-liga-sadrzaj { display: flex; flex-direction: column; gap: 14px; }
+.igra-liga-prijava { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.igra-liga-kod-oznaka { margin: 0; align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: var(--color-surface-2); color: var(--color-ink-0);
+  font-size: 14px; font-weight: 700; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.igra-liga-ulaz { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.igra-liga-ulaz label { flex: 1 0 100%; margin: 0; }
+.igra-liga-kod { flex: 1 1 8rem; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--color-line-strong); border-radius: 14px;
+  background: var(--color-surface-1); color: var(--color-ink-0); font: inherit; font-size: 18px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.igra-liga-ulaz .igra-gumb { flex: 0 0 auto; padding: 0 18px; }
+.igra-liga-osnivanje, .igra-liga-osnuj-forma { display: flex; flex-direction: column; gap: 10px; }
+.igra-liga-predmet { min-height: 48px; width: 100%; min-width: 0; padding: 0 12px; border: 1px solid var(--color-line-strong); border-radius: 14px;
+  background: var(--color-surface-1); color: var(--color-ink-0); font: inherit; font-size: 15px; }
+.igra-liga-osnuj-forma[hidden] { display: none; }
+.igra-liga-moje { display: flex; flex-direction: column; gap: 8px; }
+.igra-liga-stavka { text-decoration: none; }
+.igra-liga-razdoblje[aria-pressed="true"] { background: var(--color-surface-1); color: var(--color-ink-0); box-shadow: 0 1px 2px var(--color-shadow); }
+.igra-liga-red { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
+.igra-liga-red:has(.igra-liga-izbaci) { grid-template-columns: 2.5rem minmax(0, 1fr) auto auto; }
+.igra-liga-vlasnik-oznaka { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--color-surface-2); color: var(--color-ink-1);
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.igra-liga-izbaci { min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--color-danger-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.igra-liga-poruka:empty { margin: 0; min-height: 0; }
+
+/* Dvoboj (faza 4, cigla 4/4): isti set, ishod tek kad oba završe. Boje samo tokeni. */
+.igra-dvoboj-izazov-okvir { display: flex; flex-direction: column; gap: 8px; }
+.igra-dvoboj-poziv { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.igra-dvoboj-link { margin: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 13px; color: var(--color-ink-2); }
+.igra-dvoboj-pozvan, .igra-dvoboj-nastavak, .igra-dvoboj-ishod { display: flex; flex-direction: column; gap: 12px; }
+.igra-dvoboj-poruka:empty { margin: 0; min-height: 0; }
+.igra-dvoboj-izazov-tekst { overflow-wrap: anywhere; }   /* nadimak do 20 znakova bez razmaka (npr. „WWWW…") ne smije gurnuti 320 px (CI 22.12., Linux fontovi) */
+.igra-dvoboj-ishod-naslov { margin: 0; font-size: 28px; line-height: 1.15; color: var(--color-ink-0); }
+.igra-dvoboj-igrac { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 14px; border-radius: var(--radius-md);
+  background: var(--color-surface-1); border: 1px solid var(--color-line); }
+.igra-dvoboj-igrac.je-ja { border-color: var(--color-line-strong); }
+.igra-dvoboj-igrac.je-pobjednik { border-color: var(--color-brand-500); box-shadow: 0 0 0 1px var(--color-brand-500); }
+.igra-dvoboj-igrac-ime { font-weight: 700; color: var(--color-ink-0); overflow-wrap: anywhere; min-width: 0; }
+.igra-dvoboj-igrac-km { font-weight: 700; color: var(--color-ink-0); font-variant-numeric: tabular-nums; text-align: right; }
+.igra-dvoboj-igrac-tocnih { grid-column: 1 / -1; font-size: 13px; color: var(--color-ink-2); }
+.igra-dvoboji { display: flex; flex-direction: column; gap: 8px; }
+.igra-dvoboj-stavka { text-decoration: none; }

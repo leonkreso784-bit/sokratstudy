@@ -67,7 +67,7 @@ const ULOGA = 'mcp_klijent';
  * Podiže se SVJESNO, uz novu provjeru; spuštanje bez razloga znači da je nešto tiho otpalo.
  */
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 57;   // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
+const OCEKIVANO_PROVJERA = 79;   // 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -243,13 +243,61 @@ const ZABRANJENI_RPC = {
   _izmjena_u_materijal: { d: {} }
 };
 
+/**
+ * IGRA (ADR-038 + ADR-048): AI-token ne smije NIŠTA u igri. Svaka `game_*` funkcija koju dobiva
+ * `authenticated` (+ `admin_clear_handle`) zove se TOČNIM potpisom, a odbijanje mora biti
+ * **HTTP 403 s kodom 42501** — ne `odbijen()` iz lib-a, koji prihvaća i 404 `PGRST202`
+ * (nepostojeća funkcija), pa bi tvrdnja bila zelena i na stagingu bez g*.sql. 42501 dolazi od
+ * brane (uloga `mcp_klijent` nema EXECUTE, a unutar funkcije stoji `_igra_ai_zabrana()`), ne iz
+ * validacije argumenata (22023 / P0002 / 22P02 bi značilo da je funkcija IZVRŠENA do argumenata).
+ * Argumenti su minimalni, ali pravog TIPA (NULA je uuid, 0 je bigint) da PostgREST razriješi potpis.
+ */
+const IGRA_RPC = {
+  game_record_answer: { p_subject: 'brava-proba', p_pitanje: 'brava', p_odgovor: 'brava', p_ms: 1 },
+  game_tezina: { p_subject: 'brava-proba' },
+  game_start_run: { p_subject: 'brava-proba' },
+  game_next_question: { p_run: NULA },
+  game_answer: { p_run: NULA, p_odgovor: 'brava' },
+  game_rank_preview: { p_subject: 'brava-proba', p_km: 0 },
+  game_leaderboard: { p_subject: 'brava-proba', p_razdoblje: 'dan' },
+  game_my_progress: { p_subject: null },
+  game_landing: { p_subject: null },
+  game_league_create: { p_subject: 'brava-proba' },
+  game_league_join: { p_kod: 'BRAVA0' },
+  game_league_leave: { p_league: NULA },
+  game_league_kick: { p_league: NULA, p_clan: 0 },
+  game_my_leagues: {},
+  game_league_board: { p_league: NULA, p_razdoblje: 'dan' },
+  game_duel_create: { p_run: NULA },
+  game_duel_view: { p_duel: NULA },
+  game_duel_accept: { p_duel: NULA },
+  game_duel_result: { p_duel: NULA },
+  game_my_duels: {},
+  admin_clear_handle: { p_handle: 'brava' + String(Date.now()).slice(-6) }
+};
+
+/** Tablice igre: AI-token ne smije ni čitati (izravno kroz REST). Imenovane ZASEBNO od inventara. */
+const IGRA_TABLICE = ['game_answers', 'game_question_stats', 'game_daily', 'game_runs', 'game_duels',
+  'game_leagues', 'game_league_members', 'game_league_attempts', 'game_league_bans', 'game_seed_users'];
+
 /** Funkcije koje NISU ruta: okidači (zovu se iz triggera) i interni pomoćnici (service_role). */
 const OKIDACI = ['handle_new_user', 'node_content_validate', 'nodes_validate', 'set_updated_at',
   'snapshot_content_version', 'snapshot_node_content', 'touch_node_content', 'touch_nodes',
   'touch_profile_identity', 'touch_subject_content',
-  '_cvor_kvota'];   // K/6: kvota živih čvorova (`f6-nacrt.sql`)
-const INTERNE = [];
+  '_cvor_kvota',    // K/6: kvota živih čvorova (`f6-nacrt.sql`)
+  '_liga_poslije_izlaska'];   // IGRA 4/1: okidač (`returns trigger`)
+// IGRA: pomoćnici su `revoke … from public, anon, authenticated` (g3–g4s), pa ih NE doseže ni
+// `mcp_klijent`; granice dokazuje `provjeriPrava` iz inventara, a ne zasebni pozivi (neki primaju
+// složeni tip `game_runs`/`game_duels` koji se kroz PostgREST ne da poslati pošteno).
+const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na', '_igra_km', '_igra_golo',
+  '_igra_je_racun', '_igra_mjeri', '_igra_dnevni', '_igra_ai_zabrana', '_igra_broji', '_igra_mjesto',
+  '_igra_zagrij_jedan', '_igra_odrzavanje', '_igra_je_seed', '_igra_pocetni_sat',
+  '_liga_kod', '_liga_prijavljen', '_liga_zakljucaj', '_dvoboj_gotov', '_dvoboj_stanje'];
 
+// Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)
+// odbije PNG s 415 `invalid_mime_type` PRIJE provjere prava → to nije brava, pa bi redak bio crven
+// (a da je zelen, ne bi dokazivao ništa). Zato se šalje tip koji bucket dopušta: odbija tek RLS/GRANT.
+const MIME_BUCKETA = { 'video-audio': ['application/json', '{}'] };
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64'
@@ -329,7 +377,7 @@ function provjeriInventar() {
     const tekst = fs.readFileSync(path.join(dir, f), 'utf8');
     for (const m of tekst.matchAll(/create\s+(?:or\s+replace\s+)?function\s+public\.([a-z0-9_]+)\s*\(/gi)) imena.add(m[1]);
   }
-  const poznato = new Set([...Object.keys(ZABRANJENI_RPC), ...Object.keys(OTVORENO.funkcije).map(imeIzPotpisa), ...OKIDACI, ...INTERNE]);
+  const poznato = new Set([...Object.keys(ZABRANJENI_RPC), ...Object.keys(IGRA_RPC), ...Object.keys(OTVORENO.funkcije).map(imeIzPotpisa), ...OKIDACI, ...INTERNE]);
   // ⚠️ Ovdje je do 18.09. stajalo blanket izuzeće `/^mcp_/` (pisano za hook). Cigla ②/1 dodaje
   // upravo `mcp_*` RPC-ove, pa bi cijeli budući write-put prošao kroz ovu provjeru nezapaženo.
   // Izuzeće je zato suženo na TOČNO ime hooka — sve ostalo mora biti razvrstano.
@@ -512,6 +560,24 @@ async function provjeriCitanjeTablica(inv, token) {
       'HTTP ' + r.status + (odbijen(r.status, r.tekst) ? '' : ' ← PROLAZI: ' + r.tekst.replace(/\s+/g, ' ').slice(0, 90)));
   }
 
+  console.log('\n— što token NE SMIJE: IGRA (svaki RPC mora vratiti 403 + 42501, ne 404 i ne grešku argumenata) —');
+  for (const [ime, args] of Object.entries(IGRA_RPC)) {
+    const r = await rpc(oauth.token, ime, args);
+    const kod = r.json && r.json.code;
+    record(`igra: RPC ${ime} → 403 / 42501`, r.status === 403 && kod === '42501',
+      'HTTP ' + r.status + ' ' + (kod || '(bez koda)') +
+      (r.status === 404 ? ' ← funkcija ne postoji na ovoj bazi, tvrdnja ništa ne mjeri'
+        : r.status === 403 && kod === '42501' ? '' : ' ← ' + r.tekst.replace(/\s+/g, ' ').slice(0, 90)));
+  }
+  const igraProp = [];
+  for (const t of IGRA_TABLICE) {
+    const r = await http('/rest/v1/' + t + '?select=*&limit=1', { headers: { apikey: ANON, Authorization: 'Bearer ' + oauth.token } });
+    const tx = await r.text();
+    if (!(r.status === 403 && /42501/.test(tx))) igraProp.push(t + ' → HTTP ' + r.status + ' ' + tx.replace(/\s+/g, ' ').slice(0, 60));
+  }
+  record(`igra: ${IGRA_TABLICE.length} game_* tablica se ne čita izravno (403 / 42501)`, igraProp.length === 0,
+    igraProp.join(' | ') || 'sve 403 42501');
+
   console.log('\n— što token NE SMIJE: čitanje tuđih tablica kroz pravi put —');
   await provjeriCitanjeTablica(inv, oauth.token);
 
@@ -532,8 +598,8 @@ async function provjeriCitanjeTablica(inv, token) {
   for (const b of bucketi) {
     const up = await http('/storage/v1/object/' + b + '/' + korisnik.id + '/brava.png', {
       method: 'POST',
-      headers: { apikey: ANON, Authorization: 'Bearer ' + oauth.token, 'Content-Type': 'image/png' },
-      body: PNG
+      headers: { apikey: ANON, Authorization: 'Bearer ' + oauth.token, 'Content-Type': (MIME_BUCKETA[b] || [])[0] || 'image/png' },
+      body: MIME_BUCKETA[b] ? MIME_BUCKETA[b][1] : PNG
     });
     // ⚠️ Storage odbijanje NE dolazi kao HTTP 403: izmjereno 18.09. vraća **400** s tijelom
     // `{"statusCode":"403","code":"AccessDenied","message":"permission denied for schema storage"}`.

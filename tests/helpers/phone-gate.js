@@ -79,8 +79,9 @@ const EKRANI = [
 /** ŠKOLA › VJEŽBAJ (dječje područje, bez računa): `skola` = izbor razreda, `skola:predmet` = početna vježbanja,
  *  `skola:pitanje` = zadatak s brojčanikom (ljepljiva ploča pri dnu), `skola:lekcija` = lekcija o grešci,
  *  `skola:stupac` = pisano zbrajanje u stupcima, najšira rešetka (6 stupaca), na pola upisana: jedina površina sa 6+ malih ćelija u retku. */
+/*  `igra:ljestvica` (faza 3) = ljestvica predmeta; RPC je blokiran, pa se mjeri poruka + kartice + gumbi. */
 const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'rokovi',
-    'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija', 'skola:stupac'];
+    'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija', 'skola:stupac', 'igra:ljestvica', 'igra:napredak'];
 /** ⚠️ `progress` je dodan u C5a/4 (2026-08-30). Do tada je bio JEDINA C5a površina bez mjere
  *  na telefonu — a nije „samo još jedan tab": nosi jedini SVG koji se skalira (`.big-progress-circle`)
  *  i jedini popis koji crta JavaScript iz sadržaja (`.category-bar`, boja iz kataloga). */
@@ -256,6 +257,16 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
                 await page.waitForFunction((p) => browseState.level !== p, prije, { timeout: 5000 });
             } catch (e) { break; }
         }
+    } else if (ime === 'igra:ljestvica') {
+        await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
+        const sid = await page.evaluate(() => (SOKRAT_CATALOG.subjects[0] || {}).id);
+        await page.evaluate((s) => navigateTo('igra', { subject: s, ljestvica: true }), sid);
+        await page.waitForSelector('.igra-ljestvica .igra-lj-prazno, .igra-ljestvica .igra-lj-red', { timeout: 30000 });
+    } else if (ime === 'igra:napredak') {
+        // Gostov prikaz (poruka + prijava): bez prijave, a RPC igre je blokiran → nikakav upis, nikakav podatak.
+        await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
+        await page.evaluate(() => navigateTo('igra', { napredak: true }));
+        await page.waitForSelector('.igra-napredak-gost, .igra-niz, .igra-napredak-prazno', { timeout: 30000 });
     } else if (ime.indexOf('skola') === 0) {
         // Zadatak se bira sjemenom (`sokrat-vjezbaj-sjeme`), pa je ekran isti u svakom prolazu; krivi odgovor
         // za lekciju upisuje se dodirima po brojčaniku, kao dijete (v. tests/helpers/skola.js).
@@ -298,6 +309,8 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
         await page.waitForFunction(() => AppState.nav.page === 'igra');
         await page.waitForSelector('#igraRoot .igra-predmet', { timeout: 30000 });
     } else if (ime === 'igra:pitanje') {
+        // RPC-ovi igre blokirani: mjera telefona ne smije otvarati izazov na PRODUKCIJI (faza 3)
+        await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
         // Predmet iz KATALOGA, ne zakucan: prvi koji ima dovoljno pitanja za igru (ostali
         // pokažu „premalo pitanja", što je drugi ekran). Najviše šest pokušaja.
         // Isto sjeme u svakom prolazu (v. `sokrat-igra-sjeme` u js/igra.js): bez njega je slucajno dugo
