@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — Moderacija nadimka: zabrana 30 dana + zapis radnje (dug iz recenzije 22.12.)
+
+- Kvar (izmjeren na STAGINGU prije popravka): poslije `admin_clear_handle` korisnik je isti čas uzeo DRUGI nadimak — pravilo 30 dana u `set_profile_handle` gleda samo `handle is not null`, a moderacija ga upravo postavi na null. Radnja nije ostavljala trag.
+- `supabase/g5c-moderacija-nadimka.sql` (STAGING; PROD čeka OK): tablica `mod_actions` (samo dodavanje, RLS bez politika, bez grantova, FK `on delete set null`) · `profile_identity.handle_blocked_until` · `admin_clear_handle` postavlja zabranu i piše zapis (potpis i odgovor isti) · `set_profile_handle` odbija s postojećim `handle_cooldown` (klijent ga već prevodi, nema izmjene u `js/`).
+- `test:igra-odrzavanje` 28/28 (na starom SQL-u 18/28: padaju O5 zabrana i O6 zapis). Kontrole: nemoderirani korisnik postavlja nadimak; poslije isteka zabrane moderirani opet smije; `mod_actions` ne čita ni anon, ni prijavljeni, ni admin izravno.
+- `mod_actions` je namjerno opća (action · target_kind · target_id · reason · detail): faza MREŽA piše u istu tablicu.
+
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
 - Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).
