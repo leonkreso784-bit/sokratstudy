@@ -6,6 +6,21 @@ testirano, što slijedi.
 ---
 
 ## 2026-12-23 — MREŽA 2/3: zajednica predmeta, objava i učenje iz snimke (paket `mreza`)
+## 2026-12-23 — MREŽA 2/1: baza objava (+ 2/2: slike)
+
+- `npm run mreza:zajednice` puni `community_subjects` iz `data/catalog.js` (samo dodaje; `--dry`, `--produkcija`). STAGING: 64 predmeta, svi prolaze format; produkcija nije pokrenuta. Predmeti škola (`schools[]`) nisu zajednice.
+- `npm run test:mreza-objava` (STAGING, PostgREST + Storage + JWT, pravi OAuth token): 228/228, preskočena 1 (5 objava u 24 h za račun stariji od 7 dana — starost se REST-om ne da postaviti).
+- Što je test našao i što je popravljeno u `supabase/m2-objave.sql` (STAGING; PROD čeka OK): `//host` i `\\host` prolazili su kao da nisu poveznica · tek stvoren materijal dobivao je `sadrzaj_neispravan` umjesto `objava_prazna` · uklonjeni materijal mogao se odmah objaviti ponovno (`objava_uklonjena`) · `povuci_objavu` brisao je sadržaj uklonjene (sada radi samo nad živom).
+- 2/2 slike, model PROMIJENJEN poslije mjerenja: prva verzija (politika nad `node-images`) pustila je da anon sam sebi izda potpisani URL na 10 godina koji preživi povlačenje i uklanjanje. Sada `node-images` ostaje čisto privatan, Edge `objava-slike` kopira slike u javni `post-images` pod ključem objave, a povlačenje/uklanjanje/nova verzija/brisanje računa šalju ključ u smeće koje briše `pocisti`.
+- `test:mreza-objava`: 274/275, preskočena 1. **Pada i treba popravak:** brana „10 priprema u 24 h" broji retke koje `mreza_slike_obrisano` briše, pa se poslije povlačenja + `pocisti` (ili sat vremena za nepotvrđene) kvota vraća.
+- Činjenice o dostupnosti (STAGING): prije `pocisti` slika je još javna; poslije njega objekta nema, ali isti URL iz CDN predmemorije još služi sliku (jednokratno izmjereno ~55 s; `max-age=300`). `delete-account` s čišćenjem nije deployan na staging, pa test zove `pocisti` sam.
+- **Otvoreno (odluka):** `pripremi` daje javni URL i korisniku bez nadimka ili sa zabranom, bez ijedne objave; čišćenje nema raspored (ovisi o tome da netko pozove `pocisti`), pa nepotvrđene kopije obrisanog računa ostaju najmanje sat. `delete_node` ne povlači objavu · brane `53400` izlaze kao HTTP 500.
+- `mcp:brava`: razvrstane funkcije mreže, servisni `mreza_slike_*` s kontrolom servisnim ključem, živa provjera Edge `objava-slike`; 94 provjere, 59 zabrana s kontrolom, „brava drži".
+- Obrnute provjere (u skripti, baza netaknuta): običan token na mjestu AI-tokena → grupa 11 pada 9/9; krivi očekivani SQLSTATE → pada ta tvrdnja; preskočen `pocisti` poslije povlačenja → pada „slika više nije dostupna"; podmetnuto „B smije A-ov ključ" → pada. Nad SQL-om i Edge kodom obrnute provjere nema.
+
+---
+
+## 2026-12-23 — mrtva bočna traka predmeta uklonjena (`chore/mrtva-bocna-traka`)
 
 Grana `feat/mreza-m2-klijent`; ništa nije pushano. Rute `#/zajednica/<predmet>` i `#/zajednica/<predmet>/<objava>` (ulaz za sada samo adresom). `js/mreza.js` zove samo `zajednica_popis` i `objava_citaj` (i gost).
 
