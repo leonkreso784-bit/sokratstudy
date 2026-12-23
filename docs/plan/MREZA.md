@@ -75,20 +75,21 @@ brojku koja je treba.
   dalje uređuje svoj materijal privatno, a novu verziju objavi izričito. Moderacija tako gleda točno ono što je javno.
 - **Zajednica = predmet iz kataloga** (`subject_id` iz `data/catalog.js`), bira se pri objavi. Polica ostaje
   slobodna (ADR-024/025): veza s katalogom živi na objavi, ne na materijalu. Materijal bez predmeta u katalogu → §7.
-- **Slike:** bucket `node-images` je privatan, pa se pri objavi slike **kopiraju** u bucket objava (čitanje javno,
-  upis samo Edge funkcijom). Povlačenje, uklanjanje i brisanje računa brišu i kopije (`delete-account`: novi bucket
-  u `PERSONAL_BUCKETS`, inače ostaje javno siroče).
+- **Slike se NE kopiraju** (odluka 23.12., obara prvotni plan s javnim bucketom): `node-images` ostaje privatan, a
+  jedna politika pušta potpisani URL za slike koje nosi ŽIVA objava. Povlačenje i uklanjanje gase pristup isti čas,
+  brisanje računa ne treba novi bucket. Cijena: slika nije dio snimke, a njezina putanja nosi autorov `user_id` —
+  jedina iznimka od pravila iz §0 (obrazloženje u zaglavlju `supabase/m2-objave.sql`).
 - **Poveznice:** shema danas pušta vanjski `href`. U javnoj snimci se vanjska poveznica crta kao tekst, ne kao
   poveznica, dok M2 ne dobije popis dopuštenih domena.
 - **Brane u bazi:** 5 objava dnevno, novi račun 1 dnevno prvih 7 dana; 20 prijava dnevno; prijava vlastite objave odbijena.
-- **Stanja objave:** `ziva` · `povucena` (autor) · `uklonjena` (administrator, s razlogom koji autor vidi). Svaka
+- **Stanja objave:** `ziva` · `povucena` (autor; sadržaj se briše) · `uklonjena` (administrator, s razlogom koji autor vidi; sadržaj ostaje kao dokaz, a isti materijal se ne objavljuje ponovno). Svaka
   moderacijska radnja ide u `mod_actions` (donosi je `g5c-moderacija-nadimka.sql`).
 - **Brisanje računa:** objave nestaju s autorom (FK `cascade`); kopije na tuđim policama ostaju (M3).
 
 | cigla | što |
 |---|---|
 | 2/1 | SQL: `community_posts` (snimka, predmet, stanje), `reports`, RPC `objavi_materijal` · `povuci_objavu` · `zajednica_popis` · `objava_citaj` (anon smije) · `prijavi` + `test:mreza-objava` s obrnutom provjerom |
-| 2/2 | Slike objave: bucket, Edge kopiranje, `delete-account`, `test:storage` |
+| 2/2 | Slike objave: `community_post_images` + politika čitanja za živu objavu; samo autorove slike koje postoje, najviše 40 |
 | 2/3 | Paket `mreza`: ruta `#/zajednica/<predmet>` (popis) i `#/zajednica/<predmet>/<objava>`; učenje tuđe snimke kroz postojeće modove (danas `loadNodeContent` pretpostavlja vlasnika) |
 | 2/4 | „Objavi u zajednicu" na polici i u Studiju: izbor predmeta, pregled što postaje javno, potvrda autorstva |
 | 2/5 | Prijava (razlog iz popisa) + red prijava za administratora (`editor.html?view=admin`), uklanjanje s obrazloženjem, `admin_*` RPC-ovi |
