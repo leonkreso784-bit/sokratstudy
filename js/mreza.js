@@ -277,6 +277,13 @@
     var brojke = brojkeTekst(o.brojke);
     if (brojke) main.appendChild(el('p', 'mreza-tekst mreza-brojke', brojke));
     if (o.opis) main.appendChild(el('p', 'mreza-tekst mreza-opis', o.opis));
+    if (!o.moja) {
+      var w = el('div', 'mreza-gumbi');
+      w.appendChild(gumb('secondary mreza-prijavi', t('mreza.prijava.button'), function () {
+        if (window.SokratMrezaPrijava) window.SokratMrezaPrijava.otvori(o.id);
+      }));
+      main.appendChild(w);
+    }
   }
 
   function ucitavanje() {
