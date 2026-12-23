@@ -15,8 +15,8 @@
 > (`suggestLangForSubject` u `js/i18n.js` radi samo EN→HR sučelja) i **par blizanaca kao eksplicitno polje kataloga**,
 > ne `-hr` rezanje stringa (`public-finance` i `quality-management` nemaju blizanca). Napredak se između blizanaca
 > **ne prenosi** (zaseban `storageKey`) — zato je oznaka važna PRIJE izbora, ne poslije.
-> **Usput nađeno:** bočna traka (`renderSubjectsSidebar`, `PRIMARY_PROGRAM` = samo EN) nema nijedan UI okidač —
-> `openSidebar()` zove samo `tests/sidebar.spec.js`; mrtvi krom koji se crta na svakom bootu (`js/init.js`).
+> **Usput nađeno — ✅ riješeno 2026-12-23:** mrtva bočna traka predmeta (bez UI okidača, crtala se na svakom bootu)
+> je uklonjena.
 
 > ### 📌 2026-08-31 — SEDAM STAVKI ODAVDE JE PREUZEO SPEC, NE PLANIRATI IH IZNOVA
 > Faza **MREŽA** ([RJESAVANJE-PROBLEMA-9MJ.md](../archive/RJESAVANJE-PROBLEMA-9MJ.md)) nosi ih s
@@ -870,7 +870,7 @@ samo ako ih dohvaća s istim `mode: 'cors'` i ako se `check:cdn` politika (verzi
 SW; alternativa je vendorati KaTeX (CLAUDE.md dopušta vendorane biblioteke) — tada postaje same-origin i
 polica ga skine kao i sve ostalo. **Odluka čeka Leona** (F5 vježbe/recepti ionako dira KaTeX). Ne blokira.
 
-### 🔍 Sidebar predmeta je NEDOSTIŽAN — `openSidebar()` nitko ne zove (C6/2, 2026-09-01)
+### ✅ Sidebar predmeta je NEDOSTIŽAN — UKLONJEN 2026-12-23 (nalaz C6/2, odluka 2026-09-06)
 
 Panel `#subjectsSidebar` se renderira (17 predmeta, i18n ga re-renderira), ima close-gumb,
 overlay i escape — ali nijedan gumb/ruta/`data-action` ga ne otvara; `window.openSidebar`

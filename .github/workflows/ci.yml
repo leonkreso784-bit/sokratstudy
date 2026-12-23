@@ -102,7 +102,7 @@ jobs:
       - name: RLS security check (read-only)
         run: npm run test:rls
 
-  # --- Playwright (responsive overflow + smoke + sidebar) — MREŽA B6: shardovi ---
+  # --- Playwright (responsive overflow + smoke) — MREŽA B6: shardovi ---
   # Zašto matrix-shardovi, a ne `workers > 1`: `workers: 1` u playwright.config.js postoji
   # RADI DETERMINIZMA (utrke prijave su već obarale cijeli `authenticated` projekt, vidi
   # tests/auth.setup.js) — sharding reže suitu PO DATOTEKAMA na N neovisnih procesa i u

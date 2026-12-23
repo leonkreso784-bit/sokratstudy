@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — mrtva bočna traka predmeta uklonjena (`chore/mrtva-bocna-traka`)
+
+- Dokaz: `openSidebar()` je zvao samo `tests/sidebar.spec.js`; nijedan gumb, ruta, `data-action` (zatvorena bijela lista), gesta ni tipka. Odluka „obrisati" od 06.09. (`docs/archive/RASPORED.md`).
+- Van: markup, `renderSubjectsSidebar`/`openSidebar`/`closeSidebar`, `PRIMARY_PROGRAM` u `navigation.js`, `css/sidebar.css`, ključevi `sidebar.*` (en/hr/de/it), `tests/sidebar.spec.js` (klik na predmet i naslov već čuva `landing.spec.js`, `name`/`icon` čuva `verify`).
+
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
 - Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).

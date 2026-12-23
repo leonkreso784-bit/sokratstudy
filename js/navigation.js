@@ -164,13 +164,11 @@ function navigateTo(page, data = {}) {
         case 'landing':
             // Jezik sučelja = GLOBALNI toggle (ne diramo ga po stranici); chrome se već boja iz i18n inita.
             document.getElementById('landing-page').classList.add('active');
-            closeSidebar();
             osvjeziIgruNaslovnice();
             break;
         case 'browse':
             renderBrowse();
             document.getElementById('browse-page').classList.add('active');
-            closeSidebar();
             break;
         case 'lessons':
             if (data.subject) {
@@ -179,7 +177,6 @@ function navigateTo(page, data = {}) {
                 renderLessonsPage(data.subject);
             }
             document.getElementById('lessons-page').classList.add('active');
-            closeSidebar();
             break;
         case 'study':
             if (data.subject && data.lesson) {
@@ -196,7 +193,6 @@ function navigateTo(page, data = {}) {
             break;
         case 'materials':
             document.getElementById('materials-page').classList.add('active');
-            closeSidebar();
             // Stranica se PRIKAŽE odmah, sadržaj stiže sa svojim paketom. Da se čekalo prije
             // prikaza, klik na „Moji materijali" ne bi radio ništa vidljivo dok mreža ne
             // odgovori — a stranica ima vlastito prazno stanje i bez podataka.
@@ -212,7 +208,6 @@ function navigateTo(page, data = {}) {
         case 'igra':
             // IGRA (plan/IGRA.md): bez predmeta = izbor, s predmetom = nova igra. Paket stiže na svoj događaj.
             document.getElementById('igra-page').classList.add('active');
-            closeSidebar();
             SokratLoad.paket('igra')
                 .then(function () { if (typeof window.initIgra === 'function') window.initIgra(data.subject, !!data.ljestvica, !!data.napredak, { lige: !!data.lige, liga: data.liga || null, dvoboj: data.dvoboj || null }); })
                 .catch(pakerPao);
@@ -223,7 +218,6 @@ function navigateTo(page, data = {}) {
             skolaStanje = { grade: data.grade || null, slug: data.slug || null };
             try { if (!localStorage.getItem('sokrat-ui-lang') && typeof setUiLang === 'function') setUiLang('hr', false); } catch (e) { /* privatni način */ }
             document.getElementById('skola-page').classList.add('active');
-            closeSidebar();
             SokratLoad.paket('vjezbaj')
                 .then(function () { if (typeof window.initSkola === 'function') window.initSkola(data); })
                 .catch(pakerPao);
@@ -231,7 +225,6 @@ function navigateTo(page, data = {}) {
         case 'rokovi':
             // ROKOVI / MOJ STUDIJ / MERLIN: samo za prijavljene (odjavljen vidi poziv na prijavu). Podstranica = tab.
             document.getElementById('rokovi-page').classList.add('active');
-            closeSidebar();
             SokratLoad.paket('rokovi')
                 .then(function () { if (typeof window.initRokovi === 'function') window.initRokovi(data.tab); })
                 .catch(pakerPao);
@@ -1019,37 +1012,12 @@ document.addEventListener('sokrat:lang', () => {
     if (_igraNaslOdgovor && document.querySelector('#landingIgra .hero-igra-uzivo')) _igraNaslNacrtaj(_igraNaslOdgovor.d);
 });
 
-// ========== SIDEBAR ==========
-function openSidebar() {
-    document.getElementById('subjectsSidebar').classList.add('active');
-    document.getElementById('subjectsOverlay').classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeSidebar() {
-    document.getElementById('subjectsSidebar').classList.remove('active');
-    document.getElementById('subjectsOverlay').classList.remove('active');
-    document.body.style.overflow = '';
-}
-
-// Primarni (zadani) program za landing/sidebar showcase. Drugi programi (npr. HRV
-// "hospitality-management-hr") dostupni su kroz Browse drill-down (program-svjestan),
-// pa landing/sidebar pokazuju SAMO primarni → EN iskustvo ostaje nepromijenjeno, bez
-// miješanja jezika. (UI i18n po aktivnom programu = kasniji korak; vidi docs/archive/HRV_PLAN.md.)
-const PRIMARY_PROGRAM = 'hospitality-management';
-function primarySubjects() {
-    // placement-svjesno (U2.5): subjectsOf pokriva i legacy (programId) i placement[] predmete
-    return (typeof SokratCatalog !== 'undefined')
-        ? SokratCatalog.subjectsOf(PRIMARY_PROGRAM)
-        : [];
-}
-
 /**
  * Svi predmeti do kojih posjetitelj MOŽE doći, kroz sve programe (Leon, 2026-08-09).
  *
  * Landing je dotad brojao samo primarni (EN) program → pisalo je 17, a platforma ih ima 22
  * (17 EN + 5 HR). HR predmeti su zaseban program (ADR-012, klon-program), ne prijevod u istom —
- * pa ih `subjectsOf(PRIMARY_PROGRAM)` nije vidio.
+ * pa ih brojanje jednog programa nije vidjelo.
  *
  * Broji se preko programa, a ne `SOKRAT_CATALOG.subjects.length`, da predmet koji nije nigdje
  * smješten (pa mu se ne može doći) ne bi napuhao brojku. Deduplicira se po id-u jer isti predmet
@@ -1080,42 +1048,6 @@ function _yearFmt(key, y) {
 }
 // jezično ispravna jedinica (1 vs množina)
 function _unit(n, base) { return n + ' ' + _t('unit.' + base + (n === 1 ? '.1' : '.n')); }
-
-// ========== SIDEBAR SUBJECT LIST (rendered from catalog) ==========
-function renderSubjectsSidebar() {
-    const list = document.getElementById('subjectsList');
-    if (!list || typeof SOKRAT_CATALOG === 'undefined' || !Array.isArray(SOKRAT_CATALOG.subjects)) {
-        return;
-    }
-
-    const esc = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-
-    list.innerHTML = primarySubjects().map((s) => {
-        const grad = (Array.isArray(s.iconGradient) && s.iconGradient.length === 2)
-            ? s.iconGradient
-            : [s.color, s.color];
-        const lessonCount = (s.lessons || []).length;
-        const lessonLabel = lessonCount === 1 ? 'Lesson' : 'Lessons';
-        return `
-                <div class="subject-item" data-subject="${esc(s.id)}">
-                    <div class="subject-item-icon" data-ink="${inkForTint(grad[0])}" style="background: linear-gradient(135deg, ${esc(grad[0])}, ${esc(grad[1])});">
-                        <i class="fas ${esc(s.icon)}"></i>
-                    </div>
-                    <div class="subject-item-info">
-                        <h3>${esc(s.name)}</h3>
-                        <p>${esc(s.description)}</p>
-                        <div class="subject-item-meta">
-                            <span><i class="fas fa-book"></i> ${lessonCount} ${lessonLabel}</span>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right subject-arrow"></i>
-                </div>`;
-    }).join('');
-}
 
 // ========== BROWSE (drill-down: Faculty → Program → Year → Subject) ==========
 // Sve se renderira IZ data/catalog.js. Dodavanjem fakulteta/smjera/godine/predmeta
@@ -2000,10 +1932,7 @@ window.showSubjectSelector = showSubjectSelector;
 window.showAboutUs = showAboutUs;
 window.hideAboutUs = hideAboutUs;
 window.navigateTo = navigateTo;
-window.openSidebar = openSidebar;
-window.closeSidebar = closeSidebar;
 window.switchSection = switchSection;
-window.renderSubjectsSidebar = renderSubjectsSidebar;
 window.renderBrowse = renderBrowse;
 window.enterBrowse = enterBrowse;
 window.browseBack = browseBack;
