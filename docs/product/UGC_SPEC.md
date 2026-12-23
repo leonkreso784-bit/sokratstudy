@@ -76,7 +76,7 @@ injekcije), jer je `js/blocks-renderer.js` sigurnosna granica.
 | stavka | zašto ne |
 |---|---|
 | **Vježbe** | vježba je **kôd** (`generate()`), a UGC ne autorira kôd. Tražit će vlastito rješenje i vlastiti spec; **u sučelju se ništa ne obećava** (ADR-025) |
-| **Dijeljenje / objava** | ostaje privatno; model se projektira tako da se dijeljenje doda bez migracije. Zapisana cijena: slike su vezane na vlasnički prefiks, pa ih primatelj ne bi vidio |
+| **Dijeljenje / objava** | materijal ostaje privatan dok ga autor izričito ne **objavi u zajednicu predmeta** kao snimku ([ADR-052](../records/DECISIONS.md), `plan/MREZA.md`); polica i njezin model se time ne mijenjaju. Zapisana cijena: slike su vezane na vlasnički prefiks, pa ih primatelj ne bi vidio |
 | **MCP / autorstvo preko AI-a** | dolazi **poslije**: cijev koja piše kartice u model u kojem se one još ne mogu ni autorirati ni učiti gradi se prema nedovršenom spremniku (ADR-026) |
 | **Mobilni editor na dodir** | mobilno autorstvo ide preko korisnikovog AI-a; računalo nosi „brutalan" editor (ADR-026) |
 | **Miješanje s javnim katalogom** | bez kopiranja, bez veze na original, bez zajedničkih redaka (ADR-024) |

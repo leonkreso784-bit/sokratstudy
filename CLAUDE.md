@@ -187,7 +187,7 @@ i dvaput vratio uvjerljiv krivi broj umjesto da padne.
 Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-028)** · **🚚 SEOBA OTKAZANA**
 (Leon, 01.09.) → `BACKLOG.md` §SELF-HOST = arhiv, ne plan.
 
-> **🎮 SMJER (ADR-048):** **`docs/plan/IGRA.md`**. VIDEO i ZAVRSNICA ⏸️. Zamrznuto: 035/036.
+> **🌐 SMJER (ADR-052):** **`docs/plan/MREZA.md`**. IGRA, VIDEO, ZAVRSNICA ⏸️. Zamrznuto: 035/036.
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 
@@ -259,7 +259,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
   ostaje); klijentski dvojnik (D4, `js/auth.js`) svejedno stoji.
   ⚠️ **NE „popravljaj" `js/auth.js:343`** — tvrdnja o `WeakPasswordError` je **oborena**: u
   zakucanom `supabase-js@2.110.8` slaba lozinka dolazi kao `data.weakPassword` uz `error: null`.
-- **Sitni dug (ne blokira):** siročad u Storageu · PROD čeka `f2-temelj-mreze.sql` + mail (18.09.) ·
+- **Sitni dug (ne blokira):** siročad u Storageu · mail (18.09.) ·
   `set_updated_at` ima promjenjiv `search_path` (jedini nenamjeran WARN). ⚠️ **`is_admin()` se NE smije
   revokeati `authenticated`-u** — zovu ga RLS politike kao pozivatelj (F6 ①/2 skinuo mu je samo PUBLIC).
 - **Napomene:** Supabase org je `pro` i **plaća se do daljnjeg** (Leon, 2026-09-01) →
@@ -274,7 +274,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 - **044** Pomorski fakultet Rijeka = id/sufiks `pomfri` (`pfri` je već Pravni, ADR-042); živ id se ne preimenuje.
 - **049** Škola (`#/skola`): vježbanje bez računa; motor iz `platform/packages/practice` vendoran u `js/vendor/practice-engine.js` (`check:practice`); katalog `schools[]`.
 - **048** igra = prvi društveni sloj · km računa baza · od Dokle samo mehanika.
-- **047** cilj: društvena mreža za učenje.
+- **052 · 047** mreža za učenje: objavljuje se gradivo, čovjek a ne AI · gost čita.
 - **046** kod AGPL-3.0; gradivo, mediji, marka NE (`NOTICE`).
 - **045** VIDEO: usporedo s HotelixSimom · videi iz gradiva u feedu · scenarij = podatak · pilot pa mjerenje · bez lažnih profila.
 - **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 66 stranica), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
