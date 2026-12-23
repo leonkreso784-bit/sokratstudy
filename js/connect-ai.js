@@ -159,6 +159,7 @@
       // Izmjereno 17.11.: zahtjev za spajanje istekne za ~10 min — tko se tek tada prijavljuje, dobije
       // „Nije uspjelo". Prijava UNAPRIJED ga skraćuje na jedan klik.
       (prijavljen() ? '' : '  <p class="cai__note cai__note--signin">' + esc(tt('connectAi.signinFirst', 'Sign in to Sokrat first — then connecting takes one click.')) + '</p>') +
+      '  <p class="cai__note"><a data-cai-guide href="ai.html" target="_blank" rel="noopener">' + esc(tt('connectAi.guide', 'Detailed instructions')) + '</a></p>' +
       '  <div class="cai__actions">' +
       '    <a class="cta-button primary cai__open" href="' + esc(a.otvori) + '" target="_blank" rel="noopener noreferrer">' +
       '<span>' + esc(tt('connectAi.open', 'Open') + ' ' + a.ime) + '</span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' +

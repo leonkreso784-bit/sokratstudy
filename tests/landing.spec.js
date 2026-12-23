@@ -143,6 +143,21 @@ test('landing: „Poveži AI" u herou otvara upute s PRODUKCIJSKOM adresom, a sk
   expect(errors).toEqual([]);
 });
 
+test('landing: sekcija „tvoj AI" nije „uskoro", vodi na upute i otvara isti prozor', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+
+  await page.goto('/');
+  await page.waitForFunction(() => window.SokratLoad);
+  const sekcija = page.locator('.landing-mcp');
+  await expect(sekcija.locator('.soon-tag')).toHaveCount(0);
+  await expect(sekcija.locator('a[href="ai.html"]')).toBeVisible();
+  await sekcija.locator('button[data-connect-ai]').click();
+  await expect(page.locator('#caiModal [data-cai-guide]')).toHaveAttribute('href', 'ai.html', { timeout: 5000 });
+
+  expect(errors).toEqual([]);
+});
+
 test('landing: kartica predmeta otvara lekcije tog predmeta', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));

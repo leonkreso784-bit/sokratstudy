@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="academic">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title data-i18n="legal.title.ai">Connect your AI — Sokrat Study</title>
+    <meta name="description" content="Connect Claude or ChatGPT to Sokrat Study: your AI builds study materials from your notes — lesson text, flashcards and quiz, on your shelf.">
+    <link rel="canonical" href="https://www.sokratstudy.com/ai.html">
+    <!-- Pretpregled linka (2026-11-28). Dotad ove stranice NISU imale ni jedan `og:*` —
+         dijeljenje uputa u poruci pokazivalo je goli URL bez naslova i slike.
+         `og:title` drži STATIČAN (engleski) naslov: `check:seo` traži da bude jednak
+         `<title>`, a `data-i18n` prevodi samo element, ne meta-podatak. -->
+    <meta property="og:title" content="Connect your AI — Sokrat Study">
+    <meta property="og:description" content="Connect Claude or ChatGPT to Sokrat Study: your AI builds study materials from your notes — lesson text, flashcards and quiz, on your shelf.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sokrat Study">
+    <meta property="og:url" content="https://www.sokratstudy.com/ai.html">
+    <meta property="og:image" content="https://www.sokratstudy.com/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="hr_HR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Connect your AI — Sokrat Study">
+    <meta name="twitter:description" content="Connect Claude or ChatGPT to Sokrat Study: your AI builds study materials from your notes — lesson text, flashcards and quiz, on your shelf.">
+    <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261222181205">
+    <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261222181205">
+    <link rel="stylesheet" href="css/legal.css?v=20261222181205">
+
+    <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
+    <link rel="stylesheet" href="css/consent.css?v=20261222181205">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261222181205">
+    <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
+    <script src="js/i18n.js?v=20261222181205" defer></script>
+    <script src="js/consent.js?v=20261222181205" defer></script>
+    <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
+    <script src="js/no-zoom.js?v=20261222181205" defer></script>
+</head>
+<body>
+<!-- Javne upute za Sokratov konektor. Koraci spajanja ponavljaju `connectAi.*` iz js/i18n.js: mijenjaš li sučelje,
+     mijenjaj oboje (brana: tests/unit/connect-ai.test.js). Što stranica tvrdi o alatima: supabase/functions/mcp/alati.ts. -->
+<!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
+     SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
+     spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
+     atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
+<script src="js/boot.js?v=20261222181205"></script>
+    <header class="legal-nav">
+        <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261222181205" alt="">Sokrat Study</a>
+        <div class="legal-nav-actions">
+            <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
+                <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
+            </button>
+            <a class="legal-back" href="/" data-i18n="legal.back">&larr; Back to app</a>
+        </div>
+    </header>
+
+    <main class="legal">
+        <!-- Oba jezika u stranici (ADR-037) — isti oblik blokova, `npm run check:i18n`. -->
+        <div class="jezik" lang="en">
+            <h1>Connect your AI to Sokrat</h1>
+            <p class="legal-updated">Last updated: 23 December 2026</p>
+
+            <p>The Sokrat connector lets <strong>your own AI app</strong> (Claude or ChatGPT) build study materials for you on Sokrat Study. Give it your notes, a PDF or any text in the chat; it writes the lesson text (Learn), flashcards, quiz questions and fill-in-the-blanks, and the finished material lands on your shelf. Connector address: <code data-ai-addr>https://www.sokratstudy.com/mcp</code></p>
+
+            <div class="legal-card">
+                <h2>What you need</h2>
+                <ul>
+                    <li>A free Sokrat Study account — sign up at <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>.</li>
+                    <li><strong>Claude</strong> or <strong>ChatGPT</strong>. Other apps are refused on the Sokrat approval page.</li>
+                    <li>An AI plan that lets you add your own connector. That is decided by the AI provider and can change, so check their terms; in ChatGPT you also need Developer mode.</li>
+                </ul>
+            </div>
+
+            <div class="legal-card">
+                <h2>Connect Claude</h2>
+                <ol>
+                    <li>Sign in to Sokrat first, in the same browser — it makes connecting quicker.</li>
+                    <li>In Claude open <em>Settings → Connectors</em>. Top right: <em>Add → Add custom connector</em>.</li>
+                    <li>Name it <strong>Sokrat</strong>, paste the connector address above, then <em>Continue → Add</em>.</li>
+                    <li>Click <em>Connect</em>, then <em>Allow</em> on the Sokrat page.</li>
+                </ol>
+            </div>
+
+            <div class="legal-card">
+                <h2>Connect ChatGPT</h2>
+                <ol>
+                    <li>In ChatGPT open <em>Settings → Apps → Advanced settings</em> and turn on <em>Developer mode</em>.</li>
+                    <li>Click <em>Create app</em>.</li>
+                    <li>Paste the connector address above, leave <em>Authentication</em> on OAuth and create the app.</li>
+                    <li>Sign in with your Sokrat account and allow access.</li>
+                </ol>
+                <p>The AI companies change their menus from time to time, so the names may differ a little.</p>
+            </div>
+
+            <div class="legal-card">
+                <h2>What to ask</h2>
+                <p>Attach your notes or a PDF and write, for example:</p>
+                <ul>
+                    <li>“Make a Sokrat material from these notes.”</li>
+                    <li>“Add flashcards about the second chapter to my material Marketing.”</li>
+                    <li>“Undo the last change you made to Marketing.”</li>
+                </ul>
+                <p>The connector instructs the AI to ask you which shelf the material goes on and how deep it should be (a summary, a full study script or detailed exam preparation), and to cover the whole source. Check the result: an AI can make mistakes.</p>
+            </div>
+
+            <div class="legal-card">
+                <h2>What the AI can and cannot do</h2>
+                <ul>
+                    <li><strong>Can:</strong> read your own shelves and materials; build a new material; change one of your materials, including deleting cards, questions or lessons in it; undo its last change to a material.</li>
+                    <li><strong>Works in a draft:</strong> nothing appears on your shelf until the AI submits the whole material at once, never half of it. An unfinished draft is no longer usable after 7 days without changes.</li>
+                    <li><strong>Cannot, through the connector:</strong> reach the public catalogue or anyone else’s materials, publish anything, delete a whole material, or read your study progress.</li>
+                    <li><strong>Your sign-in:</strong> when you allow access, the AI app receives a sign-in token for your account. The token includes your email address and basic account details, so connect only an app you trust.</li>
+                </ul>
+            </div>
+
+            <div class="legal-card">
+                <h2>Disconnect</h2>
+                <p>In Sokrat, open <em>Profile → Connected AI apps</em> and click <strong>Disconnect</strong>. It works at once: from that moment the app can no longer read or change your materials through the connector. You can also remove the connector in your AI app’s settings.</p>
+            </div>
+
+            <div class="legal-card">
+                <h2>If connecting fails</h2>
+                <ul>
+                    <li><strong>“That did not work — please try again.”</strong> on the Sokrat page can mean the request expired; it is only valid for a short time. Go back to your AI app and click <em>Connect</em> again.</li>
+                    <li><strong>The material is not on your shelf:</strong> ask the AI to continue its draft — it can see where it stopped.</li>
+                </ul>
+            </div>
+
+            <div class="legal-card">
+                <h2>Privacy and support</h2>
+                <p>What the connector stores and for how long is in section 8 of the <a href="privacy.html">Privacy Policy</a>. Questions or a problem? Write to <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</p>
+            </div>
+        </div>
+
+        <div class="jezik" lang="hr">
+            <h1>Poveži svoj AI sa Sokratom</h1>
+            <p class="legal-updated">Zadnja izmjena: 23. prosinca 2026.</p>
+
+            <p>Sokratov konektor omogućuje <strong>tvojoj AI aplikaciji</strong> (Claude ili ChatGPT) da ti na Sokrat Studyju izrađuje materijale za učenje. Daj mu bilješke, PDF ili bilo koji tekst u chatu; on napiše tekst lekcije (Learn), kartice, kviz i dopune, a gotov materijal stiže na tvoju policu. Adresa konektora: <code data-ai-addr>https://www.sokratstudy.com/mcp</code></p>
+
+            <div class="legal-card">
+                <h2>Što ti treba</h2>
+                <ul>
+                    <li>Besplatan Sokrat Study račun — registriraj se na <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>.</li>
+                    <li><strong>Claude</strong> ili <strong>ChatGPT</strong>. Druge aplikacije Sokratova stranica za odobrenje odbija.</li>
+                    <li>AI paket koji dopušta dodavanje vlastitog konektora. O tome odlučuje pružatelj AI-ja i to se može mijenjati, pa provjeri njegove uvjete; u ChatGPT-u ti treba i Developer mode.</li>
+                </ul>
+            </div>
+
+            <div class="legal-card">
+                <h2>Poveži Claude</h2>
+                <ol>
+                    <li>Prvo se prijavi u Sokrat, u istom pregledniku — spajanje je tada brže.</li>
+                    <li>U Claudeu otvori <em>Settings → Connectors</em>. Gore desno: <em>Add → Add custom connector</em>.</li>
+                    <li>Ime: <strong>Sokrat</strong>, zalijepi adresu konektora odozgo, pa <em>Continue → Add</em>.</li>
+                    <li>Klikni <em>Connect</em>, pa <em>Dopusti</em> na Sokratovoj stranici.</li>
+                </ol>
+            </div>
+
+            <div class="legal-card">
+                <h2>Poveži ChatGPT</h2>
+                <ol>
+                    <li>U ChatGPT-u otvori <em>Settings → Apps → Advanced settings</em> i uključi <em>Developer mode</em>.</li>
+                    <li>Klikni <em>Create app</em>.</li>
+                    <li>Zalijepi adresu konektora odozgo, <em>Authentication</em> ostavi na OAuth i napravi aplikaciju.</li>
+                    <li>Prijavi se svojim Sokrat računom i dopusti pristup.</li>
+                </ol>
+                <p>AI tvrtke povremeno mijenjaju izbornike, pa se nazivi mogu malo razlikovati.</p>
+            </div>
+
+            <div class="legal-card">
+                <h2>Što tražiti</h2>
+                <p>Priloži bilješke ili PDF i napiši, na primjer:</p>
+                <ul>
+                    <li>„Napravi Sokrat materijal od ovih bilješki.“</li>
+                    <li>„Dodaj kartice o drugom poglavlju u moj materijal Marketing.“</li>
+                    <li>„Poništi zadnju izmjenu koju si napravio u Marketingu.“</li>
+                </ul>
+                <p>Konektor upućuje AI da te pita na koju policu ide materijal i koliko detaljan treba biti (sažetak, cijela skripta ili detaljna priprema za ispit) te da obuhvati cijeli izvor. Provjeri rezultat: AI može pogriješiti.</p>
+            </div>
+
+            <div class="legal-card">
+                <h2>Što AI smije, a što ne</h2>
+                <ul>
+                    <li><strong>Smije:</strong> čitati tvoje police i materijale; izraditi novi materijal; izmijeniti tvoj materijal, uključujući brisanje kartica, pitanja ili lekcija u njemu; poništiti svoju zadnju izmjenu materijala.</li>
+                    <li><strong>Radi u nacrtu:</strong> na tvojoj polici ništa se ne pojavi dok AI ne preda cijeli materijal odjednom, nikad pola. Nedovršen nacrt nakon 7 dana bez izmjena više se ne može koristiti.</li>
+                    <li><strong>Kroz konektor ne može:</strong> doći do javnog kataloga ni tuđih materijala, išta objaviti, obrisati cijeli materijal ni čitati tvoj napredak u učenju.</li>
+                    <li><strong>Tvoja prijava:</strong> kad dopustiš pristup, AI aplikacija dobiva token prijave za tvoj račun. Token sadrži tvoju e-adresu i osnovne podatke računa, zato spoji samo aplikaciju kojoj vjeruješ.</li>
+                </ul>
+            </div>
+
+            <div class="legal-card">
+                <h2>Odspajanje</h2>
+                <p>U Sokratu otvori <em>Profil → Povezani AI-jevi</em> i klikni <strong>Prekini vezu</strong>. Djeluje odmah: od tog trenutka aplikacija kroz konektor više ne može čitati ni mijenjati tvoje materijale. Konektor možeš ukloniti i u postavkama svoje AI aplikacije.</p>
+            </div>
+
+            <div class="legal-card">
+                <h2>Ako spajanje ne uspije</h2>
+                <ul>
+                    <li><strong>„Nije uspjelo — pokušaj ponovno“</strong> na Sokratovoj stranici može značiti da je zahtjev istekao; vrijedi samo kratko. Vrati se u AI aplikaciju i ponovno klikni <em>Connect</em>.</li>
+                    <li><strong>Materijala nema na polici:</strong> zamoli AI da nastavi svoj nacrt — vidi gdje je stao.</li>
+                </ul>
+            </div>
+
+            <div class="legal-card">
+                <h2>Privatnost i podrška</h2>
+                <p>Što konektor sprema i koliko dugo piše u odjeljku 8 <a href="privacy.html">Pravila privatnosti</a>. Pitanje ili problem? Piši na <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="legal-footer">
+        <nav>
+            <a href="/" data-i18n="nav.home">Home</a>
+            <a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+            <a href="terms.html" data-i18n="footer.terms">Terms of Use</a>
+            <a href="faq.html" data-i18n="footer.faq">FAQ</a>
+            <a href="contact.html" data-i18n="footer.contact">Contact</a>
+            <a href="#" data-consent-settings data-i18n="footer.cookies">Cookie settings</a>
+        </nav>
+        <p data-i18n="footer.rights">&copy; 2026 Sokrat Study &middot; Leon Kreso. All rights reserved.</p>
+    </footer>
+</body>
+</html>

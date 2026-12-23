@@ -497,25 +497,19 @@
                 </section>
 
                 <!-- ══ 6 · TVOJ AI (MCP) ═══════════════════════════════════
-                     ⚠️ OZNAČENO KAO „USKORO" I TO NIJE UKRAS (Leonova odluka,
-                     2026-08-16). MCP danas NE POSTOJI: `mcp-admin/` je untracked
-                     read-only pokus, a ADR-030 ② kaže da mu prvi problem — PRISTUP,
-                     kako korisnikov AI dokaže tko je bez preglednika — još nije
-                     presuđen. Gumb „Spoji svoj AI" u Studiju stoji `disabled`.
-
-                     Zato sekcija govori u BUDUĆEM vremenu i nosi vidljivu oznaku.
-                     Landing koji tvrdi mogućnost koju nitko ne može upotrijebiti je
-                     slomljeno obećanje na naslovnici — danas bezopasno jer korisnika
-                     nema, u listopadu ne.
-
-                     ⚠️ KAD MCP PROPRORADI: makni `.soon-tag`, prebaci tekst u sadašnje
-                     vrijeme i dodaj stvarnu radnju. Ne ostavljati „uskoro" da stoji
-                     mjesecima — to čita gore od nepostojanja sekcije. -->
+                     Opisuje SAMO ono što konektor danas radi (supabase/functions/mcp/alati.ts).
+                     Gumb otvara isti prozor kao hero (`data-connect-ai`, delegat u navigation.js). -->
                 <section class="landing-mcp mt-16 md:mt-24" aria-labelledby="mcpHeading">
-                    <p class="soon-tag" data-i18n="mcp.soon">Coming soon</p>
-                    <h2 id="mcpHeading" class="text-2xl md:text-3xl font-semibold tracking-tight text-ink-0" data-i18n="mcp.title">Your own AI will write it for you</h2>
-                    <p class="mt-2 max-w-2xl text-base text-ink-2" data-i18n="mcp.sub">Connect the assistant you already use. It will read a chapter, build the material, and put it on your shelf &mdash; then check how you are doing and fix what you keep missing.</p>
-                    <p class="mt-3 max-w-2xl text-sm text-ink-2" data-i18n="mcp.note">It will work on your own material only. The catalog stays as it is.</p>
+                    <h2 id="mcpHeading" class="text-2xl md:text-3xl font-semibold tracking-tight text-ink-0" data-i18n="mcp.title">Your AI writes it from your script</h2>
+                    <p class="mt-2 max-w-2xl text-base text-ink-2" data-i18n="mcp.sub">Connect Claude or ChatGPT and give it your script. It writes the explanation, flashcards, quiz and fill-ins, and puts the material on your shelf.</p>
+                    <p class="mt-3 max-w-2xl text-sm text-ink-2" data-i18n="mcp.note">It works only with your own material. The catalog stays as it is.</p>
+                    <div class="mt-6 flex flex-wrap items-center gap-4">
+                        <button type="button" class="own-cta" data-connect-ai>
+                            <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+                            <span data-i18n="connectAi.button">Connect your AI</span>
+                        </button>
+                        <a class="text-sm text-ink-2 underline" href="ai.html" data-i18n="connectAi.guide">Detailed instructions</a>
+                    </div>
                 </section>
 
                 <!-- Tanki red činjenica — zamjenjuje tri marketinške sekcije i stats bar. -->

@@ -1008,18 +1008,6 @@ section[id$="-page"] {
   color: var(--color-ink-2);
   margin: 0.3rem 0 0;
 }
-.soon-tag {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-2);
-  padding: 0.25rem 0.55rem;
-  margin: 0 0 0.75rem;
-  border: 1px dashed var(--color-line);
-  border-radius: var(--radius-sm);
-}
 .landing-facts {
   display: flex;
   flex-wrap: wrap;
@@ -10941,6 +10929,10 @@ body.mm-dragging {
   color: var(--color-ink-2);
   font-size: 0.84rem;
 }
+.cai__note a {
+  color: inherit;
+  text-decoration: underline;
+}
 .cai__actions {
   display: flex;
   flex-wrap: wrap;
@@ -14120,6 +14112,9 @@ a.browse-card[data-skola-ulaz] {
 }
 .uppercase {
   text-transform: uppercase;
+}
+.underline {
+  text-decoration-line: underline;
 }
 .opacity-60 {
   opacity: 60%;

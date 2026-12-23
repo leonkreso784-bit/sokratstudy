@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — MREŽA 1/1: javne upute za AI konektor i istina na naslovnici
+
+- Sadržaj grane `feat/imenik` (`0c7a8fec`) prenesen ručno: `ai.html` (HR/EN), privatnost §8 (Djeca → 9 i 9a, Izmjene → 10, Kontakt → 11), FAQ kartica, `docs/workflow/CLAUDE_IMENIK.md`, brane za novu stranicu.
+- Tvrdnje provjerene prema kodu i ispravljene: token prijave AI aplikacije nosi e-adresu i podatke računa (grana je pisala da AI do njih ne dolazi); nacrti i pomoćni zapisi brišu se pri sljedećoj uporabi, ne sami (nema `pg_cron`-a za njih); Claude/ChatGPT paketi i trajanje zahtjeva nisu provjerljivi iz koda pa nisu navedeni kao činjenica.
+- Naslovnica: sekcija „uskoro / Tvoj AI će ti ga napisati" zamijenjena opisom onoga što konektor danas radi, s gumbom (isti prozor kao hero) i poveznicom na upute; prozor za spajanje dobio „Detaljne upute".
+
+---
+
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
 - Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).

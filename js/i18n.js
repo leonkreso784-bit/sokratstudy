@@ -437,17 +437,15 @@
     'modes.quiz.d': { en: 'Multiple choice, scored, with the reason behind each answer.', hr: 'Višestruki izbor, s bodovima i obrazloženjem svakog odgovora.' },
     'modes.fill.d': { en: 'Type the missing term. Harder than recognising it in a list.', hr: 'Upiši pojam koji nedostaje. Teže nego prepoznati ga na popisu.' },
 
-    // ⑥ MCP — ⚠️ BUDUĆE VRIJEME NAMJERNO. MCP ne postoji (ADR-030 ②: pristup nije
-    // presuđen). Kad proradi: makni `mcp.soon`, prebaci u sadašnje vrijeme.
-    'mcp.soon': { en: 'Coming soon', hr: 'Uskoro' },
-    'mcp.title': { en: 'Your own AI will write it for you', hr: 'Tvoj AI će ti ga napisati' },
+    // ⑥ MCP — samo ono što konektor DANAS radi (supabase/functions/mcp/alati.ts).
+    'mcp.title': { en: 'Your AI writes it from your script', hr: 'Tvoj AI ga napiše iz tvoje skripte' },
     'mcp.sub': {
-      en: 'Connect the assistant you already use. It will read a chapter, build the material, and put it on your shelf — then check how you are doing and fix what you keep missing.',
-      hr: 'Spoji asistenta kojeg već koristiš. Pročitat će poglavlje, napraviti materijal i staviti ga na tvoju policu — pa provjeriti kako ti ide i popraviti ono što stalno griješiš.'
+      en: 'Connect Claude or ChatGPT and give it your script. It writes the explanation, flashcards, quiz and fill-ins, and puts the material on your shelf.',
+      hr: 'Spoji Claude ili ChatGPT i daj mu svoju skriptu. Napisat će objašnjenje, kartice, kviz i dopune i staviti materijal na tvoju policu.'
     },
     'mcp.note': {
-      en: 'It will work on your own material only. The catalog stays as it is.',
-      hr: 'Radit će samo na tvom gradivu. Katalog ostaje kakav jest.'
+      en: 'It works only with your own material. The catalog stays as it is.',
+      hr: 'Radi samo s tvojim gradivom. Katalog ostaje kakav jest.'
     },
     'facts.free.b': { en: 'Free', hr: 'Besplatno' },
     'facts.free.t': { en: ' and ad-free', hr: ' i bez reklama' },
@@ -749,6 +747,7 @@
     // pravnih stranica NIJE ovdje nego u jezičnim blokovima same stranice (`.jezik[lang]`).
     'legal.lang': { en: 'Language: English / Croatian / Italian / German', hr: 'Jezik: hrvatski / engleski / talijanski / njemački' },
     'legal.back': { en: '← Back to app', hr: '← Natrag u aplikaciju' },
+    'legal.title.ai': { en: 'Connect your AI — Sokrat Study', hr: 'Poveži svoj AI — Sokrat Study' },
     'legal.title.contact': { en: 'Contact — Sokrat Study', hr: 'Kontakt — Sokrat Study' },
     'legal.title.faq': { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' },
     'legal.title.privacy': { en: 'Privacy Policy — Sokrat Study', hr: 'Pravila privatnosti — Sokrat Study' },
@@ -989,6 +988,7 @@
     'connectAi.copyManual': { en: 'Copy the selected address.', hr: 'Kopiraj označenu adresu.' },
     'connectAi.open': { en: 'Open', hr: 'Otvori' },
     'connectAi.close': { en: 'Close', hr: 'Zatvori' },
+    'connectAi.guide': { en: 'Detailed instructions', hr: 'Detaljne upute' },
     'connectAi.other': { en: 'Connect another AI', hr: 'Spoji drugi AI' },
     'studio.addSection': { en: 'New section', hr: 'Nova sekcija' },
     'studio.newSectionName': { en: 'New section', hr: 'Nova sekcija' },
