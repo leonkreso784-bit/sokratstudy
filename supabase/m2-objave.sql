@@ -55,7 +55,10 @@
 --   objave: 5 novih u 24 h (račun mlađi od 7 dana: 1) · ponovna objava iste najranije poslije 60 s
 --   prijave: 20 u 24 h · jedna po korisniku i objavi · vlastita objava se ne prijavljuje
 --   zabrana objavljivanja (`community_bans`) vrijedi za objavu, ne za čitanje ni prijavu
---   materijal čiju je objavu uklonio administrator ne objavljuje se ponovno (`objava_uklonjena`)
+--   materijal čiju je objavu uklonio administrator ne objavljuje se ponovno (`objava_uklonjena`);
+--     povlačenje nije izlaz: prijave povučene objave ostaju otvorene, a uklanjanje pogađa i povučenu
+--     i svaku živu objavu istog materijala
+--   odbačena prijava se smije ponoviti kad objava poslije nje dobije novu verziju
 --
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
 --   • Sve tablice: RLS uključen BEZ politika, bez grantova. Čitanje i upis samo kroz funkcije ispod.
@@ -212,6 +215,8 @@ as $$
   select exists (
     select 1 from jsonb_path_query(coalesce(p, '{}'::jsonb), 'lax $.**.href') h
      where jsonb_typeof(h) = 'string' and (h #>> '{}') !~ '^(#|/([^/\\]|$))')
+      -- video blok učitava sadržaj s druge stranice (YouTube) čim ga se pokrene: isto pravilo kao poveznica
+      or jsonb_path_exists(coalesce(p, '{}'::jsonb), 'lax $.** ? (@.type == "video")')
 $$;
 revoke execute on function public._mreza_vanjske_poveznice(jsonb) from public, anon, authenticated;
 
@@ -453,7 +458,12 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('mreza_objava:' || v_uid::text, 0));
 
   select * into v_post from public.community_posts where node_id = p_node and stanje = 'ziva' for update;
-  if found then
+  -- PONOVI provjeru poslije zaključavanja: poziv koji je čekao na red dok ga administrator uklanja
+  -- probudi se bez žive objave i inače bi uklonjeni materijal objavio kao NOVU objavu (recenzija 24.12.).
+  if exists (select 1 from public.community_posts x where x.node_id = p_node and x.stanje = 'uklonjena') then
+    raise exception 'objava_uklonjena: objavu ovog materijala uklonio je administrator' using errcode = '42501';
+  end if;
+  if v_post.id is not null then
     if v_post.author_id <> v_uid then raise exception 'objava_zabranjeno' using errcode = '42501'; end if;
     if v_post.updated_at > now() - interval '60 seconds' then
       raise exception 'objava_limit: pričekaj minutu prije nove verzije' using errcode = '53400';
@@ -501,7 +511,8 @@ begin
          stanje = 'povucena', slike_kljuc = null, updated_at = now()
    where id = p_id;
   if v_kljuc is not null then perform public._mreza_kljuc_u_smece(v_kljuc); end if;
-  update public.community_reports set stanje = 'odbacena' where post_id = p_id and stanje = 'otvorena';
+  -- Otvorene prijave OSTAJU otvorene: povlačenje ne smije biti izlaz iz moderacije (povuci → objavi opet
+  -- bez prijava). Administrator ih vidi uz oznaku „povučena" i i dalje može ukloniti.
   return jsonb_build_object('ok', true);
 end $$;
 
@@ -569,7 +580,7 @@ end $$;
 create or replace function public.prijavi_objavu(p_id uuid, p_razlog text, p_napomena text default null)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
-declare v_uid uuid := auth.uid(); v_autor uuid; v_nap text := nullif(btrim(coalesce(p_napomena, '')), ''); v_danas integer;
+declare v_uid uuid := auth.uid(); v_autor uuid; v_izmj timestamptz; v_nap text := nullif(btrim(coalesce(p_napomena, '')), ''); v_danas integer; v_stara public.community_reports;
 begin
   perform public._mreza_ai_zabrana();
   if v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
@@ -577,19 +588,27 @@ begin
     raise exception 'prijava_razlog' using errcode = '22023';
   end if;
   if v_nap is not null and char_length(v_nap) > 300 then raise exception 'prijava_napomena: najviše 300 znakova' using errcode = '22023'; end if;
-  select author_id into v_autor from public.community_posts where id = p_id and stanje = 'ziva';
+  select author_id, updated_at into v_autor, v_izmj from public.community_posts where id = p_id and stanje = 'ziva';
   if not found then raise exception 'objava_nema' using errcode = 'P0002'; end if;
   if v_autor = v_uid then raise exception 'prijava_vlastita: svoju objavu povuci, ne prijavljuj' using errcode = '22023'; end if;
 
   perform pg_advisory_xact_lock(hashtextextended('mreza_prijava:' || v_uid::text, 0));
-  if exists (select 1 from public.community_reports where post_id = p_id and reporter_id = v_uid) then
-    return jsonb_build_object('ok', true, 'nova', false);        -- ista prijava dvaput nije greška
+  select * into v_stara from public.community_reports where post_id = p_id and reporter_id = v_uid for update;
+  -- Ista prijava dvaput nije greška — OSIM kad je odbačena, a objava je poslije toga dobila novu verziju:
+  -- id objave ostaje isti, pa bi inače prijavitelj zauvijek ostao bez glasa nad izmijenjenim sadržajem.
+  if v_stara.id is not null and not (v_stara.stanje = 'odbacena' and v_izmj > v_stara.created_at) then
+    return jsonb_build_object('ok', true, 'nova', false);
   end if;
   select count(*) into v_danas from public.community_reports
    where reporter_id = v_uid and created_at > now() - interval '24 hours';
   if v_danas >= 20 then raise exception 'prijava_limit: najviše 20 prijava u 24 sata' using errcode = '53400'; end if;
 
-  insert into public.community_reports (post_id, reporter_id, razlog, napomena) values (p_id, v_uid, p_razlog, v_nap);
+  if v_stara.id is not null then
+    update public.community_reports set stanje = 'otvorena', razlog = p_razlog, napomena = v_nap, created_at = now()
+     where id = v_stara.id;
+  else
+    insert into public.community_reports (post_id, reporter_id, razlog, napomena) values (p_id, v_uid, p_razlog, v_nap);
+  end if;
   return jsonb_build_object('ok', true, 'nova', true);
 end $$;
 
@@ -603,13 +622,13 @@ begin
   return coalesce((
     select jsonb_agg(jsonb_build_object(
              'objava', p.id, 'naslov', p.naslov, 'predmet', p.subject_id, 'autor', i.handle,
-             'prijava', r.n, 'razlozi', r.razlozi, 'napomene', r.napomene, 'prva', r.prva)
+             'prijava', r.n, 'razlozi', r.razlozi, 'napomene', r.napomene, 'prva', r.prva, 'stanje', p.stanje)
              order by r.n desc, r.prva)
       from (select post_id, count(*) n, min(created_at) prva,
                    jsonb_agg(distinct razlog) razlozi,
                    coalesce(jsonb_agg(napomena) filter (where napomena is not null), '[]'::jsonb) napomene
               from public.community_reports where stanje = 'otvorena' group by post_id) r
-      join public.community_posts p on p.id = r.post_id and p.stanje = 'ziva'
+      join public.community_posts p on p.id = r.post_id and p.stanje in ('ziva', 'povucena')
       left join public.profile_identity i on i.user_id = p.author_id), '[]'::jsonb);
 end $$;
 
@@ -617,7 +636,7 @@ end $$;
 create or replace function public.admin_rijesi_prijave(p_objava uuid, p_odluka text, p_razlog text default null)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
-declare v_raz text := nullif(btrim(coalesce(p_razlog, '')), ''); p public.community_posts; v_n integer;
+declare v_raz text := nullif(btrim(coalesce(p_razlog, '')), ''); p public.community_posts; q public.community_posts; v_n integer;
 begin
   perform public._mreza_ai_zabrana();
   if not public.is_admin() then raise exception 'zabranjeno' using errcode = '42501'; end if;
@@ -631,10 +650,21 @@ begin
   if not found then raise exception 'objava_nema' using errcode = 'P0002'; end if;
 
   if p_odluka = 'ukloni' then
-    if p.stanje = 'ziva' then
+    -- I POVUČENA postaje uklonjena: autor koji povuče prijavljenu objavu ne smije time otključati ponovnu
+    -- objavu istog materijala, a administrator ne smije dobiti potvrdu uklanjanja koje se nije dogodilo.
+    if p.stanje in ('ziva', 'povucena') then
       update public.community_posts set stanje = 'uklonjena', razlog = v_raz, slike_kljuc = null, updated_at = now() where id = p.id;
       -- slike uklonjene objave se BRIŠU (dokaz moderacije je tekst snimke; javna slika ne smije ostati)
       if p.slike_kljuc is not null then perform public._mreza_kljuc_u_smece(p.slike_kljuc); end if;
+    end if;
+    -- isti materijal je u međuvremenu objavljen ponovno (povuci → objavi): ta živa objava ide s njom
+    if p.node_id is not null then
+      for q in select * from public.community_posts
+                where node_id = p.node_id and stanje = 'ziva' and id <> p.id for update loop
+        update public.community_posts set stanje = 'uklonjena', razlog = v_raz, slike_kljuc = null, updated_at = now() where id = q.id;
+        if q.slike_kljuc is not null then perform public._mreza_kljuc_u_smece(q.slike_kljuc); end if;
+        update public.community_reports set stanje = 'prihvacena' where post_id = q.id and stanje = 'otvorena';
+      end loop;
     end if;
     update public.community_reports set stanje = 'prihvacena' where post_id = p.id and stanje = 'otvorena';
     get diagnostics v_n = row_count;
