@@ -39,6 +39,19 @@ const CloudSync = (function () {
         return keys;
     }
 
+    /**
+     * Napredak učenja nad TUĐOM objavom (`objava:<uuid>`, `…-analytics`). `watchedKeys()` zna samo predmete
+     * registrirane u ovoj sesiji, pa se brisanje (promjena računa, povijest) mora voditi onim što je NA DISKU.
+     */
+    function kljuceviObjava() {
+        const out = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.indexOf('objava:') === 0) out.push(k);
+        }
+        return out;
+    }
+
     function readLocal(key) {
         const raw = localStorage.getItem(key);
         if (raw === null) return null;
@@ -249,7 +262,7 @@ const CloudSync = (function () {
             return { ok: false, reason: error.message };
         }
 
-        watchedKeys().forEach(function (k) { localStorage.removeItem(k); });
+        watchedKeys().concat(kljuceviObjava()).forEach(function (k) { localStorage.removeItem(k); });
         localStorage.removeItem(META_KEY);
         snapshot = {};
 
@@ -283,7 +296,7 @@ const CloudSync = (function () {
         let vlasnik = null;
         try { vlasnik = localStorage.getItem(OWNER_KEY); } catch (e) { vlasnik = null; }
         if (vlasnik && vlasnik !== noviUserId) {
-            watchedKeys().forEach(function (k) { localStorage.removeItem(k); });
+            watchedKeys().concat(kljuceviObjava()).forEach(function (k) { localStorage.removeItem(k); });
             localStorage.removeItem(META_KEY);
             snapshot = {};
         }
