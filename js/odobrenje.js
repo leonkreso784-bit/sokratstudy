@@ -97,11 +97,12 @@
   /**
    * Poruka za grešku Autha. Istekao, potrošen i nepostojeći zahtjev (pa i tuđi račun — poslužitelj
    * ga veže za prvi koji ga otvori) daju 404 `oauth_authorization_not_found` ili „no longer pending":
-   * jedini korak je novo spajanje iz AI-ja. Sve ostalo (mreža, 5xx) je opći pad.
+   * jedini korak je novo spajanje iz AI-ja. Sve ostalo (mreža, 5xx, i „token is expired" = sesija ili sat
+   * uređaja, što se popravlja prijavom) je opći pad.
    */
   function porukaGreske(err) {
     if (err && (err.status === 404 || err.code === 'oauth_authorization_not_found'
-        || /no longer pending|expired/i.test(err.message || ''))) {
+        || /no longer pending/i.test(err.message || ''))) {
       return tr('oauth.expired', 'This request has expired. Go back to your AI and start connecting again (Connect).');
     }
     return tr('oauth.error', OPCA);

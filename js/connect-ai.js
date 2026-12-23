@@ -26,7 +26,7 @@
 // ─── PRODUKCIJA (K/10, 17.11.) ──────────────────────────────────────────────────────────────────
 // Konektor je živ na kanonskoj adresi (ADR-038 ②), pa je ograda „null do ⑥" skinuta. `null` i dalje
 // znači „ovdje ne radi" (pokvaren override) → gumb onemogućen (Studio) ili ga nema (Moji materijali).
-// TREĆI ulaz: redak u herou naslovnice (`data-connect-ai`) — paket `connect` stiže tek na klik.
+// TREĆI ulaz: naslovnica (`data-connect-ai`: redak u herou i sekcija „tvoj AI") — paket `connect` stiže tek na klik.
 //
 // ─── SIGURNOST ──────────────────────────────────────────────────────────────────────────────────
 // Ime povezane aplikacije dolazi iz DCR-a (registrirati ga može bilo tko, ADR-038 ③): služi SAMO za
@@ -154,6 +154,29 @@
     try { window.localStorage.setItem(NASTAVI, JSON.stringify({ kada: Date.now(), odakle: _odakle, app: _app })); } catch (e) { /* private */ }
   }
 
+  // Potvrdni mail otvara NOVU karticu, a Supabase prijavu javi i ovoj staroj (skrivenoj). Oznaku smije
+  // potrošiti samo kartica koju korisnik gleda; skrivena pričeka da postane vidljiva.
+  let _cekaVidljivost = false;
+  function cekajVidljivost() {
+    if (_cekaVidljivost) return;
+    _cekaVidljivost = true;
+    document.addEventListener('visibilitychange', function naVidljivost() {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', naVidljivost);
+      _cekaVidljivost = false;
+      nastavi();
+    });
+  }
+
+  /** Prozor prijave zatvoren bez prijave = odustao je: prozor ne smije iskočiti kasnije (ni drugom
+   *  korisniku). Iznimka: mail je poslan (`data-ceka-mail`, js/auth.js) — tada prijava tek slijedi.
+   *  Googleov put je redirect: stranica ode bez `close`, pa oznaka ostaje. */
+  function odustajanje() {
+    const auth = document.getElementById('authModal');
+    if ((auth && auth.getAttribute('data-ceka-mail')) || !trebaPrijavu()) return;
+    try { window.localStorage.removeItem(NASTAVI); } catch (e) { /* private */ }
+  }
+
   /** Poslije prijave: vrati prozor na korake (jednom). Upitnik prve prijave ide prvi. */
   function nastavi() {
     let z = null;
@@ -166,8 +189,9 @@
         auth.addEventListener('sokrat-modal:close', nastavi, { once: true });
         return;
       }
+      if (document.visibilityState === 'hidden') { cekajVidljivost(); return; }
       try {
-        if (!window.localStorage.getItem(NASTAVI)) return;   // već nastavljeno
+        if (!window.localStorage.getItem(NASTAVI)) return;   // već nastavljeno (i u drugoj kartici)
         window.localStorage.removeItem(NASTAVI);
       } catch (e) { return; }
       if (Date.now() - z.kada < NASTAVI_ROK) otvori(z.app, z.odakle);
@@ -191,6 +215,9 @@
         zapamtiNastavak();
         m.close();
         SokratAuth.openModal();
+        // Tek POSLIJE openModal: na drugom jeziku on prozor gradi iznova.
+        const auth = document.getElementById('authModal');
+        if (auth) auth.addEventListener('sokrat-modal:close', odustajanje, { once: true });
         return;
       }
       if (e.target.closest('[data-cai-close]')) m.close();
@@ -227,7 +254,7 @@
       '  <p class="cai__note"><a data-cai-guide href="ai.html" target="_blank" rel="noopener">' + esc(tt('connectAi.guide', 'Detailed instructions')) + '</a></p>' +
       '  <div class="cai__actions">' +
       '    <a class="cta-button primary cai__open" href="' + esc(a.dodaj && url ? a.dodaj(url) : a.otvori) + '" target="_blank" rel="noopener noreferrer">' +
-      '<span>' + esc((a.dodaj ? tt('connectAi.add', 'Add to') : tt('connectAi.open', 'Open')) + ' ' + a.ime) + '</span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' +
+      '<span>' + esc(a.dodaj ? tt('connectAi.addTo', 'Add to {ai}').replace('{ai}', a.ime) : tt('connectAi.open', 'Open') + ' ' + a.ime) + '</span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' +
       '    <button type="button" class="cta-button secondary" data-cai-close><span>' + esc(tt('connectAi.close', 'Close')) + '</span></button>' +
       '  </div>' +
       '</div>';
@@ -293,7 +320,8 @@
    * Nacrtaj ulaz u `el`. Bez konektora (produkcija do ⑥): `opcije.bezKonektora` = 'onemoguci'
    * (Studio: gumb stoji, onemogućen) ili 'sakrij' (Moji materijali: ništa).
    * @param {HTMLElement} el
-   * @param {{bezKonektora?: 'onemoguci'|'sakrij', odakle?: 'polica'|'studio'}} [opcije]
+   * @param {{bezKonektora?: 'onemoguci'|'sakrij', odakle?: 'polica'|'studio'}} [opcije] `odakle` ide u mjerenje;
+   *   naslovnica zove `otvori` izravno s 'hero' ili 'naslovnica' (js/navigation.js).
    */
   function ugradi(el, opcije) {
     if (!el) return;

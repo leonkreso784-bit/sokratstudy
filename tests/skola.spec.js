@@ -27,7 +27,7 @@ test('škola: razred → predmet → runda: točno, krivo, lekcija o grešci, kr
   await expect(ulaz).toBeVisible();
   await ulaz.click();
   await expect(page).toHaveURL(/#\/skola$/);
-  // Mjeri se DJEČJE PODRUČJE (privacy.html §8a), ne naslovnica: naslovnica svakom posjetitelju čita
+  // Mjeri se DJEČJE PODRUČJE (privacy.html §9a), ne naslovnica: naslovnica svakom posjetitelju čita
   // anonimni agregat dnevnog izazova (`game_landing`, IGRA 3/5). Da poziv ne stigne ni zakašnjeli
   // u školu, čuva js/navigation.js (`osvjeziIgruNaslovnice`: samo dok je stranica naslovnica).
   zahtjevi.length = 0;
@@ -531,7 +531,7 @@ test('škola: „Podatci i vjerojatnost" — tablica, grafikon i vrećica stanu 
 });
 
 // IGRA 3/5: naslovnica čeka Supabase klijenta do 3 s prije `game_landing`. Dijete koje u tom
-// razmaku uđe u Školu ne smije povući taj poziv za sobom (privacy.html §8a). Spori SDK se glumi
+// razmaku uđe u Školu ne smije povući taj poziv za sobom (privacy.html §9a). Spori SDK se glumi
 // zadrškom CDN-a; poziv se i bilježi i odbija (nikad u pravu bazu).
 test('škola: zakašnjeli klijent s naslovnice ne zove bazu kad je dijete već u Školi', async ({ page }) => {
   test.setTimeout(60000);

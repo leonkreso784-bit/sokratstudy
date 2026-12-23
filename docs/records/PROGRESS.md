@@ -29,6 +29,9 @@ testirano, što slijedi.
 - **1/2:** `js/connect-ai.js` šalje `ai_upute_otvorene {odakle, prijavljen, ai?}`, `ai_adresa_kopirana {ai}`, `ai_otvoren {ai}` (bez pristanka tih). GA4: nov parametar `ai` (`odakle`/`prijavljen` postoje). `npm run ai:lijevak` = read-only brojke iz baze (staging po defaultu, `--produkcija` samo GET).
 - **Nije ugrađeno:** `ai_odobrenje_*` (`odobrenje.html` ne učitava GA — odluka), `ai_prvi_materijal` (klijent ne zna je li materijal od AI-ja). OAuth pristanci i ishodi traže SQL funkciju nad `auth` shemom.
 - **1/3:** odjavljen u prozoru „Spoji AI" prvo dobiva prijavu, poslije nje se prozor sam vrati na korake (i nakon Googleova redirecta, oznaka `sokrat-cai-nastavi`, 30 min). `odobrenje.js`: istek ima vlastitu poruku sa sljedećim korakom.
+- **Recenzija, popravljeno:** nastavak je trošila stara skrivena kartica umjesto one iz potvrdnog maila (sad samo vidljiva); `ai.html` je citirao staru poruku o isteku (vezano testom); „token is expired" više se ne čita kao istekao zahtjev.
+- Odustajanje od prijave briše oznaku nastavka, osim kad je mail poslan (`data-ceka-mail` u `js/auth.js`) ili je put Googleov redirect.
+- Natpis gumba je cijeli ključ `connectAi.addTo` (DE više nije „Hinzufügen zu Claude"); sekcija naslovnice javlja `odakle: 'naslovnica'`, hero `'hero'`.
 
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 

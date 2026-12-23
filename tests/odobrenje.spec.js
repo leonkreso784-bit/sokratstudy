@@ -242,14 +242,16 @@ test('⑩ „Nisi ti?" → lokalna odjava, nijedno odobrenje, poruka da se spaja
 
 // ⑪ (MREŽA 1/3): istekao zahtjev je dotad davao golo „Nije uspjelo". 404 (istek/potrošen/tuđi račun) mora
 // reći što dalje; 500 ostaje opća poruka; nijedna ne smije pokazati gumbe.
-for (const [ime, status, kod, ocekivano] of [
+for (const [ime, status, kod, ocekivano, poruka] of [
   ['istekao', 404, 'oauth_authorization_not_found', 'Zahtjev je istekao. Vrati se u svoj AI i ponovno pokreni spajanje (Connect).'],
-  ['opći pad', 500, 'unexpected_failure', 'Nije uspjelo. Osvježi stranicu, a ako opet ne ide, ponovno pokreni spajanje u svom AI-ju.']
+  ['opći pad', 500, 'unexpected_failure', 'Nije uspjelo. Osvježi stranicu, a ako opet ne ide, ponovno pokreni spajanje u svom AI-ju.'],
+  // Istekla SESIJA (ili kriv sat uređaja) nije istekao zahtjev: popravlja se prijavom, ne novim spajanjem.
+  ['istekao token', 403, 'bad_jwt', 'Nije uspjelo. Osvježi stranicu, a ako opet ne ide, ponovno pokreni spajanje u svom AI-ju.', 'invalid JWT: token is expired']
 ]) {
   test('⑪ detalji zahtjeva: ' + ime + ' → konkretna poruka, bez gumba', async ({ page }) => {
     await podmetniAuth(page);
     await page.route(PROJEKT + '/auth/v1/oauth/authorizations/**', (route) => route.fulfill({
-      status, contentType: 'application/json', body: JSON.stringify({ code: status, error_code: kod, msg: 'x' })
+      status, contentType: 'application/json', body: JSON.stringify({ code: status, error_code: kod, msg: poruka || 'x' })
     }));
     await otvori(page, { upit: '?authorization_id=' + AUTH_ID, prijavljen: true });
     await expect(page.locator('#oauthStatus')).toHaveText(ocekivano);

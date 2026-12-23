@@ -848,13 +848,15 @@ function initMaterialsEntries() {
         navigateTo('materials');
     });
 
-    // „Poveži AI" iz heroa: prozor s uputama (`SokratConnectAi`) stiže tek na klik, paket `connect`.
+    // „Poveži AI" na naslovnici (hero i sekcija „tvoj AI"): prozor s uputama (`SokratConnectAi`) stiže tek na klik, paket `connect`.
     document.addEventListener('click', function (e) {
-        if (!e.target.closest('[data-connect-ai]')) return;
+        const ulaz = e.target.closest('[data-connect-ai]');
+        if (!ulaz) return;
+        const odakle = ulaz.closest('.landing-mcp') ? 'naslovnica' : 'hero';
         e.preventDefault();
         if (typeof SokratLoad === 'undefined') return;
         SokratLoad.paket('connect').then(function () {
-            if (window.SokratConnectAi) window.SokratConnectAi.otvori(undefined, 'hero');
+            if (window.SokratConnectAi) window.SokratConnectAi.otvori(undefined, odakle);
         }).catch(function () { /* mreža: klik se smije ponoviti — paket ne drži odbijeno obećanje */ });
     });
 

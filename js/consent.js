@@ -186,7 +186,7 @@
      *   Zasto: koliko se igara pokrece/zavrsava, tko ponavlja, tko iz igre ide u gradivo, koliko gostiju klikne prijavu.
      *
      * Spajanje AI-ja (js/connect-ai.js, MREZA 1/2; samo kodovi, nikad tekst/mail/id):
-     *   ai_upute_otvorene {odakle: hero|polica|studio|ostalo, prijavljen 1|0, ai?: claude|chatgpt} — prozor otvoren;
+     *   ai_upute_otvorene {odakle: hero|naslovnica|polica|studio|ostalo, prijavljen 1|0, ai?: claude|chatgpt} — prozor otvoren;
      *     prijavljen 0 = vidio je samo vrata za prijavu, a poslije prijave stize jos jedan s 1 ·
      *   ai_adresa_kopirana {ai} · ai_otvoren {ai} (gumb "Otvori Claude/ChatGPT" u prozoru).
      *   Odobrenje (`odobrenje.html`) NE ucitava GA — ishod spajanja se mjeri iz baze (`npm run ai:lijevak`).

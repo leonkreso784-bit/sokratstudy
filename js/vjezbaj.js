@@ -6,7 +6,7 @@
 // Ovdje je samo ekran. Ništa se ne generira uživo umjetnom inteligencijom: svaki zadatak i svaka
 // rečenica objašnjenja ispisana je u motoru.
 //
-// PRAVILA DJEČJEG PODRUČJA (docs: privacy.html §8a; Leon pregledava):
+// PRAVILA DJEČJEG PODRUČJA (docs: privacy.html §9a; Leon pregledava):
 //   • bez računa, bez prijave, bez poziva na prijavu; napredak ostaje u `localStorage` ovog uređaja
 //     pod `sokrat-vjezbaj:<predmet>`; na poslužitelj ne ide ništa,
 //   • bez sistemske tipkovnice (brojčanik i gumbi), bez mjerača vremena, bez ljestvice, bez chata,

@@ -980,7 +980,7 @@
     'connectAi.signinGate': { en: 'First sign in to Sokrat — your AI will ask for access to your account.', hr: 'Prvo se prijavi u Sokrat — tvoj AI će tražiti pristup tvom računu.' },
     'connectAi.signin': { en: 'Sign in or register', hr: 'Prijavi se ili registriraj' },
     'connectAi.claudeNote': { en: 'Form not filled in? Click Add → Add custom connector and paste the address above. The free Claude plan allows one custom connector.', hr: 'Obrazac nije ispunjen? Klikni Add → Add custom connector i zalijepi adresu odozgo. Besplatni Claude dopušta jedan vlastiti konektor.' },
-    'connectAi.add': { en: 'Add to', hr: 'Dodaj u' },
+    'connectAi.addTo': { en: 'Add to {ai}', hr: 'Dodaj u {ai}' },
     'connectAi.gpt1': { en: 'In ChatGPT open Settings → Apps → Advanced settings and turn on Developer mode.', hr: 'U ChatGPT-u otvori Settings → Apps → Advanced settings i uključi Developer mode.' },
     'connectAi.gpt2': { en: 'Click Create app.', hr: 'Klikni Create app.' },
     'connectAi.gpt3': { en: 'Paste the address below, leave Authentication on OAuth and create the app.', hr: 'Zalijepi adresu ispod, Authentication ostavi na OAuth i napravi aplikaciju.' },

@@ -161,31 +161,50 @@ test('landing: sekcija „tvoj AI" nije „uskoro", vodi na upute i otvara isti 
   const sekcija = page.locator('.landing-mcp');
   await expect(sekcija.locator('.soon-tag')).toHaveCount(0);
   await expect(sekcija.locator('a[href="ai.html"]')).toBeVisible();
+  await page.evaluate(() => {
+    window.__ai = [];
+    window.SokratMetrika.dogadaj = (ime, p) => { window.__ai.push([ime, p.odakle]); return true; };
+  });
   await sekcija.locator('button[data-connect-ai]').click();
   await expect(page.locator('#caiModal [data-cai-guide]')).toHaveAttribute('href', 'ai.html', { timeout: 5000 });
+  // Svaki ulaz s naslovnice javlja svoje (lijevak): sekcija = 'naslovnica', redak u herou = 'hero'.
+  await page.locator('#caiModal [data-cai-close]').click();
+  await page.click('.hero-ai[data-connect-ai]');
+  await expect.poll(() => page.evaluate(() => window.__ai)).toEqual([
+    ['ai_upute_otvorene', 'naslovnica'], ['ai_upute_otvorene', 'hero']
+  ]);
 
   expect(errors).toEqual([]);
 });
 
-// MREŽA 1/2 + 1/3, cijeli tok nad LAŽNIM projektom (ništa ne ide na pravu bazu): vrata → prijava kroz
-// pravu formu → prozor se sam vrati na korake; događaji se hvataju na `SokratMetrika.dogadaj`.
-test('landing: odjavljen se prijavi iz prozora „Spoji AI" i vrati na korake; događaji imaju točna imena', async ({ page, context }) => {
-  const PROJEKT = 'https://caitest.supabase.co';
-  const user = { id: '00000000-0000-4000-8000-00000000abcd', aud: 'authenticated', role: 'authenticated', email: 'student@primjer.hr', app_metadata: { provider: 'email' }, user_metadata: {} };
+// MREŽA 1/2 + 1/3, cijeli tok nad LAŽNIM projektom (ništa ne ide na pravu bazu).
+const PROJEKT = 'https://caitest.supabase.co';
+const KORISNIK = { id: '00000000-0000-4000-8000-00000000abcd', aud: 'authenticated', role: 'authenticated', email: 'student@primjer.hr', app_metadata: { provider: 'email' }, user_metadata: {} };
+const sesija = () => ({ access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: KORISNIK });
+
+async function lazniProjekt(page, context) {
   await context.route(PROJEKT + '/**', (route) => {
     const put = new URL(route.request().url()).pathname;
-    const tijelo = put === '/auth/v1/token'
-      ? { access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user }
-      : put === '/auth/v1/user' ? user : [];
+    const tijelo = put === '/auth/v1/token' ? sesija()
+      : put === '/auth/v1/user' ? KORISNIK
+        // uz uključenu potvrdu maila: korisnik bez sesije
+        : put === '/auth/v1/signup' ? Object.assign({}, KORISNIK, { identities: [{ id: 'i' }] }) : [];
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(tijelo) });
   });
   await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
+  await page.route('https://api.pwnedpasswords.com/**', (r) => r.fulfill({ status: 200, body: '' }));
   await page.route('https://claude.ai/**', (r) => r.fulfill({ status: 200, body: '' }));
   await page.addInitScript((p) => {
     localStorage.setItem('sokrat-ui-lang', 'hr');
     localStorage.setItem('sokrat-cookie-consent', 'denied');
     localStorage.setItem('sokrat-supabase-override', JSON.stringify({ url: p, publishableKey: 'sb_publishable_test' }));
   }, PROJEKT);
+}
+const oznaka = (page) => page.evaluate(() => localStorage.getItem('sokrat-cai-nastavi'));
+
+// Vrata → prijava kroz pravu formu → prozor se sam vrati na korake; događaji se hvataju na `SokratMetrika.dogadaj`.
+test('landing: odjavljen se prijavi iz prozora „Spoji AI" i vrati na korake; događaji imaju točna imena', async ({ page, context }) => {
+  await lazniProjekt(page, context);
   await page.goto('/');
   await page.waitForFunction(() => window.SokratLoad && window.SokratMetrika && SokratAuth.getClient());
   await page.evaluate(() => {
@@ -216,6 +235,70 @@ test('landing: odjavljen se prijavi iz prozora „Spoji AI" i vrati na korake; d
     ['ai_adresa_kopirana', { ai: 'claude' }],
     ['ai_otvoren', { ai: 'claude' }]
   ]);
+});
+
+// Googleov redirect i potvrdni mail učitaju stranicu IZNOVA: paket `connect` tada nije učitan, pa
+// prozor po oznaci dovlači delegat u js/navigation.js.
+for (const [ime, staro, otvara] of [['svježa', 0, true], ['starija od 30 min', 31 * 60 * 1000, false]]) {
+  test('landing: ' + ime + ' oznaka nastavka + prijavljen pri učitavanju → prozor ' + (otvara ? 'se sam otvori na koracima' : 'ne iskače, oznaka se briše'), async ({ page, context }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    await lazniProjekt(page, context);
+    await page.addInitScript(([s, kada]) => {
+      localStorage.setItem('sb-caitest-auth-token', JSON.stringify(s));
+      localStorage.setItem('sokrat-cai-nastavi', JSON.stringify({ kada, odakle: 'hero', app: 'claude' }));
+    }, [sesija(), Date.now() - staro]);
+    await page.goto('/');
+    await expect.poll(() => oznaka(page)).toBeNull();
+    if (otvara) {
+      await expect(page.locator('#caiModal')).toHaveClass(/is-open/);
+      await expect(page.locator('#caiModal [data-cai-addr]')).toHaveText(PROJEKT + '/functions/v1/mcp');
+    } else {
+      await expect(page.locator('#caiModal')).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+// Odustajanje briše nastavak, ali registracija mailom (prozor se zatvori i ide se u mail) i Googleov
+// redirect ga moraju sačuvati.
+test('landing: nastavak preživi registraciju mailom i Google redirect, a ne preživi odustajanje', async ({ page, context }) => {
+  await lazniProjekt(page, context);
+  await page.route('https://accounts.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<h1>google</h1>' }));
+  const prozor = page.locator('#caiModal');
+  const auth = page.locator('#authModal');
+  const naPrijavu = async () => {
+    await page.goto('/');
+    await page.waitForFunction(() => window.SokratLoad && SokratAuth.getClient());
+    await page.click('.hero-ai[data-connect-ai]');
+    await prozor.locator('[data-cai-signin]').click();
+    await expect(auth).toHaveClass(/is-open/);
+    expect(await oznaka(page)).not.toBeNull();
+  };
+
+  await naPrijavu();
+  await auth.locator('[data-auth-close]').click();
+  await expect(auth).not.toHaveClass(/is-open/);
+  expect(await oznaka(page)).toBeNull();
+
+  await naPrijavu();
+  await page.click('#authTabSignUp');
+  await page.fill('#authSignUpName', 'Student');
+  await page.fill('#authSignUpEmail', 'student@primjer.hr');
+  await page.fill('#authSignUpPassword', 'dovoljno-duga-lozinka');
+  await page.press('#authSignUpPassword', 'Enter');
+  await page.click('#authSignUpForm2 .auth-role:has(input[value="student"])');   // radio je skriven, klika se natpis
+  await page.check('#authSignUpAge');
+  await page.click('#authSignUpForm2 button[type="submit"]');
+  await expect(auth).toHaveAttribute('data-ceka-mail', '1');
+  await auth.locator('[data-auth-close]').click();
+  await expect(auth).not.toHaveClass(/is-open/);
+  expect(await oznaka(page)).not.toBeNull();
+
+  await naPrijavu();
+  await Promise.all([page.waitForURL(/accounts\.google\.com/), page.click('#authGoogleBtn')]);
+  await page.goto('/');
+  expect(await oznaka(page)).not.toBeNull();
 });
 
 test('landing: kartica predmeta otvara lekcije tog predmeta', async ({ page }) => {

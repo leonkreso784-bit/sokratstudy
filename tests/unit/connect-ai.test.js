@@ -82,6 +82,28 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
     assert.ok(en.includes('href="' + poveznica + '"') && hr.includes('href="' + poveznica + '"'), 'ai.html nema istu poveznicu za Claude kao gumb, u oba jezika');
   });
 
+  await test('① javne upute citiraju TOČNO poruku o isteku (`oauth.expired`), u svakom jeziku svoju', () => {
+    const [en, hr] = fs.readFileSync(path.join(KORIJEN, 'ai.html'), 'utf8').split('<div class="jezik" lang="hr">');
+    const i18n = fs.readFileSync(path.join(KORIJEN, 'js', 'i18n.js'), 'utf8');
+    const m = i18n.match(/'oauth\.expired':\s*\{\s*en:\s*'([^']+)',\s*hr:\s*'([^']+)'/);
+    assert.ok(m, 'oauth.expired nije nađen u rječniku');
+    assert.ok(en.includes(m[1]), 'ai.html (EN) ne citira: ' + m[1]);
+    assert.ok(hr.includes(m[2]), 'ai.html (HR) ne citira: ' + m[2]);
+  });
+
+  await test('natpis „Dodaj u Claude" je cijeli ključ s {ai}, a prvi korak citira ISTI natpis u sva četiri jezika', () => {
+    const rjecnik = (f) => fs.readFileSync(path.join(KORIJEN, 'js', f), 'utf8');
+    const en = rjecnik('i18n.js');
+    const par = (k) => en.match(new RegExp("'connectAi\\." + k + "':\\s*\\{\\s*en:\\s*'([^']+)',\\s*hr:\\s*'([^']+)'"));
+    const jedan = (f, k) => (rjecnik(f).match(new RegExp("'connectAi\\." + k + "':\\s*(?:'([^']*)'|\"([^\"]*)\")")) || []).slice(1).find(Boolean);
+    const parovi = [[par('addTo')[1], par('claude1')[1]], [par('addTo')[2], par('claude1')[2]],
+      [jedan('i18n-it.js', 'addTo'), jedan('i18n-it.js', 'claude1')], [jedan('i18n-de.js', 'addTo'), jedan('i18n-de.js', 'claude1')]];
+    for (const [natpis, korak] of parovi) {
+      assert.ok(natpis && natpis.includes('{ai}'), 'natpis bez {ai}: ' + natpis);
+      assert.ok(korak.includes(natpis.replace('{ai}', 'Claude')), 'korak „' + korak + '" ne citira „' + natpis + '"');
+    }
+  });
+
   await test('① pokvaren override NEMA adrese: http i smeće ne prolaze', () => {
     assert.strictEqual(ucitaj(null)._adresaKonektora({ url: 'http://evil.example' }), null, 'http adresa prošla');
     assert.strictEqual(ucitaj(null)._adresaKonektora({ url: 'nije adresa' }), null);
@@ -140,7 +162,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   await test('⑥ (MREŽA 1/3) odjavljen → prvo prijava (bez koraka i adrese); prijavljen → koraci · 1/2: točna imena događaja', async () => {
     let user = null; const dogadaji = []; let authOtvoren = 0; let klik = null; let slusac = null;
     const spremiste = new Map();
-    const modal = { addEventListener: (t, f) => { klik = f; }, setAttribute() {}, open() { this.o = true; }, close() { this.o = false; }, isOpen() { return !!this.o; }, innerHTML: '' };
+    const modal = { addEventListener: (t, f) => { klik = f; }, setAttribute() {}, open() { this.o = true; }, close() { this.o = false; }, isOpen() { return !!this.o; }, querySelector: () => null, innerHTML: '' };
     let uDom = false;
     const ctx = {
       console, URL, Date, Promise, JSON, setTimeout,
@@ -172,6 +194,84 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
     assert.strictEqual(spremiste.size, 0, 'oznaka nastavka ostala');
   });
 
+  /** Modul nad lažnim DOM-om s prozorom prijave (`auth`) i vidljivošću kartice; `ctx.user` = prijava. */
+  function uKartici({ otvorenAuth = false, vidljivost = 'visible', attr = {} } = {}) {
+    const spremiste = new Map();
+    const slusaci = () => {
+      const m = new Map();
+      return {
+        addEventListener: (t, f) => { if (!m.has(t)) m.set(t, new Set()); m.get(t).add(f); },
+        removeEventListener: (t, f) => { if (m.has(t)) m.get(t).delete(f); },
+        javi: (t) => { for (const f of [...(m.get(t) || [])]) { if (t === 'sokrat-modal:close') m.get(t).delete(f); f({}); } }
+      };
+    };
+    const auth = Object.assign(slusaci(), { otvoren: otvorenAuth, isOpen() { return this.otvoren; }, getAttribute: (k) => attr[k] || null });
+    const modal = Object.assign(slusaci(), { innerHTML: '', setAttribute() {}, open() { this.o = true; }, close() { this.o = false; }, isOpen() { return !!this.o; } });
+    let uDom = false;
+    const document = Object.assign(slusaci(), {
+      visibilityState: vidljivost,
+      getElementById: (id) => (id === 'authModal' ? auth : (id === 'caiModal' && uDom ? modal : null)),
+      createElement: () => modal, body: { appendChild: () => { uDom = true; } }
+    });
+    const ctx = {
+      console, URL, Date, Promise, JSON, setTimeout, document, user: null,
+      _readSupabaseOverride: () => null,
+      localStorage: { getItem: (k) => spremiste.get(k) || null, setItem: (k, v) => spremiste.set(k, v), removeItem: (k) => spremiste.delete(k) },
+      navigator: {}, getSelection: () => null
+    };
+    ctx.SokratAuth = { getClient: () => ({}), getUser: () => ctx.user, openModal: () => { auth.otvoren = true; } };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(IZVOR, ctx);
+    const oznaka = () => spremiste.get('sokrat-cai-nastavi');
+    const zapisi = (kada) => spremiste.set('sokrat-cai-nastavi', JSON.stringify({ kada: kada || Date.now(), odakle: 'hero', app: 'claude' }));
+    return { C: ctx.SokratConnectAi, ctx, auth, modal, document, oznaka, zapisi };
+  }
+
+  await test('nastavak: otvoren prozor prijave → čeka `sokrat-modal:close`, tek tada otvara', async () => {
+    const k = uKartici({ otvorenAuth: true });
+    k.ctx.user = { id: 'u' }; k.zapisi(); k.C.nastavi(); await tick(); await tick();
+    assert.deepStrictEqual([k.modal.isOpen(), !!k.oznaka()], [false, true], 'otvorio preko prozora prijave');
+    k.auth.otvoren = false; k.auth.javi('sokrat-modal:close'); await tick(); await tick();
+    assert.deepStrictEqual([k.modal.isOpen(), !!k.oznaka()], [true, false]);
+  });
+
+  await test('nastavak: skrivena kartica NE troši oznaku; kad postane vidljiva, otvara (jednom)', async () => {
+    const k = uKartici({ vidljivost: 'hidden' });
+    k.ctx.user = { id: 'u' }; k.zapisi(); k.C.nastavi(); k.C.nastavi(); await tick(); await tick();
+    assert.deepStrictEqual([k.modal.isOpen(), !!k.oznaka()], [false, true], 'skrivena kartica potrošila oznaku');
+    k.document.javi('visibilitychange'); await tick();   // još skrivena
+    assert.strictEqual(k.modal.isOpen(), false);
+    k.document.visibilityState = 'visible'; k.document.javi('visibilitychange'); await tick(); await tick();
+    assert.deepStrictEqual([k.modal.isOpen(), !!k.oznaka()], [true, false]);
+  });
+
+  await test('nastavak: oznaku je u međuvremenu potrošila druga kartica → ništa; starija od 30 min → ništa i briše se', async () => {
+    let k = uKartici({ vidljivost: 'hidden' });
+    k.ctx.user = { id: 'u' }; k.zapisi(); k.C.nastavi(); await tick();
+    k.ctx.localStorage.removeItem('sokrat-cai-nastavi');
+    k.document.visibilityState = 'visible'; k.document.javi('visibilitychange'); await tick(); await tick();
+    assert.strictEqual(k.modal.isOpen(), false);
+    k = uKartici();
+    k.ctx.user = { id: 'u' }; k.zapisi(Date.now() - 31 * 60 * 1000); k.C.nastavi(); await tick(); await tick();
+    assert.deepStrictEqual([k.modal.isOpen(), k.oznaka()], [false, undefined]);
+  });
+
+  await test('odustajanje: prijava zatvorena bez prijave briše oznaku; poslan mail ili prijava je čuvaju; redirect (bez close) isto', async () => {
+    const klikPrijava = (attr, user) => {
+      const k = uKartici({ attr });
+      let klik = null; k.modal.addEventListener = (t, f) => { klik = f; };
+      k.C.otvori(undefined, 'hero');
+      klik({ target: { closest: (s) => (s === '[data-cai-signin]' ? {} : null) } });
+      assert.ok(k.oznaka(), 'klik na prijavu nije zapamtio nastavak (ili ga je redirect obrisao)');
+      k.ctx.user = user || null; k.auth.otvoren = false; k.auth.javi('sokrat-modal:close');
+      return !!k.oznaka();
+    };
+    assert.strictEqual(klikPrijava({}), false, 'odustao, a oznaka ostala');
+    assert.strictEqual(klikPrijava({ 'data-ceka-mail': '1' }), true, 'registracija mailom izgubila nastavak');
+    assert.strictEqual(klikPrijava({}, { id: 'u' }), true, 'prijavljenom obrisana oznaka prije nastavka');
+  });
+
   await test('⑤ svaki ključ koji modul koristi ima HR i EN u js/i18n.js (i nijedan connectAi.* nije mrtav)', () => {
     const i18n = fs.readFileSync(path.join(KORIJEN, 'js', 'i18n.js'), 'utf8');
     const u = new Set([...IZVOR.matchAll(/'(connectAi\.[A-Za-z0-9]+)'/g)].map((m) => m[1]));
@@ -193,7 +293,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
     // Treći ulaz (hero naslovnice): delegat u navigation.js učitava paket `connect` = samo ovaj modul.
     assert.ok(/\n\s*connect: \['js\/connect-ai\.js'\]/.test(loader), 'nema paketa `connect` za hero');
     const nav = fs.readFileSync(path.join(KORIJEN, 'js', 'navigation.js'), 'utf8');
-    assert.ok(/\[data-connect-ai\][\s\S]{0,300}SokratLoad\.paket\('connect'\)[\s\S]{0,120}SokratConnectAi\.otvori\(undefined, 'hero'\)/.test(nav), 'hero delegat ne otvara prozor kroz paket `connect`');
+    assert.ok(/\[data-connect-ai\][\s\S]{0,300}SokratLoad\.paket\('connect'\)[\s\S]{0,120}SokratConnectAi\.otvori\(undefined, odakle\)/.test(nav), 'hero delegat ne otvara prozor kroz paket `connect`');
     const index = fs.readFileSync(path.join(KORIJEN, 'index.html'), 'utf8');
     assert.ok(/class="hero-ai" data-connect-ai/.test(index) && !/js\/connect-ai\.js/.test(index), 'hero: ulaz nedostaje ili je skripta zakucana u markup');
     for (const paket of ['materials', 'profile']) {

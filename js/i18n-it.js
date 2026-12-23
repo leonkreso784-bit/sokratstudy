@@ -678,7 +678,7 @@
     'connectAi.signinGate': 'Prima accedi a Sokrat: la tua IA chiederà di accedere al tuo account.',
     'connectAi.signin': 'Accedi o registrati',
     'connectAi.claudeNote': "Modulo non compilato? Clicca su Add → Add custom connector e incolla l'indirizzo qui sopra. Il piano gratuito di Claude consente un connettore personalizzato.",
-    'connectAi.add': 'Aggiungi a',
+    'connectAi.addTo': 'Aggiungi a {ai}',
     'connectAi.gpt1': 'In ChatGPT apri Impostazioni → App → Impostazioni avanzate e attiva la modalità sviluppatore.',
     'connectAi.gpt2': 'Clicca su Crea app.',
     'connectAi.gpt3': "Incolla l'indirizzo qui sotto, lascia l'autenticazione su OAuth e crea l'app.",
