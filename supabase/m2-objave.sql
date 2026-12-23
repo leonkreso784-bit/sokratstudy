@@ -29,7 +29,21 @@
 --   • Ključ smije upotrijebiti samo korisnik kojem ga je funkcija izdala, jednom (`community_post_keys`):
 --     bez toga bi netko objavio s TUĐIM ključem i povlačenjem svoje objave obrisao tuđe slike.
 --   • Slika u objavi mora POSTOJATI u `post-images` pod tim ključem — dokaz da ju je kopirala funkcija.
---   • Najviše 40 slika po objavi; 10 pripremljenih ključeva po korisniku u 24 h.
+--   • Najviše 40 slika po objavi; 10 pripremljenih ključeva po korisniku u 24 h. Red ključa zato NE
+--     nestaje s datotekama: ostaje kao `obrisan` dok mu ne prođu 24 h (prva verzija ga je brisala, pa je
+--     čišćenje vraćalo branu — objavi, povuci, počisti i opet imaš 10; našao `test:mreza-objava`).
+--   • Javnu kopiju dobiva samo onaj tko smije objaviti: bez nadimka, pod zabranom ili za materijal čiju
+--     je objavu uklonio administrator `mreza_slike_pripremi` odbija PRIJE kopiranja (inače bi priprema bila
+--     javni hosting slika bez ijedne objave, i baš za sadržaj koji je moderacija maknula).
+--   • Čišćenje ima TRI okidača: klijent ga zove poslije objave i povlačenja, `delete-account` poslije
+--     brisanja računa, a `pg_cron` svakih 10 min kao mreža ispod njih (`_mreza_pocisti_poziv`, niže) —
+--     bez rasporeda bi uklonjena slika ostala javna dok netko slučajno ne pozove funkciju.
+--   • Priprema obrisanog korisnika (`user_id` je `set null`) je smeće odmah, ne tek poslije sat vremena.
+--
+-- ── BRISANJE MATERIJALA NE POVLAČI OBJAVU (odluka 24.12.) ────────────────────────────────
+--   Objava je snimka i živi neovisno o materijalu: `delete_node` je meko brisanje s povratom iz smeća, a
+--   objavu drugi možda već uče. Autor je povlači sam (`moje_objave` je nosi i kad materijala nema);
+--   klijent ga na to upozori pri brisanju. Nova verzija nije moguća dok se materijal ne vrati.
 --
 -- ── VANJSKE POVEZNICE ───────────────────────────────────────────────────────────────────
 --   Shema ih pušta. Objava nosi zastavicu `ima_poveznice`; klijent ih u javnoj snimci crta kao tekst.
@@ -113,16 +127,22 @@ revoke all on public.community_bans from public, anon, authenticated;
 
 -- 5) slike objave: ključ mape u bucketu `post-images`
 --    stanje: pripremljen (funkcija je kopirala, objava još nije potvrdila) → u_objavi → smece (čeka brisanje)
+--            → obrisan (datoteka više nema; red ostaje do 24 h od nastanka jer ga brana priprema broji)
 create table if not exists public.community_post_keys (
     kljuc      uuid primary key,
     user_id    uuid references auth.users(id) on delete set null,
-    stanje     text not null default 'pripremljen' check (stanje in ('pripremljen', 'u_objavi', 'smece')),
+    stanje     text not null default 'pripremljen' check (stanje in ('pripremljen', 'u_objavi', 'smece', 'obrisan')),
     created_at timestamptz not null default now()
 );
 alter table public.community_post_keys enable row level security;
 revoke all on public.community_post_keys from public, anon, authenticated;
 create index if not exists community_post_keys_user_idx on public.community_post_keys (user_id, created_at desc);
-create index if not exists community_post_keys_smece_idx on public.community_post_keys (created_at) where stanje <> 'u_objavi';
+-- tablica je na STAGINGU nastala s tri stanja; `obrisan` je četvrto
+alter table public.community_post_keys drop constraint if exists community_post_keys_stanje_check;
+alter table public.community_post_keys add constraint community_post_keys_stanje_check
+    check (stanje in ('pripremljen', 'u_objavi', 'smece', 'obrisan'));
+drop index if exists public.community_post_keys_smece_idx;
+create index community_post_keys_smece_idx on public.community_post_keys (created_at) where stanje in ('pripremljen', 'smece');
 
 alter table public.community_posts add column if not exists slike_kljuc uuid;
 create unique index if not exists community_posts_slike_kljuc_uidx on public.community_posts (slike_kljuc) where slike_kljuc is not null;
@@ -225,7 +245,8 @@ create trigger community_posts_obrisana before delete on public.community_posts
 
 -- ── ZA EDGE FUNKCIJU `objava-slike` (samo `service_role`) ────────────────────────────────
 -- Izdaj ključ korisniku i vrati putanje slika njegova materijala. Provjere su ovdje, ne u funkciji:
--- vlasništvo materijala, samo autorov prefiks, najviše 40, najviše 10 ključeva u 24 h.
+-- vlasništvo materijala, pravo na objavu (nadimak, zabrana, uklonjena objava), samo autorov prefiks,
+-- najviše 40, najviše 10 ključeva u 24 h.
 create or replace function public.mreza_slike_pripremi(p_user uuid, p_node uuid, p_kljuc uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
@@ -234,6 +255,16 @@ begin
   if p_user is null or p_node is null or p_kljuc is null then raise exception 'neispravno' using errcode = '22023'; end if;
   if not exists (select 1 from public.nodes n where n.id = p_node and n.owner_id = p_user and n.kind = 'study' and n.deleted_at is null) then
     raise exception 'node_denied' using errcode = '42501';
+  end if;
+  -- iste tri brane kao u `objavi_materijal`: tko ne smije objaviti, ne dobiva ni javnu kopiju slike
+  if not exists (select 1 from public.profile_identity i where i.user_id = p_user and i.handle is not null) then
+    raise exception 'objava_nadimak: prvo postavi nadimak' using errcode = '42501';
+  end if;
+  if exists (select 1 from public.community_bans b where b.user_id = p_user and b.until > now()) then
+    raise exception 'objava_zabrana: objavljivanje ti je privremeno onemogućeno' using errcode = '42501';
+  end if;
+  if exists (select 1 from public.community_posts x where x.node_id = p_node and x.stanje = 'uklonjena') then
+    raise exception 'objava_uklonjena: objavu ovog materijala uklonio je administrator' using errcode = '42501';
   end if;
   select payload into v_payload from public.node_content where node_id = p_node;
   select coalesce(array_agg(s order by s), '{}') into v_putanje from public._mreza_slike(v_payload) s;
@@ -251,21 +282,30 @@ begin
   return jsonb_build_object('slike', to_jsonb(v_putanje));
 end $$;
 
--- Što treba obrisati iz `post-images`: smeće i ključevi pripremljeni prije više od sat vremena koje
--- nijedna objava nije potvrdila (prekinuta objava). Najviše 50 po pozivu.
-create or replace function public.mreza_slike_smece()
-returns jsonb language sql stable security definer set search_path = public, pg_temp
+-- Što treba obrisati iz `post-images`. Pripremu koju nijedna objava nije potvrdila u sat vremena (prekinuta
+-- objava) i pripremu obrisanog korisnika funkcija PRVO prebaci u smeće, pa tek onda vrati: tako je
+-- `objavi_materijal` (traži `pripremljen`) više ne može potvrditi dok joj Edge briše datoteke.
+-- Najviše 50 po pozivu.
+drop function if exists public.mreza_slike_smece();      -- bila `stable`; sad piše
+create function public.mreza_slike_smece()
+returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
-  select coalesce(jsonb_agg(k.kljuc), '[]'::jsonb)
-    from (select kljuc from public.community_post_keys
-           where stanje = 'smece' or (stanje = 'pripremljen' and created_at < now() - interval '1 hour')
-           order by created_at limit 50) k
-$$;
+begin
+  update public.community_post_keys set stanje = 'smece'
+   where stanje = 'pripremljen' and (user_id is null or created_at < now() - interval '1 hour');
+  return (select coalesce(jsonb_agg(k.kljuc), '[]'::jsonb)
+            from (select kljuc from public.community_post_keys where stanje = 'smece' order by created_at limit 50) k);
+end $$;
 
--- Datoteke ključa su obrisane → red više nije potreban. Ključ u objavi se NE briše.
+-- Datoteke ključa su obrisane. Red OSTAJE kao `obrisan` dok mu ne prođu 24 h od nastanka — brana
+-- „10 priprema u 24 h" ga broji; tek onda nestaje. Ključ u objavi se ne dira.
 create or replace function public.mreza_slike_obrisano(p_kljuc uuid)
-returns void language sql volatile security definer set search_path = public, pg_temp
-as $$ delete from public.community_post_keys where kljuc = p_kljuc and stanje <> 'u_objavi' $$;
+returns void language plpgsql volatile security definer set search_path = public, pg_temp
+as $$
+begin
+  update public.community_post_keys set stanje = 'obrisan' where kljuc = p_kljuc and stanje = 'smece';
+  delete from public.community_post_keys where stanje = 'obrisan' and created_at < now() - interval '24 hours';
+end $$;
 
 revoke execute on function public.mreza_slike_pripremi(uuid, uuid, uuid) from public, anon, authenticated;
 revoke execute on function public.mreza_slike_smece() from public, anon, authenticated;
@@ -273,6 +313,42 @@ revoke execute on function public.mreza_slike_obrisano(uuid) from public, anon, 
 grant  execute on function public.mreza_slike_pripremi(uuid, uuid, uuid) to service_role;
 grant  execute on function public.mreza_slike_smece() to service_role;
 grant  execute on function public.mreza_slike_obrisano(uuid) to service_role;
+
+-- ── RASPORED ČIŠĆENJA (pg_cron → pg_net → Edge `objava-slike` {akcija:'pocisti'}) ────────
+-- Baza ne može brisati datoteke, pa svakih 10 min pozove funkciju — ali samo kad smeća IMA (inače se
+-- funkcija budi uprazno 144 puta dnevno). Adresa i javni ključ su po projektu i žive u Vaultu:
+--   select vault.create_secret('https://<ref>.supabase.co/functions/v1/objava-slike', 'mreza_edge_url');
+--   select vault.create_secret('<publishable/anon ključ>', 'mreza_edge_key');
+-- Bez njih funkcija ne radi ništa i ostavi trag u logu (SQL je isti za STAGING i PRODUKCIJU).
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+create or replace function public._mreza_pocisti_poziv()
+returns void language plpgsql volatile security definer set search_path = public, pg_temp
+as $$
+declare v_url text; v_key text;
+begin
+  if not exists (select 1 from public.community_post_keys
+                  where stanje = 'smece'
+                     or (stanje = 'pripremljen' and (user_id is null or created_at < now() - interval '1 hour'))) then
+    return;
+  end if;
+  select decrypted_secret into v_url from vault.decrypted_secrets where name = 'mreza_edge_url';
+  select decrypted_secret into v_key from vault.decrypted_secrets where name = 'mreza_edge_key';
+  if v_url is null or v_key is null or v_url !~ '^https://[a-z0-9]+\.supabase\.co/functions/v1/objava-slike$' then
+    raise log 'mreza: čišćenje slika preskočeno — Vault nema mreza_edge_url / mreza_edge_key';
+    return;
+  end if;
+  perform net.http_post(
+    url := v_url,
+    headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', v_key, 'Authorization', 'Bearer ' || v_key),
+    body := jsonb_build_object('akcija', 'pocisti'),
+    timeout_milliseconds := 20000);
+end $$;
+revoke execute on function public._mreza_pocisti_poziv() from public, anon, authenticated;
+
+select cron.unschedule(jobname) from cron.job where jobname = 'mreza-slike-pocisti';
+select cron.schedule('mreza-slike-pocisti', '*/10 * * * *', 'select public._mreza_pocisti_poziv()');
 
 -- ── OBJAVI (nova objava ili nova verzija postojeće žive objave istog materijala) ─────────
 create or replace function public.objavi_materijal(p_node uuid, p_subject text, p_opis text default null,
@@ -621,7 +697,8 @@ do $$ begin
       public.objavi_materijal(uuid, text, text, uuid, jsonb), public.povuci_objavu(uuid), public.moje_objave(),
       public.prijavi_objavu(uuid, text, text), public.admin_prijave(),
       public.admin_rijesi_prijave(uuid, text, text), public.admin_zabrani_objave(text, integer, text),
-      public.mreza_slike_pripremi(uuid, uuid, uuid), public.mreza_slike_smece(), public.mreza_slike_obrisano(uuid)
+      public.mreza_slike_pripremi(uuid, uuid, uuid), public.mreza_slike_smece(), public.mreza_slike_obrisano(uuid),
+      public._mreza_pocisti_poziv()
       from mcp_klijent;
   end if;
 end $$;
