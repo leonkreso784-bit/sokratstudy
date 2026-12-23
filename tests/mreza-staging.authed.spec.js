@@ -6,11 +6,13 @@
 //    Sve je jednokratno (`mreza-ui-…@sokrat-test.invalid`) i briše se u `afterAll`. Zajednički admin
 //    račun se samo koristi za red prijava; njegov `mod_actions` zapis se briše.
 //
+// 12–14 (dopune 2/4): pregled prema `brojke` iz baze, kvačica autorstva, Studio, zabrana po nadimku.
 // Kroz servisni ključ / RPC se radi SAMO priprema (korisnik, nadimak, materijal, slika), izmjena
 // sadržaja u koraku 4 (editor mjere drugi specovi) i pomicanje `updated_at` (brana 60 s).
 const { test, expect } = require('@playwright/test');
 const crypto = require('crypto');
 const so = require('../scripts/lib/staging-oauth');
+const G = require('./helpers/phone-gate');
 
 const STAGING_REF = 'czljmvigkgiajzjxtndq';
 const IMA_STAGING = !!(so.BASE && so.ANON && so.SERVICE && so.ref() === STAGING_REF && !so.jeProdukcija());
@@ -114,6 +116,7 @@ async function pometi() {
   for (const q of await redci('/rest/v1/community_post_keys?user_id=' + u + '&select=kljuc')) trag.kljucevi.add(q.kljuc);
   const meta = [...trag.objave].concat(trag.nadimci);
   if (meta.length) await svc('/rest/v1/mod_actions?target_id=in.(' + meta.join(',') + ')', { method: 'DELETE' });
+  await svc('/rest/v1/community_bans?user_id=' + u, { method: 'DELETE' });
   await svc('/rest/v1/community_posts?author_id=' + u, { method: 'DELETE' });
   for (const k of trag.kljucevi) {
     const p = (await datoteke('post-images', k)).map((x) => k + '/' + x.name);
@@ -140,6 +143,9 @@ test.afterAll(async () => {
   const u = 'in.(' + trag.korisnici.join(',') + ')';
   expect(await redci('/rest/v1/community_posts?author_id=' + u + '&select=id'), 'ostale objave').toEqual([]);
   expect(await redci('/rest/v1/community_reports?reporter_id=' + u + '&select=id'), 'ostale prijave').toEqual([]);
+  expect(await redci('/rest/v1/community_bans?user_id=' + u + '&select=user_id'), 'ostale zabrane').toEqual([]);
+  const meta = [...trag.objave].concat(trag.nadimci);
+  if (meta.length) expect(await redci('/rest/v1/mod_actions?target_id=in.(' + meta.join(',') + ')&select=action'), 'ostali mod_actions').toEqual([]);
   for (const k of trag.kljucevi) expect((await datoteke('post-images', k)).length, 'ostale slike ' + k).toBe(0);
   for (const id of trag.korisnici) expect((await svc('/auth/v1/admin/users/' + id)).status, 'račun ' + id).toBe(404);
   console.log('[mreza-staging] pometeno: ' + trag.korisnici.length + ' računa, ' + trag.objave.size + ' objava, ' + trag.kljucevi.size + ' ključeva');
@@ -148,8 +154,8 @@ test.afterAll(async () => {
 // ── preglednik ───────────────────────────────────────────────────────────────────────────────
 const greskeStranica = [];
 /** Novi kontekst BEZ admin sesije; `tko` = račun koji se prijavi (null = gost). */
-async function otvoriKao(browser, baseURL, tko) {
-  const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] }, viewport: { width: 1280, height: 800 } });
+async function otvoriKao(browser, baseURL, tko, uredjaj = {}) {
+  const context = await browser.newContext(Object.assign({ baseURL, storageState: { cookies: [], origins: [] }, viewport: { width: 1280, height: 800 } }, uredjaj));
   await context.addInitScript((cfg) => {
     localStorage.setItem('sokrat-supabase-override', JSON.stringify(cfg));
     localStorage.setItem('sokrat-cookie-consent', 'denied');
@@ -183,12 +189,19 @@ async function izbornik(page, node, stavka) {
   await r.locator('[data-mm-more]').click();
   await r.locator('.mm-menu ' + stavka).click();
 }
-/** „⋯ → Objavi" → predmet → opis → gumb. Ne čeka ishod. */
-async function ispuniObjavu(page, node, opis) {
-  await izbornik(page, node, '[data-mm-post]');
+const kvacica = (page) => dijalog(page).locator('.mreza-potvrda input[type="checkbox"]');
+const gumbObjavi = (page) => dijalog(page).locator('button[type="submit"]');
+/** U otvorenom dijalogu: predmet → opis → kvačica autorstva → gumb. Ne čeka ishod. */
+async function ispuniDijalog(page, opis) {
   await dijalog(page).locator('select').selectOption(PREDMET);
   await dijalog(page).locator('textarea').fill(opis);
-  await dijalog(page).locator('button[type="submit"]').click();
+  await kvacica(page).check();
+  await gumbObjavi(page).click();          // click čeka da gumb postane omogućen (pregled učitan)
+}
+/** „⋯ → Objavi" pa ispuni dijalog. */
+async function ispuniObjavu(page, node, opis) {
+  await izbornik(page, node, '[data-mm-post]');
+  await ispuniDijalog(page, opis);
 }
 /** Uspješna objava: poruka, adresa objave i čišćenje koje je sučelje samo pozvalo. Vraća id. */
 async function objaviUspjesno(page, node, opis, porukaKljuc) {
@@ -484,6 +497,299 @@ test('11. traka „Zajednica" vodi na popis zajednica; kartica na stranici predm
     await expect(g.page.locator('#zajednicaRoot .mreza-ucitavanje')).toHaveCount(0);
   } finally {
     await g.context.close();
+  }
+});
+
+// ── 12–14: dopune 2/4 (pregled + kvačica · Studio · zabrana po nadimku) ──────────────────────
+/** Brojke namjerno RAZLIČITE, da zamjena dvaju polja ne prođe: 2 lekcije · 4 kartice · 3 pitanja · 1 dopuna · 2 slike
+ *  (prva slika spomenuta dvaput → broji se jednom). `href` dodaje vanjsku poveznicu u odlomak. */
+function bogato(a, b, href) {
+  const blok = (id, src) => ({ id, type: 'image', src: 'node-img:' + src });
+  const pitanje = (id) => ({ id, question: 'Pitanje ' + id + '?', options: ['da', 'ne'], correct: 0 });
+  const veza = href ? [{ id: 'b9', type: 'paragraph', text: [{ text: 'veza', href }] }] : [];
+  return {
+    schemaVersion: 2,
+    prva: {
+      name: 'Prva', flashcards: [kartica('k1', 'x'), kartica('k2', 'x'), kartica('k3', 'x')],
+      quiz: [pitanje('q1'), pitanje('q2')], fillBlanks: [{ id: 'f1', sentence: 'Ovo je ___ rečenica', answer: 'probna' }],
+      learn: { title: 'Učenje', blocks: [blok('b1', a), blok('b2', a)].concat(veza) }
+    },
+    druga: {
+      name: 'Druga', flashcards: [kartica('k4', 'y')], quiz: [pitanje('q3')],
+      learn: { title: 'Učenje', blocks: [blok('b3', b)] }
+    }
+  };
+}
+/** Materijal s DVIJE prave slike i gornjim sadržajem. */
+async function autorBogat(oznaka, href) {
+  const k = await autorSMaterijalom(oznaka);
+  const druga = k.id + '/' + k.node + '/' + crypto.randomUUID() + '.png';
+  const r = await so.http('/storage/v1/object/node-images/' + druga, {
+    method: 'POST', headers: { apikey: so.ANON, Authorization: 'Bearer ' + k.jwt, 'Content-Type': 'image/png' }, body: PNG
+  });
+  if (r.status !== 200) throw new Error('upload ' + r.status + ' ' + await r.text());
+  k.payload = bogato(k.slika, druga, href);
+  await upisi(k, k.node, k.payload);
+  return k;
+}
+const porukaPregleda = (page, br) => tekst(page, 'mreza.objavi.pregledBrojke').then((s) => s
+  .replace('{l}', br.lekcija).replace('{k}', br.kartica).replace('{p}', br.pitanja).replace('{d}', br.dopuna).replace('{s}', br.slika));
+const redakPregleda = (page, i) => dijalog(page).locator('.mreza-pregled p').nth(i);
+const pripreme = (page) => {
+  const popis = [];
+  page.on('request', (r) => { if (r.url().endsWith('/functions/v1/objava-slike') && (r.postData() || '').includes('pripremi')) popis.push(1); });
+  return popis;
+};
+
+test('12. pregled u dijalogu = ono što baza upiše (brojke, slike); bez kvačice objava ne nastane', async ({ browser, baseURL }) => {
+  const f = await autorBogat('f');
+  const a = await otvoriKao(browser, baseURL, f);
+  const poslano = pripreme(a.page);
+  try {
+    await otvoriPolicu(a.page);
+    await izbornik(a.page, f.node, '[data-mm-post]');
+    await expect(redakPregleda(a.page, 0)).toContainText(f.naslov, { timeout: 20000 });
+    await expect(redakPregleda(a.page, 1)).toContainText(f.nadimak);
+    const prikazano = await redakPregleda(a.page, 2).textContent();
+    await expect(dijalog(a.page).locator('.mreza-pregled__veze'), 'bez poveznice nema upozorenja').toHaveCount(0);
+
+    // bez kvačice: gumb onemogućen, a ni Enter u tražilici ni klik mimo provjere ne šalju ništa
+    await dijalog(a.page).locator('select').selectOption(PREDMET);
+    await expect(kvacica(a.page)).not.toBeChecked();
+    await expect(gumbObjavi(a.page), 'bez kvačice je „Objavi" onemogućen').toBeDisabled();
+    await dijalog(a.page).locator('input[type="search"]').press('Enter');
+    await gumbObjavi(a.page).click({ force: true });
+    await kvacica(a.page).check();
+    await expect(gumbObjavi(a.page)).toBeEnabled();
+    await kvacica(a.page).uncheck();
+    await expect(gumbObjavi(a.page)).toBeDisabled();
+    expect(await objaveZa(f.node), 'bez kvačice nema objave').toEqual([]);
+
+    const ciscenje = cekajCiscenje(a.page);
+    await kvacica(a.page).check();
+    await gumbObjavi(a.page).click();
+    await expect(a.page).toHaveURL(new RegExp('#/zajednica/' + PREDMET + '/[0-9a-f-]{36}$'), { timeout: 60000 });
+    await ciscenje;
+    expect(poslano.length, 'samo potvrđena objava smije krenuti prema poslužitelju').toBe(1);
+
+    const red = await redci('/rest/v1/community_posts?node_id=eq.' + f.node + '&select=id,brojke,slike_kljuc,ima_poveznice,verzija');
+    expect(red).toHaveLength(1);
+    trag.objave.add(red[0].id);
+    trag.kljucevi.add(red[0].slike_kljuc);
+    expect(red[0]).toMatchObject({ verzija: 1, ima_poveznice: false });
+    expect(red[0].brojke).toMatchObject({ lekcija: 2, kartica: 4, pitanja: 3, dopuna: 1 });
+    const slika = (await datoteke('post-images', red[0].slike_kljuc)).length;
+    expect(slika, 'javne kopije slika').toBe(2);
+    expect(prikazano, 'pregled u dijalogu prema brojkama baze')
+      .toBe(await porukaPregleda(a.page, Object.assign({}, red[0].brojke, { slika })));
+  } finally {
+    await a.context.close();
+  }
+});
+
+test('12b. vanjska poveznica: pregled upozorava (isto kaže SQL), a novi račun dobije razumljivo odbijanje', async ({ browser, baseURL }) => {
+  const g = await autorBogat('g', 'https://example.com/izvor');
+  const sql = await svc('/rest/v1/rpc/_mreza_vanjske_poveznice', { method: 'POST', body: JSON.stringify({ p: g.payload }) });
+  expect(sql.json, 'SQL _mreza_vanjske_poveznice nad istim sadržajem: ' + sql.tekst).toBe(true);
+  const br = await svc('/rest/v1/rpc/_mreza_brojke', { method: 'POST', body: JSON.stringify({ p: g.payload }) });
+  expect(br.status, br.tekst).toBe(200);
+  const a = await otvoriKao(browser, baseURL, g);
+  try {
+    await otvoriPolicu(a.page);
+    await izbornik(a.page, g.node, '[data-mm-post]');
+    await expect(dijalog(a.page).locator('.mreza-pregled__veze')).toHaveText(await tekst(a.page, 'mreza.objavi.pregledVeze'), { timeout: 20000 });
+    await expect(redakPregleda(a.page, 2)).toHaveText(await porukaPregleda(a.page, Object.assign({}, br.json, { slika: 2 })));
+    await ispuniDijalog(a.page, 's poveznicom');
+    await expect(dijalog(a.page).locator('.admin-edit__status.is-error:not(.mreza-pregled__veze)'))
+      .toHaveText(await tekst(a.page, 'mreza.objavi.errPoveznice'), { timeout: 60000 });
+    expect(await objaveZa(g.node)).toEqual([]);
+  } finally {
+    await a.context.close();
+  }
+});
+
+test('13. Studio: „Objavi u zajednicu" za osobni materijal stvara živu objavu', async ({ browser, baseURL }) => {
+  const h = await autorSMaterijalom('h');
+  const a = await otvoriKao(browser, baseURL, h);
+  try {
+    await otvoriPolicu(a.page);
+    await izbornik(a.page, h.node, '[data-mm-open]');
+    await expect(a.page).toHaveURL(new RegExp('editor\\.html\\?node=' + h.node));
+    const zaj = a.page.locator('#stObjavi');
+    await expect(zaj).toBeVisible({ timeout: 30000 });
+    await expect(zaj).toHaveText(await tekst(a.page, 'mreza.objavi.akcija'));
+    await zaj.click();
+    await expect(dijalog(a.page).locator('.mreza-dijalog__ime')).toHaveText(h.naslov);
+    await expect(redakPregleda(a.page, 1)).toContainText(h.nadimak, { timeout: 20000 });
+    await expect(redakPregleda(a.page, 2)).toHaveText(await porukaPregleda(a.page, { lekcija: 1, kartica: 2, pitanja: 1, dopuna: 0, slika: 1 }));
+    await ispuniDijalog(a.page, 'iz Studija');
+    // Studio nema ruter → prava navigacija na objavu u aplikaciji
+    await expect(a.page).toHaveURL(new RegExp('index\\.html#/zajednica/' + PREDMET + '/[0-9a-f-]{36}$'), { timeout: 60000 });
+    const id = a.page.url().split('/').pop();
+    await expect(a.page.locator('#zajednicaRoot h1')).toHaveText(h.naslov, { timeout: 20000 });
+    const red = await objaveZa(h.node);
+    expect(red).toHaveLength(1);
+    expect(red[0]).toMatchObject({ id, stanje: 'ziva', verzija: 1, subject_id: PREDMET });
+    expect(await kljucStanje(red[0].slike_kljuc)).toBe('u_objavi');
+    await a.page.goto('/editor.html?node=' + h.node);
+    await expect(a.page.locator('#stObjavi')).toHaveText(await tekst(a.page, 'mreza.objavi.novaVerzija'), { timeout: 30000 });
+  } finally {
+    await a.context.close();
+  }
+});
+
+// Brane telefona mjere Studio u KATALOG-modu, gdje gumba zajednice nema. Ovdje je pravi materijal s objavom
+// (duži natpis „Objavi novu verziju"), mjerom same brane (`helpers/phone-gate.js`).
+test('13b. Studio na telefonu s gumbom zajednice: traka stane u širinu i u budžet kroma', async ({ browser, baseURL }) => {
+  const k = await autorSMaterijalom('k');
+  await rpcKao(k.jwt, 'objavi_materijal', await (async () => {
+    const r = await so.http('/functions/v1/objava-slike', {
+      method: 'POST', headers: { apikey: so.ANON, Authorization: 'Bearer ' + k.jwt, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ akcija: 'pripremi', node: k.node })
+    });
+    const p = await r.json();
+    trag.kljucevi.add(p.kljuc);
+    return { p_node: k.node, p_subject: PREDMET, p_kljuc: p.kljuc, p_slike: p.slike };
+  })());
+  for (const e of G.EKRANI) {
+    const a = await otvoriKao(browser, baseURL, k, { viewport: { width: e.w, height: e.h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    try {
+      await a.page.goto('/editor.html?node=' + k.node);
+      const zaj = a.page.locator('#stObjavi');
+      await expect(zaj).toHaveText(await tekst(a.page, 'mreza.objavi.novaVerzija'), { timeout: 30000 });
+      await G.postaviRub(a.page, e.rub);
+      // ⚠️ `mjeriStranicu` broji samo globalni krom (`#chrome`), NE traku Studija → ona se mjeri ovdje.
+      for (const nacin of ['pregled', 'uređivanje']) {
+        if (nacin === 'uređivanje') {
+          await a.page.locator('#stEdit').click();
+          await expect(a.page.locator('#stPublish')).toBeVisible();
+        }
+        const t = await a.page.evaluate(() => {
+          const bar = document.querySelector('#editor-page .st-topbar');
+          const djeca = [...bar.children].filter((x) => x.getClientRects().length);
+          const okvir = bar.getBoundingClientRect();
+          return {
+            visina: Math.round(okvir.height), vh: innerHeight,
+            van: djeca.filter((x) => { const r = x.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).map((x) => x.id || x.className),
+            najvisi: Math.max(...djeca.map((x) => Math.round(x.getBoundingClientRect().height)))
+          };
+        });
+        console.log('[13b] ' + e.w + 'x' + e.h + ' ' + nacin + ': traka Studija ' + t.visina + ' px (' + Math.round(100 * t.visina / t.vh) + ' %), najviši element ' + t.najvisi + ' px');
+        expect(t.van, e.ime + ' ' + nacin + ': u traci Studija viri izvan ekrana').toEqual([]);
+      }
+      const b = await zaj.boundingBox();
+      expect(b.x, e.ime + ': gumb viri lijevo').toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, e.ime + ': gumb viri desno').toBeLessThanOrEqual(e.w);
+      expect(await a.page.evaluate(() => document.documentElement.scrollWidth), e.ime + ': vodoravni skrol').toBeLessThanOrEqual(e.w + 1);
+      const m = await G.mjeriStranicu(a.page, e.rub);
+      console.log('[13b] ' + e.w + 'x' + e.h + ' kromo ' + m.kromoPct + ' % (' + m.nasKromo + ' px) · ' + m.trake.join(' + '));
+      expect.soft(m.kromoPct, e.ime + ': kromo preko budžeta · ' + m.trake.join(' + ')).toBeLessThanOrEqual(G.KROMO_BUDZET_PCT);
+    } finally {
+      await a.context.close();
+    }
+  }
+});
+
+test('14. zabrana po nadimku: autor dobije poruku i ništa ne nastane; ukidanje (0 dana) pa objava prolazi', async ({ page, browser, baseURL }) => {
+  const i = await autorSMaterijalom('i');
+  page.on('pageerror', (e) => greskeStranica.push(e.message));
+  await page.goto('/editor.html?view=admin');
+  const obrazac = page.locator('#adminPrijave form.mreza-zabrana-nadimak');
+  const RAZLOG_ZABRANE = 'Probna zabrana ' + hex(4);
+  const RAZLOG_UKIDANJA = 'Probno ukidanje ' + hex(4);
+  const primijeni = async (dana, razlog, porukaKljuc) => {
+    await expect(obrazac).toBeVisible({ timeout: 30000 });
+    await obrazac.locator('input[type="text"]').fill(i.nadimak);
+    await obrazac.locator('input[type="number"]').fill(String(dana));
+    await obrazac.locator('textarea').fill(razlog);
+    const rpc = page.waitForResponse((r) => r.url().includes('/rpc/admin_zabrani_objave'));
+    await obrazac.locator('.mreza-zabrani-nadimak').click();
+    await page.locator('.sokrat-confirm__ok').click();
+    expect((await rpc).status()).toBe(200);
+    await expect(page.locator('sokrat-toast, .toast').getByText(await tekst(page, porukaKljuc)).first()).toBeVisible();
+  };
+  const zabrane = () => redci('/rest/v1/community_bans?user_id=eq.' + i.id + '&select=user_id');
+
+  await primijeni(3, RAZLOG_ZABRANE, 'mreza.admin.banned');
+  expect(await zabrane()).toHaveLength(1);
+
+  const a = await otvoriKao(browser, baseURL, i);
+  try {
+    await otvoriPolicu(a.page);
+    await ispuniObjavu(a.page, i.node, 'pod zabranom');
+    await expect(dijalog(a.page).locator('.admin-edit__status.is-error'))
+      .toHaveText(await tekst(a.page, 'mreza.objavi.errZabrana'), { timeout: 60000 });
+    expect(await objaveZa(i.node)).toEqual([]);
+    expect(await redci('/rest/v1/community_post_keys?user_id=eq.' + i.id + '&select=kljuc'), 'pod zabranom nema ni ključa slika').toEqual([]);
+    await dijalog(a.page).locator('.admin-edit__close').click();
+    await expect(dijalog(a.page)).toHaveCount(0);
+
+    await primijeni(0, RAZLOG_UKIDANJA, 'mreza.admin.unbanned');
+    expect(await zabrane()).toEqual([]);
+    const id = await objaviUspjesno(a.page, i.node, 'poslije ukidanja', 'mreza.objavi.uspjeh');
+    expect((await objaveZa(i.node)).map((o) => [o.id, o.stanje])).toEqual([[id, 'ziva']]);
+
+    const zapisi = await redci('/rest/v1/mod_actions?target_id=eq.' + i.nadimak + '&select=action,reason,detail&order=created_at');
+    expect(zapisi).toEqual([
+      { action: 'post_ban', reason: RAZLOG_ZABRANE, detail: { dana: 3 } },
+      { action: 'post_ban_lifted', reason: RAZLOG_UKIDANJA, detail: { dana: 0 } }
+    ]);
+  } finally {
+    await a.context.close();
+  }
+});
+
+// Nalaz recenzije (acdb69d5): video je vanjski sadržaj u BAZI (`_mreza_vanjske_poveznice`), a klijentov `sazmi()`
+// u js/mreza-objavi.js gleda samo `href`. ⚠️ OČEKIVANI PAD dok klijent to ne dobije; čim prođe, `test.fail` pocrveni.
+test('12c. video: pregled upozorava na vanjski sadržaj kao i SQL', async ({ browser, baseURL }) => {
+  const j = await autorSMaterijalom('j');
+  const p = gradivo('video');
+  p.prva.learn.blocks.push({ id: 'b9', type: 'video', videoId: 'dQw4w9WgXcQ' });
+  await upisi(j, j.node, p);
+  const sql = await svc('/rest/v1/rpc/_mreza_vanjske_poveznice', { method: 'POST', body: JSON.stringify({ p }) });
+  expect(sql.json, sql.tekst).toBe(true);
+  const a = await otvoriKao(browser, baseURL, j);
+  try {
+    await otvoriPolicu(a.page);
+    await izbornik(a.page, j.node, '[data-mm-post]');
+    await expect(redakPregleda(a.page, 2), 'pregled se učitao').toBeVisible({ timeout: 20000 });
+    test.fail(true, 'KVAR: js/mreza-objavi.js sazmi() ne broji video blok u vanjski sadržaj');
+    await expect(dijalog(a.page).locator('.mreza-pregled__veze')).toBeVisible({ timeout: 3000 });
+  } finally {
+    await a.context.close();
+  }
+});
+
+test('15. povlačenje nije izlaz: administrator kroz sučelje ukloni i povučenu; ponovna objava je odbijena', async ({ page, browser, baseURL }) => {
+  const m = await noviRacun('m');
+  m.naslov = 'ZZ M2 m ' + hex(4);
+  m.node = await rpcKao(m.jwt, 'create_node', { p_parent: null, p_kind: 'study', p_name: m.naslov });
+  await upisi(m, m.node, gradivo('povuci'));
+  const id = (await rpcKao(m.jwt, 'objavi_materijal', { p_node: m.node, p_subject: PREDMET })).id;
+  trag.objave.add(id);
+  const n = await noviRacun('n');
+  await rpcKao(n.jwt, 'prijavi_objavu', { p_id: id, p_razlog: 'spam' });
+  await rpcKao(m.jwt, 'povuci_objavu', { p_id: id });
+
+  page.on('pageerror', (e) => greskeStranica.push(e.message));
+  await page.goto('/editor.html?view=admin');
+  const k = page.locator('#adminPrijave li.admin-card', { hasText: m.naslov });
+  await expect(k, 'povučena objava s otvorenom prijavom ostaje u redu').toHaveCount(1, { timeout: 30000 });
+  await k.locator('textarea').first().fill('Uklanjanje povučene objave, probno');
+  await k.locator('.mreza-ukloni').click();
+  await page.locator('.sokrat-confirm__ok').click();
+  await expect(k).toHaveCount(0, { timeout: 20000 });
+  expect((await objavaRed(id)).stanje).toBe('uklonjena');
+
+  const a = await otvoriKao(browser, baseURL, m);
+  try {
+    await otvoriPolicu(a.page);
+    await ispuniObjavu(a.page, m.node, 'opet');
+    await expect(dijalog(a.page).locator('.admin-edit__status.is-error'))
+      .toHaveText(await tekst(a.page, 'mreza.objavi.errUklonjena'), { timeout: 60000 });
+    expect((await objaveZa(m.node)).map((o) => o.stanje)).toEqual(['uklonjena']);
+  } finally {
+    await a.context.close();
   }
 });
 

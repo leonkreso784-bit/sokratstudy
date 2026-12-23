@@ -743,7 +743,7 @@ async function glavno() {
   const bw = await redci('/rest/v1/community_posts?id=eq.' + PW + '&select=payload,brojke,opis,stanje');
   tvrdi(isDeepStrictEqual(bw[0], { payload: {}, brojke: {}, opis: null, stanje: 'povucena' }), 'u bazi payload = {}', JSON.stringify(bw));
   const rw = await redci('/rest/v1/community_reports?post_id=eq.' + PW + '&select=stanje');
-  tvrdi(uspjeh(prW) && rw.length === 1 && rw[0].stanje === 'odbacena', 'otvorena prijava na povučenu je zatvorena', opis(prW) + ' ' + JSON.stringify(rw));
+  tvrdi(uspjeh(prW) && rw.length === 1 && rw[0].stanje === 'otvorena', 'povlačenje NE zatvara otvorenu prijavu', opis(prW) + ' ' + JSON.stringify(rw));
 
   // ================= 9 PRIJAVA =================
   nova('9 prijava');
@@ -849,6 +849,9 @@ async function glavno() {
       'u bazi payload uklonjene NIJE prazan (dokaz moderacije ostaje)', JSON.stringify(trag).slice(0, 200));
   }
 
+  // ================= 16–19 nalazi recenzije =================
+  await recenzija(admin);
+
   // ================= 9b brana prijava =================
   nova('9b brana prijava (20 u 24 h)');
   {
@@ -943,6 +946,131 @@ async function glavno() {
 
 // ================= 13 POMETENOST =================
 const inUpit = (a) => 'in.(' + a.join(',') + ')';
+// ---- nalazi recenzije (povlačenje nije izlaz · utrka · ponovna prijava · video) -------------------
+const stanjeObjave = async (id) => (await redci('/rest/v1/community_posts?id=eq.' + id + '&select=stanje,razlog,slike_kljuc,verzija'))[0];
+const prijaveZa = (id) => redci('/rest/v1/community_reports?post_id=eq.' + id + '&select=id,stanje,razlog,napomena,created_at');
+const prijavi = (k, id, razlog = 'spam') => rpc(k.jwt, 'prijavi_objavu', { p_id: id, p_razlog: razlog });
+const povuci = async (k, id) => { const r = await rpc(k.jwt, 'povuci_objavu', { p_id: id }); if (!uspjeh(r)) throw new Error('priprema: povuci ' + opis(r)); };
+const RAZLOG_R = 'Probno uklanjanje za nalaze recenzije';
+const ukloni = (admin, id) => rpc(admin, 'admin_rijesi_prijave', { p_objava: id, p_odluka: 'ukloni', p_razlog: RAZLOG_R });
+
+async function recenzija(admin) {
+  const prijavitelj = await novi('rp');
+  const video = (vid) => ({ prva: { name: 'V', learn: { blocks: [odlomak('b1', 'tekst')].concat(vid ? [{ id: 'v1', type: 'video', videoId: 'dQw4w9WgXcQ' }] : []) } } });
+
+  nova('19 video je vanjski sadržaj');
+  const fv = await svc('/rest/v1/rpc/_mreza_vanjske_poveznice', { method: 'POST', body: JSON.stringify({ p: video(true) }) });
+  const fb = await svc('/rest/v1/rpc/_mreza_vanjske_poveznice', { method: 'POST', body: JSON.stringify({ p: video(false) }) });
+  tvrdi(fv.json === true, 'zastavica: video blok je vanjski', opis(fv));
+  tvrdi(fb.json === false, 'kontrola: isti payload bez videa nije', opis(fb));
+  const V = await novi('v');
+  const matV = await materijal(V, 'Materijal V', video(true));
+  odbija(await objavi(V, matV), '42501', 'objava_poveznice', 'novi račun s videom');
+  await upisi(V, matV, video(false));
+  const ov = await objavi(V, matV);
+  tvrdi(uspjeh(ov) && (await redci('/rest/v1/community_posts?id=eq.' + ov.json.id + '&select=ima_poveznice'))[0].ima_poveznice === false,
+    'kontrola: bez videa novi račun objavljuje, ima_poveznice=false', opis(ov));
+  preskoci('video na računu ≥ 7 dana → ima_poveznice=true kroz RPC', 'auth.users.created_at se ne da mijenjati REST-om');
+
+  if (!admin) { preskoci('16–18 recenzija', 'nema admin računa'); return; }
+
+  nova('16 povlačenje nije izlaz iz moderacije');
+  // kontrola bez uklanjanja: povuci → objavi prolazi
+  const K = await novi('rk');
+  const matK = await materijal(K, 'Materijal K', gradivo('k'));
+  const k1 = (await objaviMora(K, matK)).id;
+  await povuci(K, k1);
+  await pomakni(k1, 'created_at', 25 * 3600000);
+  const k2 = await objavi(K, matK);
+  tvrdi(uspjeh(k2) && k2.json.nova === true && k2.json.id !== k1, 'kontrola: povučen (neuklonjen) materijal se smije objaviti ponovno', opis(k2));
+  // uklanjanje POVUČENE, bez ponovne objave
+  const R = await novi('rr');
+  const matR = await materijal(R, 'Materijal R', gradivo('r'));
+  const r1 = (await objaviMora(R, matR)).id;
+  tvrdi(uspjeh(await prijavi(prijavitelj, r1)), 'priprema: prijava na R');
+  await povuci(R, r1);
+  const red = await rpc(admin, 'admin_prijave');
+  const stavka = Array.isArray(red.json) && red.json.find((q) => q.objava === r1);
+  tvrdi(stavka && stavka.stanje === 'povucena' && stavka.prijava === 1, "admin_prijave vraća povučenu s otvorenom prijavom, stanje 'povucena'", opis(red));
+  tvrdi(uspjeh(k2) && uspjeh(await prijavi(prijavitelj, k2.json.id)), 'priprema: prijava na živu');
+  const red2 = await rpc(admin, 'admin_prijave');
+  const zivaStavka = uspjeh(k2) && Array.isArray(red2.json) && red2.json.find((q) => q.objava === k2.json.id);
+  tvrdi(zivaStavka && zivaStavka.stanje === 'ziva', "kontrola: živa u redu nosi stanje 'ziva'", opis(red2));
+  const u1 = await ukloni(admin, r1);
+  tvrdi(uspjeh(u1) && u1.json.prijava === 1 && (await stanjeObjave(r1)).stanje === 'uklonjena', 'ukloni na povučenoj → uklonjena', opis(u1));
+  tvrdi((await prijaveZa(r1)).every((q) => q.stanje === 'prihvacena'), 'njezina prijava → prihvacena');
+  await pomakni(r1, 'created_at', 25 * 3600000);
+  odbija(await objavi(R, matR), '42501', 'objava_uklonjena', 'poslije uklanjanja povučene');
+  // povuci → objavi opet → admin ukloni STARU
+  const S = await saSlikama('rs');
+  const ps = await pripremiMora(S.k, S.node);
+  const s1 = (await objaviMora(S.k, S.node, { p_kljuc: ps.kljuc, p_slike: ps.slike })).id;
+  tvrdi(uspjeh(await prijavi(prijavitelj, s1)), 'priprema: prijava na S');
+  await povuci(S.k, s1);
+  await pomakni(s1, 'created_at', 25 * 3600000);
+  const ps2 = await pripremiMora(S.k, S.node);
+  const s2 = (await objaviMora(S.k, S.node, { p_kljuc: ps2.kljuc, p_slike: ps2.slike })).id;
+  const drugiMat = await materijal(S.k, 'Drugi materijal S', gradivo('s-drugi'));
+  await pomakni(s2, 'created_at', 25 * 3600000);
+  const drugi = (await objaviMora(S.k, drugiMat)).id;
+  tvrdi((await kljucRed(ps2.kljuc)).stanje === 'u_objavi', 'priprema: ključ nove objave je u_objavi');
+  const u2 = await ukloni(admin, s1);
+  tvrdi(uspjeh(u2), 'admin ukloni staru (povučenu)', opis(u2));
+  const poslije = await stanjeObjave(s2);
+  tvrdi((await stanjeObjave(s1)).stanje === 'uklonjena' && poslije.stanje === 'uklonjena' && poslije.razlog === RAZLOG_R && poslije.slike_kljuc === null,
+    'i NOVA živa objava istog materijala je uklonjena', JSON.stringify(poslije));
+  const kl = (await kljucRed(ps2.kljuc)).stanje;
+  tvrdi(['smece', 'obrisan'].includes(kl), 'ključ slika nove objave je u smeću', kl);
+  tvrdi((await stanjeObjave(drugi)).stanje === 'ziva', 'kontrola: objava DRUGOG materijala istog autora ostaje živa');
+  await pomakni(s2, 'created_at', 25 * 3600000);
+  odbija(await objavi(S.k, S.node), '42501', 'objava_uklonjena', 'materijal je blokiran');
+
+  nova('18 ponovna prijava poslije nove verzije');
+  const T = await novi('rt');
+  const matT = await materijal(T, 'Materijal T', gradivo('t1'));
+  const t1 = (await objaviMora(T, matT)).id;
+  await prijavi(prijavitelj, t1, 'netocno');
+  const prije = (await prijaveZa(t1))[0];
+  const otv = await prijavi(prijavitelj, t1);
+  tvrdi(uspjeh(otv) && otv.json.nova === false, 'otvorena prijava → nova:false', opis(otv));
+  await rpc(admin, 'admin_rijesi_prijave', { p_objava: t1, p_odluka: 'ostavi' });
+  const bez = await prijavi(prijavitelj, t1);
+  tvrdi(uspjeh(bez) && bez.json.nova === false && (await prijaveZa(t1))[0].stanje === 'odbacena', 'kontrola: odbačena BEZ nove verzije ostaje nova:false', opis(bez));
+  await pomakni(t1, 'updated_at', 5 * 60000);
+  await upisi(T, matT, gradivo('t2'));
+  const nv = await objaviMora(T, matT);
+  tvrdi(nv.verzija === 2, 'priprema: verzija 2', JSON.stringify(nv));
+  const opet = await prijavi(prijavitelj, t1, 'spam');
+  const sad = await prijaveZa(t1);
+  tvrdi(uspjeh(opet) && opet.json.nova === true, 'odbačena + nova verzija → nova:true', opis(opet));
+  tvrdi(sad.length === 1 && sad[0].id === prije.id && sad[0].stanje === 'otvorena' && sad[0].razlog === 'spam' && sad[0].created_at > prije.created_at,
+    'ista prijava ponovno otvorena, s novim razlogom', JSON.stringify(sad));
+  const jos = await prijavi(prijavitelj, t1);
+  tvrdi(uspjeh(jos) && jos.json.nova === false, 'ponovno otvorena → opet nova:false', opis(jos));
+
+  nova('17 utrka nove verzije s uklanjanjem');
+  // Veći payload produlji posao između prve provjere `uklonjena` i zaključavanja reda (ondje je rupa).
+  const veliko = (o) => { const g = gradivo(o); for (let i = 0; i < 900; i++) g.prva.learn.blocks.push(odlomak('v' + i, 'x'.repeat(400))); return g; };
+  const ishodi = {};
+  const zaostale = [];
+  for (const kasni of [0, 20, 40, 60, 90, 130, 180, 250]) {
+    const U = await novi('ru');
+    const mat = await materijal(U, 'Materijal U', veliko('u1'));
+    const id = (await objaviMora(U, mat)).id;
+    await prijavi(prijavitelj, id);
+    await pomakni(id, 'updated_at', 5 * 60000);
+    await pomakni(id, 'created_at', 25 * 3600000);   // bez ovoga bi NOVU objavu zaustavila dnevna brana i sakrila rupu
+    const [v, a] = await Promise.all([objavi(U, mat), new Promise((ok) => setTimeout(ok, kasni)).then(() => ukloni(admin, id))]);
+    const ishod = uspjeh(v) ? 'verzija ' + v.json.verzija + (v.json.nova ? ' NOVA' : '') : String(v.json && v.json.message).split(':')[0];
+    ishodi[ishod] = (ishodi[ishod] || 0) + 1;
+    const svi = await redci('/rest/v1/community_posts?author_id=eq.' + U.id + '&select=id,stanje,verzija');
+    svi.forEach((q) => { if (!stanje.objave.includes(q.id)) stanje.objave.push(q.id); });
+    if (!uspjeh(a) || svi.length !== 1 || svi[0].stanje !== 'uklonjena') zaostale.push({ kasni, admin: opis(a), svi });
+  }
+  console.log('     ishodi objave: ' + JSON.stringify(ishodi));
+  tvrdi(zaostale.length === 0, '8 utrka: poslije svake postoji samo uklonjena objava (nijedna živa)', JSON.stringify(zaostale));
+}
+
 async function pometi() {
   const ciljevi = stanje.objave.concat(stanje.nadimci);
   const d = (p) => svc(p, { method: 'DELETE' }).catch(() => {});
