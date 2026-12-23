@@ -52,7 +52,11 @@
         try {
             auto(container, {
                 delimiters: DELIMITERS,
-                macros: MACROS,                 // MathLive-izmi (\placeholder itd.) → KaTeX-ekvivalenti
+                // MathLive-izmi (\placeholder itd.) → KaTeX-ekvivalenti. SVJEŽA kopija po pozivu: `\gdef` piše u
+                // predani objekt, pa bi formula iz tuđe objave mijenjala i kasnije formule kataloga.
+                macros: Object.assign({}, MACROS),
+                maxSize: 20,                    // em; zadano je beskonačno (`\rule{9999em}{…}` prekrije stranicu)
+                maxExpand: 1000,                // zadana vrijednost, zapisana da je netko ne digne slučajno
                 throwOnError: false,            // a formula typo renders red, never throws
                 ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
                 ignoredClasses: ['no-math']     // escape hatch: opt a node out of math parsing
