@@ -135,10 +135,16 @@ test('landing: „Poveži AI" u herou otvara upute s PRODUKCIJSKOM adresom, a sk
   await page.click('.hero-ai[data-connect-ai]');
   const prozor = page.locator('#caiModal');
   await expect(prozor.locator('.cai__title')).toBeVisible({ timeout: 5000 });
+  // MREŽA 1/3: odjavljen PRVO dobiva prijavu, bez koraka i adrese.
+  await expect(prozor.locator('[data-cai-signin]')).toBeVisible();
+  await expect(prozor.locator('[data-cai-addr]')).toHaveCount(0);
+
+  // Prijavljen (samo se `getUser` podmeće) dobiva korake s produkcijskom adresom.
+  await prozor.locator('[data-cai-close]').click();
+  await page.evaluate(() => { SokratAuth.getUser = () => ({ id: 'x' }); });
+  await page.click('.hero-ai[data-connect-ai]');
   await expect(prozor.locator('[data-cai-addr]')).toHaveText('https://www.sokratstudy.com/mcp');
   await expect(prozor.locator('.cai__open')).toHaveAttribute('href', 'https://claude.ai/settings/connectors');
-  // Neprijavljen posjetitelj dobiva savjet koji izbjegava istek zahtjeva (izmjereno 17.11.).
-  await expect(prozor.locator('.cai__note--signin')).toBeVisible();
 
   expect(errors).toEqual([]);
 });
@@ -156,6 +162,57 @@ test('landing: sekcija „tvoj AI" nije „uskoro", vodi na upute i otvara isti 
   await expect(page.locator('#caiModal [data-cai-guide]')).toHaveAttribute('href', 'ai.html', { timeout: 5000 });
 
   expect(errors).toEqual([]);
+});
+
+// MREŽA 1/2 + 1/3, cijeli tok nad LAŽNIM projektom (ništa ne ide na pravu bazu): vrata → prijava kroz
+// pravu formu → prozor se sam vrati na korake; događaji se hvataju na `SokratMetrika.dogadaj`.
+test('landing: odjavljen se prijavi iz prozora „Spoji AI" i vrati na korake; događaji imaju točna imena', async ({ page, context }) => {
+  const PROJEKT = 'https://caitest.supabase.co';
+  const user = { id: '00000000-0000-4000-8000-00000000abcd', aud: 'authenticated', role: 'authenticated', email: 'student@primjer.hr', app_metadata: { provider: 'email' }, user_metadata: {} };
+  await context.route(PROJEKT + '/**', (route) => {
+    const put = new URL(route.request().url()).pathname;
+    const tijelo = put === '/auth/v1/token'
+      ? { access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user }
+      : put === '/auth/v1/user' ? user : [];
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(tijelo) });
+  });
+  await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
+  await page.route('https://claude.ai/**', (r) => r.fulfill({ status: 200, body: '' }));
+  await page.addInitScript((p) => {
+    localStorage.setItem('sokrat-ui-lang', 'hr');
+    localStorage.setItem('sokrat-cookie-consent', 'denied');
+    localStorage.setItem('sokrat-supabase-override', JSON.stringify({ url: p, publishableKey: 'sb_publishable_test' }));
+  }, PROJEKT);
+  await page.goto('/');
+  await page.waitForFunction(() => window.SokratLoad && window.SokratMetrika && SokratAuth.getClient());
+  await page.evaluate(() => {
+    window.__ai = [];
+    window.SokratMetrika.dogadaj = (ime, p) => { window.__ai.push([ime, p]); return true; };
+  });
+
+  await page.click('.hero-ai[data-connect-ai]');
+  const prozor = page.locator('#caiModal');
+  await expect(prozor.locator('.cai__gate')).toHaveText('Prvo se prijavi u Sokrat — tvoj AI će tražiti pristup tvom računu.');
+  await prozor.locator('[data-cai-signin]').click();
+  await expect(prozor).not.toHaveClass(/is-open/);
+  await page.fill('#authSignInEmail', 'student@primjer.hr');
+  await page.fill('#authSignInPassword', 'dovoljno-duga-lozinka');
+  await page.press('#authSignInPassword', 'Enter');
+
+  await expect(prozor.locator('[data-cai-addr]')).toHaveText(PROJEKT + '/functions/v1/mcp');
+  await expect(prozor).toHaveClass(/is-open/);
+  await expect(page.locator('#authModal')).not.toHaveClass(/is-open/);
+  expect(await page.evaluate(() => document.body.classList.contains('modal-open'))).toBe(true);
+
+  await prozor.locator('[data-cai-copy]').click();
+  const [popup] = await Promise.all([context.waitForEvent('page'), prozor.locator('.cai__open').click()]);
+  await popup.close();
+  expect(await page.evaluate(() => window.__ai.filter((d) => d[0].startsWith('ai_')))).toEqual([
+    ['ai_upute_otvorene', { odakle: 'hero', prijavljen: 0 }],
+    ['ai_upute_otvorene', { odakle: 'hero', prijavljen: 1, ai: 'claude' }],
+    ['ai_adresa_kopirana', { ai: 'claude' }],
+    ['ai_otvoren', { ai: 'claude' }]
+  ]);
 });
 
 test('landing: kartica predmeta otvara lekcije tog predmeta', async ({ page }) => {

@@ -858,6 +858,19 @@ function initMaterialsEntries() {
         }).catch(function () { /* mreža: klik se smije ponoviti — paket ne drži odbijeno obećanje */ });
     });
 
+    // MREŽA 1/3: prijava radi spajanja AI-ja može ići preko redirecta (Google) ili nove kartice
+    // (potvrdni mail) — ondje prozor još nije učitan, pa ga po oznaci dovlačimo ovdje.
+    if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) {
+        SokratAuth.onChange(function (user) {
+            let ceka = false;
+            try { ceka = !!localStorage.getItem('sokrat-cai-nastavi'); } catch (e) { /* private */ }
+            if (!user || !ceka || typeof SokratLoad === 'undefined') return;
+            SokratLoad.paket('connect').then(function () {
+                if (window.SokratConnectAi) window.SokratConnectAi.nastavi();
+            }).catch(function () { /* mreža: korisnik otvara prozor sam */ });
+        });
+    }
+
     const back = document.getElementById('backFromMaterials');
     if (back) {
         // K2a: ovdje je živjela petlja koju je Leon našao. `materialsReturnPage` je pamtio

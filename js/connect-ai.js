@@ -8,6 +8,11 @@
 // otvara prozor s uputama (Claude · ChatGPT) i adresom za kopiranje; s povezanim AI-jem gumb je PREČAC
 // koji otvara taj AI, a upute ostaju iza „Spoji drugi AI".
 //
+// ─── PRVO PRIJAVA (MREŽA 1/3) ───────────────────────────────────────────────────────────────────
+// Odjavljen je dotad dobio upute, a prijavu tek na `odobrenje.html` (u pregledniku koji otvori AI) —
+// s potvrdom maila zahtjev istekne. Zato prozor odjavljenom PRVO nudi prijavu; poslije nje se sam
+// vrati na korake (`nastavi()`; oznaka u localStorageu preživi Googleov redirect i karticu iz maila).
+//
 // ─── MJERENJE (MREŽA 1/2) ───────────────────────────────────────────────────────────────────────
 // Samo kodovi, kroz `SokratMetrika` (bez pristanka tih). Popis događaja: `js/consent.js`.
 //
@@ -110,12 +115,13 @@
   // ── prozor ────────────────────────────────────────────────────────────────────────────────
   let _app = 'claude';
 
-  /** Je li netko prijavljen u Sokrat (bez auth modula = ne znamo → ne gnjavi savjetom). */
-  function prijavljen() {
+  /** Treba li PRVO prijava. Bez auth modula (ili bez njegovog klijenta) ne znamo → pokaži korake. */
+  function trebaPrijavu() {
     try {
-      if (typeof SokratAuth === 'undefined' || typeof SokratAuth.getUser !== 'function') return true;
-      return !!SokratAuth.getUser();
-    } catch (e) { return true; }
+      if (typeof SokratAuth === 'undefined' || typeof SokratAuth.getUser !== 'function') return false;
+      if (SokratAuth.getClient && !SokratAuth.getClient()) return false;
+      return !SokratAuth.getUser();
+    } catch (e) { return false; }
   }
 
   function metrika(ime, params) {
@@ -125,9 +131,38 @@
   let _odakle = 'ostalo';
   /** `ai` samo kad ga je korisnik (ili prečac) izabrao — zadana kartica nije izbor. */
   function javiOtvaranje(app) {
-    const p = { odakle: _odakle, prijavljen: prijavljen() ? 1 : 0 };
+    const p = { odakle: _odakle, prijavljen: trebaPrijavu() ? 0 : 1 };
     if (app) p.ai = app;
     metrika('ai_upute_otvorene', p);
+  }
+
+  // Oznaka „krenuo je na prijavu radi spajanja". localStorage (ne session): link iz potvrdnog maila
+  // otvara novu karticu. Rok 30 min — poslije toga prozor više ne iskače sam.
+  const NASTAVI = 'sokrat-cai-nastavi';
+  const NASTAVI_ROK = 30 * 60 * 1000;
+
+  function zapamtiNastavak() {
+    try { window.localStorage.setItem(NASTAVI, JSON.stringify({ kada: Date.now(), odakle: _odakle, app: _app })); } catch (e) { /* private */ }
+  }
+
+  /** Poslije prijave: vrati prozor na korake (jednom). Upitnik prve prijave ide prvi. */
+  function nastavi() {
+    let z = null;
+    try { z = JSON.parse(window.localStorage.getItem(NASTAVI) || 'null'); } catch (e) { return; }
+    if (!z || trebaPrijavu()) return;
+    // Odgoda: auth.js tek POSLIJE slušača zatvara svoj prozor (i time bi otključao scroll našem).
+    window.setTimeout(function () {
+      const auth = document.getElementById('authModal');
+      if (auth && auth.isOpen && auth.isOpen()) {
+        auth.addEventListener('sokrat-modal:close', nastavi, { once: true });
+        return;
+      }
+      try {
+        if (!window.localStorage.getItem(NASTAVI)) return;   // već nastavljeno
+        window.localStorage.removeItem(NASTAVI);
+      } catch (e) { return; }
+      if (Date.now() - z.kada < NASTAVI_ROK) otvori(z.app, z.odakle);
+    }, 0);
   }
 
   function ensureModal() {
@@ -143,6 +178,12 @@
       if (tab) { _app = tab.getAttribute('data-cai-app'); crtaj(m); return; }
       if (e.target.closest('[data-cai-copy]')) { metrika('ai_adresa_kopirana', { ai: _app }); kopiraj(m); return; }
       if (e.target.closest('.cai__open')) metrika('ai_otvoren', { ai: _app });   // poveznica se otvara sama
+      if (e.target.closest('[data-cai-signin]')) {
+        zapamtiNastavak();
+        m.close();
+        SokratAuth.openModal();
+        return;
+      }
       if (e.target.closest('[data-cai-close]')) m.close();
     });
     return m;
@@ -150,6 +191,8 @@
 
   /** Tekst se upisuje pri SVAKOM otvaranju (jezik se smije promijeniti između dva otvaranja). */
   function crtaj(m) {
+    m._vrata = trebaPrijavu();
+    if (m._vrata) { crtajPrijavu(m); return; }
     const url = adresa() || '';
     const a = APLIKACIJE.find(function (x) { return x.id === _app; }) || APLIKACIJE[0];
     m.innerHTML =
@@ -172,13 +215,23 @@
       '<i class="fas fa-copy" aria-hidden="true"></i><span>' + esc(tt('connectAi.copy', 'Copy address')) + '</span></button>' +
       '  </div>' +
       '  <p class="cai__note">' + esc(tt(a.napomena, '')) + '</p>' +
-      // Izmjereno 17.11.: zahtjev za spajanje istekne za ~10 min — tko se tek tada prijavljuje, dobije
-      // „Nije uspjelo". Prijava UNAPRIJED ga skraćuje na jedan klik.
-      (prijavljen() ? '' : '  <p class="cai__note cai__note--signin">' + esc(tt('connectAi.signinFirst', 'Sign in to Sokrat first — then connecting takes one click.')) + '</p>') +
       '  <p class="cai__note"><a data-cai-guide href="ai.html" target="_blank" rel="noopener">' + esc(tt('connectAi.guide', 'Detailed instructions')) + '</a></p>' +
       '  <div class="cai__actions">' +
       '    <a class="cta-button primary cai__open" href="' + esc(a.otvori) + '" target="_blank" rel="noopener noreferrer">' +
       '<span>' + esc(tt('connectAi.open', 'Open') + ' ' + a.ime) + '</span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' +
+      '    <button type="button" class="cta-button secondary" data-cai-close><span>' + esc(tt('connectAi.close', 'Close')) + '</span></button>' +
+      '  </div>' +
+      '</div>';
+  }
+
+  /** Vrata za odjavljenog: bez koraka i adrese, samo prijava. */
+  function crtajPrijavu(m) {
+    m.innerHTML =
+      '<div class="cai__card">' +
+      '  <h3 class="cai__title" id="caiTitle">' + esc(tt('connectAi.title', 'Connect your AI')) + '</h3>' +
+      '  <p class="cai__lead cai__gate">' + esc(tt('connectAi.signinGate', 'First sign in to Sokrat — your AI will ask for access to your account.')) + '</p>' +
+      '  <div class="cai__actions">' +
+      '    <button type="button" class="cta-button primary" data-cai-signin><span>' + esc(tt('connectAi.signin', 'Sign in or register')) + '</span></button>' +
       '    <button type="button" class="cta-button secondary" data-cai-close><span>' + esc(tt('connectAi.close', 'Close')) + '</span></button>' +
       '  </div>' +
       '</div>';
@@ -210,6 +263,19 @@
     crtaj(m);
     m.open();
     javiOtvaranje(app);
+  }
+
+  // Promjena prijave dok stranica stoji (i iz druge kartice): otvoren prozor se precrta.
+  if (typeof SokratAuth !== 'undefined' && typeof SokratAuth.onChange === 'function') {
+    SokratAuth.onChange(function (user) {
+      const m = document.getElementById('caiModal');
+      if (m && m.isOpen && m.isOpen() && m._vrata !== trebaPrijavu()) {
+        const bilaVrata = m._vrata;
+        crtaj(m);
+        if (bilaVrata) javiOtvaranje();
+      }
+      if (user) nastavi();
+    });
   }
 
   // ── ulaz ──────────────────────────────────────────────────────────────────────────────────
@@ -253,6 +319,7 @@
   window.SokratConnectAi = {
     ugradi: ugradi,
     otvori: otvori,
+    nastavi: nastavi,
     dostupno: function () { return !!adresa(); },
     // čisti dijelovi za unit (tests/unit/connect-ai.test.js)
     _adresaKonektora: adresaKonektora,

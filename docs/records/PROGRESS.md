@@ -10,9 +10,13 @@ testirano, što slijedi.
 - Sadržaj grane `feat/imenik` (`0c7a8fec`) prenesen ručno: `ai.html` (HR/EN), privatnost §8 (Djeca → 9 i 9a, Izmjene → 10, Kontakt → 11), FAQ kartica, `docs/workflow/CLAUDE_IMENIK.md`, brane za novu stranicu.
 - Tvrdnje provjerene prema kodu i ispravljene: token prijave AI aplikacije nosi e-adresu i podatke računa (grana je pisala da AI do njih ne dolazi); nacrti i pomoćni zapisi brišu se pri sljedećoj uporabi, ne sami (nema `pg_cron`-a za njih); Claude/ChatGPT paketi i trajanje zahtjeva nisu provjerljivi iz koda pa nisu navedeni kao činjenica.
 - Naslovnica: sekcija „uskoro / Tvoj AI će ti ga napisati" zamijenjena opisom onoga što konektor danas radi, s gumbom (isti prozor kao hero) i poveznicom na upute; prozor za spajanje dobio „Detaljne upute".
-
----
 - Dopuna (orkestrator): **stranica odobrenja kaže što AI aplikacija dobiva.** Izmjereno na STAGINGU pravim OAuth tokenom jednokratnog korisnika: token nosi `email` i `user_metadata`, a `/auth/v1/user` mu vrati cijeli korisnički objekt (uklj. `identities`). `oauth.scope` je dotad pisao samo „moći će vidjeti tvoje materijale" — sada: čitati, stvarati i mijenjati + e-adresa i osnovni podaci računa (HR/EN/IT/DE). `odobrenje.spec` ③ to tvrdi; 20/20 na dva profila.
+
+## 2026-12-23 — MREŽA 1/2 + 1/3: lijevak spajanja AI-ja i prijava prije uputa
+
+- **1/2:** `js/connect-ai.js` šalje `ai_upute_otvorene {odakle, prijavljen, ai?}`, `ai_adresa_kopirana {ai}`, `ai_otvoren {ai}` (bez pristanka tih). GA4: nov parametar `ai` (`odakle`/`prijavljen` postoje). `npm run ai:lijevak` = read-only brojke iz baze (staging po defaultu, `--produkcija` samo GET).
+- **Nije ugrađeno:** `ai_odobrenje_*` (`odobrenje.html` ne učitava GA — odluka), `ai_prvi_materijal` (klijent ne zna je li materijal od AI-ja). OAuth pristanci i ishodi traže SQL funkciju nad `auth` shemom.
+- **1/3:** odjavljen u prozoru „Spoji AI" prvo dobiva prijavu, poslije nje se prozor sam vrati na korake (i nakon Googleova redirecta, oznaka `sokrat-cai-nastavi`, 30 min). `odobrenje.js`: istek ima vlastitu poruku sa sljedećim korakom.
 
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 

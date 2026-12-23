@@ -128,6 +128,41 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
     assert.ok(el.innerHTML.includes('href="https://claude.ai/new"'), 'kontrola: „… Claude" je ipak prepoznat');
   });
 
+  await test('⑥ (MREŽA 1/3) odjavljen → prvo prijava (bez koraka i adrese); prijavljen → koraci · 1/2: točna imena događaja', async () => {
+    let user = null; const dogadaji = []; let authOtvoren = 0; let klik = null; let slusac = null;
+    const spremiste = new Map();
+    const modal = { addEventListener: (t, f) => { klik = f; }, setAttribute() {}, open() { this.o = true; }, close() { this.o = false; }, isOpen() { return !!this.o; }, innerHTML: '' };
+    let uDom = false;
+    const ctx = {
+      console, URL, Date, Promise, JSON, setTimeout,
+      _readSupabaseOverride: () => null,
+      SokratAuth: { getClient: () => ({}), getUser: () => user, openModal: () => { authOtvoren++; }, onChange: (f) => { slusac = f; } },
+      SokratMetrika: { dogadaj: (i, p) => dogadaji.push([i, { ...p }]) },
+      localStorage: { getItem: (k) => spremiste.get(k) || null, setItem: (k, v) => spremiste.set(k, v), removeItem: (k) => spremiste.delete(k) },
+      navigator: {}, getSelection: () => null,
+      document: { getElementById: (id) => (id === 'caiModal' && uDom ? modal : null), createElement: () => modal, body: { appendChild: () => { uDom = true; } } }
+    };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(IZVOR, ctx);
+    const meta = (sel) => ({ target: { closest: (s) => (s === sel ? { getAttribute: () => null } : null) } });
+
+    ctx.SokratConnectAi.otvori(undefined, 'hero');
+    assert.ok(/data-cai-signin/.test(modal.innerHTML) && !/cai__steps|data-cai-addr/.test(modal.innerHTML), 'odjavljen vidi korake: ' + modal.innerHTML);
+    klik(meta('[data-cai-signin]'));
+    assert.deepStrictEqual([authOtvoren, modal.isOpen()], [1, false]);
+    user = { id: 'u' }; slusac(user); await tick(); await tick();
+    assert.ok(modal.isOpen() && /cai__steps/.test(modal.innerHTML), 'prozor se nije vratio na korake');
+    klik(meta('[data-cai-copy]')); klik(meta('.cai__open'));
+    assert.deepStrictEqual(dogadaji, [
+      ['ai_upute_otvorene', { odakle: 'hero', prijavljen: 0 }],
+      ['ai_upute_otvorene', { odakle: 'hero', prijavljen: 1, ai: 'claude' }],
+      ['ai_adresa_kopirana', { ai: 'claude' }],
+      ['ai_otvoren', { ai: 'claude' }]
+    ]);
+    assert.strictEqual(spremiste.size, 0, 'oznaka nastavka ostala');
+  });
+
   await test('⑤ svaki ključ koji modul koristi ima HR i EN u js/i18n.js (i nijedan connectAi.* nije mrtav)', () => {
     const i18n = fs.readFileSync(path.join(KORIJEN, 'js', 'i18n.js'), 'utf8');
     const u = new Set([...IZVOR.matchAll(/'(connectAi\.[A-Za-z0-9]+)'/g)].map((m) => m[1]));

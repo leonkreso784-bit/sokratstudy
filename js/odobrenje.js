@@ -92,6 +92,21 @@
 
   function el(id) { return doc.getElementById(id); }
 
+  const OPCA = 'That did not work. Reload the page; if it fails again, start connecting again in your AI.';
+
+  /**
+   * Poruka za grešku Autha. Istekao, potrošen i nepostojeći zahtjev (pa i tuđi račun — poslužitelj
+   * ga veže za prvi koji ga otvori) daju 404 `oauth_authorization_not_found` ili „no longer pending":
+   * jedini korak je novo spajanje iz AI-ja. Sve ostalo (mreža, 5xx) je opći pad.
+   */
+  function porukaGreske(err) {
+    if (err && (err.status === 404 || err.code === 'oauth_authorization_not_found'
+        || /no longer pending|expired/i.test(err.message || ''))) {
+      return tr('oauth.expired', 'This request has expired. Go back to your AI and start connecting again (Connect).');
+    }
+    return tr('oauth.error', OPCA);
+  }
+
   function ucitajSdk() {
     return new Promise(function (resolve, reject) {
       if (window.supabase && typeof window.supabase.createClient === 'function') { resolve(); return; }
@@ -176,7 +191,7 @@
       await ucitajSdk();
       klijent = window.supabase.createClient(p.url, p.key);
     } catch (e) {
-      status(tr('oauth.error', 'That did not work — please try again.'), 'error');
+      status(tr('oauth.error', OPCA), 'error');
       return;
     }
 
@@ -186,7 +201,7 @@
     const odgovor = await klijent.auth.oauth.getAuthorizationDetails(id);
     const d = odgovor.data;
     if (odgovor.error || !d) {
-      status(tr('oauth.error', 'That did not work — please try again.'), 'error');
+      status(porukaGreske(odgovor.error), 'error');
       return;
     }
 
@@ -231,9 +246,17 @@
       const fn = dopusti ? klijent.auth.oauth.approveAuthorization : klijent.auth.oauth.denyAuthorization;
       const r = await fn.call(klijent.auth.oauth, id, { skipBrowserRedirect: true });
       const kamo = r && r.data && r.data.redirect_url;
-      if (r.error || !kamo || !dopustenHost(kamo)) {
-        gumbi.forEach(function (g) { g.disabled = false; });
-        status(tr('oauth.error', 'That did not work — please try again.'), 'error');
+      if (r.error || !kamo) {
+        const poruka = porukaGreske(r.error);
+        // Istekao zahtjev se ne da ponoviti — gumbi bi samo vodili u istu grešku.
+        if (poruka !== tr('oauth.error', OPCA)) el('oauthActions').hidden = true;
+        else gumbi.forEach(function (g) { g.disabled = false; });
+        status(poruka, 'error');
+        return;
+      }
+      if (!dopustenHost(kamo)) {
+        el('oauthActions').hidden = true;
+        status(tr('oauth.blocked', 'This app is not one we recognise, so it cannot be connected.'), 'error');
         return;
       }
       status(dopusti ? tr('oauth.done', 'Connected — returning to your AI app…') : tr('oauth.denied', 'Not connected — returning to your AI app…'), 'done');

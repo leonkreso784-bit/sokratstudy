@@ -239,3 +239,31 @@ test('⑩ „Nisi ti?" → lokalna odjava, nijedno odobrenje, poruka da se spaja
   await prozor.waitForLoadState('domcontentloaded');
   expect(new URL(prozor.url()).pathname).toBe('/');
 });
+
+// ⑪ (MREŽA 1/3): istekao zahtjev je dotad davao golo „Nije uspjelo". 404 (istek/potrošen/tuđi račun) mora
+// reći što dalje; 500 ostaje opća poruka; nijedna ne smije pokazati gumbe.
+for (const [ime, status, kod, ocekivano] of [
+  ['istekao', 404, 'oauth_authorization_not_found', 'Zahtjev je istekao. Vrati se u svoj AI i ponovno pokreni spajanje (Connect).'],
+  ['opći pad', 500, 'unexpected_failure', 'Nije uspjelo. Osvježi stranicu, a ako opet ne ide, ponovno pokreni spajanje u svom AI-ju.']
+]) {
+  test('⑪ detalji zahtjeva: ' + ime + ' → konkretna poruka, bez gumba', async ({ page }) => {
+    await podmetniAuth(page);
+    await page.route(PROJEKT + '/auth/v1/oauth/authorizations/**', (route) => route.fulfill({
+      status, contentType: 'application/json', body: JSON.stringify({ code: status, error_code: kod, msg: 'x' })
+    }));
+    await otvori(page, { upit: '?authorization_id=' + AUTH_ID, prijavljen: true });
+    await expect(page.locator('#oauthStatus')).toHaveText(ocekivano);
+    await expect(page.locator('#oauthActions')).toBeHidden();
+  });
+}
+
+test('⑫ zahtjev istekne između prikaza i „Dopusti" → ista poruka, gumbi nestaju', async ({ page }) => {
+  await podmetniAuth(page);
+  await page.route(PROJEKT + '/auth/v1/oauth/authorizations/*/consent**', (route) => route.fulfill({
+    status: 400, contentType: 'application/json', body: JSON.stringify({ code: 400, error_code: 'validation_failed', msg: 'authorization request is no longer pending' })
+  }));
+  await otvori(page, { upit: '?authorization_id=' + AUTH_ID, prijavljen: true });
+  await page.click('#oauthAllow');
+  await expect(page.locator('#oauthStatus')).toContainText('Zahtjev je istekao');
+  await expect(page.locator('#oauthActions')).toBeHidden();
+});
