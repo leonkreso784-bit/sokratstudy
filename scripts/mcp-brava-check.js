@@ -77,7 +77,7 @@ const ULOGA = 'mcp_klijent';
  */
 // 79 → 80 (23.12.): čitanje tablica razdvojeno na „običan čita" i „ne razlikuje".
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 80;   // 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
+const OCEKIVANO_PROVJERA = 90;   // 80 → 90 (MREŽA 2/2, 23.12.): devet mrežnih RPC-ova + `_mreza_slika_javna` · 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -256,7 +256,19 @@ const ZABRANJENI_RPC = {
   // ②/4b: pomoćnici izmjene — zovu ih samo `mcp_*` funkcije iznutra, nikome nisu grantani.
   _materijal_moj: { p_id: NULA },
   _bez_visecih_kartica: { p: {} },
-  _izmjena_u_materijal: { d: {} }
+  _izmjena_u_materijal: { d: {} },
+  // MREŽA (`m2-objave.sql`, ADR-052 t.3): objavljuje, čita i moderira ČOVJEK — AI-token ne smije ništa.
+  objavi_materijal: { p_node: NULA, p_subject: 'brava-proba', p_opis: null },
+  povuci_objavu: { p_id: NULA },
+  zajednica_popis: { p_subject: 'brava-proba', p_offset: 0 },
+  objava_citaj: { p_id: NULA },
+  moje_objave: {},
+  prijavi_objavu: { p_id: NULA, p_razlog: 'spam', p_napomena: null },
+  admin_prijave: {},
+  admin_rijesi_prijave: { p_objava: NULA, p_odluka: 'ostavi', p_razlog: null },
+  admin_zabrani_objave: { p_handle: 'brava_proba', p_dana: 0, p_razlog: 'probno obrazloženje' },
+  // zove ju Storage politika, pa je `anon`/`authenticated` smiju izvršiti; AI ne.
+  _mreza_slika_javna: { p_name: 'brava/proba.png' }
 };
 
 /**
@@ -309,7 +321,9 @@ const OKIDACI = ['handle_new_user', 'node_content_validate', 'nodes_validate', '
 const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na', '_igra_km', '_igra_golo',
   '_igra_je_racun', '_igra_mjeri', '_igra_dnevni', '_igra_ai_zabrana', '_igra_broji', '_igra_mjesto',
   '_igra_zagrij_jedan', '_igra_odrzavanje', '_igra_je_seed', '_igra_pocetni_sat',
-  '_liga_kod', '_liga_prijavljen', '_liga_zakljucaj', '_dvoboj_gotov', '_dvoboj_stanje'];
+  '_liga_kod', '_liga_prijavljen', '_liga_zakljucaj', '_dvoboj_gotov', '_dvoboj_stanje',
+  // MREŽA: revoke od svih (m2-objave.sql) — zovu ih samo mrežne funkcije iznutra
+  '_mreza_ai_zabrana', '_mreza_brojke', '_mreza_objava_van', '_mreza_vanjske_poveznice', '_mreza_slike', '_mreza_upisi_slike'];
 
 /**
  * KONTROLA — što ISTI poziv (isti argumenti) mora dati običnoj sesiji istog korisnika. Regex ide
@@ -350,6 +364,16 @@ const KONTROLA_RPC = {
   _materijal_moj: null,
   _bez_visecih_kartica: null,
   _izmjena_u_materijal: null,
+  objavi_materijal: /^400 .*node_not_found/,
+  povuci_objavu: /objava_nema/,
+  zajednica_popis: /objava_predmet/,
+  objava_citaj: /objava_nema/,
+  moje_objave: OK,
+  prijavi_objavu: /objava_nema/,
+  admin_prijave: /"message":"zabranjeno"/,
+  admin_rijesi_prijave: /"message":"zabranjeno"/,
+  admin_zabrani_objave: /"message":"zabranjeno"/,
+  _mreza_slika_javna: /^200 false$/,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -375,7 +399,7 @@ const KONTROLA_RPC = {
 
 /** Potpis brave na RPC-u: 403 + 42501 i poruka GRANT-a (ili `_igra_ai_zabrana`), nikad tuđa 42501. */
 const bravaRpc = (ime, r) => r.status === 403 && !!r.json && r.json.code === '42501'
-  && (r.json.message === 'permission denied for function ' + ime || /^igra_zabranjeno:/.test(r.json.message));
+  && (r.json.message === 'permission denied for function ' + ime || /^(igra|mreza)_zabranjeno:/.test(r.json.message));
 const BRAVA_TABLICE = /^403 .*"42501".*permission denied for table/;
 
 /** Tablice izvan `OTVORENO` koje obična sesija SMIJE čitati — samo ondje zabrana dokazuje bravu. */
@@ -391,7 +415,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 46;
+const OCEKIVANO_S_KONTROLOM = 56;
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

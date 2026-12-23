@@ -5,15 +5,15 @@ testirano, što slijedi.
 
 ---
 
-## 2026-12-23 — MREŽA 2/1: baza objava
+## 2026-12-23 — MREŽA 2/1: baza objava (+ 2/2: slike)
 
 - `npm run mreza:zajednice` puni `community_subjects` iz `data/catalog.js` (samo dodaje; `--dry`, `--produkcija`). STAGING: 64 predmeta, svi prolaze format; produkcija nije pokrenuta. Predmeti škola (`schools[]`) nisu zajednice.
-- `npm run test:mreza-objava` (STAGING, PostgREST + JWT, pravi OAuth token): 142/145, preskočena 1 (5 objava u 24 h za račun stariji od 7 dana — starost se REST-om ne da postaviti). Test OSTAJE CRVEN dok se `supabase/m2-objave.sql` ne popravi:
-  - `//host` i `\\host` u `href` prolaze kao da nisu poveznica (`ima_poveznice=false`), pa ih novi račun objavljuje, a `safeUrl` ih crta kao vanjsku vezu.
-  - tek stvoren materijal (`payload {}`) dobiva `sadrzaj_neispravan` umjesto `objava_prazna`.
-- Opažanja (test ih ne ruši): uklonjeni materijal autor odmah objavi ponovno · `povuci_objavu` nad uklonjenom briše `payload` (dokaz moderacije) · brane `53400` izlaze kao HTTP 500.
-- `mcp:brava` pada na jednoj tvrdnji (inventar): funkcije mreže još nisu razvrstane u `scripts/mcp-brava-check.js`; ostalih 80 prolazi.
-- Obrnute provjere (u skripti, baza netaknuta): običan token na mjestu AI-tokena → grupa 11 pada 9/9; krivi očekivani SQLSTATE → pada ta tvrdnja. Nad SQL-om obrnute provjere nema (nema DDL puta).
+- `npm run test:mreza-objava` (STAGING, PostgREST + Storage + JWT, pravi OAuth token): 228/228, preskočena 1 (5 objava u 24 h za račun stariji od 7 dana — starost se REST-om ne da postaviti).
+- Što je test našao i što je popravljeno u `supabase/m2-objave.sql` (STAGING; PROD čeka OK): `//host` i `\\host` prolazili su kao da nisu poveznica · tek stvoren materijal dobivao je `sadrzaj_neispravan` umjesto `objava_prazna` · uklonjeni materijal mogao se odmah objaviti ponovno (`objava_uklonjena`) · `povuci_objavu` brisao je sadržaj uklonjene (sada radi samo nad živom).
+- 2/2 slike: bez kopije — `node-images` ostaje privatan, politika „node-images ziva objava read" pušta čitanje objekata koje nosi živa objava (`community_post_images`), samo iz autorovog prefiksa, najviše 40.
+- **Otvoreno (odluka):** već izdan potpisani URL vrijedi i poslije povlačenja/uklanjanja, a rok bira onaj tko potpisuje (anon je izmjereno dobio 10 godina) — tvrdnja u zaglavlju SQL-a „gase pristup isti čas" vrijedi samo za nove potpise. Brisanje računa briše objekt pa potpis pada. Uz to: `list` nabraja sve objavljene slike; brisanje materijala ne povlači objavu; brane `53400` izlaze kao HTTP 500.
+- `mcp:brava`: razvrstanih 16 funkcija mreže; 91 provjera, 56 zabrana s kontrolom, „brava drži".
+- Obrnute provjere (u skripti, baza netaknuta): običan token na mjestu AI-tokena → grupa 11 pada 9/9; krivi očekivani SQLSTATE → pada ta tvrdnja; potpisivanje neobjavljene slike umjesto objavljene → padaju 4 tvrdnje čitanja. Nad SQL-om obrnute provjere nema (nema DDL puta).
 
 ---
 
