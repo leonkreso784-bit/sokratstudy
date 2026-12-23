@@ -75,10 +75,10 @@ brojku koja je treba.
   dalje uređuje svoj materijal privatno, a novu verziju objavi izričito. Moderacija tako gleda točno ono što je javno.
 - **Zajednica = predmet iz kataloga** (`subject_id` iz `data/catalog.js`), bira se pri objavi. Polica ostaje
   slobodna (ADR-024/025): veza s katalogom živi na objavi, ne na materijalu. Materijal bez predmeta u katalogu → §7.
-- **Slike se NE kopiraju** (odluka 23.12., obara prvotni plan s javnim bucketom): `node-images` ostaje privatan, a
-  jedna politika pušta potpisani URL za slike koje nosi ŽIVA objava. Povlačenje i uklanjanje gase pristup isti čas,
-  brisanje računa ne treba novi bucket. Cijena: slika nije dio snimke, a njezina putanja nosi autorov `user_id` —
-  jedina iznimka od pravila iz §0 (obrazloženje u zaglavlju `supabase/m2-objave.sql`).
+- **Slike se KOPIRAJU** u javni bucket `post-images` pod ključem objave (Edge `objava-slike`, jedina sa
+  `service_role`-om); povlačenje, uklanjanje, nova verzija i brisanje računa šalju ključ u smeće koje funkcija briše.
+  ⚠️ Pokušaj bez kopije (čitanje privatne slike dok je objava živa) je **oboren mjerenjem 23.12.**: potpisani URL
+  si svatko izda na 10 godina i on preživi povlačenje i uklanjanje.
 - **Poveznice:** shema danas pušta vanjski `href`. U javnoj snimci se vanjska poveznica crta kao tekst, ne kao
   poveznica, dok M2 ne dobije popis dopuštenih domena.
 - **Brane u bazi:** 5 objava dnevno, novi račun 1 dnevno prvih 7 dana; 20 prijava dnevno; prijava vlastite objave odbijena.
@@ -89,7 +89,7 @@ brojku koja je treba.
 | cigla | što |
 |---|---|
 | 2/1 | SQL: `community_posts` (snimka, predmet, stanje), `reports`, RPC `objavi_materijal` · `povuci_objavu` · `zajednica_popis` · `objava_citaj` (anon smije) · `prijavi` + `test:mreza-objava` s obrnutom provjerom |
-| 2/2 | Slike objave: `community_post_images` + politika čitanja za živu objavu; samo autorove slike koje postoje, najviše 40 |
+| 2/2 | Slike objave: bucket `post-images`, Edge `objava-slike` (pripremi · počisti), jednokratan ključ po korisniku, najviše 40 slika, `delete-account` |
 | 2/3 | Paket `mreza`: ruta `#/zajednica/<predmet>` (popis) i `#/zajednica/<predmet>/<objava>`; učenje tuđe snimke kroz postojeće modove (danas `loadNodeContent` pretpostavlja vlasnika) |
 | 2/4 | „Objavi u zajednicu" na polici i u Studiju: izbor predmeta, pregled što postaje javno, potvrda autorstva |
 | 2/5 | Prijava (razlog iz popisa) + red prijava za administratora (`editor.html?view=admin`), uklanjanje s obrazloženjem, `admin_*` RPC-ovi |
