@@ -122,6 +122,9 @@
       stanje.hidden = true;
       posalji({ p_id: id, p_razlog: izbor.value, p_napomena: napomena.value.trim() || null }).then(function (d) {
         forma.hidden = true;
+        if (!(d && d.nova === false)) {
+          try { if (window.SokratMetrika) window.SokratMetrika.dogadaj('mreza_prijava', { razlog: izbor.value }); } catch (e2) { /* mjerenje nikad ne smeta */ }
+        }
         javi(d && d.nova === false ? 'mreza.prijava.already' : 'mreza.prijava.sent', false);
         x.focus();
       }, function (err) {

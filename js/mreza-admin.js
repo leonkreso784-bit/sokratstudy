@@ -158,12 +158,7 @@
     var okvir = el('div', 'mreza-zabrana');
     okvir.hidden = true;
     var polja = el('div', 'admin-pickers');
-    var dani = el('input');
-    dani.type = 'number';
-    dani.min = '0';
-    dani.max = '365';
-    dani.step = '1';
-    dani.inputMode = 'numeric';
+    var dani = poljeDana();
     var razlog = el('textarea');
     razlog.rows = 2;
     razlog.maxLength = 500;
@@ -172,16 +167,7 @@
     okvir.appendChild(polja);
     var w = el('div', 'admin-pickers');
     w.appendChild(gumb('primary mreza-zabrani', t('mreza.admin.banApply'), function () {
-      var n = dani.value.trim() === '' ? NaN : Number(dani.value);
-      var r = razlog.value.trim();
-      if (!Number.isInteger(n) || n < 0 || n > 365) { javi(t('mreza.admin.errDani')); dani.focus(); return; }
-      if (r.length < 10 || r.length > 500) { javi(t('mreza.admin.errRazlog')); razlog.focus(); return; }
-      radnja(li, {
-        message: uvrsti(n === 0 ? 'mreza.admin.confirmUnban' : 'mreza.admin.confirmBan', { a: autor, n: n }),
-        confirmText: t('mreza.admin.banApply'), danger: n > 0
-      }, 'admin_zabrani_objave', { p_handle: autor, p_dana: n, p_razlog: r }, function () {
-        javi(t(n === 0 ? 'mreza.admin.unbanned' : 'mreza.admin.banned'));
-      });
+      zabrani(li, autor, dani, razlog);
     }));
     okvir.appendChild(w);
     var sklopka = gumb('secondary mreza-zabrana-otvori', t('mreza.admin.ban'), function () {
@@ -191,6 +177,62 @@
     sklopka.setAttribute('aria-expanded', 'false');
     radnje.appendChild(sklopka);
     tijelo.appendChild(okvir);
+  }
+
+  /** Zabrana po nadimku: ukidanje mora biti moguće i kad autor više nema otvorenu prijavu. */
+  function zabranaPoNadimku() {
+    var okvir = el('form', 'mreza-zabrana-nadimak');
+    okvir.noValidate = true;
+    okvir.appendChild(el('h3', 'admin-card-q', t('mreza.admin.banByName')));
+    var polja = el('div', 'admin-pickers');
+    var nadimak = el('input');
+    nadimak.type = 'text';
+    nadimak.autocomplete = 'off';
+    nadimak.autocapitalize = 'none';
+    var dani = poljeDana();
+    var razlog = el('textarea');
+    razlog.rows = 2;
+    razlog.maxLength = 500;
+    polja.appendChild(polje(t('mreza.admin.banHandle'), nadimak));
+    polja.appendChild(polje(t('mreza.admin.banDays'), dani));
+    polja.appendChild(polje(t('mreza.admin.banReason'), razlog));
+    okvir.appendChild(polja);
+    var w = el('div', 'admin-pickers');
+    var salji = gumb('primary mreza-zabrani-nadimak', t('mreza.admin.banApply'));
+    salji.type = 'submit';
+    w.appendChild(salji);
+    okvir.appendChild(w);
+    okvir.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var a = nadimak.value.trim();
+      if (!a) { javi(t('mreza.admin.errNadimakPrazan')); nadimak.focus(); return; }
+      zabrani(okvir, a, dani, razlog);
+    });
+    return okvir;
+  }
+
+  function poljeDana() {
+    var dani = el('input');
+    dani.type = 'number';
+    dani.min = '0';
+    dani.max = '365';
+    dani.step = '1';
+    dani.inputMode = 'numeric';
+    return dani;
+  }
+
+  /** Jedan put za oba obrasca: provjera dana i razloga, potvrda, RPC. */
+  function zabrani(red, autor, dani, razlog) {
+    var n = dani.value.trim() === '' ? NaN : Number(dani.value);
+    var r = razlog.value.trim();
+    if (!Number.isInteger(n) || n < 0 || n > 365) { javi(t('mreza.admin.errDani')); dani.focus(); return; }
+    if (r.length < 10 || r.length > 500) { javi(t('mreza.admin.errRazlog')); razlog.focus(); return; }
+    radnja(red, {
+      message: uvrsti(n === 0 ? 'mreza.admin.confirmUnban' : 'mreza.admin.confirmBan', { a: autor, n: n }),
+      confirmText: t('mreza.admin.banApply'), danger: n > 0
+    }, 'admin_zabrani_objave', { p_handle: autor, p_dana: n, p_razlog: r }, function () {
+      javi(t(n === 0 ? 'mreza.admin.unbanned' : 'mreza.admin.banned'));
+    });
   }
 
   function ljuska() {
@@ -210,11 +252,13 @@
       var k = ljuska();
       if (!Array.isArray(popis) || !popis.length) {
         k.appendChild(el('p', 'profile-meta mreza-prazno', t('mreza.admin.empty')));
+        k.appendChild(zabranaPoNadimku());
         return;
       }
       var ul = el('ul', 'admin-card-list');
       popis.forEach(function (p) { ul.appendChild(redak(p)); });   // poredak (po broju prijava) daje baza
       k.appendChild(ul);
+      k.appendChild(zabranaPoNadimku());
     }, function (e) {
       if (moj !== zahtjev) return;
       var k = ljuska();

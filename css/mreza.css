@@ -15,6 +15,12 @@
 .mreza-dijalog .admin-edit__actions { flex-wrap: wrap; }
 .mreza-dijalog__ime, .mreza-moje .admin-card-body { overflow-wrap: anywhere; }
 .mreza-dijalog .mreza-nadimak { margin-bottom: 0.9rem; }
+.mreza-pregled .admin-edit__note { margin: 0; overflow-wrap: anywhere; }
+.mreza-potvrda { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 0.9rem; font-size: 0.9rem; color: var(--color-ink-1); }
+.mreza-potvrda a { color: var(--color-brand-500); }
+.mreza-potvrda input { flex-shrink: 0; width: 1.25rem; height: 1.25rem; accent-color: var(--color-brand-500); }
+.mreza-dijalog .cta-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.mreza-zabrana-nadimak { margin-top: 24px; }
 /* `.cta-button` i kartica imaju vlastiti `display`, koji bi pregazio `[hidden]`. */
 .mreza-dijalog .mreza-nadimak[hidden], .mreza-moje[hidden] { display: none; }
 .mreza-moje .admin-card { flex-wrap: wrap; }

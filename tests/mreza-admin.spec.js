@@ -184,6 +184,66 @@ test.describe('admin: red prijava', () => {
     await expect(redovi(page)).toHaveCount(1);
   });
 
+  test('obrazac po nadimku: postavi, ukini, neispravan unos; postoji i s praznim redom', async ({ page }) => {
+    const st = await otvori(page, {
+      red: [],
+      odgovor: (ime, args) => (ime === 'admin_zabrani_objave' && args.p_handle === 'nitko'
+        ? { status: 400, tijelo: { code: 'P0001', message: 'korisnik_nema' } } : null)
+    });
+    const f = page.locator('#adminPrijave .mreza-zabrana-nadimak');
+    const [nadimak, dani] = [f.locator('input').nth(0), f.locator('input').nth(1)];
+    const razlog = f.locator('textarea');
+    const primijeni = f.locator('.mreza-zabrani-nadimak');
+    await primijeni.click();
+    await expect(toast(page)).toHaveText('Upiši nadimak.');
+    await nadimak.fill('  marko  ');
+    await razlog.fill('Ponovljeno objavljivanje spama');
+    for (const losi of ['', '366', '-1', '1.5']) {
+      await dani.fill(losi);
+      await primijeni.click();
+      await expect(toast(page)).toHaveText('Broj dana mora biti cijeli broj od 0 do 365.');
+    }
+    await dani.fill('7');
+    await razlog.fill('kratko');
+    await primijeni.click();
+    await expect(toast(page)).toHaveText('Obrazloženje mora imati od 10 do 500 znakova.');
+    expect(zvano(st, 'admin_zabrani_objave')).toEqual([]);
+
+    await razlog.fill('Ponovljeno objavljivanje spama');
+    await primijeni.click();
+    await expect(page.locator('#confirmDialog .sokrat-confirm__msg')).toHaveText('Zabraniti korisniku marko objavljivanje na 7 dana?');
+    await odustani(page);
+    await expect(primijeni).toBeEnabled();
+    expect(zvano(st, 'admin_zabrani_objave')).toEqual([]);
+    await primijeni.click();
+    await potvrdi(page);
+    await expect(toast(page)).toHaveText('Zabrana je spremljena.');
+
+    await nadimak.fill('marko');
+    await dani.fill('0');
+    await razlog.fill('Pogreška pri zabrani');
+    await primijeni.click();
+    await expect(page.locator('#confirmDialog .sokrat-confirm__msg')).toHaveText('Ukinuti zabranu objavljivanja korisniku marko?');
+    await potvrdi(page);
+    await expect(toast(page)).toHaveText('Zabrana je ukinuta.');
+
+    await nadimak.fill('nitko');
+    await dani.fill('3');
+    await razlog.fill('Pogreška pri zabrani');
+    await primijeni.click();
+    await potvrdi(page);
+    await expect(toast(page)).toHaveText('Nema korisnika s tim nadimkom.');
+    await expect(nadimak).toHaveValue('nitko');
+    expect(zvano(st, 'admin_zabrani_objave').map((p) => p.args)).toEqual([
+      { p_handle: 'marko', p_dana: 7, p_razlog: 'Ponovljeno objavljivanje spama' },
+      { p_handle: 'marko', p_dana: 0, p_razlog: 'Pogreška pri zabrani' },
+      { p_handle: 'nitko', p_dana: 3, p_razlog: 'Pogreška pri zabrani' }
+    ]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    expect(await f.evaluate((e) => e.getBoundingClientRect().right <= 320 && e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+    expect(st.errors).toEqual([]);
+  });
+
   test('320 px: red i obrazac zabrane ne šire stranicu', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await otvori(page, { red: [prijava(ID, { naslov: 'a'.repeat(120), napomene: ['b'.repeat(300)] })] });

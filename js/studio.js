@@ -130,6 +130,8 @@ const SokratStudio = (function () {
       '  <button class="st-iconbtn st-treetoggle" id="stTreeToggle" aria-expanded="false" aria-controls="stTreeAside"' +
       ' title="' + esc(t('studio.structure', 'Struktura')) + '" aria-label="' + esc(t('studio.structure', 'Struktura')) + '">🗂️</button>') +
       '  <div class="st-spacer"></div>' +
+      // MREŽA 2/4: samo za osobni materijal; dijalog je onaj s police (`SokratObjave`).
+      '  <button class="st-btn ghost" id="stObjavi" hidden><i class="fas fa-users"></i> <span id="stObjaviTekst"></span></button>' +
       '  <button class="st-btn ghost" id="stEdit" hidden><i class="fas fa-pen"></i> ' + esc(t('studio.edit', 'Uredi')) + '</button>' +
       '  <span class="st-chip" id="stDraftChip">—</span>' +
       '  <button class="st-btn ghost" id="stDiscard" hidden>' + esc(t('admin.discard', 'Odbaci')) + '</button>' +
@@ -145,7 +147,7 @@ const SokratStudio = (function () {
         ? '<h3>📁 ' + esc(t('studio.myMaterials', 'Moji materijali')) + '</h3>' +
           '<div class="st-nodecard"><div class="st-nodeicon">📘</div>' +
           '<div class="st-nodename">' + esc(_node.name) + '</div>' +
-          '<p class="st-hint">' + esc(t('studio.nodeHint', 'Osobni materijal — vidiš ga samo ti.')) + '</p></div>'
+          '<p class="st-hint">' + esc(t('studio.nodeHint', 'Osobni materijal — vidiš ga samo ti dok ga sam ne objaviš u zajednicu.')) + '</p></div>'
         : '<button class="st-newscript" id="stNewScript">＋ ' + esc(t('studio.newScript', 'Nova skripta')) + '</button>' +
           '<h3>🗂️ ' + esc(t('studio.structure', 'Struktura')) + '</h3>' +
           '<div id="stTree">' + buildTree() + '</div>') +
@@ -177,6 +179,7 @@ const SokratStudio = (function () {
     var newScript = byId('stNewScript');
     if (newScript) newScript.addEventListener('click', function () { toast(t('studio.wizardSoon', 'Čarobnjak „Nova skripta" stiže u kasnijoj cigli.')); });
     byId('stEdit').addEventListener('click', enterEdit);
+    byId('stObjavi').addEventListener('click', objaviUZajednicu);
     byId('stPublish').addEventListener('click', publish);
     byId('stDiscard').addEventListener('click', discard);
 
@@ -921,6 +924,19 @@ const SokratStudio = (function () {
     }
     renderCanvas();
     refreshTopbar();
+    // Gumb zajednice se nudi tek kad se zna da baza ima objave (i je li materijal već javan).
+    if (window.SokratObjave) window.SokratObjave.osvjezi().then(refreshTopbar);
+  }
+
+  /** Objavljuje se ono što je U BAZI — s nespremljenim nacrtom bi izašla stara verzija. */
+  function objaviUZajednicu() {
+    if (!_node || !window.SokratObjave) return;
+    var d = currentDraft();
+    if (d && d.dirty) {
+      toast(t('mreza.objavi.nacrt', 'Imaš nespremljene izmjene. Prvo ih spremi gumbom „Objavi" (ili ih odbaci), pa objavi u zajednicu.'));
+      return;
+    }
+    window.SokratObjave.izStudija(_node.id, _node.name);
   }
 
   function currentDraft() {
@@ -940,6 +956,13 @@ const SokratStudio = (function () {
     if (editBtn) editBtn.hidden = !(canEdit && !isEd);
     if (pub) pub.hidden = !isEd;
     if (dis) dis.hidden = !isEd;
+    var zaj = byId('stObjavi');
+    if (zaj) {
+      var O = window.SokratObjave;
+      zaj.hidden = !(_node && _data && O && O.dostupno());
+      var ziva = !zaj.hidden && O.zivaZa(_node.id);
+      byId('stObjaviTekst').textContent = ziva ? t('mreza.objavi.novaVerzija', 'Objavi novu verziju') : t('mreza.objavi.akcija', 'Objavi u zajednicu');
+    }
 
     // #7: inspektor je mode-svjestan → osvježi ga SAMO kad se edit-stanje promijeni (ne na svaku op).
     var insp = byId('stInspector');

@@ -1388,14 +1388,14 @@
                  `closest('.profile-card')` da sakrije karticu kad graditelj nije dostupan, a i izgled
                  ostaje bajt-identičan onome iz profila (C0 ne redizajnira ništa). -->
             <div class="profile-card profile-card--wide" id="materialsCard">
-                <p class="profile-meta" data-i18n="materials.desc">Build your own study material — organise it in folders however you like. Private to you.</p>
+                <p class="profile-meta" data-i18n="materials.desc">Build your own study material — organise it in folders however you like. Private until you publish it to the community yourself.</p>
                 <div class="mm" id="myMaterials"></div>
             </div>
             <!-- Neprijavljen posjetitelj: NIKAD prazna stranica. Ovo je jedini razlog zašto ulaz smije
                  stajati u navigaciji i prije prijave — put do vlastitog materijala mora biti vidljiv (ADR-029). -->
             <div class="profile-card profile-card--wide" id="materialsSignedOut" hidden>
                 <h3 class="profile-card-title"><i class="fas fa-folder-tree"></i> <span data-i18n="materials.signedOutTitle">Build your own study material</span></h3>
-                <p class="profile-meta" data-i18n="materials.signedOutDesc">Your own cards, quizzes and notes — organised however you like, private to you, and synced across your devices. You need an account to start.</p>
+                <p class="profile-meta" data-i18n="materials.signedOutDesc">Your own cards, quizzes and notes — organised however you like, private until you publish them yourself, and synced across your devices. You need an account to start.</p>
                 <div class="profile-actions">
                     <!-- NAMJERNO bez klase `auth-entry`: taj obrazac prepisuje `aria-label` na „Sign in",
                          pa se pristupačno ime ne bi poklapalo s vidljivim tekstom (axe „label-in-name").
