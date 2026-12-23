@@ -294,8 +294,9 @@
     var o = v.objava;
     if (v.tip === 'objava' && o) root.appendChild(glava(o.naslov, potpis(o)));
     else if (v.sub) root.appendChild(glava(v.sub.name, t('mreza.kicker')));
-    else root.appendChild(glava(t('mreza.title')));
+    else root.appendChild(glava(t('mreza.title'), v.tip === 'sve' ? t('mreza.pick') : null));
     if (v.tip === 'popis') crtajPopis(main, v);
+    else if (v.tip === 'sve') crtajSve(main);
     else if (v.tip === 'objava') crtajObjavu(main, v);
     else main.appendChild(porukaGreske(v.greska));
     root.appendChild(main);
@@ -351,6 +352,7 @@
     var sub = SokratCatalog.getSubject(predmet) || null;
     // Ručna izmjena adrese okine i `popstate` i `hashchange` → isti ekran dvaput dok prvi još učitava.
     if (pogled && pogled.ucitava && pogled.predmet === predmet && (pogled.id || '') === id.toLowerCase()) { crtaj(); return; }
+    if (!predmet) { pogled = { tip: 'sve' }; crtaj(); return; }   // `#/zajednica` — popis zajednica, bez mreže
     if (!sub) { pogled = { tip: 'greska', greska: 'nemaPredmeta' }; crtaj(); return; }
     if (id) {
       if (!UUID.test(id)) { pogled = { tip: 'greska', greska: 'nemaObjave', sub: sub }; crtaj(); return; }
@@ -360,6 +362,25 @@
     }
     pogled = { tip: 'popis', predmet: predmet, sub: sub, stavke: [], od: 0, ima: false, ucitava: false, greska: null };
     ucitajStranicu(pogled);
+  }
+
+  // ── popis zajednica `#/zajednica` (2/6): zajednica = predmet kataloga, grupirano po smjerovima ──
+  function crtajSve(main) {
+    SokratCatalog.faculties().forEach(function (f) {
+      SokratCatalog.programsOf(f.id).forEach(function (p) {
+        var predmeti = SokratCatalog.subjectsOf(p.id).slice().sort(function (a, b) {
+          return (a.year - b.year) || (a.semester - b.semester);
+        });
+        if (!predmeti.length) return;
+        main.appendChild(el('h2', BROWSE_SECTION_TITLE + ' mreza-smjer', [f.shortName || f.name, p.name].join(' · ')));
+        var popis = el('div', 'mreza-popis');
+        predmeti.forEach(function (s) {
+          popis.appendChild(redak(routeFor('zajednica', { predmet: s.id }), s.icon || 'fa-book', s.name,
+            [_yearFmt('year.name', s.year)], function () { navigateTo('zajednica', { predmet: s.id }); }));
+        });
+        main.appendChild(popis);
+      });
+    });
   }
 
   if (typeof document !== 'undefined' && document.addEventListener) {

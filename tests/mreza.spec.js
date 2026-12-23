@@ -290,3 +290,65 @@ test.describe('objava i učenje iz snimke', () => {
     expect(n).toEqual([6, 2, 6]);
   });
 });
+
+// ── MREŽA 2/6: treće odredište, popis zajednica, kartica na predmetu (gost) ──────────────────
+test.describe('ulazi u zajednicu', () => {
+  test('odredište u traci → popis predmeta iz kataloga, bez poziva; redak vodi u zajednicu predmeta', async ({ page }) => {
+    const st = await pripremi(page, { popis: popisOd([]) });
+    await expect(page.locator('.topbar #topbarCommunity')).toHaveCount(1);
+    await expect(page.locator('#topbarCommunity')).toHaveAccessibleName('Zajednica');
+    await page.locator('#topbarCommunity').click();
+    await expect(page).toHaveURL(/#\/zajednica$/);
+    await expect(page.locator('#zajednica-page h1')).toHaveText('Zajednica');
+    await expect(page.locator('#crumbs .crumb')).toHaveText(['Zajednica']);
+    expect(await page.title()).toBe('Zajednica — Sokrat Study');
+    // svaki predmet svakog smjera, grupirano po smjeru
+    const ocekivano = await page.evaluate(() => {
+      const redci = [];
+      let smjerova = 0;
+      SokratCatalog.faculties().forEach((f) => SokratCatalog.programsOf(f.id).forEach((p) => {
+        const s = SokratCatalog.subjectsOf(p.id);
+        if (s.length) smjerova += 1;
+        s.forEach((x) => redci.push('#/zajednica/' + x.id));
+      }));
+      return { redci: redci.sort(), smjerova };
+    });
+    await expect(page.locator('#zajednica-page h2.mreza-smjer')).toHaveCount(ocekivano.smjerova);
+    expect((await page.locator('#zajednica-page a.lesson-card').evaluateAll((a) => a.map((x) => x.getAttribute('href')))).sort()).toEqual(ocekivano.redci);
+    expect(st.pozivi).toEqual([]);
+    const redak = page.locator('#zajednica-page a.lesson-card[href="#/zajednica/' + st.sid + '"]').first();
+    await redak.click();
+    await expect(page.locator('#zajednica-page h1')).toHaveText(st.ime);
+    await page.evaluate(() => goBack());
+    await expect(page.locator('#zajednica-page h1')).toHaveText('Zajednica');
+    expect(st.errors).toEqual([]);
+  });
+
+  test('hladan dolazak na `#/zajednica`', async ({ page }) => {
+    const st = await pripremi(page, { popis: popisOd([]) });
+    await page.goto('about:blank');
+    await page.goto('/#/zajednica');
+    await expect(page.locator('#zajednica-page a.lesson-card').first()).toBeVisible();
+    expect(st.errors).toEqual([]);
+  });
+
+  test('kartica „Zajednica" na stranici predmeta vodi na njegovu zajednicu', async ({ page }) => {
+    const st = await pripremi(page, { popis: popisOd([]) });
+    await idi(page, '#/subject/' + st.sid);
+    const k = page.locator('#zajednicaUlaz');
+    await expect(k).toBeVisible();
+    await expect(k).toContainText('Zajednica');
+    await expect(k).toHaveAttribute('href', '#/zajednica/' + st.sid);
+    await expect(page.locator('#lessonsGrid #zajednicaUlaz')).toHaveCount(0);
+    await k.click();
+    await expect(page.locator('#zajednica-page h1')).toHaveText(st.ime);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('dječje područje (škola) nema odredište zajednice', async ({ page }) => {
+    await pripremi(page, { popis: popisOd([]) });
+    await idi(page, '#/skola');
+    await expect(page.locator('body')).toHaveClass(/on-skola/);
+    await expect(page.locator('#topbarCommunity')).toBeHidden();
+  });
+});

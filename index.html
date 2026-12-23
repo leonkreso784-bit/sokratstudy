@@ -202,7 +202,8 @@
             <span class="logo-text">Sokrat Study</span>
         </a>
 
-        <!-- ⚠️ TRAKA IMA TOČNO DVA ODREDIŠTA: vlastito gradivo i profil. To je OKRENUTA
+        <!-- ⚠️ TRAKA IMA TOČNO TRI ODREDIŠTA: vlastito gradivo, zajednice i profil (treće je donio
+             ADR-052). Vlastito gradivo i profil su OKRENUTA
              odluka, ne previd — T2 je „Moje materijale" odavde maknuo Leonovim riječima
              (*„taj gumb je na landingu i na profilu i to je DOVOLJNO"*), a 2026-09-08 ih je
              isti Leon vratio: *„ovaj gumb počni učiti je najbeskorisnije smeće koje zauzima
@@ -237,6 +238,12 @@
                     aria-label="My materials" data-i18n-aria="lnav.materials">
                 <i class="fas fa-folder-tree" aria-hidden="true"></i>
                 <span class="topbar-btn-label" data-i18n="lnav.materials">My materials</span>
+            </button>
+            <!-- ADR-052: zajednice predmeta (`#/zajednica`) — treće i posljednje odredište. -->
+            <button type="button" class="topbar-btn" id="topbarCommunity"
+                    aria-label="Community" data-i18n-aria="topbar.community">
+                <i class="fas fa-users" aria-hidden="true"></i>
+                <span class="topbar-btn-label" data-i18n="topbar.community">Community</span>
             </button>
             <button type="button" class="topbar-btn auth-entry" id="authNavBtn" hidden>
                 <i class="fas fa-user" aria-hidden="true"></i>
@@ -653,6 +660,16 @@
             <div class="lessons-grid grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3" id="lessonsGrid">
                 <!-- Lessons will be rendered dynamically -->
             </div>
+            <!-- MREŽA 2/6: ulaz u zajednicu predmeta; adresu upisuje `renderLessonsPage`. Izvan rešetke
+                 lekcija namjerno — nije lekcija. -->
+            <a id="zajednicaUlaz" class="lesson-card zajednica-ulaz" href="#/zajednica" hidden>
+                <div class="lesson-number"><i class="fas fa-users" aria-hidden="true"></i></div>
+                <div class="lesson-info">
+                    <h3 data-i18n="topbar.community">Community</h3>
+                    <p data-i18n="lesson.communitySub">Materials other students published for this subject</p>
+                </div>
+                <i class="fas fa-chevron-right lesson-arrow" aria-hidden="true"></i>
+            </a>
         </main>
     </section>
 

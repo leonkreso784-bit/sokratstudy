@@ -83,7 +83,9 @@ const EKRANI = [
 const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'rokovi',
     'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija', 'skola:stupac', 'igra:ljestvica', 'igra:napredak',
     // MREŽA M2: popis zajednice i jedna objava (oba RPC-a PODMETNUTA — mjera ne dira bazu).
-    'zajednica', 'zajednica:objava'];
+    'zajednica', 'zajednica:objava',
+    // MREŽA 2/6: popis zajednica `#/zajednica` (bez mreže).
+    'zajednica:sve'];
 /** ⚠️ `progress` je dodan u C5a/4 (2026-08-30). Do tada je bio JEDINA C5a površina bez mjere
  *  na telefonu — a nije „samo još jedan tab": nosi jedini SVG koji se skalira (`.big-progress-circle`)
  *  i jedini popis koji crta JavaScript iz sadržaja (`.category-bar`, boja iz kataloga). */
@@ -259,6 +261,9 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
                 await page.waitForFunction((p) => browseState.level !== p, prije, { timeout: 5000 });
             } catch (e) { break; }
         }
+    } else if (ime === 'zajednica:sve') {
+        await page.evaluate(() => navigateTo('zajednica'));
+        await page.waitForSelector('#zajednicaRoot a.lesson-card', { timeout: 30000 });
     } else if (ime === 'zajednica' || ime === 'zajednica:objava') {
         const sid = await page.evaluate(() => (SOKRAT_CATALOG.subjects[0] || {}).id);
         const id = '11111111-1111-4111-8111-111111111111';

@@ -166,4 +166,12 @@ test.describe('a11y — 0 gateanih axe prekršaja (WCAG A/AA ∪ serious/critica
     await page.waitForTimeout(400);
     expect(await skeniraj(page, 'MATERIALS')).toEqual([]);
   });
+
+  // ADR-052: popis zajednica je treće odredište u traci.
+  test('popis zajednica', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'iPhone-SE-375', 'a11y se skenira na jednom viewportu');
+    await page.goto('/#/zajednica');
+    await page.waitForSelector('#zajednicaRoot a.lesson-card');
+    expect(await skeniraj(page, 'ZAJEDNICE')).toEqual([]);
+  });
 });
