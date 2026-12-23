@@ -81,7 +81,7 @@ async function pripremi(req: Request, url: string, anonKey: string, admin: Supab
       const { data: blob, error: e1 } = await admin.storage.from(IZVOR).download(stara);
       if (e1 || !blob) throw new Error('nema_slike');
       const { error: e2 } = await admin.storage.from(BUCKET_OBJAVA)
-        .upload(nova, blob, { contentType: MIME[ext], cacheControl: '300', upsert: false });
+        .upload(nova, blob, { contentType: MIME[ext], cacheControl: '60', upsert: false });
       if (e2) throw new Error('upload');
       slike[stara] = nova;
     }

@@ -276,7 +276,7 @@ async function slike(B, admin) {
   tvrdi(uspjeh(l) && !l.tekst.includes(S.k.id) && !l.tekst.includes('node-img:'), 'popis: nema user_id ni node-img:', opis(l));
   const g = await javno(meta);
   tvrdi(g.status === 200 && g.ista, 'javni URL anonu vraća iste bajtove kao izvornik', kratko(g));
-  console.log('     javni URL: cache-control=' + g.cache);
+  tvrdi(/max-age=60\b/.test(g.cache), 'javna slika: predmemorija najviše 60 s (obrisana slika ne živi dulje od minute)', g.cache);
   for (const [tko, tok] of [['anon', so.ANON], ['B', B.jwt]]) {
     const p = await potpisi(tok, put);
     const li = await listaj(tok, BUCKET, S.k.id + '/' + S.node);
