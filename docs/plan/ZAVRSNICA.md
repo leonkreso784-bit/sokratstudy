@@ -101,7 +101,7 @@ F3/3 editor (ključevi u rječnik, ne brisati pozive). **Izlaz:** `scripts/i18n-
 ### 6 · ČIŠĆENJE
 
 Bivši F4 bez promjene: F4/1 gradivo i vježbe · F4/2 Studio na telefonu · F4/3 gašenje starog CSS-a (uz brisanje
-sidebara, Leon 06.09.) · F4/4 568 × 320 u branu · F4/5 crveni `cascade.authed.spec.js`. **Izlaz:** `css:debt` = 0,
+sidebara, Leon 06.09. — sidebar obrisan 23.12.) · F4/4 568 × 320 u branu · F4/5 crveni `cascade.authed.spec.js`. **Izlaz:** `css:debt` = 0,
 `styles.bundle.css` ne postoji, `css:diff` nula razlika.
 
 ### 7 · RECEPTI
