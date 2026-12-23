@@ -16,7 +16,7 @@ Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-pla
 - Frontend: **statički, vanilla JS, BEZ build-koraka/frameworka** (biblioteke preko CDN-a/vendorane su OK). Hosting: **Vercel** (git push na `main` = produkcijski deploy; grane = preview).
 - Backend: **Supabase** (Postgres/Auth; projekt `naxjubnedhrbhsuasayu`) — čitanje/pisanje **direktno anon/user JWT + RLS, BEZ `/api`** (ADR-011).
   Privilegirano (`service_role`) → **SAMO Supabase Edge Functions** (ADR-016); `service_role` key SAMO u `.env` (gitignored). Publishable key u `js/auth.js` = javan po dizajnu.
-  **Edge Functions (`supabase/functions/`):** `delete-account` (GDPR brisanje; identitet ISKLJUČIVO iz JWT-a preko `getUser()` — `user_id` iz body-ja je eskalacija privilegija). Slike se brišu PRIJE korisnika iz **OBA** osobna bucketa (`PERSONAL_BUCKETS`; bucket izvan popisa = **javno siroče**, 13.09.); `lesson-images` se NIKAD ne dira. Javne slike objava (`post-images`) čisti POSLIJE brisanja korisnika. · `objava-slike` (MREŽA: kopija slika objave i čišćenje; `BACKEND.md`).
+  **Edge Functions (`supabase/functions/`):** `delete-account` (GDPR brisanje; identitet ISKLJUČIVO iz JWT-a preko `getUser()` — `user_id` iz body-ja je eskalacija privilegija). Slike se brišu PRIJE korisnika iz **OBA** osobna bucketa (`PERSONAL_BUCKETS`; bucket izvan popisa = **javno siroče**, 13.09.); `lesson-images` se NIKAD ne dira. I `post-images`. · `objava-slike`.
 
 ## Arhitektura (najvažnije)
 - **`data/catalog.js` = JEDINSTVENI IZVOR ISTINE** za predmete: `faculties → programs → (year, semester) → subjects → lessons`;
@@ -29,7 +29,7 @@ Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-pla
 - **Auth:** email+lozinka (`js/auth.js`, CDN supabase-js, tihi fallback) + **cloud-sync napretka** (`js/cloud-sync.js`, offline-first merge unija/max). Profil + GDPR na `#profile-page`.
 - **Editor/Admin CRUD (FUNKC. GOTOV):** `window.SokratAdmin` (`js/admin.js` jezgra + `js/admin-editors.js` modal-editori) + **Studio** (`#editor-page`, `js/studio.js`+`js/block-editor.js`+`js/block-editor-media.js`) + **jedan renderer** `js/blocks-renderer.js` (sigurnosna granica). Draft-mod: `window.SokratDraft` (`js/draft-store.js`) → editori pišu OPOVE (id-adresirano) → **jedini write-put = `publish_document` RPC** (SECURITY DEFINER, is_admin, base_version, atomično, `content_versions` audit). `is_admin()` RPC + `.admin-only` reveal.
 - **⚠️ GOTCHA:** `SokratAuth`/`SokratCatalog` su top-level `const` (leksički globali) → referenciraj **GOLO** (`typeof X !== 'undefined'`), NE `window.X`; `SokratContent`/`SokratAdmin`/`AppState` JESU na window. [[live-login-verifies-crud]]
-- **Učitavanje po ruti (2026-09-04):** `window.SokratLoad` (`js/loader.js`) — **imenovani paketi** (`study` · `blind-map` · `exercises` · `polica` · `materials` · `profile` · `sync` · `mreza` i ostali, popis u `js/loader.js`) stižu na SVOJ događaj, ne u markupu. ⚠️ **Novi mod = novi unos u paketu, ne novi `<script>` u `index.html`.** Token se čita iz `src` loadera (`bump` ne dira `js/**`); redoslijed u paketu je zajamčen (`async=false`) — KaTeX auto-render bez toga stiže prije `katex` i tiho pada. Brana: `tests/unit/loader-packages.test.js` (uklj. osnovicu **golih referenci preko granice paketa**).
+- **Učitavanje po ruti:** `window.SokratLoad` (`js/loader.js`) — **imenovani paketi** (`study` · `materials` · `mreza` …) stižu na SVOJ događaj. ⚠️ **Novi mod = novi unos u paketu, ne novi `<script>` u `index.html`.** Token se čita iz `src` loadera (`bump` ne dira `js/**`); redoslijed u paketu je zajamčen (`async=false`) — KaTeX auto-render bez toga stiže prije `katex` i tiho pada. Brana: `tests/unit/loader-packages.test.js` (i **gole reference preko paketa**).
 - **Service Worker:** `sw.js` (navigacija network-first + offline shell; asseti stale-while-revalidate; kill-switch `__swKill()`); `SW_VERSION` bumpa `npm run bump`.
 - **i18n:** `js/i18n.js` = HR/EN, gumb=izbornik; bez izbora: uređaj hr→hr, inače en; IT/DE beta: lijeni `js/i18n-it|de.js`, samo na izbor (ADR-050).
 - **Monitoring:** GA4 (`G-ME0V58NJ1Z`) + Sentry — oboje **consent-gated**; GA ponašanje mijenjati SAMO u `js/consent.js`. [[google-analytics-consent]]
@@ -143,7 +143,7 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 OBAVEZNO re-export**, inače CI drift-gate pada; vježbe se **ne** exportaju ·
 `npm run scaffold -- <id> "<Naziv>" <god> <sem>` · `node scripts/pdf-text.js "<pdf>"` ·
 `node scripts/seed-staging.js [id]` (STAGING-only guard) ·
-`npm run mreza:zajednice` (predmeti kataloga → `community_subjects`; ponoviti za svaki nov predmet) · `npm run test:mreza-objava` (STAGING) ·
+`mreza:zajednice` · `test:mreza-objava` ·
 generator predmeta: `docs/workflow/CONTENT_GENERATOR.md`.
 
 **Analiza rada:** `RAD.xlsx` se puni **automatski svaki dan 23:45** (`scripts/rad-dnevno.ps1`, Task Scheduler; commit na grani, nikad push). Ručno: `python scripts/rad-xlsx.py`.
