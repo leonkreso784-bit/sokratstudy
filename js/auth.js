@@ -780,6 +780,13 @@ const SokratAuth = (function () {
         if (error) setStatus(authError(error), true);
     }
 
+    // Potvrdni ili reset mail je na putu: zatvaranje prozora sad NIJE odustajanje od prijave
+    // (`js/connect-ai.js` po ovome čuva nastavak na korake).
+    function oznaciCekaMail() {
+        const m = document.getElementById('authModal');
+        if (m) m.setAttribute('data-ceka-mail', '1');
+    }
+
     async function handleSignIn(e) {
         e.preventDefault();
         if (!client) return;
@@ -788,7 +795,10 @@ const SokratAuth = (function () {
         if (!email || !password) return;
         setStatus(at('auth.st.signingIn', 'Signing in…'));
         const { error } = await client.auth.signInWithPassword({ email: email, password: password });
-        if (error) setStatus(authError(error), true);
+        if (error) {
+            if (error.code === 'email_not_confirmed') oznaciCekaMail();
+            setStatus(authError(error), true);
+        }
         // Uspjeh: onAuthStateChange zatvara modal i javlja toast.
     }
 
@@ -840,6 +850,7 @@ const SokratAuth = (function () {
             return;
         }
         if (data && data.session) return; // potvrda isključena → odmah prijavljen (onAuthStateChange)
+        oznaciCekaMail();
         setStatus(at('auth.st.created', 'Account created! Check your inbox and click the confirmation link, then sign in.'));
     }
 
@@ -855,6 +866,7 @@ const SokratAuth = (function () {
         if (error) {
             setStatus(authError(error), true);
         } else {
+            oznaciCekaMail();
             setStatus(at('auth.st.resetSent', 'If an account exists for that email, a reset link is on its way — check your inbox.'));
         }
     }

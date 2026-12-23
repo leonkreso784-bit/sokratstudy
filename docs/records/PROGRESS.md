@@ -5,6 +5,34 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — MREŽA 1/2 dopuna: pristanci iz sheme `auth` (SQL)
+
+- `supabase/m1-ai-lijevak.sql` (STAGING; PROD čeka OK): `ai_lijevak_pristanci()` — samo brojevi (korisnika s pristankom, aktivnim, po AI-ju prema adresi povratka klijenta, s pristankom i predanim nacrtom, zahtjevi po stanju). `SECURITY DEFINER`, `search_path = ''`, EXECUTE samo `service_role`. Izuzima administratore, početne igrače i ispitne račune.
+- `npm run ai:lijevak` je zove GET-om (ostaje read-only) i pri svakom pokretanju provjeri da je anon NE smije zvati (staging: 401). STAGING danas: 1 od 6 pravih računa ima pristanak; Auth čuva stare zahtjeve samo djelomično (`zahtjevi_od`), pa „odbijeno/isteklo" nije povijest.
+- „Prvi materijal kroz AI" ne traži novu oznaku: `node_drafts_predani` već veže nacrt i materijal (čisti se poslije 7 dana → donja granica).
+
+## 2026-12-23 — MREŽA 1/4: gumb „Dodaj u Claude"
+
+- `js/connect-ai.js`: na kartici Claude glavni gumb vodi na Claudeovu poveznicu koja otvori „Add custom connector" s već upisanim imenom (`Sokrat Study`) i adresom; koraci s tri duga na tri kratka. Adresa za kopiranje i ručni put ostaju kao rezerva. ChatGPT ostaje ručan (takve poveznice nema). Ista poveznica u `ai.html`.
+- ⚠️ Poveznica je iz službene dokumentacije (claude.com/docs/connectors/building/directory-vs-custom, 23.12.), **nije isprobana na živom računu**: preglednik pod našom kontrolom ne smije u Claudeove postavke, a Leonov račun već ima konektor. Treba je kliknuti netko čiji Claude Sokrat još nema.
+- Unit: točan oblik poveznice, kodiranje adrese s `&`, ChatGPT je nema. `landing.spec`: gumb nosi poveznicu, kopiranje ostaje.
+
+## 2026-12-23 — MREŽA 1/1: javne upute za AI konektor i istina na naslovnici
+
+- Sadržaj grane `feat/imenik` (`0c7a8fec`) prenesen ručno: `ai.html` (HR/EN), privatnost §8 (Djeca → 9 i 9a, Izmjene → 10, Kontakt → 11), FAQ kartica, `docs/workflow/CLAUDE_IMENIK.md`, brane za novu stranicu.
+- Tvrdnje provjerene prema kodu i ispravljene: token prijave AI aplikacije nosi e-adresu i podatke računa (grana je pisala da AI do njih ne dolazi); nacrti i pomoćni zapisi brišu se pri sljedećoj uporabi, ne sami (nema `pg_cron`-a za njih); Claude/ChatGPT paketi i trajanje zahtjeva nisu provjerljivi iz koda pa nisu navedeni kao činjenica.
+- Naslovnica: sekcija „uskoro / Tvoj AI će ti ga napisati" zamijenjena opisom onoga što konektor danas radi, s gumbom (isti prozor kao hero) i poveznicom na upute; prozor za spajanje dobio „Detaljne upute".
+- Dopuna (orkestrator): **stranica odobrenja kaže što AI aplikacija dobiva.** Izmjereno na STAGINGU pravim OAuth tokenom jednokratnog korisnika: token nosi `email` i `user_metadata`, a `/auth/v1/user` mu vrati cijeli korisnički objekt (uklj. `identities`). `oauth.scope` je dotad pisao samo „moći će vidjeti tvoje materijale" — sada: čitati, stvarati i mijenjati + e-adresa i osnovni podaci računa (HR/EN/IT/DE). `odobrenje.spec` ③ to tvrdi; 20/20 na dva profila.
+
+## 2026-12-23 — MREŽA 1/2 + 1/3: lijevak spajanja AI-ja i prijava prije uputa
+
+- **1/2:** `js/connect-ai.js` šalje `ai_upute_otvorene {odakle, prijavljen, ai?}`, `ai_adresa_kopirana {ai}`, `ai_otvoren {ai}` (bez pristanka tih). GA4: nov parametar `ai` (`odakle`/`prijavljen` postoje). `npm run ai:lijevak` = read-only brojke iz baze (staging po defaultu, `--produkcija` samo GET).
+- **Nije ugrađeno:** `ai_odobrenje_*` (`odobrenje.html` ne učitava GA — odluka), `ai_prvi_materijal` (klijent ne zna je li materijal od AI-ja). OAuth pristanci i ishodi traže SQL funkciju nad `auth` shemom.
+- **1/3:** odjavljen u prozoru „Spoji AI" prvo dobiva prijavu, poslije nje se prozor sam vrati na korake (i nakon Googleova redirecta, oznaka `sokrat-cai-nastavi`, 30 min). `odobrenje.js`: istek ima vlastitu poruku sa sljedećim korakom.
+- **Recenzija, popravljeno:** nastavak je trošila stara skrivena kartica umjesto one iz potvrdnog maila (sad samo vidljiva); `ai.html` je citirao staru poruku o isteku (vezano testom); „token is expired" više se ne čita kao istekao zahtjev.
+- Odustajanje od prijave briše oznaku nastavka, osim kad je mail poslan (`data-ceka-mail` u `js/auth.js`) ili je put Googleov redirect.
+- Natpis gumba je cijeli ključ `connectAi.addTo` (DE više nije „Hinzufügen zu Claude"); sekcija naslovnice javlja `odakle: 'naslovnica'`, hero `'hero'`.
+
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
 - Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).

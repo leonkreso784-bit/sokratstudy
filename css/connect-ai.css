@@ -89,6 +89,8 @@
     font-size: 0.84rem;
 }
 
+.cai__note a { color: inherit; text-decoration: underline; }
+
 .cai__actions {
     display: flex;
     flex-wrap: wrap;

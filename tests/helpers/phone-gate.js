@@ -137,7 +137,7 @@ const BEZ_IZREZA = {};
  * `odjava` se otvara BEZ tokena — tada stranica kaže da poveznica nije potpuna i ništa ne šalje
  * mreži. To je stanje u kojem je pravi posjetitelj najčešće i zatekne (istekao ili prepisan link).
  */
-const SAMOSTALNE = ['privacy', 'terms', 'faq', 'contact', 'odjava', 'predmeti', prviPredmet()];
+const SAMOSTALNE = ['privacy', 'terms', 'faq', 'contact', 'ai', 'odjava', 'predmeti', prviPredmet()];
 
 /**
  * Jedna GENERIRANA stranica predmeta (ADR-043), izvedena iz kataloga — ne zakucana.

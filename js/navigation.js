@@ -848,15 +848,30 @@ function initMaterialsEntries() {
         navigateTo('materials');
     });
 
-    // „Poveži AI" iz heroa: prozor s uputama (`SokratConnectAi`) stiže tek na klik, paket `connect`.
+    // „Poveži AI" na naslovnici (hero i sekcija „tvoj AI"): prozor s uputama (`SokratConnectAi`) stiže tek na klik, paket `connect`.
     document.addEventListener('click', function (e) {
-        if (!e.target.closest('[data-connect-ai]')) return;
+        const ulaz = e.target.closest('[data-connect-ai]');
+        if (!ulaz) return;
+        const odakle = ulaz.closest('.landing-mcp') ? 'naslovnica' : 'hero';
         e.preventDefault();
         if (typeof SokratLoad === 'undefined') return;
         SokratLoad.paket('connect').then(function () {
-            if (window.SokratConnectAi) window.SokratConnectAi.otvori();
+            if (window.SokratConnectAi) window.SokratConnectAi.otvori(undefined, odakle);
         }).catch(function () { /* mreža: klik se smije ponoviti — paket ne drži odbijeno obećanje */ });
     });
+
+    // MREŽA 1/3: prijava radi spajanja AI-ja može ići preko redirecta (Google) ili nove kartice
+    // (potvrdni mail) — ondje prozor još nije učitan, pa ga po oznaci dovlačimo ovdje.
+    if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) {
+        SokratAuth.onChange(function (user) {
+            let ceka = false;
+            try { ceka = !!localStorage.getItem('sokrat-cai-nastavi'); } catch (e) { /* private */ }
+            if (!user || !ceka || typeof SokratLoad === 'undefined') return;
+            SokratLoad.paket('connect').then(function () {
+                if (window.SokratConnectAi) window.SokratConnectAi.nastavi();
+            }).catch(function () { /* mreža: korisnik otvara prozor sam */ });
+        });
+    }
 
     const back = document.getElementById('backFromMaterials');
     if (back) {

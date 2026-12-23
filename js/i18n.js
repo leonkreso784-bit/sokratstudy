@@ -437,17 +437,15 @@
     'modes.quiz.d': { en: 'Multiple choice, scored, with the reason behind each answer.', hr: 'Višestruki izbor, s bodovima i obrazloženjem svakog odgovora.' },
     'modes.fill.d': { en: 'Type the missing term. Harder than recognising it in a list.', hr: 'Upiši pojam koji nedostaje. Teže nego prepoznati ga na popisu.' },
 
-    // ⑥ MCP — ⚠️ BUDUĆE VRIJEME NAMJERNO. MCP ne postoji (ADR-030 ②: pristup nije
-    // presuđen). Kad proradi: makni `mcp.soon`, prebaci u sadašnje vrijeme.
-    'mcp.soon': { en: 'Coming soon', hr: 'Uskoro' },
-    'mcp.title': { en: 'Your own AI will write it for you', hr: 'Tvoj AI će ti ga napisati' },
+    // ⑥ MCP — samo ono što konektor DANAS radi (supabase/functions/mcp/alati.ts).
+    'mcp.title': { en: 'Your AI writes it from your script', hr: 'Tvoj AI ga napiše iz tvoje skripte' },
     'mcp.sub': {
-      en: 'Connect the assistant you already use. It will read a chapter, build the material, and put it on your shelf — then check how you are doing and fix what you keep missing.',
-      hr: 'Spoji asistenta kojeg već koristiš. Pročitat će poglavlje, napraviti materijal i staviti ga na tvoju policu — pa provjeriti kako ti ide i popraviti ono što stalno griješiš.'
+      en: 'Connect Claude or ChatGPT and give it your script. It writes the explanation, flashcards, quiz and fill-ins, and puts the material on your shelf.',
+      hr: 'Spoji Claude ili ChatGPT i daj mu svoju skriptu. Napisat će objašnjenje, kartice, kviz i dopune i staviti materijal na tvoju policu.'
     },
     'mcp.note': {
-      en: 'It will work on your own material only. The catalog stays as it is.',
-      hr: 'Radit će samo na tvom gradivu. Katalog ostaje kakav jest.'
+      en: 'It works only with your own material. The catalog stays as it is.',
+      hr: 'Radi samo s tvojim gradivom. Katalog ostaje kakav jest.'
     },
     'facts.free.b': { en: 'Free', hr: 'Besplatno' },
     'facts.free.t': { en: ' and ad-free', hr: ' i bez reklama' },
@@ -732,7 +730,7 @@
     'oauth.account': { en: 'Your account', hr: 'Tvoj račun' },
     'oauth.switch': { en: 'Not you? Sign in with another account', hr: 'Nisi ti? Prijavi se drugim računom' },
     'oauth.switched': { en: 'Signed out. Sign in with the right account, then start connecting again in your AI app — this request belonged to the other account.', hr: 'Odjavljen si. Prijavi se pravim računom, pa ponovno pokreni spajanje u svojoj AI aplikaciji — ovaj zahtjev pripadao je drugom računu.' },
-    'oauth.scope': { en: 'It will be able to see your own study materials. It never sees other people\'s materials.', hr: 'Moći će vidjeti tvoje materijale za učenje. Tuđe materijale nikad ne vidi.' },
+    'oauth.scope': { en: 'It will be able to read, create and change your own study materials. It also receives your email address and basic account details. It never sees other people\'s materials.', hr: 'Moći će čitati, stvarati i mijenjati tvoje materijale za učenje. Dobiva i tvoju e-adresu i osnovne podatke računa. Tuđe materijale nikad ne vidi.' },
     'oauth.allow': { en: 'Allow', hr: 'Dopusti' },
     'oauth.deny': { en: 'Deny', hr: 'Odbij' },
     'oauth.signinLink': { en: 'Sign in to Sokrat Study', hr: 'Prijavi se u Sokrat Study' },
@@ -742,13 +740,15 @@
     'oauth.missing': { en: 'This link is incomplete — start connecting again from your AI app.', hr: 'Poveznica nije potpuna — pokreni povezivanje ponovno iz svoje AI aplikacije.' },
     'oauth.blocked': { en: 'This app is not one we recognise, so it cannot be connected.', hr: 'Ovu aplikaciju ne prepoznajemo, pa se ne može povezati.' },
     'oauth.noProject': { en: 'This page is running on localhost with no project selected, so it cannot connect anything. Set the staging override in this browser and reload.', hr: 'Ova stranica radi na localhostu bez odabranog projekta, pa ništa ne može povezati. Postavi prebacivanje na staging u ovom pregledniku i osvježi stranicu.' },
-    'oauth.error': { en: 'That did not work — please try again.', hr: 'Nije uspjelo — pokušaj ponovno.' },
+    'oauth.error': { en: 'That did not work. Reload the page; if it fails again, start connecting again in your AI.', hr: 'Nije uspjelo. Osvježi stranicu, a ako opet ne ide, ponovno pokreni spajanje u svom AI-ju.' },
+    'oauth.expired': { en: 'This request has expired. Go back to your AI and start connecting again (Connect).', hr: 'Zahtjev je istekao. Vrati se u svoj AI i ponovno pokreni spajanje (Connect).' },
     'oauth.done': { en: 'Connected — returning to your AI app…', hr: 'Povezano — vraćamo te u tvoju AI aplikaciju…' },
     'oauth.denied': { en: 'Not connected — returning to your AI app…', hr: 'Nije povezano — vraćamo te u tvoju AI aplikaciju…' },
     // F3/1: pravne stranice (contact/faq/privacy/terms) i odjava dijele zaglavlje — tekst TIJELA
     // pravnih stranica NIJE ovdje nego u jezičnim blokovima same stranice (`.jezik[lang]`).
     'legal.lang': { en: 'Language: English / Croatian / Italian / German', hr: 'Jezik: hrvatski / engleski / talijanski / njemački' },
     'legal.back': { en: '← Back to app', hr: '← Natrag u aplikaciju' },
+    'legal.title.ai': { en: 'Connect your AI — Sokrat Study', hr: 'Poveži svoj AI — Sokrat Study' },
     'legal.title.contact': { en: 'Contact — Sokrat Study', hr: 'Kontakt — Sokrat Study' },
     'legal.title.faq': { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' },
     'legal.title.privacy': { en: 'Privacy Policy — Sokrat Study', hr: 'Pravila privatnosti — Sokrat Study' },
@@ -974,11 +974,13 @@
     'connectAi.title': { en: 'Connect your AI', hr: 'Spoji svoj AI' },
     'connectAi.lead': { en: 'Add Sokrat to the AI you already use, once. Then ask it to build a study material from your notes — it lands on your shelf.', hr: 'Jednom dodaj Sokrat u AI koji već koristiš. Onda ga zamoli da od tvojih bilježaka napravi materijal — stići će ti na policu.' },
     // Put u Claudeu izmjeren 17.11. (Plugins → Add → Add custom connector → Continue → Add → Connect).
-    'connectAi.claude1': { en: 'Copy the address below and click Open Claude.', hr: 'Kopiraj adresu ispod i klikni Otvori Claude.' },
-    'connectAi.claude2': { en: 'Top right: Add → Add custom connector. Name it Sokrat, paste the address, then Continue → Add.', hr: 'Gore desno: Add → Add custom connector. Ime: Sokrat, zalijepi adresu, pa Continue → Add.' },
-    'connectAi.claude3': { en: 'Click Connect, then Allow on the Sokrat page.', hr: 'Klikni Connect, pa Dopusti na Sokratovoj stranici.' },
-    'connectAi.signinFirst': { en: 'Sign in to Sokrat first — then connecting takes one click.', hr: 'Prvo se prijavi u Sokrat — onda je spajanje jedan klik.' },
-    'connectAi.claudeNote': { en: 'Works on every Claude plan; the free plan allows one custom connector.', hr: 'Radi na svim Claude paketima; besplatni dopušta jedan vlastiti konektor.' },
+    'connectAi.claude1': { en: 'Click Add to Claude below. The form opens with the name and address already filled in.', hr: 'Klikni Dodaj u Claude ispod. Obrazac se otvori s već upisanim imenom i adresom.' },
+    'connectAi.claude2': { en: 'Confirm with Add, then click Connect.', hr: 'Potvrdi s Add, pa klikni Connect.' },
+    'connectAi.claude3': { en: 'On the Sokrat page click Allow.', hr: 'Na Sokratovoj stranici klikni Dopusti.' },
+    'connectAi.signinGate': { en: 'First sign in to Sokrat — your AI will ask for access to your account.', hr: 'Prvo se prijavi u Sokrat — tvoj AI će tražiti pristup tvom računu.' },
+    'connectAi.signin': { en: 'Sign in or register', hr: 'Prijavi se ili registriraj' },
+    'connectAi.claudeNote': { en: 'Form not filled in? Click Add → Add custom connector and paste the address above. The free Claude plan allows one custom connector.', hr: 'Obrazac nije ispunjen? Klikni Add → Add custom connector i zalijepi adresu odozgo. Besplatni Claude dopušta jedan vlastiti konektor.' },
+    'connectAi.addTo': { en: 'Add to {ai}', hr: 'Dodaj u {ai}' },
     'connectAi.gpt1': { en: 'In ChatGPT open Settings → Apps → Advanced settings and turn on Developer mode.', hr: 'U ChatGPT-u otvori Settings → Apps → Advanced settings i uključi Developer mode.' },
     'connectAi.gpt2': { en: 'Click Create app.', hr: 'Klikni Create app.' },
     'connectAi.gpt3': { en: 'Paste the address below, leave Authentication on OAuth and create the app.', hr: 'Zalijepi adresu ispod, Authentication ostavi na OAuth i napravi aplikaciju.' },
@@ -989,6 +991,7 @@
     'connectAi.copyManual': { en: 'Copy the selected address.', hr: 'Kopiraj označenu adresu.' },
     'connectAi.open': { en: 'Open', hr: 'Otvori' },
     'connectAi.close': { en: 'Close', hr: 'Zatvori' },
+    'connectAi.guide': { en: 'Detailed instructions', hr: 'Detaljne upute' },
     'connectAi.other': { en: 'Connect another AI', hr: 'Spoji drugi AI' },
     'studio.addSection': { en: 'New section', hr: 'Nova sekcija' },
     'studio.newSectionName': { en: 'New section', hr: 'Nova sekcija' },

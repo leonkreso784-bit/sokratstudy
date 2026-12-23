@@ -199,7 +199,7 @@ async function skolaStanje(page, stanje) {
     '/#/skola/4/matematika@sazetak', '/#/skola/4/matematika@teorija',
     // F1/5 (2026-09-06): pravne stranice imaju SVOJ CSS (`legal.css`, ne bundle) i od F1/5 sve teme.
     // Do tada ih nijedna živa brana nije mjerila — bile su jednobojne, pa se ništa nije imalo mjeriti.
-    '/contact.html', '/faq.html', '/privacy.html', '/terms.html'];
+    '/ai.html', '/contact.html', '/faq.html', '/privacy.html', '/terms.html'];
   const stranice = process.argv.length > 2 ? process.argv.slice(2) : ZADANO;
   const browser = await chromium.launch();
   const nalazi = new Map();
