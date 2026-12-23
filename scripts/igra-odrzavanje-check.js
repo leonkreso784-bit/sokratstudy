@@ -60,6 +60,10 @@ async function ukloniRezervacije() {
   for (const h of stvoreni.nadimci) await svc('/rest/v1/reserved_handles?handle=eq.' + h, { method: 'DELETE' }).catch(() => {});
 }
 
+async function ukloniZapise() {
+  for (const h of stvoreni.nadimci) await svc('/rest/v1/mod_actions?target_id=eq.' + h, { method: 'DELETE' }).catch(() => {});
+}
+
 async function glavno() {
   console.log('\n=== igra: održavanje i moderacija nadimka (STAGING) ===\n');
   const nadimak = 'ot' + crypto.randomBytes(5).toString('hex');   // 12 znakova, a-f0-9
@@ -102,12 +106,47 @@ async function glavno() {
   tvrdi(pb.status >= 400 && pb.tekst.includes('handle_reserved'), 'O4 B ne može postaviti očišćeni nadimak (handle_reserved)', pb.status + ' ' + pb.tekst);
   const cl2 = await rpc(admin, 'admin_clear_handle', { p_handle: nadimak });
   tvrdi(cl2.status === 200 && cl2.json && cl2.json.ok === true && cl2.json.uklonjeno === 0, 'O4 ponovljeno čišćenje je idempotentno (uklonjeno 0)', cl2.status + ' ' + cl2.tekst);
+
+  // ---- O5 zabrana novog nadimka poslije moderacije (g5c): bez nje uklanjanje traje dok se ne upiše sljedeće ime
+  const drugi = 'ou' + crypto.randomBytes(5).toString('hex');
+  const p5 = await rpc(A.jwt, 'set_profile_handle', { p_handle: drugi });
+  tvrdi(p5.status >= 400 && p5.tekst.includes('handle_cooldown'), 'O5 A ne može odmah uzeti DRUGI nadimak (handle_cooldown)', p5.status + ' ' + p5.tekst);
+  const red5 = await svc('/rest/v1/profile_identity?user_id=eq.' + A.id + '&select=handle,handle_blocked_until', { method: 'GET' });
+  const do5 = Array.isArray(red5.b) && red5.b[0] && red5.b[0].handle_blocked_until ? Date.parse(red5.b[0].handle_blocked_until) : NaN;
+  const dana = (do5 - Date.now()) / 86400000;
+  tvrdi(Array.isArray(red5.b) && red5.b.length === 1 && red5.b[0].handle === null && dana > 29.9 && dana < 30.1,
+    'O5 handle je i dalje null, zabrana traje 30 dana', JSON.stringify(red5.b));
+  // kontrola: B nije moderiran, pa smije postaviti nadimak — zabrana je po korisniku, ne opća
+  const drugiB = 'ov' + crypto.randomBytes(5).toString('hex');
+  const p5b = await rpc(B.jwt, 'set_profile_handle', { p_handle: drugiB });
+  tvrdi(p5b.status === 200 && p5b.json && p5b.json.handle === drugiB, 'O5 kontrola: nemoderirani B postavlja nadimak', p5b.status + ' ' + p5b.tekst);
+  // kontrola: kad zabrana istekne, A opet smije (rok pomaknut u prošlost servisnim ključem)
+  const pom = await svc('/rest/v1/profile_identity?user_id=eq.' + A.id, { method: 'PATCH', body: JSON.stringify({ handle_blocked_until: new Date(Date.now() - 60000).toISOString() }) });
+  tvrdi(pom.status >= 200 && pom.status < 300, 'O5 priprema: rok zabrane pomaknut u prošlost', String(pom.status) + ' ' + JSON.stringify(pom.b));
+  const p5c = await rpc(A.jwt, 'set_profile_handle', { p_handle: drugi });
+  tvrdi(p5c.status === 200 && p5c.json && p5c.json.handle === drugi, 'O5 poslije isteka zabrane A postavlja nadimak', p5c.status + ' ' + p5c.tekst);
+
+  // ---- O6 zapis moderacije (mod_actions): tko, kome, što — i klijent ga ne vidi
+  const zap = await svc('/rest/v1/mod_actions?target_id=eq.' + nadimak + '&select=action,actor_id,target_user,target_kind,detail&order=id.asc', { method: 'GET' });
+  const z = Array.isArray(zap.b) ? zap.b : [];
+  tvrdi(z.length === 2, 'O6 dva poziva čišćenja = dva zapisa', JSON.stringify(zap.b));
+  tvrdi(z[0] && z[0].action === 'handle_cleared' && z[0].target_kind === 'handle' && z[0].target_user === A.id && !!z[0].actor_id && z[0].actor_id !== A.id && z[0].detail && z[0].detail.uklonjeno === 1,
+    'O6 prvi zapis: handle_cleared, meta = A, izvršitelj = admin, uklonjeno 1', JSON.stringify(z[0]));
+  tvrdi(z[1] && z[1].target_user === null && z[1].detail && z[1].detail.uklonjeno === 0, 'O6 drugi zapis: nikome nije uklonjen (meta null, uklonjeno 0)', JSON.stringify(z[1]));
+  for (const [tko, tok] of [['anon', so.ANON], ['prijavljeni ne-admin', A.jwt], ['admin', admin]]) {
+    const c = await so.http('/rest/v1/mod_actions?select=id&limit=1', { headers: { apikey: so.ANON, Authorization: 'Bearer ' + tok } });
+    const ct = await c.text();
+    tvrdi(c.status >= 400 && /42501/.test(ct), 'O6 ' + tko + ': mod_actions se ne čita izravno (42501)', c.status + ' ' + ct.slice(0, 160));
+  }
 }
 
 async function pometenost() {
   console.log('\n--- pometenost ---');
   await ukloniRezervacije();
+  await ukloniZapise();
   await so.pometi();
+  const zm = await svc('/rest/v1/mod_actions?target_id=in.(' + stvoreni.nadimci.join(',') + ')&select=id', { method: 'GET' });
+  tvrdi(Array.isArray(zm.b) && zm.b.length === 0, 'Z mod_actions: test-zapisi uklonjeni', JSON.stringify(zm.b));
   const r = await svc('/rest/v1/reserved_handles?handle=in.(' + stvoreni.nadimci.join(',') + ')&select=handle', { method: 'GET' });
   tvrdi(Array.isArray(r.b) && r.b.length === 0, 'Z reserved_handles: test-rezervacija uklonjena', JSON.stringify(r.b));
   for (const id of stvoreni.korisnici) {
@@ -122,7 +161,7 @@ async function pometenost() {
 
 let pometeno = false;
 async function izlaz(kod) {
-  if (!pometeno) { pometeno = true; await ukloniRezervacije(); await so.pometi().catch(() => {}); }
+  if (!pometeno) { pometeno = true; await ukloniRezervacije(); await ukloniZapise(); await so.pometi().catch(() => {}); }
   process.exit(kod);
 }
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { console.error('\n⚠️ prekid (' + sig + ') — pometam'); izlaz(130); });
