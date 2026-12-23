@@ -4,6 +4,43 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-052 — MREŽA: zajednice predmeta u kojima se objavljuje gradivo; gradi ga korisnikov AI
+
+**Datum:** 2026-12-23 · **Odlučio:** Leon · **Vezano:** provodi [ADR-047](#adr-047) i mijenja mu redoslijed; odmrzava
+dio [ADR-040](#adr-040) t.4 i [ADR-035](#adr-035) (javna objava, **ne** prodaja); nadglašava uvjet iz `plan/IGRA.md` §4;
+drži [ADR-038](#adr-038), [ADR-045](#adr-045) t.6, [ADR-024](#adr-024) · **Plan:** [plan/MREZA.md](../plan/MREZA.md)
+
+**Kontekst.** Igra (ADR-048) je prvi društveni sloj i na produkciji je. Leon 23.12.: *„idemo prema socijalnoj mreži
+kao reddit, treba nam plan cijeli za sve"* i, na pitanje što je u njoj glavno: *„da se objavljuju materijali za učenje
+koji se rade preko editora ili MCP-a… MCP je više bitan… da se sam korisnik može spojit na MCP, to je najbitnije"*.
+Mjerenje iz ADR-045 (06.12.) i dalje vrijedi: ljudi troše gradivo, ne stvaraju ga; MCP na produkciji koristi samo
+administrator. Osobni materijal je danas potpuno privatan — nema ni dijeljenja linkom ni čitanja tuđeg materijala.
+
+**Odluka.**
+1. **Glavna objava je materijal za učenje.** Korisnik ga napravi na polici (editor ili vlastiti AI kroz MCP) i
+   objavi u **zajednicu predmeta**; drugi iz njega uče, označe ga korisnim, spreme kopiju. Pitanja, savjeti i
+   komentari dolaze uz gradivo, ne umjesto njega.
+2. **Prvo se rješava spajanje AI-ja** (faza SPOJI AI): bez materijala nema što objaviti. Mjeri se lijevak od gumba
+   do prvog materijala na polici.
+3. **Objavljuje čovjek, nikad AI.** AI-token u mreži ne smije ništa (ADR-038 ostaje); objava je izričita radnja u
+   aplikaciji i sprema **snimku** materijala.
+4. **Tko:** piše svaki prijavljeni s nadimkom; **gost čita**; mreža je za 16+. Moderiraju administratori kroz red
+   prijava; prijava, uklanjanje s obrazloženjem i zapis radnje postoje **prije prve javne objave** (ADR-047).
+5. **Ulaz:** mreža je **treće odredište u traci** (dosad „točno dva": vlastito gradivo i profil) i kartica na predmetu.
+   Pravilo i njegova brana mijenjaju se ciglom koja donosi odredište, ne prije.
+6. **Mreža ne ovisi o pilotu igre.** Pilot (IGRA faza 5) se održi poslije praznika i odlučuje samo o širenju igre;
+   mreža ima vlastiti pilot i pragove. VIDEO ostaje pauziran; video kao vrsta objave dolazi kad se VIDEO vrati.
+7. **Ne radi se:** direktne poruke, anonimne objave, glas dolje, tuđi PDF-ovi i skenovi, lažne objave i profili,
+   korisničko osnivanje javnih zajednica, prodaja gradiva (035 ostaje zamrznut).
+
+**Posljedice.**
+- ➕ Katalog prestaje biti jedini izvor gradiva: zajednica predmeta nosi i ono što su napisali studenti.
+- ➕ MCP dobiva razlog: materijal koji AI napravi ima publiku, ne samo vlasnika.
+- ➖ Prvi put stranci pišu sadržaj koji drugi čitaju: moderacija, pravne dopune (`terms.html`, `privacy.html`),
+  vanjske poveznice i slike u javnom sadržaju postaju naš posao. DSA i dob treba provjeriti s pravnikom.
+- ➖ `UGC_SPEC` „privatno, ne objavljuje se" i PRD „bez javne biblioteke" više ne vrijede u tom obliku (usklađeni).
+- ⚠️ Obrisan račun povlači svoje objave; kopije na tuđim policama ostaju.
+
 ## ADR-051 — Početni igrači igre: 20 računa da ljestvica pri prvom dolasku nije prazna (PRIVREMENO)
 
 **Datum:** 2026-12-22 · **Odlučio:** Leon · **Vezano:** svjesna, privremena iznimka od [ADR-045](#adr-045) t.6

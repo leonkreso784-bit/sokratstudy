@@ -5,7 +5,6 @@ testirano, što slijedi.
 
 ---
 
-## 2026-12-23 — MREŽA 2/3: zajednica predmeta, objava i učenje iz snimke (paket `mreza`)
 ## 2026-12-23 — MREŽA 2/1: baza objava (+ 2/2: slike)
 
 - `npm run mreza:zajednice` puni `community_subjects` iz `data/catalog.js` (samo dodaje; `--dry`, `--produkcija`). STAGING: 64 predmeta, svi prolaze format; produkcija nije pokrenuta. Predmeti škola (`schools[]`) nisu zajednice.
@@ -18,9 +17,39 @@ testirano, što slijedi.
 - `mcp:brava`: razvrstane funkcije mreže, servisni `mreza_slike_*` s kontrolom servisnim ključem, živa provjera Edge `objava-slike`; 94 provjere, 59 zabrana s kontrolom, „brava drži".
 - Obrnute provjere (u skripti, baza netaknuta): običan token na mjestu AI-tokena → grupa 11 pada 9/9; krivi očekivani SQLSTATE → pada ta tvrdnja; preskočen `pocisti` poslije povlačenja → pada „slika više nije dostupna"; podmetnuto „B smije A-ov ključ" → pada. Nad SQL-om i Edge kodom obrnute provjere nema.
 
----
-
 ## 2026-12-23 — mrtva bočna traka predmeta uklonjena (`chore/mrtva-bocna-traka`)
+
+- Dokaz: `openSidebar()` je zvao samo `tests/sidebar.spec.js`; nijedan gumb, ruta, `data-action` (zatvorena bijela lista), gesta ni tipka. Odluka „obrisati" od 06.09. (`docs/archive/RASPORED.md`).
+- Van: markup, `renderSubjectsSidebar`/`openSidebar`/`closeSidebar`, `PRIMARY_PROGRAM` u `navigation.js`, `css/sidebar.css`, ključevi `sidebar.*` (en/hr/de/it), `tests/sidebar.spec.js` (klik na predmet i naslov već čuva `landing.spec.js`, `name`/`icon` čuva `verify`).
+
+## 2026-12-23 — CI: GitHub akcije na Node 24 runtime
+
+- `ci.yml`: `actions/checkout` v4 → v7, `actions/setup-node` v4 → v7, `actions/upload-artifact` v4 → v7 (`runs.using: node24` provjeren preko `gh api`; v4 sva tri = `node20`). Stil pinanja nepromijenjen (major tag). `node-version: '24'` projekta netaknut.
+- Release notes v5–v7: nijedna breaking promjena ne dira naše ulaze (`cache: 'npm'` je izričit; nema `pull_request_target`/`workflow_run`, `registry-url` ni `git push` iz workflowa). Stvarni CI run još nije vrtio — čeka push grane.
+
+## 2026-12-23 — `mcp:brava` razlikuje AI-token od običnog
+
+- Dug od 22.12. izmjeren na STAGINGU: s običnim tokenom umjesto AI-tokena stara skripta i dalje je propuštala `game_league_kick`, `game_league_board`, `game_duel_result`, `admin_clear_handle` (obična sesija dobiva svoju 403/42501), uz 13 internih pomoćnika i `game_*` tablice. Rupe u bravi nema.
+- Sada: AI mora dobiti potpis brave (kod **i poruka** `permission denied …` / `igra_zabranjeno` / `ai_token_forbidden` / `no_authorization`), a isti poziv obične sesije imenovan drukčiji ishod. 46 zabrana s kontrolom; 15 ispisano kao `[NE RAZLIKUJE]` (zatvoreno svima — ostaju ograda, ne dokaz brave). Obje brojke zakucane. Kontrole pišu samo po jednokratnom korisniku.
+- Provjera: `mcp:brava` 2× 81/0 (80 + doseg) · obrnuto (obični token na mjesto oba AI-tokena) 47 palo = svih 46 s kontrolom + `procitaj_materijale`.
+
+## 2026-12-23 — Moderacija nadimka: zabrana 30 dana + zapis radnje (dug iz recenzije 22.12.)
+
+- Kvar (izmjeren na STAGINGU prije popravka): poslije `admin_clear_handle` korisnik je isti čas uzeo DRUGI nadimak — pravilo 30 dana u `set_profile_handle` gleda samo `handle is not null`, a moderacija ga upravo postavi na null. Radnja nije ostavljala trag.
+- `supabase/g5c-moderacija-nadimka.sql` (STAGING; PROD čeka OK): tablica `mod_actions` (samo dodavanje, RLS bez politika, bez grantova, FK `on delete set null`) · `profile_identity.handle_blocked_until` · `admin_clear_handle` postavlja zabranu i piše zapis (potpis i odgovor isti) · `set_profile_handle` odbija s postojećim `handle_cooldown` (klijent ga već prevodi, nema izmjene u `js/`).
+- `test:igra-odrzavanje` 28/28 (na starom SQL-u 18/28: padaju O5 zabrana i O6 zapis). Kontrole: nemoderirani korisnik postavlja nadimak; poslije isteka zabrane moderirani opet smije; `mod_actions` ne čita ni anon, ni prijavljeni, ni admin izravno.
+- `mod_actions` je namjerno opća (action · target_kind · target_id · reason · detail): faza MREŽA piše u istu tablicu.
+
+## 2026-12-23 — MREŽA postaje tekući plan (ADR-052); IGRA pauzirana do pilota
+
+- Leon: *„idemo prema socijalnoj mreži kao reddit, treba nam plan cijeli za sve"*; glavno su **objavljeni materijali** (editor ili MCP), a najbitnije da se korisnik **sam spoji na MCP**.
+- Odluke M0 (anketa u sesiji): piše svaki prijavljeni s nadimkom · gost čita · treće odredište u traci · moderiraju administratori, 16+ · mreža ne ovisi o pilotu igre · VIDEO ostaje pauziran.
+- Istraženo prije plana (5 agenata, samo čitanje): temelj `handle`/`visibility` je na PRODUKCIJI od 24.09. (rečenica u CLAUDE.md da PROD čeka bila je zastarjela — maknuta) · lige su predložak za grupe · osobni materijal je potpuno privatan, dijeljenje linkom NIJE izgrađeno · `node-images` je privatan bucket (objava mora kopirati slike) · shema pušta vanjski `href` · spajanje AI-ja: desetak ručnih radnji, ChatGPT nikad isproban, `ai.html` i prijava u imenik stoje na nespojenoj grani `feat/imenik`, naslovnica još piše „uskoro".
+- `docs/plan/MREZA.md` (M0–M8; M1 SPOJI AI i M2 OBJAVA I MODERACIJA razrezani na cigle) · ADR-052 · `IGRA.md` ⏸️ (faza 5 čeka pilot) · PRD i UGC_SPEC usklađeni (kriteriji prihvaćanja za objavu i društveni sloj) · indeks i ROADMAP.
+- Web-provjera uvjeta AI klijenata (službena dokumentacija, 23.12.; nije isprobano na računu): Claude Free smije 1 vlastiti konektor, put je `claude.ai/customize/connectors` → Add → Add custom connector, callback samo `claude.ai/api/mcp/auth_callback` (`claude.com` ne treba), postoji poveznica koja unaprijed ispuni obrazac (claude.com/docs/connectors/building/directory-vs-custom) · imenik: `claude.ai/directory/manage`, traži plaćeni plan, `title` i `readOnlyHint`/`destructiveHint` na svakom alatu (claude.com/docs/connectors/building/submission) · ChatGPT: vlastiti MCP samo web, po help članku Business/Enterprise/Edu (help.openai.com/en/articles/12584461), callback `chatgpt.com` · Gemini samo SAD · Mistral (besplatni, DCR) i Grok mogući, neisprobani.
+- Otvoreno za Leona (plan §7): materijal izvan kataloga · licenca kopije pri „Spremi na policu" · pragovi mjerenja.
+
+## 2026-12-23 — MREŽA 2/3: zajednica predmeta, objava i učenje iz snimke (paket `mreza`)
 
 Grana `feat/mreza-m2-klijent`; ništa nije pushano. Rute `#/zajednica/<predmet>` i `#/zajednica/<predmet>/<objava>` (ulaz za sada samo adresom). `js/mreza.js` zove samo `zajednica_popis` i `objava_citaj` (i gost).
 
