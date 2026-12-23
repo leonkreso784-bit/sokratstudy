@@ -519,5 +519,47 @@ test('nijedna datoteka osim renderera ne zove `renderBlocks(` izravno (BUG-024 g
     '      tiho nestanu (BUG-024). Prekršitelji:\n      ' + offenders.join('\n      '));
 });
 
+// ── MREŽA M2: podrijetlo „objava" (tuđa javna snimka) — vanjska poveznica je tekst ──
+const poveznice = [{ type: 'paragraph', text: [
+  { text: 'a', href: 'https://zlo.example' }, { text: 'b', href: '//zlo.example' }, { text: 'c', href: '/\\zlo.example' },
+  { text: 'd', href: 'mailto:x@y.hr' }, { text: 'e', href: 'ht\ttps://zlo.example' }, { text: 'f', href: 'drugo.html' },
+  { text: 'g', href: '#sidro' }, { text: 'h', href: '/put' }
+] }];
+const hrefovi = (html) => (html.match(/href="[^"]*"/g) || []).map((m) => m.slice(6, -1));
+
+test('katalog i osobni materijal (bez opcija): vanjske poveznice ostaju poveznice', function () {
+  assert.strictEqual(hrefovi(R(poveznice)).length, 8);
+  assert.strictEqual(hrefovi(win.renderContentBlocks(poveznice)).length, 8);
+  assert.strictEqual(hrefovi(R(poveznice, { podrijetlo: 'osobno' })).length, 8);
+});
+test('objava: samo #sidro i /put ostaju poveznice, ostalo je tekst', function () {
+  const html = R(poveznice, { podrijetlo: 'objava' });
+  assert.deepStrictEqual(hrefovi(html), ['#sidro', '/put']);
+  assert.ok(html.indexOf('abcdef') > -1, 'tekst vanjskih poveznica ostaje: ' + html);
+});
+test('objava: zastavica ne curi na sljedeći render', function () {
+  win.renderContentBlocks(poveznice, { podrijetlo: 'objava' });
+  assert.strictEqual(hrefovi(R(poveznice)).length, 8);
+});
+test('objava: legacy-html izlazi kao TEKST (nema oznaka ni s DOMPurifyjem)', function () {
+  const prije = win.DOMPurify;
+  win.DOMPurify = { sanitize: (h) => h };
+  try {
+    const html = R([{ type: 'legacy-html', html: '<a href="https://zlo.example">x</a>' }], { podrijetlo: 'objava' });
+    assert.ok(html.indexOf('<a ') === -1, html);
+  } finally { win.DOMPurify = prije; }
+});
+
+test('objava: slika samo iz `post-img:` razrješivača; vanjski i `node-img:` src izostaju', function () {
+  const blok = (src) => [{ type: 'image', src }];
+  win.SokratMreza = { slikaUrl: (o) => (o === 'post-img:dobra' ? 'https://p.example/s.png' : '') };
+  try {
+    assert.ok(R(blok('post-img:dobra'), { podrijetlo: 'objava' }).indexOf('src="https://p.example/s.png"') > -1);
+    assert.strictEqual(R(blok('https://zlo.example/a.png'), { podrijetlo: 'objava' }), '');
+    assert.strictEqual(R(blok('node-img:a/b/c.png'), { podrijetlo: 'objava' }), '');
+    assert.ok(R(blok('https://zlo.example/a.png')).indexOf('<img') > -1, 'katalog ostaje kakav je bio');
+  } finally { delete win.SokratMreza; }
+});
+
 console.log('\nblocks-renderer: ' + passed + ' prošlo, ' + failed + ' palo');
 process.exit(failed ? 1 : 0);

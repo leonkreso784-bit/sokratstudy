@@ -1,0 +1,376 @@
+// ===== SOKRAT STUDY — MREŽA M2: zajednica predmeta, objava i učenje iz snimke (plan/MREZA.md) =====
+//
+// Čita SAMO dva javna RPC-a (`zajednica_popis`, `objava_citaj`; smije i gost). Učenje iz objave koristi
+// isti put kao osobni materijal: snimka se registrira kao SINTETIČKI predmet `objava:<uuid>` u
+// `subjectDataMap`, a `initStudyPage` sadržaj traži od `SokratMreza.sadrzaj` (nikad `node_content`).
+//
+// ⚠️ Sve iz podataka (naslov, opis, autor, razlog) ide ISKLJUČIVO kroz `textContent`.
+
+(function () {
+  'use strict';
+
+  var LEKCIJA = 'content';   // isti id jedine lekcije kao kod osobnog materijala
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var objave = Object.create(null);   // id → zadnji odgovor `objava_citaj` (živa, s payloadom)
+  var pogled = null;                  // stanje trenutnog ekrana; `crtaj()` ga samo preslika
+
+  var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
+  var el = function (tag, cls, tekst) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (tekst != null) e.textContent = tekst;
+    return e;
+  };
+  var ikona = function (cls) {
+    var i = el('i', cls);
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+  };
+
+  // Slika snimke = `post-img:<ključ>/<broj>.<ext>` u JAVNOM bucketu; adresa bez potpisa i bez mreže.
+  var SLIKA = /^post-img:([0-9a-f-]{36}\/[0-9]{1,2}\.(?:png|jpg|webp|gif))$/;
+  /** Adresa slike u NAŠEM Storageu (isti projekt kao klijent, i ispitni) ili `''` za sve ostalo. */
+  function slikaUrl(oznaka) {
+    var m = typeof oznaka === 'string' ? oznaka.match(SLIKA) : null;
+    var c = m ? klijent() : null;
+    return c && c.storage ? c.storage.from('post-images').getPublicUrl(m[1]).data.publicUrl : '';
+  }
+  /**
+   * Kopija snimke u kojoj su `quiz[].image` i `learn.image` adrese (ili prazno). Te dvije ne idu kroz
+   * blok-renderer, koji sam razrješava blokove. Izvorni odgovor ostaje netaknut.
+   */
+  function pripremiSlike(value) {
+    if (Array.isArray(value)) return value.map(pripremiSlike);
+    if (!value || typeof value !== 'object') return value;
+    var copy = {};
+    Object.keys(value).forEach(function (k) {
+      copy[k] = (k === 'image' && typeof value[k] === 'string') ? slikaUrl(value[k]) : pripremiSlike(value[k]);
+    });
+    return copy;
+  }
+
+  // ── čista logika (mjeri je `tests/unit/mreza.test.js`) ──────────────────────────────────────
+  /** „Kartice: 12 · Pitanja: 5" — bez nula; oblik „naziv: broj" ne traži hrvatsku množinu. */
+  function brojkeTekst(b) {
+    var out = [];
+    [['kartica', 'mreza.cards'], ['pitanja', 'mreza.questions'], ['dopuna', 'mreza.fills']].forEach(function (p) {
+      var n = Number(b && b[p[0]]) || 0;
+      if (n > 0) out.push(t(p[1]).replace('{n}', n));
+    });
+    return out.join(' · ');
+  }
+  /** Koji načini učenja imaju barem jednu stavku — broji se SADRŽAJ, ne `brojke`. */
+  function nacini(payload) {
+    var ima = { learn: false, flashcards: false, quiz: false, fill: false };
+    Object.keys(payload || {}).forEach(function (k) {
+      var c = payload[k];
+      if (!c || typeof c !== 'object') return;
+      if (c.learn && Array.isArray(c.learn.blocks) && c.learn.blocks.length) ima.learn = true;
+      if (Array.isArray(c.flashcards) && c.flashcards.length) ima.flashcards = true;
+      if (Array.isArray(c.quiz) && c.quiz.length) ima.quiz = true;
+      if (Array.isArray(c.fillBlanks) && c.fillBlanks.length) ima.fill = true;
+    });
+    return ima;
+  }
+  function vrstaGreske(e) {
+    var kod = e && e.code, poruka = String((e && e.message) || '');
+    if (kod === '53400') return 'limit';
+    if (kod === 'P0002' || poruka.indexOf('objava_nema') === 0) return 'nemaObjave';
+    if (poruka.indexOf('objava_predmet') === 0) return 'nemaPredmeta';
+    return 'mreza';
+  }
+  function datum(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return new Intl.DateTimeFormat(typeof window.getUiLang === 'function' ? window.getUiLang() : 'en',
+        { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+    } catch (e) { return d.toISOString().slice(0, 10); }
+  }
+  function autor(o) { return (typeof o.autor === 'string' && o.autor) ? o.autor : t('igra.player'); }
+  function potpis(o) {
+    var kad = o.verzija > 1 ? t('mreza.updated').replace('{d}', datum(o.izmijenjeno))
+      : t('mreza.published').replace('{d}', datum(o.objavljeno));
+    return [autor(o), kad].concat(o.moja ? [t('mreza.mine')] : []).join(' · ');
+  }
+
+  // ── mreža ──────────────────────────────────────────────────────────────────────────────────
+  // ⚠️ `SokratAuth` je leksički globalni `const` → GOLO ime (CLAUDE.md).
+  function klijent() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getClient) ? SokratAuth.getClient() : null; }
+  /** Klijent stiže asinkrono (SDK s CDN-a): izravan dolazak na adresu zatekao bi ga praznog. */
+  function cekajKlijenta(ms) {
+    return new Promise(function (ok) {
+      var do_ = Date.now() + ms;
+      (function provjeri() {
+        if (klijent() || typeof SokratAuth === 'undefined' || Date.now() > do_) return ok();
+        setTimeout(provjeri, 100);
+      })();
+    });
+  }
+  function rpc(ime, args) {
+    return cekajKlijenta(3000).then(function () {
+      var c = klijent();
+      if (!c) throw new Error('bez_klijenta');
+      var upit = Promise.resolve(c.rpc(ime, args)).then(function (res) {
+        if (res && res.error) throw res.error;
+        return res ? res.data : null;
+      });
+      var rok = new Promise(function (_, ne) { setTimeout(function () { ne(new Error('rok')); }, 10000); });
+      return Promise.race([upit, rok]);
+    });
+  }
+  function metrika(ime, params) {
+    try { if (window.SokratMetrika) window.SokratMetrika.dogadaj(ime, params); } catch (e) { /* mjerenje nikad ne smeta */ }
+  }
+  function prijavljen() { return typeof SokratAuth !== 'undefined' && SokratAuth.getUser && SokratAuth.getUser() ? 1 : 0; }
+
+  // ── sintetički predmet `objava:<uuid>` ─────────────────────────────────────────────────────
+  function registriraj(o) {
+    var sub = SokratCatalog.getSubject(o.predmet);
+    if (!sub || !UUID.test(o.id)) return null;
+    var key = 'objava:' + o.id;
+    subjectDataMap[key] = {
+      name: o.naslov,
+      shortName: o.naslov,
+      icon: 'fa-users',
+      color: sub.color || '#6366f1',
+      description: '',
+      storageKey: key,          // napredak i sinkronizacija žive pod ovim ključem, kao `node:`
+      lessons: [{ id: LEKCIJA, name: o.naslov }],
+      _objava: true,
+      _objavaId: o.id,
+      _predmet: o.predmet
+    };
+    return key;
+  }
+  function zaboravi(id) {
+    delete objave[id];
+    delete subjectDataMap['objava:' + id];
+  }
+  /** Dohvati objavu i zapamti je; živu registrira. Baca grešku RPC-a. */
+  function dohvati(id) {
+    return rpc('objava_citaj', { p_id: id }).then(function (o) {
+      if (!o || !o.id) throw { code: 'P0002', message: 'objava_nema' };
+      if (o.stanje === 'ziva' && o.payload) { objave[o.id] = o; registriraj(o); }
+      else { delete objave[o.id]; delete subjectDataMap['objava:' + o.id]; }
+      return o;
+    }, function (e) {
+      if (vrstaGreske(e) === 'nemaObjave') zaboravi(id);
+      throw e;
+    });
+  }
+  /** Za hladan start (`#/subject/objava%3A…`). `false` = ne otvaraj. */
+  function ensureRegistered(key) {
+    var id = String(key).slice('objava:'.length);
+    if (!UUID.test(id)) return Promise.resolve(false);
+    return dohvati(id).then(function () { return !!subjectDataMap[key]; }, function () { return false; });
+  }
+  /** Sadržaj za `initStudyPage`. */
+  function sadrzaj(id) {
+    var spremno = objave[id] ? Promise.resolve(objave[id]) : dohvati(id);
+    return spremno.then(function (o) {
+      if (!o || !o.payload) throw new Error('objava_nema');
+      return pripremiSlike(o.payload);
+    });
+  }
+
+  // ── crtanje ────────────────────────────────────────────────────────────────────────────────
+  function glava(naslov, ispod) {
+    var h = el('header', 'profile-header mreza-glava');
+    var d = el('div');
+    d.appendChild(el('h1', null, naslov));
+    if (ispod) d.appendChild(el('p', 'profile-meta', ispod));
+    h.appendChild(d);
+    return h;
+  }
+  function gumb(cls, tekst, klik) {
+    var b = el('button', 'cta-button ' + cls, tekst);
+    b.type = 'button';
+    b.addEventListener('click', klik);
+    return b;
+  }
+  /** Kartica poruke: naslov + (neobavezno) tekst + gumbi. */
+  function poruka(naslov, tekst, gumbi) {
+    var k = el('div', 'profile-card profile-card--center mreza-poruka');
+    k.setAttribute('role', 'status');
+    k.appendChild(el('h2', null, naslov));
+    if (tekst) k.appendChild(el('p', null, tekst));
+    var w = el('div', 'mreza-gumbi');
+    (gumbi || []).forEach(function (g) { w.appendChild(g); });
+    k.appendChild(w);
+    return k;
+  }
+  function natrag() { return gumb('secondary', t('mreza.back'), function () { goBack(); }); }
+  function porukaGreske(vrsta, ponovi) {
+    if (vrsta === 'nemaPredmeta') return poruka(t('mreza.noSubject'), '', [natrag()]);
+    if (vrsta === 'nemaObjave') return poruka(t('mreza.noPost'), '', [natrag()]);
+    return poruka(t(vrsta === 'limit' ? 'mreza.errLimit' : 'mreza.errLoad'), '',
+      [gumb('primary', t('mreza.retry'), ponovi), natrag()]);
+  }
+  /** Redak koji vodi nekamo — ista kartica kao lekcija (`<a>` s pravom adresom, klik ide kroz `navigateTo`). */
+  function redak(href, ikonaCls, naslov, podnaslovi, klik) {
+    var a = el('a', 'lesson-card');
+    a.href = href;
+    var num = el('div', 'lesson-number');
+    num.appendChild(ikona('fas ' + ikonaCls));
+    a.appendChild(num);
+    var info = el('div', 'lesson-info');
+    info.appendChild(el('h3', null, naslov));
+    podnaslovi.forEach(function (p) { if (p) info.appendChild(el('p', null, p)); });
+    a.appendChild(info);
+    a.appendChild(ikona('fas fa-chevron-right lesson-arrow'));
+    a.addEventListener('click', function (e) { e.preventDefault(); klik(); });
+    return a;
+  }
+
+  function crtajPopis(main, v) {
+    if (v.greska && !v.stavke.length) { main.appendChild(porukaGreske(v.greska, function () { ucitajStranicu(v); })); return; }
+    if (v.ucitava && !v.stavke.length) { main.appendChild(ucitavanje()); return; }
+    if (!v.stavke.length) {
+      main.appendChild(poruka(t('mreza.emptyTitle'), t('mreza.emptySub'),
+        [gumb('primary', t('materials.title'), function () { navigateTo('materials'); })]));
+      return;
+    }
+    var popis = el('div', 'mreza-popis');
+    v.stavke.forEach(function (o) {
+      popis.appendChild(redak(routeFor('zajednica', { predmet: v.predmet, objava: o.id }), 'fa-file-lines', o.naslov,
+        [potpis(o), brojkeTekst(o.brojke)],
+        function () { navigateTo('zajednica', { predmet: v.predmet, objava: o.id }); }));
+    });
+    main.appendChild(popis);
+    if (v.greska) {
+      main.appendChild(porukaGreske(v.greska, function () { ucitajStranicu(v); }));
+    } else if (v.ima) {
+      var w = el('div', 'mreza-gumbi');
+      var b = gumb('secondary mreza-jos', t(v.ucitava ? 'mreza.loading' : 'mreza.more'), function () { ucitajStranicu(v); });
+      b.disabled = v.ucitava;
+      w.appendChild(b);
+      main.appendChild(w);
+    }
+  }
+
+  function crtajObjavu(main, v) {
+    if (v.greska) { main.appendChild(porukaGreske(v.greska, function () { ucitajObjavu(v); })); return; }
+    var o = v.objava;
+    if (!o) { main.appendChild(ucitavanje()); return; }
+    if (o.stanje !== 'ziva' || !o.payload) {
+      main.appendChild(poruka(t(o.stanje === 'povucena' ? 'mreza.withdrawn' : 'mreza.removed'),
+        o.razlog ? t('mreza.reason').replace('{r}', o.razlog) : '', [natrag()]));
+      return;
+    }
+    var ima = nacini(o.payload);
+    var popis = el('div', 'mreza-popis');
+    [['learn', 'nav.learn', 'fa-book-open'], ['flashcards', 'nav.flashcards', 'fa-clone'],
+      ['quiz', 'nav.quiz', 'fa-circle-question'], ['fill', 'nav.fill', 'fa-pen']].forEach(function (m) {
+      if (!ima[m[0]]) return;
+      var put = { subject: 'objava:' + o.id, lesson: LEKCIJA, section: m[0] };
+      var a = redak(routeFor('study', put), m[2], t(m[1]), [], function () {
+        if (!registriraj(o)) return;
+        metrika('mreza_uci', { predmet: o.predmet, mod: m[0] });
+        navigateTo('study', put);
+      });
+      a.setAttribute('data-mod', m[0]);
+      popis.appendChild(a);
+    });
+    main.appendChild(popis);
+    // Opis i brojke idu ISPOD ulaza: na 320 px dug naslov inače gurne sve ulaze ispod ruba (phone ④).
+    var brojke = brojkeTekst(o.brojke);
+    if (brojke) main.appendChild(el('p', 'mreza-tekst mreza-brojke', brojke));
+    if (o.opis) main.appendChild(el('p', 'mreza-tekst mreza-opis', o.opis));
+  }
+
+  function ucitavanje() {
+    var p = el('p', 'mreza-ucitavanje', t('mreza.loading'));
+    p.setAttribute('role', 'status');
+    return p;
+  }
+
+  function crtaj() {
+    var root = document.getElementById('zajednicaRoot');
+    var v = pogled;
+    if (!root || !v) return;
+    root.textContent = '';
+    var main = el('main', 'profile-content w-full max-w-[860px] mx-auto');
+    var o = v.objava;
+    if (v.tip === 'objava' && o) root.appendChild(glava(o.naslov, potpis(o)));
+    else if (v.sub) root.appendChild(glava(v.sub.name, t('mreza.kicker')));
+    else root.appendChild(glava(t('mreza.title')));
+    if (v.tip === 'popis') crtajPopis(main, v);
+    else if (v.tip === 'objava') crtajObjavu(main, v);
+    else main.appendChild(porukaGreske(v.greska));
+    root.appendChild(main);
+  }
+
+  // ── tok ────────────────────────────────────────────────────────────────────────────────────
+  function ucitajStranicu(v) {
+    if (v.ucitava) return;
+    v.ucitava = true;
+    v.greska = null;
+    crtaj();
+    var od = v.od;
+    rpc('zajednica_popis', { p_subject: v.predmet, p_offset: od }).then(function (d) {
+      v.ucitava = false;
+      var novi = (d && Array.isArray(d.objave)) ? d.objave : [];
+      v.od = od + novi.length;
+      // nova objava između dviju stranica pomakne odmak → ista stavka ne smije dvaput
+      novi.forEach(function (o) {
+        if (o && UUID.test(o.id) && !v.stavke.some(function (x) { return x.id === o.id; })) v.stavke.push(o);
+      });
+      v.ima = novi.length > 0 && v.od < (Number(d && d.ukupno) || 0);
+      if (od === 0) metrika('mreza_zajednica', { predmet: v.predmet, prijavljen: prijavljen() });
+    }).catch(function (e) {
+      v.ucitava = false;
+      v.greska = vrstaGreske(e);
+    }).then(function () { if (pogled === v) crtaj(); });
+  }
+
+  function ucitajObjavu(v) {
+    v.ucitava = true;
+    v.greska = null;
+    v.objava = null;
+    crtaj();
+    dohvati(v.id).then(function (o) {
+      // Adresa kaže jedan predmet, objava drugi → ne prikazuj tuđu pod krivim zaglavljem.
+      if (o.predmet !== v.predmet) { v.greska = 'nemaObjave'; return; }
+      v.objava = o;
+      metrika('mreza_objava', { predmet: v.predmet, prijavljen: prijavljen() });
+    }).catch(function (e) { v.greska = vrstaGreske(e); }).then(function () {
+      v.ucitava = false;
+      if (pogled !== v) return;
+      crtaj();
+      if (v.objava && typeof AppState !== 'undefined' && AppState.nav.page === 'zajednica') {
+        document.title = v.objava.naslov + ' · ' + v.sub.name + ' — Sokrat Study';
+      }
+    });
+  }
+
+  function initZajednica(data) {
+    if (typeof AppState !== 'undefined' && AppState.nav.page !== 'zajednica') return;
+    var predmet = String((data && data.predmet) || '');
+    var id = data && data.objava ? String(data.objava) : '';
+    var sub = SokratCatalog.getSubject(predmet) || null;
+    // Ručna izmjena adrese okine i `popstate` i `hashchange` → isti ekran dvaput dok prvi još učitava.
+    if (pogled && pogled.ucitava && pogled.predmet === predmet && (pogled.id || '') === id.toLowerCase()) { crtaj(); return; }
+    if (!sub) { pogled = { tip: 'greska', greska: 'nemaPredmeta' }; crtaj(); return; }
+    if (id) {
+      if (!UUID.test(id)) { pogled = { tip: 'greska', greska: 'nemaObjave', sub: sub }; crtaj(); return; }
+      pogled = { tip: 'objava', predmet: predmet, sub: sub, id: id.toLowerCase(), objava: null, greska: null };
+      ucitajObjavu(pogled);
+      return;
+    }
+    pogled = { tip: 'popis', predmet: predmet, sub: sub, stavke: [], od: 0, ima: false, ucitava: false, greska: null };
+    ucitajStranicu(pogled);
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('sokrat:lang', function () { crtaj(); });   // precrtaj iz stanja, bez mreže
+  }
+
+  window.initZajednica = initZajednica;
+  window.SokratMreza = {
+    ensureRegistered: ensureRegistered,
+    sadrzaj: sadrzaj,
+    slikaUrl: slikaUrl,
+    _: { pripremiSlike: pripremiSlike, brojkeTekst: brojkeTekst, nacini: nacini, vrstaGreske: vrstaGreske, UUID: UUID }
+  };
+})();

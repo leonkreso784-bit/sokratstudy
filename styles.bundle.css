@@ -11986,6 +11986,61 @@ button.igra-predmet {
 .igra-dvoboj-stavka {
   text-decoration: none;
 }
+.zajednica-page {
+  display: none;
+  min-height: calc(100dvh - var(--chrome-h));
+  background: var(--color-surface-0);
+}
+.zajednica-page.active {
+  display: block;
+}
+.mreza-popis {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mreza-glava > div, .mreza-popis .lesson-info {
+  min-width: 0;
+}
+.mreza-glava h1, .mreza-popis h3, .mreza-popis p, .mreza-tekst {
+  overflow-wrap: anywhere;
+}
+.mreza-tekst {
+  margin: 12px 0 0;
+  color: var(--color-ink-1);
+  white-space: pre-line;
+}
+.mreza-ucitavanje {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--color-ink-1);
+}
+.mreza-gumbi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+}
+.mreza-popis h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-width: 374px) {
+  .zajednica-page .mreza-glava {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .zajednica-page .profile-content {
+    padding-top: 0.75rem;
+  }
+  .mreza-popis .lesson-card {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+}
 .rokovi-page {
   display: none;
   min-height: calc(100dvh - var(--topbar-h));

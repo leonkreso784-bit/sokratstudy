@@ -117,7 +117,9 @@
             'js/igra-jezgra.js',
             'js/igra.js',
             'js/igra-kartica.js'
-        ]
+        ],
+        // MREŽA (plan/MREZA.md): zajednica predmeta + objava.
+        mreza: ['js/mreza.js']
     };
 
     /* Token iz vlastite adrese (v. upozorenje u zaglavlju). Prazan = razvojni poslužitelj bez

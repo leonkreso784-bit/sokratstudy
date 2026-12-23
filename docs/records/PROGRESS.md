@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — MREŽA 2/3: zajednica predmeta, objava i učenje iz snimke (paket `mreza`)
+
+Grana `feat/mreza-m2-klijent`; ništa nije pushano. Rute `#/zajednica/<predmet>` i `#/zajednica/<predmet>/<objava>` (ulaz za sada samo adresom). `js/mreza.js` zove samo `zajednica_popis` i `objava_citaj` (i gost).
+
+- Snimka se uči kao sintetički predmet `objava:<uuid>` (isti put kao `node:`); `node_content` se ne čita. Napredak pod istim ključem, prijavljenom ulazi u sinkronizaciju.
+- Renderer: opt-in `podrijetlo: 'objava'` — poveznica prema van (i `legacy-html`) izlazi kao tekst; katalog i osobni materijal nepromijenjeni. Obrnuta provjera: bez zaštite padaju unit i dva speca.
+- Slike snimke: oznaka `post-img:<ključ>/<broj>.<ext>` → javni URL iz bucketa `post-images`, bez potpisa (i gost); svaki drugi `src` u snimci (vanjski, `node-img:`) izostaje. Bazu i kopiranje slika ova cigla ne dira.
+- Video-tab, vježbe i slijepa karta u tuđoj snimci ne postoje.
+- Ključevi `mreza.*` su u `js/i18n.js` (brana traži DICT u jezgri): prvi kadar 173,2 → 174,9 KiB od 200.
+- Otvoreno (nije dirano): u OSOBNOM materijalu slika u kviz-pitanju s oznakom `node-img:` se ne prikazuje (`quiz.js` je ne razrješava).
+
 ## 2026-12-23 — MREŽA 1/2 dopuna: pristanci iz sheme `auth` (SQL)
 
 - `supabase/m1-ai-lijevak.sql` (STAGING; PROD čeka OK): `ai_lijevak_pristanci()` — samo brojevi (korisnika s pristankom, aktivnim, po AI-ju prema adresi povratka klijenta, s pristankom i predanim nacrtom, zahtjevi po stanju). `SECURITY DEFINER`, `search_path = ''`, EXECUTE samo `service_role`. Izuzima administratore, početne igrače i ispitne račune.

@@ -81,7 +81,9 @@ const EKRANI = [
  *  `skola:stupac` = pisano zbrajanje u stupcima, najšira rešetka (6 stupaca), na pola upisana: jedina površina sa 6+ malih ćelija u retku. */
 /*  `igra:ljestvica` (faza 3) = ljestvica predmeta; RPC je blokiran, pa se mjeri poruka + kartice + gumbi. */
 const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'rokovi',
-    'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija', 'skola:stupac', 'igra:ljestvica', 'igra:napredak'];
+    'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija', 'skola:stupac', 'igra:ljestvica', 'igra:napredak',
+    // MREŽA M2: popis zajednice i jedna objava (oba RPC-a PODMETNUTA — mjera ne dira bazu).
+    'zajednica', 'zajednica:objava'];
 /** ⚠️ `progress` je dodan u C5a/4 (2026-08-30). Do tada je bio JEDINA C5a površina bez mjere
  *  na telefonu — a nije „samo još jedan tab": nosi jedini SVG koji se skalira (`.big-progress-circle`)
  *  i jedini popis koji crta JavaScript iz sadržaja (`.category-bar`, boja iz kataloga). */
@@ -257,6 +259,21 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
                 await page.waitForFunction((p) => browseState.level !== p, prije, { timeout: 5000 });
             } catch (e) { break; }
         }
+    } else if (ime === 'zajednica' || ime === 'zajednica:objava') {
+        const sid = await page.evaluate(() => (SOKRAT_CATALOG.subjects[0] || {}).id);
+        const id = '11111111-1111-4111-8111-111111111111';
+        const stavka = { id, predmet: sid, naslov: 'Vrlo dugačak naslov objavljenog materijala za provjeru prelamanja na telefonu',
+            opis: 'Kratki opis materijala koji se čita prije učenja.', autor: 'ana_anic',
+            brojke: { lekcija: 3, kartica: 24, pitanja: 12, dopuna: 6, blokova: 4 }, verzija: 2, moja: false,
+            objavljeno: '2026-12-01T10:00:00Z', izmijenjeno: '2026-12-02T10:00:00Z' };
+        const lekcija = { name: 'T', flashcards: [{ question: 'q', answer: 'a' }], quiz: [{ question: 'q', options: ['a', 'b'], correct: 0 }],
+            fillBlanks: [{ sentence: '___', answer: 'a' }], learn: { blocks: [{ type: 'paragraph', text: 'x' }] } };
+        await page.route(/\/rest\/v1\/rpc\/(zajednica_popis|objava_citaj)/, (r) => r.fulfill({ status: 200, contentType: 'application/json',
+            body: JSON.stringify(/zajednica_popis/.test(r.request().url())
+                ? { predmet: sid, ukupno: 21, od: 0, objave: [stavka] }
+                : Object.assign({ stanje: 'ziva', payload: { t: lekcija } }, stavka)) }));
+        await page.evaluate(([s, i]) => navigateTo('zajednica', i ? { predmet: s, objava: i } : { predmet: s }), [sid, ime === 'zajednica' ? null : id]);
+        await page.waitForSelector('#zajednicaRoot a.lesson-card', { timeout: 30000 });
     } else if (ime === 'igra:ljestvica') {
         await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
         const sid = await page.evaluate(() => (SOKRAT_CATALOG.subjects[0] || {}).id);

@@ -191,6 +191,10 @@
      *   ai_adresa_kopirana {ai} · ai_otvoren {ai} (gumb "Otvori Claude/ChatGPT" u prozoru).
      *   Odobrenje (`odobrenje.html`) NE ucitava GA — ishod spajanja se mjeri iz baze (`npm run ai:lijevak`).
      *
+     * Zajednica predmeta (js/mreza.js, MREZA M2; samo kodovi, nikad naslov/opis/nadimak/id objave):
+     *   mreza_zajednica {predmet, prijavljen 1|0} — popis objava otvoren · mreza_objava {predmet, prijavljen} — objava otvorena ·
+     *   mreza_uci {predmet, mod: learn|flashcards|quiz|fill} — ulaz u ucenje iz snimke.
+     *
      * Jedini nas put do GA4 dogadaja. Bez pristanka je TIH — ne salje, ne zapisuje, ne javlja
      * gresku; pozivatelj ne mora znati je li posjetitelj pristao. Vraca je li dogadaj otisao,
      * sto brana i koristi kao dokaz.
