@@ -118,3 +118,11 @@ Baza igre na PROD-u od 22.12. (8 migracija, PROD == STAGING po tijelu funkcija, 
 - **Privatnost (HR/EN):** što igra čuva za gosta i prijavljenog, nadimak, lige, dvoboji, brisanje.
 - CI: četvrti Playwright shard. Merge kroz admin-bypass pravila „1 review" (kao #71–#73).
 - Provjereno poslije mergea: Vercel produkcija READY, živi token == commit, `privacy.html` nosi odjeljak igre; cron na PROD-u: `igra-pocetni` (21:07, 22:07 UTC) i `igra-odrzavanje-22/23` (22:01, 23:01 UTC) uspješni.
+
+## 2026-12-23 (OPUS) — 🚀 **SITNI DUG: bočna traka van · CI akcije v7 · `mcp:brava` s kontrolom · moderacija nadimka** — PR #77, `main` = `b1a6e955`, token `20261223020606`
+
+- **Bočna traka predmeta uklonjena** — nije imala nijedan korisnički put (odluka 06.09.); otišli su markup, JS, CSS, i18n i njezin spec.
+- **CI akcije v4 → v7** (Node 24 runtime).
+- **`mcp:brava` razlikuje AI-token od običnog:** svaka zabrana ima kontrolu običnim tokenom (46 s kontrolom, 15 imenovano kao nerazlikujuće).
+- **Moderacija nadimka** (`supabase/g5c-moderacija-nadimka.sql`): poslije `admin_clear_handle` korisnik 30 dana ne može uzeti nov nadimak, a radnja se piše u `mod_actions`. ⚠️ SQL je primijenjen **samo na STAGING**; produkcijska baza čeka zaseban OK. Klijent o njemu ne ovisi (isti potpisi i kodovi grešaka).
+- Provjereno poslije mergea: Vercel produkcija uspješna, živi token == commit.
