@@ -320,6 +320,10 @@ grant  execute on function public.mreza_slike_obrisano(uuid) to service_role;
 --   select vault.create_secret('https://<ref>.supabase.co/functions/v1/objava-slike', 'mreza_edge_url');
 --   select vault.create_secret('<publishable/anon ključ>', 'mreza_edge_key');
 -- Bez njih funkcija ne radi ništa i ostavi trag u logu (SQL je isti za STAGING i PRODUKCIJU).
+-- ⚠️ `pg_net` stvara shemu `net` koju Supabase otvara svima (USAGE i EXECUTE za PUBLIC, vlasnik `supabase_admin` —
+--    mi je ne možemo zatvoriti). Kroz API nije dohvatljiva: PostgREST izlaže samo `public` i `graphql_public`
+--    (izmjereno 24.12.: anon, prijavljeni, AI-token i servisni ključ dobivaju 406 PGRST106). `mcp:brava` je imenuje.
+-- `mreza_slike_smece` vraća najviše 50 ključeva po pozivu; veći zaostatak dovrši sljedeći otkucaj.
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
@@ -328,6 +332,8 @@ returns void language plpgsql volatile security definer set search_path = public
 as $$
 declare v_url text; v_key text;
 begin
+  -- red `obrisan` kojem su prošla 24 h više ništa ne brani; ovdje, jer `mreza_slike_obrisano` radi samo kad smeća ima
+  delete from public.community_post_keys where stanje = 'obrisan' and created_at < now() - interval '24 hours';
   if not exists (select 1 from public.community_post_keys
                   where stanje = 'smece'
                      or (stanje = 'pripremljen' and (user_id is null or created_at < now() - interval '1 hour'))) then
@@ -345,7 +351,8 @@ begin
     body := jsonb_build_object('akcija', 'pocisti'),
     timeout_milliseconds := 20000);
 end $$;
-revoke execute on function public._mreza_pocisti_poziv() from public, anon, authenticated;
+-- ni `service_role`: zove je samo cron kao vlasnik (Supabase novoj funkciji sam dodijeli EXECUTE servisnoj ulozi)
+revoke execute on function public._mreza_pocisti_poziv() from public, anon, authenticated, service_role;
 
 select cron.unschedule(jobname) from cron.job where jobname = 'mreza-slike-pocisti';
 select cron.schedule('mreza-slike-pocisti', '*/10 * * * *', 'select public._mreza_pocisti_poziv()');

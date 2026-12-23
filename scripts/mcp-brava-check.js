@@ -164,7 +164,10 @@ const AUTH_POLJA = [
  */
 const OTVORENO = {
   sheme: {
-    public: 'ulaz u shemu — bez njega PostgREST ulozi ne vidi ništa (①/2)'
+    public: 'ulaz u shemu — bez njega PostgREST ulozi ne vidi ništa (①/2)',
+    // MREŽA 2/2: `pg_net` (raspored čišćenja slika) stvara shemu `net` s USAGE za PUBLIC; vlasnik je
+    // `supabase_admin`, pa je mi ne možemo zatvoriti. PostgREST je ne izlaže (406 PGRST106 za svaki token).
+    net: 'shema proširenja pg_net, otvorena PUBLIC-u od Supabasea; nije izložena kroz API (m2-objave.sql)'
   },
   tablice: {
     nodes: { prava: ['select'], zasto: 'RLS `nodes_select_own` → samo vlastiti čvorovi (①/2)' }
