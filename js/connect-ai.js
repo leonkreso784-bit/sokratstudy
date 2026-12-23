@@ -16,10 +16,12 @@
 // ─── MJERENJE (MREŽA 1/2) ───────────────────────────────────────────────────────────────────────
 // Samo kodovi, kroz `SokratMetrika` (bez pristanka tih). Popis događaja: `js/consent.js`.
 //
-// ─── ZAŠTO BEZ DUBINSKE POVEZNICE ───────────────────────────────────────────────────────────────
-// Istraženo 03.10.: ni Claude ni ChatGPT nemaju poveznicu koja sama upiše adresu konektora — vodimo
-// do prave stranice, a adresa se kopira (ADR-026: zajamčen put je kopiranje). Gemini prima vlastite
-// konektore samo u SAD-u, za punoljetne, na engleskom → ne nudi se (plan ②/5).
+// ─── „DODAJ U CLAUDE" (MREŽA 1/4) ───────────────────────────────────────────────────────────────
+// Claude ima poveznicu koja otvori „Add custom connector" s već upisanim imenom i adresom
+// (claude.com/docs/connectors/building/directory-vs-custom, pročitano 23.12.) — korisnik samo potvrdi.
+// ⚠️ Poznata iz dokumentacije, NE isprobana na živom računu: zato adresa za kopiranje i ručni put
+// ostaju u prozoru kao rezerva (ADR-026: zajamčen put je kopiranje). ChatGPT takvu poveznicu nema.
+// Gemini prima vlastite konektore samo u SAD-u, za punoljetne, na engleskom → ne nudi se (plan ②/5).
 //
 // ─── PRODUKCIJA (K/10, 17.11.) ──────────────────────────────────────────────────────────────────
 // Konektor je živ na kanonskoj adresi (ADR-038 ②), pa je ograda „null do ⑥" skinuta. `null` i dalje
@@ -38,10 +40,17 @@
   /** Put funkcije na Supabase projektu (staging): `<projekt>/functions/v1/mcp`. */
   const PUT_FUNKCIJE = '/functions/v1/mcp';
 
+  /** Ime pod kojim se konektor upiše u korisnikov AI. */
+  const IME_KONEKTORA = 'Sokrat Study';
+
   /** Aplikacije za koje dajemo upute (plan ②/5 ①). `otvori` = stranica s konektorima, `chat` = prečac. */
   const APLIKACIJE = [
     { id: 'claude', ime: 'Claude', prepoznaj: /claude|anthropic/i,
-      otvori: 'https://claude.ai/settings/connectors', chat: 'https://claude.ai/new',
+      otvori: 'https://claude.ai/customize/connectors', chat: 'https://claude.ai/new',
+      dodaj: function (url) {
+        return 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=' +
+          encodeURIComponent(IME_KONEKTORA) + '&connectorUrl=' + encodeURIComponent(url);
+      },
       koraci: ['connectAi.claude1', 'connectAi.claude2', 'connectAi.claude3'],
       napomena: 'connectAi.claudeNote' },
     { id: 'chatgpt', ime: 'ChatGPT', prepoznaj: /chatgpt|openai/i,
@@ -217,8 +226,8 @@
       '  <p class="cai__note">' + esc(tt(a.napomena, '')) + '</p>' +
       '  <p class="cai__note"><a data-cai-guide href="ai.html" target="_blank" rel="noopener">' + esc(tt('connectAi.guide', 'Detailed instructions')) + '</a></p>' +
       '  <div class="cai__actions">' +
-      '    <a class="cta-button primary cai__open" href="' + esc(a.otvori) + '" target="_blank" rel="noopener noreferrer">' +
-      '<span>' + esc(tt('connectAi.open', 'Open') + ' ' + a.ime) + '</span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' +
+      '    <a class="cta-button primary cai__open" href="' + esc(a.dodaj && url ? a.dodaj(url) : a.otvori) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span>' + esc((a.dodaj ? tt('connectAi.add', 'Add to') : tt('connectAi.open', 'Open')) + ' ' + a.ime) + '</span><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' +
       '    <button type="button" class="cta-button secondary" data-cai-close><span>' + esc(tt('connectAi.close', 'Close')) + '</span></button>' +
       '  </div>' +
       '</div>';
@@ -230,6 +239,7 @@
       '<div class="cai__card">' +
       '  <h3 class="cai__title" id="caiTitle">' + esc(tt('connectAi.title', 'Connect your AI')) + '</h3>' +
       '  <p class="cai__lead cai__gate">' + esc(tt('connectAi.signinGate', 'First sign in to Sokrat — your AI will ask for access to your account.')) + '</p>' +
+      '  <p class="cai__note"><a data-cai-guide href="ai.html" target="_blank" rel="noopener">' + esc(tt('connectAi.guide', 'Detailed instructions')) + '</a></p>' +
       '  <div class="cai__actions">' +
       '    <button type="button" class="cta-button primary" data-cai-signin><span>' + esc(tt('connectAi.signin', 'Sign in or register')) + '</span></button>' +
       '    <button type="button" class="cta-button secondary" data-cai-close><span>' + esc(tt('connectAi.close', 'Close')) + '</span></button>' +

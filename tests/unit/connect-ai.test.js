@@ -72,11 +72,14 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
     assert.strictEqual(ucitaj(null)._adresaKonektora(null), adrese[0]);
     const i18n = fs.readFileSync(path.join(KORIJEN, 'js', 'i18n.js'), 'utf8');
     const [en, hr] = ai.split('<div class="jezik" lang="hr">');
-    for (const izraz of ['Add custom connector', 'Continue → Add', 'Settings → Apps → Advanced settings', 'Developer mode', 'Create app']) {
+    for (const izraz of ['Add custom connector', 'Settings → Apps → Advanced settings', 'Developer mode', 'Create app']) {
       assert.ok(i18n.includes(izraz), 'gumb više ne kaže „' + izraz + '"');
       assert.ok(en.includes(izraz) && hr.includes(izraz), 'ai.html ne kaže „' + izraz + '" u oba jezika');
     }
     assert.ok(/data-cai-guide href="ai\.html"/.test(IZVOR), 'prozor nema poveznicu na upute');
+    // MREŽA 1/4: poveznica „Dodaj u Claude" u uputama je ISTA koju gradi gumb (u HTML-u je & zapisan kao &amp;)
+    const poveznica = ucitaj(null)._APLIKACIJE.find((x) => x.id === 'claude').dodaj(adrese[0]).replace(/&/g, '&amp;');
+    assert.ok(en.includes('href="' + poveznica + '"') && hr.includes('href="' + poveznica + '"'), 'ai.html nema istu poveznicu za Claude kao gumb, u oba jezika');
   });
 
   await test('① pokvaren override NEMA adrese: http i smeće ne prolaze', () => {
@@ -97,7 +100,13 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
     const C = ucitaj(STAGING);
     assert.deepStrictEqual([...C._APLIKACIJE.map((a) => a.id)], ['claude', 'chatgpt']);
     for (const a of C._APLIKACIJE) for (const u of [a.otvori, a.chat]) assert.ok(/^https:\/\/[a-z.]+\//.test(u), a.id + ': ' + u);
-    assert.ok(C._APLIKACIJE.find((a) => a.id === 'claude').otvori.endsWith('/settings/connectors'), 'Claude ne vodi na stranicu s konektorima');
+    const cl = C._APLIKACIJE.find((a) => a.id === 'claude');
+    assert.ok(cl.otvori.endsWith('/customize/connectors'), 'Claude ne vodi na stranicu s konektorima');
+    // MREŽA 1/4: poveznica koja sama upiše ime i adresu — adresa mora biti KODIRANA i točno ona koju dajemo za kopiranje
+    assert.strictEqual(cl.dodaj('https://www.sokratstudy.com/mcp'),
+      'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Sokrat%20Study&connectorUrl=https%3A%2F%2Fwww.sokratstudy.com%2Fmcp');
+    assert.strictEqual(new URL(cl.dodaj('https://x.supabase.co/functions/v1/mcp?a=1&b=2')).searchParams.get('connectorUrl'), 'https://x.supabase.co/functions/v1/mcp?a=1&b=2', 'adresa s & mora preživjeti kodiranje');
+    assert.strictEqual(C._APLIKACIJE.find((a) => a.id === 'chatgpt').dodaj, undefined, 'ChatGPT nema takvu poveznicu — ne izmišljaj je');
   });
 
   await test('③ uz staging bez povezanog AI-ja: gumb otvara upute (data-cai-entry), vidljiv', async () => {

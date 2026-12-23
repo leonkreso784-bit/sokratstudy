@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — MREŽA 1/4: gumb „Dodaj u Claude"
+
+- `js/connect-ai.js`: na kartici Claude glavni gumb vodi na Claudeovu poveznicu koja otvori „Add custom connector" s već upisanim imenom (`Sokrat Study`) i adresom; koraci s tri duga na tri kratka. Adresa za kopiranje i ručni put ostaju kao rezerva. ChatGPT ostaje ručan (takve poveznice nema). Ista poveznica u `ai.html`.
+- ⚠️ Poveznica je iz službene dokumentacije (claude.com/docs/connectors/building/directory-vs-custom, 23.12.), **nije isprobana na živom računu**: preglednik pod našom kontrolom ne smije u Claudeove postavke, a Leonov račun već ima konektor. Treba je kliknuti netko čiji Claude Sokrat još nema.
+- Unit: točan oblik poveznice, kodiranje adrese s `&`, ChatGPT je nema. `landing.spec`: gumb nosi poveznicu, kopiranje ostaje.
+
 ## 2026-12-23 — MREŽA 1/1: javne upute za AI konektor i istina na naslovnici
 
 - Sadržaj grane `feat/imenik` (`0c7a8fec`) prenesen ručno: `ai.html` (HR/EN), privatnost §8 (Djeca → 9 i 9a, Izmjene → 10, Kontakt → 11), FAQ kartica, `docs/workflow/CLAUDE_IMENIK.md`, brane za novu stranicu.

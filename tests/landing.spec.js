@@ -144,7 +144,10 @@ test('landing: „Poveži AI" u herou otvara upute s PRODUKCIJSKOM adresom, a sk
   await page.evaluate(() => { SokratAuth.getUser = () => ({ id: 'x' }); });
   await page.click('.hero-ai[data-connect-ai]');
   await expect(prozor.locator('[data-cai-addr]')).toHaveText('https://www.sokratstudy.com/mcp');
-  await expect(prozor.locator('.cai__open')).toHaveAttribute('href', 'https://claude.ai/settings/connectors');
+  // MREŽA 1/4: gumb vodi na Claudeov obrazac s već upisanim imenom i adresom
+  await expect(prozor.locator('.cai__open')).toHaveAttribute('href', 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Sokrat%20Study&connectorUrl=https%3A%2F%2Fwww.sokratstudy.com%2Fmcp');
+  await expect(prozor.locator('.cai__open')).toContainText('Claude');
+  await expect(prozor.locator('[data-cai-copy]')).toBeVisible();   // rezerva ostaje
 
   expect(errors).toEqual([]);
 });
