@@ -473,6 +473,7 @@
     'footer.legal': { en: 'Legal', hr: 'Pravno' },
     'footer.privacy': { en: 'Privacy Policy', hr: 'Pravila privatnosti' },
     'footer.terms': { en: 'Terms of Use', hr: 'Uvjeti korištenja' },
+    'footer.community': { en: 'Community rules', hr: 'Pravila zajednice' },
     'footer.cookies': { en: 'Cookie settings', hr: 'Postavke kolačića' },
     'footer.rights': { en: '© 2026 Sokrat Study · Leon Kreso. All rights reserved.', hr: '© 2026 Sokrat Study · Leon Kreso. Sva prava pridržana.' },
     // ⚠️ `about.*` · DRUGA površina sa zakucanim engleskim, nađena tek 2026-08-24 —
@@ -747,6 +748,7 @@
     'legal.lang': { en: 'Language: English / Croatian / Italian / German', hr: 'Jezik: hrvatski / engleski / talijanski / njemački' },
     'legal.back': { en: '← Back to app', hr: '← Natrag u aplikaciju' },
     'legal.title.ai': { en: 'Connect your AI — Sokrat Study', hr: 'Poveži svoj AI — Sokrat Study' },
+    'legal.title.community': { en: 'Community Rules — Sokrat Study', hr: 'Pravila zajednice — Sokrat Study' },
     'legal.title.contact': { en: 'Contact — Sokrat Study', hr: 'Kontakt — Sokrat Study' },
     'legal.title.faq': { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' },
     'legal.title.privacy': { en: 'Privacy Policy — Sokrat Study', hr: 'Pravila privatnosti — Sokrat Study' },
@@ -788,6 +790,7 @@
     'topbar.subject': { en: 'Subject', hr: 'Predmet' },
     'topbar.study': { en: 'Study', hr: 'Učenje' },
     'topbar.studio': { en: 'Studio', hr: 'Studio' },
+    'topbar.community': { en: 'Community', hr: 'Zajednica' },
     'topbar.back': { en: 'Go back', hr: 'Natrag' },
     'topbar.crumbs': { en: 'Breadcrumb', hr: 'Putanja' },
     // F3/2 (Leon, 16.09.): ime prekidača je NAMJERNO dvojezično u oba jezika — tko ne razumije
@@ -1061,6 +1064,7 @@
     'lesson.fallback': { en: 'Lesson', hr: 'Lekcija' },
     'toast.comingSoon': { en: 'Second Midterm is coming soon.', hr: 'Drugi kolokvij uskoro.' },
     'lesson.comingSoonBadge': { en: 'coming soon', hr: 'uskoro' },
+    'lesson.communitySub': { en: 'Materials other students published for this subject', hr: 'Materijali koje su za ovaj predmet objavili drugi studenti' },
     // P1 (POLICA) — skidanje predmeta na uređaj. Gumb nosi RADNJU, `offline.ready`
     // je stanje uz njega; zato „Ukloni s uređaja" i „Dostupno offline" nisu isti ključ.
     'offline.download': { en: 'Download for offline', hr: 'Skini za offline' },
@@ -1315,6 +1319,8 @@
     'mreza.moje.uklonjena': { en: 'Removed by an administrator', hr: 'Uklonio administrator' },
     'mreza.moje.otvori': { en: 'Open', hr: 'Otvori' },
     'mreza.moje.povuci': { en: 'Withdraw', hr: 'Povuci' },
+    // 2/6
+    'mreza.pick': { en: 'Choose a subject', hr: 'Izaberi predmet' },
     'igra.kicker': { en: 'Game · exam questions', hr: 'Igra · ispitna pitanja' },
     'igra.title': { en: 'From Lovran to Dubrovnik', hr: 'Od Lovrana do Dubrovnika' },
     'igra.intro': { en: 'Answer exam questions and travel down the coast. The fewer people know an answer, the further it takes you. Three lives, 20 seconds per question, and the questions get harder as you head south.', hr: 'Odgovaraj na ispitna pitanja i putuj niz obalu. Što manje ljudi zna odgovor, to te dalje nosi. Tri života, 20 sekundi po pitanju, a pitanja su sve teža što si južnije.' },

@@ -171,6 +171,13 @@ body.no-pathbar {
     color: var(--color-brand-500);
 }
 
+/* Ime prijavljenog je korisnikov tekst proizvoljne duljine — reže se ono, ne odredišta. */
+.topbar .auth-entry-label {
+    max-width: 6.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .topbar-spacer {
     flex: 1;
     min-width: 0;
@@ -377,7 +384,9 @@ body.no-pathbar .pathbar {
    BUG-029, samo druga širina. Oznake odredišta su jeftine i funkcionalne (imenuju kamo
    vode), pa ostaju na 560; wordmark je ukras i čeka 640. Znak (42 px slika) je vidljiv
    uvijek — on je konstanta marke (§7.13). */
-@media (max-width: 639px) {
+/* ADR-052 (treće odredište „Zajednica", +~120 px): s tri natpisa traka s wordmarkom i dugim
+   nadimkom na 640–767 px prelazi širinu (izmjereno 723 px na 640) → wordmark čeka 768. */
+@media (max-width: 767px) {
     .topbar-logo .logo-text {
         display: none;
     }
@@ -455,6 +464,18 @@ body.no-pathbar .pathbar {
     .chrome .topbar {
         flex: 0 0 auto;
         height: calc(var(--topbar-h) + var(--safe-top));
+    }
+
+    /* ADR-052: s TRI odredišta natpisi u spojenom retku odrežu mrvicu (phone ⑤ na 852 × 393: „Public
+       Finance" 48 %) → ostaju ikone, kao ispod 560 px. Landing nema mrvice, pa ih zadržava. */
+    body:not(.on-landing) .chrome .topbar-btn-label,
+    body:not(.on-landing) .chrome .topbar-logo .logo-text {
+        display: none;
+    }
+
+    body:not(.on-landing) .chrome .topbar-btn {
+        min-width: 44px;
+        justify-content: center;
     }
 
     /* Razmaknica je postojala da odvoji znak od alata u punom retku; u spojenom

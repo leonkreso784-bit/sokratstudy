@@ -195,7 +195,9 @@ Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-0
   Dvije tamne palete zaredom pale su na živom ekranu. Smjer izgleda je **APPLE** (Leon: *„apple
   smjer, naravno"*): grotesk svugdje (**serif nadglašen**), praznina, tipografija nosi, monokrom
   + jedan akcent. Spec §7.3–7.8.
-- **Traka nosi TOČNO DVA odredišta: vlastito gradivo i profil** (F2/0 — **okreće T2**, Leon: *„gore treba biti profil i UGC"*). Ulaz je u TRAJNOM KROMU, na svakoj stranici; **drugi ulaz u istu traku vraća kvar koji je K2b uklonio**, zato brana traži točno jedan.
+- **Traka nosi TOČNO TRI odredišta: vlastito gradivo, zajednice (**ADR-052**) i profil** — u trajnom
+  kromu, na svakoj stranici (osim `#/skola`); **drugi ulaz u istu traku vraća kvar koji je K2b uklonio**
+  (brana `materials-entry.spec`).
 - **Broj predmeta se NIKAD ne piše rukom.** Jedini ručno pisan je statični fallback u
   `index.html` i njega čuva `npm run verify`; landing je taj razred greške već imao **na
   produkciji** (pisao 17 kad ih je bilo 22).

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="academic">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title data-i18n="legal.title.community">Community Rules — Sokrat Study</title>
+    <meta name="description" content="Rules for publishing study material in Sokrat Study subject communities: what may be published, reporting, removal and withdrawal.">
+    <link rel="canonical" href="https://www.sokratstudy.com/pravila-zajednice.html">
+    <!-- Pretpregled linka (2026-11-28). Dotad ove stranice NISU imale ni jedan `og:*` —
+         dijeljenje FAQ-a ili Pravila u poruci pokazivalo je goli URL bez naslova i slike.
+         `og:title` drži STATIČAN (engleski) naslov: `check:seo` traži da bude jednak
+         `<title>`, a `data-i18n` prevodi samo element, ne meta-podatak. -->
+    <meta property="og:title" content="Community Rules — Sokrat Study">
+    <meta property="og:description" content="Rules for publishing study material in Sokrat Study subject communities: what may be published, reporting, removal and withdrawal.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sokrat Study">
+    <meta property="og:url" content="https://www.sokratstudy.com/pravila-zajednice.html">
+    <meta property="og:image" content="https://www.sokratstudy.com/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="hr_HR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Community Rules — Sokrat Study">
+    <meta name="twitter:description" content="Rules for publishing study material in Sokrat Study subject communities: what may be published, reporting, removal and withdrawal.">
+    <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261223203237">
+    <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261223203237">
+    <link rel="stylesheet" href="css/legal.css?v=20261223203237">
+
+    <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
+    <link rel="stylesheet" href="css/consent.css?v=20261223203237">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261223203237">
+    <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
+    <script src="js/i18n.js?v=20261223203237" defer></script>
+    <script src="js/consent.js?v=20261223203237" defer></script>
+    <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
+    <script src="js/no-zoom.js?v=20261223203237" defer></script>
+</head>
+<body>
+<!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
+     SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
+     spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
+     atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
+<script src="js/boot.js?v=20261223203237"></script>
+    <header class="legal-nav">
+        <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261223203237" alt="">Sokrat Study</a>
+        <div class="legal-nav-actions">
+            <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
+                <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
+            </button>
+            <a class="legal-back" href="/" data-i18n="legal.back">&larr; Back to app</a>
+        </div>
+    </header>
+
+    <main class="legal">
+        <!-- F3/1 (ADR-037): oba jezika u stranici. Blokovi moraju imati ISTI oblik — `npm run check:i18n`.
+             Tvrdnje o ponašanju (što se briše, brane, uklanjanje) provodi `supabase/m2-objave.sql` —
+             promjena ondje traži promjenu ovdje. -->
+        <div class="jezik" lang="en">
+            <h1>Community Rules</h1>
+            <p class="legal-updated">Last updated: 23 December 2026</p>
+
+            <p>Sokrat Study has a community for each subject in the catalogue, where people publish study material so
+            that others can learn from it. These rules are part of our <a href="terms.html">Terms of Use</a>. How we
+            handle personal data is described in the <a href="privacy.html">Privacy Policy</a>.</p>
+
+            <h2>1. Who can take part</h2>
+            <ul>
+                <li>Anyone can read and study published material, without an account.</li>
+                <li>To publish or report you need an account, and you must be <strong>at least 16</strong>.</li>
+                <li>To publish you also need a username.</li>
+            </ul>
+
+            <h2>2. A publication is public</h2>
+            <ul>
+                <li>Anyone on the internet can open it, with or without an account.</li>
+                <li>It is shown under your <strong>username</strong>, with its title, your description if you add one,
+                    the content of the material and its images. Images are copied to a public address, so anyone who has
+                    an image’s direct link can open it.</li>
+                <li>A publication is a copy of the material as it was when you published it. Your later edits stay
+                    private until you publish again.</li>
+                <li>Others may open and study it on Sokrat Study for as long as it stays published. They may not copy
+                    it out of Sokrat Study, republish it or sell it.</li>
+            </ul>
+
+            <h2>3. What you may publish</h2>
+            <p>Only your own work, or material you have the right to publish. Notes, summaries, flashcards and questions
+            that you wrote about a subject are fine, including those you made with the help of an AI tool. You are
+            responsible for what you publish.</p>
+
+            <h2>4. What is not allowed</h2>
+            <ul>
+                <li>Other people’s copyrighted course material without their permission: lecture slides, textbook pages,
+                    course scripts, other students’ notes or exam papers.</li>
+                <li>Other people’s personal data.</li>
+                <li>Insults, harassment, hate speech or anything illegal.</li>
+                <li>Spam and advertising.</li>
+            </ul>
+
+            <h2>5. Limits</h2>
+            <p>To keep spam out, you can publish at most 5 new materials in 24 hours. During the first 7 days of an
+            account the limit is 1, and material with links to other websites cannot be published. In publications,
+            links to other websites are shown as plain text.</p>
+
+            <h2>6. Reporting a publication</h2>
+            <p>If you are signed in, you can report a publication in the app: choose a reason and, if you like, add a
+            short note. Administrators review reports and either remove the publication or keep it. The author is not
+            told who reported it. You can also write to <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</p>
+
+            <h2>7. Removal and publishing bans</h2>
+            <ul>
+                <li>An administrator can remove a publication that breaks these rules or the law. The author sees the
+                    reason.</li>
+                <li>A removed publication can no longer be opened by others and its public images are deleted. We keep
+                    its text as a record of the decision, until the author’s account is deleted.</li>
+                <li>Material whose publication was removed cannot be published again.</li>
+                <li>An administrator can temporarily stop an account from publishing.</li>
+                <li>If you think a decision is wrong, write to <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</li>
+            </ul>
+
+            <h2>8. Withdrawing your publication</h2>
+            <ul>
+                <li>You can withdraw your publication at any time. Others can then no longer open it; its content,
+                    description and public images are deleted (images within a few minutes). A short record remains:
+                    title, subject, dates and status.</li>
+                <li><strong>Deleting the material from your own shelves does not withdraw the publication.</strong>
+                    Withdraw it separately.</li>
+                <li>Deleting your account removes your publications together with their images.</li>
+            </ul>
+
+            <h2>9. Copyright and other rights</h2>
+            <p>If something published here infringes your copyright or other rights, write to <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>: say which work it
+            is, where the publication is (its link) and why you have the right to it. We will look into it, remove the
+            publication where needed, and give the author the reason.</p>
+        </div>
+
+        <div class="jezik" lang="hr">
+            <h1>Pravila zajednice</h1>
+            <p class="legal-updated">Zadnja izmjena: 23. prosinca 2026.</p>
+
+            <p>Sokrat Study ima zajednicu za svaki predmet iz kataloga, u kojoj se objavljuju materijali za učenje da bi
+            iz njih učili i drugi. Ova pravila dio su <a href="terms.html">Uvjeta korištenja</a>. Kako postupamo s
+            osobnim podacima opisano je u <a href="privacy.html">Pravilima privatnosti</a>.</p>
+
+            <h2>1. Tko sudjeluje</h2>
+            <ul>
+                <li>Objavljene materijale može čitati i iz njih učiti svatko, i bez računa.</li>
+                <li>Za objavu i prijavu trebaš račun i moraš imati <strong>najmanje 16 godina</strong>.</li>
+                <li>Za objavu trebaš i korisničko ime (nadimak).</li>
+            </ul>
+
+            <h2>2. Objava je javna</h2>
+            <ul>
+                <li>Može je otvoriti bilo tko na internetu, s računom ili bez njega.</li>
+                <li>Prikazuje se pod tvojim <strong>nadimkom</strong>, s naslovom, opisom ako ga dodaš, sadržajem
+                    materijala i njegovim slikama. Slike se kopiraju na javnu adresu, pa ih može otvoriti svatko tko ima
+                    izravnu poveznicu na sliku.</li>
+                <li>Objava je kopija materijala kakav je bio kad si ga objavio. Tvoje kasnije izmjene ostaju privatne
+                    dok ne objaviš ponovno.</li>
+                <li>Drugi je smiju otvarati i iz nje učiti na Sokrat Studyju dok god je objavljena. Ne smiju je kopirati
+                    izvan Sokrat Studyja, ponovno objavljivati ni prodavati.</li>
+            </ul>
+
+            <h2>3. Što smiješ objaviti</h2>
+            <p>Samo vlastiti rad ili materijal koji imaš pravo objaviti. Bilješke, sažetci, kartice i pitanja koje si
+            sam napisao o predmetu su u redu, i oni koje si izradio uz pomoć AI alata. Za ono što objaviš odgovaraš
+            ti.</p>
+
+            <h2>4. Što nije dopušteno</h2>
+            <ul>
+                <li>Tuđe autorsko nastavno gradivo bez dopuštenja: slajdovi s predavanja, stranice udžbenika, skripte,
+                    bilješke drugih studenata ili ispiti.</li>
+                <li>Osobni podaci drugih ljudi.</li>
+                <li>Uvrede, uznemiravanje, govor mržnje ili bilo što nezakonito.</li>
+                <li>Spam i oglašavanje.</li>
+            </ul>
+
+            <h2>5. Ograničenja</h2>
+            <p>Protiv spama: u 24 sata možeš objaviti najviše 5 novih materijala. Prvih 7 dana računa granica je 1, a
+            materijal s poveznicama na druge stranice ne može se objaviti. U objavama se poveznice na druge stranice
+            prikazuju kao običan tekst.</p>
+
+            <h2>6. Prijava objave</h2>
+            <p>Ako si prijavljen, objavu možeš prijaviti u aplikaciji: izaberi razlog i po želji dodaj kratku napomenu.
+            Administratori pregledaju prijave te objavu uklone ili je ostave. Autoru se ne govori tko ga je prijavio.
+            Možeš i pisati na <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</p>
+
+            <h2>7. Uklanjanje i zabrana objavljivanja</h2>
+            <ul>
+                <li>Administrator može ukloniti objavu koja krši ova pravila ili zakon. Autor vidi obrazloženje.</li>
+                <li>Uklonjenu objavu drugi više ne mogu otvoriti, a njezine javne slike se brišu. Tekst objave čuvamo
+                    kao zapis o odluci, dok se autorov račun ne obriše.</li>
+                <li>Materijal čija je objava uklonjena ne može se objaviti ponovno.</li>
+                <li>Administrator računu može privremeno onemogućiti objavljivanje.</li>
+                <li>Ako smatraš da je odluka pogrešna, piši na <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</li>
+            </ul>
+
+            <h2>8. Povlačenje vlastite objave</h2>
+            <ul>
+                <li>Svoju objavu možeš povući u bilo kojem trenutku. Drugi je tada više ne mogu otvoriti; njezin
+                    sadržaj, opis i javne slike se brišu (slike u roku od nekoliko minuta). Ostaje kratak zapis: naslov,
+                    predmet, datumi i stanje.</li>
+                <li><strong>Brisanje materijala s tvoje police ne povlači objavu.</strong> Povuci je zasebno.</li>
+                <li>Brisanjem računa nestaju i tvoje objave, zajedno sa slikama.</li>
+            </ul>
+
+            <h2>9. Autorska i druga prava</h2>
+            <p>Ako nešto objavljeno ovdje krši tvoja autorska ili druga prava, piši na <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>: navedi o kojem je djelu
+            riječ, gdje je objava (poveznica) i zašto na njega imaš pravo. Provjerit ćemo, po potrebi ukloniti objavu i
+            autoru navesti razlog.</p>
+        </div>
+    </main>
+
+    <footer class="legal-footer">
+        <nav>
+            <a href="/" data-i18n="nav.home">Home</a>
+            <a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+            <a href="terms.html" data-i18n="footer.terms">Terms of Use</a>
+            <a href="pravila-zajednice.html" data-i18n="footer.community">Community rules</a>
+            <a href="faq.html" data-i18n="footer.faq">FAQ</a>
+            <a href="contact.html" data-i18n="footer.contact">Contact</a>
+            <a href="#" data-consent-settings data-i18n="footer.cookies">Cookie settings</a>
+        </nav>
+        <p data-i18n="footer.rights">&copy; 2026 Sokrat Study &middot; Leon Kreso. All rights reserved.</p>
+    </footer>
+</body>
+</html>

@@ -16,8 +16,9 @@ const { test, expect } = require('@playwright/test');
 // landing kojeg više nema. Novi `css/landing.css` ima: 480 (wordmark odlazi), 544 (demo 2
 // stupca), 704 (vrata 2 stupca), 896 (demo dvodijelan), 1024 (katalog 3 stupca) — plus
 // `clamp()` na rubovima, koji nema prag nego teče. Sve su ovdje s ±1.
-const WIDTHS = [320, 360, 361, 390, 400, 414, 479, 480, 481, 543, 544, 545, 560, 600, 703, 704, 705,
-                768, 860, 861, 895, 896, 897, 900, 960, 1023, 1024, 1025, 1100, 1200, 1280, 1366, 1440];
+const WIDTHS = [320, 360, 361, 390, 400, 414, 479, 480, 481, 543, 544, 545, 559, 560, 561, 600, 639, 640, 641, 703, 704, 705,
+                766, 767,
+                768, 769, 860, 861, 895, 896, 897, 900, 960, 1023, 1024, 1025, 1100, 1200, 1280, 1366, 1440];
 const LANGS = ['en', 'hr'];
 
 test('traka: odredišta nikad odrezana, nikad preklopljena, i ulaz u katalog uvijek postoji', async ({ page }, testInfo) => {
@@ -63,6 +64,11 @@ test('traka: odredišta nikad odrezana, nikad preklopljena, i ulaz u katalog uvi
       const rezano = await mat.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
       expect(rezano, `#topbarMaterials tekst odrezan @ ${w}px / ${lang}`).toBe(false);
 
+      // 2b) ADR-052: treće odredište, isto pravilo — vidljivo i unutar ekrana na svakoj širini.
+      const zb = await page.locator('.topbar #topbarCommunity').boundingBox();
+      expect(zb, `#topbarCommunity nevidljiv @ ${w}px / ${lang}`).not.toBeNull();
+      expect(zb.x + zb.width, `#topbarCommunity izvan viewporta @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
+
       // 3) BUG-029: nijedan par vidljivih gumba u traci se ne preklapa.
       //    ⚠️ Profil (`#authNavBtn`) se OTKRIVA iz `js/auth.js` i ovisi o CDN-u supabase-js
       //    (tihi fallback). Zato ulazi u mjeru SAMO kad je vidljiv — inače bi mrežni
@@ -84,6 +90,20 @@ test('traka: odredišta nikad odrezana, nikad preklopljena, i ulaz u katalog uvi
         return out;
       });
       expect(preklopi, `gumbi u traci se preklapaju @ ${w}px / ${lang}`).toEqual([]);
+
+      // 3b) Prijavljen s DUGIM nadimkom (s trećim odredištem to je najgori slučaj trake): ime se reže,
+      //    traka se ne prelijeva. Gumb se otkriva rukom — mjeri se geometrija, ne prijava.
+      const dugo = await page.evaluate(() => {
+        const g = document.getElementById('authNavBtn');
+        const n = document.getElementById('authNavLabel');
+        const bilo = [g.hidden, n.textContent];
+        g.hidden = false;
+        n.textContent = 'maximilijan_horvat_20';
+        const sirina = document.documentElement.scrollWidth;
+        [g.hidden, n.textContent] = bilo;
+        return sirina;
+      });
+      expect(dugo, `dug nadimak prelijeva traku @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
 
       // 4) Ulaz u KATALOG više ne stoji u traci nigdje, pa vrata u herou nisu više
       //    zamjena za širine ispod praga — ona su JEDINI stalni ulaz i moraju stajati

@@ -330,7 +330,7 @@ function routeFor(page, data) {
                       if (d.liga) return '#/igra/liga/' + enc(String(d.liga).toUpperCase());
                       if (d.dvoboj) return '#/igra/dvoboj/' + enc(String(d.dvoboj));
                       return d.subject ? '#/igra/' + enc(d.subject) + (d.ljestvica ? '/ljestvica' : '') : '#/igra';
-        case 'zajednica': return d.predmet ? '#/zajednica/' + enc(d.predmet) + (d.objava ? '/' + enc(d.objava) : '') : null;
+        case 'zajednica': return d.predmet ? '#/zajednica/' + enc(d.predmet) + (d.objava ? '/' + enc(d.objava) : '') : '#/zajednica';
         case 'skola':     return d.grade ? (d.slug ? '#/skola/' + enc(d.grade) + '/' + enc(d.slug) : '#/skola/' + enc(d.grade)) : '#/skola';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
         case 'study': {
@@ -365,6 +365,7 @@ function parseRoute(hash) {
     if (parts[0] === 'igra' && parts.length === 2 && parts[1] === 'napredak') return { page: 'igra', data: { napredak: true } };
     if (parts[0] === 'igra' && parts.length <= 2) return { page: 'igra', data: parts[1] ? { subject: parts[1] } : {} };
     if (parts[0] === 'igra' && parts.length === 3 && parts[2] === 'ljestvica') return { page: 'igra', data: { subject: parts[1], ljestvica: true } };
+    if (parts[0] === 'zajednica' && parts.length === 1) return { page: 'zajednica', data: {} };   // popis zajednica
     if (parts[0] === 'zajednica' && (parts.length === 2 || parts.length === 3)) {
         return { page: 'zajednica', data: parts[2] ? { predmet: parts[1], objava: parts[2] } : { predmet: parts[1] } };
     }
@@ -427,7 +428,7 @@ function syncTitle(page, data) {
     }
     if (page === 'zajednica') {
         const pred = d.predmet && typeof SokratCatalog !== 'undefined' ? SokratCatalog.getSubject(d.predmet) : null;
-        if (pred) naslov = [_pt('mreza.title', 'Community'), pred.name].join(' · ') + ' — ' + MARKA;
+        naslov = [_pt('mreza.title', 'Community'), pred && pred.name].filter(Boolean).join(' · ') + ' — ' + MARKA;
     }
     if (page === 'skola') {
         const ime = (typeof window.t === 'function') ? window.t('skola.title') : 'School';
@@ -747,6 +748,8 @@ function renderPathbar() {
             const meta = (page === 'study' && typeof subjectDataMap !== 'undefined') ? subjectDataMap[nav.subject] : null;
             const predmet = meta && meta._objava ? meta._predmet : zajednicaStanje.predmet;
             const pred = typeof SokratCatalog !== 'undefined' ? SokratCatalog.getSubject(predmet) : null;
+            // Popis zajednica (bez predmeta) ima samo sebe; neispravan predmet zadržava put do kataloga.
+            if (page === 'zajednica' && !predmet) { stavke.push({ naziv: _pt('mreza.title', 'Community'), klik: () => { navigateTo('zajednica', {}); } }); return; }
             stavke.push({ naziv: _pt('topbar.subjects', 'Subjects'), klik: () => { navigateTo('browse', {}); } });
             if (pred) {
                 stavke.push({ naziv: pred.name, klik: () => { navigateTo('lessons', { subject: predmet }); } });
@@ -822,6 +825,9 @@ function renderPathbar() {
 function initTopbar() {
     const dom = document.getElementById('topbarHome');
     if (dom) dom.addEventListener('click', (e) => { e.preventDefault(); navigateTo('landing'); });
+
+    const zajednica = document.getElementById('topbarCommunity');
+    if (zajednica) zajednica.addEventListener('click', () => { navigateTo('zajednica', {}); });
 
     const natrag = document.getElementById('pathbarBack');
     if (natrag) natrag.addEventListener('click', () => { goBack(); });
@@ -1643,6 +1649,14 @@ function renderLessonsPage(subjectId) {
         ulaz.href = '#/igra/' + encodeURIComponent(subjectId);
         ulaz.hidden = String(subjectId).indexOf('node:') === 0;
         ulaz.onclick = function (e) { e.preventDefault(); navigateTo('igra', { subject: subjectId }); };
+    }
+
+    // MREŽA 2/6: ulaz u zajednicu predmeta (samo predmeti kataloga).
+    const zaj = document.getElementById('zajednicaUlaz');
+    if (zaj) {
+        zaj.hidden = typeof SokratCatalog === 'undefined' || !SokratCatalog.getSubject(subjectId);
+        zaj.href = routeFor('zajednica', { predmet: subjectId });
+        zaj.onclick = function (e) { e.preventDefault(); navigateTo('zajednica', { predmet: subjectId }); };
     }
 
     const grid = document.getElementById('lessonsGrid');

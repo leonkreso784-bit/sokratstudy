@@ -71,6 +71,7 @@ const T = {
     sufiksi: [' — kartice, kviz i skripta', ' — kartice i kviz', ' — Sokrat Study', ''],
     uci: 'Kreni učiti',
     uciOpis: 'Besplatno, bez prijave, radi i bez interneta.',
+    zajednica: 'Zajednica predmeta',
     lekcije: 'Gradivo',
     teme: 'Teme',
     primjeri: 'Primjeri iz gradiva',
@@ -94,6 +95,7 @@ const T = {
     sufiksi: [' — flashcards, quiz and notes', ' — flashcards and quiz', ' — Sokrat Study', ''],
     uci: 'Start studying',
     uciOpis: 'Free, no sign-up, works offline.',
+    zajednica: 'Subject community',
     lekcije: 'Material',
     teme: 'Topics',
     primjeri: 'Examples from the material',
@@ -305,6 +307,7 @@ ${tijelo}
             <a href="/faq.html">FAQ</a>
             <a href="/privacy.html">Privacy Policy</a>
             <a href="/terms.html">Terms of Use</a>
+            <a href="/pravila-zajednice.html">Community rules</a>
             <a href="/contact.html">Contact</a>
             <a href="#" data-consent-settings data-i18n="footer.cookies">Cookie settings</a>
         </nav>
@@ -335,6 +338,8 @@ function stranicaPredmeta(subject) {
     ` · ${subject.year}. ${esc(t.godina)}, ${subject.semester}. ${esc(t.semestar)}</p>`);
   dijelovi.push(`        <p><a class="legal-back" href="/#/subject/${encodeURIComponent(subject.id)}">` +
     `${esc(t.uci)} &rarr;</a><br><small>${esc(t.uciOpis)}</small></p>`);
+  // MREŽA 2/8 (ADR-052): put u zajednicu predmeta, na jeziku programa.
+  dijelovi.push(`        <p><a href="/#/zajednica/${encodeURIComponent(subject.id)}">${esc(t.zajednica)} &rarr;</a></p>`);
   dijelovi.push('        </div>');
 
   dijelovi.push(`        <h2>${esc(t.lekcije)}</h2>`);
