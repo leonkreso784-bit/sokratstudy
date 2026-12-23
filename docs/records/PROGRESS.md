@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — `mcp:brava` razlikuje AI-token od običnog
+
+- Dug od 22.12. izmjeren na STAGINGU: s običnim tokenom umjesto AI-tokena stara skripta i dalje je propuštala `game_league_kick`, `game_league_board`, `game_duel_result`, `admin_clear_handle` (obična sesija dobiva svoju 403/42501), uz 13 internih pomoćnika i `game_*` tablice. Rupe u bravi nema.
+- Sada: AI mora dobiti potpis brave (kod **i poruka** `permission denied …` / `igra_zabranjeno` / `ai_token_forbidden` / `no_authorization`), a isti poziv obične sesije imenovan drukčiji ishod. 46 zabrana s kontrolom; 15 ispisano kao `[NE RAZLIKUJE]` (zatvoreno svima — ostaju ograda, ne dokaz brave). Obje brojke zakucane. Kontrole pišu samo po jednokratnom korisniku.
+- Provjera: `mcp:brava` 2× 81/0 (80 + doseg) · obrnuto (obični token na mjesto oba AI-tokena) 47 palo = svih 46 s kontrolom + `procitaj_materijale`.
+
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
 - Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).
