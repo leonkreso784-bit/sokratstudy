@@ -961,7 +961,9 @@ const SokratStudio = (function () {
       var O = window.SokratObjave;
       zaj.hidden = !(_node && _data && O && O.dostupno());
       var ziva = !zaj.hidden && O.zivaZa(_node.id);
-      byId('stObjaviTekst').textContent = ziva ? t('mreza.objavi.novaVerzija', 'Objavi novu verziju') : t('mreza.objavi.akcija', 'Objavi u zajednicu');
+      var uklonjena = !zaj.hidden && !ziva && O.uklonjenaZa(_node.id);
+      byId('stObjaviTekst').textContent = uklonjena ? t('mreza.objavi.uklonjenaStavka', 'Objavu je uklonio administrator')
+        : ziva ? t('mreza.objavi.novaVerzija', 'Objavi novu verziju') : t('mreza.objavi.akcija', 'Objavi u zajednicu');
     }
 
     // #7: inspektor je mode-svjestan → osvježi ga SAMO kad se edit-stanje promijeni (ne na svaku op).

@@ -48,5 +48,11 @@ test('pretraga predmeta: bez dijakritika, sve riječi, i po smjeru', () => {
   assert.strictEqual(O.filtriraj(p, 'xyz').length, 0);
 });
 
+test('sažetak: video blok bilo gdje u sadržaju = vanjski sadržaj (isto pravilo kao SQL)', () => {
+  const s = (blok) => O.sazmi({ a: { learn: { blocks: [{ type: 'callout', nested: [blok] }] } } }).vanjske;
+  assert.strictEqual(s({ type: 'video', videoId: 'dQw4w9WgXcQ' }), true);
+  assert.strictEqual(s({ type: 'paragraph', text: 'video' }), false);
+});
+
 console.log('\nmreža objava: ' + passed + ' prošlo, ' + failed + ' palo\n');
 process.exit(failed ? 1 : 0);

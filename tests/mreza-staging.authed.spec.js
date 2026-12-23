@@ -176,6 +176,16 @@ async function otvoriKao(browser, baseURL, tko, uredjaj = {}) {
   return { page, context };
 }
 const tekst = (page, kljuc) => page.evaluate((k) => window.t(k), kljuc);
+/** Uklonjen materijal: izbornik ne nudi obrazac nego razlog, a i mimo sučelja baza odbija. */
+async function provjeriUklonjena(page, k, razlog) {
+  await expect(redakMaterijala(page, k.node).locator('.mm-menu [data-mm-post]'))
+    .toHaveText(await tekst(page, 'mreza.objavi.uklonjenaStavka'), { timeout: 20000 });
+  await izbornik(page, k.node, '[data-mm-post]');
+  await expect(dijalog(page)).toContainText(razlog);
+  await expect(dijalog(page).locator('select')).toHaveCount(0);
+  const r = await so.rpc(k.jwt, 'objavi_materijal', { p_node: k.node, p_subject: PREDMET });
+  expect(r.tekst, 'baza').toContain('objava_uklonjena');
+}
 
 const redakMaterijala = (page, node) => page.locator('#myMaterials .mm-row[data-mm-id="' + node + '"]');
 const dijalog = (page) => page.locator('sokrat-modal.mreza-dijalog');
@@ -400,9 +410,7 @@ test.describe.serial('MREŽA M2 na stagingu — objava, gost, verzija, prijava, 
     const a = await otvoriKao(browser, baseURL, autor);
     try {
       await otvoriPolicu(a.page);
-      await ispuniObjavu(a.page, autor.node, OPIS);
-      await expect(dijalog(a.page).locator('.admin-edit__status.is-error'))
-        .toHaveText(await tekst(a.page, 'mreza.objavi.errUklonjena'), { timeout: 60000 });
+      await provjeriUklonjena(a.page, autor, RAZLOG);
       expect((await objaveZa(autor.node)).map((o) => o.stanje)).toEqual(['uklonjena']);
     } finally {
       await a.context.close();
@@ -739,8 +747,7 @@ test('14. zabrana po nadimku: autor dobije poruku i ništa ne nastane; ukidanje 
   }
 });
 
-// Nalaz recenzije (acdb69d5): video je vanjski sadržaj u BAZI (`_mreza_vanjske_poveznice`), a klijentov `sazmi()`
-// u js/mreza-objavi.js gleda samo `href`. ⚠️ OČEKIVANI PAD dok klijent to ne dobije; čim prođe, `test.fail` pocrveni.
+// Nalaz recenzije (acdb69d5): video je vanjski sadržaj i u bazi (`_mreza_vanjske_poveznice`) i u `sazmi()`.
 test('12c. video: pregled upozorava na vanjski sadržaj kao i SQL', async ({ browser, baseURL }) => {
   const j = await autorSMaterijalom('j');
   const p = gradivo('video');
@@ -753,8 +760,7 @@ test('12c. video: pregled upozorava na vanjski sadržaj kao i SQL', async ({ bro
     await otvoriPolicu(a.page);
     await izbornik(a.page, j.node, '[data-mm-post]');
     await expect(redakPregleda(a.page, 2), 'pregled se učitao').toBeVisible({ timeout: 20000 });
-    test.fail(true, 'KVAR: js/mreza-objavi.js sazmi() ne broji video blok u vanjski sadržaj');
-    await expect(dijalog(a.page).locator('.mreza-pregled__veze')).toBeVisible({ timeout: 3000 });
+    await expect(dijalog(a.page).locator('.mreza-pregled__veze')).toHaveText(await tekst(a.page, 'mreza.objavi.pregledVeze'));
   } finally {
     await a.context.close();
   }
@@ -775,6 +781,8 @@ test('15. povlačenje nije izlaz: administrator kroz sučelje ukloni i povučenu
   await page.goto('/editor.html?view=admin');
   const k = page.locator('#adminPrijave li.admin-card', { hasText: m.naslov });
   await expect(k, 'povučena objava s otvorenom prijavom ostaje u redu').toHaveCount(1, { timeout: 30000 });
+  await expect(k.locator('.mreza-povucena')).toHaveText(await tekst(page, 'mreza.admin.withdrawn'));
+  await expect(k.locator('.mreza-otvori')).toHaveCount(0);
   await k.locator('textarea').first().fill('Uklanjanje povučene objave, probno');
   await k.locator('.mreza-ukloni').click();
   await page.locator('.sokrat-confirm__ok').click();
@@ -784,13 +792,29 @@ test('15. povlačenje nije izlaz: administrator kroz sučelje ukloni i povučenu
   const a = await otvoriKao(browser, baseURL, m);
   try {
     await otvoriPolicu(a.page);
-    await ispuniObjavu(a.page, m.node, 'opet');
-    await expect(dijalog(a.page).locator('.admin-edit__status.is-error'))
-      .toHaveText(await tekst(a.page, 'mreza.objavi.errUklonjena'), { timeout: 60000 });
+    await provjeriUklonjena(a.page, m, 'Uklanjanje povučene objave, probno');
     expect((await objaveZa(m.node)).map((o) => o.stanje)).toEqual(['uklonjena']);
   } finally {
     await a.context.close();
   }
+});
+
+// Zahtjev e-mailom (pravila zajednice §9): objavu koju nitko nije prijavio administrator uklanja s njezine stranice.
+test('16. administrator ukloni NEPRIJAVLJENU objavu sa stranice objave; gost je više ne vidi', async ({ page, browser, baseURL }) => {
+  const r = await noviRacun('r');       // bez slike: objava ide ravno kroz RPC, bez pripreme slika
+  r.node = await rpcKao(r.jwt, 'create_node', { p_parent: null, p_kind: 'study', p_name: 'ZZ M2 r ' + hex(4) });
+  await upisi(r, r.node, gradivo('neprijavljena'));
+  const id = (await rpcKao(r.jwt, 'objavi_materijal', { p_node: r.node, p_subject: PREDMET })).id;
+  trag.objave.add(id);
+  page.on('pageerror', (e) => greskeStranica.push(e.message));
+  await page.goto('/#/zajednica/' + PREDMET + '/' + id);
+  await page.locator('#zajednicaRoot .mreza-ukloni-otvori').click({ timeout: 30000 });
+  await page.locator('#zajednicaRoot .mreza-ukloni-okvir textarea').fill('Zahtjev e-mailom, probno uklanjanje');
+  await page.locator('#zajednicaRoot .mreza-ukloni-potvrdi').click();
+  await page.locator('.sokrat-confirm__ok').click();
+  await expect(page.locator('#zajednicaRoot [data-mod]')).toHaveCount(0, { timeout: 20000 });
+  expect((await objavaRed(id)).stanje).toBe('uklonjena');
+  await gostNeVidi(browser, baseURL, id);
 });
 
 test.afterEach(() => {

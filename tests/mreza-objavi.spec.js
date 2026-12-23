@@ -188,7 +188,7 @@ test.describe('objava s police', () => {
   const RPC = [
     ['objava_nadimak', 'Prvo postavi nadimak'], ['objava_zabrana', 'privremeno onemogućeno'], ['objava_predmet', 'još nema zajednicu'],
     ['objava_uklonjena', 'uklonio je administrator'], ['objava_prazna', 'Materijal je prazan'], ['objava_prevelika', 'prevelik za objavu'],
-    ['objava_opis', '300 znakova'], ['objava_slike', 'Slike se nisu mogle'], ['objava_poveznice', 'vanjskim poveznicama'],
+    ['objava_opis', '300 znakova'], ['objava_slike', 'Slike se nisu mogle'], ['objava_poveznice', 'videom s druge stranice'],
     ['objava_limit', 'ograničenje objavljivanja'], ['objava_nije_materijal', 'ne polica'], ['node_denied', 'vlastiti materijal'],
     ['node_deleted', 'je obrisan'], ['auth_required', 'Prijavi se ponovno'], ['nesto_novo', 'Nešto je pošlo po zlu']
   ];
@@ -279,7 +279,7 @@ test.describe('pregled i potvrda autorstva', () => {
     await pripremi(page, { sadrzaj: sadrzaj('https://primjer.hr/x'), bezNadimka: true });
     await izbornik(page, '[data-mm-post]');
     const p = dijalog(page).locator('.mreza-pregled');
-    await expect(p.locator('.mreza-pregled__veze')).toContainText('vanjske poveznice');
+    await expect(p.locator('.mreza-pregled__veze')).toContainText('poveznice ili video s druge stranice');
     await expect(p).toContainText('Prvo postavi nadimak');
   });
 
@@ -447,6 +447,62 @@ test.describe('živa objava', () => {
     await expect(redak(page).locator('[data-mm-rename]')).toHaveCount(1);
     await expect(redak(page).locator('[data-mm-post]')).toHaveCount(0);
     await expect(page.locator('#myPostsCard')).toBeHidden();
+  });
+});
+
+test.describe('vanjski sadržaj, uklonjena objava, neprovjereno brisanje', () => {
+  test('video blok bilo gdje u sadržaju daje upozorenje (isto pravilo kao SQL)', async ({ page }) => {
+    const p = sadrzaj();
+    p.prva.learn.blocks.push({ type: 'video', videoId: 'dQw4w9WgXcQ' });
+    await pripremi(page, { sadrzaj: p });
+    await izbornik(page, '[data-mm-post]');
+    await expect(dijalog(page).locator('.mreza-pregled__veze')).toContainText('video');
+  });
+
+  test('uklonjena objava: stavka to kaže i otvara razlog umjesto obrasca', async ({ page }) => {
+    const st = await pripremi(page, { objave: [objava({ predmet: 'x', stanje: 'uklonjena', razlog: 'Razlog ' + XSS })] });
+    await expect(redak(page).locator('[data-mm-post]')).toHaveText('Objavu je uklonio administrator');
+    await izbornik(page, '[data-mm-post]');
+    await expect(dijalog(page).locator('.mreza-razlog')).toContainText('Razlog: Razlog <img');
+    await expect(dijalog(page).locator('form, select')).toHaveCount(0);
+    expect(imena(st)).toEqual([]);
+    await nemaXss(page);
+  });
+
+  test('uklonjena objava: Studio nudi istu poruku', async ({ page }) => {
+    await pripremi(page, { studio: true, objave: [objava({ predmet: 'x', stanje: 'uklonjena', razlog: 'Zato' })] });
+    await expect(page.locator('#stObjavi')).toHaveText('Objavu je uklonio administrator');
+    await page.locator('#stObjavi').click();
+    await expect(dijalog(page)).toContainText('Zato');
+    await expect(dijalog(page).locator('select')).toHaveCount(0);
+  });
+
+  test('`moje_objave` padne: potvrda brisanja kaže da objavu nismo mogli provjeriti', async ({ page }) => {
+    const st = await pripremi(page, { moje: () => ({ status: 500, tijelo: { code: 'XX000', message: 'puklo' } }) });
+    await izbornik(page, '[data-mm-del]');
+    await expect(page.locator('#confirmDialog')).toContainText('Nismo mogli provjeriti ima li materijal javnu objavu. Ako je ima, ona ostaje javna.');
+    await page.locator('#confirmDialog .sokrat-confirm__ok').click();
+    await expect.poll(() => imena(st)).toEqual(['delete_node']);
+  });
+
+  test('Studio: navigacija poslije objave čeka `pocisti`', async ({ page }) => {
+    const st = await pripremi(page, { studio: true });
+    const tijek = [];
+    // kasnija ruta ima prednost: čišćenje odgovara sporo, ostalo ide u lažni projekt
+    await page.route(PROJEKT + '/functions/v1/objava-slike', async (route) => {
+      const r = route.request();
+      if (r.method() !== 'POST' || r.postDataJSON().akcija !== 'pocisti') return route.fallback();
+      await new Promise((ok) => setTimeout(ok, 400));
+      tijek.push('pocisti');
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}', headers: { 'access-control-allow-origin': '*' } });
+    });
+    page.on('framenavigated', (f) => { if (f === page.mainFrame() && f.url().includes('#/zajednica/')) tijek.push('navigacija'); });
+    await page.locator('#stObjavi').click();
+    await dijalog(page).locator('select').selectOption(st.sid);
+    await potvrdi(page);
+    await dijalog(page).locator('button[type="submit"]').click();
+    await expect.poll(() => tijek[tijek.length - 1]).toBe('navigacija');
+    expect(tijek.indexOf('pocisti'), JSON.stringify(tijek)).toBe(0);
   });
 });
 

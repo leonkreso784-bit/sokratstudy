@@ -103,6 +103,7 @@
         if (v.indexOf('node-img:') === 0) slike[v] = true;
         if (kljuc === 'href' && !/^(#|\/([^\/\\]|$))/.test(v)) br.vanjske = true;
       } else if (v && typeof v === 'object') {
+        if (v.type === 'video') br.vanjske = true;   // video blok = sadržaj s druge stranice, isto pravilo kao SQL
         Object.keys(v).forEach(function (k) { obidi(v[k], Array.isArray(v) ? kljuc : k); });
       }
     })(payload);
@@ -139,8 +140,8 @@
         .then(function (j) { throw new Error(j.error || 'priprema_pala'); });
     });
   }
-  /** Počisti slike koje više nijedna objava ne treba. Ne čeka se i ne javlja grešku. */
-  function pocisti() { funkcija({ akcija: 'pocisti' }).catch(function () { /* mrežu pokriva raspored u bazi */ }); }
+  /** Počisti slike koje više nijedna objava ne treba. Ne javlja grešku; obećanje čeka samo tko odmah odlazi sa stranice. */
+  function pocisti() { return funkcija({ akcija: 'pocisti' }).catch(function () { /* mrežu pokriva raspored u bazi */ }); }
 
   /** Ono što će izaći: sadržaj kakav je U BAZI (isto čitanje kao učenje `node:`) i nadimak autora. */
   function dohvatiPregled(nodeId) {
@@ -201,6 +202,23 @@
     return objave.find(function (o) { return o.stanje === 'ziva' && o.materijal === nodeId; }) || null;
   }
 
+  /** Objava ovog materijala koju je uklonio administrator — baza novu odbija (`objava_uklonjena`). */
+  function uklonjenaZa(nodeId) {
+    return objave.find(function (o) { return o.stanje === 'uklonjena' && o.materijal === nodeId; }) || null;
+  }
+  /** Umjesto obrasca koji bi svakako bio odbijen: što se dogodilo i zašto. */
+  function javiUklonjena(o) {
+    var w = prozor(t('mreza.objavi.uklonjenaStavka'));
+    w.k.appendChild(el('p', 'admin-edit__note', t('mreza.objavi.errUklonjena')));
+    if (o.razlog) w.k.appendChild(el('p', 'admin-edit__status mreza-razlog', t('mreza.reason').replace('{r}', function () { return o.razlog; })));
+    var radnje = el('div', 'admin-edit__actions');
+    var zatvori = gumb('secondary', 'fa-xmark', t('mreza.objavi.zatvori'));
+    zatvori.addEventListener('click', function () { w.m.close(); });
+    radnje.appendChild(zatvori);
+    w.k.appendChild(radnje);
+    w.m.open();
+  }
+
   // ── izbornik „⋯" ───────────────────────────────────────────────────────────────────────────
   function stavka(atribut, ikonaCls, tekst) {
     var b = el('button', 'mm-menu-item');
@@ -222,7 +240,9 @@
       if (stanje !== 'spremno' && stanje !== 'greska') return;
       var ziva = zivaZa(redak.getAttribute('data-mm-id'));
       var prije = menu.querySelector('[data-mm-rename]');
-      menu.insertBefore(stavka('data-mm-post', 'fa-users', t(ziva ? 'mreza.objavi.novaVerzija' : 'mreza.objavi.akcija')), prije);
+      var uklonjena = !ziva && uklonjenaZa(redak.getAttribute('data-mm-id'));
+      menu.insertBefore(uklonjena ? stavka('data-mm-post', 'fa-ban', t('mreza.objavi.uklonjenaStavka'))
+        : stavka('data-mm-post', 'fa-users', t(ziva ? 'mreza.objavi.novaVerzija' : 'mreza.objavi.akcija')), prije);
       if (ziva) menu.insertBefore(stavka('data-mm-withdraw', 'fa-eye-slash', t('mreza.objavi.povuci')), prije);
     });
   }
@@ -284,6 +304,8 @@
   function otvori(nodeId, imeMaterijala) {
     if (document.querySelector('.mreza-dijalog')) return;
     var ziva = zivaZa(nodeId);
+    var uklonjena = !ziva && uklonjenaZa(nodeId);
+    if (uklonjena) { javiUklonjena(uklonjena); return; }
     var w = prozor(t(ziva ? 'mreza.objavi.novaVerzija' : 'mreza.objavi.akcija'));
     var forma = el('form');
     forma.noValidate = true;
@@ -403,7 +425,9 @@
         metrika('mreza_objavljeno', { predmet: predmet, nova: !!r.nova });
         // Studio je zasebna stranica bez rutera → prava navigacija na objavu.
         if (typeof routeFor !== 'function') {
-          location.href = 'index.html#/zajednica/' + encodeURIComponent(predmet) + '/' + encodeURIComponent(r.id);
+          pricekajCiscenje().then(function () {
+            location.href = 'index.html#/zajednica/' + encodeURIComponent(predmet) + '/' + encodeURIComponent(r.id);
+          });
           return;
         }
         osvjezi();
@@ -421,6 +445,12 @@
     w.m.open();
   }
 
+  var ciscenje = Promise.resolve();   // zadnji `pocisti` poslije objave
+  /** Puna navigacija prekida zahtjev u letu → pričekaj ga, ali najviše sekundu. */
+  function pricekajCiscenje() {
+    return Promise.race([ciscenje, new Promise(function (ok) { setTimeout(ok, 1000); })]);
+  }
+
   function posalji(nodeId, predmet, opis) {
     return funkcija({ akcija: 'pripremi', node: nodeId }).catch(function (e) {
       // Edge funkcija s `objava_limit` (429) broji PRIPREME SLIKA, ne objave.
@@ -429,7 +459,7 @@
       return rpc('objavi_materijal', {
         p_node: nodeId, p_subject: predmet, p_opis: opis || null,
         p_kljuc: (p && p.kljuc) || null, p_slike: (p && p.slike) || {}
-      }).finally(pocisti);
+      }).finally(function () { ciscenje = pocisti(); });
     });
   }
 
@@ -500,12 +530,13 @@
   }
   /**
    * Prije brisanja s police. `ids` = sve što brisanje odnosi (polica nosi i sadržaj).
-   * @returns {Promise<'nista'|'potvrdjeno'|'odustani'>} `nista` = nema žive objave, vrijedi obična potvrda.
+   * @returns {Promise<'nista'|'neprovjereno'|'potvrdjeno'|'odustani'>} `nista` = nema žive objave, vrijedi
+   * obična potvrda; `neprovjereno` = `moje_objave` se nije učitao, obična potvrda to mora reći.
    */
   function prijeBrisanja(ids) {
     return osvjezi().then(function () {
       var zive = objave.filter(function (o) { return o.stanje === 'ziva' && ids.indexOf(o.materijal) !== -1; });
-      if (!zive.length) return 'nista';
+      if (!zive.length) return stanje === 'greska' ? 'neprovjereno' : 'nista';
       return izborBrisanja(zive.length).then(function (izbor) {
         if (!izbor) return 'odustani';
         if (izbor === 'obrisi') return 'potvrdjeno';
@@ -609,6 +640,7 @@
     izStudija: izStudija,
     dostupno: dostupno,
     zivaZa: zivaZa,
+    uklonjenaZa: uklonjenaZa,
     _: { GRESKE: GRESKE, kodGreske: kodGreske, filtriraj: filtriraj, sazmi: sazmi }
   };
 })(typeof window !== 'undefined' ? window : this);

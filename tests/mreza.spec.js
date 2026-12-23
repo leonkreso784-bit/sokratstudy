@@ -291,6 +291,132 @@ test.describe('objava i učenje iz snimke', () => {
   });
 });
 
+// ── „Ukloni objavu" na stranici objave (objava koju nitko nije prijavio) ─────────────────────
+test.describe('administrator na stranici objave', () => {
+  async function otvoriKaoAdmin(page, admin, prijavljen = true) {
+    const st = await pripremi(page, { prijavljen, popis: popisOd([]), citaj: () => (st.uklonjena
+      ? { status: 400, tijelo: { code: 'P0002', message: 'objava_nema' } } : { tijelo: objavaTijelo(st.sid) }) });
+    st.admin = [];
+    await page.route(PROJEKT + '/rest/v1/rpc/{is_admin,admin_rijesi_prijave}', (route) => {
+      const ime = route.request().url().split('/').pop();
+      st.admin.push({ ime, args: route.request().postDataJSON() });
+      if (ime === 'admin_rijesi_prijave') st.uklonjena = true;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ime === 'is_admin' ? admin : { ok: true, prijava: 0 }) });
+    });
+    if (prijavljen) await page.waitForFunction(() => !!SokratAuth.getUser());
+    await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+    await expect(page.locator('#zajednica-page a[data-mod="quiz"]')).toBeVisible();
+    return st;
+  }
+
+  test('administrator: obrazloženje 10–500, potvrda, `ukloni`, pa stranica bez objave', async ({ page }) => {
+    const st = await otvoriKaoAdmin(page, true);
+    await page.locator('.mreza-ukloni-otvori').click();
+    await page.locator('.mreza-ukloni-okvir textarea').fill('kratko');
+    await page.locator('.mreza-ukloni-potvrdi').click();
+    await expect(page.locator('#toastMessage')).toHaveText('Obrazloženje mora imati od 10 do 500 znakova.');
+    await page.locator('.mreza-ukloni-okvir textarea').fill('Zahtjev nositelja prava e-mailom');
+    await page.locator('.mreza-ukloni-potvrdi').click();
+    await page.locator('#confirmDialog .sokrat-confirm__ok').click();
+    await expect(page.locator('#zajednica-page .mreza-poruka h2')).toHaveText('Ovaj materijal nije dostupan.');
+    expect(st.admin.filter((p) => p.ime === 'admin_rijesi_prijave').map((p) => p.args))
+      .toEqual([{ p_objava: ID, p_odluka: 'ukloni', p_razlog: 'Zahtjev nositelja prava e-mailom' }]);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('prijavljen koji nije administrator nema gumb; gost ni ne preuzima kod', async ({ page }) => {
+    const st = await otvoriKaoAdmin(page, false);
+    await expect.poll(() => st.admin.length).toBeGreaterThan(0);
+    await expect(page.locator('.mreza-ukloni-otvori')).toHaveCount(0);
+    const gost = await page.context().browser().newPage({ baseURL: new URL(page.url()).origin });
+    const skripte = [];
+    gost.on('request', (r) => { if (/mreza-ukloni|admin-reveal/.test(r.url())) skripte.push(r.url()); });
+    const g = await otvoriKaoAdmin(gost, true, false);
+    await expect(gost.locator('.mreza-ukloni-otvori')).toHaveCount(0);
+    expect(skripte).toEqual([]);
+    expect(g.admin).toEqual([]);
+    await gost.close();
+  });
+
+  test('320 px: gumb i obrazac ne šire stranicu', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await otvoriKaoAdmin(page, true);
+    await page.locator('.mreza-ukloni-otvori').click();
+    await expect(page.locator('.mreza-ukloni-potvrdi')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+});
+
+// ── napredak nad tuđom objavom ne prelazi na drugi račun ni preživljava brisanje povijesti ───
+test.describe('napredak iz objave i računi', () => {
+  const KLJUCEVI = () => Object.keys(localStorage).filter((k) => k.indexOf('objava:') === 0).sort();
+
+  async function uciKaoA(page) {
+    const st = await pripremi(page, { prijavljen: true, popis: popisOd([]), citaj: () => ({ tijelo: objavaTijelo(st.sid) }) });
+    await page.waitForFunction(() => !!SokratAuth.getUser());
+    await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+    await page.locator('#zajednica-page a[data-mod="flashcards"]').click();
+    await expect(page.locator('#flashcards')).toHaveClass(/active/, { timeout: 30000 });
+    await page.locator('#flashcard').click();
+    await page.locator('#btnCorrect').click();
+    await expect.poll(() => page.evaluate(KLJUCEVI)).toContain('objava:' + ID);
+    await page.waitForFunction(() => typeof CloudSync !== 'undefined' && localStorage.getItem('sokrat-progress-owner'));
+    // biljeg koji se prepoznaje: app poslije brisanja smije stvoriti PRAZAN zapis (vraća zadnju poziciju), ali ne ovaj
+    await page.evaluate((k) => {
+      [k, k + '-analytics'].forEach((x) => localStorage.setItem(x, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(x) || '{}'), { biljegA: 1 }))));
+    }, 'objava:' + ID);
+    return st;
+  }
+  const OD_A = () => Object.keys(localStorage).filter((k) => k.indexOf('objava:') === 0 && /biljegA|flashcardsLearned":\["/.test(localStorage.getItem(k)));
+
+  test('A uči, odjava, B na svježem učitavanju nema A-ov napredak', async ({ page }) => {
+    await uciKaoA(page);
+    const B = Object.assign({}, KORISNIK, { id: '00000000-0000-4000-8000-00000000beef', email: 'b@primjer.hr' });
+    await page.route(PROJEKT + '/auth/v1/user', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(B) }));
+    // init-skripte idu redom: ova pobjeđuje A-ovu sesiju iz `pripremi`
+    await page.addInitScript((s) => { localStorage.setItem('sb-mrezatest-auth-token', JSON.stringify(s)); },
+      Object.assign(sesija(), { user: B }));
+    await page.goto('about:blank');
+    await page.goto('/');
+    await page.waitForFunction((id) => localStorage.getItem('sokrat-progress-owner') === id, B.id);
+    expect(await page.evaluate(OD_A)).toEqual([]);
+    expect(await page.evaluate(KLJUCEVI)).not.toContain('objava:' + ID);
+  });
+
+  test('brisanje povijesti u novoj sesiji odnosi i ključeve objave', async ({ page }) => {
+    await uciKaoA(page);
+    await page.evaluate(() => localStorage.removeItem('sokrat-last-position'));   // inače boot vrati i registrira objavu
+    await page.goto('about:blank');
+    await page.goto('/');          // svježa sesija: objava nije registrirana u `subjectDataMap`
+    await page.waitForFunction(() => typeof CloudSync !== 'undefined' && !!SokratAuth.getUser());
+    expect(await page.evaluate(KLJUCEVI)).toEqual(['objava:' + ID, 'objava:' + ID + '-analytics']);
+    expect(await page.evaluate(OD_A)).toContain('objava:' + ID);
+    expect(await page.evaluate(() => CloudSync.watchedKeys())).not.toContain('objava:' + ID);
+    expect(await page.evaluate(() => CloudSync.wipeAll())).toEqual({ ok: true });
+    expect(await page.evaluate(OD_A)).toEqual([]);
+  });
+});
+
+// ── formule iz tuđe snimke ne smiju mijenjati kasnije formule ────────────────────────────────
+test('KaTeX: `\\gdef` vrijedi samo unutar svog poziva, a veličina je ograničena', async ({ page }) => {
+  await pripremi(page, { popis: popisOd([]) });
+  const r = await page.evaluate(async () => {
+    await SokratLoad.paket('study');
+    const crtaj = (tex) => {
+      const d = document.createElement('div');
+      d.textContent = '\\(' + tex + '\\)';
+      renderMath(d);
+      return d;
+    };
+    crtaj('\\gdef\\RR{ZLO}\\RR');
+    const poslije = crtaj('\\RR');
+    const velika = crtaj('\\rule{9999em}{1em}');
+    return { poslije: poslije.textContent, sirina: velika.querySelector('.katex .rule').style.borderRightWidth };
+  });
+  expect(r.poslije).not.toContain('ZLO');
+  expect(r.sirina).toBe('20em');
+});
+
 // ── MREŽA 2/6: treće odredište, popis zajednica, kartica na predmetu (gost) ──────────────────
 test.describe('ulazi u zajednicu', () => {
   test('odredište u traci → popis predmeta iz kataloga, bez poziva; redak vodi u zajednicu predmeta', async ({ page }) => {

@@ -92,7 +92,7 @@
         polica: ['js/row-menu.js', 'js/offline-store.js'],
         // `connect-ai.js` = gumb „Spoji svoj AI" (F6 ②/5.1); crta ga `my-materials.js`, pa ide prije.
         materials: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-objavi.js', 'js/my-materials.js'],
-        // Profil montira „Moje materijale" i otkriva admin-karticu → nosi oboje sa sobom.
+        // Profil otkriva admin-karticu i nosi alate radionice („Moji materijali" su zasebna stranica, paket `materials`).
         profile: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/my-materials.js', 'js/image-crop.js', 'js/profile-images.js',
             'js/admin-reveal.js', 'js/mail-admin.js', 'js/profile.js'],
         // ⚠️ Sinkronizacija napretka NE visi o stranici nego o PRIJAVI: dovlači ju `auth.js`
@@ -119,7 +119,10 @@
             'js/igra-kartica.js'
         ],
         // MREŽA (plan/MREZA.md): zajednica predmeta + objava.
-        mreza: ['js/mreza.js', 'js/mreza-prijava.js']
+        mreza: ['js/mreza.js', 'js/mreza-prijava.js'],
+        // Uklanjanje objave s njezine stranice: `js/mreza.js` ga traži samo za PRIJAVLJENOG koji gleda objavu
+        // (gost ga nikad ne preuzima); gumb se crta tek kad `is_admin()` potvrdi.
+        'mreza-admin': ['js/admin-reveal.js', 'js/mreza-ukloni.js']
     };
 
     /* Token iz vlastite adrese (v. upozorenje u zaglavlju). Prazan = razvojni poslužitelj bez

@@ -284,6 +284,19 @@
       }));
       main.appendChild(w);
     }
+    adminRadnje(main, v, o);
+  }
+
+  /** Administrator uklanja i objavu koju nitko nije prijavio. Kod stiže lijeno i samo prijavljenom. */
+  function adminRadnje(main, v, o) {
+    if (!prijavljen() || typeof SokratLoad === 'undefined') return;
+    SokratLoad.paket('mreza-admin').then(function () {
+      if (!main.isConnected || !window.SokratMrezaUkloni) return;
+      return window.SokratMrezaUkloni.dodaj(main, o, function () {
+        zaboravi(o.id);
+        if (pogled === v) ucitajObjavu(v);
+      });
+    }).catch(function (e) { console.warn('[loader]', e); });
   }
 
   function ucitavanje() {

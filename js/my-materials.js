@@ -677,12 +677,17 @@
       if (objava === 'odustani') return;
     }
 
-    if (objava === 'nista' && typeof window.askConfirm === 'function') {
+    if ((objava === 'nista' || objava === 'neprovjereno') && typeof window.askConfirm === 'function') {
+      let poruka = kids
+        ? mt('materials.delMsgTree', 'Everything inside it will be deleted too. You can restore it right after.')
+        : mt('materials.delMsg', 'You can restore it right after.');
+      // MREŽA: popis objava se nije učitao → ne smije se prešutjeti da brisanje objavu ne povlači.
+      if (objava === 'neprovjereno') {
+        poruka += ' ' + mt('mreza.objavi.brisanjeNeprovjereno', 'We could not check whether this has a public post. If it does, the post stays public.');
+      }
       const ok = await window.askConfirm({
         title: mt('materials.delTitle', 'Delete this item?'),
-        message: kids
-          ? mt('materials.delMsgTree', 'Everything inside it will be deleted too. You can restore it right after.')
-          : mt('materials.delMsg', 'You can restore it right after.'),
+        message: poruka,
         confirmText: mt('materials.delete', 'Delete'),
         danger: true
       });

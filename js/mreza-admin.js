@@ -128,15 +128,21 @@
     tijelo.appendChild(obrazPolje);
 
     var radnje = el('div', 'admin-pickers');
-    var otvori = el('a', 'cta-button secondary mreza-otvori', t('mreza.admin.open'));
-    otvori.href = '/#/zajednica/' + encodeURIComponent(p.predmet) + '/' + encodeURIComponent(p.objava);
-    otvori.target = '_blank';
-    otvori.rel = 'noopener';
-    radnje.appendChild(otvori);
+    var povucena = p.stanje === 'povucena';
+    if (povucena) {
+      // Poveznica bi vodila na „nema objave" → umjesto nje oznaka.
+      tijelo.appendChild(el('div', 'admin-card-a mreza-povucena', t('mreza.admin.withdrawn')));
+    } else {
+      var otvori = el('a', 'cta-button secondary mreza-otvori', t('mreza.admin.open'));
+      otvori.href = '/#/zajednica/' + encodeURIComponent(p.predmet) + '/' + encodeURIComponent(p.objava);
+      otvori.target = '_blank';
+      otvori.rel = 'noopener';
+      radnje.appendChild(otvori);
+    }
     radnje.appendChild(gumb('primary mreza-ukloni', t('mreza.admin.remove'), function () {
       var r = obraz.value.trim();
       if (r.length < 10 || r.length > 500) { javi(t('mreza.admin.errRazlog')); obraz.focus(); return; }
-      radnja(li, { message: uvrsti('mreza.admin.confirmRemove', { t: p.naslov }), confirmText: t('mreza.admin.remove'), danger: true },
+      radnja(li, { message: uvrsti(povucena ? 'mreza.admin.confirmRemoveWithdrawn' : 'mreza.admin.confirmRemove', { t: p.naslov }), confirmText: t('mreza.admin.remove'), danger: true },
         'admin_rijesi_prijave', { p_objava: p.objava, p_odluka: 'ukloni', p_razlog: r }, function (d) {
           javi(uvrsti('mreza.admin.removed', { n: (d && d.prijava) || 0 }));
           pocistiSlike();

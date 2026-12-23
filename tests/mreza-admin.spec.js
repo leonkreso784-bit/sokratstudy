@@ -83,6 +83,25 @@ test.describe('admin: red prijava', () => {
     expect(st.errors).toEqual([]);
   });
 
+  test('povučena s otvorenom prijavom: oznaka, bez „Otvori objavu", potvrda upozorava na blokadu', async ({ page }) => {
+    const st = await otvori(page, { red: [prijava(ID, { stanje: 'povucena' })] });
+    const r = redovi(page).first();
+    await expect(r.locator('.mreza-povucena')).toHaveText('Autor ju je povukao');
+    await expect(r.locator('a.mreza-otvori')).toHaveCount(0);
+    await r.locator('textarea').first().fill('Tuđi materijal bez dopuštenja');
+    await r.locator('.mreza-ukloni').click();
+    await expect(page.locator('#confirmDialog .sokrat-confirm__msg')).toContainText('materijal tada više neće moći objaviti');
+    await potvrdi(page);
+    await expect.poll(() => zvano(st, 'admin_rijesi_prijave').map((p) => p.args.p_odluka)).toEqual(['ukloni']);
+  });
+
+  test('povučena: „Ostavi" i dalje radi', async ({ page }) => {
+    const st = await otvori(page, { red: [prijava(ID, { stanje: 'povucena' })] });
+    await redovi(page).first().locator('.mreza-ostavi').click();
+    await potvrdi(page);
+    await expect.poll(() => zvano(st, 'admin_rijesi_prijave').map((p) => p.args.p_odluka)).toEqual(['ostavi']);
+  });
+
   test('prazan red ima jasnu poruku', async ({ page }) => {
     await otvori(page, { red: [] });
     await expect(page.locator('#adminPrijave .mreza-prazno')).toHaveText('Nema otvorenih prijava.');
