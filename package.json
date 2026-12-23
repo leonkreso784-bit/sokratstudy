@@ -22,6 +22,8 @@
     "test:igra-dvoboj": "node scripts/igra-dvoboj-check.js",
     "test:igra-odrzavanje": "node scripts/igra-odrzavanje-check.js",
     "igra:pocetni": "node scripts/igra-pocetni-igraci.js",
+    "mreza:zajednice": "node scripts/mreza-zajednice.js",
+    "test:mreza-objava": "node scripts/mreza-objava-check.js",
     "test:delete-account": "node scripts/delete-account-check.js",
     "mcp:brava": "node scripts/mcp-brava-check.js",
     "mcp:nacrt": "node scripts/mcp-nacrt-check.js",

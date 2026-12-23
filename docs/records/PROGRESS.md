@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — MREŽA 2/1: baza objava
+
+- `npm run mreza:zajednice` puni `community_subjects` iz `data/catalog.js` (samo dodaje; `--dry`, `--produkcija`). STAGING: 64 predmeta, svi prolaze format; produkcija nije pokrenuta. Predmeti škola (`schools[]`) nisu zajednice.
+- `npm run test:mreza-objava` (STAGING, PostgREST + JWT, pravi OAuth token): 142/145, preskočena 1 (5 objava u 24 h za račun stariji od 7 dana — starost se REST-om ne da postaviti). Test OSTAJE CRVEN dok se `supabase/m2-objave.sql` ne popravi:
+  - `//host` i `\\host` u `href` prolaze kao da nisu poveznica (`ima_poveznice=false`), pa ih novi račun objavljuje, a `safeUrl` ih crta kao vanjsku vezu.
+  - tek stvoren materijal (`payload {}`) dobiva `sadrzaj_neispravan` umjesto `objava_prazna`.
+- Opažanja (test ih ne ruši): uklonjeni materijal autor odmah objavi ponovno · `povuci_objavu` nad uklonjenom briše `payload` (dokaz moderacije) · brane `53400` izlaze kao HTTP 500.
+- `mcp:brava` pada na jednoj tvrdnji (inventar): funkcije mreže još nisu razvrstane u `scripts/mcp-brava-check.js`; ostalih 80 prolazi.
+- Obrnute provjere (u skripti, baza netaknuta): običan token na mjestu AI-tokena → grupa 11 pada 9/9; krivi očekivani SQLSTATE → pada ta tvrdnja. Nad SQL-om obrnute provjere nema (nema DDL puta).
+
+---
+
 ## 2026-12-23 — mrtva bočna traka predmeta uklonjena (`chore/mrtva-bocna-traka`)
 
 - Dokaz: `openSidebar()` je zvao samo `tests/sidebar.spec.js`; nijedan gumb, ruta, `data-action` (zatvorena bijela lista), gesta ni tipka. Odluka „obrisati" od 06.09. (`docs/archive/RASPORED.md`).
