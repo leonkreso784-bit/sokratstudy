@@ -38,7 +38,8 @@ const EDITORSKE = [
   'js/admin.js',
   'js/admin-editors.js',
   'js/draft-store.js',
-  'js/card-limits.js'
+  'js/card-limits.js',
+  'js/mreza-admin.js'
 ];
 
 /**
