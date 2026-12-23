@@ -979,7 +979,8 @@
       });
       w.appendChild(prijava);
     } else if (igra.server.izazov) {
-      if (m) w.appendChild(el('p', 'igra-mjesto-dana-tekst', fmt('igra.rankToday', { n: m.mjesto, od: m.od })));
+      // 5/1: poslije ponoći `mjesto` je za JUČERAŠNJI izazov — „danas" bi lagalo
+      if (m) w.appendChild(el('p', 'igra-mjesto-dana-tekst', fmt(igra.zatvorenDan ? 'igra.rankThatDay' : 'igra.rankToday', { n: m.mjesto, od: m.od })));
     } else {
       w.appendChild(el('p', 'igra-mjesto-dana-opis', t('igra.practiceNote')));
     }

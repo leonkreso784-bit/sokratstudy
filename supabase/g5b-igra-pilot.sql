@@ -10,10 +10,15 @@
 --   • igra = run prijavljenog s barem jednim odgovorom (`broj > 0`), dan = HR datum `pocetak`-a
 --     (izazov, vježba i dvoboj zajedno; izazova i dvoboja ima i zasebno)
 --   • igraca · igara · po tjednu (pon–ned): igara po igraču
---   • POVRATAK: osnovica = igrači kojima je PRVI dan ikad u [od, do − 1] (imali su „sutra" u razdoblju);
---     vratio se sutra = igrao i dan poslije prvog · vratio se ikad = igrao bilo koji kasniji dan do `do`.
+--   • POVRATAK: osnovica = igrači kojima je PRVI dan ikad u [od, Z − 1], gdje je Z = zadnji ZAVRŠENI dan
+--     razdoblja (manji od `do` i jučer, HR) — „sutra" im je cijelo prošlo. Bez te granice izvještaj pokrenut
+--     usred pilota broji i one kojima „sutra" još traje, pa povratak ispadne lažno nizak (recenzija 23.12.).
+--     vratio se sutra = igrao i dan poslije prvog · vratio se ikad = igrao bilo koji kasniji dan do Z.
+--     `povratak.osnovica_do` = Z − 1 (zadnji prvi dan koji ulazi u osnovicu).
 --     Prag iz §4 (≥ 30 % sutra) se ispisuje uz brojku, odluku donosi Leon.
---   • po danu (svaki dan razdoblja, i prazan) · po predmetu · lige i dvoboji nastali u razdoblju
+--   • po danu (svaki dan razdoblja, i prazan) · po predmetu · lige i dvoboji nastali u razdoblju.
+--     ⚠️ Lige su one koje JOŠ POSTOJE, a članstva ona koja još traju: izlazak briše red, a vlasništvo lige
+--     prelazi na sljedećeg člana (g4) — povijesti nema. Dvoboj je isključen ako je isključen ITKO od dvoje.
 -- ISKLJUČENI: početni igrači (`game_seed_users`, ADR-051) i administratori (`profiles.role = 'admin'`).
 -- `dotaknuto` imenuje koliko je runova pročitano i koliko je isključeno po razlogu (CLAUDE.md: mjerač mora
 -- reći koliko je toga dotaknuo).
@@ -29,6 +34,7 @@ returns jsonb language plpgsql stable set search_path = public, pg_temp
 as $$
 declare
   v_out jsonb;
+  v_zadnji date := least(p_do, (now() at time zone 'Europe/Zagreb')::date - 1);   -- zadnji završeni dan
 begin
   if p_od is null or p_do is null or p_do < p_od or p_do - p_od > 120 then
     raise exception 'pilot_razdoblje: od <= do, najviše 120 dana' using errcode = '22023';
@@ -50,8 +56,8 @@ begin
   broji as (select s.* from svi s where not exists (select 1 from iskljuceni i where i.user_id = s.user_id)),
   ur as (select * from broji where dan between p_od and p_do),
   prvi as (select user_id, min(dan) as prvi_dan from broji group by user_id),
-  dani as (select distinct user_id, dan from broji where dan <= p_do),
-  novi as (select user_id, prvi_dan from prvi where prvi_dan between p_od and p_do - 1),
+  dani as (select distinct user_id, dan from broji where dan <= v_zadnji),
+  novi as (select user_id, prvi_dan from prvi where prvi_dan between p_od and v_zadnji - 1),
   povratak as (
     select count(*) as osnovica,
            count(*) filter (where exists (select 1 from dani d where d.user_id = n.user_id and d.dan = n.prvi_dan + 1)) as sutra,
@@ -93,7 +99,7 @@ begin
       left join public.game_runs ra on ra.id = d.run_a
       left join public.game_runs rb on rb.id = d.run_b
      where (d.nastao at time zone 'Europe/Zagreb')::date between p_od and p_do
-       and not exists (select 1 from iskljuceni i where i.user_id = d.izazivac)
+       and not exists (select 1 from iskljuceni i where i.user_id = d.izazivac or i.user_id = d.protivnik)
   )
   select jsonb_build_object(
     'razdoblje', jsonb_build_object('od', p_od, 'do', p_do, 'dana', p_do - p_od + 1),
@@ -107,7 +113,7 @@ begin
     'izazova', (select count(*) from ur where izazov),
     'dvoboj_igara', (select count(*) from ur where dvoboj),
     'povratak', (select jsonb_build_object(
-        'osnovica', osnovica, 'sutra', sutra, 'ikad', ikad,
+        'osnovica', osnovica, 'osnovica_do', v_zadnji - 1, 'sutra', sutra, 'ikad', ikad,
         'udio_sutra', case when osnovica > 0 then round(sutra::numeric / osnovica, 3) end,
         'udio_ikad', case when osnovica > 0 then round(ikad::numeric / osnovica, 3) end,
         'prag_sutra', 0.30) from povratak),

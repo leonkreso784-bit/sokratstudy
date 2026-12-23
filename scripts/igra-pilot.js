@@ -51,7 +51,9 @@ function ispisi(j) {
     + d.iskljuceno_admin + ' administratorskih · broji se ' + d.brojano);
   console.log('\nIgrača (prijavljenih): ' + j.igraca + ' · igara: ' + j.igara + ' (izazova ' + j.izazova + ', dvoboja ' + j.dvoboj_igara + ')');
 
-  console.log('\nPovratak (novi igrači kojima je prvi dan u razdoblju, osim zadnjeg dana):');
+  const doDan = p.osnovica_do < j.razdoblje.od ? null : p.osnovica_do;
+  console.log('\nPovratak — novi igrači s PRVIM danom ' + (doDan ? hrDatum(j.razdoblje.od) + ' – ' + hrDatum(doDan) : '(još nijedan dan s prošlim „sutra")')
+    + ' („sutra" im je već prošao):');
   const ispunjen = p.udio_sutra !== null && p.udio_sutra >= p.prag_sutra;
   console.log('  vratio se SUTRA: ' + p.sutra + ' od ' + p.osnovica + ' = ' + posto(p.udio_sutra) + '   prag ' + posto(p.prag_sutra) + ' → '
     + (p.udio_sutra === null ? 'nema osnovice' : ispunjen ? '✅ ispunjen' : '❌ nije ispunjen'));
@@ -68,7 +70,7 @@ function ispisi(j) {
   if (!j.po_predmetu.length) console.log('  —');
   for (const x of j.po_predmetu) console.log('  ' + x.predmet.padEnd(28) + x.igraca + ' igrača · ' + x.igara + ' igara');
 
-  console.log('\nLige: osnovano ' + j.lige.osnovano + ' · ulazaka ' + j.lige.ulazaka
+  console.log('\nLige koje još postoje: osnovano ' + j.lige.osnovano + ' · članstava koja traju ' + j.lige.ulazaka
     + '   Dvoboji: stvoreno ' + j.dvoboji.stvoreno + ' · prihvaćeno ' + j.dvoboji.prihvaceno + ' · završeno ' + j.dvoboji.zavrseno);
 
   console.log('\n⚠️ Baza ne zna goste ni prelazak iz igre u kartice/kviz (drugi prag, ≥ 20 %) — to je u GA4 (IGRA.md §5).');

@@ -4,7 +4,9 @@
 //   • iz `game_answer` (pitanje izdano prije ponoći, odgovor poslije) — odgovor se NE broji, nema presude;
 //   • iz `game_next_question` (sljedeće pitanje traženo poslije ponoći).
 // Ekran tada mora biti KRAJ igre s rečenicom da je izazov zatvoren u ponoć — ne ekran greške, ne presuda.
-// Bez `razlog` (obični kraj) te rečenice nema.
+// Mjesto poslije ponoći je za JUČERAŠNJI izazov → „Za taj dan si N. od M", nikad „Danas si…" (recenzija 23.12.).
+// Bez `razlog` (obični kraj) te rečenice nema, a mjesto ostaje „Danas si…". Izazov preko ponoći ima samo
+// PRIJAVLJENI (gostov run nije izazov), pa lažni server vodi prijavljenog.
 //
 // ⚠️ Pravi `/rest/v1/rpc/game_` je BLOKIRAN; igra ide kroz LAŽNI Supabase (isti uzor kao igra-metrika.spec.js).
 const { test, expect } = require('@playwright/test');
@@ -15,23 +17,32 @@ const SID = 'te2';
 const SUPA = 'https://igraponoc.supabase.co';
 const ZATVOREN = 'Dnevni izazov zatvoren je u ponoć.';
 
+function sesija() {
+  const sad = Math.floor(Date.now() / 1000);
+  return {
+    access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, expires_at: sad + 3600, refresh_token: 'lazni-refresh',
+    user: { id: '00000000-0000-4000-8000-00000000abcd', aud: 'authenticated', role: 'authenticated', email: 'student@primjer.hr', user_metadata: { handle: 'Ponocni' } }
+  };
+}
+
 async function pripremi(page) {
   await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
   await page.route(/googletagmanager\.com|google-analytics\.com/, (r) => r.abort());
-  await page.addInitScript((supa) => {
+  await page.addInitScript(([supa, ses]) => {
     try {
       localStorage.setItem('sokrat-ui-lang', 'hr');
       localStorage.setItem('sokrat-cookie-consent', 'denied');
       localStorage.removeItem('sokrat-igra');
       sessionStorage.setItem('sokrat-igra-sjeme', '12345');
       localStorage.setItem('sokrat-supabase-override', JSON.stringify({ url: supa, publishableKey: 'sb_publishable_test' }));
+      localStorage.setItem('sb-igraponoc-auth-token', JSON.stringify(ses));
     } catch (e) { /* privatni način */ }
-  }, SUPA);
+  }, [SUPA, sesija()]);
 }
 
 /** Lažni server: `nacin` = 'odgovor' (game_answer zatvori) · 'sljedece' (prvi odgovor prođe, drugo pitanje zatvori) · 'obicno' (kraj bez razloga). */
 async function lazniServer(page, nacin) {
-  const run = { run: 'lazni-run', km: 0, zivoti: 3, broj: 0, tocnih: 0, izazov: true, gost: true, nastavljen: false };
+  const run = { run: 'lazni-run', km: 0, zivoti: 3, broj: 0, tocnih: 0, izazov: true, gost: false, nastavljen: false };
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
   let pitanja = 0;
   await page.route(SUPA + '/**', async (route) => {
@@ -73,6 +84,8 @@ test('odgovor poslije ponoći: kraj igre s rečenicom o ponoći, bez presude i b
   await expect(page.locator('.igra-ploca--kraj')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('.igra-ploca--kraj')).toContainText(ZATVOREN);
   await expect(page.locator('.igra-ploca--kraj')).toContainText('0 km u 0 pitanja');
+  await expect(page.locator('.igra-mjesto-dana')).toContainText('Za taj dan si 2. od 7.');
+  await expect(page.locator('.igra-ploca--kraj')).not.toContainText('Danas si');
   await expect(page.locator('.igra-ploca--odgovor')).toHaveCount(0);
   await expect(page.getByText('Igra se nije učitala.')).toHaveCount(0);           // prikaziGresku()
 });
@@ -100,4 +113,5 @@ test('običan kraj izazova nema rečenicu o ponoći', async ({ page }) => {
   await page.locator('.igra-ploca .igra-gumb').click();
   await expect(page.locator('.igra-ploca--kraj')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('.igra-ploca--kraj')).not.toContainText(ZATVOREN);
+  await expect(page.locator('.igra-mjesto-dana')).toContainText('Danas si 3. od 10.');
 });
