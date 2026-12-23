@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — MREŽA 1/2 dopuna: pristanci iz sheme `auth` (SQL)
+
+- `supabase/m1-ai-lijevak.sql` (STAGING; PROD čeka OK): `ai_lijevak_pristanci()` — samo brojevi (korisnika s pristankom, aktivnim, po AI-ju prema adresi povratka klijenta, s pristankom i predanim nacrtom, zahtjevi po stanju). `SECURITY DEFINER`, `search_path = ''`, EXECUTE samo `service_role`. Izuzima administratore, početne igrače i ispitne račune.
+- `npm run ai:lijevak` je zove GET-om (ostaje read-only) i pri svakom pokretanju provjeri da je anon NE smije zvati (staging: 401). STAGING danas: 1 od 6 pravih računa ima pristanak; Auth čuva stare zahtjeve samo djelomično (`zahtjevi_od`), pa „odbijeno/isteklo" nije povijest.
+- „Prvi materijal kroz AI" ne traži novu oznaku: `node_drafts_predani` već veže nacrt i materijal (čisti se poslije 7 dana → donja granica).
+
 ## 2026-12-23 — MREŽA 1/4: gumb „Dodaj u Claude"
 
 - `js/connect-ai.js`: na kartici Claude glavni gumb vodi na Claudeovu poveznicu koja otvori „Add custom connector" s već upisanim imenom (`Sokrat Study`) i adresom; koraci s tri duga na tri kratka. Adresa za kopiranje i ručni put ostaju kao rezerva. ChatGPT ostaje ručan (takve poveznice nema). Ista poveznica u `ai.html`.
