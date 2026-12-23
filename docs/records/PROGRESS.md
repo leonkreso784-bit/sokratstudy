@@ -9,6 +9,10 @@ testirano, što slijedi.
 
 - Dokaz: `openSidebar()` je zvao samo `tests/sidebar.spec.js`; nijedan gumb, ruta, `data-action` (zatvorena bijela lista), gesta ni tipka. Odluka „obrisati" od 06.09. (`docs/archive/RASPORED.md`).
 - Van: markup, `renderSubjectsSidebar`/`openSidebar`/`closeSidebar`, `PRIMARY_PROGRAM` u `navigation.js`, `css/sidebar.css`, ključevi `sidebar.*` (en/hr/de/it), `tests/sidebar.spec.js` (klik na predmet i naslov već čuva `landing.spec.js`, `name`/`icon` čuva `verify`).
+## 2026-12-23 — CI: GitHub akcije na Node 24 runtime
+
+- `ci.yml`: `actions/checkout` v4 → v7, `actions/setup-node` v4 → v7, `actions/upload-artifact` v4 → v7 (`runs.using: node24` provjeren preko `gh api`; v4 sva tri = `node20`). Stil pinanja nepromijenjen (major tag). `node-version: '24'` projekta netaknut.
+- Release notes v5–v7: nijedna breaking promjena ne dira naše ulaze (`cache: 'npm'` je izričit; nema `pull_request_target`/`workflow_run`, `registry-url` ni `git push` iz workflowa). Stvarni CI run još nije vrtio — čeka push grane.
 
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
