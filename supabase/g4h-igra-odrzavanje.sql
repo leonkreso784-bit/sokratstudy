@@ -3,6 +3,8 @@
 -- =====================================================
 -- Pokreni JEDNOM po projektu (STAGING pa PRODUKCIJA uz Leonov OK), POSLIJE g3, g4 i f2-temelj-mreze.sql.
 -- Idempotentno, additivno. Traži `pg_cron` (g4s ga uključuje; ovdje se uključuje i sam).
+-- ⚠️ `admin_clear_handle` kasnije PREPISUJE `g5c-moderacija-nadimka.sql` (zabrana 30 dana + zapis):
+--    ako ovu datoteku ponoviš, ponovi poslije nje i g5c — inače oboje tiho nestane.
 --
 -- ── ŠTO JE U NJEMU (holistička recenzija SQL-a igre, 22.12.) ────────────────────────────
 -- `_igra_noc()` (procedura)    noćni posao: ① ZAGRIJE dnevni popis svakog predmeta za novi dan (prvi gost

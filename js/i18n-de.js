@@ -337,8 +337,6 @@
     'cookie.accept': 'Akzeptieren',
     'cookie.reject': 'Ablehnen',
     'cookie.label': 'Einwilligung zur Verwendung von Cookies',
-    'sidebar.choose': 'Fach auswählen',
-    'sidebar.close': 'Seitenleiste schließen',
     'browse.trail.faculty': 'Fakultät',
     'browse.trail.program': 'Studiengang',
     'browse.h.faculty': 'Wähle deine Fakultät aus',

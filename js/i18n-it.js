@@ -337,8 +337,6 @@
     'cookie.accept': 'Accetta',
     'cookie.reject': 'Rifiuta',
     'cookie.label': 'Consenso ai cookie',
-    'sidebar.choose': 'Scegli la materia',
-    'sidebar.close': 'Chiudi il menu laterale',
     'browse.trail.faculty': 'Facoltà',
     'browse.trail.program': 'Corso',
     'browse.h.faculty': 'Scegli la tua facoltà',

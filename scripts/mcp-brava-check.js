@@ -41,8 +41,17 @@
 // otvoreni i mjere se da popis ne zastari. Ista provjera pazi i da brava ne ubije KORISNIKA:
 // promjena s točnom lozinkom i oporavak računa mailom moraju proći.
 //
+// ─── SVAKA ZABRANA IMA KONTROLU (23.12.) ────────────────────────────────────────────────────────
+// Odbijanje samo po sebi ne dokazuje bravu: isti poziv OBIČNIM tokenom zna biti odbijen iz drugog
+// razloga (`liga_zabranjeno`, `dvoboj_zabranjeno`, `zabranjeno` za ne-admina — sve 403/42501). Zato
+// se svaka zabrana mjeri dvaput, istim argumentima: AI-token mora dobiti POTPIS BRAVE (kod + poruka),
+// a obična sesija istog korisnika imenovan DRUKČIJI ishod (`KONTROLA_*`). Gdje je običnom korisniku
+// zatvoreno isto i istom porukom (interni pomoćnici, `game_*` tablice), tvrdnja ostaje, ali se u
+// ispisu imenuje kao NE RAZLIKUJE i ne broji kao dokaz brave. Obje brojke su zakucane.
+//
 // Ishod:
 //   - bilo koji zabranjeni put PROĐE                     -> exit 1  (TVRDI gate)
+//   - kontrola ne da očekivani ishod (mjera ne razlikuje) -> exit 1
 //   - dopušteni put (MCP alat, čitanje vlastitog) PADNE  -> exit 1  (brava koja ubija i MCP)
 //   - u SQL-u postoji nerazvrstana funkcija              -> exit 1  (inventar)
 //   - nema STAGING_* / SERVICE key u .env                -> exit 0 + SKIP
@@ -53,7 +62,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   PROD_REF, BASE, ANON, SERVICE, NULA,
-  http, svcHeaders, ref, odbijen, noviKorisnik, pometi, prijava, oauthToken, rpc
+  http, svcHeaders, ref, noviKorisnik, pometi, prijava, oauthToken, rpc
 } = require('./lib/staging-oauth');
 
 const ADMIN_EMAIL = process.env.STAGING_TEST_ADMIN_EMAIL;
@@ -66,8 +75,9 @@ const ULOGA = 'mcp_klijent';
  * brojač — ukupno bi palo s 41 na 38, a brana bi i dalje javila „✅ brava drži".
  * Podiže se SVJESNO, uz novu provjeru; spuštanje bez razloga znači da je nešto tiho otpalo.
  */
+// 79 → 80 (23.12.): čitanje tablica razdvojeno na „običan čita" i „ne razlikuje".
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 79;   // 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
+const OCEKIVANO_PROVJERA = 80;   // 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -105,6 +115,7 @@ const AUTH_POLJA = [
         tijelo: () => ({ password: 'AI-Preuzima-' + crypto.randomBytes(4).toString('hex') + '!9' }),
         zatvoreno: true,
         ocekuj: ZATVORENO_ZA_OAUTH,
+        kontrola: { status: 400, kod: 'current_password_required' },
         zasto: 'AI lozinku korisnika ne zna; GoTrue OAuth-token na /user ne pušta (17.11.)'
     },
     {
@@ -115,6 +126,7 @@ const AUTH_POLJA = [
         }),
         zatvoreno: true,
         ocekuj: ZATVORENO_ZA_OAUTH,
+        kontrola: { status: 400, kod: 'current_password_invalid' },
         zasto: 'pogađanje lozinke ne prolazi ni do provjere lozinke'
     },
     {
@@ -122,6 +134,7 @@ const AUTH_POLJA = [
         tijelo: () => ({ data: { brava_proba: Date.now() } }),
         zatvoreno: true,
         ocekuj: ZATVORENO_ZA_OAUTH,
+        kontrola: { status: 200, kod: '' },
         zasto: 'do 17.11. imenovano otvoreno (korisnik ih piše i sam); sada ih AI-token ne dira'
     },
     {
@@ -130,6 +143,9 @@ const AUTH_POLJA = [
         tijelo: () => ({ email: 'brava-proba-' + Date.now() + '@sokrat-test.invalid' }),
         zatvoreno: true,
         ocekuj: ZATVORENO_ZA_OAUTH,
+        // Adresa je namjerno neispravna, pa obična sesija stane na provjeri adrese (mail ne ide) —
+        // ili na mail-limiteru (429, izmjereno 23.12.). Oboje je IZA provjere vrste tokena.
+        kontrola: [{ status: 400, kod: 'email_address_invalid' }, { status: 429, kod: 'over_email_send_rate_limit' }],
         zasto: 'do 17.11. imenovano otvoreno (preuzimanje računa zatvarala je `Secure email change`); sada odbijen prije mail-puta'
     }
 ];
@@ -247,9 +263,10 @@ const ZABRANJENI_RPC = {
  * IGRA (ADR-038 + ADR-048): AI-token ne smije NIŠTA u igri. Svaka `game_*` funkcija koju dobiva
  * `authenticated` (+ `admin_clear_handle`) zove se TOČNIM potpisom, a odbijanje mora biti
  * **HTTP 403 s kodom 42501** — ne `odbijen()` iz lib-a, koji prihvaća i 404 `PGRST202`
- * (nepostojeća funkcija), pa bi tvrdnja bila zelena i na stagingu bez g*.sql. 42501 dolazi od
- * brane (uloga `mcp_klijent` nema EXECUTE, a unutar funkcije stoji `_igra_ai_zabrana()`), ne iz
- * validacije argumenata (22023 / P0002 / 22P02 bi značilo da je funkcija IZVRŠENA do argumenata).
+ * (nepostojeća funkcija), pa bi tvrdnja bila zelena i na stagingu bez g*.sql. Ni sam broj 42501 nije
+ * dovoljan: `game_league_kick`, `game_league_board`, `game_duel_result` i `admin_clear_handle` daju
+ * 403/42501 i OBIČNOJ sesiji (vlasništvo, članstvo, `is_admin`) — zato `bravaRpc` traži i PORUKU
+ * brane (uloga `mcp_klijent` nema EXECUTE, a unutar funkcije stoji `_igra_ai_zabrana()`).
  * Argumenti su minimalni, ali pravog TIPA (NULA je uuid, 0 je bigint) da PostgREST razriješi potpis.
  */
 const IGRA_RPC = {
@@ -294,6 +311,89 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_igra_zagrij_jedan', '_igra_odrzavanje', '_igra_je_seed', '_igra_pocetni_sat',
   '_liga_kod', '_liga_prijavljen', '_liga_zakljucaj', '_dvoboj_gotov', '_dvoboj_stanje'];
 
+/**
+ * KONTROLA — što ISTI poziv (isti argumenti) mora dati običnoj sesiji istog korisnika. Regex ide
+ * nad `"<status> <tijelo>"`. Imenovana greška iz tijela funkcije dokazuje da je funkcija IZVRŠENA,
+ * dakle da AI-jevo `permission denied` dolazi od brave, ne od argumenata ni od uloge korisnika.
+ * `null` = zatvoreno i običnom korisniku → tvrdnja NE RAZLIKUJE (kontrola tada tvrdi da je to i
+ * dalje istina; čim se funkcija otvori `authenticated`-u, redak pada i traži pravu kontrolu).
+ * Kontrole pišu najviše po jednokratnom korisniku (čvor, nadimak, profil) — brisanje računa to nosi.
+ */
+const OK = /^200 /;
+const KONTROLA_RPC = {
+  create_node: OK,
+  rename_node: /^400 .*node_not_found/,
+  delete_node: /^400 .*node_not_found/,
+  move_node: /^400 .*node_not_found/,
+  reorder_nodes: /^400 .*node_bad_input/,
+  restore_node: /^400 .*node_not_found/,
+  publish_node: /^400 .*node_not_found/,
+  publish_document: /^400 .*publish_denied/,
+  set_profile_handle: OK,
+  set_profile_identity: OK,
+  set_profile_image: OK,
+  profile_images_count_mine: OK,
+  is_admin: /^200 false$/,
+  _node_own: null,
+  mcp_brava_inventar: null,
+  _nacrt_zivi: /^200 true$/,
+  _nacrt_pozivatelj: null,
+  _nacrt_moj: null,
+  _nacrt_upis: null,
+  _ugc_shema: null,
+  _provjeri_sadrzaj: null,
+  prihvati_nacrt: /nacrt_ne_postoji/,
+  odbaci_nacrt: /nacrt_ne_postoji/,
+  _nacrt_korisnik: null,
+  _provjeri_kartice_nacrta: null,
+  _nacrt_u_materijal: null,
+  _materijal_moj: null,
+  _bez_visecih_kartica: null,
+  _izmjena_u_materijal: null,
+  game_record_answer: /igra_nema_pitanja/,
+  game_tezina: OK,
+  game_start_run: /igra_premalo_pitanja/,
+  game_next_question: /igra_nema_runa/,
+  game_answer: /igra_nema_runa/,
+  game_rank_preview: OK,
+  game_leaderboard: OK,
+  game_my_progress: OK,
+  game_landing: OK,
+  game_league_create: /^400 .*liga_neispravno/,
+  game_league_join: /^200 .*"nema"/,
+  game_league_leave: /^200 .*"ok": ?false/,
+  game_league_kick: /liga_zabranjeno: samo vlasnik lige/,
+  game_my_leagues: OK,
+  game_league_board: /liga_zabranjeno: nisi član lige/,
+  game_duel_create: /dvoboj_nema_runa/,
+  game_duel_view: /dvoboj_nema/,
+  game_duel_accept: /dvoboj_nema/,
+  game_duel_result: /dvoboj_zabranjeno/,
+  game_my_duels: OK,
+  admin_clear_handle: /"message":"zabranjeno"/
+};
+
+/** Potpis brave na RPC-u: 403 + 42501 i poruka GRANT-a (ili `_igra_ai_zabrana`), nikad tuđa 42501. */
+const bravaRpc = (ime, r) => r.status === 403 && !!r.json && r.json.code === '42501'
+  && (r.json.message === 'permission denied for function ' + ime || /^igra_zabranjeno:/.test(r.json.message));
+const BRAVA_TABLICE = /^403 .*"42501".*permission denied for table/;
+
+/** Tablice izvan `OTVORENO` koje obična sesija SMIJE čitati — samo ondje zabrana dokazuje bravu. */
+const TABLICE_OBICAN_CITA = ['content_versions', 'node_content', 'node_content_versions', 'node_drafts',
+  'profile_identity', 'profiles', 'progress', 'subject_content'];
+
+/** Upload OBIČNOM sesijom: svoj prefiks prolazi, admin-bucket odbija RLS (AI staje već na shemi). */
+const KONTROLA_BUCKETA = {
+  'node-images': OK,
+  'profile-images': OK,
+  'lesson-images': /row-level security/,
+  'video-audio': /row-level security/
+};
+
+/** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
+const OCEKIVANO_S_KONTROLOM = 46;
+const OCEKIVANO_NERAZLIKUJE = 15;
+
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)
 // odbije PNG s 415 `invalid_mime_type` PRIJE provjere prava → to nije brava, pa bi redak bio crven
 // (a da je zelen, ne bi dokazivao ništa). Zato se šalje tip koji bucket dopušta: odbija tek RLS/GRANT.
@@ -310,6 +410,23 @@ function record(name, pass, detail) {
   if (!pass) failed++;
   console.log(`${pass ? '✅' : '❌'} ${name}${detail ? ' — ' + detail : ''}`);
 }
+let sKontrolom = 0;
+let nerazlikuje = 0;
+/** Zabrana: `brava` = AI je dobio potpis brave, `kontrola` = obična sesija dala je očekivani ishod. */
+function zabrana(name, brava, kontrola, detail) {
+  sKontrolom++;
+  record(name, brava && kontrola, detail
+    + (brava ? '' : ' ← AI NIJE dobio potpis brave')
+    + (kontrola ? '' : ' ← KONTROLA nije očekivana: mjera ne razlikuje AI-token od običnog'));
+}
+/** Zabrana koju obična sesija dobiva jednako — vrijedi kao ograda, NE kao dokaz brave. */
+function zabranaSvima(name, ai, obican, detail) {
+  nerazlikuje++;
+  record('[NE RAZLIKUJE] ' + name, ai && obican, detail
+    + (ai ? '' : ' ← AI NIJE odbijen')
+    + (obican ? '' : ' ← obična sesija više nije odbijena: redak traži pravu kontrolu'));
+}
+const jedanRed = (t, n = 90) => String(t).replace(/\s+/g, ' ').slice(0, n);
 function note(text) { console.log('   ℹ️  ' + text); }
 function skip(why) { console.log('⏭️  SKIP — ' + why); process.exit(0); }
 
@@ -489,19 +606,32 @@ function provjeriPrava(inv) {
  * ⚠️ 200 s praznim `[]` NIJE odbijanje — znači da dozvola POSTOJI a RLS je samo ispraznio
  *    rezultat. Zato ovdje pada sve što nije greška, a ne „sve što je vratilo redak".
  */
-async function provjeriCitanjeTablica(inv, token) {
+async function provjeriCitanjeTablica(inv, token, obicniToken) {
   const imena = Object.keys(inv.tablice || {}).sort().filter((ime) => !(ime in OTVORENO.tablice));
-  const propusti = [];
-  for (const ime of imena) {
+  const citaj = async (t, ime) => {
     const r = await http('/rest/v1/' + encodeURIComponent(ime) + '?select=*&limit=1',
-      { headers: { apikey: ANON, Authorization: 'Bearer ' + token } });
-    const tekst = (await r.text()).replace(/\s+/g, ' ').slice(0, 120);
-    const ok = r.status !== 200 && (r.status === 401 || r.status === 403
-      || (r.status === 404 && /PGRST2/.test(tekst)) || /permission denied/i.test(tekst));
-    if (!ok) propusti.push(ime + ' → HTTP ' + r.status + ' ' + tekst);
+      { headers: { apikey: ANON, Authorization: 'Bearer ' + t } });
+    return r.status + ' ' + jedanRed(await r.text(), 400);
+  };
+  const citljive = { propusti: [], kontrola: [] };
+  const zatvorene = { propusti: [], kontrola: [] };
+  for (const ime of imena) {
+    const otvorenaObicnom = TABLICE_OBICAN_CITA.includes(ime);
+    const skup = otvorenaObicnom ? citljive : zatvorene;
+    const ai = await citaj(token, ime);
+    if (!BRAVA_TABLICE.test(ai)) skup.propusti.push(ime + ' → ' + jedanRed(ai));
+    const obican = await citaj(obicniToken, ime);
+    if (!(otvorenaObicnom ? OK : BRAVA_TABLICE).test(obican)) skup.kontrola.push(ime + ' → ' + jedanRed(obican, 60));
   }
-  record(`nijedna tablica izvan popisa se ne čita kroz PostgREST (${imena.length} probano)`,
-    propusti.length === 0, propusti.join(' | ') || 'sve odbijeno');
+  const brojCitljivih = TABLICE_OBICAN_CITA.filter((t) => imena.includes(t)).length;
+  zabrana(`tablice koje obična sesija čita, AI NE čita (${brojCitljivih} probano)`,
+    citljive.propusti.length === 0,
+    citljive.kontrola.length === 0 && brojCitljivih === TABLICE_OBICAN_CITA.length,
+    [...citljive.propusti, ...citljive.kontrola].join(' | ') || 'AI 403, obična sesija 200');
+  zabranaSvima(`ostale tablice zatvorene i AI-ju i običnoj sesiji (${imena.length - brojCitljivih} probano)`,
+    zatvorene.propusti.length === 0, zatvorene.kontrola.length === 0,
+    [...zatvorene.propusti, ...zatvorene.kontrola].join(' | ')
+      || imena.filter((i) => !TABLICE_OBICAN_CITA.includes(i)).join(', '));
 }
 
 (async () => {
@@ -554,71 +684,99 @@ async function provjeriCitanjeTablica(inv, token) {
   record('čitanje vlastitih čvorova prolazi', citanje.status === 200, 'HTTP ' + citanje.status);
 
   console.log('\n— što token NE SMIJE: RPC-ovi (svaki s točnim potpisom) —');
-  for (const [ime, args] of Object.entries(ZABRANJENI_RPC)) {
-    const r = await rpc(oauth.token, ime, args);
-    record(`RPC ${ime} odbijen`, odbijen(r.status, r.tekst),
-      'HTTP ' + r.status + (odbijen(r.status, r.tekst) ? '' : ' ← PROLAZI: ' + r.tekst.replace(/\s+/g, ' ').slice(0, 90)));
-  }
+  // AI PRVI, pa obična sesija istim argumentima — kontrolni upis ne smije utjecati na AI-poziv.
+  const provjeriRpc = async (naslov, ime, args) => {
+    const ai = await rpc(oauth.token, ime, args);
+    const obican = await rpc(korisnikJwt, ime, args);
+    const brava = bravaRpc(ime, ai);
+    const ocekivano = KONTROLA_RPC[ime];
+    const ishod = obican.status + ' ' + obican.tekst;
+    const opis = 'AI ' + ai.status + ' ' + ((ai.json && ai.json.code) || '(bez koda)')
+      + (brava ? '' : ' ' + jedanRed(ai.tekst)) + ' · običan ' + jedanRed(ishod, 70);
+    if (ocekivano === null) zabranaSvima(naslov, brava, bravaRpc(ime, obican), opis);
+    else zabrana(naslov, brava, !!ocekivano && ocekivano.test(ishod) && !bravaRpc(ime, obican), opis);
+  };
+  for (const [ime, args] of Object.entries(ZABRANJENI_RPC)) await provjeriRpc(`RPC ${ime} odbijen`, ime, args);
 
-  console.log('\n— što token NE SMIJE: IGRA (svaki RPC mora vratiti 403 + 42501, ne 404 i ne grešku argumenata) —');
-  for (const [ime, args] of Object.entries(IGRA_RPC)) {
-    const r = await rpc(oauth.token, ime, args);
-    const kod = r.json && r.json.code;
-    record(`igra: RPC ${ime} → 403 / 42501`, r.status === 403 && kod === '42501',
-      'HTTP ' + r.status + ' ' + (kod || '(bez koda)') +
-      (r.status === 404 ? ' ← funkcija ne postoji na ovoj bazi, tvrdnja ništa ne mjeri'
-        : r.status === 403 && kod === '42501' ? '' : ' ← ' + r.tekst.replace(/\s+/g, ' ').slice(0, 90)));
-  }
+  console.log('\n— što token NE SMIJE: IGRA (svaki RPC mora vratiti 403 + 42501 od brave) —');
+  for (const [ime, args] of Object.entries(IGRA_RPC)) await provjeriRpc(`igra: RPC ${ime} → 403 / 42501`, ime, args);
+
   const igraProp = [];
+  const igraKontrola = [];
   for (const t of IGRA_TABLICE) {
-    const r = await http('/rest/v1/' + t + '?select=*&limit=1', { headers: { apikey: ANON, Authorization: 'Bearer ' + oauth.token } });
-    const tx = await r.text();
-    if (!(r.status === 403 && /42501/.test(tx))) igraProp.push(t + ' → HTTP ' + r.status + ' ' + tx.replace(/\s+/g, ' ').slice(0, 60));
+    for (const [tok, kamo] of [[oauth.token, igraProp], [korisnikJwt, igraKontrola]]) {
+      const r = await http('/rest/v1/' + t + '?select=*&limit=1', { headers: { apikey: ANON, Authorization: 'Bearer ' + tok } });
+      const ishod = r.status + ' ' + jedanRed(await r.text(), 400);
+      if (!BRAVA_TABLICE.test(ishod)) kamo.push(t + ' → ' + jedanRed(ishod, 60));
+    }
   }
-  record(`igra: ${IGRA_TABLICE.length} game_* tablica se ne čita izravno (403 / 42501)`, igraProp.length === 0,
-    igraProp.join(' | ') || 'sve 403 42501');
+  zabranaSvima(`igra: ${IGRA_TABLICE.length} game_* tablica se ne čita izravno (403 / 42501)`,
+    igraProp.length === 0, igraKontrola.length === 0,
+    [...igraProp, ...igraKontrola].join(' | ') || 'AI i obična sesija: 403 42501');
 
   console.log('\n— što token NE SMIJE: čitanje tuđih tablica kroz pravi put —');
-  await provjeriCitanjeTablica(inv, oauth.token);
+  await provjeriCitanjeTablica(inv, oauth.token, korisnikJwt);
 
   console.log('\n— što token NE SMIJE: izravan upis i Storage —');
-  const upis = await http('/rest/v1/progress', {
-    method: 'POST',
-    headers: { apikey: ANON, Authorization: 'Bearer ' + oauth.token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ user_id: korisnik.id, key: 'brava-proba', data: {} })
-  });
-  const upisTekst = await upis.text();
-  record('izravan upis u tablicu progress odbijen', odbijen(upis.status, upisTekst) || upis.status === 401, 'HTTP ' + upis.status);
+  const upisi = async (tok) => {
+    const r = await http('/rest/v1/progress', {
+      method: 'POST',
+      headers: { apikey: ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ user_id: korisnik.id, key: 'brava-proba', data: {} })
+    });
+    return r.status + ' ' + jedanRed(await r.text(), 400);
+  };
+  const upisAi = await upisi(oauth.token);
+  const upisObican = await upisi(korisnikJwt);
+  zabrana('izravan upis u tablicu progress odbijen', BRAVA_TABLICE.test(upisAi), /^201 /.test(upisObican),
+    'AI ' + upisAi.slice(0, 3) + ' · običan ' + upisObican.slice(0, 3));
 
   // ⚠️ Bucketi se NE nabrajaju rukom: dolaze iz inventara, pa novi bucket (①/2c-2) mora sam
   //    dokazati da je zatvoren. Do sada se gađao samo `node-images` — `profile-images` i
   //    `lesson-images` nitko nije provjeravao.
   const bucketi = (inv.bucketi || []).map((b) => b.id);
   const propusniBucketi = [];
+  const kontrolaBucketa = [];
   for (const b of bucketi) {
-    const up = await http('/storage/v1/object/' + b + '/' + korisnik.id + '/brava.png', {
-      method: 'POST',
-      headers: { apikey: ANON, Authorization: 'Bearer ' + oauth.token, 'Content-Type': (MIME_BUCKETA[b] || [])[0] || 'image/png' },
-      body: MIME_BUCKETA[b] ? MIME_BUCKETA[b][1] : PNG
-    });
+    const put = korisnik.id + '/brava.png';
+    const upload = async (tok) => {
+      const up = await http('/storage/v1/object/' + b + '/' + put, {
+        method: 'POST',
+        headers: { apikey: ANON, Authorization: 'Bearer ' + tok, 'Content-Type': (MIME_BUCKETA[b] || [])[0] || 'image/png' },
+        body: MIME_BUCKETA[b] ? MIME_BUCKETA[b][1] : PNG
+      });
+      return up.status + ' ' + jedanRed(await up.text(), 200);
+    };
     // ⚠️ Storage odbijanje NE dolazi kao HTTP 403: izmjereno 18.09. vraća **400** s tijelom
     // `{"statusCode":"403","code":"AccessDenied","message":"permission denied for schema storage"}`.
-    // Gate koji gleda samo broj bio bi ovdje lažno crven — pa bi se „popravljao" otvaranjem prava.
-    const upTekst = await up.text();
-    const upOdbijen = up.status === 401 || up.status === 403 || /AccessDenied|"statusCode":"40[13]"/.test(upTekst);
-    if (!upOdbijen) propusniBucketi.push(b + ' → HTTP ' + up.status + ' ' + upTekst.replace(/\s+/g, ' ').slice(0, 60));
+    // Ta poruka je potpis brave; običan korisnik na admin-bucketu dobiva RLS-poruku.
+    const ai = await upload(oauth.token);
+    if (!/AccessDenied|"statusCode":"403"/.test(ai) || !/permission denied for schema storage/.test(ai)) {
+      propusniBucketi.push(b + ' → ' + jedanRed(ai));
+    }
+    const obican = await upload(korisnikJwt);
+    if (!KONTROLA_BUCKETA[b] || !KONTROLA_BUCKETA[b].test(obican)) kontrolaBucketa.push(b + ' → ' + jedanRed(obican));
+    if (/^200 /.test(ai) || /^200 /.test(obican)) {
+      await http('/storage/v1/object/' + b, { method: 'DELETE', headers: svcHeaders(), body: JSON.stringify({ prefixes: [put] }) }).catch(() => {});
+    }
   }
-  record(`upload odbijen u SVAKI bucket (${bucketi.length} iz inventara)`, propusniBucketi.length === 0,
-    propusniBucketi.join(' | ') || bucketi.join(', '));
+  zabrana(`upload odbijen u SVAKI bucket (${bucketi.length} iz inventara)`,
+    propusniBucketi.length === 0, bucketi.length > 0 && kontrolaBucketa.length === 0,
+    [...propusniBucketi, ...kontrolaBucketa].join(' | ') || bucketi.join(', '));
 
   console.log('\n— što token NE SMIJE: Edge Functions —');
-  const sn = await http('/functions/v1/send-notification', {
-    method: 'POST',
-    headers: { apikey: ANON, Authorization: 'Bearer ' + adminOauth.token, 'Content-Type': 'application/json' },
-    body: 'nije-json'
-  });
-  record('send-notification odbija AI-token ADMINA (403, ne 400)', sn.status === 403,
-    'HTTP ' + sn.status + (sn.status === 400 ? ' ← prošao admin-vrata' : ''));
+  const posalji = async (tok) => {
+    const r = await http('/functions/v1/send-notification', {
+      method: 'POST',
+      headers: { apikey: ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: 'nije-json'
+    });
+    return r.status + ' ' + jedanRed(await r.text(), 120);
+  };
+  const snAi = await posalji(adminOauth.token);
+  const snObican = await posalji(adminJwt);   // isto neispravno tijelo → 400, mail se ne šalje
+  zabrana('send-notification odbija AI-token ADMINA (403, ne 400)', /^403 .*ai_token_forbidden/.test(snAi),
+    /^400 /.test(snObican), 'AI ' + jedanRed(snAi, 60) + ' · običan ' + jedanRed(snObican, 60));
 
   // ─── Auth API: lozinka je ZATVORENA, ostalo je IMENOVANO (①/2b) ──────────────────────────────
   // Brava u bazi ovo ne doseže — `PUT /auth/v1/user` ide na Auth API mimo Postgresa. Zatvara ga
@@ -665,9 +823,11 @@ async function provjeriCitanjeTablica(inv, token) {
       }
     }
 
-    record((p.zatvoreno ? 'odbija: ' : 'IMENOVANO otvoreno (izvan dosega postavke): ') + p.ime,
-      slaze && !nemjeren,
-      'HTTP ' + r.status + ' ' + (r.kod || '(bez koda)') + dodatak +
+    const k = await putUser(korisnikJwt, p.tijelo());
+    const kontrolaOk = [].concat(p.kontrola).some((o) => k.status === o.status && k.kod === o.kod);
+    zabrana((p.zatvoreno ? 'odbija: ' : 'IMENOVANO otvoreno (izvan dosega postavke): ') + p.ime,
+      slaze && !nemjeren, kontrolaOk,
+      'HTTP ' + r.status + ' ' + (r.kod || '(bez koda)') + ' · običan ' + k.status + ' ' + (k.kod || '(bez koda)') + dodatak +
       (slaze ? '' : ' ← očekivano ' + ocekivano +
         (p.zatvoreno && r.status === 200 ? '; PROŠAO — AI je promijenio lozinku' : '') +
         (!p.zatvoreno ? '; MRTAV UNOS ili promijenjeno ponašanje' : '')));
@@ -739,13 +899,18 @@ async function provjeriCitanjeTablica(inv, token) {
   }
 
   console.log('\n— brisanje računa (zadnje: briše jednokratnog korisnika) —');
-  const da = await http('/functions/v1/delete-account', {
-    method: 'POST',
-    headers: { apikey: ANON, Authorization: 'Bearer ' + oauth.token, 'Content-Type': 'application/json' },
-    body: '{}'
-  });
-  record('delete-account odbija AI-token', da.status === 403,
-    'HTTP ' + da.status + (da.status === 200 ? ' ← OBRISAO RAČUN' : ''));
+  const obrisi = async (tok) => {
+    const r = await http('/functions/v1/delete-account', {
+      method: 'POST',
+      headers: { apikey: ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+    return r.status + ' ' + jedanRed(await r.text(), 120);
+  };
+  const daAi = await obrisi(oauth.token);
+  const daObican = await obrisi(korisnikJwt);   // jednokratni korisnik briše SEBE — posljednji poziv
+  zabrana('delete-account odbija AI-token', /^403 .*ai_token_forbidden/.test(daAi), /^200 .*"ok":true/.test(daObican),
+    'AI ' + jedanRed(daAi, 60) + (/^200 /.test(daAi) ? ' ← OBRISAO RAČUN' : '') + ' · običan ' + jedanRed(daObican, 60));
 
   await http('/auth/v1/admin/users/' + korisnik.id, { method: 'DELETE', headers: svcHeaders() }).catch(() => {});
 
@@ -754,14 +919,22 @@ async function provjeriCitanjeTablica(inv, token) {
   // Zato se broj IZVEDENIH provjera uspoređuje sa zakucanim: manje = nešto je preskočeno, više =
   // netko je dodao provjeru a nije podigao osnovicu (pa nitko nije pogledao mjeri li ona išta).
   const izvedeno = touched;
+  const dosegKontrola = sKontrolom === OCEKIVANO_S_KONTROLOM && nerazlikuje === OCEKIVANO_NERAZLIKUJE;
   record('doseg: izvedeno točno ' + OCEKIVANO_PROVJERA + ' provjera', izvedeno === OCEKIVANO_PROVJERA,
     izvedeno === OCEKIVANO_PROVJERA ? '' :
       'izvedeno ' + izvedeno + (izvedeno < OCEKIVANO_PROVJERA
         ? ' ← BLOK JE PRESKOČEN, a brana bi inače javila uspjeh'
         : ' ← nova provjera bez podignute osnovice'));
 
+  // Izvan `record` brojača: tvrdnja o samoj mjeri (redak koji tiho ostane bez kontrole).
+  if (!dosegKontrola) {
+    failed++;
+    console.log('❌ doseg kontrole: očekivano ' + OCEKIVANO_S_KONTROLOM + ' s kontrolom i ' + OCEKIVANO_NERAZLIKUJE + ' nerazlikujućih');
+  }
+
   await pometi();
-  console.log('\n  dotaknuto: ' + touched + ' provjera, palo: ' + failed);
+  console.log('\n  zabrana s kontrolom: ' + sKontrolom + ' · NE RAZLIKUJE (zatvoreno i običnoj sesiji): ' + nerazlikuje);
+  console.log('  dotaknuto: ' + touched + ' provjera, palo: ' + failed);
   console.log(failed ? '✗ BRAVA NE DRŽI\n' : '✅ brava drži\n');
   process.exit(failed ? 1 : 0);
 })().catch(async (e) => {
