@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — CI: GitHub akcije na Node 24 runtime
+
+- `ci.yml`: `actions/checkout` v4 → v7, `actions/setup-node` v4 → v7, `actions/upload-artifact` v4 → v7 (`runs.using: node24` provjeren preko `gh api`; v4 sva tri = `node20`). Stil pinanja nepromijenjen (major tag). `node-version: '24'` projekta netaknut.
+- Release notes v5–v7: nijedna breaking promjena ne dira naše ulaze (`cache: 'npm'` je izričit; nema `pull_request_target`/`workflow_run`, `registry-url` ni `git push` iz workflowa). Stvarni CI run još nije vrtio — čeka push grane.
+
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
 - Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).

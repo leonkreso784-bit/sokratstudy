@@ -56,6 +56,9 @@
 - **CI: `actions/checkout@v4` i `actions/setup-node@v4` ciljaju Node 20** — runner ih već sad **prisilno vrti na Node 24**
   (upozorenje na svakom jobu runa `d6e3362`, run je zelen). Nadogradnja na verziju koja deklarira `node24` = zasebna cigla
   uz pun gate (pravilo #9: verzija se pina točno).
+  **✅ 2026-12-23** (grana `chore/ci-actions-node24`): `checkout` v4 → v7 (danas v7.0.1), `setup-node` v4 → v7 (v7.2.0),
+  `upload-artifact` v4 → v7 (v7.0.2); sve tri deklariraju `node24` u `action.yml`. Stil pinanja ostao major tag.
+  Potvrda na pravom CI runu tek poslije pusha.
 
 ### 🔥 NAŠ AI + API KREDITI — popis i plan NAKON MCP-a (Leon, 2026-10-01)
 
