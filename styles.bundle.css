@@ -8264,6 +8264,11 @@ body.no-pathbar {
 .topbar-btn[aria-current="page"] {
   color: var(--color-brand-500);
 }
+.topbar .auth-entry-label {
+  max-width: 6.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .topbar-spacer {
   flex: 1;
   min-width: 0;
@@ -8392,7 +8397,7 @@ body.no-pathbar .pathbar {
     justify-content: center;
   }
 }
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .topbar-logo .logo-text {
     display: none;
   }
@@ -8419,6 +8424,13 @@ body.no-pathbar .pathbar {
   .chrome .topbar {
     flex: 0 0 auto;
     height: calc(var(--topbar-h) + var(--safe-top));
+  }
+  body:not(.on-landing) .chrome .topbar-btn-label, body:not(.on-landing) .chrome .topbar-logo .logo-text {
+    display: none;
+  }
+  body:not(.on-landing) .chrome .topbar-btn {
+    min-width: 44px;
+    justify-content: center;
   }
   .chrome .topbar-spacer {
     display: none;
@@ -12002,7 +12014,7 @@ button.igra-predmet {
 .mreza-glava > div, .mreza-popis .lesson-info {
   min-width: 0;
 }
-.mreza-glava h1, .mreza-popis h3, .mreza-popis p, .mreza-tekst {
+.mreza-glava h1, .mreza-popis h3, .mreza-popis p, .mreza-tekst, .mreza-admin .admin-card-body {
   overflow-wrap: anywhere;
 }
 .mreza-tekst {
@@ -12022,6 +12034,33 @@ button.igra-predmet {
   align-items: center;
   margin-top: 16px;
 }
+.mreza-dijalog .admin-edit__actions {
+  flex-wrap: wrap;
+}
+.mreza-dijalog__ime, .mreza-moje .admin-card-body {
+  overflow-wrap: anywhere;
+}
+.mreza-dijalog .mreza-nadimak {
+  margin-bottom: 0.9rem;
+}
+.mreza-dijalog .mreza-nadimak[hidden], .mreza-moje[hidden] {
+  display: none;
+}
+.mreza-moje .admin-card {
+  flex-wrap: wrap;
+}
+.mreza-moje .admin-card-body {
+  flex-basis: 12rem;
+}
+.mreza-moje__radnje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mreza-moje a.cta-button {
+  text-decoration: none;
+  justify-content: center;
+}
 .mreza-popis h3 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -12040,6 +12079,16 @@ button.igra-predmet {
     padding: 0.75rem;
     gap: 0.75rem;
   }
+}
+.mreza-smjer {
+  margin-top: 24px;
+  overflow-wrap: anywhere;
+}
+.zajednica-ulaz {
+  margin-top: 24px;
+}
+.zajednica-ulaz[hidden] {
+  display: none;
 }
 .rokovi-page {
   display: none;
