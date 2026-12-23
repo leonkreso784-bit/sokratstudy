@@ -31,6 +31,13 @@ assert.deepStrictEqual(r.koraci, { nacrt: 4, materijalIzNacrta: 1, nepraznIzNacr
 
 // Skripta smije SAMO čitati: nijedna druga HTTP metoda u njoj ne postoji.
 const skripta = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'ai-lijevak.js'), 'utf8');
-assert.deepStrictEqual([...skripta.matchAll(/method:\s*'([A-Z]+)'/g)].map((m) => m[1]), ['GET']);
-assert.ok(!/\/rpc\//.test(skripta));
+const metode = [...skripta.matchAll(/method:\s*'([A-Z]+)'/g)].map((m) => m[1]);
+assert.ok(metode.length > 0 && metode.every((m) => m === 'GET'), 'metoda koja nije GET: ' + metode.join(','));
+assert.strictEqual((skripta.match(/\bfetch\(/g) || []).length, metode.length, 'fetch bez izričite metode (zadana bi bila GET, ali tvrdnja mora vidjeti svaki)');
+// Jedina funkcija koju smije zvati je `stable` izvještaj o pristancima (GET); nijedan drugi RPC.
+assert.deepStrictEqual([...skripta.matchAll(/\/rpc\/([a-z_]+)/g)].map((m) => m[1]), ['ai_lijevak_pristanci']);
+const sql = fs.readFileSync(path.join(__dirname, '..', '..', 'supabase', 'm1-ai-lijevak.sql'), 'utf8');
+assert.ok(/function public\.ai_lijevak_pristanci\(\)[\s\S]*?\bstable\b[\s\S]*?security definer set search_path = ''/.test(sql), 'funkcija mora ostati stable (inače GET ne radi) i zatvorenog search_patha');
+assert.ok(/revoke execute on function public\.ai_lijevak_pristanci\(\) from public, anon, authenticated;/.test(sql), 'funkcija mora biti zatvorena za public/anon/authenticated');
+assert.ok(!/\b(insert|update|delete)\s/i.test(sql.replace(/--.*$/gm, '')), 'SQL izvještaja ne smije ništa pisati');
 console.log('  ✓ AI lijevak: brojanje, isključenja, neprazan materijal, samo GET');
