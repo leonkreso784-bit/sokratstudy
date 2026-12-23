@@ -351,9 +351,12 @@ body.no-pathbar .pathbar {
 
 /* ===== USKO ===== */
 
-/* Ispod 560 px oznake odredišta odlaze, ikone ostaju. Hamburger je ODBAČEN (Leon):
-   sakriti navigaciju iza gumba znači vratiti isti problem koji cigla rješava. */
-@media (max-width: 559px) {
+/* Ispod 640 px oznake odredišta odlaze, ikone ostaju. Hamburger je ODBAČEN (Leon):
+   sakriti navigaciju iza gumba znači vratiti isti problem koji cigla rješava.
+   Prag je bio 560 dok su odredišta bila dva. S trećim (ADR-052) tri natpisa i dug nadimak na
+   560 px traže 595 px — ali samo s fontovima CI-ja (Linux); na Macu stane, pa je lokalni test
+   bio zelen a CI crven. Zato prag ima zalihu, ne mjeru jednog stroja. */
+@media (max-width: 639px) {
     .topbar-btn-label {
         display: none;
     }

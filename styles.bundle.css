@@ -8391,7 +8391,7 @@ body.no-pathbar .pathbar {
 .landing-page, .browse-page, .lessons-page, .study-page, .about-page, .profile-page, .materials-page, .admin-page {
   min-height: calc(100dvh - var(--chrome-h));
 }
-@media (max-width: 559px) {
+@media (max-width: 639px) {
   .topbar-btn-label {
     display: none;
   }
