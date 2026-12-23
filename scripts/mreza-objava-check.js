@@ -70,7 +70,7 @@ const odbija = (r, kod, ime, sto) => tvrdi(greska(r, kod, ime), sto + ' → ' + 
 // ---- korisnici i gradivo --------------------------------------------------------------------------
 const hex = (n) => crypto.randomBytes(n).toString('hex');
 const PREDMET = 'zz-test-' + hex(5);
-const stanje = { korisnici: [], nadimci: [], objave: [] };
+const stanje = { korisnici: [], nadimci: [], objave: [], kljucevi: [] };
 const BUCKET = 'node-images';
 
 async function novi(oznaka, { nadimak = true } = {}) {
@@ -134,198 +134,330 @@ function gradivo(oznaka) {
 const BROJKE = { lekcija: 2, kartica: 3, pitanja: 1, dopuna: 1, blokova: 3 };
 const sPoveznicom = (href) => ({ prva: { name: 'P', learn: { blocks: [odlomak('b1', [href ? { text: 'veza', href } : { text: 'veza' }])] } } });
 
-// ---- Storage (kalup: storage-check.js) ------------------------------------------------------------
+// ---- Storage i Edge `objava-slike` ----------------------------------------------------------------
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+const PNG2 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64');
+const OBJ = 'post-images';
 const putanjaSlike = (k, node) => k.id + '/' + node + '/' + crypto.randomUUID() + '.png';
-async function upload(k, put) {
-  const r = await so.http('/storage/v1/object/' + BUCKET + '/' + put, { method: 'POST', headers: zaglavlja(k.jwt, { 'Content-Type': 'image/png' }), body: PNG });
+async function upload(k, put, bajtovi = PNG) {
+  const r = await so.http('/storage/v1/object/' + BUCKET + '/' + put, { method: 'POST', headers: zaglavlja(k.jwt, { 'Content-Type': 'image/png' }), body: bajtovi });
   if (r.status !== 200) throw new Error('upload ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
-async function potpisi(tok, put, expiresIn = 600) {
-  const r = await zahtjev('/storage/v1/object/sign/' + BUCKET + '/' + put, { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify({ expiresIn }) });
-  return { status: r.status, tekst: r.tekst.slice(0, 200), url: r.status === 200 && r.json && r.json.signedURL ? '/storage/v1' + r.json.signedURL : null };
+const potpisi = async (tok, put) => {
+  const r = await zahtjev('/storage/v1/object/sign/' + BUCKET + '/' + put, { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify({ expiresIn: 600 }) });
+  return { status: r.status, dan: r.status === 200 && !!(r.json && r.json.signedURL), tekst: r.tekst.slice(0, 160) };
+};
+async function listaj(tok, bucket, prefix) {
+  const r = await zahtjev('/storage/v1/object/list/' + bucket, { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify({ prefix, limit: 100 }) });
+  return { status: r.status, imena: Array.isArray(r.json) ? r.json.map((x) => x.name) : null, tekst: r.tekst.slice(0, 160) };
 }
-/** GET potpisanog URL-a BEZ ijednog zaglavlja; `ista` = vraćeni su bajtovi slike. */
-async function dohvati(url) {
-  if (!url) return { status: 0, ista: false };
-  const r = await so.http(url, { method: 'GET' });
-  const b = Buffer.from(await r.arrayBuffer());
-  return { status: r.status, ista: r.status === 200 && b.equals(PNG) };
-}
-async function listaj(tok, prefix) {
-  const r = await zahtjev('/storage/v1/object/list/' + BUCKET, { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify({ prefix, limit: 100 }) });
-  return { status: r.status, imena: Array.isArray(r.json) ? r.json.map((x) => x.name) : null, tekst: r.tekst.slice(0, 200) };
-}
-/** Sve putanje u korisnikovom prefiksu, servisnim ključem. */
+const svcList = async (bucket, prefix) => {
+  const r = await svc('/storage/v1/object/list/' + bucket, { method: 'POST', body: JSON.stringify({ prefix, limit: 100 }) });
+  if (!Array.isArray(r.json)) throw new Error('list ' + bucket + ' ' + opis(r));
+  return r.json;
+};
+/** Sve putanje u korisnikovom prefiksu `node-images`, servisnim ključem. */
 async function sveSlike(uid) {
-  const list = async (prefix) => (await svc('/storage/v1/object/list/' + BUCKET, { method: 'POST', body: JSON.stringify({ prefix, limit: 100 }) })).json || [];
   const van = [];
-  for (const m of await list(uid)) {
+  for (const m of await svcList(BUCKET, uid)) {
     if (m.id) van.push(uid + '/' + m.name);
-    else for (const f of await list(uid + '/' + m.name)) van.push(uid + '/' + m.name + '/' + f.name);
+    else for (const f of await svcList(BUCKET, uid + '/' + m.name)) van.push(uid + '/' + m.name + '/' + f.name);
   }
   return van;
 }
+const datotekeKljuca = async (k) => (await svcList(OBJ, k)).map((x) => k + '/' + x.name);
+
+/** Javni GET BEZ ijednog zaglavlja. `ista` = vraćeni su točno očekivani bajtovi. */
+async function javno(put, bajtovi = PNG, upit = '') {
+  const r = await so.http('/storage/v1/object/public/' + OBJ + '/' + put + upit, { method: 'GET' });
+  const b = Buffer.from(await r.arrayBuffer());
+  return { status: r.status, ista: r.status === 200 && b.equals(bajtovi), cache: r.headers.get('cache-control') || '-', cf: r.headers.get('cf-cache-status') || '-' };
+}
+const svjeze = () => '?svjeze=' + hex(6);   // jedinstven upit = mimo CDN predmemorije
+const kratko = (g) => g.status + (g.status === 200 ? (g.ista ? ' (slika)' : ' (drugi bajtovi)') : '') + ' cf=' + g.cf;
+
+async function edge(tok, tijelo) {
+  const headers = { apikey: so.ANON, 'Content-Type': 'application/json' };
+  if (tok) headers.Authorization = 'Bearer ' + tok;
+  return zahtjev('/functions/v1/objava-slike', { method: 'POST', headers, body: JSON.stringify(tijelo) });
+}
+async function pripremi(k, node) {
+  const r = await edge(k.jwt, { akcija: 'pripremi', node });
+  if (r.json && r.json.kljuc) stanje.kljucevi.push(r.json.kljuc);
+  return r;
+}
+async function pripremiMora(k, node) {
+  const r = await pripremi(k, node);
+  if (!uspjeh(r) || !r.json.kljuc) throw new Error('priprema: pripremi ' + opis(r));
+  return r.json;
+}
+async function pocisti() {
+  const r = await edge(so.ANON, { akcija: 'pocisti' });
+  if (!uspjeh(r) || r.json.ok !== true || r.json.palo !== 0) throw new Error('pocisti ' + opis(r));
+  return r.json;
+}
+const kljucRed = async (k) => (await redci('/rest/v1/community_post_keys?kljuc=eq.' + k + '&select=stanje,user_id'))[0] || null;
+const slikeKljuc = async (post) => (await redci('/rest/v1/community_posts?id=eq.' + post + '&select=slike_kljuc'))[0].slike_kljuc;
+
 const slikaBlokovi = (putanje, tekst = 'sa slikom') => ({
   prva: { name: 'Slike', learn: { blocks: [odlomak('t1', tekst)].concat(putanje.map((p, i) => ({ id: 's' + i, type: 'image', src: 'node-img:' + p }))) } }
 });
-const slikeObjave = async (post) => (await redci('/rest/v1/community_post_images?post_id=eq.' + post + '&select=path')).map((q) => q.path).sort();
 
-/** Materijal s jednom pravom slikom, objavljen. */
-async function objavaSaSlikom(oznaka) {
-  const k = await novi(oznaka);
+/** Novi korisnik + materijal s `n` pravih slika (bez objave). */
+async function saSlikama(oznaka, n = 1, k = null) {
+  k = k || await novi(oznaka);
   const node = await materijal(k, 'Materijal ' + oznaka);
-  const put = putanjaSlike(k, node);
-  await upload(k, put);
-  await upisi(k, node, slikaBlokovi([put]));
-  const o = await objaviMora(k, node);
-  return { k, node, put, post: o.id };
+  const putevi = Array.from({ length: n }, () => putanjaSlike(k, node));
+  for (let i = 0; i < n; i += 8) await Promise.all(putevi.slice(i, i + 8).map((p) => upload(k, p)));
+  await upisi(k, node, slikaBlokovi(putevi));
+  return { k, node, putevi };
+}
+async function objavaSaSlikom(oznaka) {
+  const s = await saSlikama(oznaka);
+  const p = await pripremiMora(s.k, s.node);
+  const o = await objaviMora(s.k, s.node, { p_kljuc: p.kljuc, p_slike: p.slike });
+  return Object.assign(s, { post: o.id, kljuc: p.kljuc, nova: p.slike[s.putevi[0]] });
+}
+
+/** Slika je doista nestala: javni URL (mimo predmemorije), objekt i red ključa. Plus činjenice o CDN-u. */
+async function nestala(sto, kljuc, put, bajtovi = PNG) {
+  const bez = await javno(put, bajtovi);
+  const s = await javno(put, bajtovi, svjeze());
+  opazi(sto + ' → poslije pocisti: isti URL ' + kratko(bez) + ' · s jedinstvenim upitom ' + kratko(s));
+  tvrdi(s.status >= 400, sto + ': javni URL više NE vraća sliku', kratko(s));
+  tvrdi((await datotekeKljuca(kljuc)).length === 0 && (await kljucRed(kljuc)) === null, sto + ': objekt ne postoji, red ključa obrisan');
 }
 
 async function slike(B, admin) {
   nova('14 slike (2/2)');
-  const S = await novi('s');
-  const node = await materijal(S, 'Materijal sa slikom');
-  const put = putanjaSlike(S, node), privatna = putanjaSlike(S, node);
-  await upload(S, put);
-  await upload(S, privatna);
-  await upisi(S, node, slikaBlokovi([put]));
-  tvrdi(!(await potpisi(B.jwt, put)).url && !(await potpisi(so.ANON, put)).url, 'prije objave: anon i B ne mogu potpisati');
-  const o = await objavi(S, node);
-  tvrdi(uspjeh(o) && o.json.nova === true, 'materijal sa slikom se objavi', opis(o));
-  if (!o.json || !o.json.id) { tvrdi(false, 'bez objave sa slikom nema daljnjih tvrdnji'); return; }
+
+  // ---- pozitivno
+  const S = await saSlikama('s');
+  const [put] = S.putevi;
+  const pr = await pripremi(S.k, S.node);
+  const kljuc = pr.json && pr.json.kljuc;
+  const meta = kljuc && pr.json.slike[put];
+  tvrdi(uspjeh(pr) && meta === kljuc + '/0.png' && Object.keys(pr.json.slike).length === 1, 'pripremi → ključ + mapa stara → <kljuc>/0.png', opis(pr));
+  if (!meta) return;
+  tvrdi((await kljucRed(kljuc)).stanje === 'pripremljen', 'ključ je pripremljen');
+  const o = await objavi(S.k, S.node, { p_kljuc: kljuc, p_slike: pr.json.slike });
+  tvrdi(uspjeh(o) && o.json.nova === true, 'objavi_materijal s ključem i mapom', opis(o));
+  if (!uspjeh(o)) return;
   const post = o.json.id;
-  tvrdi(isDeepStrictEqual(await slikeObjave(post), [put]), 'community_post_images: točno ta putanja', JSON.stringify(await slikeObjave(post)));
-
-  const ime = (p) => p.split('/').pop();
-  const citaci = [['anon', so.ANON], ['B', B.jwt]];
-  for (const [tko, tok] of citaci) {
+  tvrdi((await kljucRed(kljuc)).stanje === 'u_objavi' && await slikeKljuc(post) === kljuc, 'ključ u_objavi, slike_kljuc upisan');
+  const c = await rpc(so.ANON, 'objava_citaj', { p_id: post });
+  tvrdi(uspjeh(c) && c.tekst.includes('post-img:' + meta) && !c.tekst.includes('node-img:') && !c.tekst.includes(S.k.id),
+    'objava_citaj (anon): post-img:<kljuc>/0.png, nema node-img: ni user_id', opis(c));
+  const l = await rpc(so.ANON, 'zajednica_popis', { p_subject: PREDMET });
+  tvrdi(uspjeh(l) && !l.tekst.includes(S.k.id) && !l.tekst.includes('node-img:'), 'popis: nema user_id ni node-img:', opis(l));
+  const g = await javno(meta);
+  tvrdi(g.status === 200 && g.ista, 'javni URL anonu vraća iste bajtove kao izvornik', kratko(g));
+  console.log('     javni URL: cache-control=' + g.cache);
+  for (const [tko, tok] of [['anon', so.ANON], ['B', B.jwt]]) {
     const p = await potpisi(tok, put);
-    const g = await dohvati(p.url);
-    tvrdi(!!p.url, tko + ': potpisani URL objavljene slike', p.status + ' ' + p.tekst);
-    tvrdi(g.status === 200 && g.ista, tko + ': GET potpisanog URL-a vraća bajtove slike', 'GET ' + g.status);
-    const n = await potpisi(tok, privatna);
-    tvrdi(!n.url && n.status >= 400, tko + ': NEOBJAVLJENA slika se ne da potpisati', n.status + ' ' + n.tekst);
-    const l = await listaj(tok, S.id + '/' + node);
-    console.log('     ' + tko + ' list(<autor>/<materijal>) → HTTP ' + l.status + ', ' + (l.imena ? l.imena.length + ' stavki' : l.tekst));
-    tvrdi(!!l.imena && l.imena.includes(ime(put)) && !l.imena.includes(ime(privatna)), tko + ': list vidi objavljenu, NE vidi neobjavljenu', JSON.stringify(l.imena) + ' ' + l.tekst);
-    const korijen = await listaj(tok, '');
-    if (korijen.imena && korijen.imena.includes(S.id)) opazi(tko + ': list("") nabraja prefikse (user_id) autora s objavljenom slikom (' + korijen.imena.length + ' prefiksa) — objavljene slike se mogu nabrojati bez znanja objave');
+    const li = await listaj(tok, BUCKET, S.k.id + '/' + S.node);
+    const k0 = await listaj(tok, BUCKET, '');
+    tvrdi(!p.dan && p.status >= 400, tko + ': izvornik u node-images se ne da potpisati', p.status + ' ' + p.tekst);
+    tvrdi(!!li.imena && li.imena.length === 0 && !!k0.imena && !k0.imena.includes(S.k.id), tko + ': list node-images ne vidi ni mapu ni sliku autora', li.tekst + ' | ' + k0.tekst);
+    const lp = await listaj(tok, OBJ, kljuc);
+    const lk = await listaj(tok, OBJ, '');
+    console.log('     ' + tko + ' list(post-images, <kljuc>) → ' + lp.status + ' ' + lp.tekst + ' · list(post-images, "") → ' + lk.status + ' ' + lk.tekst);
+    tvrdi((!lp.imena || lp.imena.length === 0) && (!lk.imena || lk.imena.length === 0), tko + ': list nad post-images ne nabraja ništa', lp.tekst + ' | ' + lk.tekst);
   }
-  const vlasnik = await potpisi(S.jwt, privatna);
-  tvrdi(!!vlasnik.url, 'kontrola: autor svoju neobjavljenu sliku potpisuje (objekt postoji)', vlasnik.status + ' ' + vlasnik.tekst);
-  const j1 = await svc('/rest/v1/rpc/_mreza_slika_javna', { method: 'POST', body: JSON.stringify({ p_name: put }) });
-  const j2 = await rpc(so.ANON, '_mreza_slika_javna', { p_name: privatna });
-  tvrdi(j1.json === true && j2.json === false, '_mreza_slika_javna: objavljena true, neobjavljena false (anon)', opis(j1) + ' | ' + opis(j2));
-  const del = await zahtjev('/storage/v1/object/' + BUCKET + '/' + put, { method: 'DELETE', headers: { apikey: so.ANON, Authorization: 'Bearer ' + B.jwt } });
-  const ups = await so.http('/storage/v1/object/' + BUCKET + '/' + put, { method: 'PUT', headers: zaglavlja(B.jwt, { 'Content-Type': 'image/png' }), body: PNG });
-  tvrdi(!uspjeh(del) && ups.status >= 400 && (await sveSlike(S.id)).includes(put), 'B objavljenu sliku ne može obrisati ni prepisati', del.status + ' / ' + ups.status);
-  const l9 = await rpc(so.ANON, 'zajednica_popis', { p_subject: PREDMET });
-  const c9 = await rpc(so.ANON, 'objava_citaj', { p_id: post });
-  tvrdi(uspjeh(l9) && !l9.tekst.includes(S.id), 'popis ne nosi user_id autora sa slikom', opis(l9));
-  tvrdi(uspjeh(c9) && c9.tekst.includes(S.id), 'objava_citaj sa slikom nosi user_id u putanji (dokumentirana iznimka)', opis(c9));
 
-  const ai = await so.oauthToken(B.jwt);
-  const za = await potpisi(ai.token, put);
-  const zb = await potpisi(B.jwt, put);
-  tvrdi(ai.claims.role === 'mcp_klijent' && !za.url && za.status >= 400 && !!zb.url, 'AI-token (B) ne može potpisati ni objavljenu; običan B može', za.status + ' ' + za.tekst + ' | ' + zb.status);
+  // ---- izravno pisanje u post-images i servisne funkcije
+  const uloge = [['anon', so.ANON], ['prijavljeni (autor)', S.k.jwt]];
+  if (admin) uloge.push(['admin', admin]);
+  for (const [tko, tok] of uloge) {
+    const h = { apikey: so.ANON, Authorization: 'Bearer ' + tok };
+    const uljez = kljuc + '/9.png';
+    const up = await so.http('/storage/v1/object/' + OBJ + '/' + uljez, { method: 'POST', headers: Object.assign({ 'Content-Type': 'image/png' }, h), body: PNG2 });
+    const ups = await so.http('/storage/v1/object/' + OBJ + '/' + meta, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'image/png' }, h), body: PNG2 });
+    const cp = await zahtjev('/storage/v1/object/copy', { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify({ bucketId: BUCKET, sourceKey: put, destinationBucket: OBJ, destinationKey: kljuc + '/8.png' }) });
+    await so.http('/storage/v1/object/' + OBJ + '/' + meta, { method: 'DELETE', headers: h });
+    const ost = await datotekeKljuca(kljuc);
+    const jos = await javno(meta, PNG, svjeze());
+    tvrdi(up.status >= 400 && ups.status >= 400 && !uspjeh(cp) && isDeepStrictEqual(ost, [meta]) && jos.ista,
+      tko + ': upload, prepisivanje, kopiranje i brisanje u post-images bez učinka', [up.status, ups.status, cp.status, JSON.stringify(ost), kratko(jos)].join(' '));
+    for (const [ime, args] of [['mreza_slike_pripremi', { p_user: S.k.id, p_node: S.node, p_kljuc: crypto.randomUUID() }], ['mreza_slike_smece', {}], ['mreza_slike_obrisano', { p_kljuc: kljuc }]]) {
+      const r = await rpc(tok, ime, args);
+      tvrdi(bezPrava(r), tko + ': ' + ime + ' nije izvršiva (42501)', opis(r));
+    }
+  }
+  const sm = await svc('/rest/v1/rpc/mreza_slike_smece', { method: 'POST', body: '{}' });
+  tvrdi(uspjeh(sm) && Array.isArray(sm.json) && !sm.json.includes(kljuc), 'kontrola: servisni ključ zove mreza_slike_smece; ključ u objavi nije smeće', opis(sm));
 
-  // ---- tuđa i nepostojeća slika
+  // ---- Edge: tko smije pripremati
+  const ne = await pripremi(B, S.node);
+  tvrdi(ne.status === 403 && ne.json.error === 'node_denied', 'B priprema tuđi materijal → 403 node_denied', opis(ne));
+  const bez = await edge(null, { akcija: 'pripremi', node: S.node });
+  tvrdi([401, 403].includes(bez.status), 'bez tokena → 401/403', opis(bez));
+  const an = await edge(so.ANON, { akcija: 'pripremi', node: S.node });
+  tvrdi([401, 403].includes(an.status), 'anon ključ → 401/403', opis(an));
+  const ai = await so.oauthToken(S.k.jwt);
+  const za = await edge(ai.token, { akcija: 'pripremi', node: S.node });
+  const M = await saSlikama('m');
+  const aiM = await so.oauthToken(M.k.jwt);
+  const zm = await edge(aiM.token, { akcija: 'pripremi', node: M.node });
+  const zb = await pripremi(M.k, M.node);
+  tvrdi(za.status === 403 && za.json.error === 'ai_token_forbidden' && zm.status === 403 && zm.json.error === 'ai_token_forbidden' && uspjeh(zb) && !!zb.json.kljuc,
+    'AI-token → 403 ai_token_forbidden; kontrola: isti poziv običnim tokenom prolazi', opis(za) + ' | ' + opis(zm) + ' | ' + opis(zb));
+  for (const lose of ['nije-uuid', 123, null]) {
+    const r = await edge(S.k.jwt, { akcija: 'pripremi', node: lose });
+    tvrdi(r.status === 400 && r.json.error === 'neispravno', 'node=' + JSON.stringify(lose) + ' → 400 neispravno', opis(r));
+  }
+  const bezSlika = await edge(S.k.jwt, { akcija: 'pripremi', node: await materijal(S.k, 'Bez slika', gradivo('bs')) });
+  tvrdi(uspjeh(bezSlika) && bezSlika.json.kljuc === null && isDeepStrictEqual(bezSlika.json.slike, {}), 'materijal bez slika → {kljuc:null, slike:{}}', opis(bezSlika));
+
+  // ---- zlouporabe ključa
+  const Z = await saSlikama('z', 2);                       // napadač s VLASTITIM slikama
+  const zpr = await pripremiMora(Z.k, Z.node);             // njegov pravi ključ i mapa
+  const tudiZivi = await pripremiMora(M.k, M.node);        // tuđi ključ, još pripremljen
+  const laz = (k) => Object.fromEntries(Z.putevi.map((p, i) => [p, k + '/' + i + '.png']));
+  const svoja = (extra) => objavi(Z.k, Z.node, extra);
+  odbija(await svoja({ p_kljuc: kljuc, p_slike: laz(kljuc) }), '42501', 'objava_slike', 'tuđi ključ u_objavi');
+  odbija(await svoja({ p_kljuc: tudiZivi.kljuc, p_slike: laz(tudiZivi.kljuc) }), '42501', 'objava_slike', 'tuđi ključ pripremljen');
+  odbija(await svoja({}), '22023', 'objava_slike', 'sa slikama BEZ p_kljuc i p_slike');
+  odbija(await svoja({ p_kljuc: zpr.kljuc }), '22023', 'objava_slike', 'bez p_slike');
+  odbija(await svoja({ p_slike: zpr.slike }), '22023', 'objava_slike', 'bez p_kljuc');
+  const s2 = (druga) => ({ [Z.putevi[0]]: zpr.slike[Z.putevi[0]], ...(druga === undefined ? {} : { [Z.putevi[1]]: druga }) });
+  for (const [sto, v] of [['mapa kojoj fali jedna slika', undefined], ['putanja pod drugim ključem', meta], ['../x', '../x'], ['<kljuc>/../<drugi>', zpr.kljuc + '/../' + meta],
+    ['apsolutni URL', 'https://primjer.invalid/x.png'], ['nepostojeća pod vlastitim ključem', zpr.kljuc + '/7.png']]) {
+    odbija(await svoja({ p_kljuc: zpr.kljuc, p_slike: s2(v) }), '22023', 'objava_slike', sto);
+  }
+  tvrdi((await redci('/rest/v1/community_posts?author_id=eq.' + Z.k.id + '&select=id')).length === 0 && (await kljucRed(zpr.kljuc)).stanje === 'pripremljen', 'odbijeni pokušaji: nema objave, ključ ostaje pripremljen');
+  const zo = await svoja({ p_kljuc: zpr.kljuc, p_slike: zpr.slike });
+  tvrdi(uspjeh(zo), 'kontrola: ista priprema s ispravnom mapom prolazi', opis(zo));
+  const ZM2 = await saSlikama('z2', 1, Z.k);
+  odbija(await objavi(Z.k, ZM2.node, { p_kljuc: zpr.kljuc, p_slike: { [ZM2.putevi[0]]: zpr.slike[Z.putevi[0]] } }), '42501', 'objava_slike', 'vlastiti već iskorišten ključ za drugi materijal');
+  if (uspjeh(zo)) await rpc(Z.k.jwt, 'povuci_objavu', { p_id: zo.json.id });
+  await pocisti();
+  const zivaS = await javno(meta, PNG, svjeze());
+  tvrdi(zivaS.ista && (await kljucRed(tudiZivi.kljuc)).stanje === 'pripremljen' && (await datotekeKljuca(tudiZivi.kljuc)).length === 1,
+    'ništa tuđe nije nestalo (objavljena slika i tuđa priprema žive i poslije povlačenja napadača + pocisti)', kratko(zivaS));
+
+  // ---- tuđa node-img: putanja
   const T = await novi('t');
-  const tuda = await materijal(T, 'Tuđa slika');
-  const pu = await rpc(T.jwt, 'publish_node', { p_node_id: tuda, p_payload: slikaBlokovi([privatna]), p_base_version: 1 });
-  console.log('     publish_node s tuđom node-img: putanjom → HTTP ' + pu.status + (uspjeh(pu) ? ' (prima ju; brana je tek na objavi)' : ' ' + pu.tekst));
-  if (!uspjeh(pu)) await svc('/rest/v1/node_content?node_id=eq.' + tuda, { method: 'PATCH', body: JSON.stringify({ payload: slikaBlokovi([privatna]) }) });
-  odbija(await objavi(T, tuda), '42501', 'objava_slike', 'tuđa (privatna) slika');
-  tvrdi(!(await potpisi(so.ANON, privatna)).url && !(await potpisi(T.jwt, privatna)).url, 'tuđa privatna slika NIJE postala čitljiva (anon ni prisvajač)');
+  const tuda = await materijal(T, 'Tuđa slika', slikaBlokovi([put]));
+  const brojKljuceva = async () => (await svcList(OBJ, '')).length;
+  const prije = await brojKljuceva();
+  const tp = await pripremi(T, tuda);
+  tvrdi(tp.status === 403 && tp.json.error === 'objava_slike', 'pripremi s tuđom node-img: → 403 objava_slike', opis(tp));
+  tvrdi(await brojKljuceva() === prije && (await redci('/rest/v1/community_post_keys?user_id=eq.' + T.id + '&select=kljuc')).length === 0, 'ništa nije kopirano (nema novog ključa ni mape)');
+  odbija(await objavi(T, tuda), '42501', 'objava_slike', 'izravna objava s tuđom node-img:');
+  odbija(await objavi(T, tuda, { p_kljuc: kljuc, p_slike: { [put]: meta } }), '42501', 'objava_slike', 'izravna objava s tuđom node-img: i tuđim ključem');
   const nema = await materijal(T, 'Nema slike');
   await upisi(T, nema, slikaBlokovi([putanjaSlike(T, nema)]));
-  odbija(await objavi(T, nema), '22023', 'objava_slike', 'nepostojeća slika u vlastitom prefiksu');
-  tvrdi((await redci('/rest/v1/community_posts?author_id=eq.' + T.id + '&select=id')).length === 0, 'odbijena objava ne ostavlja red (transakcija se vraća)');
+  const np = await pripremi(T, nema);
+  tvrdi(np.status === 400 && np.json.error === 'objava_slike', 'pripremi s nepostojećom vlastitom slikom → 400 objava_slike', opis(np));
 
   // ---- granica 40
-  const X = await novi('x');
-  const xn = await materijal(X, '41 slika');
-  const puts = Array.from({ length: 41 }, () => putanjaSlike(X, xn));
-  for (let i = 0; i < puts.length; i += 8) await Promise.all(puts.slice(i, i + 8).map((p) => upload(X, p)));
-  await upisi(X, xn, slikaBlokovi(puts));
-  const r41 = await objavi(X, xn);
-  tvrdi(greska(r41, '22023', 'objava_slike') && r41.json.message.includes('najviše 40'), '41 prava slika → objava_slike (granica 40)', opis(r41));
-  await upisi(X, xn, slikaBlokovi(puts.slice(0, 40)));
-  const r40 = await objavi(X, xn);
-  tvrdi(uspjeh(r40) && (await slikeObjave(r40.json.id)).length === 40, 'kontrola: 40 slika prolazi, 40 redaka', opis(r40));
+  const X = await saSlikama('x', 40);
+  const x41 = await materijal(X.k, '41', slikaBlokovi(X.putevi.concat(putanjaSlike(X.k, X.node))));
+  const r41 = await objavi(X.k, x41);
+  tvrdi(greska(r41, '22023', 'objava_slike') && r41.json.message.includes('najviše 40'), '41 slika → objavi: objava_slike (najviše 40)', opis(r41));
+  const e41 = await pripremi(X.k, x41);
+  tvrdi(e41.status === 400 && e41.json.error === 'objava_slike', '41 slika → pripremi: 400 objava_slike', opis(e41));
+  const p40 = await pripremi(X.k, X.node);
+  const r40 = uspjeh(p40) ? await objavi(X.k, X.node, { p_kljuc: p40.json.kljuc, p_slike: p40.json.slike }) : p40;
+  tvrdi(uspjeh(r40) && (await datotekeKljuca(p40.json.kljuc)).length === 40, 'kontrola: 40 slika se pripremi i objavi', opis(r40));
 
-  // ---- nova verzija bez slike
-  await upisi(S, node, slikaBlokovi([], 'sada bez slike'));
+  // ---- nova verzija s drugom slikom, pa bez slika
+  const druga = putanjaSlike(S.k, S.node);
+  await upload(S.k, druga, PNG2);
+  await upisi(S.k, S.node, slikaBlokovi([druga]));
   await pomakni(post, 'updated_at', 5 * 60000);
-  const v2 = await objavi(S, node);
-  tvrdi(uspjeh(v2) && v2.json.verzija === 2 && (await slikeObjave(post)).length === 0, 'nova verzija BEZ slike → community_post_images prazan', opis(v2));
-  for (const [tko, tok] of citaci) {
-    const p = await potpisi(tok, put);
-    tvrdi(!p.url && p.status >= 400, tko + ': slika više nije čitljiva', p.status + ' ' + p.tekst);
-  }
-  await upisi(S, node, slikaBlokovi([putanjaSlike(S, node)]));
+  const p2 = await pripremiMora(S.k, S.node);
+  const v2 = await objavi(S.k, S.node, { p_kljuc: p2.kljuc, p_slike: p2.slike });
+  tvrdi(uspjeh(v2) && v2.json.verzija === 2 && p2.kljuc !== kljuc && await slikeKljuc(post) === p2.kljuc, 'nova verzija s drugom slikom → novi ključ', opis(v2));
+  tvrdi((await kljucRed(kljuc)).stanje === 'smece' && (await kljucRed(p2.kljuc)).stanje === 'u_objavi', 'stari ključ smece, novi u_objavi');
+  await pocisti();
+  await nestala('stara verzija', kljuc, meta);
+  const n2 = await javno(p2.slike[druga], PNG2);
+  tvrdi(n2.ista, 'nova slika radi', kratko(n2));
+  await upisi(S.k, S.node, slikaBlokovi([], 'sada bez slika'));
   await pomakni(post, 'updated_at', 5 * 60000);
-  odbija(await objavi(S, node), '22023', 'objava_slike', 'nova verzija s nepostojećom slikom');
-  const ostala = await rpc(so.ANON, 'objava_citaj', { p_id: post });
-  tvrdi(uspjeh(ostala) && ostala.json.verzija === 2, 'odbijena nova verzija ostavlja staru netaknutu', opis(ostala));
-  await upisi(S, node, slikaBlokovi([put]));
-  const v3 = await objavi(S, node);
-  tvrdi(uspjeh(v3) && v3.json.verzija === 3 && isDeepStrictEqual(await slikeObjave(post), [put]), 'slika vraćena u verziji 3', opis(v3));
+  const v3 = await objavi(S.k, S.node);
+  tvrdi(uspjeh(v3) && v3.json.verzija === 3 && await slikeKljuc(post) === null && (await kljucRed(p2.kljuc)).stanje === 'smece', 'nova verzija BEZ slika → slike_kljuc null, stari u smeće', opis(v3));
+  await pocisti();
+  await nestala('verzija bez slika', p2.kljuc, p2.slike[druga], PNG2);
 
-  // ---- autor obriše materijal (nije povlačenje)
-  const dn = await rpc(S.jwt, 'delete_node', { p_id: node });
-  const poslije = await rpc(so.ANON, 'objava_citaj', { p_id: post });
-  if (uspjeh(dn) && uspjeh(poslije) && (await potpisi(so.ANON, put)).url) opazi('autor obriše materijal (delete_node) → objava ostaje živa i slika čitljiva; gasi ju samo povuci_objavu');
-
-  // ---- povlačenje; potpisi izdani PRIJE
-  const stari = await potpisi(B.jwt, put, 600);
-  const dugi = await potpisi(so.ANON, put, 315360000);   // ne dohvaća se prije povlačenja (bez predmemorije)
-  const pov = await rpc(S.jwt, 'povuci_objavu', { p_id: post });
-  tvrdi(uspjeh(pov) && (await slikeObjave(post)).length === 0, 'povuci_objavu → community_post_images prazan', opis(pov));
-  for (const [tko, tok] of citaci) {
-    const p = await potpisi(tok, put);
-    tvrdi(!p.url && p.status >= 400, tko + ': poslije povlačenja ne može potpisati', p.status + ' ' + p.tekst);
-  }
-  await cinjenica('povlačenja', stari, dugi);
+  // ---- povlačenje (GLAVNA TVRDNJA)
+  const P = await objavaSaSlikom('p');
+  const w = await javno(P.nova);                         // zagrij predmemoriju istog URL-a
+  tvrdi(w.ista, 'priprema: slika objave je dostupna', kratko(w));
+  const pov = await rpc(P.k.jwt, 'povuci_objavu', { p_id: P.post });
+  tvrdi(uspjeh(pov) && await slikeKljuc(P.post) === null && (await kljucRed(P.kljuc)).stanje === 'smece', 'povuci_objavu → ključ u smeće', opis(pov));
+  const a = await javno(P.nova), b = await javno(P.nova, PNG, svjeze());
+  opazi('povlačenje, PRIJE pocisti (poznat prozor): isti URL ' + kratko(a) + ' · s jedinstvenim upitom ' + kratko(b));
+  await pocisti();
+  await nestala('povlačenje', P.kljuc, P.nova);
 
   // ---- uklanjanje
   if (!admin) preskoci('uklanjanje objave sa slikom', 'nema admin računa');
   else {
     const U = await objavaSaSlikom('u');
-    const s1 = await potpisi(B.jwt, U.put, 600);
-    const s2 = await potpisi(so.ANON, U.put, 315360000);
-    tvrdi(!!s1.url && !!s2.url, 'priprema: druga objava sa slikom je čitljiva');
+    tvrdi((await javno(U.nova)).ista, 'priprema: druga objava sa slikom je dostupna');
     const uk = await rpc(admin, 'admin_rijesi_prijave', { p_objava: U.post, p_odluka: 'ukloni', p_razlog: 'Probno uklanjanje slike' });
-    tvrdi(uspjeh(uk) && (await slikeObjave(U.post)).length === 0, 'admin ukloni → community_post_images prazan', opis(uk));
-    for (const [tko, tok] of citaci) {
-      const p = await potpisi(tok, U.put);
-      tvrdi(!p.url && p.status >= 400, tko + ': poslije uklanjanja ne može potpisati', p.status + ' ' + p.tekst);
-    }
-    await cinjenica('uklanjanja', s1, s2);
+    tvrdi(uspjeh(uk) && (await kljucRed(U.kljuc)).stanje === 'smece', 'admin ukloni → ključ u smeće', opis(uk));
+    const c1 = await javno(U.nova), c2 = await javno(U.nova, PNG, svjeze());
+    opazi('uklanjanje, PRIJE pocisti (poznat prozor): isti URL ' + kratko(c1) + ' · s jedinstvenim upitom ' + kratko(c2));
+    await pocisti();
+    await nestala('uklanjanje', U.kljuc, U.nova);
+    // zabranjen i bez nadimka: smije li ipak dobiti javnu kopiju?
+    const Y = await saSlikama('y');
+    await rpc(admin, 'admin_zabrani_objave', { p_handle: Y.k.nadimak, p_dana: 1, p_razlog: 'probna zabrana objava' });
+    const yp = await pripremi(Y.k, Y.node);
+    if (yp.json && yp.json.kljuc) opazi('korisnik sa ZABRANOM objave dobije javnu kopiju slike (pripremi ' + yp.status + ', javni URL ' + (await javno(yp.json.slike[Y.putevi[0]])).status + ') bez ijedne objave');
+    await rpc(admin, 'admin_zabrani_objave', { p_handle: Y.k.nadimak, p_dana: 0, p_razlog: 'probno ukidanje zabrane' });
+  }
+  const N = await novi('n', { nadimak: false });
+  const NM = await saSlikama('n', 1, N);
+  const npr = await pripremi(N, NM.node);
+  if (npr.json && npr.json.kljuc) opazi('korisnik BEZ nadimka dobije javnu kopiju slike (pripremi ' + npr.status + ', javni URL ' + (await javno(npr.json.slike[NM.putevi[0]])).status + ') bez ijedne objave');
+
+  // ---- prekinuta priprema
+  const R = await saSlikama('r'), Q = await saSlikama('q');
+  const rp = await pripremiMora(R.k, R.node), qp = await pripremiMora(Q.k, Q.node);
+  tvrdi((await kljucRed(rp.kljuc)).stanje === 'pripremljen', 'priprema bez objave → ključ pripremljen');
+  const h = await svc('/rest/v1/community_post_keys?kljuc=eq.' + rp.kljuc, { method: 'PATCH', body: JSON.stringify({ created_at: new Date(Date.now() - 2 * 3600000).toISOString() }) });
+  tvrdi(uspjeh(h), 'priprema: created_at pomaknut 2 h unatrag', opis(h));
+  await pocisti();
+  await nestala('prekinuta priprema', rp.kljuc, rp.slike[R.putevi[0]]);
+  const svj = await javno(qp.slike[Q.putevi[0]], PNG, svjeze());
+  tvrdi(svj.ista && (await kljucRed(qp.kljuc)).stanje === 'pripremljen', 'kontrola: svježa priprema ostaje poslije pocisti', kratko(svj));
+
+  // ---- brana 10 priprema
+  const K = await saSlikama('k');
+  const kpr = [];
+  for (let i = 0; i < 10; i++) kpr.push(await pripremi(K.k, K.node));
+  tvrdi(kpr.every((r) => uspjeh(r) && r.json.kljuc), '10 pravih priprema prolazi', kpr.map((r) => r.status).join(','));
+  const k11 = await pripremi(K.k, K.node);
+  tvrdi(k11.status === 429 && k11.json.error === 'objava_limit', '11. priprema → 429 objava_limit', opis(k11));
+  if (kpr[0].json && kpr[0].json.kljuc) {
+    const ko = await objavi(K.k, K.node, { p_kljuc: kpr[0].json.kljuc, p_slike: kpr[0].json.slike });
+    if (uspjeh(ko)) await rpc(K.k.jwt, 'povuci_objavu', { p_id: ko.json.id });
+    await pocisti();
+    const k12 = await pripremi(K.k, K.node);
+    tvrdi(uspjeh(ko) && k12.status === 429, 'brana 10/24 h drži i poslije objave + povlačenja + pocisti (potrošen ključ se i dalje broji)', opis(k12));
   }
 
-  // ---- brisanje računa kroz Edge delete-account
+  // ---- brisanje računa
   const V = await objavaSaSlikom('v');
-  const sv = await potpisi(so.ANON, V.put);
-  tvrdi(!!sv.url, 'priprema: slika autora koji će se obrisati je čitljiva', sv.status + ' ' + sv.tekst);
-  const del2 = await zahtjev('/functions/v1/delete-account', { method: 'POST', headers: zaglavlja(V.k.jwt), body: '{}' });
-  tvrdi(del2.status === 200 && del2.json && del2.json.ok === true && del2.json.removedImages >= 1, 'delete-account → ok, slike uklonjene', opis(del2));
-  tvrdi((await redci('/rest/v1/community_posts?id=eq.' + V.post + '&select=id')).length === 0 && (await slikeObjave(V.post)).length === 0, 'objava i redci slika su nestali');
-  const obj = await so.http('/storage/v1/object/' + BUCKET + '/' + V.put, { headers: so.svcHeaders() });
-  tvrdi(obj.status >= 400 && (await sveSlike(V.k.id)).length === 0, 'objekt u Storageu je nestao (servisni ključ)', String(obj.status));
-  tvrdi(!(await potpisi(so.ANON, V.put)).url, 'novi potpis se više ne da izdati');
-  const sg = await dohvati(sv.url);                 // izdan prije brisanja, dosad nedohvaćen
-  tvrdi(sg.status >= 400, 'potpis izdan prije brisanja više ne vraća sliku (objekta nema)', 'GET ' + sg.status);
-}
-
-/** Već izdan potpis: činjenica, ne tvrdnja (potpis vrijedi do isteka). */
-async function cinjenica(cega, kratki, dugi) {
-  const a = await dohvati(kratki.url), b = await dohvati(dugi.url);
-  let godina = '?';
-  try { const t = JSON.parse(Buffer.from(dugi.url.split('token=')[1].split('.')[1], 'base64url').toString()); godina = ((t.exp - t.iat) / 31536000).toFixed(1); } catch (e) { /* nije JWT */ }
-  opazi('potpis izdan PRIJE ' + cega + ': GET poslije → ' + a.status + (a.ista ? ' (slika se i dalje dobiva)' : '') +
-    ' · anon je sam sebi izdao potpis na ' + godina + ' god. → GET poslije ' + b.status + (b.ista ? ' (slika se i dalje dobiva)' : ''));
+  const visak = await pripremiMora(V.k, V.node);           // nepotvrđena priprema istog računa
+  tvrdi((await javno(V.nova)).ista, 'priprema: slika autora koji će se obrisati je dostupna');
+  const del = await zahtjev('/functions/v1/delete-account', { method: 'POST', headers: zaglavlja(V.k.jwt), body: '{}' });
+  tvrdi(del.status === 200 && del.json && del.json.ok === true, 'delete-account → ok', opis(del));
+  console.log('     delete-account: polje postImages ' + (del.json && 'postImages' in del.json ? '= ' + del.json.postImages : 'NE POSTOJI (nova verzija funkcije nije deployana) → pocisti zovemo izričito'));
+  tvrdi((await redci('/rest/v1/community_posts?id=eq.' + V.post + '&select=id')).length === 0, 'objava je nestala');
+  const vr = await kljucRed(V.kljuc);
+  tvrdi(!!vr && vr.stanje === 'smece' && vr.user_id === null, 'okidač: ključ objave u smeću (user_id null)', JSON.stringify(vr));
+  opazi('brisanje računa, PRIJE pocisti: javni URL ' + kratko(await javno(V.nova, PNG, svjeze())));
+  await pocisti();
+  await nestala('brisanje računa', V.kljuc, V.nova);
+  const os = await javno(visak.slike[V.putevi[0]], PNG, svjeze());
+  if (os.ista) opazi('brisanje računa: NEPOTVRĐENA priprema obrisanog korisnika ostaje javna i poslije pocisti (briše se tek kad prođe 1 h i netko pozove pocisti)');
+  tvrdi((await sveSlike(V.k.id)).length === 0, 'izvornici obrisanog korisnika u node-images su nestali');
 }
 
 // ---- tvrdnje --------------------------------------------------------------------------------------
@@ -596,11 +728,11 @@ async function glavno() {
     community_reports: { post_id: PD, reporter_id: A.id, razlog: 'spam' },
     community_bans: { user_id: B.id, until: '2027-01-01T00:00:00Z' },
     community_subjects: { subject_id: 'zz-mimo-' + hex(4) },
-    community_post_images: { post_id: PD, path: B.id + '/mimo.png' }
+    community_post_keys: { kljuc: crypto.randomUUID(), user_id: B.id }
   };
   for (const [t, tijelo] of Object.entries(TABLICE)) {
     const kontrola = await svc('/rest/v1/' + t + '?select=*&limit=1');
-    tvrdi(uspjeh(kontrola) && kontrola.json.length >= (['community_bans', 'community_post_images'].includes(t) ? 0 : 1), 'kontrola: servisni ključ čita ' + t, opis(kontrola));
+    tvrdi(uspjeh(kontrola) && kontrola.json.length >= (['community_bans', 'community_post_keys'].includes(t) ? 0 : 1), 'kontrola: servisni ključ čita ' + t, opis(kontrola));
     for (const [tko, tok] of uloge) {
       const g = await zahtjev('/rest/v1/' + t + '?select=*&limit=1', { headers: zaglavlja(tok) });
       tvrdi(bezPrava(g), t + ' ' + tko + ': čitanje odbijeno (42501)', opis(g));
@@ -610,7 +742,7 @@ async function glavno() {
   }
   const redak = (await redci('/rest/v1/community_posts?id=eq.' + PD + '&select=*'))[0];
   const POMOCNE = { _mreza_ai_zabrana: {}, _mreza_brojke: { p: {} }, _mreza_objava_van: { p: redak, p_handle: 'x', p_uid: so.NULA },
-    _mreza_vanjske_poveznice: { p: {} }, _mreza_slike: { p: {} }, _mreza_upisi_slike: { p_post: PD, p_autor: A.id, p_payload: {} } };
+    _mreza_vanjske_poveznice: { p: {} }, _mreza_slike: { p: {} }, _mreza_kljuc_u_smece: { p_kljuc: so.NULA } };
   for (const [ime, args] of Object.entries(POMOCNE)) {
     const k = await svc('/rest/v1/rpc/' + ime, { method: 'POST', body: JSON.stringify(args) });
     console.log('     ' + ime + ' servisnim ključem: HTTP ' + k.status);
@@ -666,6 +798,16 @@ async function pometi() {
   const d = (p) => svc(p, { method: 'DELETE' }).catch(() => {});
   if (ciljevi.length) await d('/rest/v1/mod_actions?target_id=' + inUpit(ciljevi));
   await d('/rest/v1/community_posts?subject_id=eq.' + PREDMET);
+  // ključevi PRIJE računa (brisanjem računa `user_id` postane null)
+  if (stanje.korisnici.length) {
+    const r = await svc('/rest/v1/community_post_keys?user_id=in.(' + stanje.korisnici.join(',') + ')&select=kljuc').catch(() => null);
+    for (const q of (r && Array.isArray(r.json) ? r.json : [])) if (!stanje.kljucevi.includes(q.kljuc)) stanje.kljucevi.push(q.kljuc);
+  }
+  for (const k of stanje.kljucevi) {
+    const puts = await datotekeKljuca(k).catch(() => []);
+    if (puts.length) await svc('/storage/v1/object/' + OBJ, { method: 'DELETE', body: JSON.stringify({ prefixes: puts }) }).catch(() => {});
+    await d('/rest/v1/community_post_keys?kljuc=eq.' + k);
+  }
   for (const id of stanje.korisnici) {             // Storage PRIJE računa (vlasnik objekata)
     const puts = await sveSlike(id).catch(() => []);
     if (puts.length) await svc('/storage/v1/object/' + BUCKET, { method: 'DELETE', body: JSON.stringify({ prefixes: puts }) }).catch(() => {});
@@ -686,7 +828,10 @@ async function pometenost() {
   await prazno('community_bans: nema zabrana', '/rest/v1/community_bans?user_id=' + k + '&select=user_id');
   await prazno('community_subjects: testni predmet obrisan', '/rest/v1/community_subjects?subject_id=eq.' + PREDMET + '&select=subject_id');
   await prazno('mod_actions: nema test-zapisa', '/rest/v1/mod_actions?target_id=' + inUpit(stanje.objave.concat(stanje.nadimci)) + '&select=id');
-  if (stanje.objave.length) await prazno('community_post_images: nema redaka testnih objava', '/rest/v1/community_post_images?post_id=' + inUpit(stanje.objave) + '&select=path');
+  if (stanje.kljucevi.length) await prazno('community_post_keys: nema testnih ključeva', '/rest/v1/community_post_keys?kljuc=' + inUpit(stanje.kljucevi) + '&select=kljuc');
+  let javnih = 0;
+  for (const kk of stanje.kljucevi) javnih += (await datotekeKljuca(kk)).length;
+  tvrdi(javnih === 0, 'post-images: nema datoteka testnih ključeva (' + stanje.kljucevi.length + ')', javnih + ' ostalo');
   let objekata = 0;
   for (const id of stanje.korisnici) objekata += (await sveSlike(id)).length;
   tvrdi(objekata === 0, 'Storage: nema objekata testnih korisnika', objekata + ' ostalo');
