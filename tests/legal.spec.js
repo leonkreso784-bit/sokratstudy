@@ -8,6 +8,7 @@ const PAGES = [
   { url: '/faq.html', h1: 'Frequently Asked Questions' },
   { url: '/contact.html', h1: 'Contact' },
   { url: '/ai.html', h1: 'Connect your AI to Sokrat' },
+  { url: '/pravila-zajednice.html', h1: 'Community Rules' },
 ];
 
 for (const p of PAGES) {
@@ -70,6 +71,7 @@ for (const [shema, tema] of [['dark', 'carbon'], ['light', 'academic']]) {
 const DVOJEZICNE = [
   { url: '/ai.html', h1: { en: 'Connect your AI to Sokrat', hr: 'Poveži svoj AI sa Sokratom' }, naslov: { en: 'Connect your AI — Sokrat Study', hr: 'Poveži svoj AI — Sokrat Study' } },
   { url: '/contact.html', h1: { en: 'Contact', hr: 'Kontakt' }, naslov: { en: 'Contact — Sokrat Study', hr: 'Kontakt — Sokrat Study' } },
+  { url: '/pravila-zajednice.html', h1: { en: 'Community Rules', hr: 'Pravila zajednice' }, naslov: { en: 'Community Rules — Sokrat Study', hr: 'Pravila zajednice — Sokrat Study' } },
   { url: '/faq.html', h1: { en: 'Frequently Asked Questions', hr: 'Česta pitanja' }, naslov: { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' } },
   { url: '/privacy.html', h1: { en: 'Privacy Policy', hr: 'Pravila privatnosti' }, naslov: { en: 'Privacy Policy — Sokrat Study', hr: 'Pravila privatnosti — Sokrat Study' } },
   { url: '/terms.html', h1: { en: 'Terms of Use', hr: 'Uvjeti korištenja' }, naslov: { en: 'Terms of Use — Sokrat Study', hr: 'Uvjeti korištenja — Sokrat Study' } },
@@ -159,5 +161,6 @@ test('landing footer links to legal pages', async ({ page }) => {
   await expect(page.locator('.landing-footer a[href="privacy.html"]')).toBeAttached();
   await expect(page.locator('.landing-footer a[href="terms.html"]')).toBeAttached();
   await expect(page.locator('.landing-footer a[href="faq.html"]')).toBeAttached();
+  await expect(page.locator('.landing-footer a[href="pravila-zajednice.html"]')).toBeAttached();
   await expect(page.locator('.landing-footer a[href="contact.html"]')).toBeAttached();
 });

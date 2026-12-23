@@ -473,6 +473,7 @@
     'footer.legal': { en: 'Legal', hr: 'Pravno' },
     'footer.privacy': { en: 'Privacy Policy', hr: 'Pravila privatnosti' },
     'footer.terms': { en: 'Terms of Use', hr: 'Uvjeti korištenja' },
+    'footer.community': { en: 'Community rules', hr: 'Pravila zajednice' },
     'footer.cookies': { en: 'Cookie settings', hr: 'Postavke kolačića' },
     'footer.rights': { en: '© 2026 Sokrat Study · Leon Kreso. All rights reserved.', hr: '© 2026 Sokrat Study · Leon Kreso. Sva prava pridržana.' },
     // ⚠️ `about.*` · DRUGA površina sa zakucanim engleskim, nađena tek 2026-08-24 —
@@ -747,6 +748,7 @@
     'legal.lang': { en: 'Language: English / Croatian / Italian / German', hr: 'Jezik: hrvatski / engleski / talijanski / njemački' },
     'legal.back': { en: '← Back to app', hr: '← Natrag u aplikaciju' },
     'legal.title.ai': { en: 'Connect your AI — Sokrat Study', hr: 'Poveži svoj AI — Sokrat Study' },
+    'legal.title.community': { en: 'Community Rules — Sokrat Study', hr: 'Pravila zajednice — Sokrat Study' },
     'legal.title.contact': { en: 'Contact — Sokrat Study', hr: 'Kontakt — Sokrat Study' },
     'legal.title.faq': { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' },
     'legal.title.privacy': { en: 'Privacy Policy — Sokrat Study', hr: 'Pravila privatnosti — Sokrat Study' },
