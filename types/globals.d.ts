@@ -53,7 +53,6 @@ declare global {
 
     // Renderi/oslonci koje i18n poziva nakon promjene jezika (definirani u drugim modulima)
     refreshAuthNav?: () => void;
-    renderSubjectsSidebar?: () => void;
     renderLandingSubjects?: () => void;
     // Gumbi filtra kataloga nose ime programa i riječ „Svi" → i oni se precrtavaju
     // na promjenu jezika, inače traka ostane na starom jeziku dok se mreža prevede.
