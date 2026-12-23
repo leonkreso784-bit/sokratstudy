@@ -517,7 +517,7 @@
     'oauth.account': 'Il tuo account',
     'oauth.switch': 'Non sei tu? Accedi con un altro account',
     'oauth.switched': "Disconnesso. Accedi con l'account giusto, poi riavvia il collegamento nella tua app di IA: questa richiesta apparteneva all'altro account.",
-    'oauth.scope': 'Potrà vedere i tuoi materiali di studio. Non vede mai i materiali di altre persone.',
+    'oauth.scope': 'Potrà leggere, creare e modificare i tuoi materiali di studio. Riceve anche il tuo indirizzo email e i dati di base dell\'account. Non vede mai i materiali di altre persone.',
     'oauth.allow': 'Consenti',
     'oauth.deny': 'Rifiuta',
     'oauth.signinLink': 'Accedi a Sokrat Study',

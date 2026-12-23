@@ -12,6 +12,7 @@ testirano, što slijedi.
 - Naslovnica: sekcija „uskoro / Tvoj AI će ti ga napisati" zamijenjena opisom onoga što konektor danas radi, s gumbom (isti prozor kao hero) i poveznicom na upute; prozor za spajanje dobio „Detaljne upute".
 
 ---
+- Dopuna (orkestrator): **stranica odobrenja kaže što AI aplikacija dobiva.** Izmjereno na STAGINGU pravim OAuth tokenom jednokratnog korisnika: token nosi `email` i `user_metadata`, a `/auth/v1/user` mu vrati cijeli korisnički objekt (uklj. `identities`). `oauth.scope` je dotad pisao samo „moći će vidjeti tvoje materijale" — sada: čitati, stvarati i mijenjati + e-adresa i osnovni podaci računa (HR/EN/IT/DE). `odobrenje.spec` ③ to tvrdi; 20/20 na dva profila.
 
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 

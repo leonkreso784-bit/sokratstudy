@@ -91,6 +91,9 @@ test('③ poznat AI: detalji, otvaranje ne odobrava, „Dopusti" pošalje approv
   await expect(page.locator('#oauthHost')).toHaveText('claude.ai');
   await expect(page.locator('#oauthAccount')).toHaveText('student@primjer.hr');
   await expect(page.locator('#oauthAllow')).toHaveText('Dopusti');
+  // MREŽA 1/1: pristanak mora reći ŠTO aplikacija dobiva — upis (ne samo čitanje) i e-adresu iz tokena (izmjereno 23.12.)
+  await expect(page.locator('[data-i18n="oauth.scope"]')).toContainText('stvarati i mijenjati');
+  await expect(page.locator('[data-i18n="oauth.scope"]')).toContainText('e-adresu');
   await page.waitForTimeout(300);
   expect(pozivi.filter((p) => p.metoda === 'POST'), 'stranica je sama odobrila prije klika').toEqual([]);
 

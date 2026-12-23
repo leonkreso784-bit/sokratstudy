@@ -517,7 +517,7 @@
     'oauth.account': 'Dein Konto',
     'oauth.switch': 'Das bist nicht du? Melde dich mit einem anderen Konto an',
     'oauth.switched': 'Abgemeldet. Melde dich mit dem richtigen Konto an und stelle dann die Verbindung in deiner KI-App wieder her. Diese Anfrage stammte vom anderen Konto.',
-    'oauth.scope': 'Die App kann deine eigenen Lernmaterialien einsehen. Die Materialien anderer sieht sie nie.',
+    'oauth.scope': 'Die App kann deine eigenen Lernmaterialien lesen, erstellen und ändern. Sie erhält außerdem deine E-Mail-Adresse und grundlegende Kontodaten. Die Materialien anderer sieht sie nie.',
     'oauth.allow': 'Erlauben',
     'oauth.deny': 'Ablehnen',
     'oauth.signinLink': 'Bei Sokrat Study anmelden',

@@ -9,18 +9,18 @@
          `authorization_id` nema smisla. (robots.txt je NE zabranjuje — inače `noindex` nitko ne bi
          pročitao; v. check:seo.) -->
     <meta name="robots" content="noindex">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261223022944">
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261223022944">
-    <link rel="stylesheet" href="css/legal.css?v=20261223022944">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261223022944">
-    <script src="js/no-zoom.js?v=20261223022944" defer></script>
-    <script src="js/i18n.js?v=20261223022944" defer></script>
-    <script src="js/odobrenje.js?v=20261223022944" defer></script>
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261223023139">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261223023139">
+    <link rel="stylesheet" href="css/legal.css?v=20261223023139">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261223023139">
+    <script src="js/no-zoom.js?v=20261223023139" defer></script>
+    <script src="js/i18n.js?v=20261223023139" defer></script>
+    <script src="js/odobrenje.js?v=20261223023139" defer></script>
 </head>
 <body>
-<script src="js/boot.js?v=20261223022944"></script>
+<script src="js/boot.js?v=20261223023139"></script>
     <header class="legal-nav">
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261223022944" alt="Sokrat Study">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261223023139" alt="Sokrat Study">Sokrat Study</a>
         <!-- Oznaku („EN"/„HR") upiše `i18n.js` kroz ključ `topbar.langCode` — prazna je dok JS ne stigne. -->
         <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
             <span class="lang-toggle-label" data-i18n="topbar.langCode"></span>
@@ -37,7 +37,7 @@
             <p><span data-i18n="oauth.account">Your account</span>: <strong id="oauthAccount"></strong></p>
             <!-- K/9 (15.10.): bez ovoga krivi prijavljeni račun nudi samo „Dopusti" na krivi račun ili „Odbij". -->
             <p><button type="button" class="oauth-deny" id="oauthSwitch" data-i18n="oauth.switch">Not you? Sign in with another account</button></p>
-            <p data-i18n="oauth.scope">It will be able to see your own study materials. It never sees other people's materials.</p>
+            <p data-i18n="oauth.scope">It will be able to read, create and change your own study materials. It also receives your email address and basic account details. It never sees other people's materials.</p>
         </div>
         <p class="oauth-actions" id="oauthActions" hidden>
             <button type="button" class="unsub-btn" id="oauthAllow" data-i18n="oauth.allow">Allow</button>
