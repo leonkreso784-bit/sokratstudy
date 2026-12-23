@@ -278,7 +278,7 @@ const SokratStudio = (function () {
   /** Gumb „Spoji svoj AI" u inspektoru — nakon SVAKOG crtanja inspektora (innerHTML ga briše). */
   function mountAi() {
     var el = document.querySelector('#stInspector [data-cai-mount]');
-    if (el && window.SokratConnectAi) window.SokratConnectAi.ugradi(el, { bezKonektora: 'onemoguci' });
+    if (el && window.SokratConnectAi) window.SokratConnectAi.ugradi(el, { bezKonektora: 'onemoguci', odakle: 'studio' });
   }
 
   /**

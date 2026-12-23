@@ -140,8 +140,8 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   await test('oba ulaza zovu ISTU funkciju (ADR-026: jedna radnja, dva ulaza) i modul stiže na oba mjesta', () => {
     const studio = fs.readFileSync(path.join(KORIJEN, 'js', 'studio.js'), 'utf8');
     const mm = fs.readFileSync(path.join(KORIJEN, 'js', 'my-materials.js'), 'utf8');
-    assert.ok(/SokratConnectAi\.ugradi\(el, \{ bezKonektora: 'onemoguci' \}\)/.test(studio), 'Studio ne zove ugradi');
-    assert.ok(/SokratConnectAi\.ugradi\([^;]*bezKonektora: 'sakrij'/.test(mm), 'Moji materijali ne zovu ugradi');
+    assert.ok(/SokratConnectAi\.ugradi\(el, \{ bezKonektora: 'onemoguci', odakle: 'studio' \}\)/.test(studio), 'Studio ne zove ugradi');
+    assert.ok(/SokratConnectAi\.ugradi\([^;]*bezKonektora: 'sakrij', odakle: 'polica'/.test(mm), 'Moji materijali ne zovu ugradi');
     assert.ok(!/studio\.aiBtn|disabled>' \+ esc\(t\('studio/.test(studio), 'stari onemogućeni gumb još stoji u Studiju');
     const editor = fs.readFileSync(path.join(KORIJEN, 'editor.html'), 'utf8');
     assert.ok(editor.indexOf('js/connect-ai.js') > 0 && editor.indexOf('js/connect-ai.js') < editor.indexOf('js/studio.js'), 'editor.html ne učita connect-ai.js prije studio.js');
@@ -149,7 +149,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
     // Treći ulaz (hero naslovnice): delegat u navigation.js učitava paket `connect` = samo ovaj modul.
     assert.ok(/\n\s*connect: \['js\/connect-ai\.js'\]/.test(loader), 'nema paketa `connect` za hero');
     const nav = fs.readFileSync(path.join(KORIJEN, 'js', 'navigation.js'), 'utf8');
-    assert.ok(/\[data-connect-ai\][\s\S]{0,300}SokratLoad\.paket\('connect'\)[\s\S]{0,120}SokratConnectAi\.otvori\(\)/.test(nav), 'hero delegat ne otvara prozor kroz paket `connect`');
+    assert.ok(/\[data-connect-ai\][\s\S]{0,300}SokratLoad\.paket\('connect'\)[\s\S]{0,120}SokratConnectAi\.otvori\(undefined, 'hero'\)/.test(nav), 'hero delegat ne otvara prozor kroz paket `connect`');
     const index = fs.readFileSync(path.join(KORIJEN, 'index.html'), 'utf8');
     assert.ok(/class="hero-ai" data-connect-ai/.test(index) && !/js\/connect-ai\.js/.test(index), 'hero: ulaz nedostaje ili je skripta zakucana u markup');
     for (const paket of ['materials', 'profile']) {

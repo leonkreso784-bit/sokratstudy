@@ -503,7 +503,7 @@
           mt('materials.emptyTitle', 'Nothing here yet'),
           mt('materials.emptySub', 'Create a folder to organise your studies, or a material to start building.')));
     // Bez konektora (produkcija do ⑥) gumba ovdje nema — Studio pokazuje „Uskoro".
-    if (window.SokratConnectAi) window.SokratConnectAi.ugradi(el.querySelector('[data-cai-mount]'), { bezKonektora: 'sakrij' });
+    if (window.SokratConnectAi) window.SokratConnectAi.ugradi(el.querySelector('[data-cai-mount]'), { bezKonektora: 'sakrij', odakle: 'polica' });
     if (_edit) {
       const input = el.querySelector('[data-mm-input]');
       if (input) { input.focus(); input.select(); }

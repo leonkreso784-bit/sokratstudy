@@ -8,6 +8,9 @@
 // otvara prozor s uputama (Claude · ChatGPT) i adresom za kopiranje; s povezanim AI-jem gumb je PREČAC
 // koji otvara taj AI, a upute ostaju iza „Spoji drugi AI".
 //
+// ─── MJERENJE (MREŽA 1/2) ───────────────────────────────────────────────────────────────────────
+// Samo kodovi, kroz `SokratMetrika` (bez pristanka tih). Popis događaja: `js/consent.js`.
+//
 // ─── ZAŠTO BEZ DUBINSKE POVEZNICE ───────────────────────────────────────────────────────────────
 // Istraženo 03.10.: ni Claude ni ChatGPT nemaju poveznicu koja sama upiše adresu konektora — vodimo
 // do prave stranice, a adresa se kopira (ADR-026: zajamčen put je kopiranje). Gemini prima vlastite
@@ -115,6 +118,18 @@
     } catch (e) { return true; }
   }
 
+  function metrika(ime, params) {
+    try { if (window.SokratMetrika) window.SokratMetrika.dogadaj(ime, params); } catch (e) { /* mjerenje nikad ne smeta spajanju */ }
+  }
+
+  let _odakle = 'ostalo';
+  /** `ai` samo kad ga je korisnik (ili prečac) izabrao — zadana kartica nije izbor. */
+  function javiOtvaranje(app) {
+    const p = { odakle: _odakle, prijavljen: prijavljen() ? 1 : 0 };
+    if (app) p.ai = app;
+    metrika('ai_upute_otvorene', p);
+  }
+
   function ensureModal() {
     let m = document.getElementById('caiModal');
     if (m) return m;
@@ -126,7 +141,8 @@
     m.addEventListener('click', function (e) {
       const tab = e.target.closest('[data-cai-app]');
       if (tab) { _app = tab.getAttribute('data-cai-app'); crtaj(m); return; }
-      if (e.target.closest('[data-cai-copy]')) { kopiraj(m); return; }
+      if (e.target.closest('[data-cai-copy]')) { metrika('ai_adresa_kopirana', { ai: _app }); kopiraj(m); return; }
+      if (e.target.closest('.cai__open')) metrika('ai_otvoren', { ai: _app });   // poveznica se otvara sama
       if (e.target.closest('[data-cai-close]')) m.close();
     });
     return m;
@@ -186,12 +202,14 @@
     }
   }
 
-  function otvori(app) {
+  function otvori(app, odakle) {
     if (!adresa()) return;
     if (app) _app = app;
+    _odakle = odakle || 'ostalo';
     const m = ensureModal();
     crtaj(m);
     m.open();
+    javiOtvaranje(app);
   }
 
   // ── ulaz ──────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +217,7 @@
    * Nacrtaj ulaz u `el`. Bez konektora (produkcija do ⑥): `opcije.bezKonektora` = 'onemoguci'
    * (Studio: gumb stoji, onemogućen) ili 'sakrij' (Moji materijali: ništa).
    * @param {HTMLElement} el
-   * @param {{bezKonektora?: 'onemoguci'|'sakrij'}} [opcije]
+   * @param {{bezKonektora?: 'onemoguci'|'sakrij', odakle?: 'polica'|'studio'}} [opcije]
    */
   function ugradi(el, opcije) {
     if (!el) return;
@@ -216,9 +234,9 @@
     el.innerHTML = '<button type="button" class="cta-button primary cai-entry" data-cai-entry>' +
       '<i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i><span>' + esc(tekst) + '</span></button>';
     el.onclick = function (e) {
-      if (e.target.closest('[data-cai-entry]')) otvori();
+      if (e.target.closest('[data-cai-entry]')) otvori(undefined, o.odakle);
       const drugi = e.target.closest('[data-cai-other]');
-      if (drugi) otvori(drugi.getAttribute('data-cai-other'));
+      if (drugi) otvori(drugi.getAttribute('data-cai-other'), o.odakle);
     };
     // Prečac (ADR-026 ①): povezan AI → gumb ga otvara; upute (za prvu NEpovezanu) iza „Spoji drugi AI".
     ucitajPovezane().then(function (ids) {

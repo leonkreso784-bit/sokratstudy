@@ -854,7 +854,7 @@ function initMaterialsEntries() {
         e.preventDefault();
         if (typeof SokratLoad === 'undefined') return;
         SokratLoad.paket('connect').then(function () {
-            if (window.SokratConnectAi) window.SokratConnectAi.otvori();
+            if (window.SokratConnectAi) window.SokratConnectAi.otvori(undefined, 'hero');
         }).catch(function () { /* mreža: klik se smije ponoviti — paket ne drži odbijeno obećanje */ });
     });
 
