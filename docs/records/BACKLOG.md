@@ -875,11 +875,10 @@ polica ga skine kao i sve ostalo. **Odluka čeka Leona** (F5 vježbe/recepti ion
 
 ### ✅ Sidebar predmeta je NEDOSTIŽAN — UKLONJEN 2026-12-23 (nalaz C6/2, odluka 2026-09-06)
 
-Panel `#subjectsSidebar` se renderira (17 predmeta, i18n ga re-renderira), ima close-gumb,
-overlay i escape — ali nijedan gumb/ruta/`data-action` ga ne otvara; `window.openSidebar`
-nema nijednog pozivatelja. Vjerojatno zaostatak otkad browse drill-down (K1) bira predmete.
-**Produktna odluka:** obrisati (markup + `sidebar.css` + `renderSubjectsSidebar`) ili vratiti
-kao brzi izbornik. CSS mu je od C6/2 konsolidiran u `sidebar.css` pa je rez cist u oba smjera.
+Panel `#subjectsSidebar` se renderirao (17 predmeta, i18n ga je re-renderirao), imao close-gumb,
+overlay i escape — ali nijedan gumb/ruta/`data-action` ga nije otvarao; `window.openSidebar`
+nije imao nijednog pozivatelja. Zaostatak otkad browse drill-down (K1) bira predmete.
+**Odluka (Leon 06.09.): obrisati** — izvedeno 2026-12-23 (markup, `sidebar.css`, `renderSubjectsSidebar`).
 
 ## ✅ RIJEŠENO 2026-08-30 — semantičke ispune: **ODLUKA JE ① (tokeni), i preporuka je ODBIJENA**
 

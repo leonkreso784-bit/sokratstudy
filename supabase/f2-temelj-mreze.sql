@@ -2,6 +2,8 @@
 -- SOKRAT STUDY — TEMELJ MREŽE (BACKLOG §🌐 A1–A3; Leon 14.09.: „može, ovo je super")
 -- =====================================================
 -- Pokreni JEDNOM po projektu (staging pa produkcija): idempotentno, additivno.
+-- ⚠️ `set_profile_handle` kasnije PREPISUJE `g5c-moderacija-nadimka.sql` (zabrana poslije moderacije):
+--    ako ovu datoteku ponoviš, ponovi poslije nje i g5c — inače zabrana tiho nestane.
 -- Nadograđuje `f2-profile-identity.sql` + `f2-profile-images.sql`; NE dira `profiles`, `nodes`,
 -- katalog, `publish_document` ni postojeće RPC-ove.
 --
