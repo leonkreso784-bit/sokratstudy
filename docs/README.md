@@ -77,7 +77,8 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 
 | Dokument | Svrha |
 |---|---|
-| [IGRA.md](./plan/IGRA.md) | 🟩 **tekući spec (od 2026-12-14, ADR-048)** — igra po predmetu: ispitna pitanja kao putovanje kartom Lovran → Split, pa prijava, ljestvica, lige i dvoboji. Faze: ODLUKE · IGRA SAM · PRAVA TEŽINA · PRIJAVA I RANG · DRUŠTVO · PILOT |
+| [MREZA.md](./plan/MREZA.md) | 🟩 **tekući spec (od 2026-12-23, ADR-052)** — zajednice predmeta u kojima se objavljuje gradivo, a gradi ga korisnikov AI. Faze: ODLUKE · SPOJI AI · OBJAVA I MODERACIJA · KORISNOST I POLICA · PITANJA I ODGOVORI · PRAĆENJE I TOK · VEZA S GRADIVOM I IGROM · OBAVIJESTI · PILOT |
+| [IGRA.md](./plan/IGRA.md) | ⏸️ **pauziran 2026-12-23** (ADR-052; faze 1–4 na produkciji, faza 5 čeka pilot); bio tekući spec od 2026-12-14, ADR-048 — igra po predmetu: ispitna pitanja kao putovanje kartom Lovran → Split, pa prijava, ljestvica, lige i dvoboji. Faze: ODLUKE · IGRA SAM · PRAVA TEŽINA · PRIJAVA I RANG · DRUŠTVO · PILOT |
 | [VIDEO.md](./plan/VIDEO.md) | ⏸️ **pauziran 2026-12-14** (ADR-048); bio tekući spec od 2026-12-06, ADR-045 — kratki edukativni videi iz gradiva u feedu: SLIJEPA ULICA · TEMELJ VIDEA · PILOT (Računovodstvo) · FEED · odluka po mjerenju. Sokrat ide usporedo s HotelixSimom |
 | [ZAVRSNICA.md](./plan/ZAVRSNICA.md) | ⏸️ **pauziran 2026-12-06** (ADR-045) — KONEKTOR isporučen; DIJELJENJE · BEZ MREŽE · ZNAK · DVOJEZIČNOST · ČIŠĆENJE · RECEPTI · POVIJEST čekaju |
 | [ROADMAP.md](./plan/ROADMAP.md) | Milestones + status (**povijesni zapis**, ne plan rada) |

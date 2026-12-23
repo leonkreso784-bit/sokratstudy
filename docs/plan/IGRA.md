@@ -1,6 +1,6 @@
 # IGRA „Od Lovrana do Dubrovnika" — putovanje kroz ispitna pitanja, pa natjecanje s kolegama
 
-**Status:** 🟩 AKTIVAN · **Otvoren:** 2026-12-14 (Leon: *„trebat ćemo napravit da se mogu natjecat jedni protiv drugih
+**Status:** ⏸️ PAUZIRAN (2026-12-23, [ADR-052](../records/DECISIONS.md#adr-052); aktivan je [MREZA.md](./MREZA.md) — faza 5 čeka pilot poslije praznika, a §4 više ne odlučuje o mreži) · **Otvoren:** 2026-12-14 (Leon: *„trebat ćemo napravit da se mogu natjecat jedni protiv drugih
 kao socijalna mreža i prijava"*) · **Zašto:** [ADR-048](../records/DECISIONS.md#adr-048) · **Pauzira:**
 [VIDEO.md](./VIDEO.md) · **Nacrt ekrana:** Claude artefakt „Sokrat igra po predmetu — nacrt" (izbor predmeta,
 pitanje, karta s animacijom, kraj puta)
