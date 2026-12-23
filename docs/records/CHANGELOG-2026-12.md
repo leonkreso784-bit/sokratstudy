@@ -3,6 +3,14 @@
 > **Arhiva jednog mjeseca** — ovamo ju je premjestio `npm run docs:rotate`; tekst unosa je nepromijenjen.
 > Tekući zapis: [CHANGELOG.md](CHANGELOG.md) · svi mjeseci: [docs/README.md](../README.md).
 
+## 2026-12-23 (OPUS) — 🚀 **SITNI DUG: bočna traka van · CI akcije v7 · `mcp:brava` s kontrolom · moderacija nadimka** — PR #77, `main` = `b1a6e955`, token `20261223020606`
+
+- **Bočna traka predmeta uklonjena** — nije imala nijedan korisnički put (odluka 06.09.); otišli su markup, JS, CSS, i18n i njezin spec.
+- **CI akcije v4 → v7** (Node 24 runtime).
+- **`mcp:brava` razlikuje AI-token od običnog:** svaka zabrana ima kontrolu običnim tokenom (46 s kontrolom, 15 imenovano kao nerazlikujuće).
+- **Moderacija nadimka** (`supabase/g5c-moderacija-nadimka.sql`): poslije `admin_clear_handle` korisnik 30 dana ne može uzeti nov nadimak, a radnja se piše u `mod_actions`. ⚠️ SQL je primijenjen **samo na STAGING**; produkcijska baza čeka zaseban OK. Klijent o njemu ne ovisi (isti potpisi i kodovi grešaka).
+- Provjereno poslije mergea: Vercel produkcija uspješna, živi token == commit.
+
 ## 2026-12-20 (OPUS) — 🚀 **PLATFORMA · ROKOVI · ŠKOLA · JEZICI + BACK U KVIZU + PRIJEVOD EDITORA** — PR #62–#70, `main` = `3336eb18`, token `20261220011237`
 
 Isporučeno 19.–20.12. (svaki merge: CI zelen, Vercel deploy uspješan, produkcija bez JS grešaka na naslovnici, Školi, Rokovima i igri):
