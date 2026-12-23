@@ -11,6 +11,16 @@
 .mreza-tekst { margin: 12px 0 0; color: var(--color-ink-1); white-space: pre-line; }
 .mreza-ucitavanje { padding: 40px 0; text-align: center; color: var(--color-ink-1); }
 .mreza-gumbi { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 16px; }
+/* 2/4: dijalog objave i „Moje objave" — postojeće klase urednika, ovdje samo prijelom na telefonu. */
+.mreza-dijalog .admin-edit__actions { flex-wrap: wrap; }
+.mreza-dijalog__ime, .mreza-moje .admin-card-body { overflow-wrap: anywhere; }
+.mreza-dijalog .mreza-nadimak { margin-bottom: 0.9rem; }
+/* `.cta-button` i kartica imaju vlastiti `display`, koji bi pregazio `[hidden]`. */
+.mreza-dijalog .mreza-nadimak[hidden], .mreza-moje[hidden] { display: none; }
+.mreza-moje .admin-card { flex-wrap: wrap; }
+.mreza-moje .admin-card-body { flex-basis: 12rem; }
+.mreza-moje__radnje { display: flex; flex-wrap: wrap; gap: 8px; }
+.mreza-moje a.cta-button { text-decoration: none; justify-content: center; }
 /* Telefon: kartica i zaglavlje moraju ostaviti prvi ulaz dohvatljiv bez skrola i uz cookie-traku
    (phone ④, 320 px). Naslov na popisu staje u dva retka; cijeli je na stranici objave. */
 .mreza-popis h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }

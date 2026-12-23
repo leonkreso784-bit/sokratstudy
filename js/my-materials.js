@@ -504,6 +504,7 @@
           mt('materials.emptySub', 'Create a folder to organise your studies, or a material to start building.')));
     // Bez konektora (produkcija do ⑥) gumba ovdje nema — Studio pokazuje „Uskoro".
     if (window.SokratConnectAi) window.SokratConnectAi.ugradi(el.querySelector('[data-cai-mount]'), { bezKonektora: 'sakrij', odakle: 'polica' });
+    if (window.SokratObjave) window.SokratObjave.ukrasi(el);   // MREŽA 2/4: „Objavi u zajednicu" u „⋯"
     if (_edit) {
       const input = el.querySelector('[data-mm-input]');
       if (input) { input.focus(); input.select(); }
@@ -667,7 +668,16 @@
     if (!row) return;
     const kids = _rows.filter(function (r) { return r.parent_id === id; }).length;
 
-    if (typeof window.askConfirm === 'function') {
+    // MREŽA 2/4: živa objava (i ona iz materijala u polici) ima vlastitu potvrdu — brisanje je NE povlači.
+    let objava = 'nista';
+    if (window.SokratObjave) {
+      const ids = _rows.filter(function (r) { return isSelfOrDescendant(_rows, id, r.id); }).map(function (r) { return r.id; });
+      setBusy(true);
+      try { objava = await window.SokratObjave.prijeBrisanja(ids); } finally { setBusy(false); }
+      if (objava === 'odustani') return;
+    }
+
+    if (objava === 'nista' && typeof window.askConfirm === 'function') {
       const ok = await window.askConfirm({
         title: mt('materials.delTitle', 'Delete this item?'),
         message: kids
@@ -978,6 +988,7 @@
       // ondje i kad ih korisnik nije otvorio, inače im napredak ne bi bio ni prikazan ni sinkroniziran.
       registerAllStudySubjects();
       draw();
+      if (window.SokratObjave) window.SokratObjave.osvjezi();
     } catch (err) {
       _rows = []; _tree = [];
       _greska = err;
@@ -1069,7 +1080,8 @@
     const ok = isAvailable();
     const signedOut = document.getElementById('materialsSignedOut');
     if (signedOut) signedOut.hidden = ok;
-    if (ok) mount();
+    if (ok) mount();                                            // `refresh` osvježi i „Moje objave"
+    else if (window.SokratObjave) window.SokratObjave.osvjezi();   // odjava: tuđi retci nestaju
   }
 
   /** Montiraj stablo u `#myMaterials` (poziva renderPage). */
