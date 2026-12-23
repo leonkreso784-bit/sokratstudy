@@ -65,6 +65,12 @@ for (const s of uzorak()) {
     expect(kurs.name).toBe(s.name);
     expect(kurs.url).toContain(`/predmet/${s.id}.html`);
 
+    // MREŽA 2/8: poveznica na zajednicu predmeta, na jeziku gradiva; vodi na živu rutu.
+    const zajednica = page.locator(`main a[href="/#/zajednica/${s.id}"]`);
+    await expect(zajednica).toHaveText(jezik === 'hr' ? 'Zajednica predmeta →' : 'Subject community →');
+    await zajednica.click();
+    await expect(page.locator('#zajednica-page.active h1')).toHaveText(s.name);
+
     expect(greske).toEqual([]);
   });
 }
