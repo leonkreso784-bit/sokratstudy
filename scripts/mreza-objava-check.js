@@ -1,6 +1,10 @@
 /* eslint-disable no-console */
 // ===== MREŽA 2/1 + 2/2 — baza objava i slike u objavi, kroz pravi put (PostgREST + Storage + JWT) =====
 // Pokreni: `npm run test:mreza-objava`   (supabase/m2-objave.sql mora biti primijenjen)
+// Raspored čišćenja (pg_cron → Edge, do ~22 min, zaseban prolaz): `npm run test:mreza-objava -- --raspored`
+//
+// ⚠️ pg_cron na stagingu svakih 10 min zove `pocisti` i usred redovnog prolaza: ključ u smeću smije već
+//    biti `obrisan` (`uSmecu`), ništa ne smije ovisiti o tome da smeće još čeka.
 //
 // ⚠️ PIŠE u bazu → TVRDO odbija sve osim STAGING-a. Jednokratni korisnici (@sokrat-test.invalid) i
 //    jednokratni predmet `zz-test-<hex>` pometu se u `finally` i na prekid. Zajednički admin račun
@@ -223,9 +227,29 @@ async function objavaSaSlikom(oznaka) {
 async function nestala(sto, kljuc, put, bajtovi = PNG) {
   const bez = await javno(put, bajtovi);
   const s = await javno(put, bajtovi, svjeze());
-  opazi(sto + ' → poslije pocisti: isti URL ' + kratko(bez) + ' · s jedinstvenim upitom ' + kratko(s));
+  opazi(sto + ' → poslije čišćenja: isti URL ' + kratko(bez) + ' · s jedinstvenim upitom ' + kratko(s));
   tvrdi(s.status >= 400, sto + ': javni URL više NE vraća sliku', kratko(s));
-  tvrdi((await datotekeKljuca(kljuc)).length === 0 && (await kljucRed(kljuc)) === null, sto + ': objekt ne postoji, red ključa obrisan');
+  const red = await kljucRed(kljuc), dat = await datotekeKljuca(kljuc);
+  tvrdi(dat.length === 0 && !!red && red.stanje === 'obrisan', sto + ': objekt ne postoji, ključ ostaje kao obrisan (broji se u brani)', JSON.stringify({ red, dat }));
+}
+/** U smeću: čeka brisanje, ili ga je raspored već odradio. Objava ga u oba stanja ne prihvaća. */
+const uSmecu = (red) => !!red && (red.stanje === 'smece' || red.stanje === 'obrisan');
+const stariji = (kljuc, sati) => svc('/rest/v1/community_post_keys?kljuc=eq.' + kljuc, {
+  method: 'PATCH', body: JSON.stringify({ created_at: new Date(Date.now() - sati * 3600000).toISOString() })
+});
+const redovaKljuceva = async (uid) => (await redci('/rest/v1/community_post_keys?user_id=eq.' + uid + '&select=kljuc')).length;
+/** Priprema odbijena PRIJE kopiranja: 403 + imenovana greška, bez ključa i bez ijednog novog retka (dakle i mape). */
+async function odbijenaPriprema(sto, k, node, ime) {
+  const prije = await redovaKljuceva(k.id);
+  const r = await pripremi(k, node);
+  tvrdi(r.status === 403 && r.json.error === ime && !r.json.kljuc && !r.json.slike && await redovaKljuceva(k.id) === prije,
+    sto + ' → pripremi 403 ' + ime + ', nema ključa ni javne kopije', opis(r));
+}
+/** Kontrola uz svaku zabranu: isti korisnik u dopuštenom stanju dobiva i ključ i javnu kopiju. */
+async function dopustenaPriprema(sto, k, node, put) {
+  const r = await pripremi(k, node);
+  const g = r.json && r.json.kljuc ? await javno(r.json.slike[put], PNG, svjeze()) : null;
+  tvrdi(uspjeh(r) && !!g && g.ista, 'kontrola: ' + sto + ' → priprema prolazi, kopija je javna', opis(r));
 }
 
 async function slike(B, admin) {
@@ -370,7 +394,7 @@ async function slike(B, admin) {
   const p2 = await pripremiMora(S.k, S.node);
   const v2 = await objavi(S.k, S.node, { p_kljuc: p2.kljuc, p_slike: p2.slike });
   tvrdi(uspjeh(v2) && v2.json.verzija === 2 && p2.kljuc !== kljuc && await slikeKljuc(post) === p2.kljuc, 'nova verzija s drugom slikom → novi ključ', opis(v2));
-  tvrdi((await kljucRed(kljuc)).stanje === 'smece' && (await kljucRed(p2.kljuc)).stanje === 'u_objavi', 'stari ključ smece, novi u_objavi');
+  tvrdi(uSmecu(await kljucRed(kljuc)) && (await kljucRed(p2.kljuc)).stanje === 'u_objavi', 'stari ključ u smeću, novi u_objavi');
   await pocisti();
   await nestala('stara verzija', kljuc, meta);
   const n2 = await javno(p2.slike[druga], PNG2);
@@ -378,7 +402,7 @@ async function slike(B, admin) {
   await upisi(S.k, S.node, slikaBlokovi([], 'sada bez slika'));
   await pomakni(post, 'updated_at', 5 * 60000);
   const v3 = await objavi(S.k, S.node);
-  tvrdi(uspjeh(v3) && v3.json.verzija === 3 && await slikeKljuc(post) === null && (await kljucRed(p2.kljuc)).stanje === 'smece', 'nova verzija BEZ slika → slike_kljuc null, stari u smeće', opis(v3));
+  tvrdi(uspjeh(v3) && v3.json.verzija === 3 && await slikeKljuc(post) === null && uSmecu(await kljucRed(p2.kljuc)), 'nova verzija BEZ slika → slike_kljuc null, stari u smeće', opis(v3));
   await pocisti();
   await nestala('verzija bez slika', p2.kljuc, p2.slike[druga], PNG2);
 
@@ -387,7 +411,7 @@ async function slike(B, admin) {
   const w = await javno(P.nova);                         // zagrij predmemoriju istog URL-a
   tvrdi(w.ista, 'priprema: slika objave je dostupna', kratko(w));
   const pov = await rpc(P.k.jwt, 'povuci_objavu', { p_id: P.post });
-  tvrdi(uspjeh(pov) && await slikeKljuc(P.post) === null && (await kljucRed(P.kljuc)).stanje === 'smece', 'povuci_objavu → ključ u smeće', opis(pov));
+  tvrdi(uspjeh(pov) && await slikeKljuc(P.post) === null && uSmecu(await kljucRed(P.kljuc)), 'povuci_objavu → ključ u smeće', opis(pov));
   const a = await javno(P.nova), b = await javno(P.nova, PNG, svjeze());
   opazi('povlačenje, PRIJE pocisti (poznat prozor): isti URL ' + kratko(a) + ' · s jedinstvenim upitom ' + kratko(b));
   await pocisti();
@@ -399,22 +423,35 @@ async function slike(B, admin) {
     const U = await objavaSaSlikom('u');
     tvrdi((await javno(U.nova)).ista, 'priprema: druga objava sa slikom je dostupna');
     const uk = await rpc(admin, 'admin_rijesi_prijave', { p_objava: U.post, p_odluka: 'ukloni', p_razlog: 'Probno uklanjanje slike' });
-    tvrdi(uspjeh(uk) && (await kljucRed(U.kljuc)).stanje === 'smece', 'admin ukloni → ključ u smeće', opis(uk));
+    tvrdi(uspjeh(uk) && uSmecu(await kljucRed(U.kljuc)), 'admin ukloni → ključ u smeće', opis(uk));
     const c1 = await javno(U.nova), c2 = await javno(U.nova, PNG, svjeze());
     opazi('uklanjanje, PRIJE pocisti (poznat prozor): isti URL ' + kratko(c1) + ' · s jedinstvenim upitom ' + kratko(c2));
     await pocisti();
     await nestala('uklanjanje', U.kljuc, U.nova);
-    // zabranjen i bez nadimka: smije li ipak dobiti javnu kopiju?
+    // uklonjena objava: ni nova priprema za TAJ materijal ne daje javnu kopiju
+    await odbijenaPriprema('materijal s uklonjenom objavom', U.k, U.node, 'objava_uklonjena');
+    const U2 = await saSlikama('u2', 1, U.k);
+    await dopustenaPriprema('isti autor, drugi materijal', U2.k, U2.node, U2.putevi[0]);
+
+    // zabrana objava
     const Y = await saSlikama('y');
-    await rpc(admin, 'admin_zabrani_objave', { p_handle: Y.k.nadimak, p_dana: 1, p_razlog: 'probna zabrana objava' });
-    const yp = await pripremi(Y.k, Y.node);
-    if (yp.json && yp.json.kljuc) opazi('korisnik sa ZABRANOM objave dobije javnu kopiju slike (pripremi ' + yp.status + ', javni URL ' + (await javno(yp.json.slike[Y.putevi[0]])).status + ') bez ijedne objave');
-    await rpc(admin, 'admin_zabrani_objave', { p_handle: Y.k.nadimak, p_dana: 0, p_razlog: 'probno ukidanje zabrane' });
+    const zab = await rpc(admin, 'admin_zabrani_objave', { p_handle: Y.k.nadimak, p_dana: 1, p_razlog: 'probna zabrana objava' });
+    tvrdi(uspjeh(zab), 'priprema: Y dobiva zabranu objava', opis(zab));
+    await odbijenaPriprema('korisnik pod zabranom', Y.k, Y.node, 'objava_zabrana');
+    const skini = await rpc(admin, 'admin_zabrani_objave', { p_handle: Y.k.nadimak, p_dana: 0, p_razlog: 'probno ukidanje zabrane' });
+    tvrdi(uspjeh(skini), 'priprema: zabrana skinuta', opis(skini));
+    await dopustenaPriprema('isti korisnik bez zabrane', Y.k, Y.node, Y.putevi[0]);
   }
+
+  // bez nadimka
   const N = await novi('n', { nadimak: false });
   const NM = await saSlikama('n', 1, N);
-  const npr = await pripremi(N, NM.node);
-  if (npr.json && npr.json.kljuc) opazi('korisnik BEZ nadimka dobije javnu kopiju slike (pripremi ' + npr.status + ', javni URL ' + (await javno(npr.json.slike[NM.putevi[0]])).status + ') bez ijedne objave');
+  await odbijenaPriprema('korisnik bez nadimka', N, NM.node, 'objava_nadimak');
+  N.nadimak = 'mz' + hex(5);
+  const sn = await rpc(N.jwt, 'set_profile_handle', { p_handle: N.nadimak });
+  tvrdi(uspjeh(sn), 'priprema: N postavlja nadimak', opis(sn));
+  stanje.nadimci.push(N.nadimak);
+  await dopustenaPriprema('isti korisnik s nadimkom', N, NM.node, NM.putevi[0]);
 
   // ---- prekinuta priprema
   const R = await saSlikama('r'), Q = await saSlikama('q');
@@ -426,6 +463,26 @@ async function slike(B, admin) {
   await nestala('prekinuta priprema', rp.kljuc, rp.slike[R.putevi[0]]);
   const svj = await javno(qp.slike[Q.putevi[0]], PNG, svjeze());
   tvrdi(svj.ista && (await kljucRed(qp.kljuc)).stanje === 'pripremljen', 'kontrola: svježa priprema ostaje poslije pocisti', kratko(svj));
+
+  // ---- ključ koji je čišćenje preuzelo ne da se više potvrditi (datoteke JOŠ postoje: zovemo samo bazu)
+  const E = await saSlikama('e');
+  const ep = await pripremiMora(E.k, E.node);
+  tvrdi(uspjeh(await stariji(ep.kljuc, 2)), 'priprema: created_at pomaknut 2 h');
+  const sw = await svc('/rest/v1/rpc/mreza_slike_smece', { method: 'POST', body: '{}' });
+  tvrdi(uspjeh(sw) && uSmecu(await kljucRed(ep.kljuc)), 'mreza_slike_smece staru pripremu PREBACI u smeće', opis(sw));
+  odbija(await objavi(E.k, E.node, { p_kljuc: ep.kljuc, p_slike: ep.slike }), '42501', 'objava_slike', 'objava s ključem koji je čišćenje preuzelo');
+  const ep2 = await pripremiMora(E.k, E.node);
+  const eo = await objavi(E.k, E.node, { p_kljuc: ep2.kljuc, p_slike: ep2.slike });
+  tvrdi(uspjeh(eo), 'kontrola: isti korisnik i materijal sa svježim ključem objavljuje', opis(eo));
+  // kontrola uz kontrolu: sama starost NE brani objavu — brani je tek prebacivanje u smeće
+  const E2 = await saSlikama('e2');
+  const e2p = await pripremiMora(E2.k, E2.node);
+  await stariji(e2p.kljuc, 2);
+  const e2red = await kljucRed(e2p.kljuc);
+  if (e2red && e2red.stanje === 'pripremljen') {
+    const e2o = await objavi(E2.k, E2.node, { p_kljuc: e2p.kljuc, p_slike: e2p.slike });
+    tvrdi(uspjeh(e2o), 'kontrola: jednako stara priprema koju čišćenje NIJE diralo se potvrdi', opis(e2o));
+  } else preskoci('stara nedirnuta priprema', 'raspored ju je preuzeo između dva poziva');
 
   // ---- brana 10 priprema
   const K = await saSlikama('k');
@@ -441,23 +498,115 @@ async function slike(B, admin) {
     const k12 = await pripremi(K.k, K.node);
     tvrdi(uspjeh(ko) && k12.status === 429, 'brana 10/24 h drži i poslije objave + povlačenja + pocisti (potrošen ključ se i dalje broji)', opis(k12));
   }
+  // svih 10 kroz čišćenje: datoteke nestaju, redovi ostaju i brana drži
+  const kk = kpr.map((r) => r.json.kljuc);
+  for (const q of kk) await stariji(q, 2);
+  await pocisti();
+  const stanja = await redci('/rest/v1/community_post_keys?user_id=eq.' + K.k.id + '&select=kljuc,stanje');
+  tvrdi(stanja.length === 10 && stanja.every((q) => q.stanje === 'obrisan'), 'poslije čišćenja: 10 redova, svi obrisan', JSON.stringify(stanja.map((q) => q.stanje)));
+  const k13 = await pripremi(K.k, K.node);
+  tvrdi(k13.status === 429 && k13.json.error === 'objava_limit', 'ni 10 počišćenih ključeva ne otvara branu', opis(k13));
 
-  // ---- brisanje računa
+  // ---- `obrisan` stariji od 24 h
+  tvrdi(uspjeh(await stariji(kk[0], 25)), 'priprema: jedan obrisan red pomaknut 25 h');
+  const drugoSmece = (await redci('/rest/v1/community_post_keys?stanje=eq.smece&select=kljuc')).length;
+  await pocisti();
+  const bezSmeca = await kljucRed(kk[0]);
+  opazi('obrisan red stariji od 24 h, pocisti dok u bazi ' + (drugoSmece ? 'IMA ' + drugoSmece + ' drugog smeća' : 'NEMA smeća') + ' → red ' + (bezSmeca ? 'OSTAJE (' + bezSmeca.stanje + ')' : 'nestao'));
+  const Sm = await saSlikama('sm');
+  const smp = await pripremiMora(Sm.k, Sm.node);
+  await stariji(smp.kljuc, 2);                              // ima što čistiti → `mreza_slike_obrisano` se pozove
+  await pocisti();
+  tvrdi((await kljucRed(kk[0])) === null, 'obrisan red stariji od 24 h nestaje pri pocisti koji ima smeća', JSON.stringify(await kljucRed(kk[0])));
+  const mladi = await kljucRed(kk[1]);
+  tvrdi(!!mladi && mladi.stanje === 'obrisan', 'kontrola: obrisan red mlađi od 24 h ostaje', JSON.stringify(mladi));
+  const k14 = await pripremi(K.k, K.node);
+  tvrdi(uspjeh(k14) && !!k14.json.kljuc, 'kontrola brane: čim jedan red izađe iz 24 h, priprema opet prolazi', opis(k14));
+
+  // ---- brisanje računa: kontrola — bez Edge čišćenja (admin API) slike NE nestaju same
+  const G = await objavaSaSlikom('gg');
+  const gVisak = await pripremiMora(G.k, G.node);
+  const gd = await svc('/auth/v1/admin/users/' + G.k.id, { method: 'DELETE' });
+  if (gd.status >= 400) {
+    // vlasnik objekata u node-images se ne da obrisati dok ih ima
+    await svc('/storage/v1/object/' + BUCKET, { method: 'DELETE', body: JSON.stringify({ prefixes: await sveSlike(G.k.id) }) });
+    const gd2 = await svc('/auth/v1/admin/users/' + G.k.id, { method: 'DELETE' });
+    tvrdi(uspjeh(gd2), 'priprema: račun obrisan admin API-jem (poslije brisanja izvornika)', opis(gd2));
+  }
+  const gj = await javno(G.nova, PNG, svjeze()), gv = await javno(gVisak.slike[G.putevi[0]], PNG, svjeze());
+  const gRed = await kljucRed(gVisak.kljuc);
+  if (gRed && gRed.stanje === 'obrisan') preskoci('kontrola brisanja bez delete-account', 'raspored je upao između brisanja i mjerenja');
+  else tvrdi(gj.ista && gv.ista, 'kontrola: brisanje računa mimo delete-account ostavlja obje slike javnima (dok netko ne počisti)', kratko(gj) + ' | ' + kratko(gv));
+  await pocisti();
+  await nestala('obrisan račun, objava', G.kljuc, G.nova);
+  // priprema obrisanog korisnika je smeće ODMAH (mlađa od sata)
+  await nestala('obrisan račun, nepotvrđena priprema mlađa od 1 h', gVisak.kljuc, gVisak.slike[G.putevi[0]]);
+
+  // ---- brisanje računa kroz delete-account: BEZ ijednog izričitog pocisti
   const V = await objavaSaSlikom('v');
   const visak = await pripremiMora(V.k, V.node);           // nepotvrđena priprema istog računa
-  tvrdi((await javno(V.nova)).ista, 'priprema: slika autora koji će se obrisati je dostupna');
+  const visakPut = visak.slike[V.putevi[0]];
+  tvrdi((await javno(V.nova)).ista && (await javno(visakPut)).ista, 'priprema: slika objave i nepotvrđena priprema su dostupne');
   const del = await zahtjev('/functions/v1/delete-account', { method: 'POST', headers: zaglavlja(V.k.jwt), body: '{}' });
   tvrdi(del.status === 200 && del.json && del.json.ok === true, 'delete-account → ok', opis(del));
-  console.log('     delete-account: polje postImages ' + (del.json && 'postImages' in del.json ? '= ' + del.json.postImages : 'NE POSTOJI (nova verzija funkcije nije deployana) → pocisti zovemo izričito'));
+  tvrdi(!!del.json && del.json.postImages === 'ok', "delete-account vraća postImages: 'ok'", opis(del));
   tvrdi((await redci('/rest/v1/community_posts?id=eq.' + V.post + '&select=id')).length === 0, 'objava je nestala');
   const vr = await kljucRed(V.kljuc);
-  tvrdi(!!vr && vr.stanje === 'smece' && vr.user_id === null, 'okidač: ključ objave u smeću (user_id null)', JSON.stringify(vr));
-  opazi('brisanje računa, PRIJE pocisti: javni URL ' + kratko(await javno(V.nova, PNG, svjeze())));
-  await pocisti();
-  await nestala('brisanje računa', V.kljuc, V.nova);
-  const os = await javno(visak.slike[V.putevi[0]], PNG, svjeze());
-  if (os.ista) opazi('brisanje računa: NEPOTVRĐENA priprema obrisanog korisnika ostaje javna i poslije pocisti (briše se tek kad prođe 1 h i netko pozove pocisti)');
+  tvrdi(!!vr && vr.user_id === null, 'ključ objave više ne nosi user_id', JSON.stringify(vr));
+  await nestala('delete-account, slika objave', V.kljuc, V.nova);
+  await nestala('delete-account, nepotvrđena priprema', visak.kljuc, visakPut);
   tvrdi((await sveSlike(V.k.id)).length === 0, 'izvornici obrisanog korisnika u node-images su nestali');
+}
+
+// ---- raspored: pg_cron → pg_net → Edge (bez ijednog našeg `pocisti`) -------------------------------
+const spavaj = (ms) => new Promise((r) => setTimeout(r, ms));
+const sat = () => new Date().toISOString().slice(11, 19) + 'Z';
+async function cekajRaspored(sto, kljuc, put) {
+  const t0 = Date.now();
+  console.log('     ' + sto + ': čekam od ' + sat() + ', pollam svakih 30 s do 12 min');
+  while (Date.now() - t0 < 12 * 60000) {
+    await spavaj(30000);
+    const g = await javno(put, PNG, svjeze());
+    if (g.status >= 400) {
+      const s = Math.round((Date.now() - t0) / 1000);
+      console.log('     ' + sto + ': slika nestala u ' + sat() + ' (poslije ' + s + ' s)');
+      await spavaj(3000);                                   // baci javiti `obrisano`
+      tvrdi(true, sto + ': raspored je sam počistio za ' + s + ' s (viđeno u ' + sat() + ')');
+      const red = await kljucRed(kljuc);
+      tvrdi((await datotekeKljuca(kljuc)).length === 0 && !!red && red.stanje === 'obrisan', sto + ': objekta nema, ključ obrisan', JSON.stringify(red));
+      return;
+    }
+  }
+  tvrdi(false, sto + ': raspored NIJE počistio u 12 min', 'slika je i dalje javna');
+}
+async function raspored() {
+  console.log('\n=== mreža: raspored čišćenja (STAGING), predmet ' + PREDMET + ' ===');
+  const s = await svc('/rest/v1/community_subjects', { method: 'POST', body: JSON.stringify({ subject_id: PREDMET }) });
+  if (!uspjeh(s)) throw new Error('upis predmeta: ' + opis(s));
+  nova('15 raspored');
+  // 0) lanac Vault → pg_net → Edge odmah: servisni ključ smije pozvati ono što inače zove pg_cron
+  const L = await objavaSaSlikom('rl');
+  await rpc(L.k.jwt, 'povuci_objavu', { p_id: L.post });
+  tvrdi((await javno(L.nova, PNG, svjeze())).ista, 'priprema: povučena objava, slika još javna');
+  const t0 = Date.now();
+  const zov = await svc('/rest/v1/rpc/_mreza_pocisti_poziv', { method: 'POST', body: '{}' });
+  let van = false;
+  while (!van && Date.now() - t0 < 30000) { await spavaj(1000); van = (await javno(L.nova, PNG, svjeze())).status >= 400; }
+  tvrdi(uspjeh(zov) && van, '_mreza_pocisti_poziv → slika obrisana kroz Edge za ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s', opis(zov));
+  // 1) samo stara nepotvrđena priprema (drugi uvjet u `_mreza_pocisti_poziv`): nijedan red nije `smece`
+  const R = await saSlikama('rr');
+  const rp = await pripremiMora(R.k, R.node);
+  const smeca = (await redci('/rest/v1/community_post_keys?stanje=eq.smece&select=kljuc')).length;
+  opazi('prije faze 1 u bazi ' + smeca + ' redova u stanju smece');
+  await stariji(rp.kljuc, 2);
+  const rput = rp.slike[R.putevi[0]];
+  tvrdi((await javno(rput, PNG, svjeze())).ista, 'priprema: stara nepotvrđena priprema je još javna');
+  await cekajRaspored('stara priprema', rp.kljuc, rput);
+  // 2) povučena objava (ključ u `smece`), klijent ne zove pocisti
+  const P = await objavaSaSlikom('rp');
+  const pov = await rpc(P.k.jwt, 'povuci_objavu', { p_id: P.post });
+  tvrdi(uspjeh(pov) && (await javno(P.nova, PNG, svjeze())).ista, 'priprema: povučena objava, slika još javna', opis(pov));
+  await cekajRaspored('povučena objava', P.kljuc, P.nova);
 }
 
 // ---- tvrdnje --------------------------------------------------------------------------------------
@@ -742,11 +891,12 @@ async function glavno() {
   }
   const redak = (await redci('/rest/v1/community_posts?id=eq.' + PD + '&select=*'))[0];
   const POMOCNE = { _mreza_ai_zabrana: {}, _mreza_brojke: { p: {} }, _mreza_objava_van: { p: redak, p_handle: 'x', p_uid: so.NULA },
-    _mreza_vanjske_poveznice: { p: {} }, _mreza_slike: { p: {} }, _mreza_kljuc_u_smece: { p_kljuc: so.NULA } };
+    _mreza_vanjske_poveznice: { p: {} }, _mreza_slike: { p: {} }, _mreza_kljuc_u_smece: { p_kljuc: so.NULA }, _mreza_pocisti_poziv: {} };
+  const aiPom = (await so.oauthToken(A.jwt)).token;
   for (const [ime, args] of Object.entries(POMOCNE)) {
     const k = await svc('/rest/v1/rpc/' + ime, { method: 'POST', body: JSON.stringify(args) });
     console.log('     ' + ime + ' servisnim ključem: HTTP ' + k.status);
-    for (const [tko, tok] of uloge) {
+    for (const [tko, tok] of uloge.concat([['AI-token', aiPom]])) {
       const r = await rpc(tok, ime, args);
       tvrdi(bezPrava(r), ime + ' ' + tko + ': nije izvršiva (42501)', opis(r));
     }
@@ -852,7 +1002,7 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
 
 (async () => {
   let pao = null;
-  try { await glavno(); } catch (e) { pao = e; console.error('❌ prekinuto na grupi „' + grupa + '":', e.message); }
+  try { await (process.argv.includes('--raspored') ? raspored() : glavno()); } catch (e) { pao = e; console.error('❌ prekinuto na grupi „' + grupa + '":', e.message); }
   finally { try { await pometenost(); } catch (e) { pao = pao || e; console.error('❌ pometenost', e.message); } }
   console.log('\n--- po grupama (prošlo/palo/preskočeno) ---');
   const sum = { ok: 0, pal: 0, skip: 0 };

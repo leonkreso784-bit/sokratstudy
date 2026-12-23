@@ -333,7 +333,8 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_liga_kod', '_liga_prijavljen', '_liga_zakljucaj', '_dvoboj_gotov', '_dvoboj_stanje',
   // MREŽA: revoke od svih (m2-objave.sql) — zovu ih samo mrežne funkcije iznutra
   '_mreza_ai_zabrana', '_mreza_brojke', '_mreza_objava_van', '_mreza_vanjske_poveznice', '_mreza_slike',
-  '_mreza_kljuc_u_smece', '_mreza_objava_obrisana'];
+  '_mreza_kljuc_u_smece', '_mreza_objava_obrisana',
+  '_mreza_pocisti_poziv'];   // zove ga samo pg_cron (kao vlasnik); nema granta nikome
 
 /**
  * KONTROLA — što ISTI poziv (isti argumenti) mora dati običnoj sesiji istog korisnika. Regex ide
