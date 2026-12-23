@@ -58,6 +58,7 @@ test.describe('prijava objave', () => {
   test('svaki razlog ide u RPC; napomena se obreže, prazna je null', async ({ page }) => {
     const st = await pripremi(page);
     const razlozi = ['autorska_prava', 'netocno', 'spam', 'uvredljivo', 'ostalo'];
+    await page.evaluate(() => { window.__ga = []; window.SokratMetrika = { dogadaj: (i, p) => window.__ga.push([i, p]) }; });
     for (let i = 0; i < razlozi.length; i++) {
       await otvori(page);
       await page.locator('#prijavaRazlog').selectOption(razlozi[i]);
@@ -70,6 +71,8 @@ test.describe('prijava objave', () => {
     }
     expect(st.prijave).toEqual(razlozi.map((r, i) => ({ p_id: ID, p_razlog: r, p_napomena: i === 0 ? 'zbog ovoga' : null })));
     await expect(page.locator('#prijavaNapomena')).toHaveAttribute('maxlength', '300');
+    // GA4: samo razlog, bez id-a objave i korisnika
+    expect(await page.evaluate(() => window.__ga)).toEqual(razlozi.map((r) => ['mreza_prijava', { razlog: r }]));
     expect(st.errors).toEqual([]);
   });
 
