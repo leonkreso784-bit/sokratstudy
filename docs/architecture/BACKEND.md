@@ -123,6 +123,29 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
   `SokratAdmin.studioBridge` (`setNode`/`nodeCtx`). **Draft-stroj je generičan po ključu** → čvor koristi sintetički
   **`node:<uuid>` / `content`**, pa draft/opovi/autosave/blok-editor rade bez izmjene.
 
+## MREŽA M2 — zajednice predmeta (ADR-052; `supabase/m2-objave.sql`; na STAGINGU, PROD tek uz Leonov OK)
+
+Objava je **snimka** `node_content.payload`, ne živi materijal. Zaglavlje SQL datoteke nosi obrazloženja i brane.
+
+- **Tablice** (RLS bez politika, bez grantova): `community_subjects` (predmeti kataloga) · `community_posts` (`ziva` · `povucena` · `uklonjena`) ·
+  `community_reports` · `community_bans` · `community_post_keys`. Radnje moderacije idu u `mod_actions` (iz `g5c-moderacija-nadimka.sql`).
+- **RPC** (sve `SECURITY DEFINER`, AI-token odbijen): i gost `zajednica_popis` · `objava_citaj`; prijavljen `objavi_materijal` · `povuci_objavu` ·
+  `moje_objave` · `prijavi_objavu`; administrator `admin_prijave` · `admin_rijesi_prijave` · `admin_zabrani_objave`; samo servisna uloga
+  `mreza_slike_pripremi` · `mreza_slike_smece` · `mreza_slike_obrisano`.
+- **Slike:** javni bucket **`post-images`** (`<kljuc>/<n>.<ext>`, bez ičijeg `user_id`), kopija iz privatnog `node-images`. Piše samo Edge
+  **`objava-slike`** (`pripremi` · `pocisti`); `delete-account` čisti i njega. Predmemorija 60 s.
+- **Stanja ključa slika:** `pripremljen` → `u_objavi` → `smece` → `obrisan` (red ostaje 24 h, inače bi čišćenje vratilo dnevnu granicu priprema).
+  Nepotvrđen `pripremljen` postaje smeće poslije sat vremena, a obrisanog korisnika odmah.
+- **Raspored:** `pg_cron` svakih 10 min → `_mreza_pocisti_poziv()` → `pg_net` → Edge. Adresu i javni ključ čita iz **Vaulta** (`mreza_edge_url`, `mreza_edge_key`).
+
+**Redoslijed postavljanja na PRODUKCIJU:**
+
+1. SQL `m2-objave.sql` (poslije `g5c-moderacija-nadimka.sql` i ostalih iz njegova zaglavlja).
+2. `npm run mreza:zajednice -- --produkcija` — i **ponoviti za svaki novi predmet**, inače ta zajednica ne postoji.
+3. Obje Edge funkcije: `objava-slike` i `delete-account`.
+4. Vault tajne: `mreza_edge_url`, `mreza_edge_key`. ⚠️ **Bez njih raspored tiho ne čisti** (samo redak u logu).
+5. Klijent.
+
 ## Arhitektura
 ```
 Frontend (statički, vanilla JS, fetch)

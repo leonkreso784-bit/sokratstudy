@@ -41,7 +41,7 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 |---|---|---|---|
 | M0 | **ODLUKE** | — odluke iz §1, ADR-052, ovaj plan | ✅ 23.12. |
 | M1 | **SPOJI AI** | …od gumba „Spoji AI" sam doći do prvog materijala na polici, bez naše pomoći; mi vidimo gdje ljudi odustaju | ⏳ |
-| M2 | **OBJAVA I MODERACIJA** | …objaviti materijal u zajednicu predmeta; drugi (i gost) ga otvori i uči u sva četiri načina; svatko prijavljen ga **prijavi**; administrator ga ukloni s obrazloženjem; autor ga povuče | ⏳ |
+| M2 | **OBJAVA I MODERACIJA** | …objaviti materijal u zajednicu predmeta; drugi (i gost) ga otvori i uči u sva četiri načina; svatko prijavljen ga **prijavi**; administrator ga ukloni s obrazloženjem; autor ga povuče | 🟦 gotovo lokalno + STAGING; produkcija čeka Leonov OK |
 | M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | ⏳ |
 | M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | ⏳ |
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | ⏳ |
@@ -69,6 +69,9 @@ brojku koja je treba.
 
 ## 4 · M2 — OBJAVA I MODERACIJA (jezgra)
 
+**Stanje (24.12.):** cigle 2/1–2/8 i nalazi recenzije gotovi lokalno i na STAGINGU; na produkciji ništa. Redoslijed
+postavljanja: `docs/architecture/BACKEND.md` §MREŽA.
+
 **Model (odluke orkestratora, mijenjaju se samo uz razlog):**
 
 - **Objava je SNIMKA, ne živi materijal.** `objavi_materijal` kopira `node_content.payload` u red objave; autor
@@ -88,13 +91,13 @@ brojku koja je treba.
 
 | cigla | što |
 |---|---|
-| 2/1 | SQL: `community_posts` (snimka, predmet, stanje), `reports`, RPC `objavi_materijal` · `povuci_objavu` · `zajednica_popis` · `objava_citaj` (anon smije) · `prijavi` + `test:mreza-objava` s obrnutom provjerom |
+| 2/1 | SQL: `community_posts` (snimka, predmet, stanje), `community_reports`, RPC `objavi_materijal` · `povuci_objavu` · `zajednica_popis` · `objava_citaj` (anon smije) · `prijavi_objavu` + `test:mreza-objava` s obrnutom provjerom |
 | 2/2 | Slike objave: bucket `post-images`, Edge `objava-slike` (pripremi · počisti), jednokratan ključ po korisniku, najviše 40 slika, `delete-account` |
 | 2/3 | Paket `mreza`: ruta `#/zajednica/<predmet>` (popis) i `#/zajednica/<predmet>/<objava>`; učenje tuđe snimke kroz postojeće modove (danas `loadNodeContent` pretpostavlja vlasnika) |
 | 2/4 | „Objavi u zajednicu" na polici i u Studiju: izbor predmeta, pregled što postaje javno, potvrda autorstva |
 | 2/5 | Prijava (razlog iz popisa) + red prijava za administratora (`editor.html?view=admin`), uklanjanje s obrazloženjem, `admin_*` RPC-ovi |
 | 2/6 | Traka: treće odredište; kartica „Zajednica" na predmetu; `materials-entry.spec`, `layout-guard`, phone-gate |
-| 2/7 | Pravno: `terms.html` §4–§6 (objave, komentari, pravila zajednice, prijava u aplikaciji), `privacy.html` (objave, prijave, javni nadimak), HR i EN. ⚠️ DSA i dob provjeriti s pravnikom — ovo nije pravni savjet |
+| 2/7 | Pravno: `terms.html` §4–§6 (objave, pravila zajednice, prijava u aplikaciji), `privacy.html` (objave, prijave, javni nadimak), HR i EN. ⚠️ DSA i dob provjeriti s pravnikom — ovo nije pravni savjet |
 | 2/8 | Napredak nad tuđom snimkom (ključ `objava:<id>`), GA4 događaji, statična stranica predmeta (`build:seo`) dobiva poveznicu na zajednicu |
 
 ## 5 · M3–M8 u kratko (cigle se režu kad faza dođe na red)

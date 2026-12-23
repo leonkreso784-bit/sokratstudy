@@ -5,15 +5,49 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M2: nalazi recenzije i testera (klijent)
+
+Grana `feat/mreza-m2-sve`; ništa nije pushano, baza samo na STAGINGU.
+
+- Video blok je vanjski sadržaj i u klijentu (`sazmi()`), pa pregled upozorava isto kao SQL; `test.fail` u 12c maknut.
+- Red prijava zna da je objava povučena (`stanje`): oznaka umjesto „Otvori objavu", potvrda uklanjanja kaže da se materijal više neće moći objaviti.
+- Administrator uklanja i neprijavljenu objavu s njezine stranice (paket `mreza-admin`, stiže samo prijavljenom koji gleda objavu; `is_admin()`).
+- `objava:` ključevi napretka brišu se s diska pri promjeni računa i pri brisanju povijesti, i kad objava nije registrirana u sesiji (BUG-050). Isto ograničenje za `node:` ključeve ostaje nepopravljeno.
+- KaTeX: svježa kopija makroa po pozivu (`\gdef` više ne prelazi dalje), `maxSize: 20`, `maxExpand: 1000`.
+- Brisanje materijala kad `moje_objave` padne kaže da se javna objava nije mogla provjeriti. Uklonjena objava: izbornik i Studio nude razlog umjesto obrasca.
+- Studio čeka `pocisti` (najviše 1 s) prije pune navigacije.
+
+## 2026-12-23 — MREŽA M2: recenzija baze i pozitivan put na STAGINGU
+
+- `m2-objave.sql`: utrka objave s uklanjanjem · povlačenje nije izlaz iz moderacije (uklanjanje pogađa i povučenu i svaku živu istog materijala) · odbačena prijava smije se ponoviti poslije nove verzije · video se broji kao vanjski sadržaj.
+- `tests/mreza-staging.authed.spec.js`: autor, gost, prijavitelj i administrator kroz sučelje, bez podmetnutih RPC-ova.
+
+## 2026-12-23 — MREŽA 2/4 dopune: pregled, Studio, zabrana po nadimku
+
+- Dijalog objave pokazuje što postaje javno i traži potvrdu autorstva; isti dijalog iz Studija (nespremljen nacrt blokira); 429 iz pripreme slika ima svoju poruku; zabrana po nadimku (postavi i ukini); GA4 događaji bez id-a korisnika.
+
+## 2026-12-23 — MREŽA 2/4: objava s police, „Moje objave", povlačenje
+
+- `js/mreza-objavi.js` (paket `materials`, i `editor.html`): „Objavi u zajednicu", nova verzija, povlačenje, „Moje objave", upozorenje pri brisanju objavljenog materijala.
+
+## 2026-12-23 — MREŽA 2/5: prijava objave i red za administratora
+
+- Prijava (razlog s popisa i napomena; gost ide na prijavu). `editor.html?view=admin`: red prijava, ukloni s obrazloženjem, ostavi, zabrana objavljivanja (`js/mreza-admin.js`).
+
+## 2026-12-23 — MREŽA 2/6–2/8: ulazi i pravila
+
+- Treće odredište u traci, popis zajednica `#/zajednica`, kartica na predmetu (ADR-052) · pravila zajednice, objave u uvjetima i privatnosti (HR+EN; nije pravni savjet) · generirana stranica predmeta vodi u zajednicu (`build:seo`).
+
 ## 2026-12-23 — MREŽA 2/1: baza objava (+ 2/2: slike)
 
 - `npm run mreza:zajednice` puni `community_subjects` iz `data/catalog.js` (samo dodaje; `--dry`, `--produkcija`). STAGING: 64 predmeta, svi prolaze format; produkcija nije pokrenuta. Predmeti škola (`schools[]`) nisu zajednice.
 - `npm run test:mreza-objava` (STAGING, PostgREST + Storage + JWT, pravi OAuth token): 228/228, preskočena 1 (5 objava u 24 h za račun stariji od 7 dana — starost se REST-om ne da postaviti).
 - Što je test našao i što je popravljeno u `supabase/m2-objave.sql` (STAGING; PROD čeka OK): `//host` i `\\host` prolazili su kao da nisu poveznica · tek stvoren materijal dobivao je `sadrzaj_neispravan` umjesto `objava_prazna` · uklonjeni materijal mogao se odmah objaviti ponovno (`objava_uklonjena`) · `povuci_objavu` brisao je sadržaj uklonjene (sada radi samo nad živom).
 - 2/2 slike, model PROMIJENJEN poslije mjerenja: prva verzija (politika nad `node-images`) pustila je da anon sam sebi izda potpisani URL na 10 godina koji preživi povlačenje i uklanjanje. Sada `node-images` ostaje čisto privatan, Edge `objava-slike` kopira slike u javni `post-images` pod ključem objave, a povlačenje/uklanjanje/nova verzija/brisanje računa šalju ključ u smeće koje briše `pocisti`.
-- `test:mreza-objava`: 274/275, preskočena 1. **Pada i treba popravak:** brana „10 priprema u 24 h" broji retke koje `mreza_slike_obrisano` briše, pa se poslije povlačenja + `pocisti` (ili sat vremena za nepotvrđene) kvota vraća.
-- Činjenice o dostupnosti (STAGING): prije `pocisti` slika je još javna; poslije njega objekta nema, ali isti URL iz CDN predmemorije još služi sliku (jednokratno izmjereno ~55 s; `max-age=300`). `delete-account` s čišćenjem nije deployan na staging, pa test zove `pocisti` sam.
-- **Otvoreno (odluka):** `pripremi` daje javni URL i korisniku bez nadimka ili sa zabranom, bez ijedne objave; čišćenje nema raspored (ovisi o tome da netko pozove `pocisti`), pa nepotvrđene kopije obrisanog računa ostaju najmanje sat. `delete_node` ne povlači objavu · brane `53400` izlaze kao HTTP 500.
+- `test:mreza-objava` (STAGING): 340/340. Brana „10 priprema u 24 h" isprva se vraćala čišćenjem (red ključa se brisao); sada red ostaje `obrisan` 24 h.
+- Dostupnost: prije `pocisti` slika je još javna; poslije njega objekta nema, a CDN predmemorija smije služiti staru sliku do 60 s (`cacheControl: '60'`). `delete-account` čisti i `post-images`.
+- Čišćenje ima raspored: `pg_cron` → `pg_net` → Edge `objava-slike` (`pocisti`), adresa i javni ključ iz Vaulta.
+- Odluke: priprema traži pravo na objavu · brisanje materijala ne povlači objavu (klijent upozori) · predmemorija slika 60 s. Brane `53400` izlaze kao HTTP 500.
 - `mcp:brava`: razvrstane funkcije mreže, servisni `mreza_slike_*` s kontrolom servisnim ključem, živa provjera Edge `objava-slike`; 94 provjere, 59 zabrana s kontrolom, „brava drži".
 - Obrnute provjere (u skripti, baza netaknuta): običan token na mjestu AI-tokena → grupa 11 pada 9/9; krivi očekivani SQLSTATE → pada ta tvrdnja; preskočen `pocisti` poslije povlačenja → pada „slika više nije dostupna"; podmetnuto „B smije A-ov ključ" → pada. Nad SQL-om i Edge kodom obrnute provjere nema.
 

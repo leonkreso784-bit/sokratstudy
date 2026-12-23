@@ -56,6 +56,8 @@
       ⚠️ **Mjeri samo promjene u CSS-u** — presreće stylesheet, a HTML uzima iz radnog stabla. Premjesti li cigla vrijednost **iz markupa u CSS**, referenca je stranica koja **nikad nije postojala**, pa prijavljuje razlike i ondje gdje se ništa nije promijenilo. Tada se dokazuje **pravim A/B-om**: `HEAD` poslužen iz zasebnog `git worktree`-a na drugom portu, obje verzije sa **svojim** markupom i **svojim** CSS-om.
 - [ ] `npm run test:rls` → anon čita `subject_content`, **ne vidi** `progress`. Pad = curenje; SKIP na uspavanu bazu.
 - [ ] `npm run test:storage` → bucket `node-images` kroz pravi HTTP Storage API. **WRITE → TVRDO odbija prod.**
+- [ ] `npm run test:mreza-objava` → baza objava, slike i brane kroz PostgREST + Storage + JWT. **WRITE → TVRDO odbija sve osim STAGING-a.** `-- --raspored` je zaseban, spor prolaz koji mjeri `pg_cron` → Edge čišćenje bez ijednog našeg `pocisti`.
+- [ ] `tests/mreza*.spec.js` → sučelje mreže nad LAŽNIM Supabase projektom (ništa ne piše). `tests/mreza-staging.authed.spec.js` → isti put kroz sučelje i pravu STAGING bazu (`--project=authenticated`; traži `STAGING_SUPABASE_SERVICE_KEY`, bez njega se PRESKAČE; admin račun je zajednički).
 - [ ] `npm run test:delete-account` → Edge Function `delete-account`. **HARD-DELETE → TVRDO odbija prod.** T5 stavlja datoteku u **oba** osobna bucketa (`node-images` + `profile-images`) i traži da oba budu prazna — izmjereno 13.09.: bucket izvan popisa u funkciji ne ruši brisanje, nego ostavlja **javno siroče**.
 
 ### Što suita čuva — po skupinama, ne po datotekama

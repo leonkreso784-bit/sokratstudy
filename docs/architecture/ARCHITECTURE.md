@@ -177,6 +177,14 @@ Od K1 (2026-08-18) svaka od njih ima adresu, pa je adresa **identitet stranice**
 | `#/subject/<predmetId>/<lekcijaId>` | učenje |
 | `#/subject/<predmetId>/<lekcijaId>/<mod>` | učenje, u tom modu |
 | `#/materials` | vlastiti materijali |
+| `#/zajednica` | popis zajednica (predmeti kataloga, bez mreže) |
+| `#/zajednica/<predmetId>` | objave predmeta |
+| `#/zajednica/<predmetId>/<objavaId>` | jedna objava |
+
+**MREŽA (paket `mreza`, `js/mreza.js`):** učenje iz tuđe objave koristi isti put kao osobni materijal — snimka se registrira kao
+**sintetički predmet `objava:<uuid>`** (napredak i sinkronizacija pod istim ključem; `node_content` se ne čita), pa je adresa učenja
+`#/subject/objava%3A<uuid>/…`. Renderer za nju dobiva **`podrijetlo: 'objava'`**: vanjske poveznice i `legacy-html` izlaze kao tekst, slika
+smije biti samo `post-img:` iz našeg bucketa, a vlastiti `node-img:` potpisi se ne primjenjuju. Video blok ostaje fasada koja YouTube učitava tek na klik.
 
 **Ovo je ugovor prema van, ne interni oblik:** te adrese ljudi šalju jedni drugima, a
 **faza dijeljenja materijala vješa svoj token upravo na njih** (ADR-030). Segmenti se zato
@@ -204,12 +212,13 @@ Brana: `tests/routes.spec.js` (tvrdnje o ishodu za korisnika, ne o obliku rute).
 
 ---
 
-## 8 · Storage — dva bucketa, namjerno različita
+## 8 · Storage — bucketi, namjerno različiti
 
 | bucket | javan | tko piše | putanja |
 |---|---|---|---|
 | `lesson-images` | **da** (`public read`) | admin (`is_admin()`) | slobodna |
 | `node-images` | **ne** (`public=false`) | vlasnik | **`<auth.uid()>/<node_id>/<uuid>.<ext>`** |
+| `post-images` | **da** | samo Edge (`service_role`) | `<kljuc>/<n>.<ext>` — kopije slika objave (`BACKEND.md` §MREŽA) |
 
 Sva četiri policyja na `node-images` traže da je **prvi segment putanje === `auth.uid()`**.
 Nijedan ne spominje `is_admin()` i nijedan ne vrijedi za `anon`.
