@@ -59,8 +59,8 @@ prazno. Put danas ima desetak ručnih radnji u tuđim postavkama, a naslovnica u
 | 1/1 | **Javne upute i istina na naslovnici:** prenijeti `ai.html`, privatnost §8 i FAQ s grane `feat/imenik`; maknuti „Coming soon" i obećanje koje konektor ne ispunjava (`index.html`) |
 | 1/2 | **Mjerenje lijevka** (GA4 kroz `SokratMetrika` + brojke iz baze): otvorio upute → kopirao adresu → odobrio pristup → prvi nacrt → prvi materijal na polici. Bez toga ne znamo koji korak odbija ljude |
 | 1/3 | **Prijava prije uputa:** odjavljen korisnik se prijavi PRIJE nego ode u svoj AI; istek zahtjeva dobiva rečenicu „vrati se u AI i spoji ponovno", ne golo „Nije uspjelo" |
-| 1/4 | **Upute po AI-ju sa slikama**, odvojeno za Claude i ChatGPT; točan put kroz postavke provjeren na živom sučelju; dubinska poveznica gdje je klijent nudi |
-| 1/5 | **Izmjeriti što nije izmjereno:** besplatni Claude na produkciji (cijeli cjevovod) · ChatGPT (traži plaćeni račun — Leon/Simon) · mobitel i ugrađeni preglednik · treba li `claude.com` na popis hostova (`js/odobrenje.js`) |
+| 1/4 | **Jedan klik umjesto ručnog upisa:** Claude ima službenu poveznicu koja otvara „Add custom connector" s upisanim imenom i adresom (`claude.ai/customize/connectors?modal=add-custom-connector&connectorName=…&connectorUrl=…`) → gumb „Dodaj u Claude". Upute sa slikama po AI-ju; put kroz postavke provjeren na živom sučelju |
+| 1/5 | **Izmjeriti na živom računu** (web-provjera 23.12., izvori u PROGRESS-u): besplatni Claude smije **jedan** vlastiti konektor — cijeli cjevovod na produkciji · ChatGPT: dokumentacija vlastiti MCP navodi samo za Business/Enterprise/Edu i samo web → **ne obećavati** dok se ne isproba (Leon/Simon) · dodavanje s mobitela nije dokumentirano · Mistral i Grok kao besplatni put tek poslije probe (traže svoj host na popisu u `js/odobrenje.js`) |
 | 1/6 | **Imenik konektora:** materijali su na grani `feat/imenik` (`CLAUDE_IMENIK.md`); prijavu predaje Leon. Imenik skida ručno dodavanje adrese — najveći pojedinačni korak |
 | 1/7 | **Prvi materijal bez praznog ekrana:** poslije spajanja aplikacija kaže što reći AI-ju (gotova rečenica za kopiranje) i pokaže materijal čim stigne na policu |
 
