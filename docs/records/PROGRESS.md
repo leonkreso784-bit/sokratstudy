@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-23 — MREŽA postaje tekući plan (ADR-052); IGRA pauzirana do pilota
+
+- Leon: *„idemo prema socijalnoj mreži kao reddit, treba nam plan cijeli za sve"*; glavno su **objavljeni materijali** (editor ili MCP), a najbitnije da se korisnik **sam spoji na MCP**.
+- Odluke M0 (anketa u sesiji): piše svaki prijavljeni s nadimkom · gost čita · treće odredište u traci · moderiraju administratori, 16+ · mreža ne ovisi o pilotu igre · VIDEO ostaje pauziran.
+- Istraženo prije plana (5 agenata, samo čitanje): temelj `handle`/`visibility` je na PRODUKCIJI od 24.09. (rečenica u CLAUDE.md da PROD čeka bila je zastarjela — maknuta) · lige su predložak za grupe · osobni materijal je potpuno privatan, dijeljenje linkom NIJE izgrađeno · `node-images` je privatan bucket (objava mora kopirati slike) · shema pušta vanjski `href` · spajanje AI-ja: desetak ručnih radnji, ChatGPT nikad isproban, `ai.html` i prijava u imenik stoje na nespojenoj grani `feat/imenik`, naslovnica još piše „uskoro".
+- `docs/plan/MREZA.md` (M0–M8; M1 SPOJI AI i M2 OBJAVA I MODERACIJA razrezani na cigle) · ADR-052 · `IGRA.md` ⏸️ (faza 5 čeka pilot) · PRD i UGC_SPEC usklađeni (kriteriji prihvaćanja za objavu i društveni sloj) · indeks i ROADMAP.
+- Otvoreno za Leona (plan §7): materijal izvan kataloga · licenca kopije pri „Spremi na policu" · pragovi mjerenja.
+
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 
 - Prije: `npm run backup` (`backups/2026-12-22_213720/`, 615 redova). Stanje PROD-a: `f2_temelj_mreze` i `g2_igra_tezina` već tamo (24.09. / 15.12.); `f2` se razlikovao od STAGINGA samo u CRLF/uvlaci → nije ponovljen. `pg_cron` nije bio uključen (uključuje ga `g4s`).
