@@ -223,6 +223,21 @@ test.describe('nova rasprava', () => {
     await nisuIzvrsili(page);
   });
 
+  test('fokus i kursor u naslovu i tekstu prežive vanjski osvjezi() i promjenu jezika', async ({ page }) => {
+    await popis(page, {});
+    await stranica(page).locator('.mreza-nova').click();
+    for (const sel of ['input[type="text"]', 'textarea']) {
+      const p = forma(page).locator(sel);
+      await p.fill('nedovršen unos');
+      await p.evaluate((e) => { e.focus(); e.setSelectionRange(2, 5); });
+      const stanje = () => p.evaluate((e) => [document.activeElement === e, e.selectionStart, e.selectionEnd]);
+      await page.evaluate(() => window.SokratMreza.osvjezi());
+      expect(await stanje()).toEqual([true, 2, 5]);
+      await page.evaluate(() => setUiLang(getUiLang() === 'hr' ? 'en' : 'hr', true));
+      expect(await stanje()).toEqual([true, 2, 5]);
+    }
+  });
+
   test('greške objave imaju svoje rečenice', async ({ page }) => {
     const slucajevi = [
       [500, '53400', 'rasprava_limit: previše rasprava u 24 sata', 'Dosegnut je broj rasprava u 24 sata.'],

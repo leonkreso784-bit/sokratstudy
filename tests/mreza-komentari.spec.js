@@ -13,6 +13,26 @@ const stavka = (page, id) => nit(page).locator('li[data-komentar="' + id + '"] >
 const polje = (page, ime = 'novi') => nit(page).locator('textarea[data-polje="' + ime + '"]');
 const salji = (page, ime = 'novi') => nit(page).locator('form:has(textarea[data-polje="' + ime + '"]) button[type="submit"]');
 
+/** Upiši, pa ostavi fokus u polju s izborom 2–5. */
+async function upisi(p, tekst) {
+  await p.fill(tekst);
+  await p.evaluate((e) => { e.focus(); e.setSelectionRange(2, 5); });
+}
+const stanje = (p) => p.evaluate((e) => [document.activeElement === e, e.selectionStart, e.selectionEnd]);
+/** Objava s komentarom `a`; čitanje nadimka stoji dok test ne zove `pusti()`. */
+async function sporiNadimak(page) {
+  let pusti;
+  const brana = new Promise((ok) => { pusti = ok; });
+  const st = await pripremi(page, { komentari: [kom('a')] });
+  await page.route('**/rest/v1/profile_identity*', async (route) => {
+    await brana;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[{"handle":"ana"}]' });
+  });
+  await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+  await expect(stavka(page, 'a').locator('.mreza-odgovori')).toBeVisible();
+  return { st, pusti };
+}
+
 test.describe('komentari uz objavu', () => {
   test('tekst i autor su tekst (XSS); redoslijed, odgovori ispod roditelja, novi reci', async ({ page }) => {
     const st = await objava(page, { komentari: [kom('a', { tekst: XSS + '\ndrugi red', autor: XSS }), kom('b', { autor: null }), kom('c', { roditelj: 'a' })] });
@@ -110,6 +130,64 @@ test.describe('komentari uz objavu', () => {
     await expect(nit(page).locator('h2')).toHaveText('Comments');
     await expect(polje(page)).toHaveValue('nedovršeno');
     expect(args(st, 'komentari_citaj')).toHaveLength(1);   // precrtavanje iz stanja, bez mreže
+  });
+
+  test('fokus i kursor u polju komentara prežive vanjski osvjezi()', async ({ page }) => {
+    await objava(page, { komentari: [kom('a')] });
+    await upisi(polje(page), 'nedovršeno');
+    await page.evaluate(() => window.SokratMreza.osvjezi());
+    expect(await stanje(polje(page))).toEqual([true, 2, 5]);
+  });
+
+  test('fokus i kursor u polju odgovora prežive vanjski osvjezi()', async ({ page }) => {
+    await objava(page, { komentari: [kom('a')] });
+    await stavka(page, 'a').locator('.mreza-odgovori').click();
+    await upisi(polje(page, 'a'), 'nedovršen odgovor');
+    await page.evaluate(() => window.SokratMreza.osvjezi());
+    expect(await stanje(polje(page, 'a'))).toEqual([true, 2, 5]);
+  });
+
+  test('fokus i kursor prežive promjenu jezika', async ({ page }) => {
+    await objava(page, { komentari: [kom('a')] });
+    await upisi(polje(page), 'nedovršeno');
+    await page.evaluate(() => setUiLang('en', true));
+    await expect(nit(page).locator('h2')).toHaveText('Comments');
+    expect(await stanje(polje(page))).toEqual([true, 2, 5]);
+  });
+
+  test('„Odgovori" prije nadimka: polje dobije fokus kad se nacrta', async ({ page }) => {
+    const { pusti } = await sporiNadimak(page);
+    await stavka(page, 'a').locator('.mreza-odgovori').click();
+    await expect(polje(page, 'a')).toHaveCount(0);
+    pusti();
+    await expect(polje(page, 'a')).toBeFocused();
+  });
+
+  test('„Odgovori" prije nadimka: fokus se ne krade iz polja u koje je korisnik prešao', async ({ page }) => {
+    const { pusti } = await sporiNadimak(page);
+    await stavka(page, 'a').locator('.mreza-odgovori').click();
+    await page.evaluate(() => {
+      const i = document.createElement('input');
+      i.id = 'drugoPolje';
+      document.getElementById('zajednica-page').prepend(i);
+    });
+    await page.locator('#drugoPolje').click();
+    pusti();
+    await expect(polje(page, 'a')).toBeVisible();
+    await expect(page.locator('#drugoPolje')).toBeFocused();
+  });
+
+  test('„Odgovori" prije nadimka: odlazak s ekrana poništava čekanje', async ({ page }) => {
+    const { st, pusti } = await sporiNadimak(page);
+    await stavka(page, 'a').locator('.mreza-odgovori').click();
+    await page.evaluate(() => navigateTo('materials'));
+    await expect(page.locator('#zajednica-page')).not.toHaveClass(/active/);
+    // povratak PRIJE nego nadimak stigne: ista nit, novi ekran
+    await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+    await expect(stavka(page, 'a').locator('.mreza-odgovori')).toBeVisible();
+    pusti();
+    await expect(polje(page, 'a')).toBeVisible();
+    await expect(polje(page, 'a')).not.toBeFocused();
   });
 
   test('povratak na objavu čita nit iznova i čuva tekst', async ({ page }) => {

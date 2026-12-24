@@ -16,7 +16,7 @@
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
   var A = window.SokratMreza.alati;
-  var el = A.el, gumb = A.gumb;
+  var el = A.el, gumb = A.gumb, F = window.SokratMreza.fokus;
 
   // ── račun i nadimak ─────────────────────────────────────────────────────────────────────────
   // ⚠️ `SokratAuth` je leksički globalni `const` → GOLO ime (CLAUDE.md).
@@ -156,12 +156,10 @@
     crtaj(S);
   }
 
-  /** Precrtava samo nit. Polje u kojem se tipka zadržava fokus i položaj kursora. */
+  /** Precrtava samo nit. Polje u kojem se tipka zadržava fokus i položaj kursora (`data-fokus`). */
   function crtaj(S) {
     var okvir = S.okvir;
-    var a = document.activeElement;
-    var fokus = a && okvir.contains(a) && a.getAttribute('data-polje');
-    var kursor = fokus ? [a.selectionStart, a.selectionEnd] : null;
+    F.zapamti(okvir);
     okvir.textContent = '';
     okvir.appendChild(el('h2', 'mreza-kom__naslov', t(S.o.cilj === 'objava' ? 'mreza.komentari.title' : 'mreza.komentari.answers')));
     if (S.greska) {
@@ -174,10 +172,7 @@
       if (S.poruke.nit) okvir.appendChild(status(S.poruke.nit, true));
       okvir.appendChild(vrata(S.v, function () { crtaj(S); }) || obrazac(S, ''));
     }
-    if (fokus) {
-      var p = okvir.querySelector('[data-polje="' + fokus + '"]');
-      if (p) { p.focus(); p.setSelectionRange(kursor[0], kursor[1]); }
-    }
+    F.vrati();
   }
 
   function status(kljuc, jeGreska) {
@@ -232,8 +227,9 @@
       var odg = gumb('secondary mreza-odgovori', t('mreza.komentari.reply'), function () {
         S.otvoreni[c.id] = !S.otvoreni[c.id];
         crtaj(S);
-        var polje = S.okvir.querySelector('[data-polje="' + c.id + '"]');
-        if (polje) polje.focus();
+        // Dok se nadimak čita polja još nema: ključ čeka da ga `crtaj` nacrta.
+        if (S.otvoreni[c.id]) F.cekaj('odgovor:' + c.id);
+        else F.otkazi('odgovor:' + c.id);
       });
       odg.setAttribute('aria-expanded', String(!!S.otvoreni[c.id]));
       radnje.appendChild(odg);
@@ -286,6 +282,7 @@
     var unos = el('textarea', 'auth-modal__input');
     unos.rows = 3;
     unos.setAttribute('data-polje', polje);
+    unos.setAttribute('data-fokus', rod ? 'odgovor:' + rod : 'komentar:' + S.o.cilj + ':' + S.o.id);
     unos.value = S.nacrti[polje] || '';
     natpis.appendChild(unos);
     forma.appendChild(natpis);
