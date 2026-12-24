@@ -41,6 +41,7 @@
 
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2.117.0';
 import { biljegTokena } from '../_shared/token-guard.ts';
+import { pocistiSmece } from '../_shared/slike-objava.ts';
 
 const PERSONAL_BUCKETS = ['node-images', 'profile-images'];
 const LIST_PAGE = 100;   // Storage `list` stranica
@@ -181,5 +182,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json(409, { error: 'delete_failed', detail: delErr.message, removedImages });
   }
 
-  return json(200, { ok: true, removedImages });
+  // ── 5) SLIKE NJEGOVIH OBJAVA ── (MREŽA 2/2) objave su nestale kaskadom, a okidač je njihove ključeve
+  // označio kao smeće; datoteke u JAVNOM `post-images` briše tek ovo. Mora biti POSLIJE `deleteUser`
+  // (prije toga objave još postoje). Pad ovdje ne vraća grešku — račun JE obrisan, a isto smeće počisti
+  // sljedeći poziv `objava-slike {akcija:'pocisti'}`; ali se vidi u odgovoru i u logu.
+  let postImages = 'ok';
+  try {
+    const r = await pocistiSmece(admin);
+    if (r.palo) postImages = 'djelomicno';
+  } catch (e) {
+    postImages = 'palo';
+    console.warn('delete-account: čišćenje post-images palo:', String((e as Error)?.message ?? e));
+  }
+
+  return json(200, { ok: true, removedImages, postImages });
 });

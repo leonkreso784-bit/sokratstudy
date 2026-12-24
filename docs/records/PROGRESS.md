@@ -5,14 +5,327 @@ testirano, što slijedi.
 
 ---
 
-## 2026-12-23 — MREŽA postaje tekući plan (ADR-052); IGRA pauzirana do pilota
+## 2026-12-24 — MREŽA: tuđa pretraga poslije odjave i fokus poslije spajanja
 
-- Leon: *„idemo prema socijalnoj mreži kao reddit, treba nam plan cijeli za sve"*; glavno su **objavljeni materijali** (editor ili MCP), a najbitnije da se korisnik **sam spoji na MCP**.
-- Odluke M0 (anketa u sesiji): piše svaki prijavljeni s nadimkom · gost čita · treće odredište u traci · moderiraju administratori, 16+ · mreža ne ovisi o pilotu igre · VIDEO ostaje pauziran.
-- Istraženo prije plana (5 agenata, samo čitanje): temelj `handle`/`visibility` je na PRODUKCIJI od 24.09. (rečenica u CLAUDE.md da PROD čeka bila je zastarjela — maknuta) · lige su predložak za grupe · osobni materijal je potpuno privatan, dijeljenje linkom NIJE izgrađeno · `node-images` je privatan bucket (objava mora kopirati slike) · shema pušta vanjski `href` · spajanje AI-ja: desetak ručnih radnji, ChatGPT nikad isproban, `ai.html` i prijava u imenik stoje na nespojenoj grani `feat/imenik`, naslovnica još piše „uskoro".
-- `docs/plan/MREZA.md` (M0–M8; M1 SPOJI AI i M2 OBJAVA I MODERACIJA razrezani na cigle) · ADR-052 · `IGRA.md` ⏸️ (faza 5 čeka pilot) · PRD i UGC_SPEC usklađeni (kriteriji prihvaćanja za objavu i društveni sloj) · indeks i ROADMAP.
-- Web-provjera uvjeta AI klijenata (službena dokumentacija, 23.12.; nije isprobano na računu): Claude Free smije 1 vlastiti konektor, put je `claude.ai/customize/connectors` → Add → Add custom connector, callback samo `claude.ai/api/mcp/auth_callback` (`claude.com` ne treba), postoji poveznica koja unaprijed ispuni obrazac (claude.com/docs/connectors/building/directory-vs-custom) · imenik: `claude.ai/directory/manage`, traži plaćeni plan, `title` i `readOnlyHint`/`destructiveHint` na svakom alatu (claude.com/docs/connectors/building/submission) · ChatGPT: vlastiti MCP samo web, po help članku Business/Enterprise/Edu (help.openai.com/en/articles/12584461), callback `chatgpt.com` · Gemini samo SAD · Mistral (besplatni, DCR) i Grok mogući, neisprobani.
-- Otvoreno za Leona (plan §7): materijal izvan kataloga · licenca kopije pri „Spremi na policu" · pragovi mjerenja.
+`8eb42edb` · `52792cf0` (spojena dokumentacija) + bump `11e5deef`, lokalno na `feat/mreza-m2-sve`. Brojke su iz izvještaja orkestratora.
+
+- **Zapamćena pretraga i poredak** prazne se pri promjeni računa. Prije je sljedeća osoba na istom uređaju dobila tuđi upit u polju i slala ga pod svojim računom.
+- **Javni profil** koji nije na ekranu prazni se pri promjeni računa i iz skrivenog dijela stranice.
+- **Fokus:** gumbi i polja za „Korisno" i spremanje koriste zajednički mehanizam, okvir vraća i položaj kursora, a „Očisti" prebacuje fokus u polje pretrage.
+- **Test:** `tests/mreza-spoj.spec.js`, 31 po profilu, s obrnutom provjerom za svaki popravak. Bez pražnjenja pretrage pada svih 6 slučajeva (odjava i zamjena računa, na popisu, objavi i drugoj stranici), a tvrde se i polje i prvi poslani zahtjev.
+- **Izmjereno:** šest specova na 4 profila 540 testova: 432 prošlo, 0 palo, 108 preskočeno (`mreza-telefon` se vrti samo na jednom profilu). Na `11e5deef`: preflight izlaz 0, unit 79/79, prijavljeni specovi M2, M3 i M4 na STAGINGU 37 prošlo, 0 palo. Cijeli skup sučelja na istom vrhu (mreža, pravne stranice, telefon, ulaz, raspored; 4 profila, bez prijavljenih specova): 1332 testa, 1182 prošlo, 0 palo, 150 preskočeno.
+- **Poznato, nepopravljeno:** tri mjesta gdje spremanje gubi fokus tipkovnice (`BACKLOG.md`).
+
+## 2026-12-24 — MREŽA: M3 i M4 spojeni na `feat/mreza-m2-sve`
+
+`9216958b` (M3 @ `5f9f2a8d`) · `b0810566` (M4 @ `7764beb6`) + bump `37d63d9a` · `1aadff75` pravni tekst · `9b784ae0` i `f06ce2b3` ispravci testova. Lokalno. Brojke je orkestrator pročitao iz zapisnika.
+
+- **Sukobi:** paket `mreza` u loaderu je unija oba · ruta zajednice nosi i raspravu i korisnika · u `js/mreza.js` ostaje jedan mehanizam fokusa (`data-fokus` iz M4), vraćanje po id-u iz M3 je maknuto.
+- **Baza na STAGINGU:** `mcp:brava` 116 u dosegu, 0 palo · `test:mreza-objava` 340/340 (2 preskočene) · `test:mreza-m3` 318/318 · `test:mreza-rasprava` 444/444 (1 preskočena).
+- **Bez baze:** preflight izlaz 0 · unit 79/79 · Playwright (mreža, pravne stranice, telefon, ulaz, raspored; 4 profila) 1208 testova: 1057 prošlo, 150 preskočeno, **1 pao**. `check:seo` čist.
+- **Pad je bio u mjeri:** na 320×568 test telefona mjerio je dok se stranica još glatko skrolala poslije klika. Sada čeka vrh stranice; `mreza-telefon` 72/72 u dvije vrtnje. Cijeli skup ponovljen je na `11e5deef` (unos iznad), bez pada.
+- **Prijavljeni put na STAGINGU:** specovi za M3 i M4 prošli su u prvoj vrtnji; time je na spojenoj grani i sučelje M3 izmjereno kroz pravu bazu. M2 je najprije pao jer je test krivo tražio autora u retku, a autor je bio na ekranu; poslije ispravka 19/19.
+- **Otvoreno, nađeno čitanjem spojenog koda:** pri promjeni računa prazne se objave, ali ne i zapamćena pretraga i poredak (`izbori`), pa sljedeća osoba na istom uređaju dobije tuđi upit u polju za pretragu. Vrijedi do ponovnog učitavanja stranice. Ispravljeno isti dan (`8eb42edb`, unos iznad).
+
+## 2026-12-24 — MREŽA M3: testovi za oba nalaza recenzije
+
+`99b1571a` na `feat/mreza-m3`. Dopunjuje raniji zapis o M3, prema kojem testova još nije bilo.
+
+- **Mjeri se** (pročitano iz koda testa): kriva polica u četiri oblika staje prije kopiranja i ne ostavlja nijednu datoteku · neuspjelo spremanje troši dnevnu granicu, pa poslije 19 neuspjelih 20. prolazi, a 21. staje prije kopiranja · tekst koji počinje s `post-img:` ostaje netaknut, a objava se da spremiti.
+- **Brojke:** `test:mreza-m3` 318/318, `mcp:brava` 103/0. To je obavijest sesije M3; orkestrator zapisnik još nije pročitao i potvrđuje ih pri spajanju.
+
+## 2026-12-24 — MREŽA M3: napisan ispravak za `terms.html` i `privacy.html`
+
+Leon je zatražio ispravak. Tekst je na oba jezika, složen prema `supabase/m3-korisnost.sql` i sučelju na `99b1571a`, i predan orkestratoru kao zakrpa. Orkestrator ga primjenjuje odmah poslije spajanja M3; pravno nije pregledan.
+
+- **`terms.html` §5:** spremljene kopije ostaju kod drugih i poslije povlačenja, uklanjanja ili brisanja računa, bez nadimka autora.
+- **`privacy.html` §2 i §8a:** javni profil je isključen dok ga vlasnik ne uključi i što tada pokazuje; oznake „korisno" i zapisi o spremanju; što ostaje poslije povlačenja i brisanja računa.
+- **Nađeno usput:** `pravila-zajednice.html` §2 i §8 prešućuju spremljene kopije (zasebna zakrpa, čeka Leona). Kopija ostaje i kad administrator ukloni objavu, dakle i zbog autorskog prava; Leon je isti dan odlučio da tako i ostane (ADR-052), pa se tekst i baza ne mijenjaju.
+
+## 2026-12-24 — MREŽA: izabran izgled, M3 se pomaknuo
+
+- **Izgled (Leon, prenio orkestrator): „A · Staklo".** Boje i pozadina mijenjaju se svuda, staklo dolazi prvo na zajednicu; donja traka kasnije, uz ADR. Ostaju samo svijetla i tamna tema, a `chalk` i `mint` se ukidaju. Gradi se poslije spajanja M3 i M4, pa do tada vrijede dosadašnje četiri teme.
+- **M3:** ispravci oba nalaza recenzije commitani su u `dd0dd6ce` i spojeni u `feat/mreza-m3` (`9c59f513`), koja sada nosi i popravke s `feat/mreza-m2-sve` (`1d004f84`). SQL i Edge v3 su na STAGINGU (izvještaj orkestratora; poruka commita, starija od toga, kaže da još nisu). Testovi za oba nalaza nisu javljeni, a prema poruci commita `mreza-m3-check` i `mcp-brava` još nose stari potpis.
+
+## 2026-12-24 — CLAUDE.md: ispravljene zastarjele tvrdnje
+
+Leon je dopustio da se `CLAUDE.md` ispravlja čim nešto u njemu postane netočno. Svaka je tvrdnja prije izmjene provjerena u kodu ili pokretanjem brane.
+
+- **Brojke koje su ostarjele su maknute, ne prepisane** (ADR-027), jer ih brane same ispisuju: `build:seo` 66 → danas 70, `check:seo` 71 → 77, `check:contrast` 358 → 403, a `check:contrast:live` obilazi više od zapisanih 19 ruta.
+- **Popis preflighta** dobio je `build:ugc-sql --check` i `build:pravila --check`, koje su se već vrtjele.
+- **Edge Functions:** dodane `mcp`, `send-notification` i `mail-unsubscribe`. `post-images` se čisti **poslije** brisanja korisnika, za razliku od osobnih bucketa.
+- **ADR-040:** „Sokrat ide u održavanje" više ne vrijedi (ADR-045, ADR-052).
+- **RAD.xlsx:** dnevno punjenje je Windows zadatak. Na Macu ga nema ni u `LaunchAgents` ni u `crontab`, a zadnja izmjena datoteke u gitu je od 2026-11-22. Leon je isti dan odlučio da mu tablica više ne treba, pa je odlomak maknut iz `CLAUDE.md`; redak je maknut i iz `docs/README.md`. Tablica i njezine skripte obrisane su uz Leonovu potvrdu u `7c55a1c3` na `feat/mreza-m2-sve` (lokalno); vraćaju se iz povijesti gita.
+- **Sitno:** maknut krivi broj retka u `js/auth.js` i arhivirani TEAM iz popisa `docs/workflow/`.
+
+## 2026-12-24 — MREŽA M3: recenzija našla dva propusta, ispravci još nisu primijenjeni (3/4 stoji)
+
+Sesija M3 ne odgovara od 05:51 (zadnji commit `02bf33ce`). Ispravci postoje samo kao nespremljene izmjene u njezinu stablu i kao kopija izvan repozitorija. Izvještaja o njima nema, pa je ovo iz diffa i iz čitanja STAGINGA. Recenzija je možda našla i više od ovoga.
+
+- **Otvoreno u commitanoj grani i na STAGINGU:**
+  ① dnevna granica spremanja ne broji neuspjele pokušaje, a polica se provjerava tek poslije kopiranja slika, pa zahtjev s krivom policom može kopirati slike bez ograničenja;
+  ② običan tekst koji počinje s `post-img:` (npr. odgovor na kartici) čini objavu nespremljivom.
+- **Napisani ispravak:** polica, kvota i granica provjeravaju se prije kopiranja, pokušaj se zapisuje i broji (novi stupac `pokusaj`), a kao slika vrijedi samo puni oblik putanje.
+- **Tko ga primjenjuje, mora znati:** `mreza_spremi_pripremi` prelazi s 2 na 4 argumenta, a stari se briše, pa **SQL i Edge `spremi-objavu` idu na STAGING zajedno**; sam jedan ruši spremanje kroz Edge. `scripts/mreza-m3-check.js` i `scripts/mcp-brava-check.js` još zovu stari oblik. Za oba propusta treba test.
+- **Stanje STAGINGA (pročitano):** stara funkcija, bez novog stupca. Inačica Edge funkcije nije provjerena.
+- `test:mreza-m3` 285/285 vrijedi za `e2fc7b9d` i ova dva slučaja ne mjeri. Sučelje 3/3 je spojeno, a STAGING spec iz `02bf33ce` je bez izvještaja.
+
+## 2026-12-24 — MREŽA 4/9: jedan izvor promjene računa (na grani)
+
+`dba7c332` · `8ee45972` + bump `7764beb6` na `feat/mreza-m4`, poslije spajanja `feat/mreza-m2-sve` @ `1d004f84` (`1e8c2967`). Brojke su iz izvještaja. **M4 je time gotov na grani, uz bazu na STAGINGU**; izlazi zajedno s M3.
+
+- **Na `4548cecd`, prije spajanja:** preflight izlaz 0 · deset `mreza*` specova uz podmetnutu bazu i `phone` 625 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu) · STAGING spec 14/14.
+- **Na `1e8c2967`** (četiri speca, jedan profil): 39 prošlo, **2 palo**, oba u `tests/mreza-admin-racun.spec.js`: „drugi ADMINISTRATOR: red se prazni pa ponovno puni" i „zakašnjeli popis starog računa ne crta se".
+  Uzrok je bio **spec, ne kod** (potvrđeno porukama o grešci): pisan je za jedan popis prijava, a M4 ih ima dva. Uz to je lažni poslužitelj za prijavljeni tekst vraćao odgovor koji nije popis, pa ni slučajevi koji su na M4 prošli nisu govorili ništa o drugom popisu. Sada se svaki popis tvrdi zasebno, i otvorena potvrda ne smije poslati `admin_rijesi_tekst`: 8/8.
+- **Dvostruki dohvat pri izravnom dolasku prijavljenog, izmjeren prije popravka:** popis rasprava i jedna rasprava po 2, komentari uz objavu 1 (nit nastaje tek poslije objave, kad je sesija već obnovljena); gost svugdje 1. Isti uzrok kao na M2: modul je obnovu sesije čitao kao novi račun.
+- **Ispravak:** `SokratMreza.naRacun(fn)` javlja samo stvarnu promjenu računa, pa `js/mreza-komentari.js` i `js/mreza-rasprava.js` više nemaju vlastito praćenje. `js/mreza-admin.js` ga zadržava, jer `editor.html` ne učitava jezgru mreže. M3 (`js/mreza-korisno.js`) prelazi na isti šav pri spajanju.
+- **Izmjereno:** osam specova uz podmetnutu bazu 532 prošlo, 0 palo, 0 preskočeno · unit 79/79 · preflight izlaz 0.
+- **Vrh grane `7764beb6`:** preflight izlaz 0 · jedanaest `mreza*` specova uz podmetnutu bazu i `phone` 713 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu) · STAGING spec 14 prošlo, 0 palo. Test baze 444/444, `mcp:brava` 108/0 i `test:mreza-objava` 340/340 mjereni su na `ce74dc75`; SQL i skripte se otad nisu mijenjali.
+- **Obrnute provjere:** staro praćenje oborilo je 2 testa izravnog dolaska, nepozivanje slušača 9 testova; bez brojača za popis teksta pao je jedan, ali tu razliku korisnik ne može vidjeti, jer je stari okvir već izvan stranice.
+- **Što zeleno ne pokriva:** iOS Safari i dodir · izgled okom · granice starog računa · poruke u sučelju kad se potroše granice učestalosti · potvrda u `js/mreza-ukloni.js` pri promjeni računa · ostatak administratorske stranice (`BACKLOG.md`) · gost koji se prijavi prije nego se sesija učita: ekran ostaje gostov dok se ne otvori iznova, tuđe podatke ne otkriva.
+
+## 2026-12-24 — MREŽA M2: red prijava poslije odjave i dvostruko brojanje (na `feat/mreza-m2-sve`)
+
+`c05cccaa` · `5cb62349` + bump `1d004f84`. Oba kvara su **izmjerena prije popravka**, uz podmetnutu bazu; brojke su iz izvještaja. Spojeno u M4 (`6a85a471`), u M3 još nije.
+
+- **Red prijava administratora:** poslije odjave u drugoj kartici, ili prijave nekoga tko nije administrator, prijava i napomena prijavitelja ostajale su na ekranu. Otvorena potvrda uklanjanja poslala je `admin_rijesi_prijave` **pod drugim računom** (o ovlasti i dalje odlučuje baza). Sada se red odmah prazni, otvorena potvrda zatvara, a red se ponovno puni tek kad baza potvrdi administratora. Test: `tests/mreza-admin-racun.spec.js`.
+- **Dvostruko brojanje:** prijavljenom je izravan dolazak na poveznicu slao dva dohvata i dva događaja `mreza_objava` (ili `mreza_zajednica`), gostu po jedan. **Kvar je uveo popravak `e80ad8f5` istog dana**, pa na produkciji nije bio. Obnova spremljene sesije prvo javi `SIGNED_IN`, a tek onda `INITIAL_SESSION`, pa izgleda kao prijava.
+  Sada se prijelaz s gosta na korisnika zanemaruje dok `getSession()` ne potvrdi da je obnova gotova, a događaj se šalje samo za pogled koji je još na ekranu.
+- **Izmjereno:** četiri speca na četiri profila 232 prošlo, 0 preskočeno (poslije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0. Obrnute provjere: četiri kvara, svaki oborio svoje testove.
+- **Otvoreno:** potvrda uklanjanja na stranici objave (`js/mreza-ukloni.js`) po kodu ostaje otvorena i poslala bi radnju pod novim računom, nemjereno · dolazak s poveznice za prijavu (OAuth, e-pošta) i istekao token nemjereni, moguć jedan dodatni dohvat · odlazak izvan zajednice prije odgovora i dalje šalje događaj · zatvorena potvrda zadržava tekst u skrivenom DOM-u · prava baza za ovo nije mjerena.
+- **Izvan mreže, stariji kod:** ni ostatak administratorske stranice ne prati promjenu računa → `BACKLOG.md`.
+
+## 2026-12-24 — MREŽA 4/8: završno mjerenje M4 na STAGINGU
+
+Dvije vrtnje, **prije i poslije** popravka promjene računa. Brojke su iz izvještaja.
+
+- **Prije** (`ce74dc75`): `tests/mreza-m4-staging.authed.spec.js` 12 prošlo, 2 palo od 14 (13 testova i prijava). Pala su oba oblika testa 12, napisana da izmjere kvar: korisnik otvori svoju uklonjenu objavu, a u drugoj se kartici odjavi ili se prijavi netko drugi. U prvoj su i poslije 12 s stajali razlog uklanjanja i „Tvoja objava", na živoj objavi drugi korisnik nije imao „Prijavi", a popis je zadržao oznaku vlasnika. **Kvar je time potvrđen na pravoj bazi.**
+- **Poslije** (`4548cecd`, spojen `feat/mreza-m2-sve` @ `42bf7a51`): isti spec, test 12 nepromijenjen, **14 prošlo, 0 palo**.
+- Test 11 (promjena računa dok stoji rasprava) prolazi u oba oblika: razlog, „Povuci", „Prihvati" i nacrt nestaju prije novog odgovora.
+- Na `ce74dc75`: `test:mreza-rasprava` **444/444**, preskočeno 1 (granice starog računa; sedam novih tvrdnji za `cilj_ziv`) · `mcp:brava` 108 provjera, palo 0 · `test:mreza-objava` 340/340, preskočeno 2. Do `4548cecd` se ni SQL ni te skripte nisu mijenjali.
+- **Obrnute provjere:** bez pražnjenja rasprave pala su oba oblika testa 11; `cilj_ziv` prisilno `true` u kopiji skripte oborio je točno tri tvrdnje koje traže `false`. Druga razlikuje ispravan odgovor od „uvijek da", ne svaki kvar SQL-a.
+- **Poznato:** povuče li autor raspravu, prijavljeni komentar pod njom ostaje u redu prijava bez naslova rasprave. Sučelje ondje ima zamjenski tekst (`js/mreza-admin.js`, iz čitanja).
+- **Nije izmjereno na pravoj bazi** pri promjeni računa: „Moje rasprave", nacrt nove rasprave i popis rasprava (pokriva ih `tests/mreza-racun.spec.js` uz podmetnutu bazu) · administratorov gumb „Ukloni objavu" poslije odjave. Drugi preglednici nisu mjereni.
+
+## 2026-12-24 — MREŽA M2: promjena računa prazni objavu i popis (na `feat/mreza-m2-sve`)
+
+`e80ad8f5` + bump `42bf7a51`. Brojke su iz izvještaja. Spojeno u M4 (`2ef60c47`), **u M3 još nije**, pa ondje kvar i dalje stoji; na produkciji ovog koda nema.
+
+- **Kvar:** promijeni li se račun dok objava stoji na ekranu, sljedeća osoba na istom uređaju vidjela je razlog uklanjanja i oznaku „Tvoja objava" prethodne. Povratak na stranicu to ne pokazuje, jer objavu otvara iznova.
+- **Ispravak:** `js/mreza.js` prati `user.id`. Drugi id odmah prazni ekran i dohvaća iznova, a odlazak prijavljenog računa prazni i snimke u memoriji; odgovor koji je krenuo pod prethodnim računom se ne pamti. Osvježenje tokena ne dira ekran.
+- Usput zatvoreno: objava uklonjena poslije otvaranja mogla se i pod drugim računom učiti iz memorije.
+- **Izmjereno uz podmetnutu bazu** (prijava i odjava kroz pravi `supabase-js`): `mreza` + `mreza-objavi` + `mreza-prijava` + novi `tests/mreza-racun-objava.spec.js` 292 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0.
+- Obrnute provjere: bez slušača palo je šest od sedam testova; bez usporedbe računa pao je onaj o tokenu; bez provjere generacije samo (d2), pa zakašnjeli odgovor u memoriji čuva jedino on.
+- Dvostruko brojanje pri dolasku i red prijava administratora: potvrđeno mjerenjem i ispravljeno, zapis iznad.
+- **Uvjet spajanja M3:** `js/mreza.js` ondje pamti poredak i upit pretrage po predmetu (`izbori`), pa bi sljedeća osoba vidjela što je prethodna tražila. Pri odlasku prijavljenog računa prazni se i to, uz test.
+- **STAGING:** potvrđeno na M4 (zapis 4/8); na samoj grani M2 nije mjereno.
+- **Otvoreno:** otvoren dijalog se ne zatvara · već učitana snimka ostaje na stranici učenja · i stvarna promjena računa ponovno šalje `mreza_objava` i `mreza_zajednica`.
+- **Namjerno ostaje:** naslov objave u memoriji (`subjectDataMap`), jer o njemu ovisi stranica učenja; bio je javan kad je viđen.
+
+## 2026-12-24 — MREŽA 4/7: ispravljeno pet nalaza recenzije (na grani, uz podmetnutu bazu)
+
+`dc79f37e` + bump `1f20180d`, spojeno u `feat/mreza-m4` (`2a0eee1f`). Brojke su iz izvještaja.
+
+- **Promjena računa:** dohvaćene niti, rasprave i nacrti se brišu odmah, a zakašnjeli odgovor prethodnog računa se odbacuje. `tests/mreza-racun.spec.js` (8 testova, drugi račun i odjava) drži odgovor baze i tvrdi da razloga, gumba i nacrta nema **prije** njega.
+- **„Bez odgovora"** iz „Mojih rasprava" uključuje filtar.
+- **Administrator:** poveznica „Otvori" stoji samo uz `cilj_ziv`; inače piše da stranica više nije javna.
+- **Testovi koji su mogli proći uprazno:** ispravljeno je sedam mjesta, ne jedno (pet u STAGING specu, dva u pomoćnicima podmetnutih). Dokaz: uz nit usporenu 3 s staro čekanje je prošlo iako je tekst u niti bio, novo je palo. Poruka o grešci se sada briše između slučajeva, a `zabranjeno` ima i slučaj s drugim kodom, jer uz `42501` istu rečenicu daje i druga grana koda.
+- **Izmjereno:** sedam podmetnutih specova 444 prošlo, 0 palo, 0 preskočeno · unit 79/79 · preflight izlaz 0. Devet obrnutih provjera na jednom profilu, svaka oborila barem jedan test.
+- Izmijenjeni STAGING spec i `cilj_ziv` u testu baze izmjereni su u 4/8.
+- **Nađeno uz nalaz 1:** ni objava iz M2 nije pratila promjenu računa. Ispravljeno na `feat/mreza-m2-sve` i spojeno u M4, u M3 još nije: zapis iznad.
+- **Poznato:** promijeni li se račun dok slanje traje, rečenica o grešci može se pokazati novom korisniku; sadržaj i nacrt ne prelaze.
+
+## 2026-12-24 — MREŽA M4: recenzija bez važnih nalaza, pet sitnih (ispravljeni u 4/7)
+
+Grana `feat/mreza-m4` prema `feat/mreza-m2-sve`; iz izvještaja, nalazi potvrđeni čitanjem koda, ne testom. Opisano je stanje **prije** 4/7.
+
+1. Poslije odjave ili promjene računa ekran do novog odgovora (najdulje 10 s) crta podatke prethodnog korisnika: razlog uklanjanja i gumbe „Povuci" i „Prihvati". Radnje baza odbija, ali razlog na zajedničkom računalu vidi sljedeća osoba.
+2. „Bez odgovora" kliknut iz „Mojih rasprava" radi obrnuto: gumb izgleda isključen dok je filtar uključen.
+3. Administratorov „Otvori" vodi na stranicu koju baza više ne vraća kad je cilj povučen ili uklonjen → `admin_prijave_teksta` sada vraća `cilj_ziv` (`f055ea86`, na STAGINGU). Nova vrijednost nije u testu baze.
+4. STAGING spec: tvrdnja da drugi korisnik ne vidi tekst ni razlog uklonjenog komentara može proći **prije** nego se nit nacrta. U bazi je isto pravilo mjereno zasebno.
+5. `tests/mreza-admin-tekst.spec.js`: slučaj `zabranjeno` ne može pasti, jer prethodni slučaj ostavi na ekranu istu rečenicu.
+
+- Nalazi 4 i 5 znače da te dvije tvrdnje u 4/4 i 4/5 **nisu bile pouzdana mjera**, iako su brojene kao prošle; ostale brojke stoje. Pouka: `TESTING.md`, „Tvrdnja da nečega NEMA".
+- **Pročitano cijelo:** `m4-rasprava.sql`, `m2-objave.sql`, `js/mreza.js`, `js/mreza-komentari.js`, `js/mreza-rasprava.js`, `js/mreza-prijava.js`, lažni poslužitelj i specovi M4. Samo diff: `js/mreza-admin.js`, `js/navigation.js`, `js/loader.js`, CSS.
+- **Nije pregledano:** `mreza-rasprava-check.js`, `js/i18n.js`; `mcp-brava-check.js` samo pretragom. Plan upita za nit nije mjeren.
+
+## 2026-12-24 — MREŽA 4/6: polje u kojem pišeš zadržava fokus (na grani)
+
+`3db5829b` + bump `3e3e07e5`, spojeno u `feat/mreza-m4` (`38aaab91`). Brojke su iz izvještaja. Testovi M4 su zeleni na `38aaab91`; recenzija: zapis iznad.
+
+- **Što se mijenja za korisnika:** osvježi li se ekran dok piše komentar, odgovor ili raspravu (npr. promjena jezika), kursor i označeni tekst ostaju. „Odgovori" kliknut prije nego je nadimak pročitan dobije kursor čim se polje pojavi, osim ako je korisnik u međuvremenu otišao drugamo.
+- Oba nalaza iz 4/5 rješava jedan mehanizam u `js/mreza.js`: element s `data-fokus="<ključ>"`, a za module koji sami docrtavaju `SokratMreza.fokus`. Zasebno čuvanje fokusa u `js/mreza-rasprava.js` je uklonjeno.
+- **STAGING spec na `38aaab91`: 10 prošlo, 0 palo** (9 testova i prijava), bez izmjene speca od pada u 4/5.
+- Uz podmetnutu bazu: `mreza` + `mreza-komentari` + `mreza-rasprava` + `phone` 309 prošlo, 0 palo, 39 preskočeno (sve u `phone`) · unit 79/79 · preflight izlaz 0.
+- **Vrh grane `38aaab91`:** preflight izlaz 0 · unit 79/79 · svih osam `mreza*` specova uz podmetnutu bazu i `phone` 557 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu).
+- **Nije ponovljeno na vrhu:** test baze 437/437, `mcp:brava` 108/0 i `test:mreza-objava` 340/340 mjereni su na `3a5b16ba`. Do `38aaab91` se ni SQL ni te skripte nisu mijenjali (diff prazan); poslije njega jest (`f055ea86`, v. recenziju).
+- Obrnute provjere: pamćenje, čekanje, poništenje pri prelasku u drugo polje i provjera ekrana, svaka oborila svoj test. Test za napuštanje ekrana je pritom **prepravljen**, jer je prva verzija prolazila i bez popravka.
+- **Nije pokriveno:** iOS Safari i tipkovnica na pravom telefonu (ostaje li otvorena kad se polje zamijeni novim; otvara li ju fokus koji stigne sa zakašnjenjem).
+- **Ostaje:** polje razloga pri administratorskom uklanjanju objave (`js/mreza-ukloni.js`) i dalje pri precrtavanju gubi i fokus i upisani tekst · gumbi osim filtara rasprave ne zadržavaju fokus.
+- **Za spajanje, nađeno čitanjem:** M3 u istom `crtaj()` ima svoje vraćanje fokusa, po `id`-u elementa. Uzme li se pri sudaru samo M4, polje pretrage i gumbi poretka iz M3 ostaju bez fokusa, jer nemaju `data-fokus`.
+
+## 2026-12-24 — MREŽA 4/5: rasprava kroz pravo sučelje i pravu bazu (STAGING; fokus ispravljen u 4/6)
+
+`8f9bfb80` · `3a5b16ba` na `feat/mreza-m4`. Brojke su iz izvještaja, a vrijede **prije** 4/6: tada je padao test 2, fokus.
+
+- **`tests/mreza-m4-staging.authed.spec.js`** (Chromium, projekt `authenticated`, nijedan RPC podmetnut): **9 prošlo, 1 palo** (test 2) od 10 stavki, tj. 9 testova i prijava. U prvoj vrtnji pala su 2: i test 1, zbog nalaza ② niže. Pokriveno je: komentar i odgovor uz objavu · nova rasprava i „Moje rasprave" · „Bez odgovora" · prihvat i poništavanje · rok s datumom · naslov bez slova · prijava teksta → administrator ostavi ili ukloni → autor vidi razlog · povlačenje · gost · 320 px bez vodoravnog pomaka · XSS.
+- **Dva nalaza o fokusu, ispravljena u 4/6:**
+  ① `SokratMreza.osvjezi()` pozvan izvana (promjena jezika ili računa, klik u tuđem proširenju) gubi fokus iz polja komentara i iz obrasca nove rasprave; tekst ostaje;
+  ② „Odgovori" kliknut prije nego je nadimak pročitan otvori polje bez fokusa. STAGING spec čeka da se obrazac pojavi, pa taj slučaj zaobilazi; čuva ga test iz 4/6.
+- `test:mreza-rasprava` **437/437, palo 0, preskočeno 1** (granice starog računa). Novih 26 tvrdnji mjeri `moje_rasprave` i `moji_uklonjeni_komentari`: samo vlastito, razlog stiže i kad cilj više nije živ, tekst uklonjenog komentara se ne vraća, gost i AI-token odbijeni.
+- `mcp:brava` 108 provjera, palo 0; obje funkcije su u inventaru · `test:mreza-objava` 340/340, preskočeno 2 · specovi uz podmetnutu bazu (6 datoteka) 376 prošlo.
+- **Obrnute provjere:** testovi 2, 6 i 10 pali su svaki na svojoj tvrdnji (nacrt se ne vraća · razlog se ne crta · komentar kroz `innerHTML`). Za bazu je pokvaren **odgovor** u kopiji skripte, ne SQL: 2 pale za „vraća tekst", 4 za „vraća tuđe". To dokazuje da tvrdnje hvataju takav odgovor, ne da bi ga određena izmjena SQL-a proizvela.
+- **Nije izmjereno:** iOS Safari i dodir (320 px je prozor u Chromiumu) · poruke u sučelju kad se potroše granice učestalosti · zabrana autora iz retka prijavljenog teksta.
+- **Poznato:** upit niti ima sigurnosnu granicu od 1000 redova, do koje se dolazi tek s 500 živih odgovora pod isto toliko mrtvih roditelja (komentar uz `_mreza_nit`) · zapisi testa u `mod_actions` namjerno ostaju na STAGINGU.
+
+## 2026-12-24 — MREŽA 4/2 i 4/3: komentari uz objavu i rasprava zajednice (na grani, uz podmetnutu bazu)
+
+`b15450d7` (4/2) · `5065a874` (4/3) · `5428b764`, spojeno u `feat/mreza-m4` (`385d0fa4`, bump `85c71918`). Brojke su iz izvještaja.
+
+- **Što korisnik može:** komentirati objavu i odgovoriti na komentar (dvije razine) · u zajednici predmeta otvoriti raspravu (pitanje, savjet ili rok), filtrirati po vrsti i „Bez odgovora" · kao autor pitanja prihvatiti odgovor · povući svoj tekst i prijaviti tuđi · u „Moje rasprave" vidjeti zašto mu je rasprava ili komentar uklonjen. Gost čita, a za pisanje dobiva poziv na prijavu.
+- Ista komponenta niti radi uz objavu i uz raspravu. Nespremljen komentar i obrazac rasprave žive u stanju, pa prežive `osvjezi()` i promjenu jezika (test); pri promjeni računa se brišu, da tuđi tekst ne prijeđe na drugi račun.
+- `js/mreza.js` je ipak diran, jer šav nema mjesto za novu vrstu ekrana: grana `tip: 'rasprava'` u crtanju i razlikovanje rasprave od objave u zaštiti od dvostrukog otvaranja.
+- **Izmjereno:** `mreza` + `mreza-prijava` + `mreza-komentari` + `mreza-rasprava` + `phone` 309 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu) · preflight poslije spajanja izlaz 0 · unit 79/79. Zaliha prvog okvira 19,3 KiB, mjereno prije spajanja s 4/4. Sedam obrnutih provjera, sve pale.
+- **Nije izmjereno** (pravi STAGING kroz sučelje: v. 4/5): promjena računa usred ekrana (kod postoji, testa nema) · izgled okom · **telefon za ekrane rasprave**: `phone` mjeri objavu s komentarima, a rasprava ima samo provjeru širine na 320 px.
+- **Poznato:** „Moje rasprave" nema straničenja (baza vraća najviše 200 rasprava i 100 komentara) · uz uklonjen komentar čiji cilj više nije živ uvijek piše „Rasprava više nije dostupna", i kad je bio uz objavu.
+- **Naslov objave u analitici, ispravljeno (kod iz M2, nikad na produkciji):** stranica objave upisivala je naslov objave u `document.title`, a GA4 uz pristanak šalje naslov stranice; istim putem je u M3 izlazio nadimak. Sada vrijedi ruterov opći naslov „Zajednica · <predmet>". Popravak je na obje grane, da M2 ne izađe bez njega: `b528c827` (`feat/mreza-m2-sve`) i `1b945ff8` (u `feat/mreza-m4` spojem `701a8cfd`).
+  - Test je samo na M4: `tests/mreza-ga-naslov.spec.js` učitava pravi `gtag.js` i hvata sve što ide Googleu. Šalje i događaj **poslije** crtanja, jer prvi `page_view` ode prije sadržaja pa bi tvrdnja inače prošla uprazno. S `mreza.spec` 128 prošlo; sa starim retkom palo je svih 8 testova objave.
+  - Na `m2-sve` je vrćen samo `mreza.spec` na jednom profilu (28 prošlo), analitika ondje **nije mjerena**. Mjeren je gost, ne prijavljen korisnik. Test traži mrežu do `googletagmanager.com` i bez nje **pada**, ne preskače se.
+
+## 2026-12-24 — MREŽA 4/4: red prijava teksta za administratora (na grani, uz podmetnutu bazu)
+
+`d9c43296` + bump `8aeaa90d`, spojeno u `feat/mreza-m4` (`4a0e55c9`). Brojke su iz izvještaja.
+
+- **Što administrator može:** uz prijavljene objave vidi i odjeljak „Prijavljeni tekst" (rasprave i komentari: tekst, autor, razlozi, napomene) i svaki ukloni uz obrazloženje od 10 do 500 znakova ili ostavi; autora može i zabraniti iz istog retka.
+- Dva popisa učitavaju se neovisno, pa pad jednoga ne skriva drugi. Sav tuđi tekst ide kroz `textContent`.
+- **Povučeno nije isto što i prazno:** povučena rasprava nema ni naslov ni poveznicu „Otvori", a živa rasprava smije biti samo naslov, pa svaka ima svoju oznaku.
+- Izmjereno: `mreza-admin.spec` + `mreza-admin-tekst.spec` 80 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0 · prvi okvir 179,5 od 200 KiB. Četiri obrnute provjere (XSS kroz `innerHTML`, obrazloženje, poruka greške, vezani popisi) pale su svaka na svom testu.
+- Usput nađeno i pokriveno testom: gumb zabrane po nadimku ostajao je zaključan poslije uspjeha (uvedeno u istoj cigli).
+- **Nije pokriveno** ovdje (prava baza: v. 4/5): poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
+- **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. Obje su izmjerene u 4/5; sučelje je u 4/3.
+- **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu (nalaz 3 recenzije, ispravljen u 4/7).
+
+## 2026-12-24 — MREŽA M3: korisnost i polica (3/1–3/3 na grani; 3/4 stoji, v. zapis iznad)
+
+Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razlozi: zaglavlje `m3-korisnost.sql`. Brojke su iz izvještaja sesije M3.
+
+- **3/1 baza** (`8f584f0a`; ispravci `39c159d3`, `6e1ecde2`, `4c88b737`, `e2fc7b9d`): glas „korisno", poredak Najbolje/Najnovije u bazi, pretraga, „Spremi na policu" (kopija snimke sa slikama, Edge `spremi-objavu`), javni profil, vidljivost profila.
+- **3/2 sučelje** (`0f2a96e0`, ispravak `25c8a121`): poredak i pretraga u zajednici, broj „korisno", `#/u/<nadimak>`, prekidač vidljivosti.
+- **`test:mreza-m3`: 285/285, palo 0, preskočeno 0** (`e2fc7b9d`, poslije zadnje izmjene SQL-a; prije nje 286/286 na `4c88b737`, tvrdnja manje jer je jedna za `link` otpala). Granice od 20 spremanja i 200 glasova sada se mjere pravim pozivima; servisni ključ pomiče samo vrijeme.
+- **Nađeno i ispravljeno putem:**
+  ① kriva verzija pri spremanju vraćala je `40001`, koji se sam ponavlja, pa poziv nije odgovorio ni poslije 90 s → `PT409` (HTTP 409);
+  ② petlja „spremi, obriši, spremi" zaobilazila je dnevnu granicu (25 puta, jedan red) → jedan red po kopiji;
+  ③ izbacivanje videa brisalo je iz kopije i **sve kartice, pitanja i dopune**: objekt bez `type` daje NULL, a `where not NULL` ga izostavi → `is not distinct from` (prolaz na `b728f9c0`: 273 prošlo, 13 palo, svih 13 od ovoga);
+  ④ pretraga po nadimku skupljala je na jedno mjesto objave autora s privatnim profilom → nadimak se pretražuje samo kad je profil `public`. Ni `link` se ne pretražuje (`e2fc7b9d`), jer znači „ne nabrajaj me", a pretraga po nadimku je nabrajanje;
+  ⑤ nadimak je odlazio u GA4 kroz **naslov kartice** (`dt`), ne kroz adresu → naslov javnog profila je opći, čuva ga `tests/mreza-ga.spec.js`.
+- **Video u kopiji: potvrđeno pravim putem** (20/0): kopija spremljena kroz RPC i kroz Edge nema video blok, ostali blokovi i redoslijed su netaknuti. Video objavu je u testu umetnuo servisni ključ, a ugniježđen video je mjeren izravno na funkciji, jer ga shema ne dopušta.
+- **Obrnute provjere:** 24 okrenute tvrdnje, sve pale. Šest mutacija SQL-a na STAGINGU u dva kruga (rang bez starenja, brojanje povučenih glasova, profil bez brave · izvor bez vlasnika, zabrana kopije preko `source_post_id`, nadimak bez vidljivosti): palo 10, odnosno 9. Drugi krug je prekinut zbog potrošene kvote, pa je jedan od 9 padova njegova posljedica. Funkcije su vraćene (md5 jednak datoteci), pa opet 286/286.
+- `mcp:brava` na `b728f9c0`: 104 provjere, palo 0. M3 nosi devet novih zabrana AI-tokena.
+- Sučelje: `tests/mreza*.spec.js` **340 prošlo, 0 palo, 0 preskočeno** (`25c8a121`, cijeli skup poslije spajanja sa šavom).
+- **3/3 sučelje** (`66ea5999`, spojeno kao `e673eca2`). Korisnik može označiti objavu korisnom, spremiti ju na postojeću ili novu policu i otvoriti kopiju; na kopiji, na polici i u materijalu, piše „Iz zajednice · @nadimak" s poveznicom, a kad objava više nije živa samo „Iz zajednice". Autor vidi samo broj, gost broj i poziv na prijavu.
+  - Sve ide kroz `prosiri`, a klik osvježava samo svoj element, pa tekst koji korisnik piše drugdje na ekranu ostaje (test).
+  - Izmjereno na 4 profila uz podmetnutu bazu: 489 prošlo, 4 pala, 147 preskočeno po dizajnu. Sva 4 pada su isti test šava, čiji popis nije znao za novi element; dopunjen je i `mreza.spec` je 140/140. **Cijeli skup poslije toga nije ponovljen.**
+  - **Telefon:** `tests/mreza-telefon.spec.js` 36/36, nula nalaza (9 površina × 4 veličine), uključujući `#/u/<nadimak>` i karticu vidljivosti.
+  - Pet obrnutih provjera, svaka je oborila test. Preflight izlaz 0, prvi okvir 180,5 od 200 KiB, unit 79/79.
+- **Nije izmjereno:** put kroz sučelje i pravu bazu, za sve tri cigle (3/4).
+- **Ostavljeno za kasnije:** tko ima kopiju starije verzije vidi „Na tvojoj polici" i kroz sučelje ne može spremiti novu, iako baza to dopušta · vrlo dugo ime materijala reže se u gornjoj traci na 320 px (postojeće ponašanje) · oznake izvora nema na pločicama na stranici profila.
+- **Otvoreno, nađeno čitanjem:** polica i na kopiji nudi „Objavi u zajednicu", a baza to odbija s `objava_kopija`, za što sučelje nema poruku, pa korisnik dobije opću grešku.
+- **Poznato:** IT/DE nemaju nove ključeve, pa ondje ide engleski · `53400` i `P0002` izravno iz RPC-a su HTTP 500, kroz Edge 429 i 404 · padne li Edge između kopije slika i upisa, datoteke ostaju u spremačevu privatnom prefiksu · `mreza_slike_pripremi` (M2) napravi javnu kopiju slika i za materijal spremljen iz zajednice prije nego objava padne; ostaje tako jer M2 ne smije ovisiti o stupcu iz M3.
+
+## 2026-12-24 — MREŽA: šav za usporedne faze (`SokratMreza.prosiri`)
+
+- `60c1cf76` (`js/mreza.js`): M3 i M4 dodaju svoje na tri mjesta (`popis-glava` · `redak` · `objava`) bez prepravljanja crtanja; uz to `osvjezi`, `rpc` i `alati`. Proširenje koje baci ne ruši stranicu ni ostala. Pravila i zašto: `docs/workflow/USPOREDNO.md`.
+- Izmjereno (izvještaj): unit 79/79 · `mreza.spec` 112 prošlo, 0 preskočeno (prije bumpa) · paket `mreza` 9,1 KiB · preflight poslije bumpa izlaz 0. Obrnute provjere na jednom profilu: bez `try/catch` pada 1, bez poziva `popis-glava` 3, `redak` 2, `objava` 3.
+- Nije pokriveno: odbijen Promise iz proširenja · DOM dodan prije iznimke ostaje · `osvjezi()` iz klika · proširenje koje stigne usred dohvata.
+
+## 2026-12-24 — MREŽA 4/1: baza rasprave na STAGINGU, završni prolaz zelen
+
+- `m4-rasprava.sql` (`13e8c63b`, grana `feat/mreza-m4`; model i odluke u zaglavlju): rasprave, komentari u dvije razine, prihvaćen odgovor, prijava teksta. Dvije migracije na STAGINGU; po izvještaju je tijelo svih 16 funkcija u bazi jednako datoteci (md5). Produkcija netaknuta.
+- `npm run test:mreza-rasprava` (`e870976e`, tvrdo odbija produkciju), **prvi prolaz: 319 od 321, palo 2, preskočena 1** (granice starog računa: jedini račun stariji od 7 dana je zajednički administrator, a on nema nadimak). Obrnuta provjera: 8 okrenutih očekivanja, svako palo na svojoj tvrdnji. Nad samim SQL-om obrnute provjere nema.
+- Oba pada bila su greška u SQL-u, ispravljena u `a4ed45c3` (STAGING). Potvrđeni su drugim prolazom:
+  ① nit je vraćala odgovor bez roditelja → uz svaki vidljiv odgovor ide i roditelj, kao prazno mjesto;
+  ② nit se tiho rezala na 300, pa je prihvaćen odgovor mogao ispasti uz `rijeseno = true` → vraća se cijela, a baza prima najviše 500 živih komentara po cilju (`komentar_puno`; svjesna granica proizvoda, ne straničenje).
+  Uz to: tabulator i tvrdi razmak postaju razmak · nevidljivi znakovi se odbijaju (prolazio je naslov od pet nevidljivih) · komentar se prijavljuje samo dok je vidljiv.
+- **Poznato, svjesno ostavljeno:** povlačenje prije moderacije briše tekst, pa ga administrator ne vidi (kao objava u M2) · prijava rasprave nestale brisanjem računa ostaje kao siroče u `community_text_reports`, red je ne prikazuje · `autor` je null kad je nadimak maknut · `P0002` i `53400` stižu kao HTTP 500, klijent čita `code`.
+- `mcp:brava`: na ovoj grani je prvo palo 1 od 105, jer `ai_lijevak_pristanci` (M1) nije bila u inventaru ni na jednoj grani (v. ispravak uz 2/1; zašto je prošlo neopaženo: `BACKLOG.md`). Razvrstana je kao servisna u `f2c38ef5` → **106 provjera, palo 0**. Vrijedi za `feat/mreza-m4`; u zajedničku bazu ulazi spajanjem.
+- **Još dva nalaza čitanja**, ispravljena u `308158d7` i potvrđena drugim prolazom: zabrana nevidljivih znakova odbijala je i složene emojije (🤷‍♀️, 👩‍🎓), jer ih spaja U+200D → on i U+FE0F prolaze, ali se ne broje u najmanju duljinu · granica 500 brojila je i povučene i uklonjene, pa bi jedan račun trajno napunio tuđu raspravu → broje se samo živi.
+- **Drugi prolaz** (`f2c38ef5`): **377 od 379, palo 2, preskočena 1** (isti razlog). Oba pada su jedan nalaz: prolazio je tekst bez ijednog vidljivog znaka. Ispravak `2d9d9902` (STAGING): najmanja duljina broji samo vidljive znakove. I taj je popis nevidljivih znakova nepotpun (čitanje), pa `1f5c3543` uz to traži da **naslov** rasprave ima barem jedno slovo ili brojku (ovisi o postavci baze: `BACKEND.md` §MREŽA M4); komentar od samog emojija i dalje prolazi.
+- **Završni prolaz** (test `9fa502e5`, SQL iz `1f5c3543`): `test:mreza-rasprava` **411/411, palo 0, preskočena 1** (granice starog računa), vrćen poslije zadnje izmjene SQL-a. Oba ispravka su potvrđena: odbijeni su svi naslovi s popisa nevidljivih znakova, „?????" i pet emojija; prolaze „Čšžćđ", naslov miješanih pisama i komentar „👍". Poslije toga je u testu samo ćirilično slovo zapisano kao `\u0416` (`d192fb85`, rušilo je `check:docs`): šalje se isti niz, a skripta poslije te izmjene **nije** ponovno vrćena na STAGINGU (samo `node --check`).
+- Obrnuta provjera za dva nevidljiva naslova: 397/399 na tadašnjem skupu, pala točno ta dva. Za samo pravilo o slovu ili brojci **nije** rađena.
+- Poznato i ostavljeno: naslov „a" + četiri nevidljiva znaka prolazi; administrator ga može ukloniti.
+- Obrnuta provjera novih tvrdnji: 6 okrenutih, svaka pala na svojoj. Granica 500 mjerena je tako da je 499 komentara upisao servisni ključ, a zadnja dva `komentiraj`; punjenje kroz pravi put nije mjereno.
+- **Regresija M2** poslije izmjene `prijavi_objavu`, a prije ili tijekom primjene `1f5c3543` (kao i brava 106/0; ta izmjena dira samo provjeru naslova rasprave): `test:mreza-objava` 340/340, preskočeno 2 (pet objava u 24 h i video na računu starijem od 7 dana: starost računa se ne da postaviti).
+- **Tri rupe nađene čitanjem SQL-a** (sesija dokumentacije), ispravljene u `d6dada70` (orkestrator; na STAGINGU):
+  ① granica 20 prijava vrijedila je samo u jednom smjeru, jer `prijavi_objavu` nije brojala prijave teksta (20 + 20) → jedan brojač `_mreza_prijava_danas` u `m2-objave.sql`, zovu ga obje; ondje je da ga ponovno puštanje te datoteke ne pregazi;
+  ② povlačenje rasprave ostavljalo je naslov u bazi → briše se i naslov, a najmanja duljina vrijedi samo za živu;
+  ③ povlačenje je bilo izlaz iz moderacije → `ukloni` vrijedi i na povučenom i autor dobiva razlog, kao kod objave.
+- Namjerno ostaje: video i dalje broji kao vanjski sadržaj, pa ga račun mlađi od 7 dana ne može objaviti. „Spremi na policu" (M3) kopira snimku na policu, gdje bi video radio; brana je stajala do mjerenja da kopija video ne prenosi. To je **izmjereno** (zapis M3); ukidanje brane nije odlučeno.
+- Prva primjena je pala na sintaksi prije ijedne izmjene u bazi; pouka u `TESTING.md` („plpgsql: `case` u uvjetu `if`-a").
+
+## 2026-12-24 — MREŽA M2: video se u objavi ne prikazuje
+
+- Leon: *„ugasi video u tuđim objavama"*. `726375d6`: `js/mreza.js` video blok snimke pretvara u redak teksta u obilasku `pripremiSlike`, jedinom ulazu snimke u modove, pa renderer nema zastavicu, a polica i katalog su nedirnuti. Vrijedi i za vlastitu objavu. SQL nedirnut.
+- Dijalog objave kaže autoru da se video neće prikazati; tekst koji je obećavao učitavanje s YouTubea je ispravljen.
+- Izmjereno (izvještaj): unit 79/79 · `mreza.spec` + `mreza-objavi.spec` 212 prošlo (prije bumpa) · preflight poslije bumpa izlaz 0. Obrnuta provjera: bez retka pretvorbe tvrdnja pada na sva 4 profila.
+- Nije pokriveno: cijeli tok učenja s police i iz kataloga (kontrola samo na razini renderera) · obavijest ostaje na starom jeziku dok se lekcija ponovno ne otvori · IT/DE prijevod · authed staging spec nije vrćen.
+
+## 2026-12-24 — IGRA: Lige privremeno skrivene u sučelju
+
+Grana `chore/lige-skrivene`; ništa nije pushano. Leon: „ja bi to privremeno maknuo dok nismo skroz završili cijeli frontend" (izgled Liga na mobitelu), samo Lige, na svim širinama. Dvoboji ostaju.
+
+- Prekidač `LIGE_UKLJUCENE = false` u `js/igra.js`: nema poveznice „Lige", `#/igra/lige` i `#/igra/liga/<KOD>` vode na izbor predmeta, nema league RPC-ova. Kod, CSS, i18n i baza netaknuti.
+- Testovi Liga čitaju prekidač (`tests/helpers/lige.js`) i preskaču se; skriveno stanje drži `tests/igra-lige-skrivene.spec.js`.
+- `9d02569f`, spojeno u zajedničku bazu mreže. Na produkciji su Lige i dalje vidljive dok ovo ne izađe.
+- Izmjereno (izvještaj): unit 79/79 · preflight izlaz 0 · Playwright, šest specova na svim profilima: 121 prošlo, **7 palo**, 348 preskočeno. Palih 7 (`igra-metrika` 1, `igra-naslovnica` 6: „živa kartica se nije pojavila u 30 s") prošlo je u ponovljenom prolazu 26/26; ⚠️ **uzrok nije dokazan** i nije vrćeno na bazi bez izmjene. Obrnuta provjera: uz `true` pada svih 9 novih testova.
+- Nije provjereno: izgled na uređaju · STAGING · CI.
+- Skrivanje danas nikoga ne zaključava: dok su Lige skrivene iz lige se ne može izaći kroz sučelje, ali na produkciji su sve četiri tablice liga prazne (izbrojeno 24.12., izvještaj). Uvjet za isporuku je u `docs/plan/IGRA.md` §4.
+- Otvoreno: `privacy.html` i dalje opisuje Lige (EN i HR).
+
+## 2026-12-24 — MREŽA M2: nalazi recenzije i testera (klijent)
+
+Grana `feat/mreza-m2-sve`; ništa nije pushano, baza samo na STAGINGU.
+
+- Video blok je vanjski sadržaj i u klijentu (`sazmi()`), pa pregled upozorava isto kao SQL; `test.fail` u 12c maknut.
+- Red prijava zna da je objava povučena (`stanje`): oznaka umjesto „Otvori objavu", potvrda uklanjanja kaže da se materijal više neće moći objaviti.
+- Administrator uklanja i neprijavljenu objavu s njezine stranice (paket `mreza-admin`, stiže samo prijavljenom koji gleda objavu; `is_admin()`).
+- `objava:` ključevi napretka brišu se s diska pri promjeni računa i pri brisanju povijesti, i kad objava nije registrirana u sesiji (BUG-050). Isto ograničenje za `node:` ključeve ostaje nepopravljeno.
+- KaTeX: svježa kopija makroa po pozivu (`\gdef` više ne prelazi dalje), `maxSize: 20`, `maxExpand: 1000`.
+- Brisanje materijala kad `moje_objave` padne kaže da se javna objava nije mogla provjeriti. Uklonjena objava: izbornik i Studio nude razlog umjesto obrasca.
+- Studio čeka `pocisti` (najviše 1 s) prije pune navigacije.
+
+## 2026-12-23 — MREŽA M2: recenzija baze i pozitivan put na STAGINGU
+
+- `m2-objave.sql`: utrka objave s uklanjanjem · povlačenje nije izlaz iz moderacije (uklanjanje pogađa i povučenu i svaku živu istog materijala) · odbačena prijava smije se ponoviti poslije nove verzije · video se broji kao vanjski sadržaj.
+- `tests/mreza-staging.authed.spec.js`: autor, gost, prijavitelj i administrator kroz sučelje, bez podmetnutih RPC-ova.
+
+## 2026-12-23 — MREŽA 2/4 dopune: pregled, Studio, zabrana po nadimku
+
+- Dijalog objave pokazuje što postaje javno i traži potvrdu autorstva; isti dijalog iz Studija (nespremljen nacrt blokira); 429 iz pripreme slika ima svoju poruku; zabrana po nadimku (postavi i ukini); GA4 događaji bez id-a korisnika.
+
+## 2026-12-23 — MREŽA 2/4: objava s police, „Moje objave", povlačenje
+
+- `js/mreza-objavi.js` (paket `materials`, i `editor.html`): „Objavi u zajednicu", nova verzija, povlačenje, „Moje objave", upozorenje pri brisanju objavljenog materijala.
+
+## 2026-12-23 — MREŽA 2/5: prijava objave i red za administratora
+
+- Prijava (razlog s popisa i napomena; gost ide na prijavu). `editor.html?view=admin`: red prijava, ukloni s obrazloženjem, ostavi, zabrana objavljivanja (`js/mreza-admin.js`).
+
+## 2026-12-23 — MREŽA 2/6–2/8: ulazi i pravila
+
+- Treće odredište u traci, popis zajednica `#/zajednica`, kartica na predmetu (ADR-052) · pravila zajednice, objave u uvjetima i privatnosti (HR+EN; nije pravni savjet) · generirana stranica predmeta vodi u zajednicu (`build:seo`).
+
+## 2026-12-23 — MREŽA 2/1: baza objava (+ 2/2: slike)
+
+- `npm run mreza:zajednice` puni `community_subjects` iz `data/catalog.js` (samo dodaje; `--dry`, `--produkcija`). STAGING: 64 predmeta, svi prolaze format; produkcija nije pokrenuta. Predmeti škola (`schools[]`) nisu zajednice.
+- `npm run test:mreza-objava` (STAGING, PostgREST + Storage + JWT, pravi OAuth token): 228/228, preskočena 1 (5 objava u 24 h za račun stariji od 7 dana — starost se REST-om ne da postaviti).
+- Što je test našao i što je popravljeno u `supabase/m2-objave.sql` (STAGING; PROD čeka OK): `//host` i `\\host` prolazili su kao da nisu poveznica · tek stvoren materijal dobivao je `sadrzaj_neispravan` umjesto `objava_prazna` · uklonjeni materijal mogao se odmah objaviti ponovno (`objava_uklonjena`) · `povuci_objavu` brisao je sadržaj uklonjene (sada radi samo nad živom).
+- 2/2 slike, model PROMIJENJEN poslije mjerenja: prva verzija (politika nad `node-images`) pustila je da anon sam sebi izda potpisani URL na 10 godina koji preživi povlačenje i uklanjanje. Sada `node-images` ostaje čisto privatan, Edge `objava-slike` kopira slike u javni `post-images` pod ključem objave, a povlačenje/uklanjanje/nova verzija/brisanje računa šalju ključ u smeće koje briše `pocisti`.
+- `test:mreza-objava` (STAGING): 340/340. Brana „10 priprema u 24 h" isprva se vraćala čišćenjem (red ključa se brisao); sada red ostaje `obrisan` 24 h.
+- Dostupnost: prije `pocisti` slika je još javna; poslije njega objekta nema, a CDN predmemorija smije služiti staru sliku do 60 s (`cacheControl: '60'`). `delete-account` čisti i `post-images`.
+- Čišćenje ima raspored: `pg_cron` → `pg_net` → Edge `objava-slike` (`pocisti`), adresa i javni ključ iz Vaulta.
+- Odluke: priprema traži pravo na objavu · brisanje materijala ne povlači objavu (klijent upozori) · predmemorija slika 60 s. Brane `53400` izlaze kao HTTP 500.
+- `mcp:brava`: razvrstane funkcije mreže, servisni `mreza_slike_*` s kontrolom servisnim ključem, živa provjera Edge `objava-slike`; 94 provjere, 59 zabrana s kontrolom, „brava drži". ⚠️ **Ispravak 24.12.:** vrijedi samo za granu `feat/mreza-m2`, gdje je izmjereno. Ondje nema `m1-ai-lijevak.sql`; poslije spajanja M1 i M2 (`feat/mreza-m2-sve`, PR #80) funkcija `ai_lijevak_pristanci` nije razvrstana, pa tvrdnja za tu granu **nije vrijedila**.
+- Obrnute provjere (u skripti, baza netaknuta): običan token na mjestu AI-tokena → grupa 11 pada 9/9; krivi očekivani SQLSTATE → pada ta tvrdnja; preskočen `pocisti` poslije povlačenja → pada „slika više nije dostupna"; podmetnuto „B smije A-ov ključ" → pada. Nad SQL-om i Edge kodom obrnute provjere nema.
 
 ## 2026-12-23 — mrtva bočna traka predmeta uklonjena (`chore/mrtva-bocna-traka`)
 
@@ -36,6 +349,54 @@ testirano, što slijedi.
 - `supabase/g5c-moderacija-nadimka.sql` (STAGING; PROD čeka OK): tablica `mod_actions` (samo dodavanje, RLS bez politika, bez grantova, FK `on delete set null`) · `profile_identity.handle_blocked_until` · `admin_clear_handle` postavlja zabranu i piše zapis (potpis i odgovor isti) · `set_profile_handle` odbija s postojećim `handle_cooldown` (klijent ga već prevodi, nema izmjene u `js/`).
 - `test:igra-odrzavanje` 28/28 (na starom SQL-u 18/28: padaju O5 zabrana i O6 zapis). Kontrole: nemoderirani korisnik postavlja nadimak; poslije isteka zabrane moderirani opet smije; `mod_actions` ne čita ni anon, ni prijavljeni, ni admin izravno.
 - `mod_actions` je namjerno opća (action · target_kind · target_id · reason · detail): faza MREŽA piše u istu tablicu.
+
+## 2026-12-23 — MREŽA postaje tekući plan (ADR-052); IGRA pauzirana do pilota
+
+- Leon: *„idemo prema socijalnoj mreži kao reddit, treba nam plan cijeli za sve"*; glavno su **objavljeni materijali** (editor ili MCP), a najbitnije da se korisnik **sam spoji na MCP**.
+- Odluke M0 (anketa u sesiji): piše svaki prijavljeni s nadimkom · gost čita · treće odredište u traci · moderiraju administratori, 16+ · mreža ne ovisi o pilotu igre · VIDEO ostaje pauziran.
+- Istraženo prije plana (5 agenata, samo čitanje): temelj `handle`/`visibility` je na PRODUKCIJI od 24.09. (rečenica u CLAUDE.md da PROD čeka bila je zastarjela — maknuta) · lige su predložak za grupe · osobni materijal je potpuno privatan, dijeljenje linkom NIJE izgrađeno · `node-images` je privatan bucket (objava mora kopirati slike) · shema pušta vanjski `href` · spajanje AI-ja: desetak ručnih radnji, ChatGPT nikad isproban, `ai.html` i prijava u imenik stoje na nespojenoj grani `feat/imenik`, naslovnica još piše „uskoro".
+- `docs/plan/MREZA.md` (M0–M8; M1 SPOJI AI i M2 OBJAVA I MODERACIJA razrezani na cigle) · ADR-052 · `IGRA.md` ⏸️ (faza 5 čeka pilot) · PRD i UGC_SPEC usklađeni (kriteriji prihvaćanja za objavu i društveni sloj) · indeks i ROADMAP.
+- Web-provjera uvjeta AI klijenata (službena dokumentacija, 23.12.; nije isprobano na računu): Claude Free smije 1 vlastiti konektor, put je `claude.ai/customize/connectors` → Add → Add custom connector, callback samo `claude.ai/api/mcp/auth_callback` (`claude.com` ne treba), postoji poveznica koja unaprijed ispuni obrazac (claude.com/docs/connectors/building/directory-vs-custom) · imenik: `claude.ai/directory/manage`, traži plaćeni plan, `title` i `readOnlyHint`/`destructiveHint` na svakom alatu (claude.com/docs/connectors/building/submission) · ChatGPT: vlastiti MCP samo web, po help članku Business/Enterprise/Edu (help.openai.com/en/articles/12584461), callback `chatgpt.com` · Gemini samo SAD · Mistral (besplatni, DCR) i Grok mogući, neisprobani.
+- Otvoreno za Leona (plan §7): materijal izvan kataloga · licenca kopije pri „Spremi na policu" · pragovi mjerenja.
+
+## 2026-12-23 — MREŽA 2/3: zajednica predmeta, objava i učenje iz snimke (paket `mreza`)
+
+Grana `feat/mreza-m2-klijent`; ništa nije pushano. Rute `#/zajednica/<predmet>` i `#/zajednica/<predmet>/<objava>` (ulaz za sada samo adresom). `js/mreza.js` zove samo `zajednica_popis` i `objava_citaj` (i gost).
+
+- Snimka se uči kao sintetički predmet `objava:<uuid>` (isti put kao `node:`); `node_content` se ne čita. Napredak pod istim ključem, prijavljenom ulazi u sinkronizaciju.
+- Renderer: opt-in `podrijetlo: 'objava'` — poveznica prema van (i `legacy-html`) izlazi kao tekst; katalog i osobni materijal nepromijenjeni. Obrnuta provjera: bez zaštite padaju unit i dva speca.
+- Slike snimke: oznaka `post-img:<ključ>/<broj>.<ext>` → javni URL iz bucketa `post-images`, bez potpisa (i gost); svaki drugi `src` u snimci (vanjski, `node-img:`) izostaje. Bazu i kopiranje slika ova cigla ne dira.
+- Video-tab, vježbe i slijepa karta u tuđoj snimci ne postoje.
+- Ključevi `mreza.*` su u `js/i18n.js` (brana traži DICT u jezgri): prvi kadar 173,2 → 174,9 KiB od 200.
+- Otvoreno (nije dirano): u OSOBNOM materijalu slika u kviz-pitanju s oznakom `node-img:` se ne prikazuje (`quiz.js` je ne razrješava).
+
+## 2026-12-23 — MREŽA 1/2 dopuna: pristanci iz sheme `auth` (SQL)
+
+- `supabase/m1-ai-lijevak.sql` (STAGING; PROD čeka OK): `ai_lijevak_pristanci()` — samo brojevi (korisnika s pristankom, aktivnim, po AI-ju prema adresi povratka klijenta, s pristankom i predanim nacrtom, zahtjevi po stanju). `SECURITY DEFINER`, `search_path = ''`, EXECUTE samo `service_role`. Izuzima administratore, početne igrače i ispitne račune.
+- `npm run ai:lijevak` je zove GET-om (ostaje read-only) i pri svakom pokretanju provjeri da je anon NE smije zvati (staging: 401). STAGING danas: 1 od 6 pravih računa ima pristanak; Auth čuva stare zahtjeve samo djelomično (`zahtjevi_od`), pa „odbijeno/isteklo" nije povijest.
+- „Prvi materijal kroz AI" ne traži novu oznaku: `node_drafts_predani` već veže nacrt i materijal (čisti se poslije 7 dana → donja granica).
+
+## 2026-12-23 — MREŽA 1/4: gumb „Dodaj u Claude"
+
+- `js/connect-ai.js`: na kartici Claude glavni gumb vodi na Claudeovu poveznicu koja otvori „Add custom connector" s već upisanim imenom (`Sokrat Study`) i adresom; koraci s tri duga na tri kratka. Adresa za kopiranje i ručni put ostaju kao rezerva. ChatGPT ostaje ručan (takve poveznice nema). Ista poveznica u `ai.html`.
+- ⚠️ Poveznica je iz službene dokumentacije (claude.com/docs/connectors/building/directory-vs-custom, 23.12.), **nije isprobana na živom računu**: preglednik pod našom kontrolom ne smije u Claudeove postavke, a Leonov račun već ima konektor. Treba je kliknuti netko čiji Claude Sokrat još nema.
+- Unit: točan oblik poveznice, kodiranje adrese s `&`, ChatGPT je nema. `landing.spec`: gumb nosi poveznicu, kopiranje ostaje.
+
+## 2026-12-23 — MREŽA 1/1: javne upute za AI konektor i istina na naslovnici
+
+- Sadržaj grane `feat/imenik` (`0c7a8fec`) prenesen ručno: `ai.html` (HR/EN), privatnost §8 (Djeca → 9 i 9a, Izmjene → 10, Kontakt → 11), FAQ kartica, `docs/workflow/CLAUDE_IMENIK.md`, brane za novu stranicu.
+- Tvrdnje provjerene prema kodu i ispravljene: token prijave AI aplikacije nosi e-adresu i podatke računa (grana je pisala da AI do njih ne dolazi); nacrti i pomoćni zapisi brišu se pri sljedećoj uporabi, ne sami (nema `pg_cron`-a za njih); Claude/ChatGPT paketi i trajanje zahtjeva nisu provjerljivi iz koda pa nisu navedeni kao činjenica.
+- Naslovnica: sekcija „uskoro / Tvoj AI će ti ga napisati" zamijenjena opisom onoga što konektor danas radi, s gumbom (isti prozor kao hero) i poveznicom na upute; prozor za spajanje dobio „Detaljne upute".
+- Dopuna (orkestrator): **stranica odobrenja kaže što AI aplikacija dobiva.** Izmjereno na STAGINGU pravim OAuth tokenom jednokratnog korisnika: token nosi `email` i `user_metadata`, a `/auth/v1/user` mu vrati cijeli korisnički objekt (uklj. `identities`). `oauth.scope` je dotad pisao samo „moći će vidjeti tvoje materijale" — sada: čitati, stvarati i mijenjati + e-adresa i osnovni podaci računa (HR/EN/IT/DE). `odobrenje.spec` ③ to tvrdi; 20/20 na dva profila.
+
+## 2026-12-23 — MREŽA 1/2 + 1/3: lijevak spajanja AI-ja i prijava prije uputa
+
+- **1/2:** `js/connect-ai.js` šalje `ai_upute_otvorene {odakle, prijavljen, ai?}`, `ai_adresa_kopirana {ai}`, `ai_otvoren {ai}` (bez pristanka tih). GA4: nov parametar `ai` (`odakle`/`prijavljen` postoje). `npm run ai:lijevak` = read-only brojke iz baze (staging po defaultu, `--produkcija` samo GET).
+- **Nije ugrađeno:** `ai_odobrenje_*` (`odobrenje.html` ne učitava GA — odluka), `ai_prvi_materijal` (klijent ne zna je li materijal od AI-ja). OAuth pristanci i ishodi traže SQL funkciju nad `auth` shemom.
+- **1/3:** odjavljen u prozoru „Spoji AI" prvo dobiva prijavu, poslije nje se prozor sam vrati na korake (i nakon Googleova redirecta, oznaka `sokrat-cai-nastavi`, 30 min). `odobrenje.js`: istek ima vlastitu poruku sa sljedećim korakom.
+- **Recenzija, popravljeno:** nastavak je trošila stara skrivena kartica umjesto one iz potvrdnog maila (sad samo vidljiva); `ai.html` je citirao staru poruku o isteku (vezano testom); „token is expired" više se ne čita kao istekao zahtjev.
+- Odustajanje od prijave briše oznaku nastavka, osim kad je mail poslan (`data-ceka-mail` u `js/auth.js`) ili je put Googleov redirect.
+- Natpis gumba je cijeli ključ `connectAi.addTo` (DE više nije „Hinzufügen zu Claude"); sekcija naslovnice javlja `odakle: 'naslovnica'`, hero `'hero'`.
 
 ## 2026-12-22 — IGRA 3/7, prvi dio: BAZA na PRODUKCIJI (Leonov OK)
 

@@ -85,7 +85,9 @@ test.describe('F2/5b — redak radionice (stolno)', () => {
       const stavke = (id) => redak(page, id).locator('.mm-menu [role="menuitem"]').evaluateAll((els) =>
         els.map((e) => [...e.attributes].map((a) => a.name).find((n) => n.startsWith('data-mm-'))
           + (e.getAttribute('data-mm-new-in') ? '=' + e.getAttribute('data-mm-new-in') : '')));
-      expect(await stavke(S)).toEqual(['data-mm-learn', 'data-mm-open', 'data-mm-rename', 'data-mm-move', 'data-mm-del']);
+      // „Objavi u zajednicu" stiže tek kad `moje_objave` odgovori (MREŽA 2/4)
+      await expect(redak(page, S).locator('.mm-menu [data-mm-post]')).toHaveCount(1, { timeout: 20000 });
+      expect(await stavke(S)).toEqual(['data-mm-learn', 'data-mm-open', 'data-mm-post', 'data-mm-rename', 'data-mm-move', 'data-mm-del']);
       expect(await stavke(F)).toEqual(['data-mm-new-in=study', 'data-mm-new-in=folder', 'data-mm-rename', 'data-mm-move', 'data-mm-del']);
 
       // na retku nema više ni jedne ikone-radnje osim „⋯" (i ✓/✕ u unosu, kojeg ovdje nema)

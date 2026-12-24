@@ -16,7 +16,7 @@ Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-pla
 - Frontend: **statički, vanilla JS, BEZ build-koraka/frameworka** (biblioteke preko CDN-a/vendorane su OK). Hosting: **Vercel** (git push na `main` = produkcijski deploy; grane = preview).
 - Backend: **Supabase** (Postgres/Auth; projekt `naxjubnedhrbhsuasayu`) — čitanje/pisanje **direktno anon/user JWT + RLS, BEZ `/api`** (ADR-011).
   Privilegirano (`service_role`) → **SAMO Supabase Edge Functions** (ADR-016); `service_role` key SAMO u `.env` (gitignored). Publishable key u `js/auth.js` = javan po dizajnu.
-  **Edge Functions (`supabase/functions/`):** `delete-account` (GDPR brisanje; identitet ISKLJUČIVO iz JWT-a preko `getUser()` — `user_id` iz body-ja je eskalacija privilegija). Slike se brišu PRIJE korisnika iz **OBA** osobna bucketa (`PERSONAL_BUCKETS`; bucket izvan popisa = **javno siroče**, 13.09.); `lesson-images` se NIKAD ne dira.
+  **Edge Functions (`supabase/functions/`):** `delete-account` (GDPR brisanje; identitet ISKLJUČIVO iz JWT-a preko `getUser()` — `user_id` iz body-ja je eskalacija privilegija). Slike se brišu PRIJE korisnika iz **OBA** osobna bucketa (`PERSONAL_BUCKETS`; bucket izvan popisa = **javno siroče**, 13.09.); `lesson-images` se NIKAD ne dira; `post-images` se čisti POSLIJE korisnika. · `objava-slike` · `mcp` · `send-notification` · `mail-unsubscribe`.
 
 ## Arhitektura (najvažnije)
 - **`data/catalog.js` = JEDINSTVENI IZVOR ISTINE** za predmete: `faculties → programs → (year, semester) → subjects → lessons`;
@@ -29,7 +29,7 @@ Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-pla
 - **Auth:** email+lozinka (`js/auth.js`, CDN supabase-js, tihi fallback) + **cloud-sync napretka** (`js/cloud-sync.js`, offline-first merge unija/max). Profil + GDPR na `#profile-page`.
 - **Editor/Admin CRUD (FUNKC. GOTOV):** `window.SokratAdmin` (`js/admin.js` jezgra + `js/admin-editors.js` modal-editori) + **Studio** (`#editor-page`, `js/studio.js`+`js/block-editor.js`+`js/block-editor-media.js`) + **jedan renderer** `js/blocks-renderer.js` (sigurnosna granica). Draft-mod: `window.SokratDraft` (`js/draft-store.js`) → editori pišu OPOVE (id-adresirano) → **jedini write-put = `publish_document` RPC** (SECURITY DEFINER, is_admin, base_version, atomično, `content_versions` audit). `is_admin()` RPC + `.admin-only` reveal.
 - **⚠️ GOTCHA:** `SokratAuth`/`SokratCatalog` su top-level `const` (leksički globali) → referenciraj **GOLO** (`typeof X !== 'undefined'`), NE `window.X`; `SokratContent`/`SokratAdmin`/`AppState` JESU na window. [[live-login-verifies-crud]]
-- **Učitavanje po ruti (2026-09-04):** `window.SokratLoad` (`js/loader.js`) — **imenovani paketi** (`study` · `blind-map` · `exercises` · `polica` · `materials` · `profile` · `sync`) stižu na SVOJ događaj, ne u markupu. ⚠️ **Novi mod = novi unos u paketu, ne novi `<script>` u `index.html`.** Token se čita iz `src` loadera (`bump` ne dira `js/**`); redoslijed u paketu je zajamčen (`async=false`) — KaTeX auto-render bez toga stiže prije `katex` i tiho pada. Brana: `tests/unit/loader-packages.test.js` (uklj. osnovicu **golih referenci preko granice paketa**).
+- **Učitavanje po ruti:** `window.SokratLoad` (`js/loader.js`) — **imenovani paketi** (`study` · `materials` · `mreza` …) stižu na SVOJ događaj. ⚠️ **Novi mod = novi unos u paketu, ne novi `<script>` u `index.html`.** Token se čita iz `src` loadera (`bump` ne dira `js/**`); redoslijed u paketu je zajamčen (`async=false`) — KaTeX auto-render bez toga stiže prije `katex` i tiho pada. Brana: `tests/unit/loader-packages.test.js` (i **gole reference preko paketa**).
 - **Service Worker:** `sw.js` (navigacija network-first + offline shell; asseti stale-while-revalidate; kill-switch `__swKill()`); `SW_VERSION` bumpa `npm run bump`.
 - **i18n:** `js/i18n.js` = HR/EN, gumb=izbornik; bez izbora: uređaj hr→hr, inače en; IT/DE beta: lijeni `js/i18n-it|de.js`, samo na izbor (ADR-050).
 - **Monitoring:** GA4 (`G-ME0V58NJ1Z`) + Sentry — oboje **consent-gated**; GA ponašanje mijenjati SAMO u `js/consent.js`. [[google-analytics-consent]]
@@ -57,8 +57,7 @@ Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-pla
 
 > **ZAŠTO neka brana postoji piše U NJEZINOJ SKRIPTI** (`scripts/<ime>.js`, zaglavlje) — ondje
 > stoji uz kod koji to provodi, pa ne može ostarjeti odvojeno od njega (ADR-027). Ovdje je samo
-> **što radi i kad se vrti**. Do 2026-08-25 su ta obrazloženja stajala i ovdje, u drugoj kopiji;
-> provjereno je da svako postoji u svojoj skripti prije nego je odavde maknuto.
+> **što radi i kad se vrti**.
 > Pouke o **testiranju** (uklj. „zeleno lokalno nije zeleno") su u `docs/workflow/TESTING.md`.
 
 **Svaki dan:** `npm run verify` (integritet catalog-a) · `npm run typecheck` (tsc bez builda) ·
@@ -71,7 +70,7 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 
 `check:lockfile` · `check:node` · `verify` · `bump:check` · css-drift · `check:tailwind` · `check:cdn` · `check:kviz` ·
 `check:palette` · `check:tokens` · `check:i18n` · `check:orphan-css` · `check:safearea` · `check:names` · `check:hover` · `check:csp` · `check:mcp-rewrite` · `check:budget` · `build:seo --check` · `check:seo` · `check:practice` · `check:contrast` ·
-`typecheck` · `validate:schema` · `export:json --check` · `check:docs` · `check:state` ·
+`typecheck` · `validate:schema` · `build:ugc-sql --check` · `build:pravila --check` · `export:json --check` · `check:docs` · `check:state` ·
 `test:unit`. Pre-push hook ga automatski vrti na `main`.
 
 | brana | što tvrdi |
@@ -93,9 +92,9 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 | `check:csp` | 0 inline `<script>` (iznimka ld+json) i 0 `on*` atributa u `*.html` + enforce header bez `unsafe-inline` za skripte |
 | `check:mcp-rewrite` | routing za `/mcp` se **izvodi** iz `vercel.json`, ne čita: imenovan host → svoj projekt, **nepoznat → ništa**. `--zivo` mjeri pravi poslužitelj (mrežno, izvan preflighta) |
 | `check:budget` | posjetiteljev put: **nijedna editorska datoteka** + **≤ 200 KB prenesenih** skripti (mjeri PRENESENE bajtove, ne disk) |
-| `build:seo` | stranice kataloga su **generirane** iz `data/catalog.js` (66). `-- --check` = drift-brana: nov predmet bez regeneracije pada (ADR-043) |
-| `check:seo` | što tražilica VIDI, nad **svih 71** stranica (korijen + podmape iz `.vercelignore`): sitemap == disk · canonical == vlastita adresa · jedan tekst · `og:image` **1200×630** · JSON-LD parsira · **nijedan `.md` u deployu**. `--write` regenerira sitemap |
-| `check:contrast` | WCAG **po temi** — 358 provjera kroz sve teme; parsira `css/tokens.css`, ne drži kopiju vrijednosti |
+| `build:seo` | stranice kataloga su **generirane** iz `data/catalog.js`. `-- --check` = drift-brana: nov predmet bez regeneracije pada (ADR-043) |
+| `check:seo` | što tražilica VIDI, nad **svim** stranicama (korijen + podmape iz `.vercelignore`): sitemap == disk · canonical == vlastita adresa · jedan tekst · `og:image` **1200×630** · JSON-LD parsira · **nijedan `.md` u deployu**. `--write` regenerira sitemap |
+| `check:contrast` | WCAG **po temi**, kroz sve teme; parsira `css/tokens.css`, ne drži kopiju vrijednosti |
 
 ### Izvan preflighta — traže mrežu ili preglednik
 
@@ -103,7 +102,7 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 |---|---|---|
 | `npm run css:diff` | izračunati stilovi u pravom Chromiumu, radno stablo vs git-referencu kroz **`git worktree`**. ⚠️ **Doseg se PREDAJE:** `CSS_DIFF_RUTE` · `CSS_DIFF_SIRINE` · `CSS_DIFF_KLIK` (mjeri stanje POSLIJE klika) · `CSS_DIFF_ALL=1`. Oblik rute se od C5b/1 **provjerava i pada**. ⚠️ **NE dvije instance usporedo.** | preglednik + port |
 | `npm run blocks:diff` | isto za **blokove gradiva** kroz `window.renderBlocks`: katalog od `learn-blocks.css` crta **2 od 44 pravila**, pa `css:diff` ondje mjeri prazno. Dokazuje POKRIVENOST pa razliku. | preglednik + worktree |
-| `npm run check:contrast:live` | kontrast kakav se STVARNO iscrta: 4 teme × **19** ruta (`te2` NEMA `exercises`/`blind-map` → imenovani zasebno, inače ih brana ne vidi). `check:contrast` čita tokene i ne zna KORISTI li ih CSS — ovo mjeri ekran; iznimke u `scripts/contrast-live-allow.json` (**prazne**) | preglednik + poslužitelj |
+| `npm run check:contrast:live` | kontrast kakav se STVARNO iscrta: sve teme × popis `ZADANO` u skripti (`te2` NEMA `exercises`/`blind-map` → imenovani zasebno, inače ih brana ne vidi). `check:contrast` čita tokene i ne zna KORISTI li ih CSS — ovo mjeri ekran; iznimke u `scripts/contrast-live-allow.json` (**prazne**) | preglednik + poslužitelj |
 | `npm run build:og` | crta `og-cover.png` **1200×630** (boje iz tokena, tekst iz i18n) | preglednik; PNG se **commita**, dimenzije mjeri `check:seo` |
 | `node scripts/perf-probe.js` | hladan PRVI posjet, mobilni profil: FCP/LCP/CLS/TBT + bajti iz **CDP-a** (`transferSize` = 0 za CDN). **`--bez=…` = protučinjenični pokus** nad živom produkcijom · `--defer` uz obavezan `--kontrola` · `--vodopad` | mreža + preglednik |
 | `node scripts/hover-probe.js` | ljepljivi hover poslije prelaska (dodir · `prelaz` miš · `mis` netaknut) | WebKit + poslužitelj |
@@ -143,9 +142,9 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 OBAVEZNO re-export**, inače CI drift-gate pada; vježbe se **ne** exportaju ·
 `npm run scaffold -- <id> "<Naziv>" <god> <sem>` · `node scripts/pdf-text.js "<pdf>"` ·
 `node scripts/seed-staging.js [id]` (STAGING-only guard) ·
+`mreza:zajednice` · `test:mreza-objava` ·
 generator predmeta: `docs/workflow/CONTENT_GENERATOR.md`.
 
-**Analiza rada:** `RAD.xlsx` se puni **automatski svaki dan 23:45** (`scripts/rad-dnevno.ps1`, Task Scheduler; commit na grani, nikad push). Ručno: `python scripts/rad-xlsx.py`.
 
 **Naše lokalne komande (gitignored):** `/next` (raspoređivač) · `/brick` (jedna cigla end-to-end) ·
 `/deploy` (siguran deploy). Agenti: `content-review` / `exercise-review` · `agent-builder`
@@ -195,7 +194,9 @@ Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-0
   Dvije tamne palete zaredom pale su na živom ekranu. Smjer izgleda je **APPLE** (Leon: *„apple
   smjer, naravno"*): grotesk svugdje (**serif nadglašen**), praznina, tipografija nosi, monokrom
   + jedan akcent. Spec §7.3–7.8.
-- **Traka nosi TOČNO DVA odredišta: vlastito gradivo i profil** (F2/0 — **okreće T2**, Leon: *„gore treba biti profil i UGC"*). Ulaz je u TRAJNOM KROMU, na svakoj stranici; **drugi ulaz u istu traku vraća kvar koji je K2b uklonio**, zato brana traži točno jedan.
+- **Traka nosi TOČNO TRI odredišta: vlastito gradivo, zajednice (**ADR-052**) i profil** — u trajnom
+  kromu, na svakoj stranici (osim `#/skola`); **drugi ulaz u istu traku vraća kvar koji je K2b uklonio**
+  (brana `materials-entry.spec`).
 - **Broj predmeta se NIKAD ne piše rukom.** Jedini ručno pisan je statični fallback u
   `index.html` i njega čuva `npm run verify`; landing je taj razred greške već imao **na
   produkciji** (pisao 17 kad ih je bilo 22).
@@ -237,7 +238,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 ### Stalno — vrijedi neovisno o fazi
 
 - **🎨 Funkcija prije vizuala** (Leon: *„sve mora savršeno raditi prije nego ga uredimo"*) —
-  zato je frontend zadnji, i zato smo tek sad u njemu. [[frontend-last-function-first]]
+  zato je frontend bio zadnji. [[frontend-last-function-first]]
 - **⚠️ Osobni graditelj = ZASEBAN OTOK (ADR-024):** javni katalog · studentski vrući put ·
   `publish_document` = **NEDIRNUTI**. `anon` nema ništa, `authenticated` ima **samo SELECT**,
   **svaki upis ide kroz `SECURITY DEFINER` RPC s owner-checkom** (`owner_id = auth.uid()`).
@@ -257,7 +258,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 - **PAUZIRANO za nas:** 3. godina · novi EN sadržaj (ADR-018: student uploada PODATKE, nikad KOD).
 - **Min. lozinka 8 (server-side) + leaked-password** vrijede dok je Pro (odluka 2026-09-01:
   ostaje); klijentski dvojnik (D4, `js/auth.js`) svejedno stoji.
-  ⚠️ **NE „popravljaj" `js/auth.js:343`** — tvrdnja o `WeakPasswordError` je **oborena**: u
+  ⚠️ **NE „popravljaj" slabu lozinku u `js/auth.js`** — tvrdnja o `WeakPasswordError` je **oborena**: u
   zakucanom `supabase-js@2.110.8` slaba lozinka dolazi kao `data.weakPassword` uz `error: null`.
 - **Sitni dug (ne blokira):** siročad u Storageu · mail (18.09.) ·
   `set_updated_at` ima promjenjiv `search_path` (jedini nenamjeran WARN). ⚠️ **`is_admin()` se NE smije
@@ -277,8 +278,8 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 - **052 · 047** mreža za učenje: objavljuje se gradivo, čovjek a ne AI · gost čita.
 - **046** kod AGPL-3.0; gradivo, mediji, marka NE (`NOTICE`).
 - **045** VIDEO: usporedo s HotelixSimom · videi iz gradiva u feedu · scenarij = podatak · pilot pa mjerenje · bez lažnih profila.
-- **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`, 66 stranica), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
-- **040** novi smjer (03.10.): glavni projekt je HotelixSim; Sokrat se dovršava po ZAVRSNICI pa održavanje · dijeljenje linkom obara 025 · brane 031 sužene (uži MCP) · 035/036 zamrznuti · novi znak, ime ostaje.
+- **043** katalog ima PRAVE adrese kroz **generirani statični HTML** (`build:seo`), ne kroz seobu routera · stranica nosi jezik svog programa, pa hreflang ne treba · `.vercelignore`: repo se više ne poslužuje javno.
+- **040** (03.10.) HotelixSim je zaseban repo; „Sokrat ide u održavanje" NE vrijedi (045, 052) · dijeljenje linkom obara 025 · brane 031 sužene (uži MCP) · 035/036 zamrznuti · novi znak, ime ostaje.
 - **039** materijal od AI-ja ide na policu SAM i cijel (`predaj_nacrt`, jedna transakcija), bez ekrana za pregled · izmjena postojećeg samo na korisnikovu riječ, uz provjeru verzije (sukob = odbij, ne prepiši).
 - **038** MCP: nacrt u `node_drafts`, AI nikad u žive tablice · adresa `www.sokratstudy.com/mcp` · DCR uz popis hostova · **sigurnost u bazi** (token s `client_id` = zabrana po defaultu, nov RPC zatvoren dok se ne otvori), **kvaliteta u poslužitelju**.
 - **037** pravne stranice nose oba jezika u stranici; `boot.js` bira prije crtanja.
@@ -306,7 +307,7 @@ Od 2026-08-07 je `docs/` složen **po ulozi dokumenta**, ne po temi. Ne traži f
 | `docs/product/` | **ŠTO** gradimo — definicija + kriteriji prihvaćanja (PRD · VISION · MONETIZATION) |
 | `docs/architecture/` | **KAKO** je građeno (ARCHITECTURE · BACKEND · CATALOG_ARCHITECTURE · CONTENT_SCHEMA · EXERCISES_ENGINE) |
 | `docs/plan/` | **ŠTO SADA** — **najviše JEDAN** aktivni spec + ROADMAP |
-| `docs/workflow/` | **KAKO RADIMO** (TESTING · TEAM · CONTENT_GUIDE/INTAKE/GENERATOR) |
+| `docs/workflow/` | **KAKO RADIMO** (TESTING · USPOREDNO · MCP_TESTING · CONTENT_GUIDE/INTAKE/GENERATOR) |
 | `docs/records/` | **POVIJEST** (HISTORY · CHANGELOG · PROGRESS · DECISIONS · BUGS · BACKLOG) — **nikad izvor istine** |
 | `docs/subjects/` · `docs/archive/` · `docs/ideas/` · `docs/sokrat-ai/` | predmeti · ispunjeni planovi (referenca) · **ideje koje nisu projekt** · zaseban projekt |
 

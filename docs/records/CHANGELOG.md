@@ -5,6 +5,25 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **👥 MREŽA M2 › zajednice predmeta (grana `feat/mreza-m2-sve`, [ADR-052](DECISIONS.md); baza je SAMO na STAGINGU, ništa na produkciji)** —
+  vlasnik materijala ga objavi u zajednicu predmeta (snimka, slike kao javna kopija, pregled i potvrda autorstva; s police i iz Studija), objavi novu
+  verziju ili povuče. Gost i prijavljeni čitaju i uče iz tuđe snimke u četiri načina; treće odredište u traci i poveznica sa stranice predmeta.
+  Prijava objave, red za administratora (ukloni s obrazloženjem, ostavi, zabrana objavljivanja), uklanjanje i neprijavljene objave s njezine stranice.
+  Pravila zajednice, uvjeti i privatnost (HR+EN). U javnoj snimci vanjske poveznice su tekst, a video se ne prikazuje (umjesto njega redak teksta).
+
+- **👍 MREŽA M3 › korisnost i polica (grana `feat/mreza-m2-sve`, [ADR-052](DECISIONS.md); baza je SAMO na STAGINGU, ništa na produkciji)** — objava se
+  označi korisnom, a zajednica se slaže po „Najbolje" ili „Najnovije" i pretražuje. „Spremi na policu" pravi privatnu kopiju sa svojim slikama; ona se
+  uređuje, ne može se ponovno objaviti i ostaje i kad objave više nema. Javni profil autora isključen je dok ga vlasnik ne uključi. Uvjeti i
+  privatnost (HR+EN) to opisuju.
+
+- **💬 MREŽA M4 › pitanja i odgovori (grana `feat/mreza-m2-sve`, [ADR-052](DECISIONS.md); baza je SAMO na STAGINGU, ništa na produkciji)** — komentari
+  uz objavu i rasprave u zajednici predmeta (pitanje, savjet, rok), odgovori u dvije razine, prihvaćen odgovor, „Bez odgovora" i „Moje rasprave" s
+  razlogom uklanjanja. Prijava rasprave i komentara, a administrator uz prijavljene objave vidi i prijavljeni tekst. Gost čita, a piše samo prijavljen
+  s korisničkim imenom.
+
+- **🙈 IGRA › Lige privremeno skrivene (grana `feat/mreza-m2-sve`, 24.12.)** — nema poveznice „Lige", a stare adrese i pozivnice s kodom vode na izbor
+  predmeta; dvoboji, ljestvice i baza ostaju. Vraća ih prekidač `LIGE_UKLJUCENE` u `js/igra.js`.
+
 - **📝 RELOAD NE „GUBI" NACRT u Studiju (grana `fix/nacrt-reload`, 20.12., issue #33)** — osobni materijal s neobjavljenim nacrtom nakon reloada se otvara
   ravno u uređivanju (chip `dirty`, kartica vidljiva, toast `admin.draftRestored`), bez klika na „Uredi". Novi `SokratDraft.peek` samo čita autosave (ne briše);
   `studioBridge.hasNodeDraft` ga zove iz `loadNode`. Bez nacrta (ili kad se otisak baze razlikuje) ostaje read-only pregled. Katalog i `publish_document` nedirnuti.

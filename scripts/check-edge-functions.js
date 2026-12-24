@@ -53,7 +53,16 @@ const MUST_BE_GONE = [
  * u repozitoriju) pada kao i svaki drugi popis pisan rukom.
  */
 // K/10 (17.11.): `mcp` je izašao s popisa — brava, nacrt i token-guard su na produkciji.
-const JOS_NE_NA_PRODUKCIJI = {};
+const JOS_NE_NA_PRODUKCIJI = {
+  'objava-slike': {
+    why: 'MREŽA M2: kopira slike u javni `post-images`; na produkciju tek s `m2-objave.sql` i klijentom, uz Leonov OK',
+    gdje: 'mjeri se: CHECK_FUNCTIONS_URL=https://czljmvigkgiajzjxtndq.supabase.co npm run check:functions',
+  },
+  'spremi-objavu': {
+    why: 'MREŽA M3: kopira snimku objave (sa slikama) na spremačevu policu; na produkciju tek s `m3-korisnost.sql` i klijentom, uz Leonov OK',
+    gdje: 'mjeri se: CHECK_FUNCTIONS_URL=https://czljmvigkgiajzjxtndq.supabase.co npm run check:functions',
+  },
+};
 
 /**
  * Funkcije koje NAMJERNO rade bez prijave, i što njihov odgovor bez ključa mora biti.

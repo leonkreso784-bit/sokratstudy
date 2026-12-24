@@ -12,6 +12,7 @@
 // ⚠️ SVAKI `/rest/v1/rpc/game_` na pravom poslužitelju je BLOKIRAN (inače gost piše u PRODUKCIJU). Igra tada pada
 // na lokalnu vježbu (`izazov: 0`). Slučajevi s „izazovom" i gostom traže server → LAŽNI Supabase (kao igra-napredak.spec).
 const { test, expect } = require('@playwright/test');
+const { LIGE_UKLJUCENE, RAZLOG: LIGE_RAZLOG } = require('./helpers/lige');
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -427,6 +428,7 @@ async function bezOsobnog(page) {
 const imena = async (page) => (await igraDogadaji(page)).map((e) => e.ime);
 
 test('lige: osnivanje i ulazak kodom šalju po 1 događaj (samo predmet); privatnost', async ({ page }, testInfo) => {
+  test.skip(!LIGE_UKLJUCENE, LIGE_RAZLOG);
   test.skip(testInfo.project.name !== 'iPhone-15Pro-393', 'sučelje se ispituje jednom');
   await laziSocijalno(page);
   await hladno(page, '#/igra/lige', '.igra-lige');
@@ -454,6 +456,7 @@ test('lige: osnivanje i ulazak kodom šalju po 1 događaj (samo predmet); privat
 
 for (const razlog of ['nema', 'izbacen', 'puna', 'tvoja_granica', 'nepoznat']) {
   test('lige: neuspjeh ulaska (' + razlog + ') šalje igra_liga_ulaz_neuspjeh{razlog}, ne igra_liga_ulaz', async ({ page }, testInfo) => {
+    test.skip(!LIGE_UKLJUCENE, LIGE_RAZLOG);
     test.skip(testInfo.project.name !== 'iPhone-15Pro-393', 'sučelje se ispituje jednom');
     await laziSocijalno(page, { join: { ok: false, razlog } });
     await hladno(page, '#/igra/liga/' + KOD, 'button.igra-liga-pridruzi');
@@ -466,6 +469,7 @@ for (const razlog of ['nema', 'izbacen', 'puna', 'tvoja_granica', 'nepoznat']) {
 }
 
 test('lige: izlazak i izbacivanje člana — po 1 događaj tek poslije potvrde', async ({ page }, testInfo) => {
+  test.skip(!LIGE_UKLJUCENE, LIGE_RAZLOG);
   test.skip(testInfo.project.name !== 'iPhone-15Pro-393', 'sučelje se ispituje jednom');
   await laziSocijalno(page, { lige: [{ liga: LID, kod: KOD, predmet: SID, vlasnik: true, clanova: 2 }] });
   await hladno(page, '#/igra/liga/' + KOD, 'button.igra-liga-izbaci');
@@ -514,8 +518,9 @@ test('dvoboj: nesudionik — otvoren{nesudionik} 1×, prihvaćen 1× (dvoklik), 
   // popstate + hashchange na istoj adresi (poznati dug) i povratak na istu adresu: i dalje 1
   await page.evaluate(() => { window.dispatchEvent(new PopStateEvent('popstate')); window.dispatchEvent(new HashChangeEvent('hashchange')); });
   await page.waitForTimeout(800);
-  await page.evaluate(() => { location.hash = '#/igra/lige'; });
-  await expect(page.locator('.igra-lige')).toBeVisible({ timeout: 20000 });
+  // drugi ekran igre pa povratak; dok su Lige skrivene (tests/helpers/lige.js) to je izbor predmeta
+  await page.evaluate((h) => { location.hash = h; }, LIGE_UKLJUCENE ? '#/igra/lige' : '#/igra');
+  await expect(page.locator(LIGE_UKLJUCENE ? '.igra-lige' : '#igraRoot .igra-fakultet').first()).toBeVisible({ timeout: 20000 });
   await page.evaluate((h) => { location.hash = h; }, '#/igra/dvoboj/' + DID);
   await expect(page.locator('button.igra-dvoboj-prihvati')).toBeVisible({ timeout: 20000 });
   expect(await broj(page, 'igra_dvoboj_otvoren'), 'jednom po dvoboju').toHaveLength(1);
@@ -549,9 +554,11 @@ test('lige i dvoboji: bez pristanka ne šalju ništa; neispravna adresa dvoboja 
   test.skip(testInfo.project.name !== 'iPhone-15Pro-393', 'sučelje se ispituje jednom');
   await laziSocijalno(page, { view: pogledDvoboja(), join: { ok: true, liga: LID, kod: KOD, predmet: SID } });
   await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) { /* ništa */ } });
-  await hladno(page, '#/igra/liga/' + KOD, 'button.igra-liga-pridruzi');
-  await page.locator('button.igra-liga-pridruzi').click();
-  await expect(page.locator('.igra-liga-ljestvica')).toBeVisible({ timeout: 20000 });
+  if (LIGE_UKLJUCENE) {   // dio o ligama preskače se dok su skrivene (tests/helpers/lige.js); dvoboj ostaje
+    await hladno(page, '#/igra/liga/' + KOD, 'button.igra-liga-pridruzi');
+    await page.locator('button.igra-liga-pridruzi').click();
+    await expect(page.locator('.igra-liga-ljestvica')).toBeVisible({ timeout: 20000 });
+  }
   await hladno(page, '#/igra/dvoboj/' + DID, 'button.igra-dvoboj-prihvati');
   expect(await page.evaluate(() => window.__ga.some((a) => a[0] === 'consent')), 'bilježnica živa').toBe(true);
   expect(await igraDogadaji(page)).toEqual([]);

@@ -688,6 +688,8 @@ function renderProfilePage() {
         '  </div>' +
 
         mailCardHtml(user) +
+        // MREŽA M3: vidljivost javnog profila — sadržaj puni `js/mreza-vidljivost.js`.
+        '  <div class="profile-card" id="profileVidljivost" hidden></div>' +
         aiCardHtml() +
 
         // Admin (F4) — renderira se skriveno; SokratAdmin.refresh() ga otkrije samo adminu.
@@ -750,6 +752,7 @@ function renderProfilePage() {
     fillShelf(user.id);
     fillIgraNiz();
     fillAiGrants();
+    if (window.SokratVidljivost) window.SokratVidljivost.mount(document.getElementById('profileVidljivost'), user.id);
     // Zid se crta asinkrono i ponovno pri svakom crtežu profila → JEDAN delegat na `#profileContent`
     // (on sam preživi `innerHTML`). „Svi materijali" i prazna pločica idu kroz globalni
     // `[data-goto-materials]` (navigation.js).

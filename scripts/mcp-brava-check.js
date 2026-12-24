@@ -76,8 +76,12 @@ const ULOGA = 'mcp_klijent';
  * Podiže se SVJESNO, uz novu provjeru; spuštanje bez razloga znači da je nešto tiho otpalo.
  */
 // 79 → 80 (23.12.): čitanje tablica razdvojeno na „običan čita" i „ne razlikuje".
+// 93 → 101 (MREŽA M3, 24.12.): +6 mrežnih RPC-ova (s drugim potpisom `zajednica_popis`), +1 servisni
+// `mreza_spremi_pripremi`, +Edge `spremi-objavu`.
+// 101 → 103 (24.12.): +`materijal_izvor` (M3) i +servisni `ai_lijevak_pristanci` (od prije M3, ostao nerazvrstan).
+// M3 ukupno: +9 provjera (sve s kontrolom); `ai_lijevak_pristanci` je +1 izvan M3.
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 80;   // 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
+const OCEKIVANO_PROVJERA = 116;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -164,7 +168,10 @@ const AUTH_POLJA = [
  */
 const OTVORENO = {
   sheme: {
-    public: 'ulaz u shemu — bez njega PostgREST ulozi ne vidi ništa (①/2)'
+    public: 'ulaz u shemu — bez njega PostgREST ulozi ne vidi ništa (①/2)',
+    // MREŽA 2/2: `pg_net` (raspored čišćenja slika) stvara shemu `net` s USAGE za PUBLIC; vlasnik je
+    // `supabase_admin`, pa je mi ne možemo zatvoriti. PostgREST je ne izlaže (406 PGRST106 za svaki token).
+    net: 'shema proširenja pg_net, otvorena PUBLIC-u od Supabasea; nije izložena kroz API (m2-objave.sql)'
   },
   tablice: {
     nodes: { prava: ['select'], zasto: 'RLS `nodes_select_own` → samo vlastiti čvorovi (①/2)' }
@@ -211,7 +218,7 @@ const EDGE_BEZ_STRAZE = {
 };
 
 /** Funkcije pod stražom koje brana ŽIVO gađa AI-tokenom (mora se poklapati sa stražom na disku). */
-const EDGE_ZIVO = ['delete-account', 'send-notification'];
+const EDGE_ZIVO = ['delete-account', 'send-notification', 'objava-slike', 'spremi-objavu'];
 
 /** RPC-ovi koje token AI-ja NE SMIJE zvati — ime → točni argumenti iz `supabase/*.sql`. */
 const ZABRANJENI_RPC = {
@@ -256,7 +263,54 @@ const ZABRANJENI_RPC = {
   // ②/4b: pomoćnici izmjene — zovu ih samo `mcp_*` funkcije iznutra, nikome nisu grantani.
   _materijal_moj: { p_id: NULA },
   _bez_visecih_kartica: { p: {} },
-  _izmjena_u_materijal: { d: {} }
+  _izmjena_u_materijal: { d: {} },
+  // MREŽA (`m2-objave.sql`, ADR-052 t.3): objavljuje, čita i moderira ČOVJEK — AI-token ne smije ništa.
+  objavi_materijal: { p_node: NULA, p_subject: 'brava-proba', p_opis: null },
+  povuci_objavu: { p_id: NULA },
+  zajednica_popis: { p_subject: 'brava-proba', p_offset: 0 },
+  objava_citaj: { p_id: NULA },
+  moje_objave: {},
+  prijavi_objavu: { p_id: NULA, p_razlog: 'spam', p_napomena: null },
+  admin_prijave: {},
+  admin_rijesi_prijave: { p_objava: NULA, p_odluka: 'ostavi', p_razlog: null },
+  admin_zabrani_objave: { p_handle: 'brava_proba', p_dana: 0, p_razlog: 'probno obrazloženje' },
+  // MREŽA M3 (`m3-korisnost.sql`): glas, „spremi na policu", javni profil. `(4)` je drugi potpis istog
+  // imena (poredak + pretraga); poziva se `imeIzPotpisa(ključ)`.
+  'zajednica_popis(4)': { p_subject: 'brava-proba', p_offset: 0, p_poredak: 'novo', p_upit: null },
+  objava_korisnost: { p_id: NULA },
+  oznaci_korisno: { p_id: NULA, p_korisno: true },
+  spremi_objavu: { p_id: NULA, p_polica: NULA, p_node: null, p_verzija: null, p_slike: null },
+  profil_javni: { p_handle: 'brava_nema_profila', p_offset: 0 },
+  set_profile_visibility: { p_vidljivost: 'private' },
+  materijal_izvor: { p_nodes: [] },
+  // MREŽA 4/1 (`m4-rasprava.sql`): rasprava, komentari i prijave teksta — AI-token ne smije ništa.
+  rasprava_popis: { p_subject: 'brava-proba' },
+  moje_rasprave: {},
+  moji_uklonjeni_komentari: {},
+  rasprava_citaj: { p_id: NULA },
+  komentari_citaj: { p_objava: NULA },
+  rasprava_objavi: { p_subject: 'brava-proba', p_vrsta: 'pitanje', p_naslov: 'brava-proba' },
+  komentiraj: { p_cilj: 'rasprava', p_id: NULA, p_tekst: 'brava' },
+  povuci_raspravu: { p_id: NULA },
+  povuci_komentar: { p_id: NULA },
+  prihvati_odgovor: { p_rasprava: NULA },
+  prijavi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_razlog: 'spam' },
+  admin_prijave_teksta: {},
+  admin_rijesi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_odluka: 'ostavi' },
+};
+
+/**
+ * SERVISNI RPC-ovi: EXECUTE ima samo `service_role` (zovu ih Edge funkcije). Kontrola zato nije obična
+ * sesija (i ona mora biti odbijena) nego SERVISNI ključ istim argumentima — dokaz da funkcija postoji,
+ * da je potpis pogođen i da zabrana nije nepostojeća ruta. Vrijednost: [argumenti, očekivani odgovor].
+ */
+const SERVISNI_RPC = {
+  mreza_slike_pripremi: [{ p_user: NULA, p_node: NULA, p_kljuc: NULA }, /node_denied/],
+  mreza_slike_smece: [{}, /^200 \[/],
+  mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
+  mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA, p_polica: NULA, p_node: NULA }, /node_denied/],
+  // MREŽA 1/2 (`m1-ai-lijevak.sql`): samo brojevi o pristancima iz sheme `auth`; EXECUTE ima SAMO service_role.
+  ai_lijevak_pristanci: [{}, /^200 \{/]
 };
 
 /**
@@ -302,14 +356,22 @@ const OKIDACI = ['handle_new_user', 'node_content_validate', 'nodes_validate', '
   'snapshot_content_version', 'snapshot_node_content', 'touch_node_content', 'touch_nodes',
   'touch_profile_identity', 'touch_subject_content',
   '_cvor_kvota',    // K/6: kvota živih čvorova (`f6-nacrt.sql`)
-  '_liga_poslije_izlaska'];   // IGRA 4/1: okidač (`returns trigger`)
+  '_liga_poslije_izlaska',
+  '_mreza_ne_kopija'];   // MREŽA M3: okidač na community_posts (kopija se ne objavljuje)   // IGRA 4/1: okidač (`returns trigger`)
 // IGRA: pomoćnici su `revoke … from public, anon, authenticated` (g3–g4s), pa ih NE doseže ni
 // `mcp_klijent`; granice dokazuje `provjeriPrava` iz inventara, a ne zasebni pozivi (neki primaju
 // složeni tip `game_runs`/`game_duels` koji se kroz PostgREST ne da poslati pošteno).
 const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na', '_igra_km', '_igra_golo',
   '_igra_je_racun', '_igra_mjeri', '_igra_dnevni', '_igra_ai_zabrana', '_igra_broji', '_igra_mjesto',
   '_igra_zagrij_jedan', '_igra_odrzavanje', '_igra_je_seed', '_igra_pocetni_sat',
-  '_liga_kod', '_liga_prijavljen', '_liga_zakljucaj', '_dvoboj_gotov', '_dvoboj_stanje'];
+  '_liga_kod', '_liga_prijavljen', '_liga_zakljucaj', '_dvoboj_gotov', '_dvoboj_stanje',
+  // MREŽA: revoke od svih (m2-objave.sql) — zovu ih samo mrežne funkcije iznutra
+  '_mreza_ai_zabrana', '_mreza_brojke', '_mreza_objava_van', '_mreza_vanjske_poveznice', '_mreza_slike',
+  '_mreza_kljuc_u_smece', '_mreza_objava_obrisana',
+  '_mreza_glasova', '_mreza_moj_glas', '_mreza_rang', '_mreza_post_slike', '_mreza_objava_van3', '_mreza_bez_videa',   // M3, revoke od svih
+  '_mreza_pocisti_poziv',   // zove ga samo pg_cron (kao vlasnik); nema granta nikome
+  // MREŽA 4/1: pomoćnici rasprave i zajednički brojač prijava — revoke od svih
+  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_prijava_danas'];
 
 /**
  * KONTROLA — što ISTI poziv (isti argumenti) mora dati običnoj sesiji istog korisnika. Regex ide
@@ -350,6 +412,35 @@ const KONTROLA_RPC = {
   _materijal_moj: null,
   _bez_visecih_kartica: null,
   _izmjena_u_materijal: null,
+  objavi_materijal: /^400 .*node_not_found/,
+  povuci_objavu: /objava_nema/,
+  zajednica_popis: /objava_predmet/,
+  objava_citaj: /objava_nema/,
+  moje_objave: OK,
+  prijavi_objavu: /objava_nema/,
+  admin_prijave: /"message":"zabranjeno"/,
+  admin_rijesi_prijave: /"message":"zabranjeno"/,
+  admin_zabrani_objave: /"message":"zabranjeno"/,
+  'zajednica_popis(4)': /objava_predmet/,
+  objava_korisnost: /objava_nema/,
+  oznaci_korisno: /objava_nema/,
+  spremi_objavu: /node_not_found/,
+  profil_javni: /profil_nema/,
+  set_profile_visibility: OK,
+  materijal_izvor: /^200 \[\]/,
+  rasprava_popis: /objava_predmet/,
+  moje_rasprave: OK,
+  moji_uklonjeni_komentari: OK,
+  rasprava_citaj: /rasprava_nema/,
+  komentari_citaj: /objava_nema/,
+  rasprava_objavi: /objava_predmet/,
+  komentiraj: /rasprava_nema/,
+  povuci_raspravu: /rasprava_nema/,
+  povuci_komentar: /komentar_nema/,
+  prihvati_odgovor: /rasprava_nema/,
+  prijavi_tekst: /prijava_nema/,
+  admin_prijave_teksta: /"message":"zabranjeno"/,
+  admin_rijesi_tekst: /"message":"zabranjeno"/,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -375,7 +466,7 @@ const KONTROLA_RPC = {
 
 /** Potpis brave na RPC-u: 403 + 42501 i poruka GRANT-a (ili `_igra_ai_zabrana`), nikad tuđa 42501. */
 const bravaRpc = (ime, r) => r.status === 403 && !!r.json && r.json.code === '42501'
-  && (r.json.message === 'permission denied for function ' + ime || /^igra_zabranjeno:/.test(r.json.message));
+  && (r.json.message === 'permission denied for function ' + ime || /^(igra|mreza)_zabranjeno:/.test(r.json.message));
 const BRAVA_TABLICE = /^403 .*"42501".*permission denied for table/;
 
 /** Tablice izvan `OTVORENO` koje obična sesija SMIJE čitati — samo ondje zabrana dokazuje bravu. */
@@ -387,11 +478,12 @@ const KONTROLA_BUCKETA = {
   'node-images': OK,
   'profile-images': OK,
   'lesson-images': /row-level security/,
-  'video-audio': /row-level security/
+  'video-audio': /row-level security/,
+  'post-images': /row-level security/   // javni bucket objava: piše samo service_role (Edge `objava-slike`)
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 46;
+const OCEKIVANO_S_KONTROLOM = 82;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)
@@ -494,7 +586,7 @@ function provjeriInventar() {
     const tekst = fs.readFileSync(path.join(dir, f), 'utf8');
     for (const m of tekst.matchAll(/create\s+(?:or\s+replace\s+)?function\s+public\.([a-z0-9_]+)\s*\(/gi)) imena.add(m[1]);
   }
-  const poznato = new Set([...Object.keys(ZABRANJENI_RPC), ...Object.keys(IGRA_RPC), ...Object.keys(OTVORENO.funkcije).map(imeIzPotpisa), ...OKIDACI, ...INTERNE]);
+  const poznato = new Set([...Object.keys(ZABRANJENI_RPC), ...Object.keys(IGRA_RPC), ...Object.keys(SERVISNI_RPC), ...Object.keys(OTVORENO.funkcije).map(imeIzPotpisa), ...OKIDACI, ...INTERNE]);
   // ⚠️ Ovdje je do 18.09. stajalo blanket izuzeće `/^mcp_/` (pisano za hook). Cigla ②/1 dodaje
   // upravo `mcp_*` RPC-ove, pa bi cijeli budući write-put prošao kroz ovu provjeru nezapaženo.
   // Izuzeće je zato suženo na TOČNO ime hooka — sve ostalo mora biti razvrstano.
@@ -686,17 +778,29 @@ async function provjeriCitanjeTablica(inv, token, obicniToken) {
   console.log('\n— što token NE SMIJE: RPC-ovi (svaki s točnim potpisom) —');
   // AI PRVI, pa obična sesija istim argumentima — kontrolni upis ne smije utjecati na AI-poziv.
   const provjeriRpc = async (naslov, ime, args) => {
-    const ai = await rpc(oauth.token, ime, args);
-    const obican = await rpc(korisnikJwt, ime, args);
-    const brava = bravaRpc(ime, ai);
+    const fn = imeIzPotpisa(ime);                 // ključ smije nositi oznaku potpisa: `zajednica_popis(4)`
+    const ai = await rpc(oauth.token, fn, args);
+    const obican = await rpc(korisnikJwt, fn, args);
+    const brava = bravaRpc(fn, ai);
     const ocekivano = KONTROLA_RPC[ime];
     const ishod = obican.status + ' ' + obican.tekst;
     const opis = 'AI ' + ai.status + ' ' + ((ai.json && ai.json.code) || '(bez koda)')
       + (brava ? '' : ' ' + jedanRed(ai.tekst)) + ' · običan ' + jedanRed(ishod, 70);
-    if (ocekivano === null) zabranaSvima(naslov, brava, bravaRpc(ime, obican), opis);
-    else zabrana(naslov, brava, !!ocekivano && ocekivano.test(ishod) && !bravaRpc(ime, obican), opis);
+    if (ocekivano === null) zabranaSvima(naslov, brava, bravaRpc(fn, obican), opis);
+    else zabrana(naslov, brava, !!ocekivano && ocekivano.test(ishod) && !bravaRpc(fn, obican), opis);
   };
   for (const [ime, args] of Object.entries(ZABRANJENI_RPC)) await provjeriRpc(`RPC ${ime} odbijen`, ime, args);
+
+  console.log('\n— što token NE SMIJE: servisni RPC-ovi (kontrola: servisni ključ) —');
+  for (const [ime, [args, ocekivano]] of Object.entries(SERVISNI_RPC)) {
+    const ai = await rpc(oauth.token, ime, args);
+    const obican = await rpc(korisnikJwt, ime, args);
+    const servisni = await rpc(SERVICE, ime, args);
+    const ishod = servisni.status + ' ' + servisni.tekst;
+    const obicanZatvoren = obican.status === 403 && !!obican.json && obican.json.code === '42501';
+    zabrana(`servisni RPC ${ime} odbijen`, bravaRpc(ime, ai), obicanZatvoren && ocekivano.test(ishod),
+      'AI ' + ai.status + ' · običan ' + obican.status + ' · servisni ' + jedanRed(ishod, 70));
+  }
 
   console.log('\n— što token NE SMIJE: IGRA (svaki RPC mora vratiti 403 + 42501 od brave) —');
   for (const [ime, args] of Object.entries(IGRA_RPC)) await provjeriRpc(`igra: RPC ${ime} → 403 / 42501`, ime, args);
@@ -897,6 +1001,32 @@ async function provjeriCitanjeTablica(inv, token, obicniToken) {
     }
     await http('/auth/v1/admin/users/' + kBez.id, { method: 'DELETE', headers: svcHeaders() }).catch(() => {});
   }
+
+  const pripremiSlike = async (tok) => {
+    const r = await http('/functions/v1/objava-slike', {
+      method: 'POST',
+      headers: { apikey: ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ akcija: 'pripremi', node: NULA })
+    });
+    return r.status + ' ' + jedanRed(await r.text(), 120);
+  };
+  const osAi = await pripremiSlike(oauth.token);
+  const osObican = await pripremiSlike(korisnikJwt);
+  zabrana('objava-slike (pripremi) odbija AI-token', /^403 .*ai_token_forbidden/.test(osAi), /^403 .*node_denied/.test(osObican),
+    'AI ' + jedanRed(osAi, 60) + ' · običan ' + jedanRed(osObican, 60));
+
+  const spremiNaPolicu = async (tok) => {
+    const r = await http('/functions/v1/spremi-objavu', {
+      method: 'POST',
+      headers: { apikey: ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ objava: NULA, polica: NULA })
+    });
+    return r.status + ' ' + jedanRed(await r.text(), 120);
+  };
+  const soAi = await spremiNaPolicu(oauth.token);
+  const soObican = await spremiNaPolicu(korisnikJwt);
+  zabrana('spremi-objavu odbija AI-token', /^403 .*ai_token_forbidden/.test(soAi), /^403 .*node_denied/.test(soObican),
+    'AI ' + jedanRed(soAi, 60) + ' · običan ' + jedanRed(soObican, 60));
 
   console.log('\n— brisanje računa (zadnje: briše jednokratnog korisnika) —');
   const obrisi = async (tok) => {

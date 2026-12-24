@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="Terms of Use — Sokrat Study">
     <meta name="twitter:description" content="Terms of Use for Sokrat Study — accounts, your own material, sharing and publishing, and acceptable use.">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261223020606">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261224160850">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261223020606">
-    <link rel="stylesheet" href="css/legal.css?v=20261223020606">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261224160850">
+    <link rel="stylesheet" href="css/legal.css?v=20261224160850">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261223020606">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261223020606">
+    <link rel="stylesheet" href="css/consent.css?v=20261224160850">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261224160850">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261223020606" defer></script>
-    <script src="js/consent.js?v=20261223020606" defer></script>
+    <script src="js/i18n.js?v=20261224160850" defer></script>
+    <script src="js/consent.js?v=20261224160850" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261223020606" defer></script>
+    <script src="js/no-zoom.js?v=20261224160850" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261223020606"></script>
+<script src="js/boot.js?v=20261224160850"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261223020606" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261224160850" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -60,7 +60,7 @@
              Blokovi moraju imati ISTI oblik (naslovi · odlomci · stavke · poveznice) — `npm run check:i18n`. -->
         <div class="jezik" lang="en">
             <h1>Terms of Use</h1>
-            <p class="legal-updated">Last updated: 16 September 2026</p>
+            <p class="legal-updated">Last updated: 24 December 2026 (saved copies of published material)</p>
 
             <p>Welcome to Sokrat Study (<a href="https://www.sokratstudy.com">www.sokratstudy.com</a>),
             operated by <strong>Leon Kreso</strong> (Croatia). By using the platform you agree to these terms. How we
@@ -110,16 +110,21 @@
             rules apply:</p>
             <ul>
                 <li><strong>You decide.</strong> Nothing is shared or published unless you do it, and you can stop
-                    sharing or withdraw published material at any time — after that, other people can no longer open or
-                    study from it. Anyone who has a sharing link can open that material, so share links only with people
-                    you choose.</li>
+                    sharing or withdraw published material at any time. After that, other people can no longer open the
+                    shared or published version. Anyone who has a sharing link can open that material, so share links
+                    only with people you choose.</li>
+                <li><strong>Saved copies stay.</strong> While your material is published in a subject community, other
+                    users can save a private copy of it to their own shelves. Those copies stay with them and they can
+                    keep studying from them, even if you withdraw the publication, we remove it or you delete your
+                    account. Your username is then no longer shown with the copy.</li>
                 <li><strong>Sharing and publishing are free.</strong> We do not charge for them.</li>
                 <li><strong>What others may do.</strong> By sharing or publishing, you allow Sokrat Study and the people
                     you share it with (or, if published, all users) to open, find and study from your material on the
-                    platform, for as long as it stays shared or published. They may not copy it out of Sokrat Study,
-                    republish it or sell it.</li>
+                    platform, for as long as it stays shared or published, and to keep and edit a copy they saved while
+                    it was published, for their own study. They may not copy it out of Sokrat Study, republish it or
+                    sell it.</li>
                 <li><strong>Your name goes with it.</strong> Shared and published material is shown with your display
-                    name or username.</li>
+                    name or username. In subject communities it is shown under your username.</li>
                 <li><strong>Share and publish only what you have the right to.</strong> That means your own work, or
                     material you have permission to share. Do not share or publish your lecturers' slides, textbook
                     pages, other students' notes or exam papers without permission, and do not share or publish anything
@@ -128,13 +133,16 @@
                 <li><strong>We may remove it.</strong> We may remove shared or published material, or take away the
                     ability to share and publish, if it breaks these terms or the law, or if someone rightly reports that
                     it infringes their rights.</li>
+                <li><strong>Subject communities.</strong> Publishing there, reporting, removal and withdrawal are
+                    described in the <a href="pravila-zajednice.html">Community Rules</a>, which are part of these
+                    terms.</li>
             </ul>
 
             <h2>6. Reporting a problem with content</h2>
             <p>If you believe something on Sokrat Study is illegal or infringes your rights (for example, your
             copyright), write to <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>: tell us what it is,
             where it is, and why. We will look into it, remove it where needed, and tell the person who shared or
-            published it why.</p>
+            published it why. A publication in a subject community can also be reported in the app.</p>
 
             <h2>7. Acceptable use</h2>
             <p>You agree not to:</p>
@@ -181,7 +189,7 @@
 
         <div class="jezik" lang="hr">
             <h1>Uvjeti korištenja</h1>
-            <p class="legal-updated">Zadnja izmjena: 16. rujna 2026.</p>
+            <p class="legal-updated">Zadnja izmjena: 24. prosinca 2026. (spremljene kopije objavljenog gradiva)</p>
 
             <p>Sokrat Study (<a href="https://www.sokratstudy.com">www.sokratstudy.com</a>) vodi
             <strong>Leon Kreso</strong> (Hrvatska). Korištenjem platforme prihvaćaš ove uvjete. Kako postupamo s osobnim
@@ -231,16 +239,21 @@
             ova pravila:</p>
             <ul>
                 <li><strong>Ti odlučuješ.</strong> Ništa se ne dijeli niti objavljuje dok to ne učiniš, a dijeljenje
-                    možeš prekinuti ili objavu povući u bilo kojem trenutku — nakon toga ga drugi više ne mogu otvoriti
-                    niti iz njega učiti. Tko ima poveznicu za dijeljenje, može otvoriti taj materijal, zato poveznicu
-                    dijeli samo s ljudima koje odabereš.</li>
+                    možeš prekinuti ili objavu povući u bilo kojem trenutku. Nakon toga drugi više ne mogu otvoriti
+                    podijeljenu ili objavljenu verziju. Tko ima poveznicu za dijeljenje, može otvoriti taj materijal,
+                    zato poveznicu dijeli samo s ljudima koje odabereš.</li>
+                <li><strong>Spremljene kopije ostaju.</strong> Dok je tvoje gradivo objavljeno u zajednici predmeta, drugi
+                    korisnici mogu spremiti njegovu privatnu kopiju na svoju policu. Ta kopija ostaje kod njih i iz nje
+                    mogu i dalje učiti, i ako objavu povučeš, ako je mi uklonimo ili ako obrišeš račun. Uz kopiju se tada
+                    više ne prikazuje tvoj nadimak.</li>
                 <li><strong>Dijeljenje i objava su besplatni.</strong> Za njih ne naplaćujemo.</li>
                 <li><strong>Što smiju drugi.</strong> Dijeljenjem ili objavom dopuštaš Sokrat Studyju i ljudima s kojima
                     dijeliš (ili, ako je objavljeno, svim korisnicima) da tvoje gradivo otvaraju, pronalaze i iz njega
-                    uče na platformi, dok god je podijeljeno ili objavljeno. Ne smiju ga kopirati izvan Sokrat Studyja,
-                    ponovno objavljivati ni prodavati.</li>
+                    uče na platformi, dok god je podijeljeno ili objavljeno, te da kopiju koju su spremili dok je bilo
+                    objavljeno zadrže i uređuju za vlastito učenje. Ne smiju ga kopirati izvan Sokrat Studyja, ponovno
+                    objavljivati ni prodavati.</li>
                 <li><strong>Uz gradivo ide tvoje ime.</strong> Podijeljeno i objavljeno gradivo prikazuje se s tvojim
-                    imenom za prikaz ili korisničkim imenom.</li>
+                    imenom za prikaz ili korisničkim imenom. U zajednicama predmeta prikazuje se s tvojim nadimkom.</li>
                 <li><strong>Dijeli i objavljuj samo ono na što imaš pravo.</strong> To znači vlastiti rad ili materijal
                     za koji imaš dopuštenje da ga dijeliš. Bez dopuštenja ne dijeli i ne objavljuj slajdove svojih
                     predavača, stranice udžbenika, tuđe bilješke ni ispite, i ne dijeli niti objavljuj ništa nezakonito,
@@ -249,12 +262,16 @@
                 <li><strong>Možemo ga ukloniti.</strong> Podijeljeno ili objavljeno gradivo možemo ukloniti, ili oduzeti
                     mogućnost dijeljenja i objave, ako krši ove uvjete ili zakon, ili ako netko opravdano prijavi da krši
                     njegova prava.</li>
+                <li><strong>Zajednice predmeta.</strong> Objavljivanje u njima, prijava, uklanjanje i povlačenje
+                    opisani su u <a href="pravila-zajednice.html">Pravilima zajednice</a>, koja su dio ovih
+                    uvjeta.</li>
             </ul>
 
             <h2>6. Prijava problema sa sadržajem</h2>
             <p>Ako smatraš da je nešto na Sokrat Studyju nezakonito ili krši tvoja prava (na primjer autorska), piši na
             <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>: napiši što je, gdje je i zašto.
-            Provjerit ćemo, po potrebi ukloniti i osobi koja je to podijelila ili objavila objasniti zašto.</p>
+            Provjerit ćemo, po potrebi ukloniti i osobi koja je to podijelila ili objavila objasniti zašto. Objavu u
+            zajednici predmeta možeš prijaviti i u aplikaciji.</p>
 
             <h2>7. Prihvatljivo korištenje</h2>
             <p>Obvezuješ se da nećeš:</p>
@@ -305,6 +322,7 @@
             <a href="/" data-i18n="nav.home">Home</a>
             <a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
             <a href="terms.html" data-i18n="footer.terms">Terms of Use</a>
+            <a href="pravila-zajednice.html" data-i18n="footer.community">Community rules</a>
             <a href="faq.html" data-i18n="footer.faq">FAQ</a>
             <a href="contact.html" data-i18n="footer.contact">Contact</a>
             <a href="#" data-consent-settings data-i18n="footer.cookies">Cookie settings</a>

@@ -86,6 +86,8 @@
 #editor-page .st-layout{ display:grid; grid-template-columns:262px 1fr 250px; flex:1; min-height:0; position:relative; }
 @media(max-width:1020px){ #editor-page .st-layout{ grid-template-columns:220px 1fr; } #editor-page .st-inspector{ display:none; } }
 @media(max-width:680px){ #editor-page .st-layout{ grid-template-columns:1fr; } }
+/* MREŽA 2/4: s „Objavi u zajednicu" traka na telefonu ne stane u jedan red → prelama se umjesto da izlazi van. */
+@media(max-width:680px){ #editor-page .st-topbar{ flex-wrap:wrap; gap:8px; padding:8px 12px; } }
 
 /* ==== STABLO ==== */
 #editor-page .st-tree{

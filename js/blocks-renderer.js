@@ -59,6 +59,19 @@
     return m ? m[1] : '';
   }
 
+  // ── PODRIJETLO „objava" (MREŽA M2): snimka koju je objavio STRANAC ──
+  // Opt-in preko `renderBlocks(blocks, { podrijetlo: 'objava' })`; katalog i osobni materijal ga ne
+  // šalju i ponašaju se kao prije. Za takvu snimku poveznica prema van izlazi kao OBIČAN TEKST
+  // (phishing na javnoj stranici), a `legacy-html` kao tekst (shema objave ga ionako zabranjuje).
+  // Dopušteno je samo `#sidro` i `/put` — sve drugo (shema, `//host`, `/\host`, relativno) je van.
+  // SLIKE: samo oznaka `post-img:<ključ>/<broj>.<ext>` (javni bucket `post-images`; adresu gradi
+  // `js/mreza.js`); svaki drugi `src` (vanjski URL, `node-img:`) izostaje.
+  let odObjave = false;
+  function unutarnja(href) {
+    const p = String(href).replace(/[\u0000-\u0020\u007f]/g, '');
+    return p.charAt(0) === '#' || /^\/(?![\/\\])/.test(p);
+  }
+
   // ── inline tekst: plain string ILI runs [{text, b?, i?, color?, href?}] ──
   // Boja = SAMO iz kuriranog seta imena (token → CSS klasa) — nikad proizvoljna vrijednost.
   // ⚠ mora ostati usklađen s TB_COLORS u block-editor.js (F6 paleta boja teksta)
@@ -81,7 +94,7 @@
     }
     if (run.href) {
       const href = safeUrl(run.href);
-      if (href) html = '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + html + '</a>';
+      if (href && (!odObjave || unutarnja(href))) html = '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + html + '</a>';
     }
     return html;
   }
@@ -129,7 +142,8 @@
       '<div class="lb-callout__body">' + renderInline(b.text) + '</div></div>';
   }
   function renderImage(b) {
-    const src = safeUrl(b.src, { image: true });
+    const Z = window.SokratMreza;
+    const src = safeUrl(odObjave ? (Z ? Z.slikaUrl(b.src) : '') : b.src, { image: true });
     if (!src) return '';                               // nevaljan/opasan URL → izostavi (fail-safe)
     const alt = esc(b.alt || '');
     const cap = (b.caption != null && String(b.caption) !== '')
@@ -220,6 +234,7 @@
 
   function renderLegacyHtml(b) {
     const html = String(b.html == null ? '' : b.html);
+    if (odObjave) return '<div class="lb-legacy lb-legacy--tekst">' + esc(htmlUTekst(html)) + '</div>';
     if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
       // `RETURN_DOM` traži DOM. Ako ga nema (Node/unit-okruženje) ili ga izvedba ne ispoštuje
       // (starija DOMPurify inačica), NE smijemo pući — blok koji baci iznimku je gori od
@@ -327,8 +342,13 @@
   }
 
   // ── glavni ulaz ──
-  function renderBlocks(blocks) {
+  function renderBlocks(blocks, opts) {
     if (!Array.isArray(blocks)) return '';
+    const prije = odObjave;
+    odObjave = !!(opts && opts.podrijetlo === 'objava');
+    try { return renderSve(blocks); } finally { odObjave = prije; }
+  }
+  function renderSve(blocks) {
     let html = '';
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
@@ -358,11 +378,13 @@
   //
   // Sigurnosna granica se NE pomiče: ovdje se ne gradi ni jedan znak HTML-a — `renderBlocks` se
   // samo hrani već razriješenim podacima, kroz iste sanitizacije.
-  function renderContentBlocks(blocks) {
+  function renderContentBlocks(blocks, opts) {
     const NI = (typeof window !== 'undefined') ? window.SokratNodeImages : null;
-    const resolved = (NI && typeof NI.resolveBlocks === 'function') ? NI.resolveBlocks(blocks) : blocks;
+    // Tuđa snimka NIKAD ne dobiva potpis iz vlastitog keša (`node-img:` ondje ostaje nerazriješen).
+    const tuda = !!(opts && opts.podrijetlo === 'objava');
+    const resolved = (!tuda && NI && typeof NI.resolveBlocks === 'function') ? NI.resolveBlocks(blocks) : blocks;
     warnUnresolved(resolved, NI);
-    return renderBlocks(resolved);
+    return renderBlocks(resolved, opts);
   }
 
   // Nerazriješena oznaka je TIHI kvar: `safeUrl` odbije nepoznatu shemu i slika se izostavi bez

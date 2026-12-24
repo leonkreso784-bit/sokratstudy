@@ -18,6 +18,13 @@
   var ZOOM_PRATI = 7;          // px po jedinici karte dok kamera prati putnika
   var tiho = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // LIGE SKRIVENE (Leon, 24.12.2026: „ja bi to privremeno maknuo dok nismo skroz završili cijeli frontend";
+  // povod: izgled Liga na mobitelu). Samo Lige, na svim širinama; dvoboji ostaju. `false` = nema ulaza,
+  // `#/igra/lige` i `#/igra/liga/<KOD>` vode na izbor predmeta, nijedan `game_league_*`/`game_my_leagues` poziv.
+  // VRAĆANJE: postavi `true` i pokreni `npm run bump`. Kod, CSS, i18n i baza su netaknuti; testovi
+  // čitaju ovaj redak (`tests/helpers/lige.js`) i sami se uključe.
+  var LIGE_UKLJUCENE = false;
+
   var RAZINA = { 1: 'igra.level1', 2: 'igra.level2', 3: 'igra.level3', 4: 'igra.level4' };
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
   var fmt = function (k, o) { return t(k).replace(/\{(\w+)\}/g, function (_, x) { return o[x] != null ? o[x] : ''; }); };
@@ -1099,7 +1106,7 @@
       if (glava && glava.nextSibling) w.insertBefore(v, glava.nextSibling); else w.appendChild(v);
     } else if (!user && ima) ima.remove();
     // lige: poveznica je vidljiva i gostu (ruta mu pokaže poziv na prijavu, bez poziva baze)
-    if (!w.querySelector('.igra-lige-ulaz')) {
+    if (LIGE_UKLJUCENE && !w.querySelector('.igra-lige-ulaz')) {
       var gl = w.querySelector('.igra-glava');
       if (gl) w.insertBefore(ligeVeza(), (w.querySelector('.igra-napredak-ulaz') || gl).nextSibling); else w.appendChild(ligeVeza());
     }
@@ -1150,7 +1157,7 @@
     glava.appendChild(el('p', 'igra-nadnaslov', t('igra.kicker')));
     glava.appendChild(el('h1', 'igra-naslov', t('igra.progressTitle')));
     w.appendChild(glava);
-    w.appendChild(ligeVeza());
+    if (LIGE_UKLJUCENE) w.appendChild(ligeVeza());
     var sadrzaj = el('div', 'igra-napredak-sadrzaj');
     sadrzaj.appendChild(el('p', 'igra-ucitavanje', t('igra.loading')));
     w.appendChild(sadrzaj);
@@ -1890,6 +1897,12 @@
       });
     }
     if (!napredak) napredakPodaci = null;
+    if (!LIGE_UKLJUCENE && lige && !lige.dvoboj && (lige.lige || lige.liga)) {
+      // Stara poveznica (i ona s kodom): adresa se ZAMJENJUJE (bez novog unosa u povijest) i crta se izbor.
+      // Uvjet na hash: ako je korisnik otišao dok je paket stizao, tuđa adresa se ne dira.
+      if (/^#\/igra\/(lige|liga)(\/|$)/.test(location.hash)) history.replaceState(history.state, '', '#/igra');
+      lige = null;
+    }
     if (lige && lige.dvoboj) crtajDvoboj(String(lige.dvoboj));
     else if (lige && lige.liga) crtajLigu(lige.liga);
     else if (lige && lige.lige) crtajLige();

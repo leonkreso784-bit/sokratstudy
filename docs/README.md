@@ -93,6 +93,8 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | Dokument | Svrha |
 |---|---|
 | [MCP_TESTING.md](./workflow/MCP_TESTING.md) | Kako se testira MCP: staging računi, brane `mcp:*`, zamke suđenja, scenariji s pravim AI-jem |
+| [CLAUDE_IMENIK.md](./workflow/CLAUDE_IMENIK.md) | Prijava konektora u Claudeov imenik: preduvjeti, odgovori za svaki korak portala, tekstovi listinga |
+| [USPOREDNO.md](./workflow/USPOREDNO.md) | Više sesija na istom repozitoriju: podjela, zajedničke datoteke, brava nad STAGINGOM, tko dokumentira i tko spaja |
 | [TESTING.md](./workflow/TESTING.md) | QA checklista + automatske provjere (verify, validatori, unit, Playwright, authed, CI) |
 | [SEARCH_CONSOLE.md](./workflow/SEARCH_CONSOLE.md) | Prijava stranice Googleu (Leonov račun): potvrda vlasništva, sitemap, i što se gleda nakon 4–6 tjedana prije odluke o stranicama po lekciji |
 | [CONTENT_GUIDE.md](./workflow/CONTENT_GUIDE.md) | Kako dodati predmet/lekciju (playbook) |
@@ -106,7 +108,6 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | [HISTORY.md](./records/HISTORY.md) | Vremenska crta milestone-a (brza orijentacija) |
 | [CHANGELOG.md](./records/CHANGELOG.md) | Verzije i što se mijenjalo — **od zadnjeg 🚀 naviše**; starije u mjesečnim arhivama (dolje) |
 | [PROGRESS.md](./records/PROGRESS.md) | Dnevnik rada po sesijama — **tekući mjesec**; zatvoreni u mjesečnim arhivama (dolje) |
-| `RAD.xlsx` (records/) | **Analiza rada** — commiti, isporuke, faze, vizije + 8 grafova; generira `python scripts/rad-xlsx.py` na kraju svake faze (samo odrađeno ulazi) |
 | [DECISIONS.md](./records/DECISIONS.md) | Arhitektonske odluke (ADR-001…040) i zašto |
 | [BUGS.md](./records/BUGS.md) | Bugovi + lekcije naučene — **aktivni + riješeni od 2026-08-31** |
 | [BUGS_ARCHIVE.md](./records/BUGS_ARCHIVE.md) | **Arhiva bugova BUG-001…038** (riješeni do 2026-08-30) — cijeli zapisi s lekcijama, referenca |
@@ -165,6 +166,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | [EDITOR_F7_SPEC.md](./archive/EDITOR_F7_SPEC.md) | Kvadratić-model K1–K6 — ispunjen |
 | [EDITOR_FEEDBACK.md](./archive/EDITOR_FEEDBACK.md) | Leonovih 8 nalaza F1–F8 iz živog pregleda editora |
 | [FOUNDATION_PLAN.md](./archive/FOUNDATION_PLAN.md) | Platformski temelj F0–F6; F1–F4 isporučeni, F5/F6 nadglašeni |
+| [BACKEND_PRVI_PLAN.md](./archive/BACKEND_PRVI_PLAN.md) | Prvi plan backenda (Vercel Functions, `/api` površina, jednokratna migracija sadržaja) — nadiđen (ADR-011/016/021); izdvojen iz `architecture/BACKEND.md` 2026-12-24 |
 | [CRUD_PLAN.md](./archive/CRUD_PLAN.md) | Admin CRUD javnog kataloga — ispunjen kroz EDITOR_PLAN |
 | [TEAM.md](./archive/TEAM.md) | Model rada s content-suradnikom (ADR-023) — ⚰️ **suradnja otkazana 2026-09-04**; gradivo koje je proizvela ostaje na produkciji |
 | [RACUN.md](./archive/RACUN.md) | Blok RAČUN — **R1 (dijalog + upitnik + Google) isporučen 2026-09-02**; R2/R3 preseljeni u `RASPORED.md` F2 (danas u arhivi). Referenca za obrazloženje zašto je R1 izveden odjednom |

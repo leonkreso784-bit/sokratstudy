@@ -66,8 +66,10 @@ const DOKUMENTI = {
     'odobrenje.html': { gdje: 'ova suita — oba stanja (①/3b)', ekrani: ['odobrenje:prijavi-se', 'odobrenje:dopusti-odbij'] },
     'privacy.html': { gdje: 'ova suita (①/3c)', ekrani: ['privacy'] },
     'terms.html': { gdje: 'ova suita (①/3c)', ekrani: ['terms'] },
+    'pravila-zajednice.html': { gdje: 'ova suita (MREŽA 2/7)', ekrani: ['pravila-zajednice'] },
     'faq.html': { gdje: 'ova suita (①/3c)', ekrani: ['faq'] },
     'contact.html': { gdje: 'ova suita (①/3c)', ekrani: ['contact'] },
+    'ai.html': { gdje: 'ova suita (MREŽA 1/1)', ekrani: ['ai'] },
     'odjava.html': { gdje: 'ova suita (①/3c), bez tokena', ekrani: ['odjava'] },
     // ADR-043: čvor kataloga je ULAZ S GOOGLEA, pa se mjeri kao i ostale samostalne stranice.
     // Stranice predmeta (`predmet/**`) nisu u korijenu pa ih ⑪ ne vidi; mjeri se jedna,

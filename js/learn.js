@@ -28,6 +28,9 @@ function renderLearnContent() {
 
     container.innerHTML = '';
 
+    // MREŽA M2: podrijetlo je vezano uz SAME podatke (`initStudyPage` ga piše na `nav.data`).
+    const opcije = content.__podrijetlo ? { podrijetlo: content.__podrijetlo } : undefined;
+
     const categories = getCategories(content);
     if (categories.length === 0) {
         container.innerHTML = '<div class="learn-card"><div class="learn-card-content"><p>' + lEsc(window.t ? t('learn.noCategories') : 'No categories found in this lesson.') + '</p></div></div>';
@@ -51,10 +54,10 @@ function renderLearnContent() {
         // osobnog materijala. Izravan poziv je ovdje sliku tiho gutao pri učenju.
         let learnHtml;
         if (typeof renderContentBlocks === 'function' && data.learn && Array.isArray(data.learn.blocks)) {
-            learnHtml = renderContentBlocks(data.learn.blocks);
+            learnHtml = renderContentBlocks(data.learn.blocks, opcije);
         } else if (data.learn && data.learn.content) {
             learnHtml = (typeof renderContentBlocks === 'function')
-                ? renderContentBlocks([{ type: 'legacy-html', html: data.learn.content }])
+                ? renderContentBlocks([{ type: 'legacy-html', html: data.learn.content }], opcije)
                 // F6 ②/0d (N2): bez renderera nema ni sanitizatora → nikad sirov HTML. `lEsc` bez
                 // renderera vraća prazno (fail-safe, v. gore) — prazna lekcija, ne izvršen kôd.
                 : lEsc(data.learn.content);

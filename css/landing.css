@@ -767,23 +767,6 @@
     margin: 0.3rem 0 0;
 }
 
-/* ── Tvoj AI / MCP (⑥) ────────────────────────────────────────────────
-   ⚠️ Oznaka „uskoro" je NOSIVI element ove sekcije, ne ukras — značajka ne
-   postoji (ADR-030 ②). Zato stoji IZNAD naslova, gdje se čita prva, a ne
-   kao sitni dodatak sa strane koji oko preskoči. */
-.soon-tag {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-ink-2);
-    padding: 0.25rem 0.55rem;
-    margin: 0 0 0.75rem;
-    border: 1px dashed var(--color-line);
-    border-radius: var(--radius-sm);
-}
-
 /* ── Red činjenica ────────────────────────────────────────────────────
    Zamjenjuje tri marketinške sekcije i stats bar. Bez ikona: svaka bi bila
    ukras koji ne nosi značenje (izlazni uvjet §7.6.5). */

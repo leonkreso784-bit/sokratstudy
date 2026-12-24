@@ -44,7 +44,9 @@ function lazniLocalStorage(pocetno) {
     _m: m,
     getItem: (k) => (m.has(k) ? m.get(k) : null),
     setItem: (k, v) => { m.set(k, String(v)); },
-    removeItem: (k) => { m.delete(k); }
+    removeItem: (k) => { m.delete(k); },
+    get length() { return m.size; },
+    key: (i) => Array.from(m.keys())[i]
   };
 }
 
@@ -176,7 +178,38 @@ function lazniKlijent() {
 /** Pusti da se async lanac (`pullAndMerge`) slegne. */
 function slegni() { return new Promise((r) => setTimeout(r, 30)); }
 
+const OBJAVA = 'objava:11111111-1111-4111-8111-111111111111';
+const sObjavom = (dodatno) => lazniLocalStorage(Object.assign({ [OBJAVA]: '{"cardsStudied":1}', [OBJAVA + '-analytics']: '{}', 'sokrat-ui-lang': 'hr' }, dodatno));
+test('⛔ drugi račun: napredak nad tuđom objavom se briše i kad objava NIJE registrirana u sesiji', () => {
+  const ls = sObjavom({ 'sokrat-progress-owner': 'u1' });
+  load({ ls: ls, klijent: lazniKlijent() }).CS.handleAuthChange({ id: 'u2' });
+  assert.strictEqual(ls.getItem(OBJAVA), null);
+  assert.strictEqual(ls.getItem(OBJAVA + '-analytics'), null);
+  assert.strictEqual(ls.getItem('sokrat-ui-lang'), 'hr', 'ostale postavke ostaju');
+});
+test('isti račun i gost koji se prijavi: napredak iz objave ostaje', () => {
+  [{ 'sokrat-progress-owner': 'u1' }, {}].forEach((d) => {
+    const ls = sObjavom(d);
+    load({ ls: ls, klijent: lazniKlijent() }).CS.handleAuthChange({ id: 'u1' });
+    assert.strictEqual(ls.getItem(OBJAVA), '{"cardsStudied":1}');
+  });
+});
+
 Promise.resolve()
+  .then(() => testAsync('⛔ brisanje povijesti odnosi i ključeve objave koje sesija nije registrirala', function () {
+  const ls = sObjavom({});
+  const klijent = lazniKlijent();
+  const from = klijent.from;
+  klijent.from = () => Object.assign(from(), { delete: () => ({ neq: () => Promise.resolve({ error: null }) }) });
+  const { CS } = load({ ls: ls, klijent: klijent });
+  CS.handleAuthChange({ id: 'u1' });
+  return slegni().then(() => CS.wipeAll()).then((r) => {
+    assert.strictEqual(r.ok, true);
+    assert.strictEqual(ls.getItem(OBJAVA), null);
+    assert.strictEqual(ls.getItem(OBJAVA + '-analytics'), null);
+  });
+}))
+
   .then(() => testAsync('⛔ PAD SLANJA se ne označi kao uspjeh — promjena čeka i ide u sljedećem pokušaju', function () {
     // Drugi tihi način da napredak nestane: `snapshot` se pomakne iako upsert nije
     // prošao → ključ više nije „promijenjen" i nikad se ne pošalje. Korisnik ne vidi

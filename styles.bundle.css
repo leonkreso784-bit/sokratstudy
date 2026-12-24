@@ -1005,18 +1005,6 @@ section[id$="-page"] {
   color: var(--color-ink-2);
   margin: 0.3rem 0 0;
 }
-.soon-tag {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-2);
-  padding: 0.25rem 0.55rem;
-  margin: 0 0 0.75rem;
-  border: 1px dashed var(--color-line);
-  border-radius: var(--radius-sm);
-}
 .landing-facts {
   display: flex;
   flex-wrap: wrap;
@@ -7219,6 +7207,11 @@ h4.lb-heading {
   #editor-page .st-layout {
     grid-template-columns: 1fr;
   }
+  #editor-page .st-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
 }
 #editor-page .st-tree {
   background: var(--st-rail);
@@ -8276,6 +8269,11 @@ body.no-pathbar {
 .topbar-btn[aria-current="page"] {
   color: var(--color-brand-500);
 }
+.topbar .auth-entry-label {
+  max-width: 6.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .topbar-spacer {
   flex: 1;
   min-width: 0;
@@ -8393,7 +8391,7 @@ body.no-pathbar .pathbar {
 .landing-page, .browse-page, .lessons-page, .study-page, .about-page, .profile-page, .materials-page, .admin-page {
   min-height: calc(100dvh - var(--chrome-h));
 }
-@media (max-width: 559px) {
+@media (max-width: 639px) {
   .topbar-btn-label {
     display: none;
   }
@@ -8404,7 +8402,7 @@ body.no-pathbar .pathbar {
     justify-content: center;
   }
 }
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .topbar-logo .logo-text {
     display: none;
   }
@@ -8431,6 +8429,13 @@ body.no-pathbar .pathbar {
   .chrome .topbar {
     flex: 0 0 auto;
     height: calc(var(--topbar-h) + var(--safe-top));
+  }
+  body:not(.on-landing) .chrome .topbar-btn-label, body:not(.on-landing) .chrome .topbar-logo .logo-text {
+    display: none;
+  }
+  body:not(.on-landing) .chrome .topbar-btn {
+    min-width: 44px;
+    justify-content: center;
   }
   .chrome .topbar-spacer {
     display: none;
@@ -10727,6 +10732,10 @@ body.mm-dragging {
   color: var(--color-ink-2);
   font-size: 0.84rem;
 }
+.cai__note a {
+  color: inherit;
+  text-decoration: underline;
+}
 .cai__actions {
   display: flex;
   flex-wrap: wrap;
@@ -11993,6 +12002,398 @@ button.igra-predmet {
 }
 .igra-dvoboj-stavka {
   text-decoration: none;
+}
+.zajednica-page, .korisnik-page {
+  display: none;
+  min-height: calc(100dvh - var(--chrome-h));
+  background: var(--color-surface-0);
+}
+.zajednica-page.active, .korisnik-page.active {
+  display: block;
+}
+.mreza-alati {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mreza-poredak, .mreza-trazi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mreza-poredak .cta-button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.mreza-trazi .auth-modal__input {
+  flex: 1 1 10rem;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+}
+.mreza-trazi .cta-button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+.mreza-stavka {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mreza-autor {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--color-brand-500);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mreza-glava .mreza-autor {
+  vertical-align: middle;
+}
+.mreza-korisno {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mreza-korisnost {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.mreza-korisnost:empty {
+  display: none;
+}
+.mreza-korisnost-glas, .mreza-spremi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.mreza-korisnost .cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+}
+.mreza-korisnost .auth-modal__input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.mreza-korisnost .auth-modal__input[hidden] {
+  display: none;
+}
+.mreza-korisnost .mreza-tekst {
+  margin: 0;
+}
+.mreza-korisnost a.mreza-otvori:not(.cta-button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-brand-500);
+  font-weight: 600;
+}
+.mreza-izvor {
+  overflow-wrap: anywhere;
+  color: var(--color-ink-1);
+  font-size: 0.85rem;
+}
+a.mreza-izvor {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-brand-500);
+}
+.mm-row--izvor {
+  flex-wrap: wrap;
+}
+.mm-row--izvor > .mreza-izvor {
+  flex-basis: 100%;
+}
+.mreza-vis-greska:empty {
+  display: none;
+}
+.korisnik-page .mreza-profil-zbroj {
+  margin: 12px 0;
+  color: var(--color-ink-1);
+}
+.mreza-popis {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mreza-glava > div, .mreza-popis .lesson-info {
+  min-width: 0;
+}
+.mreza-glava h1, .mreza-popis h3, .mreza-popis p, .mreza-tekst, .mreza-admin .admin-card-body {
+  overflow-wrap: anywhere;
+}
+.mreza-tekst {
+  margin: 12px 0 0;
+  color: var(--color-ink-1);
+  white-space: pre-line;
+}
+.mreza-ucitavanje {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--color-ink-1);
+}
+.mreza-gumbi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin-top: 16px;
+}
+.mreza-dijalog .admin-edit__actions {
+  flex-wrap: wrap;
+}
+.mreza-dijalog__ime, .mreza-moje .admin-card-body {
+  overflow-wrap: anywhere;
+}
+.mreza-dijalog .mreza-nadimak {
+  margin-bottom: 0.9rem;
+}
+.mreza-pregled .admin-edit__note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mreza-potvrda {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--color-ink-1);
+}
+.mreza-potvrda a {
+  color: var(--color-brand-500);
+}
+.mreza-potvrda input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-brand-500);
+}
+.mreza-dijalog .cta-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mreza-zabrana-nadimak {
+  margin-top: 24px;
+}
+.mreza-prijt {
+  margin-top: 24px;
+}
+.mreza-prijt-tekst {
+  margin: 6px 0;
+  color: var(--color-ink-0);
+}
+.mreza-dijalog .mreza-nadimak[hidden], .mreza-moje[hidden] {
+  display: none;
+}
+.mreza-moje .admin-card {
+  flex-wrap: wrap;
+}
+.mreza-moje .admin-card-body {
+  flex-basis: 12rem;
+}
+.mreza-moje__radnje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mreza-moje a.cta-button {
+  text-decoration: none;
+  justify-content: center;
+}
+.mreza-popis h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-width: 374px) {
+  .zajednica-page .mreza-glava, .korisnik-page .mreza-glava {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .zajednica-page .profile-content, .korisnik-page .profile-content {
+    padding-top: 0.75rem;
+  }
+  .mreza-popis .lesson-card {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+}
+.mreza-smjer {
+  margin-top: 24px;
+  overflow-wrap: anywhere;
+}
+.zajednica-ulaz {
+  margin-top: 24px;
+}
+.zajednica-ulaz[hidden] {
+  display: none;
+}
+.mreza-kartice {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mreza-kartice .cta-button {
+  flex: 1;
+  justify-content: center;
+  text-decoration: none;
+}
+.mreza-nova-red {
+  margin: 0 0 12px;
+}
+.mreza-filtri, .mreza-radnje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mreza-filtri {
+  margin-bottom: 16px;
+}
+.mreza-filtri .cta-button, .mreza-radnje .cta-button {
+  width: auto;
+  padding-inline: 1rem;
+}
+.mreza-obrazac {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.mreza-polje {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--color-ink-1);
+  font-size: 0.9rem;
+}
+.mreza-polje[hidden] {
+  display: none;
+}
+.mreza-obrazac textarea {
+  resize: vertical;
+}
+.mreza-status, .mreza-brojac {
+  margin: 0;
+  color: var(--color-ink-1);
+}
+.mreza-brojac {
+  font-size: 0.8rem;
+  text-align: right;
+}
+.mreza-status.is-error, .mreza-brojac.is-error {
+  color: var(--color-danger-ink);
+}
+.mreza-vrata {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  color: var(--color-ink-1);
+}
+.mreza-oznaka {
+  display: inline-block;
+  margin: 0 0 0 8px;
+  font-weight: 600;
+  color: var(--color-brand-500);
+}
+.mreza-kom__tijelo > .mreza-oznaka {
+  margin: 0 0 4px;
+}
+.mreza-popis .mreza-pocetak {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.mreza-clanak {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.mreza-clanak h2 {
+  margin: 4px 0;
+}
+.mreza-clanak .mreza-radnje {
+  margin-top: 12px;
+}
+.mreza-kom {
+  margin-top: 24px;
+}
+.mreza-kom__naslov {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+.mreza-kom__popis {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mreza-kom__stavka {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--color-line);
+  padding-top: 12px;
+}
+.mreza-kom__odgovori {
+  margin: 12px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--color-line);
+}
+.mreza-kom__autor {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-ink-1);
+}
+.mreza-kom__tekst {
+  margin: 6px 0 8px;
+  white-space: pre-wrap;
+  color: var(--color-ink-0);
+}
+.mreza-kom__prazno-mjesto {
+  margin: 0;
+  font-style: italic;
+  color: var(--color-ink-1);
+}
+.mreza-moja {
+  overflow-wrap: anywhere;
+}
+.mreza-moja h3 {
+  margin: 4px 0;
+}
+.mreza-oznaka--stanje {
+  margin: 0;
+  color: var(--color-danger-ink);
+}
+.mreza-cilj {
+  text-decoration: none;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.mreza-uklonjeni .mreza-status {
+  margin-top: 4px;
 }
 .rokovi-page {
   display: none;
@@ -13906,6 +14307,9 @@ a.browse-card[data-skola-ulaz] {
 }
 .uppercase {
   text-transform: uppercase;
+}
+.underline {
+  text-decoration-line: underline;
 }
 .opacity-60 {
   opacity: 60%;

@@ -57,6 +57,7 @@ function renderAdminPage() {
   });
 
   root.innerHTML =
+    '<div id="adminPrijave"></div>' +
     '<div class="profile-card profile-card--wide">' +
     '  <p class="profile-meta">' + _adminT('admin.viewerNote', 'Read-only content viewer. Editing arrives in the next step.') + '</p>' +
     '  <div class="admin-pickers">' +
@@ -68,6 +69,9 @@ function renderAdminPage() {
     '</div>' +
     '<div id="adminEditBar"></div>' +
     '<div id="adminCards"></div>';
+
+  // MREŽA 2/5: red prijava objava (`js/mreza-admin.js`).
+  if (window.SokratMrezaAdmin) window.SokratMrezaAdmin.nacrtaj(document.getElementById('adminPrijave'));
 
   document.getElementById('adminSubjectSel').addEventListener('change', _onAdminSubjectChange);
   document.getElementById('adminLessonSel').addEventListener('change', _onAdminLessonChange);

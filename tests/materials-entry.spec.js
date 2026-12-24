@@ -130,6 +130,13 @@ test('povratak vodi odakle si došao, a ruta se briše iz adrese', async ({ page
 // Ono sto ovaj test sada stiti: ulaz je TOCNO JEDAN u traci (dva bi se natjecala i vratila
 // kvar koji je K2b uklonio), stoji na SVAKOJ stranici, a landing ga i dalje ima vise puta —
 // inace bi selidba u traku tiho pojela ulaze koji su ondje Leonovom odlukom.
+// ADR-052 (MREŽA 2/6): odredišta su TOČNO TRI (vlastito gradivo · zajednice · profil), svako jednom.
+// Četvrto ili dvostruko obara branu; jezik (`.topbar-lang`) nije odredište.
+const ODREDISTA = ['topbarMaterials', 'topbarCommunity', 'authNavBtn'];
+const triOdredista = async (page, gdje) => expect(
+  await page.locator('.topbar .topbar-btn:not(.topbar-lang)').evaluateAll((g) => g.map((x) => x.id)), gdje
+).toEqual(ODREDISTA);
+
 test('ulaz u materijale JE u traci, tocno jedan i na svakoj stranici (F2/0; okrece T2)', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(
@@ -141,26 +148,36 @@ test('ulaz u materijale JE u traci, tocno jedan i na svakoj stranici (F2/0; okre
   // tocno, a tvrdila krivo.
   expect(await page.locator('[data-goto-materials]').count()).toBeGreaterThan(1);
   expect(await page.locator('.topbar [data-goto-materials]').count()).toBe(1);
+  await triOdredista(page, 'naslovnica');
 
   // Iz UNUTRASNJOSTI aplikacije traka sad NOSI ulaz — i to je bila cijela svrha F2/0.
   // Broj je `1`, ne `>= 1`: dva ulaza u istoj traci natjecu se medusobno i vracaju kvar
   // koji je K2b uklonio (svaka je stranica imala vlastitu kopiju istog trojca kontrola).
   await page.click('#landingSubjects .landing-subject-card[data-landing-subject="te2"]');
   await page.waitForSelector('#lessons-page.active');
+  await triOdredista(page, 'predmet');
   expect(await page.locator('.topbar [data-goto-materials]').count()).toBe(1);
 
   await page.click('#lessons-page .lessons-grid .lesson-card');
   await page.waitForSelector('#study-page.active', { timeout: 8000 });
+  await triOdredista(page, 'učenje');
   expect(await page.locator('.topbar [data-goto-materials]').count()).toBe(1);
 
   await page.evaluate(() => navigateTo('browse'));
   await page.waitForSelector('#browse-page.active');
+  await triOdredista(page, 'katalog');
   expect(await page.locator('.topbar [data-goto-materials]').count()).toBe(1);
 
   // ...i taj ulaz STVARNO vodi na policu, iz dubine aplikacije, bez povratka na landing.
   // (Do F2/0 se ovamo moralo preko landinga — to je bila zapisana cijena §9.6.)
   await page.click('.topbar [data-goto-materials]');
   await page.waitForSelector('#materials-page.active');
+  await triOdredista(page, 'materijali');
+
+  // ...i na zajednicama, uključujući stranicu do koje vodi treće odredište.
+  await page.click('.topbar #topbarCommunity');
+  await page.waitForSelector('#zajednica-page.active');
+  await triOdredista(page, 'zajednice');
 
   // ...a stari put preko landinga NIJE izgubljen selidbom u traku.
   await page.evaluate(() => navigateTo('landing'));

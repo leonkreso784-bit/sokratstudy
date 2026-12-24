@@ -29,6 +29,7 @@
 - [ ] `npm run validate:schema [id]` → strukturni JSON Schema ugovor (`schema/subject-content.schema.json`, ajv).
 - [ ] `npm run export:json -- --check` → `data/json/**` u sinku s izvornim `.js`. **⚠️ Nakon izmjene `data/*.js` migriranog predmeta obavezan re-export**, inače pada i CI.
 - [ ] `npm run test:unit` → graderi engine-a vježbi + `app-state` + `blocks-renderer` (escape-granica). **Popis se NE piše rukom:** `scripts/test-unit.js` nabraja `tests/unit/*.test.js` **s diska, rekurzivno**, pa se nova datoteka vrti čim padne na disk — **i iz podmape** (`tests/unit/mcp/…`), nema unosa koji se zaboravi. ⚠️ Ravno nabrajanje je u prvoj verziji činilo podmapu nevidljivom uz pun `N/N` — istu zamku kuća već zna, vidi zaglavlje `scripts/ci-tajne.js`. Runner **pada na nuli datoteka** i na nesrazmjeru izvedeno/nabrojano, i **ispisuje doseg** (`dotaknuto N/N`); brana `tests/unit/test-unit-runner.test.js` ga zato IZVODI nad podmetnutim mapama, ne čita mu tekst.
+- `npm run ai:lijevak` (nije brana): koliko korisnika stigne do nacrta i nepraznog materijala kroz AI — samo GET, samo brojevi; staging po defaultu, `-- --produkcija` za produkciju. Čistu logiku čuva `tests/unit/ai-lijevak.test.js`.
 - [ ] `npm run bump:check` → svi `?v=` tokeni + `CONTENT_VERSION` identični (drift = ručni bump podskupa → BUG-004, ADR-017). Popravak: `npm run bump`.
 - [ ] `npm run build:css -- --check` → `styles.bundle.css` i `css/tokens.static.css` u sinku s manifestom `css/app.css`.
 - [ ] **sve ostale `check:*` brane** (`check:tailwind`, `check:cdn`, `check:palette`, `check:orphan-css`, `check:safearea`, `check:budget`, `check:seo`, `check:contrast`, `check:docs`, `check:state`, `check:lockfile`, …) → **što svaka tvrdi, piše u `CLAUDE.md` §Komande; ZAŠTO postoji, u zaglavlju svoje skripte.**
@@ -55,6 +56,10 @@
       ⚠️ **Mjeri samo promjene u CSS-u** — presreće stylesheet, a HTML uzima iz radnog stabla. Premjesti li cigla vrijednost **iz markupa u CSS**, referenca je stranica koja **nikad nije postojala**, pa prijavljuje razlike i ondje gdje se ništa nije promijenilo. Tada se dokazuje **pravim A/B-om**: `HEAD` poslužen iz zasebnog `git worktree`-a na drugom portu, obje verzije sa **svojim** markupom i **svojim** CSS-om.
 - [ ] `npm run test:rls` → anon čita `subject_content`, **ne vidi** `progress`. Pad = curenje; SKIP na uspavanu bazu.
 - [ ] `npm run test:storage` → bucket `node-images` kroz pravi HTTP Storage API. **WRITE → TVRDO odbija prod.**
+- [ ] `npm run test:mreza-objava` → baza objava, slike i brane kroz PostgREST + Storage + JWT. **WRITE → TVRDO odbija sve osim STAGING-a.** `-- --raspored` je zaseban, spor prolaz koji mjeri `pg_cron` → Edge čišćenje bez ijednog našeg `pocisti`.
+- [ ] `npm run test:mreza-m3` (korisnost, polica, javni profil) i `npm run test:mreza-rasprava` (rasprava, komentari, prijava teksta) → isto za M3 i M4. **WRITE → samo STAGING**, pod bravom (`USPOREDNO.md`).
+- [ ] `tests/mreza*.spec.js` → sučelje mreže nad LAŽNIM Supabase projektom (ništa ne piše). `tests/mreza-staging.authed.spec.js` (objave), `tests/mreza-m3-staging.authed.spec.js` (korisnost, polica) i `tests/mreza-m4-staging.authed.spec.js` (rasprava) → isti put kroz sučelje i pravu STAGING bazu (`--project=authenticated`; traži `STAGING_SUPABASE_SERVICE_KEY`, bez njega se PRESKAČE; admin račun je zajednički).
+- [ ] `tests/igra-lige*.spec.js` → Lige su skrivene prekidačem u `js/igra.js`, pa se njihovi testovi **namjerno preskaču**, a skriveno stanje čuva `tests/igra-lige-skrivene.spec.js`. Oba čitaju isti prekidač (`tests/helpers/lige.js`), pa se kod vraćanja Liga sami uključe.
 - [ ] `npm run test:delete-account` → Edge Function `delete-account`. **HARD-DELETE → TVRDO odbija prod.** T5 stavlja datoteku u **oba** osobna bucketa (`node-images` + `profile-images`) i traži da oba budu prazna — izmjereno 13.09.: bucket izvan popisa u funkciji ne ruši brisanje, nego ostavlja **javno siroče**.
 
 ### Što suita čuva — po skupinama, ne po datotekama
@@ -203,6 +208,36 @@ sharding: 533 testa u jednom procesu je uzrok, a ne simptom.
 (`workers: 1` unutar svakog = determinizam netaknut; `needs: build` = fail-fast ostaje). Prvi
 run: build **0.4 min** · shardovi **11.2 / 10.0 min** — stari job je bio 97 % Playwright.
 Rast suite se apsorbira **novim shardom** u matrici, nikad većim timeoutom.
+
+## ⚠️ plpgsql: `case` u uvjetu `if`-a (2026-12-24, MREŽA 4/1)
+
+`if n >= case when x then 3 else 10 end then` ne prolazi: plpgsql uzme **prvi** `then` (onaj iz `case`-a) kao kraj uvjeta.
+Granicu zato prvo stavi u varijablu. Grešku vidi tek baza, ne preflight, pa se SQL primijeni na STAGING **prije** commita.
+
+## ⚠️ „Ostalo je netaknuto" se mjeri nad CIJELIM izlazom (2026-12-24, MREŽA 3/1)
+
+Funkcija koja iz kopije izbacuje video brisala je i sve kartice, pitanja i dopune. Uvjet `where not (v ->> 'type' = 'video')`
+za objekt **bez** ključa `type` daje NULL, `not NULL` je opet NULL, i redak ispadne. Ispravno: `(v ->> 'type') is not distinct from 'video'`.
+
+Ručna provjera je bila zelena jer su svi njezini objekti imali `type`. Kvar je našao tek test koji cijelu kopiju uspoređuje sa
+snimkom. **Kad nešto izbacuješ, provjeri da je sve ostalo jednako ulazu**, ne samo da je nestalo ono što treba, i u ulaz
+stavi i oblik koji filtar ne očekuje.
+
+## ⚠️ Tvrdnja da nečega NEMA prolazi i na praznom ekranu (2026-12-24, MREŽA M4)
+
+`not.toContainText(…)` prođe čim teksta nema, dakle i dok se stranica tek učitava. STAGING spec je tako mogao „potvrditi" da
+se uklonjen komentar ne vidi: čekao je odgovor baze i naslov koji stoji i uz „Učitavanje", ali ne i da se nit nacrta. **Prvo potvrdi nešto što stiže istim odgovorom**
+(npr. drugi, živi komentar), pa tek onda da traženog nema.
+
+Isti kvar s druge strane: petlja kroz greške tražila je poruku koju je prethodni slučaj već ostavio na ekranu. **Dva slučaja
+zaredom s istim očekivanim tekstom ne razlikuju se**, pa poruku između njih ukloni. Oba je našla recenzija, ne obrnuta provjera.
+
+## ⚠️ `signIn 429` na STAGINGU nije kvar koda (2026-12-24, MREŽA 4/1)
+
+Poslije četiri pune vrtnje zaredom STAGING je odbio prijave: jedan prolaz je pao 278/286, svih 8 padova od prijave. Prije
+traženja kvara pogledaj počinju li padovi sa `signIn 429`; ako da, pričekaj pa ponovi. `mreza-rasprava-check.js` to radi sam
+(samo na 429, po 30 s); `mreza-objava-check.js` i `mreza-m3-check.js` **ne**.
+**Otvoreno:** ponavljanje ide jednom u `prijava` (`scripts/lib/staging-oauth.js`), pri spajanju, a ne u tri kopije. Ponavljanje na bilo koju drugu grešku skrivalo bi kvar.
 
 ## ⚠️ ZELENO NA TUĐEM STABLU (2026-09-16, F3/1)
 
