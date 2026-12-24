@@ -425,7 +425,7 @@
     else crtajPopis(main, v);
   }
 
-  K.naRacun(function (bio) {
+  M.naRacun(function (novi, bio) {
     moje = praznoMoje();
     // Briše se i dohvaćeno (razlog, `moja`), ne samo označi: ne smije stajati dok stiže novi odgovor.
     Object.keys(teme).forEach(function (k) {

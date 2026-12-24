@@ -114,3 +114,67 @@ for (const [naziv, promijeni] of [['drugi račun', drugiRacun], ['odjava', odjav
     });
   });
 }
+
+// ── hladan dolazak (M4/9): obnova spremljene sesije NIJE promjena računa ────────────────────────
+/** Broji trenutke u kojima je već nacrtan sadržaj nestao (zamijenilo ga „Učitavanje" ili prazna nit). */
+const pratiSadrzaj = (page) => page.addInitScript(() => {
+  window.__auth = [];
+  window.__nestalo = 0;
+  document.addEventListener('DOMContentLoaded', () => {
+    SokratAuth.onChange((u, e) => window.__auth.push(e));
+    let bio = false;
+    new MutationObserver(() => {
+      const ima = !!document.querySelector('#zajednicaRoot li[data-komentar], #zajednicaRoot a.mreza-tema');
+      if (bio && !ima) window.__nestalo += 1;
+      bio = ima;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+});
+const HLADNO = [
+  ['objava s komentarima', (sid) => '#/zajednica/' + sid + '/' + ID, 'komentari_citaj', 'li[data-komentar="a"]'],
+  ['popis rasprave', (sid) => '#/zajednica/' + sid + '/rasprava', 'rasprava_popis', 'a.mreza-tema'],
+  ['jedna rasprava', (sid) => '#/zajednica/' + sid + '/rasprava/' + TEMA, 'rasprava_citaj', 'li[data-komentar="a"]']
+];
+
+for (const gost of [false, true]) {
+  for (const [naziv, adresa, rpcIme, sadrzaj] of HLADNO) {
+    test(`hladan dolazak (${gost ? 'gost' : 'prijavljen'}), ${naziv}: točno jedan ${rpcIme}`, async ({ page }) => {
+      await pratiSadrzaj(page);
+      const st = await pripremi(page, { gost, hladno: adresa, komentari: [kom('a')], tema: { komentari: [kom('a')] },
+        rpc: { rasprava_popis: () => ({ tijelo: { od: 0, ukupno: 1, rasprave: [tema()] } }) } });
+      await expect(stranica(page).locator(sadrzaj)).toBeVisible();
+      await expect.poll(() => page.evaluate(() => window.__auth)).toContain('INITIAL_SESSION');
+      await page.waitForTimeout(500);   // drugi dohvat bi dotad krenuo
+      await expect(stranica(page).locator(sadrzaj)).toBeVisible();
+      expect.soft(st.pozivi.filter((p) => p.ime === rpcIme).length, rpcIme).toBe(1);
+      expect(await page.evaluate(() => window.__nestalo), 'sadržaj je nestao pa se vratio').toBe(0);
+      expect(st.errors).toEqual([]);
+    });
+  }
+}
+
+test('`SokratMreza.naRacun`: ne zove se pri obnovi sesije ni osvježenju tokena; zove se pri drugom korisniku i odjavi', async ({ page }) => {
+  await pratiSadrzaj(page);
+  await page.addInitScript(() => {
+    window.__racuni = [];
+    let m;
+    Object.defineProperty(window, 'SokratMreza', { configurable: true, get: () => m, set: (v) => {
+      m = v;
+      if (!v.naRacun) return;
+      v.naRacun(() => { throw new Error('namjerno: jedan slušač ne smije spriječiti ostale'); });
+      v.naRacun((novi, stari) => window.__racuni.push([novi, stari]));
+    } });
+  });
+  const st = await pripremi(page, { hladno: (sid) => '#/zajednica/' + sid + '/' + ID });
+  await expect.poll(() => page.evaluate(() => window.__auth)).toContain('INITIAL_SESSION');
+  await page.route('**/auth/v1/token**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify({ access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, refresh_token: 'r', user: KORISNIK }) }));
+  await page.evaluate(() => SokratAuth.getClient().auth.refreshSession());
+  await expect.poll(() => page.evaluate(() => window.__auth)).toContain('TOKEN_REFRESHED');
+  expect(await page.evaluate(() => window.__racuni)).toEqual([]);
+  await drugiRacun(page);
+  await expect.poll(() => page.evaluate(() => window.__racuni)).toEqual([[B.id, KORISNIK.id]]);
+  await odjava(page);
+  await expect.poll(() => page.evaluate(() => window.__racuni)).toEqual([[B.id, KORISNIK.id], [null, B.id]]);
+  expect(st.errors).toEqual([]);
+});

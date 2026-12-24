@@ -12,7 +12,6 @@
 
   var NAJVISE = 1500;
   var niti = Object.create(null);   // 'cilj:id' → stanje
-  var slusaci = [];                 // promjena računa (i rasprava se prijavi ovdje)
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
   var A = window.SokratMreza.alati;
@@ -21,20 +20,6 @@
   // ── račun i nadimak ─────────────────────────────────────────────────────────────────────────
   // ⚠️ `SokratAuth` je leksički globalni `const` → GOLO ime (CLAUDE.md).
   function korisnik() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getUser) ? SokratAuth.getUser() : null; }
-  var tko = (korisnik() || {}).id || null;
-  if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) {
-    SokratAuth.onChange(function (u) {
-      var id = u ? u.id : null;
-      if (id === tko) return;
-      var bio = tko;
-      tko = id;
-      // Izvan povratnog poziva supabase-a: novi upit iz njega zna zastati.
-      setTimeout(function () {
-        slusaci.forEach(function (fn) { fn(bio); });
-        window.SokratMreza.osvjezi();
-      }, 0);
-    });
-  }
 
   var nad = { uid: null, ima: null, v: null, ceka: [] };
   /** `true`/`false` = ima li nadimak; `null` = još se čita (tada `poslije` javlja kraj). */
@@ -328,7 +313,7 @@
     return forma;
   }
 
-  slusaci.push(function (bio) {
+  window.SokratMreza.naRacun(function (novi, bio) {
     Object.keys(niti).forEach(function (k) {
       var S = niti[k];
       // Podaci se BRIŠU, ne samo označe: razlog uklanjanja i „Povuci" prethodnog računa ne smiju
@@ -351,7 +336,6 @@
     greska: greska,
     status: status,
     vrata: vrata,
-    korisnik: korisnik,
-    naRacun: function (fn) { slusaci.push(fn); }
+    korisnik: korisnik
   };
 })();

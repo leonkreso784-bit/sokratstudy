@@ -3,6 +3,8 @@
 const { expect } = require('@playwright/test');
 
 const PROJEKT = 'https://mrezatest.supabase.co';
+const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@**';
+const PRVI_PREDMET = require('../../data/catalog.js').SOKRAT_CATALOG.subjects[0].id;
 const ID = '11111111-1111-4111-8111-111111111111';          // objava
 const TEMA = '33333333-3333-4333-8333-333333333333';        // rasprava
 const XSS = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=2</script>';
@@ -15,7 +17,8 @@ const tema = (dodatno) => Object.assign({ id: TEMA, predmet: null, vrsta: 'pitan
 
 /**
  * `o.rpc[ime](args, st)` vraća { status?, tijelo }; bez nje vrijedi zadani odgovor. `o.gost`, `o.bezNadimka`.
- * `st.pozivi` = svi RPC-ovi redom. `st.sid` = prvi predmet kataloga (upisuje se i u odgovore bez predmeta).
+ * `o.hladno(sid)` = HLADAN dolazak: prva navigacija ide ravno na tu adresu, a SDK kasni, pa mreža sigurno
+ * stigne prije sesije. `st.pozivi` = svi RPC-ovi redom. `st.sid` = prvi predmet kataloga (upisuje se i u odgovore bez predmeta).
  */
 async function pripremi(page, o = {}) {
   const st = { pozivi: [], errors: [], komentari: o.komentari || [], tema: tema(o.tema), o };
@@ -62,10 +65,11 @@ async function pripremi(page, o = {}) {
       if (s) localStorage.setItem('sb-mrezatest-auth-token', JSON.stringify(s));
     } catch (e) { /* privatni način */ }
   }, [PROJEKT, o.gost ? null : sesija()]);
-  await page.goto('/');
+  st.sid = PRVI_PREDMET;
+  if (o.hladno) await page.route(SDK, async (route) => { await new Promise((ok) => setTimeout(ok, 500)); await route.continue(); });
+  await page.goto(o.hladno ? '/' + o.hladno(st.sid) : '/');
   await page.waitForFunction(() => window.SokratLoad && window.navigateTo && window.SOKRAT_CATALOG);
-  st.sid = await page.evaluate(() => SOKRAT_CATALOG.subjects[0].id);
-  if (!o.gost) await page.waitForFunction(() => !!SokratAuth.getUser());
+  if (!o.gost) await page.waitForFunction(() => typeof SokratAuth !== 'undefined' && !!SokratAuth.getUser());
   return st;
 }
 

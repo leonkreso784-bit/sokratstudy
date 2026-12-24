@@ -482,6 +482,9 @@
 
   // ── promjena računa (zajednički uređaj): ništa dohvaćeno pod prethodnim računom ne smije ostati ──
   var generacija = 0;
+  var slusaciRacuna = [];   // JEDINI izvor promjene računa za module mreže (`SokratMreza.naRacun`)
+  /** `fn(noviId|null, stariId|null)`: poslije pražnjenja jezgre, prije ponovnog crtanja. */
+  function naRacun(fn) { slusaciRacuna.push(fn); }
   var racun = (typeof SokratAuth !== 'undefined' && SokratAuth.getUser && (SokratAuth.getUser() || {}).id) || null;
   function naPromjenuRacuna(user) {
     var prije = racun;
@@ -489,10 +492,18 @@
     if (racun === prije) return;                 // osvježenje tokena, ponovljeni SIGNED_IN
     if (prije) { generacija += 1; objave = Object.create(null); }   // gost nema što ostaviti
     else if (!authSpreman) return;               // obnova spremljene sesije: prvi dohvat već nosi njezin token
+    slusaciRacuna.forEach(function (fn) {
+      try { fn(racun, prije); } catch (e) { console.warn('[mreza] naRacun', e); }
+    });
     var v = pogled;
-    if (!v || (v.tip !== 'popis' && v.tip !== 'objava')) return;
-    pogled = null;                               // novi objekt: zakašnjeli odgovor puni samo stari
+    if (!v) return;
     var root = document.getElementById('zajednicaRoot');
+    if (v.tip !== 'popis' && v.tip !== 'objava') {   // stanje su ispraznili slušači; izvan stranice se ne dohvaća
+      if (typeof AppState === 'undefined' || AppState.nav.page === 'zajednica') crtaj();
+      else if (root) root.textContent = '';
+      return;
+    }
+    pogled = null;                               // novi objekt: zakašnjeli odgovor puni samo stari
     if (root) root.textContent = '';
     initZajednica({ predmet: v.predmet, objava: v.id });   // izvan stranice zajednice ne radi ništa
   }
@@ -511,6 +522,7 @@
     slikaUrl: slikaUrl,
     prosiri: prosiri,
     osvjezi: crtaj,
+    naRacun: naRacun,
     rpc: rpc,
     alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske },
     fokus: { zapamti: zapamtiFokus, vrati: vratiFokus, cekaj: cekajFokus, otkazi: otkaziFokus },   // za module koji sami docrtavaju
