@@ -1,5 +1,7 @@
 /* eslint-disable no-console */
 // ===== MREŽA 3/1 — glas „korisno", Najbolje/Najnovije + pretraga, „Spremi na policu", javni profil =====
+// Grupe a–k: popis, glas, korisnost, spremi, slike, profil, ovlasti, brisanje, brane; l–q: izvor kopije,
+// `materijal_izvor`, kopija se ne objavljuje, video, tri argumenta popisa, nova verzija ne diže objavu.
 // Pokreni: `npm run test:mreza-m3`   (supabase/m3-korisnost.sql primijenjen, Edge `spremi-objavu` deployana)
 //
 // Sve ide pravim putem (PostgREST + Storage + Edge, pravi JWT). Pomoćnici su preslikani iz
@@ -59,7 +61,7 @@ async function zahtjev(put, opt) {
 const javni = [];   // sirovi tekstovi odgovora popisa, korisnosti i profila (grupa g)
 async function rpc(tok, ime, tijelo) {
   const r = await zahtjev('/rest/v1/rpc/' + ime, { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify(tijelo || {}) });
-  if (['zajednica_popis', 'objava_korisnost', 'profil_javni'].includes(ime)) javni.push({ ime, tekst: r.tekst });
+  if (['zajednica_popis', 'objava_korisnost', 'profil_javni', 'materijal_izvor'].includes(ime)) javni.push({ ime, tekst: r.tekst });
   return r;
 }
 const svc = (put, opt = {}) => zahtjev(put, Object.assign({}, opt, { headers: Object.assign({}, so.svcHeaders(), opt.headers) }));
@@ -79,7 +81,8 @@ const hex = (n) => crypto.randomBytes(n).toString('hex');
 const PREDMET = 'zz-test-' + hex(5);   // objave i glasovi
 const STRANE = 'zz-test-' + hex(5);    // 22 umetnuta reda za stranice
 const PUNJENJE = 'zz-test-' + hex(5);  // punjenje brana 200/20
-const PREDMETI = [PREDMET, STRANE, PUNJENJE];
+const POREDAK = 'zz-test-' + hex(5);   // dvije objave za „nova verzija ne diže"
+const PREDMETI = [PREDMET, STRANE, PUNJENJE, POREDAK];
 const stanje = { korisnici: [], nadimci: [], kljucevi: [] };
 const BUCKET = 'node-images';
 const OBJ = 'post-images';
@@ -257,7 +260,19 @@ async function glavno() {
   };
   await trazi('zeta ' + tok, [STARA], 'pretraga po naslovu (bez obzira na velika slova)');
   await trazi('OPISNA-' + tok, [STARA], 'pretraga po opisu');
-  await trazi(A3.nadimak, [DREVNA], 'pretraga po nadimku autora');
+  // nadimak se pretražuje SAMO kad profil nije private; upit (nadimak) ne poklapa ni naslov ni opis
+  const vidljivost = async (v) => { const r = await rpc(A3.jwt, 'set_profile_visibility', { p_vidljivost: v }); if (!uspjeh(r)) throw new Error('priprema: vidljivost ' + opis(r)); };
+  for (const [tko, t] of [['anon', so.ANON], ['prijavljeni', V1.jwt], ['sam autor', A3.jwt]]) {
+    await trazi(A3.nadimak, [], 'zadano private, ' + tko + ': pretraga po nadimku NE vraća njegove objave', t);
+  }
+  await trazi('drevna ' + tok, [DREVNA], 'kontrola: privatnom autoru naslov se i dalje pretražuje');
+  for (const v of ['public', 'link']) {
+    await vidljivost(v);
+    await trazi(A3.nadimak, [DREVNA], v + ': pretraga po nadimku vraća njegove objave');
+    await trazi(A3.nadimak.toUpperCase(), [DREVNA], v + ', prijavljeni: nadimak bez obzira na velika slova', V1.jwt);
+  }
+  await vidljivost('private');
+  await trazi(A3.nadimak, [], 'natrag na private → opet ne vraća');
   await trazi('nema-' + hex(6), [], 'pretraga bez pogotka → prazno, ukupno 0');
   await trazi('%', [STARA], "upit '%' je doslovan znak (samo objava koja ga sadrži)");
   await trazi('_', [NOVA], "upit '_' je doslovan znak");
@@ -355,8 +370,7 @@ async function glavno() {
   odbija(await spremi(S, STARA, tudja), 'P0001', 'node_denied', 'tuđa polica');
   odbija400(await spremi(S, STARA, studij), 'spremi_polica', 'study-čvor kao polica');
   const pv = await spremi(S, STARA, polica, { p_verzija: 7 });
-  tvrdi(greska(pv, '40001', 'spremi_promijenjena'), 'kriva p_verzija → spremi_promijenjena (40001)', opis(pv));
-  opazi('40001 kroz PostgREST RPC dolazi kao HTTP ' + pv.status);
+  tvrdi(greska(pv, 'PT409', 'spremi_promijenjena') && pv.status === 409, 'kriva p_verzija → 409/PT409 spremi_promijenjena', opis(pv));
   odbija(await spremi(S, so.NULA, polica), 'P0002', 'objava_nema', 'nepostojeća objava');
   odbija(await spremi(S, POV, polica), 'P0002', 'objava_nema', 'povučena objava');
   tvrdi((await djeca(polica)).length === 1, 'odbijeni pokušaji nisu ništa stvorili na polici', 'djece ≠ 1');
@@ -390,7 +404,7 @@ async function glavno() {
   const v2 = await objaviMora(A1, matStara);
   tvrdi(v2.verzija === 2, 'priprema: autor objavi verziju 2', JSON.stringify(v2));
   const staraV = await spremi(S, STARA, polica, { p_verzija: 1 });
-  tvrdi(greska(staraV, '40001', 'spremi_promijenjena'), 'p_verzija 1 poslije nove verzije → spremi_promijenjena', opis(staraV));
+  tvrdi(greska(staraV, 'PT409', 'spremi_promijenjena') && staraV.status === 409, 'p_verzija 1 poslije nove verzije → 409 spremi_promijenjena', opis(staraV));
   const s4 = await spremi(S, STARA, polica);
   tvrdi(uspjeh(s4) && s4.json.nova === true && s4.json.verzija === 2 && s4.json.node !== k2 && isDeepStrictEqual(await sadrzaj(k2), orig),
     'nova verzija → nova kopija; stara kopija ostaje nepromijenjena', opis(s4));
@@ -406,14 +420,19 @@ async function glavno() {
   await ovlasti(admin, S, polica, NOVA);
   await brane(tok, NOVA);
   await brisanje(S, polica);
+  await izvor(V1);
+  await video();
+  await triArgumenta(V1);
+  await novaVerzija();
 
   // ================= g BEZ TUĐEG IDENTITETA =================
   nova('g bez user_id');
   const ids = stanje.korisnici.map((x) => x.toLowerCase());
-  for (const ime of ['zajednica_popis', 'objava_korisnost', 'profil_javni']) {
+  for (const ime of ['zajednica_popis', 'objava_korisnost', 'profil_javni', 'materijal_izvor']) {
     const moji = javni.filter((j) => j.ime === ime);
     const svi = moji.map((j) => j.tekst).join('\n').toLowerCase();
-    const kontrola = ime === 'objava_korisnost' ? svi.includes('"spremljeno"') && svi.includes(kopija.toLowerCase()) : svi.includes(A2.nadimak);
+    const kontrola = ime === 'objava_korisnost' ? svi.includes('"spremljeno"') && svi.includes(kopija.toLowerCase())
+      : ime === 'materijal_izvor' ? /"autor": "mz[0-9a-f]{10}"/.test(svi) : svi.includes(A2.nadimak);
     tvrdi(moji.length > 3 && kontrola, ime + ': kontrola, ' + moji.length + ' odgovora skupljeno i pretraga vidi poznat sadržaj', svi.slice(0, 200));
     const curi = ids.filter((id) => svi.includes(id));
     tvrdi(curi.length === 0, ime + ': nijedan user_id test korisnika (' + ids.length + ')', curi.join(','));
@@ -573,7 +592,7 @@ async function ovlasti(admin, S, polica, post) {
   tvrdi(uspjeh(kontrola) && kontrola.json.vec === null && kontrola.json.verzija === 1, 'kontrola: service_role zove mreza_spremi_pripremi', opis(kontrola));
   const POMOCNE = {
     mreza_spremi_pripremi: { p_user: S.id, p_post: post }, _mreza_glasova: { p_post: post }, _mreza_moj_glas: { p_post: post, p_uid: S.id },
-    _mreza_rang: { p_glasova: 1, p_objavljeno: unatrag(1) }, _mreza_post_slike: { p: {} }
+    _mreza_rang: { p_glasova: 1, p_objavljeno: unatrag(1) }, _mreza_post_slike: { p: {} }, _mreza_bez_videa: { j: {} }
   };
   for (const [ime, args] of Object.entries(POMOCNE)) {
     for (const [tko, t] of uloge) {
@@ -618,45 +637,43 @@ async function brane(tok, post) {
     tvrdi(uspjeh(opet), 'glas stariji od 24 h se ne broji → opet prolazi', opis(opet));
   }
 
-  const W = await novi('w', { nadimak: false });
-  const polica = await cvor(W, 'Polica W', 'folder');
-  const um = await umetni('community_saves', ids.slice(0, 19).map((id) => ({ post_id: id, user_id: W.id, verzija: 1 })));
-  if (!uspjeh(um)) preskoci('brana 20 spremanja', 'service_role ne smije umetati u community_saves kroz REST: ' + opis(um));
-  else {
-    const A = await novi('ja');
-    const drugaObj = (await objaviMora(A, await materijal(A, 'Za branu ' + tok, gradivo('brana')))).id;
-    const dvadeset = await spremi(W, post, polica);
-    tvrdi(uspjeh(dvadeset) && dvadeset.json.nova === true, 'kontrola: 20. spremanje u 24 h prolazi', opis(dvadeset));
-    const preko = await spremi(W, drugaObj, polica);
-    tvrdi(greska(preko, '53400', 'spremi_limit'), '21. spremanje → spremi_limit (RPC)', opis(preko));
-    const e = await spremiEdge(W.jwt, drugaObj, polica);
-    tvrdi(e.status === 429 && e.json.error === 'spremi_limit', '21. spremanje → 429 spremi_limit (Edge)', opis(e));
-    const isti = await spremi(W, post, polica);
-    tvrdi(uspjeh(isti) && isti.json.nova === false, 'na punoj brani ponovljeni poziv za već spremljenu vraća kopiju', opis(isti));
-    await pomakni('community_saves', 'user_id=eq.' + W.id + '&post_id=eq.' + ids[0], { created_at: unatrag(25) });
-    const opet = await spremi(W, drugaObj, polica);
-    tvrdi(uspjeh(opet) && opet.json.nova === true, 'spremanje starije od 24 h se ne broji → opet prolazi', opis(opet));
-  }
-
-  // Ista objava: spremi → obriši kopiju → spremi. Zaglavlje SQL-a obećava 20 spremanja u 24 h.
+  // Spremanje: SVE pravim pozivima. 20 kopija ISTE objave („spremi → obriši kopiju → spremi"), 21. staje.
+  const A = await novi('ja');
+  const drugaObj = (await objaviMora(A, await materijal(A, 'Za branu ' + tok, gradivo('brana')))).id;
   const L = await novi('l', { nadimak: false });
   const lp = await cvor(L, 'Polica L', 'folder');
-  let novih = 0, zadnji = null;
-  for (let i = 0; i < 25; i++) {
-    zadnji = await spremi(L, post, lp);
-    if (!uspjeh(zadnji)) break;
-    if (zadnji.json.nova) novih++;
-    const d = await rpc(L.jwt, 'delete_node', { p_id: zadnji.json.node });
-    if (!uspjeh(d)) throw new Error('priprema: delete_node ' + opis(d));
+  const ishodi = [];
+  let zadnja = null;
+  for (let i = 0; i < 20; i++) {
+    const r = await spremi(L, post, lp);
+    ishodi.push(uspjeh(r) && r.json.nova === true ? r.json.node : null);
+    if (!uspjeh(r)) break;
+    zadnja = r.json.node;
+    if (i < 19) {
+      const d = await rpc(L.jwt, 'delete_node', { p_id: zadnja });
+      if (!uspjeh(d)) throw new Error('priprema: delete_node ' + opis(d));
+    }
   }
-  const redovaL = await brojRedova('/rest/v1/community_saves?user_id=eq.' + L.id + '&select=post_id');
-  if (novih <= 20 && greska(zadnji, '53400', 'spremi_limit')) tvrdi(true, 'ista objava: petlja spremi/obriši staje na brani poslije ' + novih + ' kopija');
-  else {
-    const t = 'NALAZ (SQL): ista objava spremljena i obrisana ' + novih + ' puta u nizu, svaki put nova kopija; community_saves ima '
-      + redovaL + ' red (upsert po (post_id,user_id)), pa brana 20/24 h to ne broji';
-    opazi(t);
-    preskoci('brana 20/24 h vrijedi i za ponovno spremanje iste objave', 'ne drži, v. NALAZ (tvrdnja se ne prilagođava kvaru)');
-  }
+  tvrdi(ishodi.length === 20 && ishodi.every(Boolean) && new Set(ishodi).size === 20, '20 kopija iste objave (spremi/obriši) prolazi, svaka nov čvor', JSON.stringify(ishodi));
+  const redovaL = () => brojRedova('/rest/v1/community_saves?user_id=eq.' + L.id + '&select=id');
+  tvrdi(await redovaL() === 20, 'community_saves: red po kopiji (20)', String(await redovaL()));
+  const isti = await spremi(L, post, lp);
+  tvrdi(uspjeh(isti) && isti.json.nova === false && isti.json.node === zadnja, 'na punoj brani ponovljeni poziv uz živu kopiju vraća nju', opis(isti));
+  const preko = await spremi(L, drugaObj, lp);
+  tvrdi(greska(preko, '53400', 'spremi_limit'), 'druga objava na punoj brani → spremi_limit (RPC)', opis(preko));
+  const e = await spremiEdge(L.jwt, drugaObj, lp);
+  tvrdi(e.status === 429 && e.json.error === 'spremi_limit', 'druga objava na punoj brani → 429 spremi_limit (Edge)', opis(e));
+  const del = await rpc(L.jwt, 'delete_node', { p_id: zadnja });
+  const dvadeseti1 = await spremi(L, post, lp);
+  tvrdi(uspjeh(del) && greska(dvadeseti1, '53400', 'spremi_limit'), '21. kopija iste objave (poslije brisanja) → spremi_limit 53400 (RPC)', opis(dvadeseti1));
+  const e2 = await spremiEdge(L.jwt, post, lp);
+  tvrdi(e2.status === 429 && e2.json.error === 'spremi_limit', '21. kopija iste objave → 429 spremi_limit (Edge)', opis(e2));
+  tvrdi(await redovaL() === 20 && (await djeca(lp)).length === 0, 'odbijeni pokušaji ne pišu ni red ni čvor', String(await redovaL()));
+  opazi('53400 (spremi_limit) kroz PostgREST RPC dolazi kao HTTP ' + dvadeseti1.status);
+  const prvi = (await redci('/rest/v1/community_saves?user_id=eq.' + L.id + '&select=id&order=id.asc&limit=1'))[0].id;
+  await pomakni('community_saves', 'id=eq.' + prvi, { created_at: unatrag(25) });
+  const opet = await spremi(L, post, lp);
+  tvrdi(uspjeh(opet) && opet.json.nova === true, 'kopija starija od 24 h se ne broji → opet prolazi (vrijeme pomaknuto servisnim ključem)', opis(opet));
 }
 
 // ================= i BRISANJE RAČUNA =================
@@ -682,6 +699,202 @@ async function brisanje(S, polica) {
   const c = await cvorRed(sp.json.node);
   tvrdi(!!c && c.deleted_at === null && c.owner_id === S.id && isDeepStrictEqual(await sadrzaj(sp.json.node), prije),
     'spremačeva kopija ostaje živa i nepromijenjena', JSON.stringify(c));
+}
+
+// ================= l, m, n: IZVOR KOPIJE · materijal_izvor · KOPIJA SE NE OBJAVLJUJE =================
+const izvorCvora = async (id) => (await redci('/rest/v1/nodes?id=eq.' + id + '&select=source_post_id,source_saved_at'))[0];
+const izvorRpc = (tok, p_nodes) => rpc(tok, 'materijal_izvor', { p_nodes });
+const bezPotpisa = (node) => [{ node, objava: null, predmet: null, autor: null }];
+
+async function izvor(drugi) {
+  nova('l izvor na čvoru');
+  const A = await novi('ia'), B = await novi('ib');
+  const pA = (await objaviMora(A, await materijal(A, 'Izvor A', gradivo('ia')))).id;
+  const pB = (await objaviMora(B, await materijal(B, 'Izvor B', gradivo('ib')))).id;
+  const S = await novi('is'), T = await novi('it2', { nadimak: false });
+  const polica = await cvor(S, 'Polica izvora', 'folder');
+  const obican = await cvor(S, 'Običan', 'study', polica);
+  const spremiMora = async (k, post, p) => { const r = await spremi(k, post, p); if (!uspjeh(r)) throw new Error('priprema: spremi ' + opis(r)); return r.json.node; };
+  const prije = Date.now();
+  const kA = await spremiMora(S, pA, polica);
+  const kB = await spremiMora(S, pB, polica);
+  const obrisana = await (async () => {
+    const id = await spremiMora(drugi, pA, await cvor(drugi, 'Polica drugog', 'folder'));
+    return id;
+  })();
+  const tp = await cvor(T, 'Polica T', 'folder');
+  const tudja = await spremiMora(T, pA, tp);
+  const iz = await izvorCvora(kA);
+  tvrdi(iz.source_post_id === pA && !!iz.source_saved_at && Math.abs(Date.parse(iz.source_saved_at) - prije) < 120000,
+    'kopija ima source_post_id = objava i source_saved_at ≈ sada', JSON.stringify(iz));
+  for (const [sto, id] of [['običan materijal', obican], ['polica', polica]]) {
+    const r = await izvorCvora(id);
+    tvrdi(r.source_post_id === null && r.source_saved_at === null, sto + ': oba stupca null', JSON.stringify(r));
+  }
+  const lazno = { p_source_post_id: pA, p_source_saved_at: unatrag(0) };
+  for (const [ime, args] of [['create_node', { p_parent: polica, p_kind: 'study', p_name: 'lažna kopija' }], ['rename_node', { p_id: obican, p_name: 'x' }],
+    ['publish_node', { p_node_id: obican, p_payload: gradivo('x'), p_base_version: 1 }]]) {
+    const r = await rpc(S.jwt, ime, Object.assign({}, args, lazno));
+    tvrdi(r.status === 404 && r.json.code === 'PGRST202', ime + ' ne prima source_* (PGRST202)', opis(r));
+  }
+  for (const [metoda, put] of [['PATCH', '?id=eq.' + obican], ['POST', '']]) {
+    const tijelo = metoda === 'PATCH' ? { source_post_id: pA, source_saved_at: unatrag(0) }
+      : { owner_id: S.id, parent_id: polica, kind: 'study', name: 'mimo', position: 9, source_post_id: pA };
+    const r = await zahtjev('/rest/v1/nodes' + put, { method: metoda, headers: zaglavlja(S.jwt), body: JSON.stringify(tijelo) });
+    tvrdi(bezPrava(r), 'izravan ' + metoda + ' na nodes sa source_* → 42501', opis(r));
+  }
+  const skini = await zahtjev('/rest/v1/nodes?id=eq.' + kA, { method: 'PATCH', headers: zaglavlja(S.jwt), body: JSON.stringify({ source_post_id: null, source_saved_at: null }) });
+  const po = await izvorCvora(kA);
+  tvrdi(bezPrava(skini) && po.source_post_id === pA && po.source_saved_at === iz.source_saved_at, 'vlasnik ne može skinuti biljeg sa svoje kopije', opis(skini));
+  const pre = await rpc(S.jwt, 'rename_node', { p_id: kA, p_name: 'Preimenovana kopija' });
+  await upisi(S, kA, gradivo('dorada'));
+  const po2 = await izvorCvora(kA);
+  tvrdi(uspjeh(pre) && po2.source_post_id === pA && po2.source_saved_at === iz.source_saved_at, 'preimenovanje i dorada sadržaja ne diraju biljeg', JSON.stringify(po2));
+
+  // ---- m
+  nova('m materijal_izvor');
+  const red = (node, post, k) => ({ node, objava: post, predmet: PREDMET, autor: k.nadimak });
+  const poId = (a) => a.slice().sort((x, y) => x.node.localeCompare(y.node));
+  const obr = await rpc(drugi.jwt, 'delete_node', { p_id: obrisana });
+  const sve = [kA, kB, obican, polica, tudja, so.NULA];
+  const m1 = await izvorRpc(S.jwt, sve);
+  tvrdi(uspjeh(m1) && isDeepStrictEqual(m1.json, poId([red(kA, pA, A), red(kB, pB, B)])),
+    'moje kopije → {node, objava, predmet, autor}; obični, polica, tuđa kopija i nepostojeći se ne vraćaju', opis(m1));
+  const mt = await izvorRpc(T.jwt, [kA, tudja]);
+  tvrdi(uspjeh(mt) && isDeepStrictEqual(mt.json, [red(tudja, pA, A)]), 'drugi korisnik dobiva samo svoju', opis(mt));
+  const ma = await izvorRpc(A.jwt, [kA, kB, tudja]);
+  tvrdi(uspjeh(ma) && isDeepStrictEqual(ma.json, []), 'autor objave ne vidi tuđe kopije', opis(ma));
+  const md = await izvorRpc(drugi.jwt, [obrisana]);
+  tvrdi(uspjeh(obr) && uspjeh(md) && isDeepStrictEqual(md.json, []), 'obrisana kopija se ne vraća', opis(md));
+  const prazno = await izvorRpc(S.jwt, []);
+  tvrdi(uspjeh(prazno) && isDeepStrictEqual(prazno.json, []), 'prazan niz → []', opis(prazno));
+  const puno = Array.from({ length: 1999 }, () => crypto.randomUUID());
+  const m2000 = await izvorRpc(S.jwt, puno.concat(kA));
+  tvrdi(uspjeh(m2000) && isDeepStrictEqual(m2000.json, [red(kA, pA, A)]), '2000 id-ova prolazi', opis(m2000));
+  odbija400(await izvorRpc(S.jwt, puno.concat([kA, kB])), 'neispravno', '2001 id');
+  odbija400(await izvorRpc(S.jwt, null), 'neispravno', 'p_nodes null');
+  const an = await izvorRpc(so.ANON, [kA]);
+  tvrdi(bezPrava(an), 'anon → 401/42501', opis(an));
+
+  // ---- n (prije povlačenja)
+  nova('n kopija se ne objavljuje');
+  const objavi = (k, node) => rpc(k.jwt, 'objavi_materijal', { p_node: node, p_subject: PREDMET });
+  const zabranjena = async (sto, node) => {
+    const r = await objavi(S, node);
+    tvrdi(greska(r, '42501', 'objava_kopija') && r.status === 403, sto + ' → 403/42501 objava_kopija', opis(r));
+  };
+  await zabranjena('objava dorađene i preimenovane kopije', kA);
+  await zabranjena('objava netaknute kopije', kB);
+  // ---- povlačenje i brisanje autora (m + n)
+  nova('m materijal_izvor');
+  const pov = await rpc(A.jwt, 'povuci_objavu', { p_id: pA });
+  const m3 = await izvorRpc(S.jwt, [kA, kB]);
+  tvrdi(uspjeh(pov) && uspjeh(m3) && isDeepStrictEqual(m3.json, poId([...bezPotpisa(kA), red(kB, pB, B)])), 'poslije povuci_objavu: objava/predmet/autor null, druga kopija netaknuta', opis(m3));
+  tvrdi((await cvorRed(kA)).deleted_at === null, 'kopija poslije povlačenja ostaje', 'obrisana');
+  const d = await svc('/auth/v1/admin/users/' + B.id, { method: 'DELETE' });
+  const iB = await izvorCvora(kB);
+  tvrdi(uspjeh(d) && iB.source_post_id === null && !!iB.source_saved_at, 'brisanje autorova računa: source_post_id NULL, source_saved_at ostaje', opis(d) + ' ' + JSON.stringify(iB));
+  const m4 = await izvorRpc(S.jwt, [kB]);
+  tvrdi(uspjeh(m4) && isDeepStrictEqual(m4.json, bezPotpisa(kB)) && (await cvorRed(kB)).deleted_at === null, 'poslije brisanja autora: bez potpisa, kopija ostaje', opis(m4));
+  nova('n kopija se ne objavljuje');
+  await zabranjena('poslije brisanja autorova računa (source_post_id NULL)', kB);
+  await zabranjena('poslije povlačenja izvorne objave', kA);
+  // kontrola NA KRAJU: vlastita objava troši dnevnu branu (1/24 h), koja se provjerava prije okidača
+  const obicnaObjava = (await objaviMora(S, await materijal(S, 'Moje vlastito', gradivo('vlastito')))).id;
+  tvrdi(!!obicnaObjava, 'kontrola: isti korisnik vlastiti materijal objavljuje', 'nije');
+  const prem = await svc('/rest/v1/community_posts?id=eq.' + obicnaObjava, { method: 'PATCH', body: JSON.stringify({ node_id: kB }) });
+  tvrdi(!uspjeh(prem) && !!prem.json && String(prem.json.message).startsWith('objava_kopija'), 'premještanje postojeće objave na kopiju staje na okidaču (servisni ključ)', opis(prem));
+}
+
+// ================= o VIDEO =================
+async function video() {
+  nova('o video');
+  const vid = (id) => ({ id, type: 'video', videoId: 'dQw4w9WgXcQ' });
+  const lista = { id: 'b3', type: 'list', items: ['prva', 'druga'] };
+  const naslov = { id: 'b2', type: 'heading', level: 2, text: 'Naslov' };
+  // stavke BEZ ključa `type` (kartice, pitanja, dopune, formatirani tekst) moraju preživjeti filtar videa
+  const kartice = [{ id: 'k1', question: 'q', answer: 'a' }];
+  const pitanja = [{ id: 'q1', question: 'p?', options: ['da', 'ne'], correct: 0 }];
+  const dopune = [{ id: 'f1', sentence: 'Ovo je ___', answer: 'to' }];
+  const masni = { id: 'b0', type: 'paragraph', text: [{ text: 'obično ' }, { text: 'masno', b: true }] };
+  const sVideom = {
+    schemaVersion: 2,
+    prva: { name: 'S videom', flashcards: kartice, quiz: pitanja, fillBlanks: dopune, learn: { title: 'T', blocks: [vid('v0'), masni, odlomak('b1', 'prvi'), vid('v1'), naslov, vid('v2'), lista, vid('v3')] } },
+    druga: { name: 'Samo video', learn: { blocks: [vid('v4')] } }
+  };
+  const bez = {
+    schemaVersion: 2,
+    prva: { name: 'S videom', flashcards: kartice, quiz: pitanja, fillBlanks: dopune, learn: { title: 'T', blocks: [masni, odlomak('b1', 'prvi'), naslov, lista] } },
+    druga: { name: 'Samo video', learn: { blocks: [] } }
+  };
+  const A = await novi('va');
+  const pravi = await rpc(A.jwt, 'objavi_materijal', { p_node: await materijal(A, 'Video pravim putem', sVideom), p_subject: PREDMET });
+  tvrdi(greska(pravi, '42501', 'objava_poveznice'), 'novi račun video NE objavljuje pravim putem (zato se red umeće servisnim ključem)', opis(pravi));
+  const umetniObjavu = async (naziv, payload) => {
+    const r = await umetni('community_posts', [{ subject_id: PREDMET, author_id: A.id, naslov: naziv, payload, stanje: 'ziva' }]);
+    if (!uspjeh(r)) throw new Error('priprema: umetanje objave ' + opis(r));
+    return r.json[0].id;
+  };
+  const post = await umetniObjavu('Video objava', sVideom);
+  const S = await novi('vs', { nadimak: false }), E = await novi('ve', { nadimak: false });
+  for (const [put, k, zovi] of [['RPC', S, (p, pol) => spremi(S, p, pol)], ['Edge', E, (p, pol) => spremiEdge(E.jwt, p, pol)]]) {
+    const r = await zovi(post, await cvor(k, 'Polica V', 'folder'));
+    tvrdi(uspjeh(r) && r.json.nova === true, put + ': objava s videom se sprema', opis(r));
+    if (!uspjeh(r)) continue;
+    const pl = await sadrzaj(r.json.node);
+    tvrdi(!JSON.stringify(pl).includes('"video"'), put + ': kopija nema nijedan blok type=video', JSON.stringify(pl).slice(0, 300));
+    tvrdi(isDeepStrictEqual(pl.prva.learn.blocks.map((x) => x.id), ['b0', 'b1', 'b2', 'b3']), put + ': ostali blokovi i njihov redoslijed netaknuti', JSON.stringify(pl.prva.learn.blocks));
+    for (const [sto, polje] of [['kartice', 'flashcards'], ['pitanja', 'quiz'], ['dopune', 'fillBlanks']]) {
+      tvrdi(isDeepStrictEqual(pl.prva[polje], bez.prva[polje]), put + ': ' + sto + ' u kopiji netaknute', JSON.stringify(pl.prva[polje]));
+    }
+    tvrdi(isDeepStrictEqual(pl.prva.learn.blocks.find((x) => x.id === 'b0'), masni), put + ': formatirani tekst (niz runova) netaknut', JSON.stringify(pl.prva.learn.blocks.find((x) => x.id === 'b0')));
+    tvrdi(isDeepStrictEqual(pl, bez), put + ': kopija == snimka bez videa', JSON.stringify(pl).slice(0, 400));
+  }
+  tvrdi(isDeepStrictEqual(await snimka(post), sVideom), 'snimka autora nije dirnuta', 'promijenjena');
+
+  // ugniježđen video: strogi profil ne poznaje blok s vlastitim `blocks`, pa se dubina mjeri na samoj funkciji
+  const ugn = { a: { blocks: [{ type: 'callout', id: 'c', blocks: [odlomak('p1', 'x'), vid('n1'), { id: 'g', type: 'group', blocks: [vid('n2'), odlomak('p2', 'y')] }] }, vid('n3')] } };
+  const ocek = { a: { blocks: [{ type: 'callout', id: 'c', blocks: [odlomak('p1', 'x'), { id: 'g', type: 'group', blocks: [odlomak('p2', 'y')] }] }] } };
+  const fn = await svc('/rest/v1/rpc/_mreza_bez_videa', { method: 'POST', body: JSON.stringify({ j: ugn }) });
+  tvrdi(uspjeh(fn) && isDeepStrictEqual(fn.json, ocek), '_mreza_bez_videa (servisni ključ): dubinski, i u bloku s vlastitim blocks', opis(fn));
+  const nepoznat = await umetniObjavu('Ugniježđeni video', { schemaVersion: 2, prva: { name: 'U', learn: { blocks: [{ id: 'c', type: 'callout', text: 't', blocks: [odlomak('p1', 'x'), vid('n1')] }] } } });
+  const pol = await cvor(S, 'Polica V2', 'folder');
+  const u = await spremi(S, nepoznat, pol);
+  tvrdi(greska(u, '22023', 'sadrzaj_neispravan') && (await djeca(pol)).length === 0, 'blok s vlastitim blocks ne prolazi profil pri spremanju: sadrzaj_neispravan, ništa ne nastaje', opis(u));
+}
+
+// ================= p TRI ARGUMENTA =================
+async function triArgumenta(v) {
+  nova('p popis s 3 argumenta');
+  for (const [tko, t] of [['anon', so.ANON], ['prijavljeni', v.jwt]]) {
+    const r = await rpc(t, 'zajednica_popis', { p_subject: PREDMET, p_offset: 0, p_poredak: 'novo' });
+    tvrdi(!uspjeh(r) && !!r.json && ((r.status === 404 && r.json.code === 'PGRST202') || (r.status === 300 && r.json.code === 'PGRST203')),
+      tko + ': {p_subject,p_offset,p_poredak} → jasna greška (PGRST202/203), ne tiho pogođena funkcija', opis(r));
+  }
+}
+
+// ================= q NOVA VERZIJA NE DIŽE =================
+async function novaVerzija() {
+  nova('q nova verzija ne diže');
+  const A = await novi('qa'), B = await novi('qb');
+  const mA = await materijal(A, 'Starija A', gradivo('qa1'));
+  const a = (await objaviMora(A, mA, { p_subject: POREDAK })).id;
+  const b = (await objaviMora(B, await materijal(B, 'Novija B', gradivo('qb')), { p_subject: POREDAK })).id;
+  await pomakni('community_posts', 'id=eq.' + a, { created_at: unatrag(3), updated_at: unatrag(3) });
+  await pomakni('community_posts', 'id=eq.' + b, { created_at: unatrag(1), updated_at: unatrag(1) });
+  const red = async (poredak) => popis(so.ANON, { p_poredak: poredak }, POREDAK);
+  const prije = await red('novo');
+  const prijeA = prije.json.objave.find((o) => o.id === a);
+  await upisi(A, mA, gradivo('qa2'));
+  const v2 = await objaviMora(A, mA, { p_subject: POREDAK });
+  tvrdi(v2.id === a && v2.verzija === 2, 'priprema: autor A objavi verziju 2 (brana 60 s zaobiđena pomakom updated_at)', JSON.stringify(v2));
+  for (const poredak of ['najbolje', 'novo']) {
+    const r = await red(poredak);
+    tvrdi(isDeepStrictEqual(idevi(r), [b, a]), "'" + poredak + "': B i dalje ispred A", JSON.stringify(idevi(r)));
+    const x = r.json.objave.find((o) => o.id === a);
+    tvrdi(x.objavljeno === prijeA.objavljeno && x.verzija === 2 && Date.parse(x.izmijenjeno) > Date.parse(prijeA.izmijenjeno),
+      "'" + poredak + "': A.objavljeno nepromijenjen, izmijenjeno novije", JSON.stringify(x));
+  }
 }
 
 // ================= k POMETENOST =================

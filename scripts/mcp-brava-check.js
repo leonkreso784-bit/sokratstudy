@@ -78,8 +78,10 @@ const ULOGA = 'mcp_klijent';
 // 79 → 80 (23.12.): čitanje tablica razdvojeno na „običan čita" i „ne razlikuje".
 // 93 → 101 (MREŽA M3, 24.12.): +6 mrežnih RPC-ova (s drugim potpisom `zajednica_popis`), +1 servisni
 // `mreza_spremi_pripremi`, +Edge `spremi-objavu`.
+// 101 → 103 (24.12.): +`materijal_izvor` (M3) i +servisni `ai_lijevak_pristanci` (od prije M3, ostao nerazvrstan).
+// M3 ukupno: +9 provjera (sve s kontrolom); `ai_lijevak_pristanci` je +1 izvan M3.
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 101;   // 93 → 101 (M3, gore) · 90 → 93 (MREŽA 2/2, kopija slika): −`_mreza_slika_javna`, +3 servisna `mreza_slike_*`, +Edge `objava-slike` · 80 → 90 (MREŽA 2/2, 23.12.): devet mrežnih RPC-ova + `_mreza_slika_javna` · 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
+const OCEKIVANO_PROVJERA = 103;   // 101 → 103 (M3 `materijal_izvor` +1, `ai_lijevak_pristanci` +1) · 93 → 101 (M3, gore) · 90 → 93 (MREŽA 2/2, kopija slika): −`_mreza_slika_javna`, +3 servisna `mreza_slike_*`, +Edge `objava-slike` · 80 → 90 (MREŽA 2/2, 23.12.): devet mrežnih RPC-ova + `_mreza_slika_javna` · 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -280,6 +282,7 @@ const ZABRANJENI_RPC = {
   spremi_objavu: { p_id: NULA, p_polica: NULA, p_node: null, p_verzija: null, p_slike: null },
   profil_javni: { p_handle: 'brava_nema_profila', p_offset: 0 },
   set_profile_visibility: { p_vidljivost: 'private' },
+  materijal_izvor: { p_nodes: [] },
 };
 
 /**
@@ -291,7 +294,8 @@ const SERVISNI_RPC = {
   mreza_slike_pripremi: [{ p_user: NULA, p_node: NULA, p_kljuc: NULA }, /node_denied/],
   mreza_slike_smece: [{}, /^200 \[/],
   mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
-  mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA }, /objava_nema/]
+  mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA }, /objava_nema/],
+  ai_lijevak_pristanci: [{}, /^200 \{/]   // `m1-ai-lijevak.sql`: brojevi iz sheme `auth`, samo service_role
 };
 
 /**
@@ -337,7 +341,8 @@ const OKIDACI = ['handle_new_user', 'node_content_validate', 'nodes_validate', '
   'snapshot_content_version', 'snapshot_node_content', 'touch_node_content', 'touch_nodes',
   'touch_profile_identity', 'touch_subject_content',
   '_cvor_kvota',    // K/6: kvota živih čvorova (`f6-nacrt.sql`)
-  '_liga_poslije_izlaska'];   // IGRA 4/1: okidač (`returns trigger`)
+  '_liga_poslije_izlaska',
+  '_mreza_ne_kopija'];   // MREŽA M3: okidač na community_posts (kopija se ne objavljuje)   // IGRA 4/1: okidač (`returns trigger`)
 // IGRA: pomoćnici su `revoke … from public, anon, authenticated` (g3–g4s), pa ih NE doseže ni
 // `mcp_klijent`; granice dokazuje `provjeriPrava` iz inventara, a ne zasebni pozivi (neki primaju
 // složeni tip `game_runs`/`game_duels` koji se kroz PostgREST ne da poslati pošteno).
@@ -348,7 +353,7 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   // MREŽA: revoke od svih (m2-objave.sql) — zovu ih samo mrežne funkcije iznutra
   '_mreza_ai_zabrana', '_mreza_brojke', '_mreza_objava_van', '_mreza_vanjske_poveznice', '_mreza_slike',
   '_mreza_kljuc_u_smece', '_mreza_objava_obrisana',
-  '_mreza_glasova', '_mreza_moj_glas', '_mreza_rang', '_mreza_post_slike', '_mreza_objava_van3',   // M3, revoke od svih
+  '_mreza_glasova', '_mreza_moj_glas', '_mreza_rang', '_mreza_post_slike', '_mreza_objava_van3', '_mreza_bez_videa',   // M3, revoke od svih
   '_mreza_pocisti_poziv'];   // zove ga samo pg_cron (kao vlasnik); nema granta nikome
 
 /**
@@ -405,6 +410,7 @@ const KONTROLA_RPC = {
   spremi_objavu: /node_not_found/,
   profil_javni: /profil_nema/,
   set_profile_visibility: OK,
+  materijal_izvor: /^200 \[\]/,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -447,7 +453,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 67;   // 59 → 67 (M3): svih osam novih zabrana ima kontrolu
+const OCEKIVANO_S_KONTROLOM = 69;   // 59 → 69: devet M3 zabrana + `ai_lijevak_pristanci`, sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)
