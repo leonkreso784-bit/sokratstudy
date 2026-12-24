@@ -145,6 +145,7 @@ OBAVEZNO re-export**, inače CI drift-gate pada; vježbe se **ne** exportaju ·
 `mreza:zajednice` · `test:mreza-objava` ·
 generator predmeta: `docs/workflow/CONTENT_GENERATOR.md`.
 
+
 **Naše lokalne komande (gitignored):** `/next` (raspoređivač) · `/brick` (jedna cigla end-to-end) ·
 `/deploy` (siguran deploy). Agenti: `content-review` / `exercise-review` · `agent-builder`
 (tvornica). [[sokrat-agent-engine]]

@@ -18,7 +18,7 @@ Leon je dopustio da se `CLAUDE.md` ispravlja čim nešto u njemu postane netočn
 - **Popis preflighta** dobio je `build:ugc-sql --check` i `build:pravila --check`, koje su se već vrtjele.
 - **Edge Functions:** dodane `mcp`, `send-notification` i `mail-unsubscribe`. `post-images` se čisti **poslije** brisanja korisnika, za razliku od osobnih bucketa.
 - **ADR-040:** „Sokrat ide u održavanje" više ne vrijedi (ADR-045, ADR-052).
-- **RAD.xlsx:** dnevno punjenje je Windows zadatak. Na Macu ga nema ni u `LaunchAgents` ni u `crontab`, a zadnja izmjena datoteke u gitu je od 2026-11-22. Leon je isti dan odlučio da mu tablica više ne treba, pa je odlomak maknut iz `CLAUDE.md`; redak je maknut i iz `docs/README.md`. Tablicu i njezine skripte Leon želi obrisane; brisanje je predano orkestratoru.
+- **RAD.xlsx:** dnevno punjenje je Windows zadatak. Na Macu ga nema ni u `LaunchAgents` ni u `crontab`, a zadnja izmjena datoteke u gitu je od 2026-11-22. Leon je isti dan odlučio da mu tablica više ne treba, pa je odlomak maknut iz `CLAUDE.md`; redak je maknut i iz `docs/README.md`. Tablica i njezine skripte obrisane su uz Leonovu potvrdu u `7c55a1c3` na `feat/mreza-m2-sve` (lokalno); vraćaju se iz povijesti gita.
 - **Sitno:** maknut krivi broj retka u `js/auth.js` i arhivirani TEAM iz popisa `docs/workflow/`.
 
 ## 2026-12-24 — MREŽA M3: recenzija našla dva propusta, ispravci još nisu primijenjeni (3/4 stoji)
