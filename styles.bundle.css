@@ -12123,12 +12123,28 @@ button.igra-predmet {
 .zajednica-ulaz[hidden] {
   display: none;
 }
-.mreza-radnje {
+.mreza-kartice {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mreza-kartice .cta-button {
+  flex: 1;
+  justify-content: center;
+  text-decoration: none;
+}
+.mreza-nova-red {
+  margin: 0 0 12px;
+}
+.mreza-filtri, .mreza-radnje {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.mreza-radnje .cta-button {
+.mreza-filtri {
+  margin-bottom: 16px;
+}
+.mreza-filtri .cta-button, .mreza-radnje .cta-button {
   width: auto;
   padding-inline: 1rem;
 }
@@ -12179,6 +12195,22 @@ button.igra-predmet {
 .mreza-kom__tijelo > .mreza-oznaka {
   margin: 0 0 4px;
 }
+.mreza-popis .mreza-pocetak {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.mreza-clanak {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.mreza-clanak h2 {
+  margin: 4px 0;
+}
+.mreza-clanak .mreza-radnje {
+  margin-top: 12px;
+}
 .mreza-kom {
   margin-top: 24px;
 }
@@ -12219,6 +12251,24 @@ button.igra-predmet {
   margin: 0;
   font-style: italic;
   color: var(--color-ink-1);
+}
+.mreza-moja {
+  overflow-wrap: anywhere;
+}
+.mreza-moja h3 {
+  margin: 4px 0;
+}
+.mreza-oznaka--stanje {
+  margin: 0;
+  color: var(--color-danger-ink);
+}
+.mreza-cilj {
+  text-decoration: none;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.mreza-uklonjeni .mreza-status {
+  margin-top: 4px;
 }
 .rokovi-page {
   display: none;

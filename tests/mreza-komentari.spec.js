@@ -1,6 +1,6 @@
 // MREŽA M4/2: komentari uz objavu (i ista nit uz raspravu). Lažni Supabase: `helpers/mreza-lazni.js`.
 const { test, expect } = require('@playwright/test');
-const { ID, XSS, kom, pripremi, idi, args, nisuIzvrsili, stane } = require('./helpers/mreza-lazni');
+const { ID, TEMA, XSS, kom, pripremi, idi, args, nisuIzvrsili, stane } = require('./helpers/mreza-lazni');
 
 async function objava(page, o) {
   const st = await pripremi(page, o);
@@ -211,5 +211,16 @@ test.describe('komentari uz objavu', () => {
     await stavka(page, 'a').locator('.mreza-odgovori').click();
     await expect(polje(page, 'a')).toBeVisible();
     await stane(page);
+  });
+
+  test('ista nit uz raspravu šalje p_cilj „rasprava"', async ({ page }) => {
+    const st = await pripremi(page, {});
+    await idi(page, '#/zajednica/' + st.sid + '/rasprava/' + TEMA);
+    await polje(page).fill('odgovor');
+    await salji(page).click();
+    await expect(polje(page)).toHaveValue('');
+    expect(args(st, 'komentiraj')).toEqual([{ p_cilj: 'rasprava', p_id: TEMA, p_tekst: 'odgovor', p_roditelj: null }]);
+    expect(args(st, 'rasprava_citaj')).toHaveLength(2);
+    expect(args(st, 'komentari_citaj')).toEqual([]);
   });
 });
