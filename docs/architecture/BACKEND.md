@@ -136,7 +136,7 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 **PRODUKCIJA, redom:** ① SQL (poslije `g5c-moderacija-nadimka.sql`) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za svaki novi
 predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ bez njega raspored **tiho ne čisti**) → ⑤ klijent.
 
-## MREŽA M4 — rasprava (`m4-rasprava.sql` na grani `feat/mreza-m4`, model u zaglavlju; STAGING, ponovljeni test u tijeku)
+## MREŽA M4 — rasprava (`m4-rasprava.sql` na grani `feat/mreza-m4`, model u zaglavlju; STAGING, završni test u tijeku)
 
 - Tablice `community_threads` · `community_comments` · `community_text_reports` (RLS bez politika), kao M2 samo kroz RPC.
 - RPC: gost `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`; prijavljen `rasprava_objavi` · `komentiraj` · `povuci_raspravu` ·

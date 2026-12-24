@@ -11,17 +11,20 @@ testirano, što slijedi.
 - Izmjereno (izvještaj): unit 79/79 · `mreza.spec` 112 prošlo, 0 preskočeno (prije bumpa) · paket `mreza` 9,1 KiB · preflight poslije bumpa izlaz 0. Obrnute provjere na jednom profilu: bez `try/catch` pada 1, bez poziva `popis-glava` 3, `redak` 2, `objava` 3.
 - Nije pokriveno: odbijen Promise iz proširenja · DOM dodan prije iznimke ostaje · `osvjezi()` iz klika · proširenje koje stigne usred dohvata.
 
-## 2026-12-24 — MREŽA 4/1: baza rasprave na STAGINGU, ponovljeno mjerenje još traje
+## 2026-12-24 — MREŽA 4/1: baza rasprave na STAGINGU, završno mjerenje još traje
 
 - `m4-rasprava.sql` (`13e8c63b`, grana `feat/mreza-m4`; model i odluke u zaglavlju): rasprave, komentari u dvije razine, prihvaćen odgovor, prijava teksta. Dvije migracije na STAGINGU; po izvještaju je tijelo svih 16 funkcija u bazi jednako datoteci (md5). Produkcija netaknuta.
 - `npm run test:mreza-rasprava` (`e870976e`, tvrdo odbija produkciju), **prvi prolaz: 319 od 321, palo 2, preskočena 1** (granice starog računa: jedini račun stariji od 7 dana je zajednički administrator, a on nema nadimak). Obrnuta provjera: 8 okrenutih očekivanja, svako palo na svojoj tvrdnji. Nad samim SQL-om obrnute provjere nema.
-- Oba pada bila su greška u SQL-u, ispravljena u `a4ed45c3` (STAGING). ⏳ **Ponovljeno mjerenje još traje**, pa ispravci nisu potvrđeni:
+- Oba pada bila su greška u SQL-u, ispravljena u `a4ed45c3` (STAGING). Potvrđeni su drugim prolazom:
   ① nit je vraćala odgovor bez roditelja → uz svaki vidljiv odgovor ide i roditelj, kao prazno mjesto;
   ② nit se tiho rezala na 300, pa je prihvaćen odgovor mogao ispasti uz `rijeseno = true` → vraća se cijela, a baza prima najviše 500 živih komentara po cilju (`komentar_puno`; svjesna granica proizvoda, ne straničenje).
   Uz to: tabulator i tvrdi razmak postaju razmak · nevidljivi znakovi se odbijaju (prolazio je naslov od pet nevidljivih) · komentar se prijavljuje samo dok je vidljiv.
 - **Poznato, svjesno ostavljeno:** povlačenje prije moderacije briše tekst, pa ga administrator ne vidi (kao objava u M2) · prijava rasprave nestale brisanjem računa ostaje kao siroče u `community_text_reports`, red je ne prikazuje · `autor` je null kad je nadimak maknut · `P0002` i `53400` stižu kao HTTP 500, klijent čita `code`.
-- ❌ `mcp:brava` na ovoj grani: 105 provjera, **palo 1** — `ai_lijevak_pristanci` (M1) nije razvrstana u inventaru. Svih 11 novih RPC-ova prolazi. Uzrok nije M4: funkcija nije bila u inventaru ni na jednoj grani (v. ispravak uz 2/1). Razvrstavanje je u izradi na grani M4, a u zajedničku bazu ulazi pri spajanju. Zašto je prošlo neopaženo: `BACKLOG.md`.
-- **Još dva nalaza čitanja**, ispravljena u `308158d7` (STAGING, još neizmjereno): zabrana nevidljivih znakova odbijala je i složene emojije (🤷‍♀️, 👩‍🎓), jer ih spaja U+200D → on i U+FE0F prolaze, ali se ne broje u najmanju duljinu · granica 500 brojila je i povučene i uklonjene, pa bi jedan račun trajno napunio tuđu raspravu → broje se samo živi.
+- `mcp:brava`: na ovoj grani je prvo palo 1 od 105, jer `ai_lijevak_pristanci` (M1) nije bila u inventaru ni na jednoj grani (v. ispravak uz 2/1; zašto je prošlo neopaženo: `BACKLOG.md`). Razvrstana je kao servisna u `f2c38ef5` → **106 provjera, palo 0**. Vrijedi za `feat/mreza-m4`; u zajedničku bazu ulazi spajanjem.
+- **Još dva nalaza čitanja**, ispravljena u `308158d7` i potvrđena drugim prolazom: zabrana nevidljivih znakova odbijala je i složene emojije (🤷‍♀️, 👩‍🎓), jer ih spaja U+200D → on i U+FE0F prolaze, ali se ne broje u najmanju duljinu · granica 500 brojila je i povučene i uklonjene, pa bi jedan račun trajno napunio tuđu raspravu → broje se samo živi.
+- **Drugi prolaz** (`f2c38ef5`): **377 od 379, palo 2, preskočena 1** (isti razlog). Oba pada su jedan nalaz: prolazio je tekst bez ijednog vidljivog znaka. Ispravak `2d9d9902` (STAGING): najmanja duljina broji samo vidljive znakove. ⏳ **Završni prolaz još traje**, pa taj ispravak nije potvrđen.
+- Obrnuta provjera novih tvrdnji: 6 okrenutih, svaka pala na svojoj. Granica 500 mjerena je tako da je 499 komentara upisao servisni ključ, a zadnja dva `komentiraj`; punjenje kroz pravi put nije mjereno.
+- **Regresija M2** poslije izmjene `prijavi_objavu`: `test:mreza-objava` 340/340, preskočeno 2 (pet objava u 24 h i video na računu starijem od 7 dana: starost računa se ne da postaviti).
 - **Tri rupe nađene čitanjem SQL-a** (sesija dokumentacije), ispravljene u `d6dada70` (orkestrator; na STAGINGU):
   ① granica 20 prijava vrijedila je samo u jednom smjeru, jer `prijavi_objavu` nije brojala prijave teksta (20 + 20) → jedan brojač `_mreza_prijava_danas` u `m2-objave.sql`, zovu ga obje; ondje je da ga ponovno puštanje te datoteke ne pregazi;
   ② povlačenje rasprave ostavljalo je naslov u bazi → briše se i naslov, a najmanja duljina vrijedi samo za živu;

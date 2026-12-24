@@ -92,7 +92,9 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
   | cigla | što | stanje |
   |---|---|---|
-  | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | na STAGINGU; prvi prolaz testa našao 2 greške, ispravljene; **ponovljeno mjerenje traje** |
+  | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | na STAGINGU; nalazi dvaju prolaza testa ispravljeni; **završno mjerenje traje** |
+  | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava | u izradi |
+  | 4/4 | red prijava teksta za administratora | u izradi |
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
