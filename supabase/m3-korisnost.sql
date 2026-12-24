@@ -35,9 +35,9 @@
 --     `source_post_id`, jer potonji postane NULL kad autor obriše račun — i to bi otključalo prisvajanje.
 --   • Javni profil vraća samo ono što `visibility` dopušta. `private` (zadano): samo nadimak i
 --     `privatan: true` — bez imena, opisa i popisa objava (objave su i dalje javne u zajednici, ali
---     ih profil ne skuplja na jedno mjesto). `link` i `public`: ime, opis i žive objave. Razlike između
---     `link` i `public` danas nema jer ništa ne nabraja profile (nema pretrage ljudi); `link` znači „ne
---     nabrajaj me" kad nabrajanje dođe (M5). Slika profila NE izlazi: njezina putanja u `profile-images`
+--     ih profil ne skuplja na jedno mjesto). `link` i `public`: ime, opis i žive objave. Jedina razlika
+--     između `link` i `public` danas: nadimak `link` profila se ne pretražuje u zajednici; `link` znači „ne
+--     nabrajaj me", i tako ostaje i kad dođe pretraga ljudi (M5). Slika profila NE izlazi: njezina putanja u `profile-images`
 --     počinje s `user_id` (f2-profile-images.sql), a autor je prema van samo nadimak.
 --
 -- ── SLIKE PRI SPREMANJU (Edge `spremi-objavu`, jedina sa `service_role`-om) ─────────────
@@ -59,8 +59,8 @@
 --   glas: 200 novih u 24 h · isti glas se mijenja najviše jednom u 2 s · vlastita objava ne
 --   spremanje: 20 KOPIJA u 24 h (i iste objave) · vlastita objava se ne sprema · ista verzija iste objave dvaput = vrati
 --     postojeću kopiju (ako je još živa), ne pravi drugu
---   pretraga: upit 1–80 znakova; `%`, `_` i `\` su obični znakovi; nadimak se pretražuje samo kad autorov
---     profil nije `private` (inače bi pretraga radila ono što privatan profil odbija: skupljala njegove objave)
+--   pretraga: upit 1–80 znakova; `%`, `_` i `\` su obični znakovi; nadimak se pretražuje samo kad je autorov
+--     profil `public` (inače bi pretraga radila ono što privatan profil odbija, a `link` znači „ne nabrajaj me")
 --
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
 --   • Nove tablice: RLS BEZ politika, bez grantova. Sve kroz SECURITY DEFINER, `search_path` zaključan,
@@ -218,8 +218,9 @@ begin
             or p.naslov ilike v_uzorak escape '\'
             or coalesce(p.opis, '') ilike v_uzorak escape '\'
             -- nadimak SAMO javnog profila: inače bi upis nadimka skupio sve objave privatnog autora
-            -- na jedno mjesto, a to je baš ono što privatan profil ne pokazuje (recenzija docs-sesije 24.12.)
-            or (i.visibility <> 'private' and coalesce(i.handle, '') ilike v_uzorak escape '\'))
+            -- na jedno mjesto, a to je baš ono što privatan profil ne pokazuje (recenzija docs-sesije 24.12.).
+            -- `= 'public'`, ne `<> 'private'`: `link` znači „ne nabrajaj me", a pretraga po nadimku je nabrajanje
+            or (i.visibility = 'public' and coalesce(i.handle, '') ilike v_uzorak escape '\'))
   ), poredano as (
     select k.*, row_number() over (
              order by case when v_por = 'najbolje' then public._mreza_rang(k.glasova, k.created_at) end desc nulls last,

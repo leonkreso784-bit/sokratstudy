@@ -260,17 +260,18 @@ async function glavno() {
   };
   await trazi('zeta ' + tok, [STARA], 'pretraga po naslovu (bez obzira na velika slova)');
   await trazi('OPISNA-' + tok, [STARA], 'pretraga po opisu');
-  // nadimak se pretražuje SAMO kad profil nije private; upit (nadimak) ne poklapa ni naslov ni opis
+  // nadimak se pretražuje SAMO kad je profil 'public' ('link' = „ne nabrajaj me", a pretraga po nadimku JE
+  // nabrajanje); upit (nadimak) ne poklapa ni naslov ni opis
   const vidljivost = async (v) => { const r = await rpc(A3.jwt, 'set_profile_visibility', { p_vidljivost: v }); if (!uspjeh(r)) throw new Error('priprema: vidljivost ' + opis(r)); };
   for (const [tko, t] of [['anon', so.ANON], ['prijavljeni', V1.jwt], ['sam autor', A3.jwt]]) {
     await trazi(A3.nadimak, [], 'zadano private, ' + tko + ': pretraga po nadimku NE vraća njegove objave', t);
   }
   await trazi('drevna ' + tok, [DREVNA], 'kontrola: privatnom autoru naslov se i dalje pretražuje');
-  for (const v of ['public', 'link']) {
-    await vidljivost(v);
-    await trazi(A3.nadimak, [DREVNA], v + ': pretraga po nadimku vraća njegove objave');
-    await trazi(A3.nadimak.toUpperCase(), [DREVNA], v + ', prijavljeni: nadimak bez obzira na velika slova', V1.jwt);
-  }
+  await vidljivost('link');
+  await trazi(A3.nadimak, [], "link: pretraga po nadimku NE vraća njegove objave (profil se otvara samo poveznicom)");
+  await vidljivost('public');
+  await trazi(A3.nadimak, [DREVNA], 'public: pretraga po nadimku vraća njegove objave');
+  await trazi(A3.nadimak.toUpperCase(), [DREVNA], 'public, prijavljeni: nadimak bez obzira na velika slova', V1.jwt);
   await vidljivost('private');
   await trazi(A3.nadimak, [], 'natrag na private → opet ne vraća');
   await trazi('nema-' + hex(6), [], 'pretraga bez pogotka → prazno, ukupno 0');
