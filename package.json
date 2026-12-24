@@ -29,6 +29,7 @@
     "test:mreza-rasprava": "node scripts/mreza-rasprava-check.js",
     "test:pocetna": "node scripts/pocetna-check.js",
     "test:naslovnica": "node scripts/naslovnica-check.js",
+    "test:slike-privatnost": "node scripts/slike-privatnost-check.js",
     "test:delete-account": "node scripts/delete-account-check.js",
     "mcp:brava": "node scripts/mcp-brava-check.js",
     "mcp:nacrt": "node scripts/mcp-nacrt-check.js",
