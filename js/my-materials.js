@@ -505,6 +505,7 @@
     // Bez konektora (produkcija do ⑥) gumba ovdje nema — Studio pokazuje „Uskoro".
     if (window.SokratConnectAi) window.SokratConnectAi.ugradi(el.querySelector('[data-cai-mount]'), { bezKonektora: 'sakrij', odakle: 'polica' });
     if (window.SokratObjave) window.SokratObjave.ukrasi(el);   // MREŽA 2/4: „Objavi u zajednicu" u „⋯"
+    if (window.SokratMrezaIzvor) window.SokratMrezaIzvor.ukrasi(el);   // MREŽA M3: „Iz zajednice" na kopiji
     if (_edit) {
       const input = el.querySelector('[data-mm-input]');
       if (input) { input.focus(); input.select(); }
@@ -993,6 +994,7 @@
       // ondje i kad ih korisnik nije otvorio, inače im napredak ne bi bio ni prikazan ni sinkroniziran.
       registerAllStudySubjects();
       draw();
+      if (window.SokratMrezaIzvor) window.SokratMrezaIzvor.ucitaj(_rows);
       if (window.SokratObjave) window.SokratObjave.osvjezi();
     } catch (err) {
       _rows = []; _tree = [];

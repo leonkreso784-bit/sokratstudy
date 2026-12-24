@@ -1824,6 +1824,8 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
         return;
     }
     showStudyLoading(false);
+    // MREŽA M3: „Iz zajednice" u zaglavlju vlastite kopije; za sve ostalo oznaka se miče.
+    if (window.SokratMrezaIzvor) window.SokratMrezaIzvor.zaglavlje(subject._node ? subject._nodeId : null);
 
     // BUG-055: `nav.data` puni SAMO `getStudyData` — samo lekcije, svaka s nizovima (meta-ključ v2
     // dokumenta i lekcija bez `quiz` ne smiju doći ni do jednog načina učenja).
