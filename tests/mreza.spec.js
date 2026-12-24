@@ -434,6 +434,7 @@ test('KaTeX: `\\gdef` vrijedi samo unutar svog poziva, a veličina je ograničen
 test.describe('ulazi u zajednicu', () => {
   test('odredište u traci → popis predmeta iz kataloga, bez poziva; redak vodi u zajednicu predmeta', async ({ page }) => {
     const st = await pripremi(page, { popis: popisOd([]) });
+    await page.setViewportSize({ width: 1024, height: 800 });   // na telefonu gumb zamjenjuje donja traka (ADR-053)
     await expect(page.locator('.topbar #topbarCommunity')).toHaveCount(1);
     await expect(page.locator('#topbarCommunity')).toHaveAccessibleName('Zajednica');
     await page.locator('#topbarCommunity').click();
