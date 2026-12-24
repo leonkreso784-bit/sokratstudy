@@ -78,6 +78,19 @@ test.describe('glas „korisno"', () => {
     await expect(broj).toHaveText('9');              // stavka zna za glas → njezin broj
   });
 
+  test('ime police i kursor prežive `osvjezi`', async ({ page }) => {
+    await naObjavu(page, { nodes: [] });
+    await page.locator('#mrezaSpremi').click();
+    const ime = page.locator('#mrezaPolicaIme');
+    await ime.fill('Zajednica');
+    await ime.evaluate((e) => e.setSelectionRange(3, 3));
+    await page.evaluate(() => SokratMreza.osvjezi());
+    await expect(ime).toBeFocused();
+    await expect(ime).toHaveValue('Zajednica');
+    await expect(ime).toHaveAttribute('data-fokus', 'mrezaPolicaIme');
+    expect(await ime.evaluate((e) => [e.selectionStart, e.selectionEnd])).toEqual([3, 3]);
+  });
+
   test('glas_limit: „pričekaj", stanje ostaje', async ({ page }) => {
     await naObjavu(page, { glas: () => ({ status: 429, tijelo: { code: '53400', message: 'glas_limit: pričekaj trenutak' } }) });
     const b = page.locator('#mrezaKorisno');

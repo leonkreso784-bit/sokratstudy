@@ -16,9 +16,25 @@
   var polica = null;                   // zadnji `#myMaterials`
   var zaglavljeNode = null;
   var uTijeku = null;                  // {kljuc, p}: dva istodobna crtanja police = jedan poziv
+  var vlasnik = null;                  // čije je sve gore; drugi račun ne vidi ništa od toga
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
   function klijent() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getClient) ? SokratAuth.getClient() : null; }
+
+  function uid() {
+    var u = (typeof SokratAuth !== 'undefined' && SokratAuth.getUser) ? SokratAuth.getUser() : null;
+    return u ? (u.id || '') : null;
+  }
+  /** Bez vlastitog slušača prijave: svaki ulaz najprije provjeri je li to još isti račun. */
+  function uskladi() {
+    var id = uid();
+    if (id === vlasnik) return id;
+    vlasnik = id;
+    poCvoru = Object.create(null);
+    poznato = Object.create(null);
+    uTijeku = null;
+    return id;
+  }
 
   /** Redci kopija među `ids`, ili `null` kad se ne zna (pad, stari backend, rok). */
   function citaj(ids) {
@@ -26,8 +42,10 @@
     var c = klijent();
     if (!c) return Promise.resolve(null);
     var trazeni = ids.slice(0, 2000);
+    var tko = uskladi();
     var upit = Promise.resolve(c.rpc('materijal_izvor', { p_nodes: trazeni })).then(function (r) {
-      if (!r || r.error) return null;
+      if (!r || r.error || uid() !== tko) return null;   // odgovor prethodnog računa se odbacuje
+      uskladi();
       var d = Array.isArray(r.data) ? r.data : [];
       trazeni.forEach(function (id) { poznato[id] = false; });
       d.forEach(function (x) { poznato[x.node] = true; });
@@ -38,9 +56,10 @@
   }
 
   /** `true` / `false` / `undefined` (još se ne zna), bez mreže. */
-  function jeKopija(node) { return poznato[node]; }
+  function jeKopija(node) { uskladi(); return poznato[node]; }
   /** Kao `jeKopija`, ali pita bazu ako se ne zna. Nepoznato i poslije toga = `false` (baza presuđuje). */
   function provjeri(node) {
+    uskladi();
     if (poznato[node] !== undefined) return Promise.resolve(poznato[node]);
     return citaj([node]).then(function () { return poznato[node] === true; });
   }
@@ -56,6 +75,7 @@
 
   /** Polica poslije svakog crtanja (bez mreže). */
   function ukrasi(el) {
+    uskladi();
     polica = el;
     el.querySelectorAll('.mm-row .mreza-izvor').forEach(function (e) { e.remove(); });
     el.querySelectorAll('.mm-row--study[data-mm-id]').forEach(function (li) {
@@ -69,10 +89,11 @@
   /** Polica poslije UČITAVANJA stabla: jedan poziv za sve materijale. */
   function ucitaj(rows) {
     var ids = (rows || []).filter(function (r) { return r.kind === 'study' && !r.deleted_at; }).map(function (r) { return r.id; });
+    uskladi();
     var kljuc = ids.slice().sort().join();
     if (uTijeku && uTijeku.kljuc === kljuc) return uTijeku.p;
     var p = citaj(ids).then(function (d) {
-      uTijeku = null;
+      if (uTijeku && uTijeku.p === p) uTijeku = null;
       if (!d) return;
       poCvoru = Object.create(null);
       d.forEach(function (x) { poCvoru[x.node] = x; });

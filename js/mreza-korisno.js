@@ -15,7 +15,6 @@
   var NOVA = 'nova';                       // vrijednost izbora „Nova polica…"
   var NAJVISE_POLICA = 2000, STRANICA = 1000;
   var stanja = Object.create(null);        // id objave → stanje
-  var zadnje = null;                       // posljednje nacrtano (za promjenu prijave)
 
   // kod greške Edgea (dio poruke prije dvotočke) → ključ rječnika
   var GRESKE_SPREMI = {
@@ -219,6 +218,7 @@
     izbor.value = s.izbor;
     var ime = el('input', 'auth-modal__input');
     ime.id = 'mrezaPolicaIme';
+    ime.setAttribute('data-fokus', 'mrezaPolicaIme');
     ime.type = 'text';
     ime.maxLength = 120;
     ime.autocomplete = 'off';
@@ -291,20 +291,15 @@
     if (n) n.focus({ preventScroll: true });
   }
 
-  /** Svoj kontejner, svježe stanje i jedan dohvat (novi ekran ili druga prijava). */
-  function osnuj(o, v, box) {
-    var s = novoStanje(o, v);
-    stanja[o.id] = s;
-    s.el = box || el('div', 'mreza-korisnost');
-    dohvati(s);
-    return s;
-  }
-
+  // ⚠️ Vlastitog slušača prijave NEMA: na promjenu računa `js/mreza.js` stvara nov pogled, pa ovdje
+  // nastaje nov kontejner i nov dohvat; kasni odgovor starog računa puni samo odbačeno stanje.
   Z.prosiri('objava', function (main, o, v) {
     var s = stanja[o.id];
-    if (!s || s.v !== v || s.uid !== uid()) s = osnuj(o, v);
-    else s.o = o;
-    zadnje = s;
+    if (!s || s.v !== v || s.uid !== uid()) {
+      s = stanja[o.id] = novoStanje(o, v);
+      s.el = el('div', 'mreza-korisnost');
+      dohvati(s);
+    } else s.o = o;
     main.appendChild(s.el);
     nacrtaj(s);
   });
@@ -313,23 +308,8 @@
   // čim se slaže, popis je svježiji od mene.
   Z.prosiri('redak', function (a, o) {
     var s = stanja[o.id];
-    if (!s || !s.glasano || !!o.moj_glas === s.glas) return;
+    if (!s || s.uid !== uid() || !s.glasano || !!o.moj_glas === s.glas) return;   // tuđi glas se ne crta
     var broj = a.querySelector('.mreza-korisno span');
     if (broj) broj.textContent = String(s.broj);
   });
-
-  // Prijava/odjava na otvorenoj objavi: glas i polica su korisnikovi.
-  if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) {
-    SokratAuth.onChange(function () {
-      var s = zadnje;
-      if (!s || !s.el || !s.el.isConnected || s.uid === uid()) return;
-      var novo = osnuj(s.o, s.v, s.el);
-      zadnje = novo;
-      nacrtaj(novo);
-      // i „je li objava moja" ovisi o prijavi
-      Z.rpc('objava_citaj', { p_id: novo.o.id }).then(function (d) {
-        if (d) { novo.o.moja = !!d.moja; nacrtaj(novo); }
-      }, function () { /* ostaje zadnje poznato; glas na vlastitu odbija baza */ });
-    });
-  }
 })();

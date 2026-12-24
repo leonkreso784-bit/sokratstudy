@@ -590,6 +590,7 @@ test.describe('šav za proširenja', () => {
     const st = await pripremi(page, { popis: popisOd([]), citaj: () => ({ tijelo: objavaTijelo(st.sid) }) });
     await idi(page, '#/zajednica/' + st.sid + '/' + ID);
     await expect(page.locator('#zajednica-page .mreza-prijavi')).toBeVisible();
+    await expect(page.locator('#zajednica-page .mreza-korisnost-glas')).toBeVisible();   // M3 okvir se puni poslije svog dohvata
     const prije = await page.locator('#zajednicaRoot').innerHTML();
     await page.evaluate(() => {
       window.__n = 0;
