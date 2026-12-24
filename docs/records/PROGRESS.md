@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA: M3 i M4 spojeni na `feat/mreza-m2-sve`
+
+`9216958b` (M3 @ `5f9f2a8d`) · `b0810566` (M4 @ `7764beb6`) + bump `37d63d9a` · `1aadff75` pravni tekst · `9b784ae0` i `f06ce2b3` ispravci testova. Lokalno. Brojke je orkestrator pročitao iz zapisnika.
+
+- **Sukobi:** paket `mreza` u loaderu je unija oba · ruta zajednice nosi i raspravu i korisnika · u `js/mreza.js` ostaje jedan mehanizam fokusa (`data-fokus` iz M4), vraćanje po id-u iz M3 je maknuto.
+- **Baza na STAGINGU:** `mcp:brava` 116 u dosegu, 0 palo · `test:mreza-objava` 340/340 (2 preskočene) · `test:mreza-m3` 318/318 · `test:mreza-rasprava` 444/444 (1 preskočena).
+- **Bez baze:** preflight izlaz 0 · unit 79/79 · Playwright (mreža, pravne stranice, telefon, ulaz, raspored; 4 profila) 1208 testova: 1057 prošlo, 150 preskočeno, **1 pao**. `check:seo` čist.
+- **Pad je bio u mjeri:** na 320×568 test telefona mjerio je dok se stranica još glatko skrolala poslije klika. Sada čeka vrh stranice; `mreza-telefon` 72/72 u dvije vrtnje. Cijeli skup poslije toga nije ponovljen.
+- **Prijavljeni put na STAGINGU:** specovi za M3 i M4 prošli su u prvoj vrtnji; time je na spojenoj grani i sučelje M3 izmjereno kroz pravu bazu. M2 je najprije pao jer je test krivo tražio autora u retku, a autor je bio na ekranu; poslije ispravka 19/19.
+- **Otvoreno, nađeno čitanjem spojenog koda:** pri promjeni računa prazne se objave, ali ne i zapamćena pretraga i poredak (`izbori`), pa sljedeća osoba na istom uređaju dobije tuđi upit u polju za pretragu. Test za to ne postoji. Vrijedi do ponovnog učitavanja stranice.
+- **Još se mjeri:** fokus M3 elemenata, promjena računa na otvorenom profilu, započet komentar kroz „Korisno", spremanje i ponovno učitavanje.
+
 ## 2026-12-24 — MREŽA M3: testovi za oba nalaza recenzije
 
 `99b1571a` na `feat/mreza-m3`. Dopunjuje raniji zapis o M3, prema kojem testova još nije bilo.

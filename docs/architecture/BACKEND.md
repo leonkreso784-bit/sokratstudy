@@ -136,13 +136,13 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 **PRODUKCIJA, redom:** ① SQL (poslije `g5c-moderacija-nadimka.sql`) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za svaki novi
 predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ bez njega raspored **tiho ne čisti**) → ⑤ klijent.
 
-## MREŽA M3 — korisnost i polica (`m3-korisnost.sql` na grani `feat/mreza-m3`, model u zaglavlju; samo STAGING)
+## MREŽA M3 — korisnost i polica (`m3-korisnost.sql`, model u zaglavlju; samo STAGING)
 
 - Tablice `community_votes` · `community_saves` (RLS bez politika); izvor kopije je na čvoru (`nodes.source_post_id`, `source_saved_at`).
 - RPC: gost `zajednica_popis` (novi potpis, 4 argumenta) · `objava_korisnost` · `profil_javni`; prijavljen `oznaci_korisno` · `spremi_objavu` ·
   `materijal_izvor` · `set_profile_visibility`; servisna uloga `mreza_spremi_pripremi`. Slike kopira Edge `spremi-objavu`.
 
-## MREŽA M4 — rasprava (`m4-rasprava.sql` na grani `feat/mreza-m4`, model u zaglavlju; samo STAGING)
+## MREŽA M4 — rasprava (`m4-rasprava.sql`, model u zaglavlju; samo STAGING)
 
 - Tablice `community_threads` · `community_comments` · `community_text_reports` (RLS bez politika), kao M2 samo kroz RPC.
 - RPC: gost `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`; prijavljen `rasprava_objavi` · `komentiraj` · `povuci_raspravu` ·

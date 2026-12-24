@@ -42,8 +42,8 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | M0 | **ODLUKE** | — odluke iz §1, ADR-052, ovaj plan | ✅ 23.12. |
 | M1 | **SPOJI AI** | …od gumba „Spoji AI" sam doći do prvog materijala na polici, bez naše pomoći; mi vidimo gdje ljudi odustaju | 🟦 1/1–1/4 na grani; 1/5–1/7 otvoreno |
 | M2 | **OBJAVA I MODERACIJA** | …objaviti materijal u zajednicu predmeta; drugi (i gost) ga otvori i uči u sva četiri načina; svatko prijavljen ga **prijavi**; administrator ga ukloni s obrazloženjem; autor ga povuče | 🟦 gotovo lokalno + STAGING; produkcija čeka Leonov OK |
-| M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | ⏳ |
-| M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | 🟦 gotovo na grani, STAGING; izlazi zajedno s M3 |
+| M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | 🟦 spojeno s M4 lokalno + STAGING; otvoreno u §5 |
+| M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | 🟦 spojeno s M3 lokalno + STAGING; otvoreno u §5 |
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | ⏳ |
 | M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | ⏳ |
 | M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | ⏳ |
@@ -84,25 +84,16 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
 ## 5 · M3–M8 u kratko (cigle se režu kad faza dođe na red)
 
-- **M3** (u izradi, grana `feat/mreza-m3`): glas „korisno", Najbolje/Najnovije, pretraga, „Spremi na policu", javni profil
-  `#/u/<nadimak>`. Model i odluke: zaglavlje `m3-korisnost.sql`.
+- **M3** (glas „korisno", Najbolje/Najnovije, pretraga, „Spremi na policu", javni profil `#/u/<nadimak>`) i **M4** (rasprava vrste
+  `pitanje` · `savjet` · `rok`, komentari u najviše 2 razine, prihvaćen odgovor, „Bez odgovora", prijava teksta) **spojeni su
+  24.12. na `feat/mreza-m2-sve`**, lokalno, s bazom na STAGINGU. Model i odluke: zaglavlja `m3-korisnost.sql` i `m4-rasprava.sql`;
+  cigle, mjere i što nije pokriveno: `PROGRESS.md`, 24.12. Izlaze zajedno, u jednom PR-u.
 
-  | cigla | što | stanje |
-  |---|---|---|
-  | 3/1 | baza + Edge `spremi-objavu` | gotovo na grani; na STAGINGU, test zelen |
-  | 3/2 | sučelje: poredak, pretraga, javni profil, vidljivost | gotovo na grani |
-  | 3/3 | sučelje: gumbi „Korisno" i „Spremi", oznaka izvora na kopiji | gotovo na grani; **kroz pravu bazu neizmjereno** |
-  | 3/4 | recenzija, pozitivan put na STAGINGU, bump | ispravci recenzije na STAGINGU, testovi za oba u `99b1571a`; brojke se potvrđuju pri spajanju (`PROGRESS.md`) |
-
-- **M4** (gotovo na grani `feat/mreza-m4`, vrh `7764beb6`, baza na STAGINGU): rasprava vrste `pitanje` · `savjet` · `rok`, komentari
-  uz raspravu i uz objavu u najviše 2 razine, prihvaćen odgovor, prikaz „Bez odgovora", prijava teksta. Model i odluke: zaglavlje
-  `m4-rasprava.sql`; cigle 4/1–4/9, mjere i što nije pokriveno: `PROGRESS.md`, 24.12.
-
-- **Spajanje M3 i M4 (jedno spajanje, jedan PR).** Prije njega: potvrditi brojke M3 na `99b1571a`. Odmah poslije: ispravak `terms.html` i `privacy.html`.
-  Uvjeti, svaki uz test na spojenoj grani:
-  - `js/mreza-korisno.js` prelazi na `SokratMreza.naRacun`; izravan dolazak prijavljenog šalje točno jedan `objava_citaj`.
-  - Promjena računa prazni i zapamćenu pretragu i poredak (`izbori`).
-  - Od dva vraćanja fokusa u `crtaj()` ostaje ono iz M4, a M3 polja i gumbi dobivaju `data-fokus`.
+  **Otvoreno prije nego se faza zatvori:**
+  - Promjena računa ne prazni zapamćenu pretragu i poredak (`izbori` u `js/mreza.js`): sljedeća osoba na istom uređaju dobije
+    tuđi upit u polju. Treba ispravak i test.
+  - Tester mjeri: fokus M3 elemenata, promjena računa na otvorenom profilu, započet komentar kroz „Korisno", spremanje i
+    ponovno učitavanje.
   - Gost koji se prijavi prije nego se sesija učita ostaje na ekranu za gosta: riješiti ako stane u malu izmjenu, inače Leonu kao poznato.
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
@@ -121,11 +112,8 @@ prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igra�
 
 - **Materijal izvan kataloga** (drugi fakultet, škola): zajednica fakulteta/smjera, „slobodne teme", ili prijedlog
   novog predmeta administratoru?
-- **Licenca objave — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` §5 obećava da poslije povlačenja drugi gradivo više ne mogu
-  otvoriti ni iz njega učiti, a kopija na tuđoj polici preživi i povlačenje i uklanjanje
-  (Leon 24.12.: tako i ostaje, ADR-052).
-- **Privatnost — isti uvjet:** `privacy.html` §2 kaže da profil osim nadimka vidiš samo ti; javni profil pokazuje ime i opis.
-  Tekst za oba uvjeta je napisan (24.12.), a još nije na grani M3; `terms.html` §12 traži najavu važne izmjene **prije** nego stupi na snagu.
+- **Pravni tekst — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` i `privacy.html` opisuju M3 (`1aadff75`). Ostaje: najava **prije**
+  stupanja na snagu (`terms.html` §12), datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).

@@ -28,10 +28,10 @@
     zaustavlja, pa prvo zapamti dohvaćeno, a `osvjezi()` zovi tek kad podaci stignu.
   - **Nespremljen unos sačuvaj prije svakog crtanja.** `osvjezi()` precrta **cijeli** ekran, i kad ga pozove druga faza ili
     promjena jezika, pa započeti komentar nestane zbog tuđeg klika.
-  - **Polju za pisanje daj `data-fokus="<stabilan ključ>"`** (`js/mreza.js`, zasad na grani M4). Sačuvan tekst nije dovoljan:
+  - **Polju za pisanje daj `data-fokus="<stabilan ključ>"`** (`js/mreza.js`). Sačuvan tekst nije dovoljan:
     precrtavanje zamijeni i samo polje, pa korisniku usred rečenice nestane kursor. Vlastito vraćanje fokusa ne piši, jer se
     dva takva mehanizma u istom crtanju sudare pri spajanju.
-  - **Podatke vezane uz korisnika isprazni u `SokratMreza.naRacun(fn)`** (zasad na grani M4), da ih na zajedničkom uređaju ne
+  - **Podatke vezane uz korisnika isprazni u `SokratMreza.naRacun(fn)`** , da ih na zajedničkom uređaju ne
     vidi sljedeća osoba. `SokratAuth.onChange` ne slušaj izravno: obnova spremljene sesije izgleda kao prijava, pa modul sve
     dohvati dvaput. Izmjereno 24.12. u dva odvojena modula.
   - **Greške u Promiseu hvataj sam.** Šav hvata samo sinkrone iznimke, a ono što si dodao u DOM prije iznimke ondje ostaje.
