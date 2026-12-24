@@ -5,9 +5,21 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA 4/8: završno mjerenje M4 na STAGINGU
+
+Dvije vrtnje, **prije i poslije** popravka promjene računa. Brojke su iz izvještaja. Podmetnuti specovi, unit i preflight na novom vrhu grane još teku.
+
+- **Prije** (`ce74dc75`): `tests/mreza-m4-staging.authed.spec.js` 12 prošlo, 2 palo od 14 (13 testova i prijava). Pala su oba oblika testa 12, napisana da izmjere kvar: korisnik otvori svoju uklonjenu objavu, a u drugoj se kartici odjavi ili se prijavi netko drugi. U prvoj su i poslije 12 s stajali razlog uklanjanja i „Tvoja objava", na živoj objavi drugi korisnik nije imao „Prijavi", a popis je zadržao oznaku vlasnika. **Kvar je time potvrđen na pravoj bazi.**
+- **Poslije** (`4548cecd`, spojen `feat/mreza-m2-sve` @ `42bf7a51`): isti spec, test 12 nepromijenjen, **14 prošlo, 0 palo**.
+- Test 11 (promjena računa dok stoji rasprava) prolazi u oba oblika: razlog, „Povuci", „Prihvati" i nacrt nestaju prije novog odgovora.
+- Na `ce74dc75`: `test:mreza-rasprava` **444/444**, preskočeno 1 (granice starog računa; sedam novih tvrdnji za `cilj_ziv`) · `mcp:brava` 108 provjera, palo 0 · `test:mreza-objava` 340/340, preskočeno 2. Do `4548cecd` se ni SQL ni te skripte nisu mijenjali.
+- **Obrnute provjere:** bez pražnjenja rasprave pala su oba oblika testa 11; `cilj_ziv` prisilno `true` u kopiji skripte oborio je točno tri tvrdnje koje traže `false`. Druga razlikuje ispravan odgovor od „uvijek da", ne svaki kvar SQL-a.
+- **Poznato:** povuče li autor raspravu, prijavljeni komentar pod njom ostaje u redu prijava bez naslova rasprave. Sučelje ondje ima zamjenski tekst (`js/mreza-admin.js`, iz čitanja).
+- **Nije izmjereno na pravoj bazi** pri promjeni računa: „Moje rasprave", nacrt nove rasprave i popis rasprava (pokriva ih `tests/mreza-racun.spec.js` uz podmetnutu bazu) · administratorov gumb „Ukloni objavu" poslije odjave. Drugi preglednici nisu mjereni.
+
 ## 2026-12-24 — MREŽA M2: promjena računa prazni objavu i popis (na `feat/mreza-m2-sve`)
 
-`e80ad8f5` + bump `42bf7a51`. Brojke su iz izvještaja. **U M4 i M3 još nije spojeno**, pa ondje kvar i dalje stoji; na produkciji ovog koda nema.
+`e80ad8f5` + bump `42bf7a51`. Brojke su iz izvještaja. Spojeno u M4 (`2ef60c47`), **u M3 još nije**, pa ondje kvar i dalje stoji; na produkciji ovog koda nema.
 
 - **Kvar:** promijeni li se račun dok objava stoji na ekranu, sljedeća osoba na istom uređaju vidjela je razlog uklanjanja i oznaku „Tvoja objava" prethodne. Povratak na stranicu to ne pokazuje, jer objavu otvara iznova.
 - **Ispravak:** `js/mreza.js` prati `user.id`. Drugi id odmah prazni ekran i dohvaća iznova, a odlazak prijavljenog računa prazni i snimke u memoriji; odgovor koji je krenuo pod prethodnim računom se ne pamti. Osvježenje tokena ne dira ekran.
@@ -18,20 +30,21 @@ testirano, što slijedi.
   ① prijavljenom koji dođe izravno na poveznicu sesija se može obnoviti tek poslije učitavanja `js/mreza.js`; to izgleda kao promjena računa, pa se objava dohvati, a `mreza_objava` pošalje dvaput;
   ② red prijava administratora ostaje na ekranu, s napomenama prijavitelja, kad se račun promijeni u drugoj kartici. Ni potvrda već otvorenog dijaloga ne smije poslati radnju pod drugim računom.
 - **Uvjet spajanja M3:** `js/mreza.js` ondje pamti poredak i upit pretrage po predmetu (`izbori`), pa bi sljedeća osoba vidjela što je prethodna tražila. Pri odlasku prijavljenog računa prazni se i to, uz test.
-- **Otvoreno:** STAGING nije mjeren · otvoren dijalog se ne zatvara · već učitana snimka ostaje na stranici učenja · i stvarna promjena računa ponovno šalje `mreza_objava` i `mreza_zajednica`.
+- **STAGING:** potvrđeno na M4 (zapis 4/8); na samoj grani M2 nije mjereno.
+- **Otvoreno:** otvoren dijalog se ne zatvara · već učitana snimka ostaje na stranici učenja · i stvarna promjena računa ponovno šalje `mreza_objava` i `mreza_zajednica`.
 - **Namjerno ostaje:** naslov objave u memoriji (`subjectDataMap`), jer o njemu ovisi stranica učenja; bio je javan kad je viđen.
 
 ## 2026-12-24 — MREŽA 4/7: ispravljeno pet nalaza recenzije (na grani, uz podmetnutu bazu)
 
-`dc79f37e` + bump `1f20180d`, spojeno u `feat/mreza-m4` (`2a0eee1f`). Brojke su iz izvještaja. Završni prolaz na STAGINGU (4/8) je u tijeku.
+`dc79f37e` + bump `1f20180d`, spojeno u `feat/mreza-m4` (`2a0eee1f`). Brojke su iz izvještaja.
 
 - **Promjena računa:** dohvaćene niti, rasprave i nacrti se brišu odmah, a zakašnjeli odgovor prethodnog računa se odbacuje. `tests/mreza-racun.spec.js` (8 testova, drugi račun i odjava) drži odgovor baze i tvrdi da razloga, gumba i nacrta nema **prije** njega.
 - **„Bez odgovora"** iz „Mojih rasprava" uključuje filtar.
 - **Administrator:** poveznica „Otvori" stoji samo uz `cilj_ziv`; inače piše da stranica više nije javna.
 - **Testovi koji su mogli proći uprazno:** ispravljeno je sedam mjesta, ne jedno (pet u STAGING specu, dva u pomoćnicima podmetnutih). Dokaz: uz nit usporenu 3 s staro čekanje je prošlo iako je tekst u niti bio, novo je palo. Poruka o grešci se sada briše između slučajeva, a `zabranjeno` ima i slučaj s drugim kodom, jer uz `42501` istu rečenicu daje i druga grana koda.
 - **Izmjereno:** sedam podmetnutih specova 444 prošlo, 0 palo, 0 preskočeno · unit 79/79 · preflight izlaz 0. Devet obrnutih provjera na jednom profilu, svaka oborila barem jedan test.
-- **Nije izmjereno:** izmijenjeni STAGING spec na pravoj bazi · `cilj_ziv` u testu baze.
-- **Nađeno uz nalaz 1:** ni objava iz M2 nije pratila promjenu računa. Ispravljeno na `feat/mreza-m2-sve`, u M4 i M3 još nije spojeno: zapis iznad.
+- Izmijenjeni STAGING spec i `cilj_ziv` u testu baze izmjereni su u 4/8.
+- **Nađeno uz nalaz 1:** ni objava iz M2 nije pratila promjenu računa. Ispravljeno na `feat/mreza-m2-sve` i spojeno u M4, u M3 još nije: zapis iznad.
 - **Poznato:** promijeni li se račun dok slanje traje, rečenica o grešci može se pokazati novom korisniku; sadržaj i nacrt ne prelaze.
 
 ## 2026-12-24 — MREŽA M4: recenzija bez važnih nalaza, pet sitnih (ispravljeni u 4/7)
