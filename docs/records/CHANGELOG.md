@@ -9,7 +9,7 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   vlasnik materijala ga objavi u zajednicu predmeta (snimka, slike kao javna kopija, pregled i potvrda autorstva; s police i iz Studija), objavi novu
   verziju ili povuče. Gost i prijavljeni čitaju i uče iz tuđe snimke u četiri načina; treće odredište u traci i poveznica sa stranice predmeta.
   Prijava objave, red za administratora (ukloni s obrazloženjem, ostavi, zabrana objavljivanja), uklanjanje i neprijavljene objave s njezine stranice.
-  Pravila zajednice, uvjeti i privatnost (HR+EN). U javnoj snimci vanjske poveznice su tekst; video se učitava s YouTubea tek na klik.
+  Pravila zajednice, uvjeti i privatnost (HR+EN). U javnoj snimci vanjske poveznice su tekst, a video se ne prikazuje (umjesto njega redak teksta).
 
 - **📝 RELOAD NE „GUBI" NACRT u Studiju (grana `fix/nacrt-reload`, 20.12., issue #33)** — osobni materijal s neobjavljenim nacrtom nakon reloada se otvara
   ravno u uređivanju (chip `dirty`, kartica vidljiva, toast `admin.draftRestored`), bez klika na „Uredi". Novi `SokratDraft.peek` samo čita autosave (ne briše);

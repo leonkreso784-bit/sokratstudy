@@ -43,7 +43,7 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | M1 | **SPOJI AI** | …od gumba „Spoji AI" sam doći do prvog materijala na polici, bez naše pomoći; mi vidimo gdje ljudi odustaju | 🟦 1/1–1/4 na grani; 1/5–1/7 otvoreno |
 | M2 | **OBJAVA I MODERACIJA** | …objaviti materijal u zajednicu predmeta; drugi (i gost) ga otvori i uči u sva četiri načina; svatko prijavljen ga **prijavi**; administrator ga ukloni s obrazloženjem; autor ga povuče | 🟦 gotovo lokalno + STAGING; produkcija čeka Leonov OK |
 | M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | ⏳ |
-| M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | ⏳ |
+| M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | ⏳ u izradi |
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | ⏳ |
 | M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | ⏳ |
 | M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | ⏳ |
@@ -80,15 +80,20 @@ brojku koja je treba.
 **Na čemu M3 i M4 grade:** objava je **snimka**, ne živi materijal (nova verzija je izričita radnja) · zajednica = predmet iz
 kataloga, a veza živi na objavi, ne na polici · slika objave je javna kopija koja nestaje s objavom · uklonjena objava
 čuva sadržaj kao dokaz, povučena ga gubi · svaka moderacijska radnja piše `mod_actions` · brisanje računa nosi objave,
-kopije na tuđim policama ostaju.
+kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njega stoji redak teksta (Leon 24.12.).
 
 ## 5 · M3–M8 u kratko (cigle se režu kad faza dođe na red)
 
 - **M3:** `votes` (jedan glas „korisno" po korisniku), rang = korisnost × svježina **u bazi**; „Spremi na policu" =
   kopija snimke sa slikama u vlastiti prefiks (kvota vrijedi); javni profil `#/u/<handle>` (traži RPC za
   `visibility`, koji danas ne postoji); pretraga unutar zajednice.
-- **M4:** `posts` vrste `pitanje` · `savjet` · `rok`, `comments` s najviše 2 razine, prihvaćen odgovor, prikaz „Bez
-  odgovora". Tekst bez HTML-a, duljina u bazi; prijava vrijedi i ovdje.
+- **M4** (u izradi, grana `feat/mreza-m4`): rasprava vrste `pitanje` · `savjet` · `rok`, komentari uz raspravu i uz objavu u
+  najviše 2 razine, prihvaćen odgovor, prikaz „Bez odgovora", prijava teksta. Model i odluke: zaglavlje `m4-rasprava.sql`.
+
+  | cigla | što | stanje |
+  |---|---|---|
+  | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | na STAGINGU; **test baze još nije gotov** |
+
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
   zajednica s kodom, mehanika liga); MCP alat „predloži objavu" samo ako M1 pokaže potrebu — AI i dalje ne objavljuje.

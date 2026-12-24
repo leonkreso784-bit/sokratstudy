@@ -5,6 +5,19 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA 4/1: baza rasprave na STAGINGU, test još nije gotov
+
+- `m4-rasprava.sql` (`13e8c63b`, grana `feat/mreza-m4`; model i odluke u zaglavlju): rasprave, komentari u dvije razine, prihvaćen odgovor, prijava teksta. Dvije migracije na STAGINGU; po izvještaju je tijelo svih 16 funkcija u bazi jednako datoteci (md5). Produkcija netaknuta.
+- ⏳ Ponašanje i brane **nisu izmjereni**: tester još radi.
+- Prva primjena je pala na sintaksi prije ijedne izmjene u bazi; pouka u `TESTING.md` („plpgsql: `case` u uvjetu `if`-a").
+
+## 2026-12-24 — MREŽA M2: video se u objavi ne prikazuje
+
+- Leon: *„ugasi video u tuđim objavama"*. `726375d6`: `js/mreza.js` video blok snimke pretvara u redak teksta u obilasku `pripremiSlike`, jedinom ulazu snimke u modove, pa renderer nema zastavicu, a polica i katalog su nedirnuti. Vrijedi i za vlastitu objavu. SQL nedirnut.
+- Dijalog objave kaže autoru da se video neće prikazati; tekst koji je obećavao učitavanje s YouTubea je ispravljen.
+- Izmjereno (izvještaj): unit 79/79 · `mreza.spec` + `mreza-objavi.spec` 212 prošlo (prije bumpa) · preflight poslije bumpa izlaz 0. Obrnuta provjera: bez retka pretvorbe tvrdnja pada na sva 4 profila.
+- Nije pokriveno: cijeli tok učenja s police i iz kataloga (kontrola samo na razini renderera) · obavijest ostaje na starom jeziku dok se lekcija ponovno ne otvori · IT/DE prijevod · authed staging spec nije vrćen.
+
 ## 2026-12-24 — MREŽA M2: nalazi recenzije i testera (klijent)
 
 Grana `feat/mreza-m2-sve`; ništa nije pushano, baza samo na STAGINGU.

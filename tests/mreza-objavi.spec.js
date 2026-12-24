@@ -280,6 +280,7 @@ test.describe('pregled i potvrda autorstva', () => {
     await izbornik(page, '[data-mm-post]');
     const p = dijalog(page).locator('.mreza-pregled');
     await expect(p.locator('.mreza-pregled__veze')).toContainText('poveznice ili video s druge stranice');
+    await expect(p.locator('.mreza-pregled__video')).toHaveCount(0);   // samo poveznice
     await expect(p).toContainText('Prvo postavi nadimak');
   });
 
@@ -457,6 +458,7 @@ test.describe('vanjski sadržaj, uklonjena objava, neprovjereno brisanje', () =>
     await pripremi(page, { sadrzaj: p });
     await izbornik(page, '[data-mm-post]');
     await expect(dijalog(page).locator('.mreza-pregled__veze')).toContainText('video');
+    await expect(dijalog(page).locator('.mreza-pregled__video')).toContainText('Video se u javnoj objavi neće prikazati');
   });
 
   test('uklonjena objava: stavka to kaže i otvara razlog umjesto obrasca', async ({ page }) => {

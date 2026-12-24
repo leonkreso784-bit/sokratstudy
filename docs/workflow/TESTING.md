@@ -207,6 +207,11 @@ sharding: 533 testa u jednom procesu je uzrok, a ne simptom.
 run: build **0.4 min** · shardovi **11.2 / 10.0 min** — stari job je bio 97 % Playwright.
 Rast suite se apsorbira **novim shardom** u matrici, nikad većim timeoutom.
 
+## ⚠️ plpgsql: `case` u uvjetu `if`-a (2026-12-24, MREŽA 4/1)
+
+`if n >= case when x then 3 else 10 end then` ne prolazi: plpgsql uzme **prvi** `then` (onaj iz `case`-a) kao kraj uvjeta.
+Granicu zato prvo stavi u varijablu. Grešku vidi tek baza, ne preflight, pa se SQL primijeni na STAGING **prije** commita.
+
 ## ⚠️ ZELENO NA TUĐEM STABLU (2026-09-16, F3/1)
 
 Playwright ima `reuseExistingServer: true`, a na računalu stoji **više radnih stabala** (`.dev`,

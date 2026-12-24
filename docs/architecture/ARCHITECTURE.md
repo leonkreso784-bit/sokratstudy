@@ -184,7 +184,7 @@ Od K1 (2026-08-18) svaka od njih ima adresu, pa je adresa **identitet stranice**
 **MREŽA (paket `mreza`, `js/mreza.js`):** učenje iz tuđe objave koristi isti put kao osobni materijal — snimka se registrira kao
 **sintetički predmet `objava:<uuid>`** (napredak i sinkronizacija pod istim ključem; `node_content` se ne čita), pa je adresa učenja
 `#/subject/objava%3A<uuid>/…`. Renderer za nju dobiva **`podrijetlo: 'objava'`**: vanjske poveznice i `legacy-html` izlaze kao tekst, slika
-smije biti samo `post-img:` iz našeg bucketa, a vlastiti `node-img:` potpisi se ne primjenjuju. Video blok ostaje fasada koja YouTube učitava tek na klik.
+smije biti samo `post-img:` iz našeg bucketa, a vlastiti `node-img:` potpisi se ne primjenjuju. Video blok se u objavi ne crta: `js/mreza.js` ga pretvori u redak teksta prije modova.
 
 **Ovo je ugovor prema van, ne interni oblik:** te adrese ljudi šalju jedni drugima, a
 **faza dijeljenja materijala vješa svoj token upravo na njih** (ADR-030). Segmenti se zato

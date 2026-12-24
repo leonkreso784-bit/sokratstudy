@@ -87,7 +87,7 @@
 
   /** Što bi objava iznijela u javnost. Broji isto što i baza (`_mreza_brojke`, `_mreza_slike`, `_mreza_vanjske_poveznice`). */
   function sazmi(payload) {
-    var br = { lekcija: 0, kartica: 0, pitanja: 0, dopuna: 0, slika: 0, vanjske: false };
+    var br = { lekcija: 0, kartica: 0, pitanja: 0, dopuna: 0, slika: 0, vanjske: false, video: false };
     var slike = Object.create(null);
     var duljina = function (a) { return Array.isArray(a) ? a.length : 0; };
     Object.keys(payload || {}).forEach(function (k) {
@@ -103,7 +103,7 @@
         if (v.indexOf('node-img:') === 0) slike[v] = true;
         if (kljuc === 'href' && !/^(#|\/([^\/\\]|$))/.test(v)) br.vanjske = true;
       } else if (v && typeof v === 'object') {
-        if (v.type === 'video') br.vanjske = true;   // video blok = sadržaj s druge stranice, isto pravilo kao SQL
+        if (v.type === 'video') br.vanjske = br.video = true;   // video blok = sadržaj s druge stranice, isto pravilo kao SQL
         Object.keys(v).forEach(function (k) { obidi(v[k], Array.isArray(v) ? kljuc : k); });
       }
     })(payload);
@@ -404,6 +404,7 @@
       ];
       redci.forEach(function (r) { if (r) pregled.appendChild(el('p', 'admin-edit__note', r)); });
       if (br.vanjske) pregled.appendChild(el('p', 'admin-edit__status mreza-pregled__veze', t('mreza.objavi.pregledVeze')));
+      if (br.video) pregled.appendChild(el('p', 'admin-edit__status mreza-pregled__video', t('mreza.objavi.pregledVideo')));
       pregledan = true;
       uskladiGumb();
     }, function (e) {
