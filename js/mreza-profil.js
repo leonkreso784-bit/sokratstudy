@@ -116,5 +116,19 @@
     document.addEventListener('sokrat:lang', function () { crtaj(); });
   }
 
+  // Promjena računa: `moj`, `vidljivost` i `moj_glas` u objavama pripadaju PRETHODNOM računu → nov pogled i nov
+  // dohvat; kasni odgovor starog pogleda pada na `pogled !== v` u `ucitaj`. Jedini izvor promjene je
+  // `SokratMreza.naRacun` (stiže s M4 — izravan `SokratAuth.onChange` je ondje dao dvostruki dohvat); dok ga nema,
+  // profil ne sluša ništa, a nova navigacija ionako crta iznova.
+  if (window.SokratMreza && typeof window.SokratMreza.naRacun === 'function') {
+    window.SokratMreza.naRacun(function () {
+      if (!pogled) return;
+      if (typeof AppState !== 'undefined' && AppState.nav.page !== 'korisnik') { pogled = null; return; }
+      var nadimak = pogled.nadimak;
+      pogled = null;
+      initProfil({ nadimak: nadimak });
+    });
+  }
+
   window.initProfil = initProfil;
 })();

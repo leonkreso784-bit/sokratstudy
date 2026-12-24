@@ -634,6 +634,18 @@ test.describe('poredak i pretraga', () => {
   const sve = [stavka(1, { korisno: 7 }), stavka(2, { korisno: 0, autor: XSS, naslov: 'Naslov ' + XSS })];
   const odgovor = (a) => ({ tijelo: { ukupno: a.p_upit === 'nema' ? 0 : sve.length, od: a.p_offset, objave: a.p_upit === 'nema' ? [] : sve.slice(a.p_offset) } });
 
+  test('alati nose data-fokus (mehanizam fokusa s M4) s istim ključem kao id', async ({ page }) => {
+    const st = await pripremi(page, { popis: odgovor });
+    await idi(page, '#/zajednica/' + st.sid);
+    await expect(page.locator('#mrezaUpit')).toBeVisible();
+    await page.locator('#mrezaUpit').fill('nema');
+    await page.locator('#mrezaUpit').press('Enter');
+    await expect(page.locator('#mrezaOcisti')).toBeVisible();
+    for (const id of ['mrezaPoredak-novo', 'mrezaPoredak-najbolje', 'mrezaUpit', 'mrezaTrazi', 'mrezaOcisti']) {
+      await expect(page.locator('#' + id)).toHaveAttribute('data-fokus', id);
+    }
+  });
+
   test('uvijek četiri ključa; Najbolje kreće od prve stranice; upit ide kao p_upit; brisanje vraća sve', async ({ page }) => {
     const st = await pripremi(page, { popis: odgovor });
     await idi(page, '#/zajednica/' + st.sid);

@@ -304,6 +304,7 @@
         if (v.poredak !== p[0]) promijeni(v, p[0], v.upit);
       });
       b.id = 'mrezaPoredak-' + p[0];
+      b.setAttribute('data-fokus', b.id);   // mehanizam fokusa s M4 (`SokratMreza.fokus`)
       b.setAttribute('aria-pressed', v.poredak === p[0] ? 'true' : 'false');
       seg.appendChild(b);
     });
@@ -312,6 +313,7 @@
     f.setAttribute('role', 'search');
     var u = el('input', 'auth-modal__input');
     u.id = 'mrezaUpit';
+    u.setAttribute('data-fokus', u.id);
     u.type = 'search';
     u.maxLength = 80;
     u.autocomplete = 'off';
@@ -323,10 +325,12 @@
     var go = el('button', 'cta-button secondary mreza-trazi-gumb', t('mreza.search.go'));
     go.type = 'submit';
     go.id = 'mrezaTrazi';
+    go.setAttribute('data-fokus', go.id);
     f.appendChild(go);
     if (v.upit) {
       var x = gumb('secondary mreza-ocisti', t('mreza.search.clear'), function () { promijeni(v, v.poredak, ''); });
       x.id = 'mrezaOcisti';
+      x.setAttribute('data-fokus', x.id);
       f.appendChild(x);
     }
     f.addEventListener('submit', function (e) {
