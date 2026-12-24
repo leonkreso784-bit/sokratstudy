@@ -168,7 +168,7 @@ function navigateTo(page, data = {}) {
     if (typeof window.zaustaviSkolu === 'function') window.zaustaviSkolu();  // slušač tipkovnice vježbanja ne smije nadživjeti stranicu
     // Dječje područje (škola): u traci nema ni „Sign in" ni „My materials" — nigdje poziva na prijavu (CSS: `body.on-skola`).
     document.body.classList.toggle('on-skola', page === 'skola');
-    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page, .skola-page, .zajednica-page, .korisnik-page').forEach(p => {
+    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page, .skola-page, .zajednica-page, .korisnik-page, .pocetna-page').forEach(p => {
         p.classList.remove('active');
     });
 
@@ -233,6 +233,13 @@ function navigateTo(page, data = {}) {
                 .then(function () { if (typeof window.initZajednica === 'function') window.initZajednica(data); })
                 .catch(pakerPao);
             break;
+        case 'pocetna':
+            // POČETNA (WIDGETI 3): tok objava i rasprava kroz sve predmete; crta `js/mreza-pocetna.js`.
+            document.getElementById('pocetna-page').classList.add('active');
+            SokratLoad.paket('mreza')
+                .then(function () { if (typeof window.initPocetna === 'function') window.initPocetna(); })
+                .catch(pakerPao);
+            break;
         case 'korisnik':
             // MREŽA M3: javni profil `#/u/<nadimak>`; nadimak provjerava paket.
             document.getElementById('korisnik-page').classList.add('active');
@@ -277,6 +284,7 @@ function navigateTo(page, data = {}) {
     // K2b: drugi red se crta NAKON što je stanje postavljeno — nazivi predmeta, lekcije i
     // materijala dolaze iz istog stanja koje `navigateTo` gore tek upisuje.
     renderPathbar();
+    oznaciTraku(page);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -330,6 +338,7 @@ function routeFor(page, data) {
         case 'landing':   return '#/';
         case 'browse':    return '#/subjects';
         case 'about':     return '#/about';
+        case 'pocetna':   return '#/pocetna';
         case 'materials': return MATERIALS_ROUTE;
         case 'rokovi':    return d.tab && d.tab !== 'rokovi' ? '#/rokovi/' + enc(d.tab) : '#/rokovi';
         case 'igra':      if (d.napredak) return '#/igra/napredak';
@@ -365,6 +374,7 @@ function parseRoute(hash) {
     if (parts.length === 0) return { page: 'landing', data: {} };
     if (parts[0] === 'subjects' && parts.length === 1) return { page: 'browse', data: {} };
     if (parts[0] === 'about' && parts.length === 1) return { page: 'about', data: {} };
+    if (parts[0] === 'pocetna' && parts.length === 1) return { page: 'pocetna', data: {} };
     if (parts[0] === 'materials' && parts.length === 1) return { page: 'materials', data: {} };
     if (parts[0] === 'rokovi' && parts.length <= 2 && (!parts[1] || parts[1] === 'studij' || parts[1] === 'merlin')) {
         return { page: 'rokovi', data: parts[1] ? { tab: parts[1] } : {} };
@@ -445,6 +455,7 @@ function syncTitle(page, data) {
         const pred = d.predmet && typeof SokratCatalog !== 'undefined' ? SokratCatalog.getSubject(d.predmet) : null;
         naslov = [_pt('mreza.title', 'Community'), pred && pred.name].filter(Boolean).join(' · ') + ' — ' + MARKA;
     }
+    if (page === 'pocetna') naslov = _pt('pocetna.title', 'Home') + ' — ' + MARKA;
     // Nadimak u naslov upisuje `initProfil`, i to samo za profil koji nije privatan.
     if (page === 'korisnik') naslov = _pt('mreza.profil.title', 'Profile') + ' — ' + MARKA;
     if (page === 'skola') {
@@ -740,10 +751,12 @@ function renderPathbar() {
     const page = nav.page || 'landing';
 
     // Landing nema položaj — nema kamo „gore". Klasa gasi i visinu (`--pathbar-h: 0`),
-    // pa sekcije ne oduzimaju prostor koji se ne crta.
-    document.body.classList.toggle('no-pathbar', page === 'landing');
+    // pa sekcije ne oduzimaju prostor koji se ne crta. Početna je vrh isto: ima vlastiti veliki
+    // naslov i odredište u traci, pa bi drugi red samo ponovio isto ime.
+    const bezPutanje = page === 'landing' || page === 'pocetna';
+    document.body.classList.toggle('no-pathbar', bezPutanje);
     document.body.classList.toggle('on-landing', page === 'landing');
-    if (page === 'landing') { spremnik.textContent = ''; return; }
+    if (bezPutanje) { spremnik.textContent = ''; return; }
 
     // T2 — od lanca STRANICA do lanca STAVKI. Katalog se razmotava u svoje razine, ali
     // **samo dok smo NA njemu**: kad korisnik ode na lekciju ili u učenje, međurazine
@@ -858,6 +871,30 @@ function initTopbar() {
 
     const natrag = document.getElementById('pathbarBack');
     if (natrag) natrag.addEventListener('click', () => { goBack(); });
+
+    // DONJA TRAKA (telefon): prave adrese, ali klik ide kroz `navigateTo` (jedini upisivač povijesti).
+    document.querySelectorAll('#donjaTraka [data-traka]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const cilj = a.getAttribute('data-traka');
+            // Profil je isto što gumb računa u traci: gost → prijava, prijavljen → profil.
+            if (cilj === 'profile') { const g = document.getElementById('authNavBtn'); if (g) g.click(); return; }
+            if (cilj === 'browse' && AppState.nav.page === 'browse') { enterBrowse(); return; }
+            navigateTo(cilj, {});
+        });
+    });
+}
+
+/** Koje odredište donje trake pripada stranici; stranice izvan popisa ne označavaju ništa. */
+const TRAKA_ODREDISTE = {
+    pocetna: 'pocetna', browse: 'browse', lessons: 'browse', zajednica: 'browse',
+    materials: 'materials', profile: 'profile'
+};
+function oznaciTraku(page) {
+    document.querySelectorAll('#donjaTraka [data-traka]').forEach((a) => {
+        if (a.getAttribute('data-traka') === TRAKA_ODREDISTE[page]) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+    });
 }
 
 /**

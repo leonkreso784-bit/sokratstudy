@@ -181,7 +181,10 @@ Od K1 (2026-08-18) svaka od njih ima adresu, pa je adresa **identitet stranice**
 | `#/zajednica/<predmetId>` | objave predmeta |
 | `#/zajednica/<predmetId>/<objavaId>` | jedna objava |
 | `#/zajednica/<predmetId>/rasprava[/<id>]` | popis rasprava · jedna rasprava (M4, na grani) |
+| `#/pocetna` | Početna (`js/mreza-pocetna.js`) |
 | `#/u/<nadimak>` | javni profil (M3, na grani) |
+
+**Telefon (ADR-053):** ispod 768 px donja traka (`css/donja-traka.css`, `js/navigation.js`).
 
 **MREŽA (paket `mreza`, `js/mreza.js`):** učenje iz tuđe objave koristi isti put kao osobni materijal — snimka se registrira kao
 **sintetički predmet `objava:<uuid>`** (napredak i sinkronizacija pod istim ključem; `node_content` se ne čita), pa je adresa učenja

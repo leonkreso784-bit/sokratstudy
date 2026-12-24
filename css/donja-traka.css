@@ -1,0 +1,163 @@
+/* =====================================================================
+   donja-traka.css — DONJA TRAKA na telefonu (WIDGETI 3, ADR-053)
+   Četiri odredišta: Početna · Predmeti · Polica · Profil. Prag je isti kao za `.study-mobile-nav`
+   (`width < 48rem`); iznad njega traka ne postoji i gornja traka je kakva je bila.
+
+   ⚠️ `<nav>` je pun redak do dna ekrana, a vidljiva je samo kapsula u njemu. Razlog je mjera:
+   `js/consent.js` (banner se diže iznad namještaja) i `tests/helpers/phone-gate.js` ⑧ prepoznaju
+   donji namještaj po tome što SJEDI na dnu; plutajući element bez toga nitko ne bi vidio.
+   ===================================================================== */
+
+.donja-traka {
+    display: none;
+}
+
+@media (width < 48rem) {
+    /* Gornji gumbi ostaju u DOM-u; na telefonu njihov posao radi traka. Jezik i prijava ostaju gore. */
+    #topbarMaterials,
+    #topbarCommunity {
+        display: none;
+    }
+
+    .donja-traka {
+        display: block;
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 1000; /* kao `.study-mobile-nav`: ispod izbornika, toasta i modala */
+        padding: 6px 14px calc(10px + var(--safe-bottom));
+        padding-left: max(14px, var(--safe-left));
+        padding-right: max(14px, var(--safe-right));
+    }
+
+    .donja-traka__kapsula {
+        display: flex;
+        max-width: 430px;
+        margin: 0 auto;
+        padding: 5px;
+        border: 1px solid var(--color-line);
+        border-radius: calc(var(--radius-xl) + 6px);
+        background: color-mix(in srgb, var(--color-surface-1) 92%, transparent);
+        box-shadow: var(--shadow-e2);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+
+    .donja-traka__kapsula > * {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 52px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 4px 2px;
+        border: 0;
+        border-radius: var(--radius-xl);
+        background: none;
+        color: var(--color-ink-2);
+        font-family: inherit;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .donja-traka__kapsula i {
+        font-size: 1.2rem;
+    }
+
+    .donja-traka__kapsula span {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .donja-traka__kapsula > [aria-current="page"] {
+        background: var(--color-brand-500);
+        color: var(--color-on-brand);
+    }
+
+    /* Sadržaj i podnožje ne smiju ostati ispod trake. */
+    body {
+        padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    /* ── KADA JE NEMA ── učenje ima svoju traku; dječje područje ne zove na prijavu; igra u tijeku
+       zauzima cijeli ekran (visinu joj računa `js/igra.js`). */
+    body.on-skola .donja-traka,
+    body:has(#study-page.active) .donja-traka,
+    body:has(#igra-page.active .igra-polje-igre) .donja-traka {
+        display: none;
+    }
+
+    body.on-skola,
+    body:has(#study-page.active),
+    body:has(#igra-page.active .igra-polje-igre) {
+        padding-bottom: 0;
+    }
+
+    /* Otvoren modal: traka se miče, razmak ostaje (da stranica ne poskoči). */
+    body.modal-open .donja-traka {
+        display: none;
+    }
+
+    /* Tipkovnica: polje u fokusu skriva traku. ⚠️ Povratak KASNI i mora ići kroz `visibility`: dodir na
+       gumb prvo makne fokus s polja, pa bi se traka bez odgode vratila pod prst prije `click`-a i gumb
+       („Objavi", „Odgovori") ne bi napravio ništa (uhvatile `mreza-komentari` i `mreza-rasprava`). */
+    .donja-traka {
+        transition: visibility 0s linear 0.4s;
+    }
+
+    body:has(textarea:focus, select:focus, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]):focus) .donja-traka {
+        visibility: hidden;
+        transition-delay: 0s;
+    }
+}
+
+/* Nizak telefon (320×568): traka je niža, a dok je banner privole otvoren nema je, jer zajedno ne
+   ostavljaju nijednu kontrolu sadržaja dohvatljivu bez skrola (`phone.spec.js` ④). */
+@media (width < 48rem) and (height <= 600px) {
+    .donja-traka {
+        padding-top: 4px;
+        padding-bottom: calc(6px + var(--safe-bottom));
+    }
+
+    .donja-traka__kapsula {
+        padding: 3px;
+    }
+
+    .donja-traka__kapsula > * {
+        min-height: 44px;
+        gap: 0;
+        padding: 2px;
+    }
+
+    body {
+        padding-bottom: calc(62px + var(--safe-bottom));
+    }
+
+    body:has(#cookieBanner) .donja-traka {
+        display: none;
+    }
+
+    /* Traka uzme dno, pa „Moji materijali" na 320×568 ne bi imali nijednu kontrolu bez skrola: naslov, koji
+       ionako ponavlja mrvicu, ovdje ostaje samo čitaču ekrana (`mreza-telefon` ④). */
+    #materials-page > .profile-header {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@media print {
+    .donja-traka {
+        display: none;
+    }
+}

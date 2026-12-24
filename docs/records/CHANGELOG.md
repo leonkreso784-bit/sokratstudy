@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🎨 WIDGETI 3 › donja traka i Početna (grana `feat/widgeti-pocetna`, [ADR-053](DECISIONS.md); `pocetna_popis` je samo na STAGINGU)** —
+  na telefonu četiri odredišta pri dnu (Početna, Predmeti, Polica, Profil) umjesto gornjih gumba. Nova stranica `#/pocetna` pokazuje
+  objave i rasprave iz svih predmeta (Za tebe · Novo · Pitanja, filtar po predmetu, „Učitaj još"), uz „Objavi materijal" i „Postavi pitanje".
+
 - **🎨 WIDGETI 1 › temelj (grana `feat/izgled-widgeti`)** — nova paleta (ljubičasti akcent), veći radijusi, meke široke sjene i gradijent
   podloge u obje teme; komponente još nisu preoblikovane.
 

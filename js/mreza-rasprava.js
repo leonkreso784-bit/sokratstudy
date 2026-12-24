@@ -444,5 +444,13 @@
 
   M.prosiri('popis-glava', function (main, v) { kartice(main, v.predmet, 'materijali'); });
 
-  window.SokratMrezaRasprava = { crtaj: crtaj };
+  /** Početna („Postavi pitanje"): popis predmeta otvara se s već raširenim obrascem za pitanje. */
+  function otvoriObrazac(predmet) {
+    var P = stanjePopisa(predmet);
+    P.o.otvoren = true;
+    P.o.vrsta = 'pitanje';
+    P.moje = false;
+  }
+
+  window.SokratMrezaRasprava = { crtaj: crtaj, otvoriObrazac: otvoriObrazac };
 })();

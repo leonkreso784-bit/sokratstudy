@@ -27,6 +27,7 @@ async function pripremi(page, o = {}) {
     objava_citaj: () => ({ tijelo: { id: ID, predmet: st.sid, naslov: 'Naslov objave', opis: 'Opis', autor: 'ana', verzija: 1,
       objavljeno: '2026-12-01T10:00:00Z', izmijenjeno: '2026-12-01T10:00:00Z', moja: false, brojke: { kartica: 1 }, stanje: 'ziva',
       payload: { tema: { name: 'T', flashcards: [{ question: 'q', answer: 'a' }] } } } }),
+    pocetna_popis: () => ({ tijelo: { prikaz: 'za_tebe', od: 0, ukupno: 0, stavke: [] } }),
     zajednica_popis: () => ({ tijelo: { predmet: st.sid, ukupno: 0, od: 0, objave: [] } }),
     komentari_citaj: () => ({ tijelo: { objava: ID, komentari: st.komentari } }),
     rasprava_citaj: () => ({ tijelo: Object.assign({}, st.tema, { predmet: st.tema.predmet || st.sid }) }),
