@@ -331,9 +331,14 @@
   slusaci.push(function (bio) {
     Object.keys(niti).forEach(function (k) {
       var S = niti[k];
+      // Podaci se BRIŠU, ne samo označe: razlog uklanjanja i „Povuci" prethodnog računa ne smiju
+      // stajati dok stiže odgovor. `gen` odbacuje i njegov upit koji je još na putu.
+      S.gen++;
+      S.komentari = null;
+      S.greska = null;
       S.zastarjelo = true;
       S.poruke = {};
-      if (bio) { S.nacrti = {}; S.otvoreni = {}; }   // tuđi nedovršen tekst ne prelazi na drugi račun
+      if (bio) { S.nacrti = {}; S.otvoreni = {}; S.salje = {}; }   // tuđi nedovršen tekst ne prelazi na drugi račun
     });
   });
 

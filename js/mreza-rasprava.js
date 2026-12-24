@@ -124,7 +124,13 @@
   function filtri(main, P) {
     var w = el('div', 'mreza-filtri');
     function filtar(oznaka, kljuc, ukljucen, primijeni) {
-      var b = gumb(ukljucen ? 'primary' : 'secondary', t(kljuc), function () { P.moje = false; primijeni(); ucitaj(P, true); osvjezi(); });
+      var b = gumb(ukljucen ? 'primary' : 'secondary', t(kljuc), function () {
+        var izMojih = P.moje;
+        P.moje = false;
+        primijeni(izMojih);
+        ucitaj(P, true);
+        osvjezi();
+      });
       b.setAttribute('data-filtar', oznaka);
       b.setAttribute('data-fokus', 'rasprava:filtar:' + oznaka);
       b.setAttribute('aria-pressed', String(ukljucen));
@@ -132,7 +138,7 @@
     }
     filtar('sve', 'mreza.rasprava.all', !P.moje && !P.vrsta, function () { P.vrsta = ''; });
     VRSTE.forEach(function (x) { filtar(x[0], x[2], !P.moje && P.vrsta === x[0], function () { P.vrsta = x[0]; }); });
-    filtar('bez', 'mreza.rasprava.unanswered', !P.moje && P.bez, function () { P.bez = !P.bez; });
+    filtar('bez', 'mreza.rasprava.unanswered', !P.moje && P.bez, function (izMojih) { P.bez = izMojih || !P.bez; });   // iz „Mojih" je gumb isključen → klik uključuje
     if (K.korisnik()) {
       var m = gumb(P.moje ? 'primary' : 'secondary', t('mreza.rasprava.mine'), function () {
         P.moje = !P.moje;
@@ -421,7 +427,15 @@
 
   K.naRacun(function (bio) {
     moje = praznoMoje();
-    Object.keys(teme).forEach(function (k) { teme[k].zastarjelo = true; teme[k].poruka = null; });
+    // Briše se i dohvaćeno (razlog, `moja`), ne samo označi: ne smije stajati dok stiže novi odgovor.
+    Object.keys(teme).forEach(function (k) {
+      var T = teme[k];
+      T.gen++;
+      T.podaci = null;
+      T.greska = null;
+      T.zastarjelo = true;
+      T.poruka = null;
+    });
     Object.keys(popisi).forEach(function (k) {
       popisi[k].zastarjelo = true;
       if (bio) popisi[k].o = praznObrazac();   // tuđi nedovršen tekst ne prelazi na drugi račun

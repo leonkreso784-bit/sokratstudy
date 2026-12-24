@@ -1267,6 +1267,7 @@
     'mreza.admin.tekst.confirmRemove': { en: 'Remove the reported text ({v})? The author will see your explanation.', hr: 'Ukloniti prijavljeni tekst ({v})? Autor će vidjeti tvoje obrazloženje.' },
     'mreza.admin.tekst.confirmRemoveWithdrawn': { en: 'The author already withdrew this text ({v}). Remove it anyway? The author will see your explanation.', hr: 'Autor je ovaj tekst već povukao ({v}). Svejedno ukloniti? Autor će vidjeti tvoje obrazloženje.' },
     'mreza.admin.tekst.confirmKeep': { en: 'Keep the text ({v}) and close its reports?', hr: 'Ostaviti tekst ({v}) i zatvoriti prijave?' },
+    'mreza.admin.tekst.gone': { en: 'The page with this text is no longer public.', hr: 'Stranica s ovim tekstom više nije javna.' },
     'mreza.admin.tekst.errGone': { en: 'This text no longer exists.', hr: 'Ovaj tekst više ne postoji.' },
     'mreza.komentari.title': { en: 'Comments', hr: 'Komentari' },
     'mreza.komentari.answers': { en: 'Answers', hr: 'Odgovori' },

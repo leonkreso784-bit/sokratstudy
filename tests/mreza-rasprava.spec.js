@@ -13,6 +13,8 @@ async function popis(page, o) {
   const st = await pripremi(page, o);
   await idi(page, '#/zajednica/' + st.sid + '/rasprava');
   await expect(stranica(page).locator('.mreza-filtri')).toBeVisible();
+  // Filtri stoje i dok piše „Učitavanje": negativne tvrdnje o popisu smiju tek poslije.
+  await expect(stranica(page).locator('.mreza-status', { hasText: 'Učitavanje' })).toHaveCount(0);
   return st;
 }
 async function jedna(page, o) {
@@ -149,6 +151,28 @@ test.describe('moje rasprave i uklonjeni komentari', () => {
     await nisuIzvrsili(page);
     await page.setViewportSize({ width: 320, height: 568 });
     await stane(page);
+  });
+
+  test('„Bez odgovora" iz „Mojih" uključuje filtar, i kad je već bio uključen', async ({ page }) => {
+    const st = await popis(page, {});
+    const f = (ime) => stranica(page).locator('[data-filtar="' + ime + '"]');
+    const zadnji = () => args(st, 'rasprava_popis').slice(-1)[0];
+    await f('bez').click();
+    await expect(f('bez')).toHaveAttribute('aria-pressed', 'true');
+    for (let i = 0; i < 2; i++) {
+      await otvoriMoje(page);
+      await expect(f('bez')).toHaveAttribute('aria-pressed', 'false');
+      const prije = args(st, 'rasprava_popis').length;
+      await f('bez').click();
+      await expect(f('bez')).toHaveAttribute('aria-pressed', 'true');
+      await expect(f('moje')).toHaveAttribute('aria-pressed', 'false');
+      await expect.poll(() => args(st, 'rasprava_popis').length).toBe(prije + 1);
+      expect(zadnji().p_bez_odgovora).toBe(true);
+    }
+    // izvan „Mojih" isti gumb i dalje gasi
+    await f('bez').click();
+    await expect(f('bez')).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(() => zadnji().p_bez_odgovora).toBe(false);
   });
 
   test('pad jednog RPC-a ne skriva drugi', async ({ page }) => {
