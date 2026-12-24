@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA: izabran izgled, M3 se pomaknuo
+
+- **Izgled (Leon, prenio orkestrator): „A · Staklo".** Boje i pozadina mijenjaju se svuda, staklo dolazi prvo na zajednicu; donja traka kasnije, uz ADR. Ostaju samo svijetla i tamna tema, a `chalk` i `mint` se ukidaju. Gradi se poslije spajanja M3 i M4, pa do tada vrijede dosadašnje četiri teme.
+- **M3:** ispravci oba nalaza recenzije commitani su u `dd0dd6ce` i spojeni u `feat/mreza-m3` (`9c59f513`), koja sada nosi i popravke s `feat/mreza-m2-sve` (`1d004f84`). SQL i Edge v3 su na STAGINGU (izvještaj orkestratora; poruka commita, starija od toga, kaže da još nisu). Testovi za oba nalaza nisu javljeni, a prema poruci commita `mreza-m3-check` i `mcp-brava` još nose stari potpis.
+
 ## 2026-12-24 — CLAUDE.md: ispravljene zastarjele tvrdnje
 
 Leon je dopustio da se `CLAUDE.md` ispravlja čim nešto u njemu postane netočno. Svaka je tvrdnja prije izmjene provjerena u kodu ili pokretanjem brane.
