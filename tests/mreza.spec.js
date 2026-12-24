@@ -521,7 +521,8 @@ test.describe('šav za proširenja', () => {
     await prijavi(page);
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page a.lesson-card > .prosirenje-redak')).toHaveCount(2);
-    expect(await redoslijed(page)).toEqual(['prosirenje-popis-glava', 'mreza-popis']);
+    // M3: alati poretka i pretrage stoje prvi, proširenje odmah iza njih, pa popis
+    expect(await redoslijed(page)).toEqual(['mreza-alati', 'prosirenje-popis-glava', 'mreza-popis']);
     const glave = await pozivi(page, 'popis-glava');
     expect(glave[glave.length - 1]).toEqual({ m: 'popis-glava', main: 'MAIN', uDok: true, tip: 'popis', predmet: st.sid });
     expect(await pozivi(page, 'redak')).toEqual([1, 2].map((i) => ({ m: 'redak', a: 'A', uDok: false, id: stavka(i).id, tip: 'popis' })));
@@ -535,12 +536,12 @@ test.describe('šav za proširenja', () => {
     await prijavi(page);
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page .mreza-poruka h2')).toHaveText('Još nema objavljenih materijala');
-    expect(await redoslijed(page)).toEqual(['prosirenje-popis-glava', 'profile-card']);
+    expect(await redoslijed(page)).toEqual(['mreza-alati', 'prosirenje-popis-glava', 'profile-card']);
     puklo = true;
     await idi(page, '#/zajednica');
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page .mreza-poruka h2')).toContainText('Učitavanje nije uspjelo');
-    expect(await redoslijed(page)).toEqual(['prosirenje-popis-glava', 'profile-card']);
+    expect(await redoslijed(page)).toEqual(['mreza-alati', 'prosirenje-popis-glava', 'profile-card']);
   });
 
   test('objava: pravi id, iznad „Prijavi"; povučena objava ne zove proširenje', async ({ page }) => {
@@ -621,5 +622,194 @@ test.describe('šav za proširenja', () => {
     expect(r.greske).toEqual(['TypeError', 'TypeError', 'TypeError', 'TypeError']);
     expect(r.ukupno).toBe(1);
     expect(r.alati).toEqual(['el', 'gumb', 'ikona', 'datum', 'potpis', 'prijavljen', 'porukaGreske', 'vrstaGreske']);
+  });
+});
+
+// ── MREŽA M3: poredak, pretraga, „korisno", javni profil i vidljivost ─────────────────────────
+const json = (route, tijelo, status) => route.fulfill({ status: status || 200, contentType: 'application/json', body: JSON.stringify(tijelo) });
+const bezPreljeva = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+test.describe('poredak i pretraga', () => {
+  const sve = [stavka(1, { korisno: 7 }), stavka(2, { korisno: 0, autor: XSS, naslov: 'Naslov ' + XSS })];
+  const odgovor = (a) => ({ tijelo: { ukupno: a.p_upit === 'nema' ? 0 : sve.length, od: a.p_offset, objave: a.p_upit === 'nema' ? [] : sve.slice(a.p_offset) } });
+
+  test('uvijek četiri ključa; Najbolje kreće od prve stranice; upit ide kao p_upit; brisanje vraća sve', async ({ page }) => {
+    const st = await pripremi(page, { popis: odgovor });
+    await idi(page, '#/zajednica/' + st.sid);
+    const k = page.locator('#zajednica-page a.lesson-card');
+    await expect(k).toHaveCount(2);
+    await expect(k.first().locator('.mreza-korisno')).toHaveText('7');
+    await expect(k.first().locator('.mreza-korisno [aria-label="Korisno"]')).toHaveCount(1);
+    await expect(page.locator('#mrezaPoredak-novo')).toHaveAttribute('aria-pressed', 'true');
+
+    await page.locator('#mrezaPoredak-najbolje').click();
+    await expect(page.locator('#mrezaPoredak-najbolje')).toHaveAttribute('aria-pressed', 'true');
+    await expect(k).toHaveCount(2);
+
+    await page.locator('#mrezaUpit').fill('  nema  ');
+    await page.locator('#mrezaUpit').press('Enter');
+    await expect(page.locator('#zajednica-page .mreza-poruka h2')).toHaveText('Nema rezultata za „nema".');
+    await expect(page.locator('#mrezaUpit')).toBeFocused();
+    await page.locator('#mrezaOcisti').click();
+    await expect(k).toHaveCount(2);
+    await expect(page.locator('#mrezaUpit')).toHaveValue('');
+
+    await page.locator('#mrezaUpit').fill(XSS);
+    await page.locator('#mrezaTrazi').click();
+    await expect(page.locator('#mrezaOcisti')).toBeVisible();
+    await expect(k).toHaveCount(2);
+
+    const svi = st.pozivi.map((p) => p.args);
+    expect(svi.map((a) => Object.keys(a).sort().join())).toEqual(svi.map(() => 'p_offset,p_poredak,p_subject,p_upit'));
+    expect(svi.map((a) => [a.p_poredak, a.p_upit, a.p_offset])).toEqual([
+      ['novo', null, 0], ['najbolje', null, 0], ['najbolje', 'nema', 0], ['najbolje', null, 0], ['najbolje', XSS, 0]
+    ]);
+    // tuđi naslov i nadimak su tekst; nadimak koji nije valjan nije ni poveznica
+    await expect(page.locator('#zajednica-page .mreza-popis')).toContainText('Naslov <img');
+    await expect(page.locator('#zajednica-page .mreza-popis img')).toHaveCount(0);
+    await expect(page.locator('#zajednica-page a.mreza-autor')).toHaveCount(1);
+    await nisuIzvrsili(page);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('„Učitaj još" nosi poredak i upit; povratak s objave pamti izbor', async ({ page }) => {
+    const mnogo = Array.from({ length: 21 }, (_, i) => stavka(i));
+    const st = await pripremi(page, { popis: popisOd(mnogo), citaj: () => ({ tijelo: objavaTijelo(st.sid) }) });
+    await idi(page, '#/zajednica/' + st.sid);
+    await page.locator('#mrezaPoredak-najbolje').click();
+    await page.locator('#mrezaUpit').fill('obj');
+    await page.locator('#mrezaTrazi').click();
+    await expect(page.locator('.mreza-jos')).toBeVisible();
+    await page.locator('.mreza-jos').click();
+    await expect(page.locator('#zajednica-page a.lesson-card')).toHaveCount(21);
+    const zadnji = st.pozivi[st.pozivi.length - 1].args;
+    expect([zadnji.p_offset, zadnji.p_poredak, zadnji.p_upit]).toEqual([20, 'najbolje', 'obj']);
+    await page.locator('#zajednica-page a.lesson-card').first().click();
+    await expect(page.locator('#zajednica-page a[data-mod="quiz"]')).toBeVisible();
+    await page.evaluate(() => goBack());
+    await expect(page.locator('#mrezaUpit')).toHaveValue('obj');
+    await expect(page.locator('#mrezaPoredak-najbolje')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('320 px: alati, autor i profil ne šire stranicu', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    const dug = 'a'.repeat(20);
+    const st = await pripremi(page, { popis: popisOd([stavka(1, { autor: dug, naslov: 'N'.repeat(120), korisno: 12345 })]) });
+    await page.route(PROJEKT + '/rest/v1/rpc/profil_javni', (r) => json(r, { nadimak: dug, privatan: false, moj: true,
+      vidljivost: 'public', ime: 'I'.repeat(60), opis: 'O'.repeat(280), ukupno: 1, korisno: 1, od: 0,
+      objave: [stavka(1, { predmet: st.sid, autor: dug, naslov: 'N'.repeat(120) })] }));
+    await idi(page, '#/zajednica/' + st.sid);
+    await page.locator('#mrezaUpit').fill('x'.repeat(80));
+    await page.locator('#mrezaTrazi').click();
+    await expect(page.locator('#mrezaOcisti')).toBeVisible();
+    await bezPreljeva(page);
+    await page.locator('#zajednica-page a.mreza-autor').click();
+    await expect(page.locator('#korisnik-page a.lesson-card')).toHaveCount(1);
+    await bezPreljeva(page);
+  });
+});
+
+test.describe('javni profil', () => {
+  async function profil(page, odgovor, o = {}) {
+    const st = await pripremi(page, Object.assign({ popis: popisOd([stavka(1, { autor: 'ana_1' })]) }, o));
+    st.profil = [];
+    await page.route(PROJEKT + '/rest/v1/rpc/profil_javni', (r) => {
+      const a = r.request().postDataJSON();
+      st.profil.push(a);
+      const x = odgovor(a, st);
+      return json(r, x.tijelo, x.status);
+    });
+    return st;
+  }
+  const javni = (a, st, dodatno) => ({ tijelo: Object.assign({
+    nadimak: a.p_handle, privatan: false, moj: false, vidljivost: null, ime: 'Ime ' + XSS, opis: 'Bio ' + XSS, ukupno: 21, korisno: 5, od: a.p_offset,
+    objave: Array.from({ length: a.p_offset ? 1 : 20 }, (_, i) => stavka(i + a.p_offset, { predmet: st.sid, naslov: 'Naslov ' + XSS, autor: a.p_handle, korisno: 3 }))
+  }, dodatno) });
+
+  test('poveznica s nadimka (popis i objava) vodi na profil; ime, opis i naslovi su tekst; „Učitaj još"', async ({ page }) => {
+    const st = await profil(page, javni, { citaj: () => ({ tijelo: objavaTijelo(st.sid, { autor: 'ana_1' }) }) });
+    await idi(page, '#/zajednica/' + st.sid);
+    await page.locator('#zajednica-page a.mreza-autor').click();
+    await expect(page).toHaveURL(/#\/u\/ana_1$/);
+    await expect(page.locator('#korisnik-page h1')).toHaveText('@ana_1');
+    await expect(page.locator('#korisnik-page header .profile-meta')).toContainText('Ime <img');
+    await expect(page.locator('#korisnik-page .mreza-profil-opis')).toContainText('Bio <img');
+    await expect(page.locator('#korisnik-page .mreza-profil-zbroj')).toHaveText('Objave: 21 · Korisno: 5');
+    await expect(page.locator('#korisnik-page a.lesson-card')).toHaveCount(20);
+    await expect(page.locator('#korisnik-page img')).toHaveCount(0);
+    await expect(page.locator('#korisnik-page .mreza-profil-moj')).toHaveCount(0);
+    await expect(page.locator('#crumbs .crumb')).toHaveText(['Zajednica', 'Profil']);
+    await page.locator('#korisnik-page .mreza-jos').click();
+    await expect(page.locator('#korisnik-page a.lesson-card')).toHaveCount(21);
+    expect(st.profil).toEqual([{ p_handle: 'ana_1', p_offset: 0 }, { p_handle: 'ana_1', p_offset: 20 }]);
+    await expect(page.locator('#korisnik-page a.lesson-card').first()).toHaveAttribute('href', '#/zajednica/' + st.sid + '/' + stavka(0).id);
+    await page.locator('#korisnik-page a.lesson-card').first().click();
+    await expect(page).toHaveURL(new RegExp('#/zajednica/' + st.sid + '/' + stavka(0).id + '$'));
+    // s objave: potpis → profil
+    await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+    await page.locator('#zajednica-page header a.mreza-autor').click();
+    await expect(page.locator('#korisnik-page h1')).toHaveText('@ana_1');
+    await nisuIzvrsili(page);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('privatan: samo poruka; nepoznat i neispravan nadimak: „ne postoji"', async ({ page }) => {
+    const st = await profil(page, (a) => (a.p_handle === 'tajni'
+      ? { tijelo: { nadimak: 'tajni', privatan: true, moj: false, ime: 'CURI', opis: 'CURI' } }
+      : { status: 400, tijelo: { code: 'P0002', message: 'profil_nema' } }));
+    await idi(page, '#/u/tajni');
+    await expect(page.locator('#korisnik-page .mreza-poruka h2')).toHaveText('Ovaj profil je privatan');
+    await expect(page.locator('#korisnik-page')).not.toContainText('CURI');
+    await expect(page.locator('#korisnik-page')).not.toContainText('tajni');
+    await idi(page, '#/u/nepoznat');
+    await expect(page.locator('#korisnik-page .mreza-poruka h2')).toHaveText('Ovaj profil ne postoji');
+    const prije = st.profil.length;
+    await idi(page, '#/u/' + encodeURIComponent('<img src=x>'));
+    await expect(page.locator('#korisnik-page .mreza-poruka h2')).toHaveText('Ovaj profil ne postoji');
+    expect(st.profil.length).toBe(prije);
+    await nisuIzvrsili(page);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('vlasnik vidi oznaku vidljivosti i put do postavke; hladan dolazak na adresu', async ({ page }) => {
+    const st = await profil(page, (a, s) => javni(a, s, { moj: true, vidljivost: 'private', ukupno: 0, objave: [] }), { prijavljen: true });
+    await page.goto('about:blank');
+    await page.goto('/#/u/ana_1');
+    await expect(page.locator('#korisnik-page .mreza-profil-moj')).toContainText('Tvoj profil je privatan');
+    await expect(page.locator('#korisnik-page')).toContainText('Još nema objava.');
+    await page.locator('.mreza-profil-postavka').click();
+    await expect(page.locator('#profile-page')).toHaveClass(/active/);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('prekidač vidljivosti na profilu zove RPC i ne piše u tablicu', async ({ page }) => {
+    const st = await profil(page, javni, { prijavljen: true });
+    const upisi = [];
+    const rpc = [];
+    await page.route(PROJEKT + '/rest/v1/profile_identity*', (r) => {
+      if (r.request().method() !== 'GET') upisi.push(r.request().method());
+      const red = { handle: 'ana_1', visibility: 'private' };
+      return json(r, /vnd\.pgrst\.object/.test(r.request().headers().accept || '') ? red : [red]);
+    });
+    await page.route(PROJEKT + '/rest/v1/rpc/set_profile_visibility', (r) => {
+      const a = r.request().postDataJSON();
+      rpc.push(a);
+      return json(r, { vidljivost: a.p_vidljivost });
+    });
+    await page.waitForFunction(() => !!SokratAuth.getUser());
+    await page.evaluate(() => navigateTo('profile'));
+    const sw = page.locator('#profileVidljivostSwitch');
+    await expect(sw).toHaveAttribute('aria-checked', 'false');
+    await expect(page.locator('#profileVidljivost a.mreza-autor')).toHaveAttribute('href', '#/u/ana_1');
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-checked', 'true');
+    await expect(sw).toContainText('Javan');
+    await sw.click();
+    await expect(sw).toHaveAttribute('aria-checked', 'false');
+    expect(rpc).toEqual([{ p_vidljivost: 'public' }, { p_vidljivost: 'private' }]);
+    expect(upisi).toEqual([]);
+    await page.locator('#profileVidljivost a.mreza-autor').click();
+    await expect(page.locator('#korisnik-page h1')).toHaveText('@ana_1');
+    expect(st.errors).toEqual([]);
   });
 });

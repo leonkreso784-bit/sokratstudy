@@ -12003,13 +12003,73 @@ button.igra-predmet {
 .igra-dvoboj-stavka {
   text-decoration: none;
 }
-.zajednica-page {
+.zajednica-page, .korisnik-page {
   display: none;
   min-height: calc(100dvh - var(--chrome-h));
   background: var(--color-surface-0);
 }
-.zajednica-page.active {
+.zajednica-page.active, .korisnik-page.active {
   display: block;
+}
+.mreza-alati {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mreza-poredak, .mreza-trazi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mreza-poredak .cta-button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.mreza-trazi .auth-modal__input {
+  flex: 1 1 10rem;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+}
+.mreza-trazi .cta-button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+.mreza-stavka {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mreza-autor {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--color-brand-500);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mreza-glava .mreza-autor {
+  vertical-align: middle;
+}
+.mreza-korisno {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mreza-vis-greska:empty {
+  display: none;
+}
+.korisnik-page .mreza-profil-zbroj {
+  margin: 12px 0;
+  color: var(--color-ink-1);
 }
 .mreza-popis {
   display: flex;
@@ -12101,11 +12161,11 @@ button.igra-predmet {
   overflow: hidden;
 }
 @media (max-width: 374px) {
-  .zajednica-page .mreza-glava {
+  .zajednica-page .mreza-glava, .korisnik-page .mreza-glava {
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
   }
-  .zajednica-page .profile-content {
+  .zajednica-page .profile-content, .korisnik-page .profile-content {
     padding-top: 0.75rem;
   }
   .mreza-popis .lesson-card {
