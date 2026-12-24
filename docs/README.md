@@ -94,6 +94,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 |---|---|
 | [MCP_TESTING.md](./workflow/MCP_TESTING.md) | Kako se testira MCP: staging računi, brane `mcp:*`, zamke suđenja, scenariji s pravim AI-jem |
 | [CLAUDE_IMENIK.md](./workflow/CLAUDE_IMENIK.md) | Prijava konektora u Claudeov imenik: preduvjeti, odgovori za svaki korak portala, tekstovi listinga |
+| [USPOREDNO.md](./workflow/USPOREDNO.md) | Više sesija na istom repozitoriju: podjela, zajedničke datoteke, brava nad STAGINGOM, tko dokumentira i tko spaja |
 | [TESTING.md](./workflow/TESTING.md) | QA checklista + automatske provjere (verify, validatori, unit, Playwright, authed, CI) |
 | [SEARCH_CONSOLE.md](./workflow/SEARCH_CONSOLE.md) | Prijava stranice Googleu (Leonov račun): potvrda vlasništva, sitemap, i što se gleda nakon 4–6 tjedana prije odluke o stranicama po lekciji |
 | [CONTENT_GUIDE.md](./workflow/CONTENT_GUIDE.md) | Kako dodati predmet/lekciju (playbook) |
