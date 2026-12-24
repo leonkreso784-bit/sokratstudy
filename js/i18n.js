@@ -1320,6 +1320,7 @@
     'mreza.komentari.accept': { en: 'Accept answer', hr: 'Prihvati odgovor' },
     'mreza.komentari.unaccept': { en: 'Undo', hr: 'Poništi' },
     'mreza.komentari.accepted': { en: 'Accepted answer', hr: 'Prihvaćen odgovor' },
+    'mreza.komentari.author': { en: 'Author', hr: 'Autor' },
     'mreza.komentari.signIn': { en: 'Sign in to write.', hr: 'Prijavi se da bi pisao.' },
     'mreza.komentari.nickname': { en: 'Set a username before writing.', hr: 'Prije pisanja postavi nadimak.' },
     'mreza.komentari.errTekst': { en: 'Write 1 to 1500 characters.', hr: 'Upiši od 1 do 1500 znakova.' },

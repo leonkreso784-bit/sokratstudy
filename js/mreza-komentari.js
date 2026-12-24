@@ -204,7 +204,12 @@
       li.classList.add('is-prihvacen');
       tijelo.appendChild(el('p', 'mreza-oznaka', t('mreza.komentari.accepted')));
     }
-    tijelo.appendChild(el('p', 'mreza-kom__autor', [c.autor || t('igra.player'), A.datum(c.objavljeno)].join(' · ')));
+    var ime = c.autor || t('igra.player');
+    var glava = el('div', 'mreza-kom__glava');
+    glava.appendChild(window.SokratMreza.ui.avatar(ime));
+    glava.appendChild(el('p', 'mreza-kom__autor', [ime, A.datum(c.objavljeno)].join(' · ')));
+    if (c.autor && c.autor === S.o.autor) glava.appendChild(el('span', 'mreza-znacka', t('mreza.komentari.author')));
+    tijelo.appendChild(glava);
     tijelo.appendChild(el('p', 'mreza-kom__tekst', c.tekst));
     var radnje = el('div', 'mreza-radnje');
     var prvaRazina = !c.roditelj;
@@ -328,7 +333,7 @@
   });
 
   window.SokratMreza.prosiri('objava', function (main, o, v) {
-    nacrtaj(main, { cilj: 'objava', id: o.id, pogled: v });
+    nacrtaj(main, { cilj: 'objava', id: o.id, pogled: v, autor: o.autor });
   });
 
   window.SokratMrezaKomentari = {

@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🎨 WIDGETI 2 › kartice, pilule, zajednica i polica (grana `feat/izgled-widgeti`)** — kartice s radijusom 28 px i mekom sjenom, gumbi pilule,
+  segmentirani prekidači; zaglavlje zajednice stopljeno s podlogom, objave i komentari kao kartice s avatarom i značkom „Autor", javni profil s
+  obojenim pločicama; materijali na polici i na profilu su pločice u boji materijala; landing bez karirane mreže.
+
 - **🎨 WIDGETI 1 › temelj (grana `feat/izgled-widgeti`)** — nova paleta (ljubičasti akcent), veći radijusi, meke široke sjene i gradijent
   podloge u obje teme; komponente još nisu preoblikovane.
 

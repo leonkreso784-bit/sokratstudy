@@ -107,10 +107,21 @@
     a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('korisnik', { nadimak: nadimak }); });
     return a;
   }
+  /** Avatar s inicijalom; boja je stalna po imenu. Slovo crta CSS (`data-ini`), tekst retka ostaje isti. */
+  function avatar(ime, velik) {
+    var a = el('span', 'av ploha-boje' + (velik ? ' av--xl' : ''));
+    var boja = bojaMaterijala(ime);
+    a.style.setProperty('--tile-color', boja);
+    a.setAttribute('data-ink', inkForTint(boja));
+    a.setAttribute('data-ini', Array.from(String(ime))[0].toUpperCase());
+    a.setAttribute('aria-hidden', 'true');
+    return a;
+  }
   /** Potpis ispod naslova objave: nadimak je poveznica na profil. */
   function potpisCvor(o) {
-    var p = el('p', 'profile-meta');
-    if (!imaProfil(o)) { p.textContent = potpis(o); return p; }
+    var p = el('p', 'profile-meta mreza-potpis');
+    p.appendChild(avatar(autor(o)));
+    if (!imaProfil(o)) { p.appendChild(el('span', null, potpis(o))); return p; }
     p.appendChild(autorVeza(o.autor));
     p.appendChild(el('span', null, ' · ' + potpisOstalo(o)));
     return p;
@@ -330,7 +341,7 @@
   /** Poredak (Najnovije/Najbolje) + pretraga unutar zajednice. */
   function alati(v) {
     var w = el('div', 'mreza-alati');
-    var seg = el('div', 'mreza-poredak');
+    var seg = el('div', 'mreza-poredak seg');
     seg.setAttribute('role', 'group');
     seg.setAttribute('aria-label', t('mreza.sort.label'));
     [['novo', 'mreza.sort.new'], ['najbolje', 'mreza.sort.best']].forEach(function (p) {
@@ -407,7 +418,12 @@
     v.stavke.forEach(function (o) {
       var s = el('div', 'mreza-stavka');
       var veza = imaProfil(o);
-      if (veza) s.appendChild(autorVeza(o.autor));
+      if (veza) {
+        var g = el('div', 'mreza-stavka__glava');
+        g.appendChild(avatar(o.autor));
+        g.appendChild(autorVeza(o.autor));
+        s.appendChild(g);
+      }
       var a = karticaObjave(o, v.predmet, [veza ? potpisOstalo(o) : potpis(o), brojkeTekst(o.brojke)]);
       pozovi('redak', a, o, v);
       s.appendChild(a);
@@ -635,7 +651,7 @@
     rpc: rpc,
     alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske },
     // zajednički dijelovi za `js/mreza-profil.js` (isti paket, učitava se poslije ove datoteke)
-    ui: { el: el, gumb: gumb, poruka: poruka, natrag: natrag, glava: glava, ucitavanje: ucitavanje, rpc: rpc,
+    ui: { el: el, gumb: gumb, avatar: avatar, poruka: poruka, natrag: natrag, glava: glava, ucitavanje: ucitavanje, rpc: rpc,
       karticaObjave: karticaObjave, potpisOstalo: potpisOstalo, brojkeTekst: brojkeTekst, vrstaGreske: vrstaGreske,
       porukaGreske: porukaGreske, NADIMAK: NADIMAK, UUID: UUID },
     fokus: { zapamti: zapamtiFokus, vrati: vratiFokus, cekaj: cekajFokus, otkazi: otkaziFokus },   // za module koji sami docrtavaju

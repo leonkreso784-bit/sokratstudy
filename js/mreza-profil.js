@@ -22,7 +22,9 @@
     root.textContent = '';
     var main = el('main', 'profile-content w-full max-w-[860px] mx-auto');
     var javan = !!p && !p.privatan;
-    root.appendChild(ui.glava(javan ? '@' + p.nadimak : t('mreza.profil.title'), javan && p.ime ? p.ime : null));
+    var glava = ui.glava(javan ? '@' + p.nadimak : t('mreza.profil.title'), javan && p.ime ? p.ime : null);
+    if (javan) glava.firstChild.insertBefore(ui.avatar(p.nadimak, true), glava.firstChild.firstChild);
+    root.appendChild(glava);
 
     if (v.greska && !v.stavke.length) {
       main.appendChild(v.greska === 'nemaProfila' ? ui.poruka(t('mreza.profil.none'), '', [ui.natrag()])
@@ -56,10 +58,15 @@
     var ui = Z();
     var el = ui.el;
     if (!v.stavke.length) { main.appendChild(el('p', 'mreza-ucitavanje', t('mreza.profil.empty'))); return; }
-    var popis = el('div', 'mreza-popis');
+    var popis = el('div', 'mreza-popis mreza-plocice');
     v.stavke.forEach(function (o) {
       var sub = SokratCatalog.getSubject(o.predmet);
-      popis.appendChild(ui.karticaObjave(o, o.predmet, [sub ? sub.name : '', ui.potpisOstalo(o), ui.brojkeTekst(o.brojke)]));
+      var a = ui.karticaObjave(o, o.predmet, [sub ? sub.name : '', ui.potpisOstalo(o), ui.brojkeTekst(o.brojke)]);
+      var boja = (sub && sub.color) || bojaMaterijala(o.predmet);
+      a.classList.add('ploha-boje', 'mreza-plocica');
+      a.style.setProperty('--tile-color', boja);
+      a.setAttribute('data-ink', inkForTint(boja));
+      popis.appendChild(a);
     });
     main.appendChild(popis);
     if (v.greska) {

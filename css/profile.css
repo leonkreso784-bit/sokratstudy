@@ -41,8 +41,9 @@
 
 .profile-card {
     background: var(--color-surface-1);
-    border: 1px solid var(--color-line);
-    border-radius: 16px;
+    border: 1px solid var(--color-card-edge);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-e2);
     padding: 1.4rem 1.3rem;
     min-width: 0;
 }
@@ -77,8 +78,9 @@
 
 .profile-wall {
     background: var(--color-surface-1);
-    border: 1px solid var(--color-line);
-    border-radius: 16px;
+    border: 1px solid var(--color-card-edge);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-e2);
     overflow: hidden;
 }
 
@@ -1100,3 +1102,8 @@
   border-radius: var(--radius-md); background: var(--color-surface-1); border: 1px solid var(--color-line); }
 .profil-igra-tekst { font-weight: 700; color: var(--color-ink-0); }
 .profil-igra-veza { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--color-brand-500); text-decoration: none; }
+
+/* WIDGETI 2 — pločica na zidu u boji materijala (`.ploha-boje`); tinta po luminanciji. */
+.profile-tile.ploha-boje { border-color: transparent; border-radius: var(--radius-xl); }
+.profile-tile.ploha-boje .profile-tile-icon { justify-content: start; background: transparent; color: inherit; font-size: 1.4rem; }
+.profile-tile.ploha-boje .profile-tile-folder { color: inherit; }

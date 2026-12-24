@@ -33,6 +33,10 @@
     --color-on-ok: #ffffff;
     --color-on-danger: #ffffff;
     --color-shadow: #141832;
+    --color-card-edge: rgba(255, 255, 255, 0.9);
+    --color-chip: rgba(12, 13, 18, 0.06);
+    --color-seg-on: #ffffff;
+    --color-tile-shine: rgba(255, 255, 255, 0.4);
     --color-on-tint-dark: #000000;
     --color-on-tint-light: #ffffff;
     --theme-swatch-academic-bg: #e9ecf3;
@@ -108,6 +112,10 @@
   --color-on-ok: #ffffff;
   --color-on-danger: #ffffff;
   --color-shadow: #141832;
+  --color-card-edge: rgba(255, 255, 255, 0.9);
+  --color-chip: rgba(12, 13, 18, 0.06);
+  --color-seg-on: #ffffff;
+  --color-tile-shine: rgba(255, 255, 255, 0.4);
   --color-ok: #10794a;
   --color-ok-strong: #0b5e39;
   --color-warn: #8a5800;
@@ -145,6 +153,10 @@
   --color-on-ok: #14161a;
   --color-on-danger: #14161a;
   --color-shadow: #000000;
+  --color-card-edge: rgba(255, 255, 255, 0.1);
+  --color-chip: rgba(255, 255, 255, 0.1);
+  --color-seg-on: rgba(255, 255, 255, 0.18);
+  --color-tile-shine: rgba(255, 255, 255, 0.28);
   --color-ok: #6bcb77;
   --color-ok-strong: #46b36a;
   --color-warn: #e2b53f;

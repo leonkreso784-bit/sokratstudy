@@ -77,7 +77,7 @@
     border-bottom: 0;
 }
 
-.mm-row:hover {
+.mm-row:not(.mm-row--study):hover {
     background: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
 }
 
@@ -520,3 +520,26 @@ body.mm-dragging {
         animation: none;
     }
 }
+
+/* ── WIDGETI 2 — polica: materijali su obojene pločice (`.ploha-boje`), mape naslovi skupine.
+   Jedan stupac uz miša (povlačenje računa samo okomiti položaj), dva na dodiru. */
+#materials-page .profile-header { background: transparent; border-bottom: 0; width: 100%; max-width: 860px; margin-inline: auto; padding-bottom: 0; }
+#materials-page .profile-header h1 { font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; }
+#materialsCard { margin-top: 20px; padding: 0 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.mm-add { border-radius: var(--radius-full); border-color: transparent; background: var(--color-chip); min-height: 44px; }
+.mm-tree { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border: 0; border-radius: 0; overflow: visible; background: transparent; }
+@media not (pointer: fine) { .mm-tree { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mm-tree > .mm-row, .mm-razdjel { grid-column: 1 / -1; }
+.mm-razdjel { height: 2px; margin: 8px 4px 0; border-radius: var(--radius-full); background: var(--color-line); }
+.mm-row--folder { padding-left: calc(var(--mm-depth) * 14px); padding-right: 0; border-bottom: 0; border-radius: var(--radius-md); }
+.mm-row--folder .mm-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+.mm-row--edit { padding-block: 8px; border: 1px solid var(--color-brand-500); border-radius: var(--radius-lg); }
+.mm-tree > .mm-row.mm-row--study { grid-column: auto; position: relative; flex-direction: column; align-items: stretch; min-width: 0; min-height: 132px; padding: 14px; border: 0; border-radius: var(--radius-xl); }
+.mm-row--study .mm-twisty { display: none; }
+.mm-row--study .mm-main { flex: 1 1 auto; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 0; }
+.mm-row--study .mm-icon, .mm-row--study .mm-icon[data-ink="dark"] { justify-content: flex-start; background: transparent; color: inherit; font-size: 1.4rem; }
+.mm-row--study .mm-name { flex: 0 0 auto; width: 100%; color: inherit; font-size: 1rem; font-weight: 700; line-height: 1.22; }
+.mm-row--study .mm-more { position: absolute; top: 6px; right: 6px; color: inherit; }
+.mm-row--study .mm-more:hover, .mm-row--study .mm-more[aria-expanded="true"] { color: inherit; background: color-mix(in srgb, currentColor 18%, transparent); }
+.mm-row--study .mm-main:focus-visible, .mm-row--study .mm-more:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.mm-row--study .mm-grip, .mm-row--study .mm-grip:hover { position: absolute; top: 22px; right: 54px; color: inherit; }

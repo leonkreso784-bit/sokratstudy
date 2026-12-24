@@ -383,7 +383,8 @@ function shelfInner(wall) {
 }
 
 function shelfTileHtml(m) {
-    return '<button type="button" class="profile-tile" data-shelf-learn="' + escapeHtmlProfile(m.id) + '"' +
+    return '<button type="button" class="profile-tile ploha-boje" data-ink="' + inkForTint(m.color) + '"' +
+        ' data-shelf-learn="' + escapeHtmlProfile(m.id) + '"' +
         ' style="--tile-color:' + escapeHtmlProfile(m.color) + '">' +
         '<span class="profile-tile-icon" data-ink="' + inkForTint(m.color) + '">' +
         '<i class="fas ' + safeIcon(m.icon, 'fa-book-open') + '" aria-hidden="true"></i></span>' +

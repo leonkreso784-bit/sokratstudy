@@ -67,3 +67,49 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .mreza-smjer { margin-top: 24px; overflow-wrap: anywhere; }
 .zajednica-ulaz { margin-top: 24px; }
 .zajednica-ulaz[hidden] { display: none; }
+
+/* ── WIDGETI 2 — oblik zajednice ─────────────────────────────────────────────
+   Zaglavlje se stapa s podlogom; objava je kartica-widget s avatarom; profil je centriran s
+   obojenim pločicama. Boje pločice i tinta: `.ploha-boje` (`components.css`). */
+.zajednica-page .mreza-glava, .korisnik-page .mreza-glava { background: transparent; border-bottom: 0; width: 100%; max-width: 860px; margin-inline: auto; padding-bottom: 0; }
+.mreza-glava h1 { font-size: clamp(1.5rem, 7vw, 2.75rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; }
+.mreza-glava > div { display: flex; flex-direction: column; gap: 4px; }
+.zajednica-page .mreza-glava p.profile-meta:not(.mreza-potpis) { order: -1; color: var(--color-brand-ink); font-size: 0.82rem; font-weight: 700; }
+.mreza-potpis { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+.korisnik-page .mreza-glava { justify-content: center; text-align: center; }
+.korisnik-page .mreza-glava > div { align-items: center; }
+.korisnik-page .mreza-glava .av { margin-bottom: 8px; }
+.mreza-alati .seg { margin: 0; }
+.mreza-trazi .auth-modal__input { border-radius: var(--radius-full); padding-inline: 1rem; }
+.mreza-stavka { gap: 4px; padding: 8px; border: 1px solid var(--color-card-edge); border-radius: var(--radius-xl); background: var(--color-surface-1); box-shadow: var(--shadow-e2); }
+.mreza-stavka__glava { display: flex; align-items: center; gap: 10px; min-width: 0; padding-inline: 8px; }
+.mreza-stavka__glava .av { width: 40px; height: 40px; font-size: 1rem; }
+.mreza-stavka__glava .mreza-autor { color: var(--color-ink-0); }
+.mreza-popis .mreza-stavka > .lesson-card { padding: 8px; border-color: transparent; background: transparent; box-shadow: none; transform: none; }
+.mreza-brojke { align-self: flex-start; display: inline-block; padding: 6px 14px; border-radius: var(--radius-full); background: var(--color-chip); font-size: 0.85rem; font-weight: 700; }
+.mreza-korisnost { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.mreza-korisnost-glas { flex: 0 1 auto; }
+.mreza-korisnost-glas .cta-button { width: auto; padding-inline: 1.1rem; }
+.mreza-korisnost-glas .mreza-korisno { min-height: 44px; margin: 0; padding-inline: 1rem; border-radius: var(--radius-full); background: var(--color-chip); font-weight: 700; }
+.mreza-korisno-broj::before { content: "·"; margin-right: 6px; }
+.mreza-korisno-gumb.secondary { color: var(--color-brand-ink); }
+.mreza-spremi { flex: 1 1 12rem; }
+.mreza-korisnost > .cta-button { width: auto; padding-inline: 1.1rem; }
+.mreza-spremi-napomena { font-size: 0.8rem; }
+.korisnik-page .mreza-profil-zbroj, .korisnik-page .mreza-profil-opis { text-align: center; }
+.korisnik-page .mreza-profil-zbroj { padding: 14px; border: 1px solid var(--color-card-edge); border-radius: var(--radius-xl); background: var(--color-surface-1); box-shadow: var(--shadow-e2); font-weight: 700; color: var(--color-ink-0); }
+.mreza-profil-moj { margin-bottom: 16px; text-align: center; }
+.mreza-popis.mreza-plocice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mreza-popis .lesson-card.mreza-plocica { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; min-height: 164px; padding: 14px; border-color: transparent; }
+.mreza-plocica .lesson-number, .mreza-plocica .lesson-arrow { display: none; }
+.mreza-plocica .lesson-info { flex: 0 0 auto; width: 100%; }
+.mreza-plocica .lesson-info h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+.mreza-plocica .lesson-info p { color: inherit; font-size: 0.78rem; margin: 2px 0 0; }
+.mreza-plocica .mreza-korisno { margin-top: 6px; font-weight: 700; }
+@media (max-width: 359px) { .mreza-popis.mreza-plocice { grid-template-columns: minmax(0, 1fr); } }
+/* Polegnut telefon: avatar i razmaci bi gurnuli prvi materijal ispod ruba. */
+@media (max-height: 500px) {
+    .korisnik-page .mreza-glava .av { display: none; }
+    .korisnik-page .mreza-glava { padding-block: 0.5rem 0; }
+    .korisnik-page .mreza-profil-zbroj { padding: 6px; margin-block: 6px; }
+}

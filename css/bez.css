@@ -38,7 +38,7 @@
     animation: none !important;
 }
 
-/* pozadina landinga: zrno + odsjaj + papir (samo landing ju ima) */
+/* pozadina landinga: zrno + odsjaj (samo landing ju ima) */
 :root[data-bez~="pozadine"] .landing-page.active {
     background-image: none !important;
 }

@@ -391,7 +391,7 @@
     // postojeći rukovatelji rade netaknuto, a `.mm-tree { overflow: hidden }` ga ne reže.
     const menuId = 'mm-menu-' + n.id;
     return '' +
-      '<li class="mm-row' + (isFolder ? ' mm-row--folder' : ' mm-row--study') + '"' +
+      '<li class="mm-row' + (isFolder ? ' mm-row--folder"' : ' mm-row--study ploha-boje" data-ink="' + inkOf(colorOf(n)) + '"') +
       ' role="treeitem" data-menu-scope aria-level="' + (entry.depth + 1) + '"' +
       (isFolder && hasKids ? ' aria-expanded="' + (open ? 'true' : 'false') + '"' : '') +
       ' data-mm-id="' + esc(n.id) + '" data-mm-kind="' + esc(n.kind) + '"' +
@@ -476,7 +476,14 @@
 
   function treeHtml() {
     const entries = flattenVisible(_tree, _expanded);
-    const html = entries.map(rowHtml);
+    // Materijal ispod TUĐEG naslova (poslije podmape ili zatvorene mape) dobiva razdjelnik, inače bi
+    // pločica izgledala kao sadržaj te mape. Ukras: izvan stabla za čitač i izvan povlačenja.
+    const html = entries.map(function (e, i) {
+      const p = entries[i - 1];
+      const tudje = e.node.kind === 'study' && p && p.node.id !== e.node.parent_id &&
+        !(p.node.kind === 'study' && p.depth === e.depth);
+      return (tudje ? '<li class="mm-razdjel" role="presentation" aria-hidden="true"></li>' : '') + rowHtml(e);
+    });
 
     if (_edit && _edit.mode === 'rename') {
       const i = entries.findIndex(function (e) { return e.node.id === _edit.id; });

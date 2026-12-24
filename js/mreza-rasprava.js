@@ -33,7 +33,7 @@
 
   /** „Materijali | Rasprava": poveznice, ne gumbi. */
   function kartice(main, predmet, trenutna) {
-    var nav = el('nav', 'mreza-kartice');
+    var nav = el('nav', 'mreza-kartice seg');
     nav.setAttribute('aria-label', t('mreza.title'));
     [['materijali', 'mreza.rasprava.materials', { predmet: predmet }], ['rasprava', 'mreza.rasprava.tab', { predmet: predmet, rasprava: true }]]
       .forEach(function (k) {
@@ -384,7 +384,10 @@
     if (r.prihvacen) vr.appendChild(el('span', 'mreza-oznaka', t('mreza.rasprava.solved')));
     clanak.appendChild(vr);
     clanak.appendChild(el('h2', null, r.naslov));
-    clanak.appendChild(el('p', 'mreza-kom__autor', [autor(r), A.datum(r.objavljeno)].join(' · ')));
+    var potpisRed = el('div', 'mreza-kom__glava');
+    potpisRed.appendChild(M.ui.avatar(autor(r)));
+    potpisRed.appendChild(el('p', 'mreza-kom__autor', [autor(r), A.datum(r.objavljeno)].join(' · ')));
+    clanak.appendChild(potpisRed);
     if (r.tekst) clanak.appendChild(el('p', 'mreza-kom__tekst', r.tekst));
     var radnje = el('div', 'mreza-radnje');
     if (r.moja) {
@@ -410,7 +413,7 @@
     if (T.poruka) clanak.appendChild(status(T.poruka, true));
     main.appendChild(clanak);
     K.nacrtaj(main, {
-      cilj: 'rasprava', id: T.id, pogled: v,
+      cilj: 'rasprava', id: T.id, pogled: v, autor: r.autor,
       komentari: Array.isArray(r.komentari) ? r.komentari : [],
       prihvacen: r.prihvacen || null,
       ucitaj: function () { return ucitajTemu(T); },

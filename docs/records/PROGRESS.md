@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — WIDGETI 2: kartice, pilule, zajednica i polica
+
+Lokalno na `feat/izgled-widgeti`. Samo izgled: DOM-id-evi, `data-*`, tekstovi i redoslijed fokusa ostaju.
+
+- **Zajedničko:** `.seg`, `.ploha-boje` (boja iz podatka, tinta iz `inkForTint()`, gradijent se odmiče od tinte) i `.av` u `css/components.css`;
+  tokeni `--color-card-edge`, `--color-chip`, `--color-seg-on`, `--color-tile-shine` za obje teme. Novi tekst samo `mreza.komentari.author`.
+- **Polica:** dva stupca samo na dodiru; uz miša jedan, jer povlačenje računa samo okomiti položaj. Materijal koji stoji ispod tuđeg naslova
+  dobiva razdjelnik (`.mm-razdjel`).
+- **Landing:** maknuta karirana mreža; zrno ostaje (brana `no-fixed-background`).
+- **Ostalo nenapravljeno:** ekrani učenja i igra nose stari oblik kartica; prijavljeni specovi (polica, zid, a11y, layout) nisu vrćeni.
+
 ## 2026-12-24 — WIDGETI 1: temelj novog izgleda
 
 Lokalno na `feat/izgled-widgeti`. Vrijednosti palete iz STAKLA 1 zamijenjene nacrtom „Widgeti"; mehanizam dviju tema ostaje.

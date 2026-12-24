@@ -34,8 +34,9 @@
        je kasnije gazilo drugo. Ostaje: 20px do `md`, 24px od `md`. */
     padding: 1.25rem;
     background: var(--color-surface-1);
-    border-radius: var(--radius-lg);
-    border: 2px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-card-edge);
+    box-shadow: var(--shadow-e2);
     cursor: pointer;
     transition: var(--transition);
     width: 100%;
@@ -71,13 +72,10 @@
 }
 
 .lesson-number {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-400));
-    /* 10px je doslovna vrijednost, ne token — C4b seli BOJE i SJENE na tokene (jer
-       `variables.css` umire u C7), a ne prekraja mjere. Snap na `--radius-md` (12px)
-       bio bi redizajn, a ova cigla mijenja jezik, ne izgled (§1). */
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     justify-content: center;

@@ -150,6 +150,13 @@
      tinte svijetlih — isto pravilo po kojem žive --shadow-e1/e2. */
   --color-shadow: #141832;
 
+  /* KARTICA I PILULA (WIDGETI 2): tanki svijetli rub widgeta, ploha čipa/sekundarnog gumba i sjaj
+     po gornjem rubu obojene pločice. Po temi, jer na tamnom bijeli rub mora biti jedva vidljiv. */
+  --color-card-edge: rgba(255, 255, 255, 0.9);
+  --color-chip: rgba(12, 13, 18, 0.06);
+  --color-seg-on: #ffffff;
+  --color-tile-shine: rgba(255, 255, 255, 0.4);
+
   /* TINTA NA PLOČICI PREDMETA — namjerno NEOVISNA O TEMI, i to je cijela poanta.
      Pločica predmeta nosi boju iz `data/catalog.js`, koja se s temom NE mijenja (predmet
      je isti predmet u svakoj temi). Kad bi tinta na njoj dolazila iz teme, tema bi okrenula
@@ -339,6 +346,10 @@
   --color-page-top: #f7f8fb;
   --color-on-ok: #ffffff;      --color-on-danger: #ffffff;
   --color-shadow: #141832;
+  --color-card-edge: rgba(255, 255, 255, 0.9);
+  --color-chip: rgba(12, 13, 18, 0.06);
+  --color-seg-on: #ffffff;
+  --color-tile-shine: rgba(255, 255, 255, 0.4);
   --color-ok: #10794a;         --color-ok-strong: #0b5e39;
   --color-warn: #8a5800;       --color-warn-ink: #7a4d00;
   --color-danger: #c0332b;     --color-danger-ink: #a32821;
@@ -370,6 +381,10 @@
   --color-mark: rgb(167 155 255 / 0.30);
   --color-on-ok: #14161a;      --color-on-danger: #14161a;
   --color-shadow: #000000;
+  --color-card-edge: rgba(255, 255, 255, 0.1);
+  --color-chip: rgba(255, 255, 255, 0.1);
+  --color-seg-on: rgba(255, 255, 255, 0.18);
+  --color-tile-shine: rgba(255, 255, 255, 0.28);
   --color-ok: #6bcb77;         --color-ok-strong: #46b36a;
   --color-warn: #e2b53f;       --color-warn-ink: #efc762;
   --color-danger: #e2725f;     --color-danger-ink: #e8836f;
