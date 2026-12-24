@@ -81,7 +81,8 @@ const ULOGA = 'mcp_klijent';
 // 101 → 103 (24.12.): +`materijal_izvor` (M3) i +servisni `ai_lijevak_pristanci` (od prije M3, ostao nerazvrstan).
 // M3 ukupno: +9 provjera (sve s kontrolom); `ai_lijevak_pristanci` je +1 izvan M3.
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 116;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 116 → 117 (WIDGETI W1): +`pocetna_popis`, s kontrolom.
+const OCEKIVANO_PROVJERA = 117;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -297,6 +298,8 @@ const ZABRANJENI_RPC = {
   prijavi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_razlog: 'spam' },
   admin_prijave_teksta: {},
   admin_rijesi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_odluka: 'ostavi' },
+  // WIDGETI W1 (`w1-pocetna.sql`): tok objava i rasprava kroz sve predmete — AI-token ne smije ništa.
+  pocetna_popis: { p_prikaz: 'brava-proba' },
 };
 
 /**
@@ -371,7 +374,8 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_glasova', '_mreza_moj_glas', '_mreza_rang', '_mreza_post_slike', '_mreza_objava_van3', '_mreza_bez_videa',   // M3, revoke od svih
   '_mreza_pocisti_poziv',   // zove ga samo pg_cron (kao vlasnik); nema granta nikome
   // MREŽA 4/1: pomoćnici rasprave i zajednički brojač prijava — revoke od svih
-  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_prijava_danas'];
+  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_prijava_danas',
+  '_mreza_prva_kartica'];   // W1: pregled prve kartice, revoke od svih
 
 /**
  * KONTROLA — što ISTI poziv (isti argumenti) mora dati običnoj sesiji istog korisnika. Regex ide
@@ -441,6 +445,7 @@ const KONTROLA_RPC = {
   prijavi_tekst: /prijava_nema/,
   admin_prijave_teksta: /"message":"zabranjeno"/,
   admin_rijesi_tekst: /"message":"zabranjeno"/,
+  pocetna_popis: /neispravno/,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -483,7 +488,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 82;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 83;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)
