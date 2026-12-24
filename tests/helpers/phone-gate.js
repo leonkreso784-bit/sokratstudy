@@ -277,6 +277,10 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
             body: JSON.stringify(/zajednica_popis/.test(r.request().url())
                 ? { predmet: sid, ukupno: 21, od: 0, objave: [stavka] }
                 : Object.assign({ stanje: 'ziva', payload: { t: lekcija } }, stavka)) }));
+        // M4/2: nit komentara pod objavom (dug tekst bez razmaka = mjera prelamanja).
+        await page.route(/\/rest\/v1\/rpc\/komentari_citaj/, (r) => r.fulfill({ status: 200, contentType: 'application/json',
+            body: JSON.stringify({ objava: id, komentari: [{ id: 'k1', roditelj: null, stanje: 'ziva', autor: 'ana_anic', tekst: 'a'.repeat(200), objavljeno: stavka.objavljeno, moja: false },
+                { id: 'k2', roditelj: 'k1', stanje: 'ziva', autor: null, tekst: 'Odgovor', objavljeno: stavka.objavljeno, moja: false }] }) }));
         await page.evaluate(([s, i]) => navigateTo('zajednica', i ? { predmet: s, objava: i } : { predmet: s }), [sid, ime === 'zajednica' ? null : id]);
         await page.waitForSelector('#zajednicaRoot a.lesson-card', { timeout: 30000 });
     } else if (ime === 'igra:ljestvica') {

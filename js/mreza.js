@@ -346,6 +346,7 @@
     if (v.tip === 'popis') crtajPopis(main, v);
     else if (v.tip === 'sve') crtajSve(main);
     else if (v.tip === 'objava') crtajObjavu(main, v);
+    else if (v.tip === 'rasprava') window.SokratMrezaRasprava.crtaj(main, v);   // M4/3: `mreza-rasprava.js`
     else main.appendChild(porukaGreske(v.greska));
   }
 
@@ -397,8 +398,11 @@
     var predmet = String((data && data.predmet) || '');
     var id = data && data.objava ? String(data.objava) : '';
     var sub = SokratCatalog.getSubject(predmet) || null;
+    var tema = data && data.rasprava ? (data.rasprava === true ? '' : String(data.rasprava)) : null;   // M4/3: popis (`''`) ili jedna
     // Ručna izmjena adrese okine i `popstate` i `hashchange` → isti ekran dvaput dok prvi još učitava.
-    if (pogled && pogled.ucitava && pogled.predmet === predmet && (pogled.id || '') === id.toLowerCase()) { crtaj(); return; }
+    if (pogled && pogled.ucitava && pogled.predmet === predmet && (pogled.tip === 'rasprava') === (tema !== null)
+      && (pogled.id || '') === (tema === null ? id.toLowerCase() : tema)) { crtaj(); return; }
+    if (tema !== null && sub) { pogled = { tip: 'rasprava', predmet: predmet, sub: sub, id: tema }; crtaj(); return; }
     if (!predmet) { pogled = { tip: 'sve' }; crtaj(); return; }   // `#/zajednica` — popis zajednica, bez mreže
     if (!sub) { pogled = { tip: 'greska', greska: 'nemaPredmeta' }; crtaj(); return; }
     if (id) {

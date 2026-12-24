@@ -12130,6 +12130,153 @@ button.igra-predmet {
 .zajednica-ulaz[hidden] {
   display: none;
 }
+.mreza-kartice {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mreza-kartice .cta-button {
+  flex: 1;
+  justify-content: center;
+  text-decoration: none;
+}
+.mreza-nova-red {
+  margin: 0 0 12px;
+}
+.mreza-filtri, .mreza-radnje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mreza-filtri {
+  margin-bottom: 16px;
+}
+.mreza-filtri .cta-button, .mreza-radnje .cta-button {
+  width: auto;
+  padding-inline: 1rem;
+}
+.mreza-obrazac {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.mreza-polje {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--color-ink-1);
+  font-size: 0.9rem;
+}
+.mreza-polje[hidden] {
+  display: none;
+}
+.mreza-obrazac textarea {
+  resize: vertical;
+}
+.mreza-status, .mreza-brojac {
+  margin: 0;
+  color: var(--color-ink-1);
+}
+.mreza-brojac {
+  font-size: 0.8rem;
+  text-align: right;
+}
+.mreza-status.is-error, .mreza-brojac.is-error {
+  color: var(--color-danger-ink);
+}
+.mreza-vrata {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  color: var(--color-ink-1);
+}
+.mreza-oznaka {
+  display: inline-block;
+  margin: 0 0 0 8px;
+  font-weight: 600;
+  color: var(--color-brand-500);
+}
+.mreza-kom__tijelo > .mreza-oznaka {
+  margin: 0 0 4px;
+}
+.mreza-popis .mreza-pocetak {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.mreza-clanak {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.mreza-clanak h2 {
+  margin: 4px 0;
+}
+.mreza-clanak .mreza-radnje {
+  margin-top: 12px;
+}
+.mreza-kom {
+  margin-top: 24px;
+}
+.mreza-kom__naslov {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+.mreza-kom__popis {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mreza-kom__stavka {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--color-line);
+  padding-top: 12px;
+}
+.mreza-kom__odgovori {
+  margin: 12px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--color-line);
+}
+.mreza-kom__autor {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-ink-1);
+}
+.mreza-kom__tekst {
+  margin: 6px 0 8px;
+  white-space: pre-wrap;
+  color: var(--color-ink-0);
+}
+.mreza-kom__prazno-mjesto {
+  margin: 0;
+  font-style: italic;
+  color: var(--color-ink-1);
+}
+.mreza-moja {
+  overflow-wrap: anywhere;
+}
+.mreza-moja h3 {
+  margin: 4px 0;
+}
+.mreza-oznaka--stanje {
+  margin: 0;
+  color: var(--color-danger-ink);
+}
+.mreza-cilj {
+  text-decoration: none;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.mreza-uklonjeni .mreza-status {
+  margin-top: 4px;
+}
 .rokovi-page {
   display: none;
   min-height: calc(100dvh - var(--topbar-h));

@@ -119,7 +119,7 @@
             'js/igra-kartica.js'
         ],
         // MREŽA (plan/MREZA.md): zajednica predmeta + objava.
-        mreza: ['js/mreza.js', 'js/mreza-prijava.js'],
+        mreza: ['js/mreza.js', 'js/mreza-prijava.js', 'js/mreza-komentari.js', 'js/mreza-rasprava.js'],
         // Uklanjanje objave s njezine stranice: `js/mreza.js` ga traži samo za PRIJAVLJENOG koji gleda objavu
         // (gost ga nikad ne preuzima); gumb se crta tek kad `is_admin()` potvrdi.
         'mreza-admin': ['js/admin-reveal.js', 'js/mreza-ukloni.js']
