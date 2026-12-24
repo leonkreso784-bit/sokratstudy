@@ -15,7 +15,7 @@ testirano, što slijedi.
 - Izmjereno: `mreza-admin.spec` + `mreza-admin-tekst.spec` 80 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0 · prvi okvir 179,5 od 200 KiB. Četiri obrnute provjere (XSS kroz `innerHTML`, obrazloženje, poruka greške, vezani popisi) pale su svaka na svom testu.
 - Usput nađeno i pokriveno testom: gumb zabrane po nadimku ostajao je zaključan poslije uspjeha (uvedeno u istoj cigli).
 - **Nije pokriveno:** prava baza i ovlasti (svi RPC-ovi su podmetnuti, `test:authed` nije vrćen) · poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
-- **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. **Neizmjereno:** nije u testu baze ni u inventaru brave, a sučelje dolazi s 4/3.
+- **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. **Obje su neizmjerene:** nisu u testu baze ni u inventaru brave, a sučelje dolazi s 4/3.
 - **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu.
 
 ## 2026-12-24 — MREŽA M3: korisnost i polica (3/1 i 3/2 izmjereni, gumbi 3/3 u izradi)
