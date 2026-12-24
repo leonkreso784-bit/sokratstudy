@@ -14,7 +14,11 @@ testirano, što slijedi.
 - Usput zatvoreno: objava uklonjena poslije otvaranja mogla se i pod drugim računom učiti iz memorije.
 - **Izmjereno uz podmetnutu bazu** (prijava i odjava kroz pravi `supabase-js`): `mreza` + `mreza-objavi` + `mreza-prijava` + novi `tests/mreza-racun-objava.spec.js` 292 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0.
 - Obrnute provjere: bez slušača palo je šest od sedam testova; bez usporedbe računa pao je onaj o tokenu; bez provjere generacije samo (d2), pa zakašnjeli odgovor u memoriji čuva jedino on.
-- **Otvoreno:** STAGING nije mjeren · što M3 pamti po korisniku provjerava se pri spajanju (M4 svoje prazni od 4/7) · `js/mreza-admin.js` ne prati promjenu računa, a što od reda prijava ostaje na ekranu nije provjereno · otvoren dijalog se ne zatvara · već učitana snimka ostaje na stranici učenja · ponovni dohvat ponovno šalje `mreza_objava` i `mreza_zajednica`, pa brojke otvaranja mogu biti veće od stvarnih.
+- **Iz čitanja, mjeri se** (popravlja se samo ono što test potvrdi):
+  ① prijavljenom koji dođe izravno na poveznicu sesija se može obnoviti tek poslije učitavanja `js/mreza.js`; to izgleda kao promjena računa, pa se objava dohvati, a `mreza_objava` pošalje dvaput;
+  ② red prijava administratora ostaje na ekranu, s napomenama prijavitelja, kad se račun promijeni u drugoj kartici. Ni potvrda već otvorenog dijaloga ne smije poslati radnju pod drugim računom.
+- **Uvjet spajanja M3:** `js/mreza.js` ondje pamti poredak i upit pretrage po predmetu (`izbori`), pa bi sljedeća osoba vidjela što je prethodna tražila. Pri odlasku prijavljenog računa prazni se i to, uz test.
+- **Otvoreno:** STAGING nije mjeren · otvoren dijalog se ne zatvara · već učitana snimka ostaje na stranici učenja · i stvarna promjena računa ponovno šalje `mreza_objava` i `mreza_zajednica`.
 - **Namjerno ostaje:** naslov objave u memoriji (`subjectDataMap`), jer o njemu ovisi stranica učenja; bio je javan kad je viđen.
 
 ## 2026-12-24 — MREŽA 4/7: ispravljeno pet nalaza recenzije (na grani, uz podmetnutu bazu)
