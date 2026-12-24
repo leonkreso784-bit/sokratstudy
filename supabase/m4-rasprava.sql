@@ -136,8 +136,8 @@ begin
   end if;
   v := regexp_replace(v, E'\n{3,}', E'\n\n', 'g');
   -- NAJMANJA duljina broji samo VIDLJIVE znakove: bez praznina svih vrsta (i U+2003, U+3000…), bez praznih
-  -- „slova" (U+3164, U+2800, U+115F…) i bez U+200D/U+FE0F, koji prolaze jer grade složene emojije. Popis
-  -- zabranjenih znakova se ne može dovršiti; brojanje vidljivih ne ovisi o tome je li potpun.
+  -- „slova" (U+3164, U+2800, U+115F…) i bez U+200D/U+FE0F, koji prolaze jer grade složene emojije. I OVAJ je
+  -- popis nepotpun (Unicode ih ima još); zato NASLOV uz to mora imati slovo ili brojku (`rasprava_objavi`).
   if char_length(regexp_replace(v, E'[\\s\u034F\u115F\u1160\u17B4\u17B5\u180B-\u180F\u2000-\u200F\u202F\u205F\u2800\u3000\u3164\uFE00-\uFE0F\uFFA0]', '', 'g')) < p_min
      or char_length(v) > p_max then
     raise exception '%: duljina od % do % znakova', p_ime, p_min, p_max using errcode = '22023';
@@ -227,6 +227,10 @@ begin
   end if;
   v_naslov := public._mreza_tekst(p_naslov, 5, 150, 'rasprava_naslov');
   if position(E'\n' in v_naslov) > 0 then raise exception 'rasprava_naslov: jedan redak' using errcode = '22023'; end if;
+  -- pravilo koje NE ovisi o popisu nevidljivih znakova: barem jedno slovo ili brojka (bilo kojeg pisma)
+  if v_naslov !~ '[[:alnum:]]' then
+    raise exception 'rasprava_naslov: naslov mora imati barem jedno slovo ili brojku' using errcode = '22023';
+  end if;
   v_tekst := public._mreza_tekst(p_tekst, 0, 2000, 'rasprava_tekst');
   if (p_vrsta = 'rok') <> (p_rok is not null) then raise exception 'rasprava_rok: datum ide samo uz rok i ondje je obavezan' using errcode = '22023'; end if;
   if p_rok is not null and (p_rok < current_date - 1 or p_rok > current_date + 730) then
