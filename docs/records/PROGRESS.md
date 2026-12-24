@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA 4/4: red prijava teksta za administratora (na grani, uz podmetnutu bazu)
+
+`d9c43296` + bump `8aeaa90d`, spojeno u `feat/mreza-m4` (`4a0e55c9`). Brojke su iz izvještaja.
+
+- **Što administrator može:** uz prijavljene objave vidi i odjeljak „Prijavljeni tekst" (rasprave i komentari: tekst, autor, razlozi, napomene) i svaki ukloni uz obrazloženje od 10 do 500 znakova ili ostavi; autora može i zabraniti iz istog retka.
+- Dva popisa učitavaju se neovisno, pa pad jednoga ne skriva drugi. Sav tuđi tekst ide kroz `textContent`.
+- **Povučeno nije isto što i prazno:** povučena rasprava nema ni naslov ni poveznicu „Otvori", a živa rasprava smije biti samo naslov, pa svaka ima svoju oznaku.
+- Izmjereno: `mreza-admin.spec` + `mreza-admin-tekst.spec` 80 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0 · prvi okvir 179,5 od 200 KiB. Četiri obrnute provjere (XSS kroz `innerHTML`, obrazloženje, poruka greške, vezani popisi) pale su svaka na svom testu.
+- Usput nađeno i pokriveno testom: gumb zabrane po nadimku ostajao je zaključan poslije uspjeha (uvedeno u istoj cigli).
+- **Nije pokriveno:** prava baza i ovlasti (svi RPC-ovi su podmetnuti, `test:authed` nije vrćen) · poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
+- **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu.
+
 ## 2026-12-24 — MREŽA M3: korisnost i polica (baza i prvi dio sučelja; mjerenje još traje)
 
 Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razlozi: zaglavlje `m3-korisnost.sql`. Brojke su iz izvještaja sesije M3.

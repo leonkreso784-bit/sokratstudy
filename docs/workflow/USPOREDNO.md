@@ -55,6 +55,13 @@ rmdir ~/Documents/.sokrat-staging.brava    # čim završiš, i kad je test pao
 **Push: samo jedna sesija odjednom.** Svaki push grane pokreće authed skup u CI-ju na istom STAGINGU, dakle posao koji
 brava ne može zaustaviti. Ostale za to vrijeme commitaju lokalno.
 
+## Procesi i tajne
+
+**Tko drži port provjeri s `lsof -i :PORT`, a je li proces živ s `pgrep -f <uzorak>` bez `-l`.** `pgrep -fl` na ovom Macu
+ispisuje i **okolinu** procesa, dakle i tuđe ključeve, ravno u transkript sesije. **U nalog agentu upiši dopuštenu naredbu,
+ne samo zabranu:** agent kojemu je ispis okoline bio zabranjen, a zamjena nije ponuđena, ipak je posegnuo za `pgrep -fl`.
+Ključ koji se tako ispiše smatraj otkrivenim i javi Leonu **izravno, ne u `docs/`**: repozitorij je javan.
+
 ## Dokumentacija i spajanje
 
 - **`docs/**` vodi jedna sesija**, iz izvještaja ostalih i iz diffa. `PROGRESS.md` i `CHANGELOG.md` rastu na vrhu, pa bi

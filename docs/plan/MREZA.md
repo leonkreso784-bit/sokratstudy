@@ -101,7 +101,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   |---|---|---|
   | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | gotovo na grani; na STAGINGU, završni prolaz testa zelen |
   | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava | u izradi |
-  | 4/4 | red prijava teksta za administratora | u izradi |
+  | 4/4 | red prijava teksta za administratora | gotovo na grani; **kroz pravu bazu neizmjereno** |
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
