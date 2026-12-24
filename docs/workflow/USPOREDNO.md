@@ -45,7 +45,10 @@ rmdir ~/Documents/.sokrat-staging.brava    # čim završiš, i kad je test pao
   skupa odjednom ruše jedan drugome tvrdnje, i to svaki put druge, pa izgleda kao nasumičan pad
   ([BUG-059](../records/BUGS.md)). Ponavljanje do zelenog to skriva; brava to uklanja.
 - **Zašto `mkdir`:** stvori ili padne u jednom koraku. „Provjeri pa napravi" pusti dvije sesije u isti čas.
-- **Tuđu bravu ne skidaš.** Stoji li dulje nego što posao može trajati, pitaj sesiju koja ju drži.
+- **Brava se uzima po vrtnji, ne po cigli**, i otpušta i kad vrtnja padne. 24.12. je zaostala brava stajala sat vremena dok
+  nijedan test nije radio, a druga je sesija za to vrijeme čekala dva kruga po pola sata.
+- **Tuđu bravu ne skidaš.** Čekaš li dulje od 15 minuta, a nijedan test ne radi, javi orkestratoru. On ju skida tek kad
+  dvaput provjeri da ništa ne radi: mapa ne kaže čija je, a skinuta usred tuđe vrtnje vraća upravo sudar koji sprječava.
 - **Brava ne vidi CI.** Grupa `authed-staging` u `ci.yml` ređa samo CI poslove među sobom, pa prije lokalnog authed
   skupa provjeri i `gh run list --status in_progress` ([TESTING.md](./TESTING.md#koji-testovi-kada-leon-2026-10-11)).
 

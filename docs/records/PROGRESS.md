@@ -5,6 +5,20 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA 4/5: rasprava kroz pravo sučelje i pravu bazu (STAGING; jedan test pada)
+
+`8f9bfb80` · `3a5b16ba` na `feat/mreza-m4`. Brojke su iz izvještaja. **M4 još nije zelen:** pada test 2, fokus.
+
+- **`tests/mreza-m4-staging.authed.spec.js`** (Chromium, projekt `authenticated`, nijedan RPC podmetnut): pao je samo test 2, ostali su prošli. Pokriveno je: komentar i odgovor uz objavu · nova rasprava i „Moje rasprave" · „Bez odgovora" · prihvat i poništavanje · rok s datumom · naslov bez slova · prijava teksta → administrator ostavi ili ukloni → autor vidi razlog · povlačenje · gost · 320 px bez vodoravnog pomaka · XSS.
+- **Dva nalaza o fokusu, u popravku (4/6):**
+  ① `SokratMreza.osvjezi()` pozvan izvana (promjena jezika ili računa, klik u tuđem proširenju) gubi fokus iz polja komentara i iz obrasca nove rasprave; tekst ostaje;
+  ② „Odgovori" kliknut prije nego je nadimak pročitan otvori polje bez fokusa. Ovo **ne čuva nijedan test**: STAGING spec sada čeka da se obrazac pojavi, pa taj slučaj zaobilazi.
+- `test:mreza-rasprava` **437/437, palo 0, preskočeno 1** (granice starog računa). Novih 26 tvrdnji mjeri `moje_rasprave` i `moji_uklonjeni_komentari`: samo vlastito, razlog stiže i kad cilj više nije živ, tekst uklonjenog komentara se ne vraća, gost i AI-token odbijeni.
+- `mcp:brava` 108 provjera, palo 0; obje funkcije su u inventaru · `test:mreza-objava` 340/340, preskočeno 2 · specovi uz podmetnutu bazu (6 datoteka) 376 prošlo.
+- **Obrnute provjere:** testovi 2, 6 i 10 pali su svaki na svojoj tvrdnji (nacrt se ne vraća · razlog se ne crta · komentar kroz `innerHTML`). Za bazu je pokvaren **odgovor** u kopiji skripte, ne SQL: 2 pale za „vraća tekst", 4 za „vraća tuđe". To dokazuje da tvrdnje hvataju takav odgovor, ne da bi ga određena izmjena SQL-a proizvela.
+- **Nije izmjereno:** iOS Safari i dodir (320 px je prozor u Chromiumu) · poruke u sučelju kad se potroše granice učestalosti · zabrana autora iz retka prijavljenog teksta.
+- **Poznato:** upit niti ima sigurnosnu granicu od 1000 redova, do koje se dolazi tek s 500 živih odgovora pod isto toliko mrtvih roditelja (komentar uz `_mreza_nit`) · zapisi testa u `mod_actions` namjerno ostaju na STAGINGU.
+
 ## 2026-12-24 — MREŽA 4/2 i 4/3: komentari uz objavu i rasprava zajednice (na grani, uz podmetnutu bazu)
 
 `b15450d7` (4/2) · `5065a874` (4/3) · `5428b764`, spojeno u `feat/mreza-m4` (`385d0fa4`, bump `85c71918`). Brojke su iz izvještaja.
@@ -13,9 +27,9 @@ testirano, što slijedi.
 - Ista komponenta niti radi uz objavu i uz raspravu. Nespremljen komentar i obrazac rasprave žive u stanju, pa prežive `osvjezi()` i promjenu jezika (test); pri promjeni računa se brišu, da tuđi tekst ne prijeđe na drugi račun.
 - `js/mreza.js` je ipak diran, jer šav nema mjesto za novu vrstu ekrana: grana `tip: 'rasprava'` u crtanju i razlikovanje rasprave od objave u zaštiti od dvostrukog otvaranja.
 - **Izmjereno:** `mreza` + `mreza-prijava` + `mreza-komentari` + `mreza-rasprava` + `phone` 309 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu) · preflight poslije spajanja izlaz 0 · unit 79/79. Zaliha prvog okvira 19,3 KiB, mjereno prije spajanja s 4/4. Sedam obrnutih provjera, sve pale.
-- **Nije izmjereno:** pravi STAGING kroz sučelje (u tijeku) · promjena računa usred ekrana (kod postoji, testa nema) · izgled okom · **telefon za ekrane rasprave**: `phone` mjeri objavu s komentarima, a rasprava ima samo provjeru širine na 320 px.
+- **Nije izmjereno** (pravi STAGING kroz sučelje: v. 4/5): promjena računa usred ekrana (kod postoji, testa nema) · izgled okom · **telefon za ekrane rasprave**: `phone` mjeri objavu s komentarima, a rasprava ima samo provjeru širine na 320 px.
 - **Poznato:** „Moje rasprave" nema straničenja (baza vraća najviše 200 rasprava i 100 komentara) · uz uklonjen komentar čiji cilj više nije živ uvijek piše „Rasprava više nije dostupna", i kad je bio uz objavu.
-- **Naslov objave u analitici, ispravljeno (kod iz M2, nikad na produkciji):** stranica objave upisivala je naslov objave u `document.title`, a GA4 uz pristanak šalje naslov stranice; istim putem je u M3 izlazio nadimak. Sada vrijedi ruterov opći naslov „Zajednica · <predmet>". Popravak je na obje grane, da M2 ne izađe bez njega: `b528c827` (`feat/mreza-m2-sve`) i `1b945ff8` (`feat/mreza-m4-rasprava`, još nije u `feat/mreza-m4`).
+- **Naslov objave u analitici, ispravljeno (kod iz M2, nikad na produkciji):** stranica objave upisivala je naslov objave u `document.title`, a GA4 uz pristanak šalje naslov stranice; istim putem je u M3 izlazio nadimak. Sada vrijedi ruterov opći naslov „Zajednica · <predmet>". Popravak je na obje grane, da M2 ne izađe bez njega: `b528c827` (`feat/mreza-m2-sve`) i `1b945ff8` (u `feat/mreza-m4` spojem `701a8cfd`).
   - Test je samo na M4: `tests/mreza-ga-naslov.spec.js` učitava pravi `gtag.js` i hvata sve što ide Googleu. Šalje i događaj **poslije** crtanja, jer prvi `page_view` ode prije sadržaja pa bi tvrdnja inače prošla uprazno. S `mreza.spec` 128 prošlo; sa starim retkom palo je svih 8 testova objave.
   - Na `m2-sve` je vrćen samo `mreza.spec` na jednom profilu (28 prošlo), analitika ondje **nije mjerena**. Mjeren je gost, ne prijavljen korisnik. Test traži mrežu do `googletagmanager.com` i bez nje **pada**, ne preskače se.
 
@@ -28,8 +42,8 @@ testirano, što slijedi.
 - **Povučeno nije isto što i prazno:** povučena rasprava nema ni naslov ni poveznicu „Otvori", a živa rasprava smije biti samo naslov, pa svaka ima svoju oznaku.
 - Izmjereno: `mreza-admin.spec` + `mreza-admin-tekst.spec` 80 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0 · prvi okvir 179,5 od 200 KiB. Četiri obrnute provjere (XSS kroz `innerHTML`, obrazloženje, poruka greške, vezani popisi) pale su svaka na svom testu.
 - Usput nađeno i pokriveno testom: gumb zabrane po nadimku ostajao je zaključan poslije uspjeha (uvedeno u istoj cigli).
-- **Nije pokriveno:** prava baza i ovlasti (svi RPC-ovi su podmetnuti, `test:authed` nije vrćen) · poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
-- **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. **Obje su neizmjerene:** nisu u testu baze ni u inventaru brave; sučelje je u 4/3.
+- **Nije pokriveno** ovdje (prava baza: v. 4/5): poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
+- **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. Obje su izmjerene u 4/5; sučelje je u 4/3.
 - **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu.
 
 ## 2026-12-24 — MREŽA M3: korisnost i polica (3/1–3/3 na grani, završna provjera 3/4 u tijeku)

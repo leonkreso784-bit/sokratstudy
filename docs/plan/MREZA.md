@@ -99,9 +99,11 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
   | cigla | što | stanje |
   |---|---|---|
-  | 4/1 | baza rasprave: 3 tablice, 13 RPC-ova | gotovo na grani; na STAGINGU, test zelen; **neizmjereni `moje_rasprave` i `moji_uklonjeni_komentari`** |
-  | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava i „Moje rasprave" | gotovo na grani; **STAGING prolaz u tijeku** |
-  | 4/4 | red prijava teksta za administratora | gotovo na grani; **kroz pravu bazu neizmjereno** |
+  | 4/1 | baza rasprave: 3 tablice, 13 RPC-ova | gotovo na grani; na STAGINGU, test zelen |
+  | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava i „Moje rasprave" | gotovo na grani; kroz pravu bazu radi, **osim fokusa (4/6)** |
+  | 4/4 | red prijava teksta za administratora | gotovo na grani; izmjereno i kroz pravu bazu |
+  | 4/5 | pozitivan put na STAGINGU kroz sučelje | izmjereno; **test 2 pada** (fokus) |
+  | 4/6 | ispravak fokusa u polju komentara i obrascu rasprave | u izradi |
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
