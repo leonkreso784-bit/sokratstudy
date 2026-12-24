@@ -15,6 +15,7 @@ Lokalno na `feat/izgled-widgeti`. Samo izgled: DOM-id-evi, `data-*`, tekstovi i 
   dobiva razdjelnik (`.mm-razdjel`).
 - **Landing:** maknuta karirana mreža; zrno ostaje (brana `no-fixed-background`).
 - **Ostalo nenapravljeno:** ekrani učenja i igra nose stari oblik kartica; prijavljeni specovi (polica, zid, a11y, layout) nisu vrćeni.
+
 ## 2026-12-24 — WIDGETI 3: donja traka i Početna s objavama
 
 Lokalno na `feat/widgeti-pocetna`. Novo: `js/mreza-pocetna.js` (paket `mreza`), `css/pocetna.css`, `css/donja-traka.css`, `tests/pocetna.spec.js`, `tests/donja-traka.spec.js`.
