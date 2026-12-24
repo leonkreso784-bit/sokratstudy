@@ -44,9 +44,10 @@
 --   Snimka pokazuje na javni `post-images` (`post-img:<ključ>/<n>.<ext>`). Ta datoteka nestaje kad
 --   autor povuče objavu, pa kopija na polici mora imati SVOJE slike u spremačevu privatnom prefiksu
 --   `node-images/<uid>/<novi čvor>/<n>.<ext>`. Tijek:
---     1. Edge: identitet iz tokena, AI-token odbijen; `mreza_spremi_pripremi(user, objava)` provjeri
---        smije li se spremiti i vrati putanje slika snimke i njezinu verziju.
---     2. Edge izabere id novog čvora, kopira slike pod `<uid>/<čvor>/`, pa KAO KORISNIK zove
+--     1. Edge: identitet iz tokena, AI-token odbijen; izabere id novog čvora i zove
+--        `mreza_spremi_pripremi(user, objava, polica, čvor)`: polica, kvota i brana se provjere PRIJE
+--        kopiranja, pokušaj se zapiše (brana ga broji), a vrate se putanje slika snimke i njezina verzija.
+--     2. Edge kopira slike pod `<uid>/<čvor>/`, pa KAO KORISNIK zove
 --        `spremi_objavu(…, čvor, verzija, mapa)`. Pad → Edge briše što je kopirao.
 --     3. `spremi_objavu` (atomično): svaka `post-img:` mora imati kopiju koja POSTOJI u `node-images`
 --        pod `<uid>/<čvor>/`; verzija se mora poklapati (autor je u međuvremenu objavio novu → odbij,
@@ -98,6 +99,10 @@ create table if not exists public.community_saves (
     created_at timestamptz not null default now()
 );
 create index if not exists community_saves_post_user_idx on public.community_saves (post_id, user_id, created_at desc);
+-- POKUŠAJ: Edge prije kopiranja slika upiše red s id-om budućeg čvora (`pokusaj`) i `node_id` NULL; uspjeh ga
+-- popuni. Brana broji redove, pa i neuspjeli pokušaj troši jedno od 20 spremanja — inače je petlja s krivom
+-- policom svaki put kopirala do 40 slika i nikad nije okinula branu (recenzija 24.12.).
+alter table public.community_saves add column if not exists pokusaj uuid;
 alter table public.community_saves enable row level security;
 revoke all on public.community_saves from public, anon, authenticated;
 create index if not exists community_saves_user_idx on public.community_saves (user_id, created_at desc);
@@ -153,7 +158,9 @@ returns setof text language sql immutable set search_path = public, pg_temp
 as $$
   select distinct substr(v #>> '{}', 10)
     from jsonb_path_query(coalesce(p, '{}'::jsonb), 'lax $.** ? (@.type() == "string")') v
-   where (v #>> '{}') like 'post-img:%'
+   -- SAMO puni oblik koji upisuje `objavi_materijal`: običan tekst koji počinje s `post-img:` (npr. odgovor na
+   -- kartici) nije slika i ne smije objavu učiniti nespremljivom (recenzija 24.12.)
+   where (v #>> '{}') ~ '^post-img:[0-9a-f-]{36}/[0-9]{1,2}\.(png|jpg|webp|gif)$'
 $$;
 revoke execute on function public._mreza_post_slike(jsonb) from public, anon, authenticated;
 
@@ -295,15 +302,26 @@ end $$;
 
 -- ── SPREMI NA POLICU: priprema za Edge (samo `service_role`) ─────────────────────────────
 -- Smije li korisnik spremiti, i što Edge treba kopirati. `vec` = kopija iste verzije već postoji.
-create or replace function public.mreza_spremi_pripremi(p_user uuid, p_post uuid)
-returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
+-- SVE PROVJERE PRIJE KOPIRANJA SLIKA: polica (moja, živa, folder), kvota čvorova i brana 20/24 h — i
+-- pokušaj se ZAPISUJE (red s `pokusaj = p_node`), pa ga brana broji i kad Edge ili upis padnu.
+-- Prva verzija nije znala policu i ništa nije pisala: kriva polica u petlji = neograničeno kopiranje slika.
+drop function if exists public.mreza_spremi_pripremi(uuid, uuid);
+create or replace function public.mreza_spremi_pripremi(p_user uuid, p_post uuid, p_polica uuid, p_node uuid)
+returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
-declare p public.community_posts; v_node uuid; v_putanje text[];
+declare p public.community_posts; v_node uuid; v_putanje text[]; v_pol public.nodes;
 begin
-  if p_user is null or p_post is null then raise exception 'neispravno' using errcode = '22023'; end if;
+  if p_user is null or p_post is null or p_polica is null or p_node is null then raise exception 'neispravno' using errcode = '22023'; end if;
+  select * into v_pol from public.nodes where id = p_polica;
+  if not found or v_pol.owner_id <> p_user then raise exception 'node_denied: nije tvoj čvor' using errcode = '42501'; end if;
+  if v_pol.deleted_at is not null then raise exception 'node_deleted: čvor je obrisan' using errcode = '42501'; end if;
+  if v_pol.kind <> 'folder' then raise exception 'spremi_polica: materijal se sprema na policu' using errcode = '22023'; end if;
   select * into p from public.community_posts where id = p_post and stanje = 'ziva';
   if not found then raise exception 'objava_nema' using errcode = 'P0002'; end if;
   if p.author_id = p_user then raise exception 'spremi_vlastita: ovo je tvoj materijal' using errcode = '22023'; end if;
+
+  -- ista brava kao `spremi_objavu`: brojanje i upis pokušaja ne smiju se preklopiti s usporednim pozivom
+  perform pg_advisory_xact_lock(hashtextextended('mreza_spremi:' || p_user::text, 0));
   select s.node_id into v_node
     from public.community_saves s join public.nodes n on n.id = s.node_id and n.deleted_at is null
    where s.post_id = p_post and s.user_id = p_user and s.verzija = p.verzija
@@ -314,11 +332,16 @@ begin
   if (select count(*) from public.community_saves where user_id = p_user and created_at > now() - interval '24 hours') >= 20 then
     raise exception 'spremi_limit: najviše 20 spremanja u 24 sata' using errcode = '53400';
   end if;
+  -- ista granica i poruka kao okidač `_cvor_kvota` (f6-nacrt.sql), ali PRIJE kopiranja slika
+  if (select count(*) from public.nodes where owner_id = p_user and deleted_at is null) >= 2000 then
+    raise exception 'node_kvota: najviše 2000 polica i materijala — obriši nešto što ti više ne treba' using errcode = '53400';
+  end if;
+  insert into public.community_saves (post_id, user_id, node_id, verzija, pokusaj) values (p_post, p_user, null, p.verzija, p_node);
   select coalesce(array_agg(s order by s), '{}') into v_putanje from public._mreza_post_slike(public._mreza_bez_videa(p.payload)) s;
   return jsonb_build_object('vec', null, 'verzija', p.verzija, 'slike', to_jsonb(v_putanje));
 end $$;
-revoke execute on function public.mreza_spremi_pripremi(uuid, uuid) from public, anon, authenticated;
-grant  execute on function public.mreza_spremi_pripremi(uuid, uuid) to service_role;
+revoke execute on function public.mreza_spremi_pripremi(uuid, uuid, uuid, uuid) from public, anon, authenticated;
+grant  execute on function public.mreza_spremi_pripremi(uuid, uuid, uuid, uuid) to service_role;
 
 -- ── SPREMI NA POLICU (korisnik; zove ga Edge s korisnikovim tokenom, ili klijent za snimku bez slika) ─
 create or replace function public.spremi_objavu(p_id uuid, p_polica uuid, p_node uuid default null,
@@ -361,7 +384,10 @@ begin
   if v_stara is not null then
     return jsonb_build_object('node', v_stara, 'nova', false, 'verzija', p.verzija);
   end if;
-  if (select count(*) from public.community_saves where user_id = v_uid and created_at > now() - interval '24 hours') >= 20 then
+  -- vlastiti pokušaj ovog poziva (Edge ga je upisao u pripremi) se ne broji: inače 20. spremanje pada samo na sebi
+  if (select count(*) from public.community_saves
+       where user_id = v_uid and created_at > now() - interval '24 hours'
+         and not (node_id is null and pokusaj is not distinct from v_node)) >= 20 then
     raise exception 'spremi_limit: najviše 20 spremanja u 24 sata' using errcode = '53400';
   end if;
 
@@ -398,7 +424,12 @@ begin
   values (v_node, v_uid, p_polica, 'study', p.naslov, v_pos, p.id, now());   -- `_cvor_kvota` i `nodes_validate` rade ovdje
   insert into public.node_content (node_id, payload) values (v_node, v_payload);
 
-  insert into public.community_saves (post_id, user_id, node_id, verzija) values (p_id, v_uid, v_node, p.verzija);
+  -- Edge je pokušaj već upisao (`mreza_spremi_pripremi`, `pokusaj = čvor`): popuni ga, inače bi uspjeh brojao dvaput
+  update public.community_saves set node_id = v_node, verzija = p.verzija
+   where user_id = v_uid and post_id = p_id and pokusaj = v_node and node_id is null;
+  if not found then
+    insert into public.community_saves (post_id, user_id, node_id, verzija) values (p_id, v_uid, v_node, p.verzija);
+  end if;
   return jsonb_build_object('node', v_node, 'nova', true, 'verzija', p.verzija);
 end $$;
 
@@ -499,7 +530,7 @@ do $$ begin
     revoke execute on function public.zajednica_popis(text, integer, text, text), public.objava_korisnost(uuid),
       public.profil_javni(text, integer), public.oznaci_korisno(uuid, boolean),
       public.spremi_objavu(uuid, uuid, uuid, integer, jsonb), public.set_profile_visibility(text),
-      public.mreza_spremi_pripremi(uuid, uuid), public.materijal_izvor(uuid[])
+      public.mreza_spremi_pripremi(uuid, uuid, uuid, uuid), public.materijal_izvor(uuid[])
       from mcp_klijent;
   end if;
 end $$;

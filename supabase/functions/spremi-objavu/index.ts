@@ -78,12 +78,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (userErr || !user) return json(401, { error: 'unauthorized' });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
-  const { data: prip, error: e0 } = await admin.rpc('mreza_spremi_pripremi', { p_user: user.id, p_post: objava });
+  // Čvor se bira PRIJE pripreme: baza ga zapisuje kao pokušaj (brana 20/24 h broji i neuspjeh), a polica,
+  // kvota i brana se provjeravaju prije nego se ijedna slika kopira (recenzija 24.12.).
+  const node = crypto.randomUUID();
+  const { data: prip, error: e0 } = await admin.rpc('mreza_spremi_pripremi',
+    { p_user: user.id, p_post: objava, p_polica: polica, p_node: node });
   if (e0) return izBaze(e0);
   if (prip?.vec) return json(200, { node: prip.vec, nova: false, verzija: prip.verzija });
 
   const izvori: unknown[] = Array.isArray(prip?.slike) ? prip.slike : [];
-  const node = crypto.randomUUID();
   const slike: Record<string, string> = {};
   const kopirano: string[] = [];
   const pocisti = async () => {
