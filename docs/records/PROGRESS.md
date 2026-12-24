@@ -17,10 +17,11 @@ testirano, što slijedi.
 - `npm run test:mreza-rasprava` (`e870976e`, tvrdo odbija produkciju), **prvi prolaz: 319 od 321, palo 2, preskočena 1** (granice starog računa: jedini račun stariji od 7 dana je zajednički administrator, a on nema nadimak). Obrnuta provjera: 8 okrenutih očekivanja, svako palo na svojoj tvrdnji. Nad samim SQL-om obrnute provjere nema.
 - Oba pada bila su greška u SQL-u, ispravljena u `a4ed45c3` (STAGING). ⏳ **Ponovljeno mjerenje još traje**, pa ispravci nisu potvrđeni:
   ① nit je vraćala odgovor bez roditelja → uz svaki vidljiv odgovor ide i roditelj, kao prazno mjesto;
-  ② nit se tiho rezala na 300, pa je prihvaćen odgovor mogao ispasti uz `rijeseno = true` → vraća se cijela, a baza prima najviše 500 komentara po cilju (`komentar_puno`; svjesna granica proizvoda, ne straničenje).
+  ② nit se tiho rezala na 300, pa je prihvaćen odgovor mogao ispasti uz `rijeseno = true` → vraća se cijela, a baza prima najviše 500 živih komentara po cilju (`komentar_puno`; svjesna granica proizvoda, ne straničenje).
   Uz to: tabulator i tvrdi razmak postaju razmak · nevidljivi znakovi se odbijaju (prolazio je naslov od pet nevidljivih) · komentar se prijavljuje samo dok je vidljiv.
 - **Poznato, svjesno ostavljeno:** povlačenje prije moderacije briše tekst, pa ga administrator ne vidi (kao objava u M2) · prijava rasprave nestale brisanjem računa ostaje kao siroče u `community_text_reports`, red je ne prikazuje · `autor` je null kad je nadimak maknut · `P0002` i `53400` stižu kao HTTP 500, klijent čita `code`.
-- ❌ `mcp:brava` na ovoj grani: 105 provjera, **palo 1** — `ai_lijevak_pristanci` (M1) nije razvrstana u inventaru. Svih 11 novih RPC-ova prolazi.
+- ❌ `mcp:brava` na ovoj grani: 105 provjera, **palo 1** — `ai_lijevak_pristanci` (M1) nije razvrstana u inventaru. Svih 11 novih RPC-ova prolazi. Uzrok nije M4: funkcija nije bila u inventaru ni na jednoj grani (v. ispravak uz 2/1). Razvrstavanje je u izradi na grani M4, a u zajedničku bazu ulazi pri spajanju. Zašto je prošlo neopaženo: `BACKLOG.md`.
+- **Još dva nalaza čitanja**, ispravljena u `308158d7` (STAGING, još neizmjereno): zabrana nevidljivih znakova odbijala je i složene emojije (🤷‍♀️, 👩‍🎓), jer ih spaja U+200D → on i U+FE0F prolaze, ali se ne broje u najmanju duljinu · granica 500 brojila je i povučene i uklonjene, pa bi jedan račun trajno napunio tuđu raspravu → broje se samo živi.
 - **Tri rupe nađene čitanjem SQL-a** (sesija dokumentacije), ispravljene u `d6dada70` (orkestrator; na STAGINGU):
   ① granica 20 prijava vrijedila je samo u jednom smjeru, jer `prijavi_objavu` nije brojala prijave teksta (20 + 20) → jedan brojač `_mreza_prijava_danas` u `m2-objave.sql`, zovu ga obje; ondje je da ga ponovno puštanje te datoteke ne pregazi;
   ② povlačenje rasprave ostavljalo je naslov u bazi → briše se i naslov, a najmanja duljina vrijedi samo za živu;
@@ -90,7 +91,7 @@ Grana `feat/mreza-m2-sve`; ništa nije pushano, baza samo na STAGINGU.
 - Dostupnost: prije `pocisti` slika je još javna; poslije njega objekta nema, a CDN predmemorija smije služiti staru sliku do 60 s (`cacheControl: '60'`). `delete-account` čisti i `post-images`.
 - Čišćenje ima raspored: `pg_cron` → `pg_net` → Edge `objava-slike` (`pocisti`), adresa i javni ključ iz Vaulta.
 - Odluke: priprema traži pravo na objavu · brisanje materijala ne povlači objavu (klijent upozori) · predmemorija slika 60 s. Brane `53400` izlaze kao HTTP 500.
-- `mcp:brava`: razvrstane funkcije mreže, servisni `mreza_slike_*` s kontrolom servisnim ključem, živa provjera Edge `objava-slike`; 94 provjere, 59 zabrana s kontrolom, „brava drži".
+- `mcp:brava`: razvrstane funkcije mreže, servisni `mreza_slike_*` s kontrolom servisnim ključem, živa provjera Edge `objava-slike`; 94 provjere, 59 zabrana s kontrolom, „brava drži". ⚠️ **Ispravak 24.12.:** vrijedi samo za granu `feat/mreza-m2`, gdje je izmjereno. Ondje nema `m1-ai-lijevak.sql`; poslije spajanja M1 i M2 (`feat/mreza-m2-sve`, PR #80) funkcija `ai_lijevak_pristanci` nije razvrstana, pa tvrdnja za tu granu **nije vrijedila**.
 - Obrnute provjere (u skripti, baza netaknuta): običan token na mjestu AI-tokena → grupa 11 pada 9/9; krivi očekivani SQLSTATE → pada ta tvrdnja; preskočen `pocisti` poslije povlačenja → pada „slika više nije dostupna"; podmetnuto „B smije A-ov ključ" → pada. Nad SQL-om i Edge kodom obrnute provjere nema.
 
 ## 2026-12-23 — mrtva bočna traka predmeta uklonjena (`chore/mrtva-bocna-traka`)

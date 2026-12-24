@@ -3,6 +3,12 @@
 > Ovdje skupljamo ideje da se ne izgube. Nije obaveza — kad ideja sazri, seli se u
 > [ROADMAP.md](../plan/ROADMAP.md) kao milestone/korak. Prioritet: 🔥 visok · ➖ srednji · 💤 nekad.
 
+> ### 🔥 2026-12-24 — `mcp:brava` NIJE U CI-ju — **OTVORENO**
+> Brava pada kad SQL donese funkciju koju nitko nije razvrstao, ali je vrti samo onaj tko se sjeti. `ai_lijevak_pristanci`
+> (M1) zato je ušla u `feat/mreza-m2-sve` nerazvrstana, uz zapis „brava drži" izmjeren na grani bez te datoteke; našlo ju je
+> tek mjerenje za M4. Cijela brava traži STAGING i piše u bazu, pa bi u CI-ju dijelila red s authed skupom. **Provjera
+> inventara** (`provjeriInventar`) samo čita `supabase/*.sql` s diska i mogla bi ići u preflight. Odluka nije donesena.
+
 > ### 🔥 2026-12-04 — OZNAKA JEZIKA GRADIVA na karticama programa i predmeta — **OBEĆANO KORISNIKU**
 > **Povod:** studentica FMTU-a javila se preko kontakt-obrasca: otvorila je „Hospitality Management" i dobila gradivo
 > na engleskom, a njezin se program predaje na hrvatskom. **Nije bug ni njezina greška:** isti stvarni program postoji
