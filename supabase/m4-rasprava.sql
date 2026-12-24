@@ -178,8 +178,9 @@ revoke execute on function public._mreza_komentar_van(public.community_comments,
 -- Nit komentara jednog cilja, po vremenu. VIDLJIV je živ komentar i gledateljev vlastiti uklonjeni (s razlogom);
 -- uz njih se vraća i svaki RODITELJ vidljivog komentara, kao prazno mjesto — odgovor bez roditelja u odgovoru
 -- klijent ne može smjestiti. Nit se ne reže: `komentiraj` ne pušta više od 500 ŽIVIH komentara po cilju, a prazna
--- mjesta postoje samo kao roditelji živih, pa se nit
--- nikad ne reže (odrezana nit je znala izostaviti baš prihvaćen odgovor).
+-- mjesta postoje samo kao roditelji živih, pa nit ostaje ispod sigurnosne granice od 1000 redova u upitu
+-- (odrezana nit je znala izostaviti baš prihvaćen odgovor; do 1000 se dolazi tek s 500 živih odgovora pod
+-- 500 različitih povučenih roditelja).
 create or replace function public._mreza_nit(p_post uuid, p_thread uuid, p_uid uuid)
 returns jsonb language sql stable set search_path = public, pg_temp
 as $$
