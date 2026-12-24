@@ -91,10 +91,10 @@
         // `row-menu.js` = izbornik „⋯" (F2/5c): ide PRIJE police i radionice, koje ga obje crtaju.
         polica: ['js/row-menu.js', 'js/offline-store.js'],
         // `connect-ai.js` = gumb „Spoji svoj AI" (F6 ②/5.1); crta ga `my-materials.js`, pa ide prije.
-        materials: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-objavi.js', 'js/my-materials.js'],
+        materials: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-objavi.js', 'js/mreza-izvor.js', 'js/my-materials.js'],
         // Profil otkriva admin-karticu i nosi alate radionice („Moji materijali" su zasebna stranica, paket `materials`).
-        profile: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/my-materials.js', 'js/image-crop.js', 'js/profile-images.js',
-            'js/admin-reveal.js', 'js/mail-admin.js', 'js/profile.js'],
+        profile: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-izvor.js', 'js/my-materials.js', 'js/image-crop.js', 'js/profile-images.js',
+            'js/mreza-vidljivost.js', 'js/admin-reveal.js', 'js/mail-admin.js', 'js/profile.js'],
         // ⚠️ Sinkronizacija napretka NE visi o stranici nego o PRIJAVI: dovlači ju `auth.js`
         // čim se pojavi korisnik. Da stoji uz profil, napredak se ne bi sinkronizirao onome
         // tko svoj profil nikad ne otvori — a to je većina prijavljenih.
@@ -119,7 +119,7 @@
             'js/igra-kartica.js'
         ],
         // MREŽA (plan/MREZA.md): zajednica predmeta + objava.
-        mreza: ['js/mreza.js', 'js/mreza-prijava.js'],
+        mreza: ['js/mreza.js', 'js/mreza-prijava.js', 'js/mreza-profil.js', 'js/mreza-korisno.js'],
         // Uklanjanje objave s njezine stranice: `js/mreza.js` ga traži samo za PRIJAVLJENOG koji gleda objavu
         // (gost ga nikad ne preuzima); gumb se crta tek kad `is_admin()` potvrdi.
         'mreza-admin': ['js/admin-reveal.js', 'js/mreza-ukloni.js']

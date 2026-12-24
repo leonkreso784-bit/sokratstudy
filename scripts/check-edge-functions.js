@@ -58,6 +58,10 @@ const JOS_NE_NA_PRODUKCIJI = {
     why: 'MREŽA M2: kopira slike u javni `post-images`; na produkciju tek s `m2-objave.sql` i klijentom, uz Leonov OK',
     gdje: 'mjeri se: CHECK_FUNCTIONS_URL=https://czljmvigkgiajzjxtndq.supabase.co npm run check:functions',
   },
+  'spremi-objavu': {
+    why: 'MREŽA M3: kopira snimku objave (sa slikama) na spremačevu policu; na produkciju tek s `m3-korisnost.sql` i klijentom, uz Leonov OK',
+    gdje: 'mjeri se: CHECK_FUNCTIONS_URL=https://czljmvigkgiajzjxtndq.supabase.co npm run check:functions',
+  },
 };
 
 /**

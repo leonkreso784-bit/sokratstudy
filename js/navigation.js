@@ -168,7 +168,7 @@ function navigateTo(page, data = {}) {
     if (typeof window.zaustaviSkolu === 'function') window.zaustaviSkolu();  // slušač tipkovnice vježbanja ne smije nadživjeti stranicu
     // Dječje područje (škola): u traci nema ni „Sign in" ni „My materials" — nigdje poziva na prijavu (CSS: `body.on-skola`).
     document.body.classList.toggle('on-skola', page === 'skola');
-    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page, .skola-page, .zajednica-page').forEach(p => {
+    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page, .skola-page, .zajednica-page, .korisnik-page').forEach(p => {
         p.classList.remove('active');
     });
 
@@ -231,6 +231,13 @@ function navigateTo(page, data = {}) {
             document.getElementById('zajednica-page').classList.add('active');
             SokratLoad.paket('mreza')
                 .then(function () { if (typeof window.initZajednica === 'function') window.initZajednica(data); })
+                .catch(pakerPao);
+            break;
+        case 'korisnik':
+            // MREŽA M3: javni profil `#/u/<nadimak>`; nadimak provjerava paket.
+            document.getElementById('korisnik-page').classList.add('active');
+            SokratLoad.paket('mreza')
+                .then(function () { if (typeof window.initProfil === 'function') window.initProfil(data); })
                 .catch(pakerPao);
             break;
         case 'skola':
@@ -331,6 +338,7 @@ function routeFor(page, data) {
                       if (d.dvoboj) return '#/igra/dvoboj/' + enc(String(d.dvoboj));
                       return d.subject ? '#/igra/' + enc(d.subject) + (d.ljestvica ? '/ljestvica' : '') : '#/igra';
         case 'zajednica': return d.predmet ? '#/zajednica/' + enc(d.predmet) + (d.objava ? '/' + enc(d.objava) : '') : '#/zajednica';
+        case 'korisnik':  return d.nadimak ? '#/u/' + enc(d.nadimak) : null;
         case 'skola':     return d.grade ? (d.slug ? '#/skola/' + enc(d.grade) + '/' + enc(d.slug) : '#/skola/' + enc(d.grade)) : '#/skola';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
         case 'study': {
@@ -369,6 +377,7 @@ function parseRoute(hash) {
     if (parts[0] === 'zajednica' && (parts.length === 2 || parts.length === 3)) {
         return { page: 'zajednica', data: parts[2] ? { predmet: parts[1], objava: parts[2] } : { predmet: parts[1] } };
     }
+    if (parts[0] === 'u' && parts.length === 2) return { page: 'korisnik', data: { nadimak: parts[1] } };
     if (parts[0] === 'skola' && parts.length <= 3) {
         // `grade` i `slug`, NE `subject`: `applyRoute` bi `subject` provjeravao kao predmet kataloga.
         // Oblik se provjerava OVDJE (paket `vjezbaj` na hladnom startu još nije učitan); postoji li razred
@@ -430,6 +439,8 @@ function syncTitle(page, data) {
         const pred = d.predmet && typeof SokratCatalog !== 'undefined' ? SokratCatalog.getSubject(d.predmet) : null;
         naslov = [_pt('mreza.title', 'Community'), pred && pred.name].filter(Boolean).join(' · ') + ' — ' + MARKA;
     }
+    // Nadimak u naslov upisuje `initProfil`, i to samo za profil koji nije privatan.
+    if (page === 'korisnik') naslov = _pt('mreza.profil.title', 'Profile') + ' — ' + MARKA;
     if (page === 'skola') {
         const ime = (typeof window.t === 'function') ? window.t('skola.title') : 'School';
         const razred = (d.grade && typeof SokratCatalog !== 'undefined') ? SokratCatalog.schoolGrade(d.grade) : null;
@@ -540,6 +551,7 @@ function roditeljOd(page, nav) {
                 return { page: 'lessons', data: { subject: zajednicaStanje.predmet } };
             }
             return { page: 'landing', data: {} };
+        case 'korisnik': return { page: 'zajednica', data: {} };
         // ŠKOLA: predmet → razred → izbor razreda → naslovnica (isti lanac kao mrvica).
         case 'skola':
             if (skolaStanje.slug) return { page: 'skola', data: { grade: skolaStanje.grade } };
@@ -639,6 +651,7 @@ function nazivStranice(page, nav) {
         case 'rokovi':    return _pt('rokovi.title', 'Deadlines');
         case 'skola':     return _pt('skola.title', 'School');
         case 'zajednica': return _pt('mreza.title', 'Community');
+        case 'korisnik':  return _pt('mreza.profil.title', 'Profile');
         case 'lessons':   return _nazivPredmeta(nav && nav.subject) || _pt('topbar.subject', 'Subject');
         case 'study':     return _nazivLekcije(nav && nav.subject, nav && nav.lesson)
                               || _nazivPredmeta(nav && nav.subject)
@@ -740,6 +753,10 @@ function renderPathbar() {
                     klik: () => { browseNaRazinu(k.razina); }
                 });
             });
+            return;
+        }
+        if (p === 'zajednica' && page === 'korisnik') {
+            stavke.push({ naziv: _pt('mreza.title', 'Community'), klik: () => { navigateTo('zajednica', {}); } });
             return;
         }
         if (p === 'zajednica') {
@@ -1807,6 +1824,8 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
         return;
     }
     showStudyLoading(false);
+    // MREŽA M3: „Iz zajednice" u zaglavlju vlastite kopije; za sve ostalo oznaka se miče.
+    if (window.SokratMrezaIzvor) window.SokratMrezaIzvor.zaglavlje(subject._node ? subject._nodeId : null);
 
     // BUG-055: `nav.data` puni SAMO `getStudyData` — samo lekcije, svaka s nizovima (meta-ključ v2
     // dokumenta i lekcija bez `quiz` ne smiju doći ni do jednog načina učenja).
