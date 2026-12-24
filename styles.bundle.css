@@ -12064,6 +12064,64 @@ button.igra-predmet {
   align-items: center;
   gap: 6px;
 }
+.mreza-korisnost {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.mreza-korisnost:empty {
+  display: none;
+}
+.mreza-korisnost-glas, .mreza-spremi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.mreza-korisnost .cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+}
+.mreza-korisnost .auth-modal__input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.mreza-korisnost .auth-modal__input[hidden] {
+  display: none;
+}
+.mreza-korisnost .mreza-tekst {
+  margin: 0;
+}
+.mreza-korisnost a.mreza-otvori:not(.cta-button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-brand-500);
+  font-weight: 600;
+}
+.mreza-izvor {
+  overflow-wrap: anywhere;
+  color: var(--color-ink-1);
+  font-size: 0.85rem;
+}
+a.mreza-izvor {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-brand-500);
+}
+.mm-row--izvor {
+  flex-wrap: wrap;
+}
+.mm-row--izvor > .mreza-izvor {
+  flex-basis: 100%;
+}
 .mreza-vis-greska:empty {
   display: none;
 }
