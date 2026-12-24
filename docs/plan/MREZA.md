@@ -92,13 +92,14 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   | 3/1 | baza + Edge `spremi-objavu` | gotovo na grani; na STAGINGU, test zelen |
   | 3/2 | sučelje: poredak, pretraga, javni profil, vidljivost | gotovo na grani |
   | 3/3 | sučelje: gumbi „Korisno" i „Spremi", oznaka izvora na kopiji | gotovo na grani; **kroz pravu bazu neizmjereno** |
-  | 3/4 | recenzija, pozitivan put na STAGINGU, bump | u izradi |
+  | 3/4 | recenzija, pozitivan put na STAGINGU, bump | **stoji**: ispravci recenzije napisani, a necommitani, neprimijenjeni i netestirani (`PROGRESS.md`) |
 
 - **M4** (gotovo na grani `feat/mreza-m4`, vrh `7764beb6`, baza na STAGINGU): rasprava vrste `pitanje` · `savjet` · `rok`, komentari
   uz raspravu i uz objavu u najviše 2 razine, prihvaćen odgovor, prikaz „Bez odgovora", prijava teksta. Model i odluke: zaglavlje
   `m4-rasprava.sql`; cigle 4/1–4/9, mjere i što nije pokriveno: `PROGRESS.md`, 24.12.
 
-- **Spajanje M3 i M4 (jedno spajanje, jedan PR).** Uvjeti, svaki uz test na spojenoj grani:
+- **Spajanje M3 i M4 (jedno spajanje, jedan PR).** Prije njega: ispravci recenzije M3 commitani, primijenjeni i izmjereni.
+  Uvjeti, svaki uz test na spojenoj grani:
   - `js/mreza-korisno.js` prelazi na `SokratMreza.naRacun`; izravan dolazak prijavljenog šalje točno jedan `objava_citaj`.
   - Promjena računa prazni i zapamćenu pretragu i poredak (`izbori`).
   - Od dva vraćanja fokusa u `crtaj()` ostaje ono iz M4, a M3 polja i gumbi dobivaju `data-fokus`.

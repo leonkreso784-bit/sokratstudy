@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M3: recenzija našla dva propusta, ispravci još nisu primijenjeni (3/4 stoji)
+
+Sesija M3 ne odgovara od 05:51 (zadnji commit `02bf33ce`). Ispravci postoje samo kao nespremljene izmjene u njezinu stablu i kao kopija izvan repozitorija. Izvještaja o njima nema, pa je ovo iz diffa i iz čitanja STAGINGA. Recenzija je možda našla i više od ovoga.
+
+- **Otvoreno u commitanoj grani i na STAGINGU:**
+  ① dnevna granica spremanja ne broji neuspjele pokušaje, a polica se provjerava tek poslije kopiranja slika, pa zahtjev s krivom policom može kopirati slike bez ograničenja;
+  ② običan tekst koji počinje s `post-img:` (npr. odgovor na kartici) čini objavu nespremljivom.
+- **Napisani ispravak:** polica, kvota i granica provjeravaju se prije kopiranja, pokušaj se zapisuje i broji (novi stupac `pokusaj`), a kao slika vrijedi samo puni oblik putanje.
+- **Tko ga primjenjuje, mora znati:** `mreza_spremi_pripremi` prelazi s 2 na 4 argumenta, a stari se briše, pa **SQL i Edge `spremi-objavu` idu na STAGING zajedno**; sam jedan ruši spremanje kroz Edge. `scripts/mreza-m3-check.js` i `scripts/mcp-brava-check.js` još zovu stari oblik. Za oba propusta treba test.
+- **Stanje STAGINGA (pročitano):** stara funkcija, bez novog stupca. Inačica Edge funkcije nije provjerena.
+- `test:mreza-m3` 285/285 vrijedi za `e2fc7b9d` i ova dva slučaja ne mjeri. Sučelje 3/3 je spojeno, a STAGING spec iz `02bf33ce` je bez izvještaja.
+
 ## 2026-12-24 — MREŽA 4/9: jedan izvor promjene računa (na grani)
 
 `dba7c332` · `8ee45972` + bump `7764beb6` na `feat/mreza-m4`, poslije spajanja `feat/mreza-m2-sve` @ `1d004f84` (`1e8c2967`). Brojke su iz izvještaja. **M4 je time gotov na grani, uz bazu na STAGINGU**; izlazi zajedno s M3.
@@ -140,7 +152,7 @@ Grana `feat/mreza-m4` prema `feat/mreza-m2-sve`; iz izvještaja, nalazi potvrđe
 - **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. Obje su izmjerene u 4/5; sučelje je u 4/3.
 - **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu (nalaz 3 recenzije, ispravljen u 4/7).
 
-## 2026-12-24 — MREŽA M3: korisnost i polica (3/1–3/3 na grani, završna provjera 3/4 u tijeku)
+## 2026-12-24 — MREŽA M3: korisnost i polica (3/1–3/3 na grani; 3/4 stoji, v. zapis iznad)
 
 Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razlozi: zaglavlje `m3-korisnost.sql`. Brojke su iz izvještaja sesije M3.
 
