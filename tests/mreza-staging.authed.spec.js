@@ -297,7 +297,7 @@ test.describe.serial('MREŽA M2 na stagingu — objava, gost, verzija, prijava, 
       await popisPredmeta(g.page);
       const k = uPopisu(g.page, post);
       await expect(k.locator('h3')).toHaveText(autor.naslov);
-      await expect(k).toContainText(autor.nadimak);
+      await expect(g.page.locator('#zajednicaRoot .mreza-stavka', { has: k }).locator('.mreza-autor')).toHaveText('@' + autor.nadimak);
       await k.click();
       await expect(g.page.locator('#zajednicaRoot h1')).toHaveText(autor.naslov);
       await expect(g.page.locator('#zajednicaRoot .mreza-opis')).toHaveText(OPIS);
