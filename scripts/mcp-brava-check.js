@@ -77,7 +77,7 @@ const ULOGA = 'mcp_klijent';
  */
 // 79 → 80 (23.12.): čitanje tablica razdvojeno na „običan čita" i „ne razlikuje".
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 104;  // 93 → 104 (MREŽA 4/1): jedanaest RPC-ova rasprave · 90 → 93 (MREŽA 2/2, kopija slika): −`_mreza_slika_javna`, +3 servisna `mreza_slike_*`, +Edge `objava-slike` · 80 → 90 (MREŽA 2/2, 23.12.): devet mrežnih RPC-ova + `_mreza_slika_javna` · 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
+const OCEKIVANO_PROVJERA = 105;  // 104 → 105: servisni `ai_lijevak_pristanci` (M1, dotad nerazvrstan) · 93 → 104 (MREŽA 4/1): jedanaest RPC-ova rasprave · 90 → 93 (MREŽA 2/2, kopija slika): −`_mreza_slika_javna`, +3 servisna `mreza_slike_*`, +Edge `objava-slike` · 80 → 90 (MREŽA 2/2, 23.12.): devet mrežnih RPC-ova + `_mreza_slika_javna` · 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -292,7 +292,9 @@ const ZABRANJENI_RPC = {
 const SERVISNI_RPC = {
   mreza_slike_pripremi: [{ p_user: NULA, p_node: NULA, p_kljuc: NULA }, /node_denied/],
   mreza_slike_smece: [{}, /^200 \[/],
-  mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /]
+  mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
+  // MREŽA 1/2 (`m1-ai-lijevak.sql`): samo brojevi o pristancima iz sheme `auth`; EXECUTE ima SAMO service_role.
+  ai_lijevak_pristanci: [{}, /^200 \{/]
 };
 
 /**
@@ -454,7 +456,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 70;
+const OCEKIVANO_S_KONTROLOM = 71;
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

@@ -208,15 +208,61 @@ async function unos() {
   tvrdi(uspjeh(c2) && c2.json.tekst === 'a\n\nb', 'dva prazna retka (tri \\n) postaju jedan prazan redak (kako kod radi)', c2.json && JSON.stringify(c2.json.tekst));
   opazi('r. 115/122: komentar kaže „stisni više od DVA prazna retka", kod stiskava već DVA prazna retka (\\n{3,}) na jedan');
 
-  // znakovi koje brana ne hvata — mjeri se, ne ruši (zaglavlje ih ne obećava)
+  // tabulator i tvrdi razmak → razmak; nevidljivi i usmjeravajući znakovi → odbijeno
   const N = await novi('nev');
-  for (const [sto, naslov] of [['5 × U+00A0 (tvrdi razmak)', '\u00a0'.repeat(5)], ['5 × U+200B (nulte širine)', '\u200b'.repeat(5)], ['U+2028 u naslovu', 'prvi\u2028drugi'], ['U+202E (obrat smjera)', 'abc\u202edef']]) {
+  const ocisti = () => svc('/rest/v1/community_threads?author_id=eq.' + N.id, { method: 'DELETE' });
+  const prolazi = async (extra) => {
+    await ocisti();
+    const r = await objaviR(N.jwt, extra);
+    if (!uspjeh(r)) return { r, c: null };
+    return { r, c: (await citaj(so.ANON, r.json.id)).json };
+  };
+  const tab = await prolazi({ p_naslov: '\tprvi\tdrugi\u00a0treći\u00a0', p_tekst: 'for x:\n\tprint(x)' });
+  tvrdi(!!tab.c && tab.c.naslov === 'prvi drugi treći' && tab.c.tekst === 'for x:\n print(x)', 'tabulator i U+00A0 postaju razmak (tab usred teksta prolazi)', tab.c ? JSON.stringify([tab.c.naslov, tab.c.tekst]) : opis(tab.r));
+  odbija(await objaviR(N.jwt, { p_naslov: '\u00a0'.repeat(5) }), '22023', 'rasprava_naslov: duljina', 'naslov 5 × U+00A0 (poslije čišćenja prazan)');
+  odbija(await objaviR(N.jwt, { p_naslov: '\t'.repeat(5) }), '22023', 'rasprava_naslov: duljina', 'naslov 5 × tab');
+  odbija(await objaviR(N.jwt, { p_naslov: '\u200b'.repeat(5) }), '22023', 'rasprava_naslov: nedopušteni znakovi', 'naslov 5 × U+200B');
+  const metaT = await (async () => { await ocisti(); return tema(N); })();
+  for (const z of [0x200B, 0x200C, 0x200E, 0x200F, 0x2028, 0x2029, 0x202A, 0x202E, 0x2060, 0x2064, 0xFEFF]) {
+    const ime = 'U+' + z.toString(16).toUpperCase().padStart(4, '0'), x = 'slovo' + String.fromCharCode(z) + 'slovo';
+    const rr = [await objaviR(N.jwt, { p_naslov: x }), await objaviR(N.jwt, { p_tekst: x }), await komentirajR(N.jwt, 'rasprava', metaT, x)];
+    tvrdi(rr.every((r) => greska(r, '22023', 'rasprava_naslov: nedopušteni') || greska(r, '22023', 'rasprava_tekst: nedopušteni') || greska(r, '22023', 'komentar_tekst: nedopušteni')),
+      ime + ' odbijen u naslovu, tekstu i komentaru', rr.map(opis).join(' | '));
+  }
+  const HR = 'čćžšđ ČĆŽŠĐ: a < b > c & "d" 🎓👍❤️ 🇭🇷';
+  const hr = await prolazi({ p_naslov: HR, p_tekst: HR });
+  tvrdi(!!hr.c && hr.c.naslov === HR && hr.c.tekst === HR, 'kontrola: hrvatska slova, emoji i „a < b" prolaze netaknuti', hr.c ? JSON.stringify(hr.c.naslov) : opis(hr.r));
+  const susjedi = 'a\u200ab\u2010c\u2027d\u202fe\u205ff';
+  const su = await prolazi({ p_tekst: susjedi });
+  tvrdi(!!su.c && su.c.tekst === susjedi, 'kontrola: susjedni znakovi izvan zabranjenih raspona prolaze (U+200A, 2010, 2027, 202F, 205F)', su.c ? JSON.stringify(su.c.tekst) : opis(su.r));
+  // složeni emoji (U+200D, U+FE0F) prolaze bajt-isto, ali se ne broje u najmanju duljinu
+  await ocisti();
+  const te = await tema(N);
+  for (const [ime, e] of [['🤷‍♀️', '🤷\u200d♀\ufe0f'], ['👩‍🎓 hvala', '👩\u200d🎓 hvala'], ['👨‍👩‍👧', '👨\u200d👩\u200d👧'], ['🏳️‍🌈', '🏳\ufe0f\u200d🌈']]) {
+    const r = await komentirajR(N.jwt, 'rasprava', te, e);
+    const c = uspjeh(r) ? await citaj(so.ANON, te) : null;
+    const v = c && poId(c, r.json.id);
+    tvrdi(!!v && Buffer.from(v.tekst).equals(Buffer.from(e)), 'komentar sa složenim emojijem prolazi i vraća se bajt-isti: ' + ime, v ? JSON.stringify(v.tekst) : opis(r));
+  }
+  odbija(await objaviR(N.jwt, { p_naslov: '\u200d'.repeat(5) }), '22023', 'rasprava_naslov: duljina', 'naslov 5 × U+200D');
+  odbija(await objaviR(N.jwt, { p_naslov: '\ufe0f'.repeat(5) }), '22023', 'rasprava_naslov: duljina', 'naslov 5 × U+FE0F');
+  odbija(await objaviR(N.jwt, { p_naslov: 'abcd\u200d\ufe0f' }), '22023', 'rasprava_naslov: duljina', 'naslov od 4 vidljiva znaka uz U+200D i U+FE0F');
+  odbija(await komentirajR(N.jwt, 'rasprava', te, '\u200d\ufe0f'), '22023', 'komentar_tekst: duljina', 'komentar samo od spojnica');
+  // razmaci omeđeni spojnicom: obrezivanje ih ne vidi, a u duljinu se broje
+  await ocisti();
+  const praz = await objaviR(N.jwt, { p_naslov: '\u200d     \u200d' });
+  tvrdi(!uspjeh(praz), 'naslov bez ijednog vidljivog znaka (U+200D + 5 razmaka + U+200D) se odbija', opis(praz));
+  await ocisti();
+  const te2 = await tema(N);
+  const pk = await komentirajR(N.jwt, 'rasprava', te2, '\u200d \u200d');
+  tvrdi(!uspjeh(pk), 'komentar bez ijednog vidljivog znaka (U+200D + razmak + U+200D) se odbija', opis(pk));
+  for (const [sto, naslov] of [['5 × U+2003 (široki razmak)', '\u2003'.repeat(5)], ['5 × U+3000', '\u3000'.repeat(5)], ['5 × U+00AD (meki spoj)', '\u00ad'.repeat(5)],
+    ['5 × U+3164 (Hangul filler)', '\u3164'.repeat(5)], ['5 × U+2800 (prazni Braille)', '\u2800'.repeat(5)], ['s U+2066/U+2067 (izolati smjera)', 'abc\u2067def\u2069'], ['s U+0085 (C1 kontrolni)', 'abc\u0085def']]) {
+    await ocisti();
     const r = await objaviR(N.jwt, { p_naslov: naslov });
     opazi('naslov ' + sto + ' → ' + (uspjeh(r) ? 'PRIMLJEN' : 'odbijen ' + r.json.message));
-    await svc('/rest/v1/community_threads?author_id=eq.' + N.id, { method: 'DELETE' });
   }
-  const tab = await objaviR(N.jwt, { p_tekst: 'for x:\n\tprint(x)' });
-  opazi('tab usred teksta (zalijepljen kod/tablica) → ' + (uspjeh(tab) ? 'primljen' : 'odbijen „' + tab.json.message + '"'));
+  await ocisti();
 }
 
 async function brane(admin) {
@@ -352,7 +398,7 @@ async function komentari() {
   tvrdi(uspjeh(ob2) && ob2.json.verzija === 2 && ob2.json.id === ob.json.id && !!poId(kc, kv), 'nova verzija objave zadržava komentare', opis(ob2) + ' | ' + opis(kc));
 }
 
-async function nit() {
+async function nit(admin) {
   nova('7 nit');
   const A = await novi('n1'), B = await novi('n2'), C = await novi('n3');
   const t = await tema(A), o = await objava(A);
@@ -398,27 +444,88 @@ async function nit() {
     tvrdi(sirocad(await read(so.ANON)).length === 0, ime + ' gost: nijedan komentar nema roditelja koji nije vraćen');
   }
 
-  // vlastiti uklonjen ODGOVOR pod povučenim roditeljem bez živih odgovora
-  const t2 = await tema(A);
-  const rod = await kom(B, 'rasprava', t2, 'roditelj');
-  const dij = await kom(C, 'rasprava', t2, 'dijete', rod);
-  await zakrpaj('community_comments?id=eq.' + dij, { stanje: 'uklonjena', razlog: 'probno obrazloženje' });
-  await rpc(B.jwt, 'povuci_komentar', { p_id: rod });
-  const r = await citaj(C.jwt, t2);
-  tvrdi(sirocad(r).length === 0, 'autor uklonjenog odgovora: roditelj na koji se poziva vraćen je u istoj niti', JSON.stringify(r.json && r.json.komentari));
+  // vlastiti uklonjen ODGOVOR pod povučenim roditeljem bez živih odgovora — dva gledatelja
+  const D = await novi('n4'), E = await novi('n5');
+  const t2 = await tema(D), o2 = await objava(D);
+  for (const [cilj, id, ime] of [['rasprava', t2, 'rasprava_citaj'], ['objava', o2, 'komentari_citaj']]) {
+    const read = (tok) => (cilj === 'objava' ? rpc(tok, ime, { p_objava: id }) : citaj(tok, id));
+    const rod = await kom(B, cilj, id, 'roditelj ' + cilj);
+    const dij = await kom(C, cilj, id, 'dijete ' + cilj, rod);
+    await zakrpaj('community_comments?id=eq.' + dij, { stanje: 'uklonjena', razlog: 'probno obrazloženje' });
+    await rpc(B.jwt, 'povuci_komentar', { p_id: rod });
+    let r = await read(C.jwt);
+    const m = poId(r, rod), d = poId(r, dij);
+    tvrdi(!!d && d.roditelj === rod && d.razlog === 'probno obrazloženje' && !!m && m.stanje === 'povucena' && m.tekst === null && m.autor === null && m.razlog === null && m.moja === false,
+      ime + ' autor uklonjenog odgovora: dobiva i roditelja kao prazno mjesto', JSON.stringify(r.json && r.json.komentari));
+    tvrdi(sirocad(r).length === 0, ime + ' autor uklonjenog odgovora: nijedan redak bez roditelja', opis(r));
+    for (const [tko, tok] of [['gost', so.ANON], ['autor roditelja', B.jwt], ['vlasnik cilja', D.jwt], ['treći', E.jwt]]) {
+      r = await read(tok);
+      tvrdi(uspjeh(r) && !poId(r, rod) && !poId(r, dij), ime + ' ' + tko + ': ne dobiva ni roditelja ni uklonjeni odgovor', JSON.stringify(r.json && r.json.komentari));
+    }
+    // uklonjen roditelj: autor odgovora dobiva prazno mjesto BEZ tuđeg razloga
+    await zakrpaj('community_comments?id=eq.' + rod, { stanje: 'uklonjena', razlog: 'razlog za roditelja' });
+    r = await read(C.jwt);
+    tvrdi(!!poId(r, rod) && poId(r, rod).razlog === null && sirocad(r).length === 0, ime + ': uklonjen roditelj vraća se autoru odgovora bez tuđeg razloga', JSON.stringify(r.json && r.json.komentari));
+  }
 
-  // granica 300 i prihvaćen odgovor iza nje
-  const t3 = await tema(A);
-  const baza = Date.now() - 48 * 3600000;
-  await umetni('community_comments', Array.from({ length: 300 }, (_, i) => ({ thread_id: t3, author_id: B.id, tekst: 'punjenje ' + i, created_at: new Date(baza + i * 1000).toISOString() })));
-  const zadnji = await kom(C, 'rasprava', t3, '301. komentar, pravi odgovor');
-  const p = await rpc(A.jwt, 'prihvati_odgovor', { p_rasprava: t3, p_komentar: zadnji });
+  // duga nit: najviše 500 ŽIVIH po cilju, vraća se cijela
+  const vrijeme = (i) => new Date(Date.now() - 48 * 3600000 + i * 1000).toISOString();
+  const puni = (cilj, id, n, stanje, od = 0, extra) => umetni('community_comments', Array.from({ length: n }, (_, i) => Object.assign(
+    { [cilj]: id, author_id: B.id, tekst: stanje === 'povucena' ? '' : 'punjenje ' + i, stanje, created_at: vrijeme(od + i) }, extra && extra(i))));
+  const zivih = async (cilj, id) => (await redci('/rest/v1/community_comments?' + cilj + '=eq.' + id + '&stanje=eq.ziva&select=id')).length;
+  const t3 = await tema(E);
+  const punjenje = await puni('thread_id', t3, 499, 'ziva');
+  const F = await novi('n6');
+  const z = await komentirajR(F.jwt, 'rasprava', t3, '500. komentar, pravi odgovor');
+  tvrdi(uspjeh(z), '500. živi komentar na raspravu prolazi', opis(z));
+  const zadnji = z.json && z.json.id;
+  opazi('granica po cilju mjerena s 499 redova upisanih servisnim ključem (mimo brane učestalosti) + 1 kroz komentiraj');
+  odbija(await komentirajR(F.jwt, 'rasprava', t3, '501.'), '53400', 'komentar_puno', '501. komentar na raspravu');
+  odbija(await komentirajR(F.jwt, 'rasprava', t3, '501. kao odgovor', zadnji), '53400', 'komentar_puno', '501. kao odgovor na komentar');
+  const p = await rpc(E.jwt, 'prihvati_odgovor', { p_rasprava: t3, p_komentar: zadnji });
   const c = await citaj(so.ANON, t3);
-  tvrdi(uspjeh(c) && c.json.komentari.length === 300, 'nit vraća najviše 300', c.json && c.json.komentari.length);
-  tvrdi(uspjeh(p) && !!c.json.prihvacen && idovi(c).includes(c.json.prihvacen), 'prihvaćen odgovor (301. po redu) nalazi se u vraćenoj niti',
-    'prihvacen=' + (c.json && c.json.prihvacen) + ' · komentari ' + idovi(c).length + ' · odgovora=' + (c.json && c.json.odgovora));
-  const vlastiti = await citaj(C.jwt, t3);
-  opazi('nit preko 300: odgovora=' + c.json.odgovora + ', vraćeno ' + idovi(c).length + ', autor 301. komentara vidi svoj: ' + !!poId(vlastiti, zadnji) + '; nema straničenja ni oznake da je odrezano');
+  tvrdi(uspjeh(c) && c.json.komentari.length === 500 && c.json.odgovora === 500, 'duga nit se vraća CIJELA (500 od 500)', c.json && c.json.komentari.length + ' / ' + c.json.odgovora);
+  tvrdi(uspjeh(p) && c.json.prihvacen === zadnji && idovi(c)[499] === zadnji, 'prihvaćen odgovor koji je zadnji u dugoj niti JEST u odgovoru', 'prihvacen=' + (c.json && c.json.prihvacen));
+  opazi('rasprava_citaj s 500 kratkih komentara: ' + Math.round(c.tekst.length / 1024) + ' KB u jednom odgovoru');
+  await rpc(F.jwt, 'povuci_komentar', { p_id: zadnji });
+  const n1 = await komentirajR(F.jwt, 'rasprava', t3, 'na oslobođeno mjesto');
+  tvrdi(uspjeh(n1), 'puna rasprava: povlačenje jednog komentara oslobađa mjesto', opis(n1));
+  odbija(await komentirajR(F.jwt, 'rasprava', t3, 'opet puno'), '53400', 'komentar_puno', 'poslije popunjavanja je opet puno');
+  if (admin) {
+    const u = await rpc(admin, 'admin_rijesi_tekst', { p_vrsta: 'komentar', p_id: punjenje[0].id, p_odluka: 'ukloni', p_razlog: 'probno obrazloženje' });
+    tvrdi(uspjeh(u), 'priprema: administrator uklanja jedan komentar iz pune rasprave', opis(u));
+  } else await zakrpaj('community_comments?id=eq.' + punjenje[0].id, { stanje: 'uklonjena', razlog: 'probno obrazloženje' });
+  const n2 = await komentirajR(F.jwt, 'rasprava', t3, 'poslije uklanjanja');
+  tvrdi(uspjeh(n2), 'puna rasprava: uklanjanje jednog komentara oslobađa mjesto', opis(n2));
+  odbija(await komentirajR(F.jwt, 'rasprava', t3, 'opet puno'), '53400', 'komentar_puno', 'i poslije toga je opet puno');
+
+  // objava: povučeni i uklonjeni se ne broje; utrka za zadnje mjesto
+  const oP = await objava(E);
+  await puni('post_id', oP, 100, 'povucena');
+  await puni('post_id', oP, 100, 'uklonjena', 100);
+  const zp = await puni('post_id', oP, 499, 'ziva', 200);
+  const G = await Promise.all(Array.from({ length: 6 }, (_, i) => novi('n7' + i)));
+  const utrka = await Promise.all(G.map((k) => komentirajR(k.jwt, 'objava', oP, 'utrka za zadnje mjesto')));
+  const nz = await zivih('post_id', oP);
+  tvrdi(utrka.filter(uspjeh).length === 1 && utrka.filter((x) => greska(x, '53400', 'komentar_puno')).length === 5 && nz === 500,
+    'objava s 200 mrtvih redova: 6 računa na 499 živih → točno jedan prolazi (500 živih)', utrka.map((x) => x.status).join(',') + ' živih ' + nz);
+  odbija(await komentirajR(G[0].jwt, 'objava', oP, '501.'), '53400', 'komentar_puno', '501. komentar na objavu');
+  await zakrpaj('community_comments?id=eq.' + zp[0].id, { stanje: 'povucena', tekst: '' });
+  tvrdi(uspjeh(await komentirajR(G[0].jwt, 'objava', oP, 'ima mjesta')), 'puna objava: mjesto se oslobađa i ondje');
+  const drugi = await komentirajR(G[0].jwt, 'rasprava', t2, 'drugi cilj');
+  tvrdi(uspjeh(drugi), 'kontrola: puna objava ne brani komentar drugdje', opis(drugi));
+
+  // najgori slučaj koji komentar u SQL-u imenuje: 500 živih odgovora pod 500 različitih povučenih roditelja
+  const H5 = await novi('n8');
+  const t5 = await tema(H5);
+  const rodit = await puni('thread_id', t5, 500, 'povucena');
+  await puni('thread_id', t5, 500, 'ziva', 500, (i) => ({ parent_id: rodit[i].id }));
+  let w = await citaj(so.ANON, t5);
+  tvrdi(uspjeh(w) && idovi(w).length === 1000 && sirocad(w).length === 0, '500 živih pod 500 povučenih roditelja → 1000 redova, cijela, bez siročadi', w.json && idovi(w).length);
+  // …i jedan gledateljev uklonjen komentar preko toga
+  const [moj] = await puni('thread_id', t5, 1, 'uklonjena', 2000, () => ({ author_id: H5.id, razlog: 'probno obrazloženje' }));
+  w = await citaj(H5.jwt, t5);
+  opazi('isti slučaj + 1 gledateljev uklonjeni komentar (1001 redak): vraćeno ' + idovi(w).length + ', vlastiti uklonjeni ' + (poId(w, moj.id) ? 'JE' : 'NIJE') + ' u odgovoru (limit 1000 u _mreza_nit reže)');
 
   // nadimak maknut moderacijom (admin_clear_handle postavlja handle = null)
   const H = await novi('hn');
@@ -578,8 +685,21 @@ async function prijave() {
   odbija(await prijavi((await novi('j3')).jwt, 'komentar', k), 'P0002', 'prijava_nema', 'povučen komentar');
   const t3 = await tema(A), k3 = await kom(A, 'rasprava', t3, 'ispod povučene');
   await rpc(A.jwt, 'povuci_raspravu', { p_id: t3 });
-  const sk = await prijavi(B.jwt, 'komentar', k3);
-  opazi('prijava komentara ispod POVUČENE rasprave (nigdje se ne vidi) → ' + (uspjeh(sk) ? 'PRIMLJENA' : 'odbijena'));
+  odbija(await prijavi(B.jwt, 'komentar', k3), 'P0002', 'prijava_nema', 'komentar pod povučenom raspravom');
+  const V = await novi('j9');
+  const tv = await tema(V), kv = await kom(A, 'rasprava', tv, 'pod uklonjenom');
+  await zakrpaj('community_threads?id=eq.' + tv, { stanje: 'uklonjena', razlog: 'probno obrazloženje' });
+  odbija(await prijavi(B.jwt, 'komentar', kv), 'P0002', 'prijava_nema', 'komentar pod uklonjenom raspravom');
+  for (const st of ['povucena', 'uklonjena']) {
+    const ox = await objava(V), kx = await kom(A, 'objava', ox, 'uz objavu');
+    await zakrpaj('community_posts?id=eq.' + ox, { stanje: st });
+    odbija(await prijavi(B.jwt, 'komentar', kx), 'P0002', 'prijava_nema', 'komentar pod objavom u stanju ' + st);
+  }
+  const oz = await objava(V), kz = await kom(A, 'objava', oz, 'uz živu objavu');
+  const rod = await kom(A, 'objava', oz, 'roditelj'), dij = await kom(V, 'objava', oz, 'odgovor', rod);
+  await rpc(A.jwt, 'povuci_komentar', { p_id: rod });
+  const z1 = await prijavi(B.jwt, 'komentar', kz), z2 = await prijavi(B.jwt, 'komentar', dij);
+  tvrdi(uspjeh(z1) && z1.json.nova === true && uspjeh(z2) && z2.json.nova === true, 'kontrola: komentar pod živom objavom (i živ odgovor pod povučenim roditeljem) se prijavljuje', opis(z1) + ' | ' + opis(z2));
 
   // zajednička granica 20
   const L = await novi('j4');
@@ -882,7 +1002,7 @@ async function glavno() {
     async () => gost(await novi('gost')),
     unos,
     () => brane(admin),
-    komentari, nit, prihvat, popisGrupa, povlacenje, prijave,
+    komentari, () => nit(admin), prihvat, popisGrupa, povlacenje, prijave,
     () => administrator(admin),
     () => aiToken(admin),
     brisanje
