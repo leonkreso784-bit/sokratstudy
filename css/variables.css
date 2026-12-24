@@ -122,7 +122,7 @@ body {
        promjena `--font-sans` ne bi napravila NIŠTA — token je postojao, ali ga nitko
        nije čitao. Jedna definicija, jedno mjesto (ADR-027). */
     font-family: var(--font-sans);
-    background: var(--color-surface-0);
+    background: var(--gradient-page) var(--color-surface-0);
     color: var(--color-ink-0);
     min-height: 100vh;
     min-height: 100dvh;

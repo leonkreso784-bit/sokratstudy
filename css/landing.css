@@ -61,7 +61,9 @@
         repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-0) 5%, transparent) 0 1px, transparent 1px 64px),
         /* 4 · papir, fina skala (16px) */
         repeating-linear-gradient(to right, color-mix(in srgb, var(--color-ink-0) 2.5%, transparent) 0 1px, transparent 1px 16px),
-        repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-0) 2.5%, transparent) 0 1px, transparent 1px 16px);
+        repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-0) 2.5%, transparent) 0 1px, transparent 1px 16px),
+        /* 5 · podloga stranice (ista kao na `body`) */
+        var(--gradient-page);
     /* F1/7 ① — SVE `scroll`, nikad `fixed`. `fixed` je držao zrno i odsjaj prikovane za
        prozor, a to preglednik plaća PRECRTAVANJEM cijele pozadine na svaki pomak:
        `scripts/jank-probe.js` (F1/6) izmjerio 240 paintova / 533 Mpx po prolazu (≈ 70 %

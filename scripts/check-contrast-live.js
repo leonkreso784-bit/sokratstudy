@@ -236,6 +236,9 @@ async function skolaStanje(page, stanje) {
       await page.waitForTimeout(400);
       await page.evaluate(() => { document.getAnimations().forEach((x) => { try { x.finish(); } catch (e) {} }); });
       await page.waitForTimeout(150);
+      // Gradijent podloge (`--gradient-page` na `body`) gasi se za mjeru: inače bi svaki tekst na
+      // stranici bio „neizmjerljiv". Ostaje `--color-surface-0`, donji kraj gradijenta.
+      await page.evaluate(() => { document.body.style.backgroundImage = 'none'; });
       const r = await page.evaluate(MJERA);
       for (const n of r) {
         if (n.neizmjerljivo) { neizmjerljivih++; continue; }

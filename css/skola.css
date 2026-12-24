@@ -7,7 +7,7 @@
    „Točno je" boji podlogu `--color-ok`, tinta je `--color-on-ok`; „Tvoj odgovor" je marker
    (`--color-mark`) s tintom teksta, ne crveno. Hover se ne koristi (dodir), fokus je izričit. */
 
-.skola-page { display: none; min-height: calc(100dvh - var(--chrome-h)); background: var(--color-surface-0); color: var(--color-ink-0); }
+.skola-page { display: none; min-height: calc(100dvh - var(--chrome-h)); color: var(--color-ink-0); }
 .skola-page.active { display: block; }
 
 /* Dječje područje: u traci nema ni „Sign in" ni „My materials" — nigdje poziva na prijavu. Ostaje jezik. */

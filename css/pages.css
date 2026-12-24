@@ -19,7 +19,6 @@
 .about-page {
     min-height: 100vh;
     min-height: 100dvh;
-    background: var(--color-surface-0);
 }
 
 /* ⚠️ `.about-header` je OBRISAN zajedno s markupom — v. komentar u `index.html`.

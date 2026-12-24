@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — WIDGETI 1: temelj novog izgleda
+
+Lokalno na `feat/izgled-widgeti`. Vrijednosti palete iz STAKLA 1 zamijenjene nacrtom „Widgeti"; mehanizam dviju tema ostaje.
+
+- **Tokeni:** akcent `#5b4be6` (svijetla) i `#a79bff` (tamna, tamna tinta), plohe, radijusi 10/14/22/28 px, sjene, `--gradient-page` bez `fixed`.
+- **Brane:** axe i `check:contrast:live` za mjeru gase gradijent na `body`, inače bi tekst nad njim ostao neizmjeren.
+- **Izmjereno:** preflight izlaz 0 · `check:contrast` 265 provjera · `check:contrast:live` 0 ispod praga, 110 preskočeno (isto kao prije izmjene).
+
 ## 2026-12-24 — MREŽA: tuđa pretraga poslije odjave i fokus poslije spajanja
 
 `8eb42edb` · `52792cf0` (spojena dokumentacija) + bump `11e5deef`, lokalno na `feat/mreza-m2-sve`. Brojke su iz izvještaja orkestratora.

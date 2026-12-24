@@ -3,7 +3,7 @@
    Samo raspored: izgled nose postojeće klase (`.profile-header`, `.profile-card`,
    `.lesson-card`, `.cta-button`). Vidljivost stranice kao kod ostalih (`.igra-page`).
    ===================================================================== */
-.zajednica-page, .korisnik-page { display: none; min-height: calc(100dvh - var(--chrome-h)); background: var(--color-surface-0); }
+.zajednica-page, .korisnik-page { display: none; min-height: calc(100dvh - var(--chrome-h)); }
 .zajednica-page.active, .korisnik-page.active { display: block; }
 /* M3: poredak i pretraga, autor iznad kartice, broj „korisno". */
 .mreza-alati { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }

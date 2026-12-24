@@ -4,7 +4,7 @@
    Samo tokeni teme (nijedna zakucana boja). Semantika je PUNA ISPUNA (ADR-032): oznaka "da" boji
    podlogu, tinta je `--color-on-ok`. Crveno (`--color-danger-ink`) je samo prvi rok koji istječe danas. */
 
-.rokovi-page { display: none; min-height: calc(100dvh - var(--topbar-h)); background: var(--color-surface-0); }
+.rokovi-page { display: none; min-height: calc(100dvh - var(--topbar-h)); }
 .rokovi-page.active { display: block; }
 
 .rokovi-okvir { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }

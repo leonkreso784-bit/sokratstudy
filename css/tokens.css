@@ -82,21 +82,27 @@
      bila 47 pravila, ne pet cigli — mjeri se `_screenshots/izmjeri-svijetlu.js`.
      ╚══════════════════════════════════════════════════════════════════════╝ */
 
-  /* Plohe (od najdublje prema izdignutoj). Hladno-bijela, mirna, „sveučilište" —
+  /* Plohe (od najdublje prema izdignutoj). Hladno-siva podloga, bijele kartice —
      razlika između razina gradi se PLOHOM, ne svjetlucanjem (§7.2.3).
      `surface-1` je čisto bijela jer je to plavo-siva podloga na kojoj kartica mora
      ISKOČITI; obrnuto (bijela podloga, siva kartica) daje izblijedjelo sučelje. */
-  --color-surface-0: #eef1f8;
+  --color-surface-0: #e9ecf3;
   --color-surface-1: #ffffff;
-  --color-surface-2: #e6ebf5;
+  --color-surface-2: #f1f2f6;
+
+  /* PODLOGA STRANICE je gradijent: `page-top` (vrh) → `surface-0` (dolje). `surface-0` ostaje
+     HEX i tamniji kraj, pa ga `check:contrast` mjeri; vrh je između njega i `surface-1`.
+     ⚠️ Bez `background-attachment: fixed` — kraj gradijenta je zato duljina, ne postotak. */
+  --color-page-top: #f7f8fb;
+  --gradient-page: linear-gradient(180deg, var(--color-page-top), var(--color-surface-0) 40rem);
 
   /* Tekst (od najjačeg prema prigušenom). Gotovo crna s plavim tonom, ne čista crna — čista
      crna na bijelom je pretvrda za dugo čitanje, a ovo je alat u kojem se čita satima.
      Kontrast na surface-0/1/2 provjerava `npm run check:contrast`; najniža vrijednost
      u skupini mora proći AA i na NAJTAMNIJOJ plohi, gdje je ovdje najteže. */
-  --color-ink-0: #0b0d14;
-  --color-ink-1: #2f3444;
-  --color-ink-2: #545a6b;
+  --color-ink-0: #0c0d12;
+  --color-ink-1: #30333d;
+  --color-ink-2: #60646f;
 
   /* Linije. DVIJE, jer nose različit posao i različit prag:
      `line`        = razdjelnik između ploha. Ukrasan → WCAG mu NE propisuje kontrast
@@ -105,20 +111,20 @@
                      ne vidi gdje polje počinje.
      Razdvojeni su nakon što je `check:contrast` pokazao da im je jedan token davao
      jedan prag — pa je ili razdjelnik bio pretvrd, ili rub polja nevidljiv. */
-  --color-line: #d5dbe9;
-  --color-line-strong: #737b8f;
+  --color-line: #dcdfe7;
+  --color-line-strong: #777c89;
 
   /* Marka. 500 = nosiva, 400 = svjetlija (hover), 600 = tamnija (pritisak).
-     Od STAKLA 1 (24.12.) akcent je #2449d8 iz nacrta „A · Staklo"; 400/600/ink izvedeni
+     Od WIDGETA 1 (24.12.) akcent je ljubičasti #5b4be6 iz nacrta „Widgeti"; 400/600/ink izvedeni
      su oko njega. Bijeli tekst stoji na sve tri stepenice (400 nosi i tekst na hoveru).
      Točne omjere po plohi vrti `npm run check:contrast` — ne prepisuju se ovdje (ADR-027). */
-  --color-brand-400: #3b5fe6;
-  --color-brand-500: #2449d8;
-  --color-brand-600: #1b38ae;
+  --color-brand-400: #6e5cf0;
+  --color-brand-500: #5b4be6;
+  --color-brand-600: #4a3bd0;
   /* TEKST MARKE NA NJEZINOJ TINTI (aktivna kartica prijave = 18 % marke preko surface-2).
      500 ondje pada u 4 od 5 tema (axe 15.09.: 4.26 · 4.41 mint · 3.96 carbon). Ljestvica ide
      SUPROTNO po temi — svijetla treba tamniji, tamne svjetliji — pa je to token po temi, ne 600. */
-  --color-brand-ink: #1b38ae;
+  --color-brand-ink: #4a3bd0;
 
   /* ⚠️ TEKST NA ISPUNI MARKE MORA BITI TAMAN, NE BIJEL.
      Povod (ukinuta tema s kreda-žutom markom): svijetla marka, #F2C14E + bijelo = 1.86 (pada i za veliki tekst),
@@ -142,7 +148,7 @@
      upotrebe kroz color-mix, jer alfe legitimno variraju (0.08–0.62), a jedna zajednička
      bi ili utopila kartice ili istanjila scrim. Tamne teme trebaju CRNJU sjenu od
      tinte svijetlih — isto pravilo po kojem žive --shadow-e1/e2. */
-  --color-shadow: #18275a;
+  --color-shadow: #141832;
 
   /* TINTA NA PLOČICI PREDMETA — namjerno NEOVISNA O TEMI, i to je cijela poanta.
      Pločica predmeta nosi boju iz `data/catalog.js`, koja se s temom NE mijenja (predmet
@@ -168,8 +174,8 @@
      „carbon" mora pokazivati carbon-boje i dok je aktivna academic, a var()
      aktivne teme to ne može dati. Vrijednosti su surface-0 + brand-500
      dotične teme — promijeniš li temu niže, promijeni i njen pregled ovdje. */
-  --theme-swatch-academic-bg: #eef1f8;  --theme-swatch-academic-acc: #2449d8;
-  --theme-swatch-carbon-bg: #07080d;    --theme-swatch-carbon-acc: #8fa8ff;
+  --theme-swatch-academic-bg: #e9ecf3;  --theme-swatch-academic-acc: #5b4be6;
+  --theme-swatch-carbon-bg: #0a0b10;    --theme-swatch-carbon-acc: #a79bff;
 
   /* MARKER — drugi posao akcenta. `brand` nosi akciju (gumb, poveznica), `mark`
      podvlači bitno u tekstu, kao pravi marker u skripti. Razdvojeni su jer nose
@@ -247,21 +253,20 @@
   --spacing-touch-lg: 3rem;    /* 48px — udobna dodirna meta za primarne akcije */
 
   /* ---------- RADIJUSI ----------
-     Četiri, i tu prestaju. Danas ih je sedam ad-hoc (7px, 8px, 10px, 12px, 14px, 16px
-     uz tokene), zbog čega kartica, modal, gumb i polje izgledaju kao ista stvar u
-     četiri veličine (§7.1.3). Skala mora imati vidljive stepenice, ne susjedne piksele. */
-  --radius-sm: 0.5rem;    /*  8px — polja, sitni gumbi */
-  --radius-md: 0.75rem;   /* 12px — gumbi, sitne kartice */
-  --radius-lg: 1.25rem;   /* 20px — kartice, moduli */
+     Pet, i tu prestaju. Skala mora imati vidljive stepenice, ne susjedne piksele (§7.1.3). */
+  --radius-sm: 0.625rem;  /* 10px — polja, sitni gumbi */
+  --radius-md: 0.875rem;  /* 14px — gumbi, sitne kartice */
+  --radius-lg: 1.375rem;  /* 22px — kartice, moduli */
+  --radius-xl: 1.75rem;   /* 28px — velike kartice (widget) */
   --radius-full: 9999px;  /* pilule, avatari */
 
   /* ---------- SJENE ----------
      Dvije razine, ne pet. Na svijetloj podlozi sjena radi posao koji na tamnoj ne može
      (ondje razine nosi ploha), pa je ovdje mekša i šira umjesto tvrde.
-     ⚠️ Nisu čisto crne nego tonirane prema tinti (#18275a). Čisto crna sjena na
+     ⚠️ Nisu čisto crne nego tonirane prema tinti (#141832). Čisto crna sjena na
      plavkastoj plohi izgleda kao prljavština jer joj hue ne pripada nigdje na ekranu. */
-  --shadow-e1: 0 1px 2px rgb(24 39 90 / 0.06), 0 4px 12px -4px rgb(24 39 90 / 0.10);
-  --shadow-e2: 0 2px 4px rgb(24 39 90 / 0.06), 0 12px 28px -8px rgb(24 39 90 / 0.16);
+  --shadow-e1: 0 1px 1px rgb(20 24 50 / 0.05), 0 8px 18px -10px rgb(20 24 50 / 0.22);
+  --shadow-e2: 0 1px 1px rgb(20 24 50 / 0.05), 0 18px 34px -16px rgb(20 24 50 / 0.30);
 
   /* ---------- TINTE AUTORA (8 nijansi iz trake editora) ----------
      Autor bira TON, ne vrijednost — pa vrijednost mora biti stvar teme. Do 2026-08-31
@@ -324,15 +329,16 @@
       `data-theme="academic"` ne bi bio valjan izbor u biraču, nego samo „ništa
       postavljeno". Izbor mora biti izreciv, ne samo odsutnost drugih. */
 :root[data-theme="academic"] {
-  --color-surface-0: #eef1f8;  --color-surface-1: #ffffff;  --color-surface-2: #e6ebf5;
-  --color-line: #d5dbe9;      --color-line-strong: #737b8f;
-  --color-ink-0: #0b0d14;      --color-ink-1: #2f3444;      --color-ink-2: #545a6b;
-  --color-brand-400: #3b5fe6;  --color-brand-500: #2449d8;  --color-brand-600: #1b38ae;
-  --color-brand-ink: #1b38ae;
+  --color-surface-0: #e9ecf3;  --color-surface-1: #ffffff;  --color-surface-2: #f1f2f6;
+  --color-line: #dcdfe7;      --color-line-strong: #777c89;
+  --color-ink-0: #0c0d12;      --color-ink-1: #30333d;      --color-ink-2: #60646f;
+  --color-brand-400: #6e5cf0;  --color-brand-500: #5b4be6;  --color-brand-600: #4a3bd0;
+  --color-brand-ink: #4a3bd0;
   --color-on-brand: #ffffff;
   --color-mark: #ffd24a;
+  --color-page-top: #f7f8fb;
   --color-on-ok: #ffffff;      --color-on-danger: #ffffff;
-  --color-shadow: #18275a;
+  --color-shadow: #141832;
   --color-ok: #10794a;         --color-ok-strong: #0b5e39;
   --color-warn: #8a5800;       --color-warn-ink: #7a4d00;
   --color-danger: #c0332b;     --color-danger-ink: #a32821;
@@ -340,27 +346,28 @@
   --color-ink-green: #197453;    --color-ink-cyan: #12707e;
   --color-ink-blue: #1b65bf;     --color-ink-indigo: #4554e4;
   --color-ink-violet: #8a33e2;   --color-ink-pink: #c11c72;
-  --shadow-e1: 0 1px 2px rgb(24 39 90 / 0.06), 0 4px 12px -4px rgb(24 39 90 / 0.10);
-  --shadow-e2: 0 2px 4px rgb(24 39 90 / 0.06), 0 12px 28px -8px rgb(24 39 90 / 0.16);
+  --shadow-e1: 0 1px 1px rgb(20 24 50 / 0.05), 0 8px 18px -10px rgb(20 24 50 / 0.22);
+  --shadow-e2: 0 1px 1px rgb(20 24 50 / 0.05), 0 18px 34px -16px rgb(20 24 50 / 0.30);
 }
 
-/* ── UGLJEN (tamno) — TAMNO STAKLO (STAKLO 1, 24.12.): pozadina #07080d, tekst #f5f6fa,
-      prigušeno #a6acbd, akcent #8fa8ff iz nacrta „A · Staklo". Plohe su NEPROZIRNE (brane
-      kontrasta ne računaju nad rgba); `surface-1` je staklo nad pozadinom sliveno u jednu boju.
+/* ── UGLJEN (tamno) — WIDGETI 1 (24.12.): pozadina #15161d → #0a0b10, kartica #22242e, tekst
+      #f4f5f9, prigušeno #9da1ae, akcent #a79bff. Plohe su NEPROZIRNE (brane kontrasta ne
+      računaju nad rgba). Bijelo na #a79bff daje 2.39, zato je tinta na marki tamna.
 
       ⚠️ LJESTVICA AKCENTA JE OBRNUTA u odnosu na `academic`: na tamnom tekst traži svjetliju
-      plavu, pa je 400 (hover) svjetliji, a 600 (pritisak) tamniji od 500. `brand-600` se na
+      ljubičastu, pa je 400 (hover) svjetliji, a 600 (pritisak) tamniji od 500. `brand-600` se na
       nekoliko mjesta koristi kao ispuna u mirovanju, pa i on mora nositi tamni tekst (AA).
       ⚠️ I TINTA NA ISPUNI SE OBRĆE: `--color-on-brand` je ovdje TAMAN (ADR-032).
       Mailovi (`supabase/email-templates/`) još nose staru tamnu paletu. */
 :root[data-theme="carbon"] {
-  --color-surface-0: #07080d;  --color-surface-1: #12141b;  --color-surface-2: #1c1f2a;
-  --color-line: #262a37;      --color-line-strong: #6b7286;
-  --color-ink-0: #f5f6fa;      --color-ink-1: #cfd3de;      --color-ink-2: #a6acbd;
-  --color-brand-400: #b4c4ff;  --color-brand-500: #8fa8ff;  --color-brand-600: #7a93f0;
-  --color-brand-ink: #b4c4ff;
-  --color-on-brand: #07080d;
-  --color-mark: rgb(143 168 255 / 0.30);
+  --color-surface-0: #0a0b10;  --color-surface-1: #22242e;  --color-surface-2: #2b2d39;
+  --color-line: #353846;      --color-line-strong: #7b8092;
+  --color-ink-0: #f4f5f9;      --color-ink-1: #d0d2da;      --color-ink-2: #9da1ae;
+  --color-brand-400: #bdb4ff;  --color-brand-500: #a79bff;  --color-brand-600: #9283f5;
+  --color-brand-ink: #bdb4ff;
+  --color-on-brand: #0c0d12;
+  --color-page-top: #15161d;
+  --color-mark: rgb(167 155 255 / 0.30);
   --color-on-ok: #14161a;      --color-on-danger: #14161a;
   --color-shadow: #000000;
   --color-ok: #6bcb77;         --color-ok-strong: #46b36a;
@@ -370,6 +377,6 @@
   --color-ink-green: #34d399;    --color-ink-cyan: #22d3ee;
   --color-ink-blue: #60a5fa;     --color-ink-indigo: #8f99f9;
   --color-ink-violet: #c186fc;   --color-ink-pink: #f474b7;
-  --shadow-e1: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
-  --shadow-e2: 0 10px 15px -3px rgb(0 0 0 / 0.55), 0 4px 6px -4px rgb(0 0 0 / 0.45);
+  --shadow-e1: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 10px 20px -12px rgb(0 0 0 / 0.9);
+  --shadow-e2: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 22px 36px -16px rgb(0 0 0 / 1);
 }

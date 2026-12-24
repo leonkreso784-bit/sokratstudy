@@ -8,7 +8,7 @@
 
 .igra-page { --igra-more: #bcd5f1; --igra-plicina: #d3e4f8; --igra-kopno: #f6f4ee; --igra-obala: #9fb3cf;
   --igra-cesta: #fffdf8; --igra-cesta-rub: #d9d5cc; --igra-brza: #f5cf7d; --igra-brza-rub: #d9a74a;
-  display: none; min-height: calc(100dvh - var(--topbar-h)); background: var(--color-surface-0); }
+  display: none; min-height: calc(100dvh - var(--topbar-h)); }
 .igra-page.active { display: block; }
 /* igra je cijeli ekran: podnožje ispod nje bi dalo skrolati stranicu i pomicati kartu */
 body:has(.igra-page.active) .footer { display: none; }

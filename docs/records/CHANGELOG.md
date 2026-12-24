@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🎨 WIDGETI 1 › temelj (grana `feat/izgled-widgeti`)** — nova paleta (ljubičasti akcent), veći radijusi, meke široke sjene i gradijent
+  podloge u obje teme; komponente još nisu preoblikovane.
+
 - **🎨 STAKLO 1 › palete (grana `feat/izgled-staklo`)** — nove boje i pozadina za svijetlu (`academic`) i tamnu (`carbon`) temu;
   teme `chalk` i `mint` ukinute, tko ih je imao prelazi na svijetlu (uređaj i račun).
 
