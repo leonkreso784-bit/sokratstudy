@@ -13,7 +13,7 @@ testirano, što slijedi.
 - **Javni profil** koji nije na ekranu prazni se pri promjeni računa i iz skrivenog dijela stranice.
 - **Fokus:** gumbi i polja za „Korisno" i spremanje koriste zajednički mehanizam, okvir vraća i položaj kursora, a „Očisti" prebacuje fokus u polje pretrage.
 - **Test:** `tests/mreza-spoj.spec.js`, 31 po profilu, s obrnutom provjerom za svaki popravak. Bez pražnjenja pretrage pada svih 6 slučajeva (odjava i zamjena računa, na popisu, objavi i drugoj stranici), a tvrde se i polje i prvi poslani zahtjev.
-- **Izmjereno:** šest specova na 4 profila 540 testova: 432 prošlo, 0 palo, 108 preskočeno (`mreza-telefon` se vrti samo na jednom profilu). Na `11e5deef`: preflight izlaz 0, unit 79/79, prijavljeni specovi M2, M3 i M4 na STAGINGU 37 prošlo, 0 palo. Cijeli skup sučelja na tom vrhu još nije javljen.
+- **Izmjereno:** šest specova na 4 profila 540 testova: 432 prošlo, 0 palo, 108 preskočeno (`mreza-telefon` se vrti samo na jednom profilu). Na `11e5deef`: preflight izlaz 0, unit 79/79, prijavljeni specovi M2, M3 i M4 na STAGINGU 37 prošlo, 0 palo. Cijeli skup sučelja na istom vrhu (mreža, pravne stranice, telefon, ulaz, raspored; 4 profila, bez prijavljenih specova): 1332 testa, 1182 prošlo, 0 palo, 150 preskočeno.
 - **Poznato, nepopravljeno:** tri mjesta gdje spremanje gubi fokus tipkovnice (`BACKLOG.md`).
 
 ## 2026-12-24 — MREŽA: M3 i M4 spojeni na `feat/mreza-m2-sve`
@@ -23,7 +23,7 @@ testirano, što slijedi.
 - **Sukobi:** paket `mreza` u loaderu je unija oba · ruta zajednice nosi i raspravu i korisnika · u `js/mreza.js` ostaje jedan mehanizam fokusa (`data-fokus` iz M4), vraćanje po id-u iz M3 je maknuto.
 - **Baza na STAGINGU:** `mcp:brava` 116 u dosegu, 0 palo · `test:mreza-objava` 340/340 (2 preskočene) · `test:mreza-m3` 318/318 · `test:mreza-rasprava` 444/444 (1 preskočena).
 - **Bez baze:** preflight izlaz 0 · unit 79/79 · Playwright (mreža, pravne stranice, telefon, ulaz, raspored; 4 profila) 1208 testova: 1057 prošlo, 150 preskočeno, **1 pao**. `check:seo` čist.
-- **Pad je bio u mjeri:** na 320×568 test telefona mjerio je dok se stranica još glatko skrolala poslije klika. Sada čeka vrh stranice; `mreza-telefon` 72/72 u dvije vrtnje. Cijeli skup poslije toga nije ponovljen.
+- **Pad je bio u mjeri:** na 320×568 test telefona mjerio je dok se stranica još glatko skrolala poslije klika. Sada čeka vrh stranice; `mreza-telefon` 72/72 u dvije vrtnje. Cijeli skup ponovljen je na `11e5deef` (unos iznad), bez pada.
 - **Prijavljeni put na STAGINGU:** specovi za M3 i M4 prošli su u prvoj vrtnji; time je na spojenoj grani i sučelje M3 izmjereno kroz pravu bazu. M2 je najprije pao jer je test krivo tražio autora u retku, a autor je bio na ekranu; poslije ispravka 19/19.
 - **Otvoreno, nađeno čitanjem spojenog koda:** pri promjeni računa prazne se objave, ali ne i zapamćena pretraga i poredak (`izbori`), pa sljedeća osoba na istom uređaju dobije tuđi upit u polju za pretragu. Vrijedi do ponovnog učitavanja stranice. Ispravljeno isti dan (`8eb42edb`, unos iznad).
 

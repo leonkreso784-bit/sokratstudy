@@ -90,7 +90,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   cigle, mjere i što nije pokriveno: `PROGRESS.md`, 24.12. Izlaze zajedno, u jednom PR-u.
 
   **Otvoreno prije nego se faza zatvori:**
-  - Cijeli skup sučelja na konačnom vrhu grane (u tijeku). Poznato i nepopravljeno: fokus tipkovnice kod spremanja (`BACKLOG.md`).
+  - Poznato i nepopravljeno: fokus tipkovnice kod spremanja (`BACKLOG.md`).
   - Gost koji se prijavi prije nego se sesija učita ostaje na ekranu za gosta: riješiti ako stane u malu izmjenu, inače Leonu kao poznato.
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
