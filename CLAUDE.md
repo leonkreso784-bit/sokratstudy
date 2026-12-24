@@ -145,8 +145,6 @@ OBAVEZNO re-export**, inače CI drift-gate pada; vježbe se **ne** exportaju ·
 `mreza:zajednice` · `test:mreza-objava` ·
 generator predmeta: `docs/workflow/CONTENT_GENERATOR.md`.
 
-**Analiza rada:** `docs/records/RAD.xlsx` puni `scripts/rad-dnevno.ps1` (**Windows** Task Scheduler, 23:45; na Macu nije postavljeno; commit na grani, nikad push). Ručno: `python scripts/rad-xlsx.py`.
-
 **Naše lokalne komande (gitignored):** `/next` (raspoređivač) · `/brick` (jedna cigla end-to-end) ·
 `/deploy` (siguran deploy). Agenti: `content-review` / `exercise-review` · `agent-builder`
 (tvornica). [[sokrat-agent-engine]]
