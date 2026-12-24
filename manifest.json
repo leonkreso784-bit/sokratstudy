@@ -4,8 +4,8 @@
   "description": "Study from ready subjects, or turn your own notes into flashcards, quizzes and fill-in-the-blanks. Free, no sign-up, works offline.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7f9fc",
-  "theme_color": "#f7f9fc",
+  "background_color": "#eef1f8",
+  "theme_color": "#eef1f8",
   "orientation": "portrait-primary",
   "icons": [
     {

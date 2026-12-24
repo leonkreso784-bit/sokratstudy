@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🎨 STAKLO 1 › palete (grana `feat/izgled-staklo`)** — nove boje i pozadina za svijetlu (`academic`) i tamnu (`carbon`) temu;
+  teme `chalk` i `mint` ukinute, tko ih je imao prelazi na svijetlu (uređaj i račun).
+
 - **👥 MREŽA M2 › zajednice predmeta (grana `feat/mreza-m2-sve`, [ADR-052](DECISIONS.md); baza je SAMO na STAGINGU, ništa na produkciji)** —
   vlasnik materijala ga objavi u zajednicu predmeta (snimka, slike kao javna kopija, pregled i potvrda autorstva; s police i iz Studija), objavi novu
   verziju ili povuče. Gost i prijavljeni čitaju i uče iz tuđe snimke u četiri načina; treće odredište u traci i poveznica sa stranice predmeta.

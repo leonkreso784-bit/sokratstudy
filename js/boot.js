@@ -17,8 +17,15 @@
        Ovdje se izvršava prije prvog crtanja, pa je razlika 0.
        ⚠️ POPIS TEMA ŽIVI OVDJE (a `theme.js` ga čita s `window`) — jedan popis, jedno mjesto:
        druga kopija bi se razišla pri prvoj sljedećoj temi, a razlaz bi se vidio tek kao bljesak. */
-    var TEME = ['academic', 'chalk', 'mint', 'carbon'];
-    var TAMNE = { chalk: 1, mint: 1, carbon: 1 };
+    var TEME = ['academic', 'carbon'];
+    var TAMNE = { carbon: 1 };
+
+    /* UKINUTE TEME (Leon, 24.12., STAKLO 1): tko je imao `chalk` ili `mint` prelazi na SVIJETLO,
+       i to kao IZBOR (ne „prati uređaj"). Isto pravilo čita `theme.js` za temu spremljenu u računu. */
+    var UKINUTE = { chalk: 'academic', mint: 'academic' };
+    function zamijeniUkinutu(tema) {
+        return Object.prototype.hasOwnProperty.call(UKINUTE, tema) ? UKINUTE[tema] : tema;
+    }
 
     /* F1/3 (Leon, 2026-09-04: „isto kao i email template"): bez spremljenog IZBORA stranica
        prati UREĐAJ, točno kao predlošci maila — `prefers-color-scheme: dark` → `carbon`
@@ -42,8 +49,8 @@
        primijenjenu temu natrag u `sokrat-theme` — pa svaki povratni posjetitelj ima `academic`
        iako nikad nije birao. Da se to čita kao izbor, „prati uređaj" ne bi dobio NITKO tko je
        stranicu već otvorio (ni Leon). Zato izbor od F1/3 nosi i biljeg `sokrat-theme-chosen`:
-       `academic` BEZ biljega je stari automatski upis i odbacuje se. `chalk`/`mint`/`carbon`
-       bez biljega su sigurno izbor (stari kod je upisivao samo ono što je primijenio, a tamnu
+       `academic` BEZ biljega je stari automatski upis i odbacuje se. `carbon`
+       bez biljega je sigurno izbor (stari kod je upisivao samo ono što je primijenio, a tamnu
        je primijenio samo tko ju je birao) — pa se ZADRŽAVAJU, inače bi Ploča koju je netko
        birao na telefonu nestala. Isto pravilo čita i `theme.js` (birač), kroz ovu funkciju. */
     function izborTeme() {
@@ -52,6 +59,8 @@
             spremljena = localStorage.getItem('sokrat-theme');
             biljeg = localStorage.getItem('sokrat-theme-chosen');
         } catch (e) { /* privatni način */ }
+        // Ukinuta tema je bila svjestan izbor → ostaje izbor (svijetli), bez obzira na biljeg.
+        if (zamijeniUkinutu(spremljena) !== spremljena) return zamijeniUkinutu(spremljena);
         if (TEME.indexOf(spremljena) < 0) return null;
         if (spremljena === ZADANA.light && !biljeg) return null;
         return spremljena;
@@ -67,7 +76,18 @@
         return tema;
     }
 
+    /* Zapis ukinute teme prepisuje se JEDNOM, prije crtanja. Ne uspije li upis (kvota, privatni
+       način), `izborTeme()` ga i dalje čita kao `academic`. */
+    try {
+        var stara = localStorage.getItem('sokrat-theme');
+        if (zamijeniUkinutu(stara) !== stara) {
+            localStorage.setItem('sokrat-theme', zamijeniUkinutu(stara));
+            localStorage.setItem('sokrat-theme-chosen', '1');
+        }
+    } catch (e) { /* privatni način */ }
+
     window.SOKRAT_THEMES = TEME;
+    window.__sokratZamijeniUkinutuTemu = zamijeniUkinutu;
     window.__sokratIzborTeme = izborTeme;
     window.__sokratTemaUredjaja = temaUredjaja;
     window.__sokratPrimijeniTemu = primijeniTemu;

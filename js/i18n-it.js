@@ -439,8 +439,6 @@
     'profile.appearanceDesc': "Automatico segue il tuo dispositivo, come le nostre email. Quando hai effettuato l'accesso, la tua scelta segue il tuo account; altrimenti resta su questo dispositivo.",
     'profile.themeAuto': 'Automatico',
     'profile.themeAcademic': 'Blu accademico',
-    'profile.themeChalk': 'Lavagna',
-    'profile.themeMint': 'Menta',
     'profile.themeCarbon': 'Carbone',
     'profile.currentPassPlaceholder': 'Password attuale',
     'profile.newPassPlaceholder': 'Nuova password (almeno 8 caratteri)',

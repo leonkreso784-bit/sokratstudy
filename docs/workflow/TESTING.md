@@ -43,7 +43,7 @@
 - [ ] `npm run test:responsive` → Playwright, default (odjavljena) suita na iPhone profilima.
       ⚠️ **Puni skup lokalno samo prije `main`-a** — po cigli ciljano, v. [Koji testovi kada](#koji-testovi-kada-leon-2026-10-11).
 - [ ] `npm run test:authed` → pozitivan admin-put (v. odjeljak niže).
-- [ ] `npm run check:contrast:live` → kontrast kakav se STVARNO iscrta (4 teme × **19** ruta;
+- [ ] `npm run check:contrast:live` → kontrast kakav se STVARNO iscrta (2 teme × **19** ruta;
       `exercises` i `blind-map` dodani u C5b/0 — `te2` ih nema, pa ih brana dotad nije vidjela).
       ⚠️ Nije isto što i `check:contrast`: onaj čita **parove tokena** i ne zna KORISTI li ih CSS.
       Povod (BUG-035): `color: white` zakucan u modulu davao je **1.13** u zadanoj temi, a
@@ -71,7 +71,7 @@
 | **sadržaj i katalog** | sve sekcije svih predmeta se renderiraju, podaci teku kroz catalog, 0 JS grešaka, lijeno učitavanje stvarno je lijeno | `smoke` · `browse` · `lazy-load` · `dual-read` |
 | **tijekovi učenja** | flashcards/quiz/fill/learn kroz **prave klikove**, napredak, povratak na zadnju poziciju | `app-state` · `quiz-reset` · `restore-position` · `learn-parity` |
 | **geometrija i telefon** | nijedna kontrola nije odrezana, prekrivena ni preklopljena; **telefon kao STRANICA** (osnovica u `tests/phone-baseline.json`, danas prazna) | `phone` (+`.authed`) · `reachability` (+`.authed`) · `layout-guard` · `layout.authed` |
-| **izgled po temama** | kontrast i tinta kroz sve 4 teme, uklj. boje koje dolaze iz **podatka**, ne iz CSS-a | `tint-ink` · `a11y` (+`.authed`) · `learn-blocks-contrast` |
+| **izgled po temama** | kontrast i tinta kroz obje teme, uklj. boje koje dolaze iz **podatka**, ne iz CSS-a | `tint-ink` · `a11y` (+`.authed`) · `learn-blocks-contrast` |
 | **sigurnost prikaza** | svaki tekst iz podataka ide kroz `esc`; `:hover`/`:disabled` se ne tuku s kaskadom | `escaping` · `cascade.authed` |
 | **adrese i vraćanje** | devet stranica ima devet dijeljivih adresa; „natrag" ima **jedan** model; kartica lekcije je prava kontrola | `routes` · `back-model` · `lesson-card` · `materials-entry` |
 | **auth, admin, RLS** | odjavljeni put ne vidi ništa admina; prijavljeni put stvarno piše i stvarno je odbijen gdje treba | `auth` · `admin` · `admin-detect.authed` · `publish-rpc.authed` |

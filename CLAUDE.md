@@ -190,7 +190,7 @@ Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-0
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 
-- **Zadana tema je SVIJETLA — „Akademsko plavo"** (`academic`; ostale `chalk`, `mint`, **`carbon`** = tamna polovica maila, F1/2 — `paper` maknut 2026-09-01). **Bez izbora prati UREĐAJ** (F1/3, `boot.js`, prije crtanja: tamno → `carbon`). ⚠️ Izbor nosi biljeg `sokrat-theme-chosen`; `academic` **bez** biljega = stari automatski upis, NE izbor — `initTheme()` nikad ne upisuje, samo briše.
+- **Zadana tema je SVIJETLA — „Akademsko plavo"** (`academic` = svijetlo staklo; uz nju SAMO **`carbon`** = tamno staklo — `chalk`/`mint` ukinute 24.12., STAKLO 1; tko ih je imao prelazi na `academic`). **Bez izbora prati UREĐAJ** (F1/3, `boot.js`, prije crtanja: tamno → `carbon`). ⚠️ Izbor nosi biljeg `sokrat-theme-chosen`; `academic` **bez** biljega = stari automatski upis, NE izbor — `initTheme()` nikad ne upisuje, samo briše.
   Dvije tamne palete zaredom pale su na živom ekranu. Smjer izgleda je **APPLE** (Leon: *„apple
   smjer, naravno"*): grotesk svugdje (**serif nadglašen**), praznina, tipografija nosi, monokrom
   + jedan akcent. Spec §7.3–7.8.

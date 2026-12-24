@@ -23,8 +23,6 @@ function themeCardHtml() {
     const imena = {
         auto: pt('profile.themeAuto', 'Automatic'),
         academic: pt('profile.themeAcademic', 'Academic blue'),
-        chalk: pt('profile.themeChalk', 'Chalkboard'),
-        mint: pt('profile.themeMint', 'Mint'),
         carbon: pt('profile.themeCarbon', 'Carbon')
     };
     // Imena klasa DOSLOVNO, ne sastavljena ('--' + ime): skener siročadi (check:orphan-css)
@@ -32,8 +30,6 @@ function themeCardHtml() {
     const swatch = {
         auto: 'theme-option-swatch--auto',
         academic: 'theme-option-swatch--academic',
-        chalk: 'theme-option-swatch--chalk',
-        mint: 'theme-option-swatch--mint',
         carbon: 'theme-option-swatch--carbon'
     };
     // Popis tema je SAMO u boot.js (jedna istina); bez njega ovdje nema što ponuditi.

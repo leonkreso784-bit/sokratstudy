@@ -65,7 +65,7 @@
   --color-black: #000;
 
   /* ╔══ ZADANA TEMA = „AKADEMSKO PLAVO" (svijetlo) ═════════════════════════╗
-     Ostale tri palete su `[data-theme]` blokovi na dnu; ovdje su vrijednosti koje
+     Tamna polovica je `[data-theme="carbon"]` blok na dnu; ovdje su vrijednosti koje
      se emitiraju kad atributa nema, i JEDINE koje rađaju imena utility klasa.
 
      ZAŠTO SVIJETLO, I ZAŠTO TEK SAD (Leon, 2026-08-13, na živom ekranu):
@@ -86,17 +86,17 @@
      razlika između razina gradi se PLOHOM, ne svjetlucanjem (§7.2.3).
      `surface-1` je čisto bijela jer je to plavo-siva podloga na kojoj kartica mora
      ISKOČITI; obrnuto (bijela podloga, siva kartica) daje izblijedjelo sučelje. */
-  --color-surface-0: #f7f9fc;
+  --color-surface-0: #eef1f8;
   --color-surface-1: #ffffff;
-  --color-surface-2: #edf1f7;
+  --color-surface-2: #e6ebf5;
 
-  /* Tekst (od najjačeg prema prigušenom). Tamno mornarsko, ne čista crna — čista
+  /* Tekst (od najjačeg prema prigušenom). Gotovo crna s plavim tonom, ne čista crna — čista
      crna na bijelom je pretvrda za dugo čitanje, a ovo je alat u kojem se čita satima.
      Kontrast na surface-0/1/2 provjerava `npm run check:contrast`; najniža vrijednost
      u skupini mora proći AA i na NAJTAMNIJOJ plohi, gdje je ovdje najteže. */
-  --color-ink-0: #0e1a2b;
-  --color-ink-1: #34455c;
-  --color-ink-2: #5b6879;
+  --color-ink-0: #0b0d14;
+  --color-ink-1: #2f3444;
+  --color-ink-2: #545a6b;
 
   /* Linije. DVIJE, jer nose različit posao i različit prag:
      `line`        = razdjelnik između ploha. Ukrasan → WCAG mu NE propisuje kontrast
@@ -105,39 +105,30 @@
                      ne vidi gdje polje počinje.
      Razdvojeni su nakon što je `check:contrast` pokazao da im je jedan token davao
      jedan prag — pa je ili razdjelnik bio pretvrd, ili rub polja nevidljiv. */
-  --color-line: #dde4ee;
-  --color-line-strong: #7d8a9c;
+  --color-line: #d5dbe9;
+  --color-line-strong: #737b8f;
 
   /* Marka. 500 = nosiva, 400 = svjetlija (hover), 600 = tamnija (pritisak).
-
-     ⚠️ INDIGO SE VRATIO 2026-09-04, ALI NE NA MJESTO S KOJEG JE OTIŠAO.
-     Ovdje je stajalo da stari `--primary` #6366f1 pada AA — i to je **i dalje točno za
-     TEKST** (na bijelom daje 4.47, prag je 4.50; fali 0.03). Zato se vratio SAMO na 400,
-     gdje je prag 3.0 jer to nose plohe, gradijenti, fokus-obrubi i hover — a nosivu ulogu
-     preuzima nijansu tamniji #4f46e5 (6.29), koji se okom od njega ne razlikuje.
-     Povod: mail vozi TOČNO #6366f1 iz `assets/logo.svg`, dakle mailu nikad nismo radili
-     poseban izgled — stranica je bila ta koja odudara od vlastitog znaka.
-     Mjereno pri zamjeni: 400 se popravlja 3.72 → 4.47 (bitno, jer `.door--primary:hover`
-     stavlja bijeli tekst na 400), 500 ostaje 6.35 → 6.29, 600 pada 9.50 → 7.90.
-     Točne vrijednosti po plohi vrti `npm run check:contrast` — ne prepisuju se ovdje,
-     jer bi kopija ostarjela pri prvoj promjeni palete (ADR-027). */
-  --color-brand-400: #6366f1;
-  --color-brand-500: #4f46e5;
-  --color-brand-600: #4338ca;
+     Od STAKLA 1 (24.12.) akcent je #2449d8 iz nacrta „A · Staklo"; 400/600/ink izvedeni
+     su oko njega. Bijeli tekst stoji na sve tri stepenice (400 nosi i tekst na hoveru).
+     Točne omjere po plohi vrti `npm run check:contrast` — ne prepisuju se ovdje (ADR-027). */
+  --color-brand-400: #3b5fe6;
+  --color-brand-500: #2449d8;
+  --color-brand-600: #1b38ae;
   /* TEKST MARKE NA NJEZINOJ TINTI (aktivna kartica prijave = 18 % marke preko surface-2).
      500 ondje pada u 4 od 5 tema (axe 15.09.: 4.26 · 4.41 mint · 3.96 carbon). Ljestvica ide
      SUPROTNO po temi — svijetla treba tamniji, tamne svjetliji — pa je to token po temi, ne 600. */
-  --color-brand-ink: #4338ca;
+  --color-brand-ink: #1b38ae;
 
   /* ⚠️ TEKST NA ISPUNI MARKE MORA BITI TAMAN, NE BIJEL.
-     Kreda-žuta je svijetla boja: #F2C14E + bijelo = 1.86 (pada i za veliki tekst),
+     Povod (ukinuta tema s kreda-žutom markom): svijetla marka, #F2C14E + bijelo = 1.86 (pada i za veliki tekst),
      #F2C14E + #1E1F1C = 9.87. Stari indigo je podnosio bijelo, ove palete ne — to je
      najvjerojatnija tiha greška pri prebacivanju gumba, pa dobiva vlastito ime
      umjesto da se svaki put pogađa. U svijetlim temama je obrnuto (bijelo na plavoj),
      što je točno razlog zašto je ovo TOKEN, a ne pravilo koje se pamti.
      ⚠️ Vrijednost ispod je bijela SAMO zato što je zadana marka sad tamna plava. Nijedno
-     CSS pravilo ne smije zbog toga napisati `color: white` — na temi „chalk" ista ta
-     ploha traži #1e1f1c. Tvrda brana: `npm run check:palette`. */
+     CSS pravilo ne smije zbog toga napisati `color: white` — na tamnoj temi ista ta
+     ploha traži tamnu tintu. Tvrda brana: `npm run check:palette`. */
   --color-on-brand: #ffffff;
 
   /* TINTA NA SEMANTIČKOJ ISPUNI (ADR-032, MREŽA C1): ispuna je UVIJEK puna, prilagođava
@@ -151,7 +142,7 @@
      upotrebe kroz color-mix, jer alfe legitimno variraju (0.08–0.62), a jedna zajednička
      bi ili utopila kartice ili istanjila scrim. Tamne teme trebaju CRNJU sjenu od
      tinte svijetlih — isto pravilo po kojem žive --shadow-e1/e2. */
-  --color-shadow: #0e1a2b;
+  --color-shadow: #18275a;
 
   /* TINTA NA PLOČICI PREDMETA — namjerno NEOVISNA O TEMI, i to je cijela poanta.
      Pločica predmeta nosi boju iz `data/catalog.js`, koja se s temom NE mijenja (predmet
@@ -174,13 +165,11 @@
 
   /* ── BIRAČ TEMA — pregledi CILJNIH tema (profil, 2026-09-01) ──────────────
      Namjerno THEME-NEOVISNI (u :root, ne u [data-theme] blokovima): krug za
-     „chalk" mora pokazivati chalk-boje i dok je aktivna academic, a var()
+     „carbon" mora pokazivati carbon-boje i dok je aktivna academic, a var()
      aktivne teme to ne može dati. Vrijednosti su surface-0 + brand-500
      dotične teme — promijeniš li temu niže, promijeni i njen pregled ovdje. */
-  --theme-swatch-academic-bg: #f7f9fc;  --theme-swatch-academic-acc: #4f46e5;
-  --theme-swatch-chalk-bg: #1e1f1c;     --theme-swatch-chalk-acc: #f2c14e;
-  --theme-swatch-mint-bg: #0b1a1c;      --theme-swatch-mint-acc: #4fc9ab;
-  --theme-swatch-carbon-bg: #0f1115;    --theme-swatch-carbon-acc: #818cf8;
+  --theme-swatch-academic-bg: #eef1f8;  --theme-swatch-academic-acc: #2449d8;
+  --theme-swatch-carbon-bg: #07080d;    --theme-swatch-carbon-acc: #8fa8ff;
 
   /* MARKER — drugi posao akcenta. `brand` nosi akciju (gumb, poveznica), `mark`
      podvlači bitno u tekstu, kao pravi marker u skripti. Razdvojeni su jer nose
@@ -269,10 +258,10 @@
   /* ---------- SJENE ----------
      Dvije razine, ne pet. Na svijetloj podlozi sjena radi posao koji na tamnoj ne može
      (ondje razine nosi ploha), pa je ovdje mekša i šira umjesto tvrde.
-     ⚠️ Nisu čisto crne nego tonirane prema tinti (#0e1a2b). Čisto crna sjena na
+     ⚠️ Nisu čisto crne nego tonirane prema tinti (#18275a). Čisto crna sjena na
      plavkastoj plohi izgleda kao prljavština jer joj hue ne pripada nigdje na ekranu. */
-  --shadow-e1: 0 1px 2px rgb(14 26 43 / 0.06), 0 4px 12px -4px rgb(14 26 43 / 0.10);
-  --shadow-e2: 0 2px 4px rgb(14 26 43 / 0.06), 0 12px 28px -8px rgb(14 26 43 / 0.16);
+  --shadow-e1: 0 1px 2px rgb(24 39 90 / 0.06), 0 4px 12px -4px rgb(24 39 90 / 0.10);
+  --shadow-e2: 0 2px 4px rgb(24 39 90 / 0.06), 0 12px 28px -8px rgb(24 39 90 / 0.16);
 
   /* ---------- TINTE AUTORA (8 nijansi iz trake editora) ----------
      Autor bira TON, ne vrijednost — pa vrijednost mora biti stvar teme. Do 2026-08-31
@@ -330,47 +319,20 @@
    ═════════════════════════════════════════════════════════════════════ */
 
 
-/* ── KREDA I TABLA (tamno) — bivša ZADANA tema, do 2026-08-13.
-      Ne briše se: raspored, tipografija i tokeni su isti, pa je paleta samo popis
-      vrijednosti (§7.4) — držati je kao izbor ne košta ništa. Ostaje i kao zapis
-      da su DVIJE tamne palete zaredom pale tek kad su se vidjele na ekranu. */
-:root[data-theme="chalk"] {
-  --color-surface-0: #1e1f1c;  --color-surface-1: #292a26;  --color-surface-2: #35362f;
-  --color-line: #45463e;      --color-line-strong: #8a8878;
-  --color-ink-0: #f5f2e8;      --color-ink-1: #dcd8c9;      --color-ink-2: #a6a292;
-  --color-brand-400: #f7d47c;  --color-brand-500: #f2c14e;  --color-brand-600: #d3a233;
-  --color-brand-ink: #f2c14e;
-  --color-on-brand: #1e1f1c;
-  --color-mark: rgb(242 193 78 / 0.30);
-  --color-on-ok: #14161a;      --color-on-danger: #14161a;
-  --color-shadow: #000000;
-  --color-ok: #8fbf6b;         --color-ok-strong: #6da34d;
-  --color-warn: #e3a93c;       --color-warn-ink: #edbe63;
-  --color-danger: #e3705c;     --color-danger-ink: #ee8b78;
-  /* Tamne teme jedva se miču — ove su boje i pisane za tamnu podlogu; pomak je
-     0–5 točaka svjetloće, taman da i najsvjetlija ploha (surface-2) prođe ≥ 5.0. */
-  --color-ink-red: #f98484;      --color-ink-amber: #fbbf24;
-  --color-ink-green: #34d399;    --color-ink-cyan: #22d3ee;
-  --color-ink-blue: #67a9fa;     --color-ink-indigo: #97a0f9;
-  --color-ink-violet: #c58efc;   --color-ink-pink: #f580bd;
-  --shadow-e1: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-  --shadow-e2: 0 10px 15px -3px rgb(0 0 0 / 0.45), 0 4px 6px -4px rgb(0 0 0 / 0.35);
-}
-
 /* ── AKADEMSKO PLAVO (svijetlo) — ZADANA od 2026-08-13.
       Blok postoji iako su iste vrijednosti gore u `@theme static`: bez njega
       `data-theme="academic"` ne bi bio valjan izbor u biraču, nego samo „ništa
       postavljeno". Izbor mora biti izreciv, ne samo odsutnost drugih. */
 :root[data-theme="academic"] {
-  --color-surface-0: #f7f9fc;  --color-surface-1: #ffffff;  --color-surface-2: #edf1f7;
-  --color-line: #dde4ee;      --color-line-strong: #7d8a9c;
-  --color-ink-0: #0e1a2b;      --color-ink-1: #34455c;      --color-ink-2: #5b6879;
-  --color-brand-400: #6366f1;  --color-brand-500: #4f46e5;  --color-brand-600: #4338ca;
-  --color-brand-ink: #4338ca;
+  --color-surface-0: #eef1f8;  --color-surface-1: #ffffff;  --color-surface-2: #e6ebf5;
+  --color-line: #d5dbe9;      --color-line-strong: #737b8f;
+  --color-ink-0: #0b0d14;      --color-ink-1: #2f3444;      --color-ink-2: #545a6b;
+  --color-brand-400: #3b5fe6;  --color-brand-500: #2449d8;  --color-brand-600: #1b38ae;
+  --color-brand-ink: #1b38ae;
   --color-on-brand: #ffffff;
   --color-mark: #ffd24a;
   --color-on-ok: #ffffff;      --color-on-danger: #ffffff;
-  --color-shadow: #0e1a2b;
+  --color-shadow: #18275a;
   --color-ok: #10794a;         --color-ok-strong: #0b5e39;
   --color-warn: #8a5800;       --color-warn-ink: #7a4d00;
   --color-danger: #c0332b;     --color-danger-ink: #a32821;
@@ -378,64 +340,27 @@
   --color-ink-green: #197453;    --color-ink-cyan: #12707e;
   --color-ink-blue: #1b65bf;     --color-ink-indigo: #4554e4;
   --color-ink-violet: #8a33e2;   --color-ink-pink: #c11c72;
-  --shadow-e1: 0 1px 2px rgb(14 26 43 / 0.06), 0 4px 12px -4px rgb(14 26 43 / 0.10);
-  --shadow-e2: 0 2px 4px rgb(14 26 43 / 0.06), 0 12px 28px -8px rgb(14 26 43 / 0.16);
+  --shadow-e1: 0 1px 2px rgb(24 39 90 / 0.06), 0 4px 12px -4px rgb(24 39 90 / 0.10);
+  --shadow-e2: 0 2px 4px rgb(24 39 90 / 0.06), 0 12px 28px -8px rgb(24 39 90 / 0.16);
 }
 
-/* ── PONOĆ I MENTA (tamno) — prva odabrana paleta; ostaje kao izbor, nije zadana. */
-:root[data-theme="mint"] {
-  --color-surface-0: #0b1a1c;  --color-surface-1: #112629;  --color-surface-2: #193539;
-  --color-line: #1f4247;      --color-line-strong: #5c8e94;
-  --color-ink-0: #e9f3f2;      --color-ink-1: #c5d8d7;      --color-ink-2: #88a7a6;
-  --color-brand-400: #7adcc4;  --color-brand-500: #4fc9ab;  --color-brand-600: #2fa88c;
-  --color-brand-ink: #7adcc4;
-  --color-on-brand: #0b1a1c;
-  --color-mark: rgb(79 201 171 / 0.30);
-  --color-on-ok: #14161a;      --color-on-danger: #14161a;
-  --color-shadow: #030c0d;
-  --color-ok: #6bcb77;         --color-ok-strong: #46b36a;
-  --color-warn: #e2b53f;       --color-warn-ink: #efc762;
-  --color-danger: #e2725f;     --color-danger-ink: #e8836f;
-  --color-ink-red: #f87b7b;      --color-ink-amber: #fbbf24;
-  --color-ink-green: #34d399;    --color-ink-cyan: #22d3ee;
-  --color-ink-blue: #60a5fa;     --color-ink-indigo: #8f99f9;
-  --color-ink-violet: #c186fc;   --color-ink-pink: #f474b7;
-  --shadow-e1: 0 4px 6px -1px rgb(3 12 13 / 0.45), 0 2px 4px -2px rgb(3 12 13 / 0.35);
-  --shadow-e2: 0 10px 15px -3px rgb(3 12 13 / 0.5), 0 4px 6px -4px rgb(3 12 13 / 0.4);
-}
+/* ── UGLJEN (tamno) — TAMNO STAKLO (STAKLO 1, 24.12.): pozadina #07080d, tekst #f5f6fa,
+      prigušeno #a6acbd, akcent #8fa8ff iz nacrta „A · Staklo". Plohe su NEPROZIRNE (brane
+      kontrasta ne računaju nad rgba); `surface-1` je staklo nad pozadinom sliveno u jednu boju.
 
-/* ── UGLJEN (tamno) — TAMNA POLOVICA MAILA, 2026-09-04 (Leon: „u modu sa emailom mora
-      imati crnu pozadinu isto kao i email template").
-      Predlošci u `supabase/email-templates/` imaju `prefers-color-scheme: dark` blok, i
-      OVE su njegove vrijednosti, doslovno: pozadina #0f1115 · kartica #171a21 · crta
-      #262b36 · tekst #e6e8ee · prigušeno #9aa1b1. Ono što mail ne definira (surface-2,
-      line-strong, ink-1, semantika, tinte gradiva) uzeto je iz `mint`, jer je to dokazana
-      tamna paleta na gotovo istoj podlozi — a ova je podloga još tamnija, pa se svaki
-      omjer samo popravlja.
-
-      ⚠️ LJESTVICA INDIGA JE OBRNUTA u odnosu na `academic` — i to je cijela poanta.
-      Na crnom TEKST traži SVJETLIJI indigo: #4f46e5 daje 2.77 (pada i za plohu), mailov
-      #6366f1 daje 3.90 (ploha da, tekst ne), #818cf8 daje 5.84. Zato je nosivi 500 =
-      #818cf8, 400 (hover, svjetlije) = #a5b4fc, 600 (pritisak, tamnije) = #7075f4.
-      ⚠️ ZAŠTO 600 NIJE MAILOV #6366f1: živa brana je našla da se `brand-600` na ~8 mjesta
-      koristi kao ispuna U MIROVANJU (`.filter-btn` aktivan, `.check-btn`…), protiv
-      ugovora „600 = pritisak" — a #0f1115 na #6366f1 daje 4.23. U tri starije teme to
-      nije bolilo jer im je 600 uvijek bio visokokontrastan; ovo je prva tema sa
-      srednje-svijetlim 600. #7075f4 nosi tamni tekst na 4.98. Zloporaba 600 kao
-      ispune ide u F4 (BACKLOG §CRNA TEMA), ne popravlja se ovdje.
-      ⚠️ I TINTA NA ISPUNI SE OBRĆE: bijelo na #818cf8 je 2.98, a #0f1115 na njemu 6.33 —
-      pa je `--color-on-brand` ovdje TAMAN, kao u `chalk`. ADR-032 obrazac, ne iznimka.
-      Posljedica koju treba znati: gumb na stranici je svjetlija stepenica od gumba u
-      mailu (#6366f1 + bijelo = 4.47, što i sam mail promašuje za 0.03). Marka je HUE i
-      podloga, ne jedan heks — isto načelo kao u F1/1. */
+      ⚠️ LJESTVICA AKCENTA JE OBRNUTA u odnosu na `academic`: na tamnom tekst traži svjetliju
+      plavu, pa je 400 (hover) svjetliji, a 600 (pritisak) tamniji od 500. `brand-600` se na
+      nekoliko mjesta koristi kao ispuna u mirovanju, pa i on mora nositi tamni tekst (AA).
+      ⚠️ I TINTA NA ISPUNI SE OBRĆE: `--color-on-brand` je ovdje TAMAN (ADR-032).
+      Mailovi (`supabase/email-templates/`) još nose staru tamnu paletu. */
 :root[data-theme="carbon"] {
-  --color-surface-0: #0f1115;  --color-surface-1: #171a21;  --color-surface-2: #1f232c;
-  --color-line: #262b36;      --color-line-strong: #6b7280;
-  --color-ink-0: #e6e8ee;      --color-ink-1: #c3c8d4;      --color-ink-2: #9aa1b1;
-  --color-brand-400: #a5b4fc;  --color-brand-500: #818cf8;  --color-brand-600: #7075f4;
-  --color-brand-ink: #a5b4fc;
-  --color-on-brand: #0f1115;
-  --color-mark: rgb(99 102 241 / 0.30);
+  --color-surface-0: #07080d;  --color-surface-1: #12141b;  --color-surface-2: #1c1f2a;
+  --color-line: #262a37;      --color-line-strong: #6b7286;
+  --color-ink-0: #f5f6fa;      --color-ink-1: #cfd3de;      --color-ink-2: #a6acbd;
+  --color-brand-400: #b4c4ff;  --color-brand-500: #8fa8ff;  --color-brand-600: #7a93f0;
+  --color-brand-ink: #b4c4ff;
+  --color-on-brand: #07080d;
+  --color-mark: rgb(143 168 255 / 0.30);
   --color-on-ok: #14161a;      --color-on-danger: #14161a;
   --color-shadow: #000000;
   --color-ok: #6bcb77;         --color-ok-strong: #46b36a;

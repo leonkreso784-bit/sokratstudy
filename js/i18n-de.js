@@ -439,8 +439,6 @@
     'profile.appearanceDesc': '„Automatisch“ folgt deinem Gerät, genau wie unsere E-Mails. Wenn du angemeldet bist, gilt deine Auswahl für dein Konto; sonst bleibt sie auf diesem Gerät.',
     'profile.themeAuto': 'Automatisch',
     'profile.themeAcademic': 'Akademisches Blau',
-    'profile.themeChalk': 'Tafel',
-    'profile.themeMint': 'Mint',
     'profile.themeCarbon': 'Carbon',
     'profile.currentPassPlaceholder': 'Aktuelles Passwort',
     'profile.newPassPlaceholder': 'Neues Passwort (mind. 8 Zeichen)',

@@ -48,7 +48,7 @@ for (const ime of stranice) {
     tvrdi(!/\b(defer|async)\b/.test(tag), ime + ': boot.js je SINKRON (bez defer/async) — ' + tag.trim());
 
     // Atribut u markupu je i dalje zadana tema (za posjetitelja bez spremljene teme i za
-    // slučaj da JS ne prođe). Nije bug — ali NIJE ni rješenje za `chalk`/`mint`.
+    // slučaj da JS ne prođe). Nije bug — ali NIJE ni rješenje za tamnu temu.
     tvrdi(/<html[^>]+data-theme=/.test(html), ime + ': <html> ima zadani data-theme u markupu');
 }
 
@@ -74,8 +74,7 @@ const initBody = tema.slice(tema.indexOf('function initTheme'), tema.indexOf('fu
 tvrdi(initBody.length > 0 && !/setItem\(/.test(initBody), 'theme.js: initTheme() NE upisuje temu na učitavanju (samo briše)');
 
 // Popis tema smije postojati SAMO u boot.js. Tražimo doslovan niz imena tema u theme.js.
-const kopijaPopisa = /\[[^\]]*['"]chalk['"][^\]]*['"]mint['"][^\]]*\]/.test(tema)
-    || /\[[^\]]*['"]academic['"][^\]]*['"]chalk['"][^\]]*\]/.test(tema);
+const kopijaPopisa = /\[[^\]]*['"]academic['"][^\]]*['"]carbon['"][^\]]*\]/.test(tema);
 tvrdi(!kopijaPopisa, 'theme.js NEMA vlastitu kopiju popisa tema');
 tvrdi(/window\.__sokratPrimijeniTemu\(\)/.test(tema), 'theme.js primjenjuje temu kroz boot-funkciju');
 
