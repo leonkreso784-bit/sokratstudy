@@ -1,7 +1,8 @@
 /* eslint-disable no-console */
 // ===== MREŽA 3/1 — glas „korisno", Najbolje/Najnovije + pretraga, „Spremi na policu", javni profil =====
 // Grupe a–k: popis, glas, korisnost, spremi, slike, profil, ovlasti, brisanje, brane; l–q: izvor kopije,
-// `materijal_izvor`, kopija se ne objavljuje, video, tri argumenta popisa, nova verzija ne diže objavu.
+// `materijal_izvor`, kopija se ne objavljuje, video, tri argumenta popisa, nova verzija ne diže objavu;
+// r: priprema prije kopiranja (polica), brana po POKUŠAJU (20. prolazi, 21. staje), `post-img:` kao tekst.
 // Pokreni: `npm run test:mreza-m3`   (supabase/m3-korisnost.sql primijenjen, Edge `spremi-objavu` deployana)
 //
 // Sve ide pravim putem (PostgREST + Storage + Edge, pravi JWT). Pomoćnici su preslikani iz
@@ -186,12 +187,14 @@ async function edge(ime, tok, tijelo, sirovo) {
 const spremiEdge = (tok, objava, polica) => edge('spremi-objavu', tok, { objava, polica });
 
 /** Autor s `n` pravih slika, objavljen kroz Edge `objava-slike` + `objavi_materijal`. */
-async function objavaSaSlikama(oznaka, bajtoviPo = [PNG, PNG2]) {
+async function objavaSaSlikama(oznaka, bajtoviPo = [PNG, PNG2], kartice) {
   const k = await novi(oznaka);
   const node = await materijal(k, 'Slike ' + oznaka);
   const putevi = bajtoviPo.map(() => k.id + '/' + node + '/' + crypto.randomUUID() + '.png');
   for (let i = 0; i < putevi.length; i++) await upload(k, BUCKET, putevi[i], bajtoviPo[i]);
-  await upisi(k, node, slikaBlokovi(putevi));
+  const payload = slikaBlokovi(putevi);
+  if (kartice) payload.prva.flashcards = kartice;
+  await upisi(k, node, payload);
   const p = await edge('objava-slike', k.jwt, { akcija: 'pripremi', node });
   if (!uspjeh(p) || !p.json.kljuc) throw new Error('priprema: pripremi ' + opis(p));
   stanje.kljucevi.push(p.json.kljuc);
@@ -425,6 +428,7 @@ async function glavno() {
   await video();
   await triArgumenta(V1);
   await novaVerzija();
+  await pokusaji();
 
   // ================= g BEZ TUĐEG IDENTITETA =================
   nova('g bez user_id');
@@ -469,7 +473,8 @@ async function slikeSpremanje(S, polica) {
     const r = await edge('spremi-objavu', S.jwt, tijelo, sirovo);
     tvrdi(r.status === 400 && r.json && r.json.error === kod, 'Edge: ' + sto + ' → 400 ' + kod, opis(r));
   }
-  const vl = await spremiEdge(P.k.jwt, P.post, polica);
+  // autorova VLASTITA polica: tuđa bi stala već na provjeri police (priprema je prije autorstva)
+  const vl = await spremiEdge(P.k.jwt, P.post, await cvor(P.k, 'Autorova polica', 'folder'));
   tvrdi(vl.status === 400 && vl.json.error === 'spremi_vlastita', 'Edge: autor sprema svoju → 400 spremi_vlastita', opis(vl));
   const nm = await spremiEdge(S.jwt, so.NULA, polica);
   tvrdi(nm.status === 404 && nm.json.error === 'objava_nema', 'Edge: nepostojeća objava → 404 objava_nema', opis(nm));
@@ -478,7 +483,7 @@ async function slikeSpremanje(S, polica) {
   const tp = await spremiEdge(S.jwt, P.post, tudja);
   tvrdi(tp.status === 403 && tp.json.error === 'node_denied', 'Edge: tuđa polica → 403 node_denied', opis(tp));
   tvrdi(isDeepStrictEqual(await sveSlike(S.id), prijeDatoteka) && (await sveSlike(V.id)).length === 0,
-    'Edge poslije odbijene police ne ostavlja siročad (kopije obrisane)', JSON.stringify(await sveSlike(S.id)));
+    'Edge poslije odbijene police ne ostavlja ni jednu datoteku', JSON.stringify(await sveSlike(S.id)));
 
   const r1 = await spremiEdge(S.jwt, P.post, polica);
   tvrdi(r1.status === 200 && r1.json.nova === true && !!r1.json.node, 'Edge spremi → 200, nova:true', opis(r1));
@@ -589,10 +594,11 @@ async function ovlasti(admin, S, polica, post) {
   }
   const uloge = [['anon', so.ANON], ['prijavljeni', S.jwt]];
   if (admin) uloge.push(['admin', admin]); else preskoci('admin nad servisnom funkcijom', 'nema STAGING_TEST_ADMIN_*');
-  const kontrola = await svc('/rest/v1/rpc/mreza_spremi_pripremi', { method: 'POST', body: JSON.stringify({ p_user: S.id, p_post: post }) });
+  const priprema = { p_user: S.id, p_post: post, p_polica: polica, p_node: crypto.randomUUID() };
+  const kontrola = await svc('/rest/v1/rpc/mreza_spremi_pripremi', { method: 'POST', body: JSON.stringify(priprema) });
   tvrdi(uspjeh(kontrola) && kontrola.json.vec === null && kontrola.json.verzija === 1, 'kontrola: service_role zove mreza_spremi_pripremi', opis(kontrola));
   const POMOCNE = {
-    mreza_spremi_pripremi: { p_user: S.id, p_post: post }, _mreza_glasova: { p_post: post }, _mreza_moj_glas: { p_post: post, p_uid: S.id },
+    mreza_spremi_pripremi: priprema, _mreza_glasova: { p_post: post }, _mreza_moj_glas: { p_post: post, p_uid: S.id },
     _mreza_rang: { p_glasova: 1, p_objavljeno: unatrag(1) }, _mreza_post_slike: { p: {} }, _mreza_bez_videa: { j: {} }
   };
   for (const [ime, args] of Object.entries(POMOCNE)) {
@@ -895,6 +901,93 @@ async function novaVerzija() {
     const x = r.json.objave.find((o) => o.id === a);
     tvrdi(x.objavljeno === prijeA.objavljeno && x.verzija === 2 && Date.parse(x.izmijenjeno) > Date.parse(prijeA.izmijenjeno),
       "'" + poredak + "': A.objavljeno nepromijenjen, izmijenjeno novije", JSON.stringify(x));
+  }
+}
+
+// ================= r PRIPREMA PRIJE KOPIRANJA · BRANA PO POKUŠAJU · `post-img:` KAO TEKST =================
+const pokusajiRed = (k) => redci('/rest/v1/community_saves?user_id=eq.' + k.id + '&select=node_id,pokusaj');
+async function pokusaji() {
+  nova('r priprema i brana');
+  // `zdrava` ima obje javne slike; `pukla` je ostala bez DRUGE (maknuta servisnim ključem), pa Edge na njoj
+  // prođe pripremu, kopira prvu sliku i padne na drugoj: pravi pad POSLIJE pripreme.
+  const zdrava = await objavaSaSlikama('rz');
+  const pukla = await objavaSaSlikama('rp');
+  const dr = await svc('/storage/v1/object/' + OBJ, { method: 'DELETE', body: JSON.stringify({ prefixes: [pukla.kljuc + '/1.png'] }) });
+  const ostale = (await svcList(OBJ, pukla.kljuc)).map((x) => x.name);
+  tvrdi(uspjeh(dr) && isDeepStrictEqual(ostale, ['0.png']), 'priprema: objavi „pukla" nedostaje druga javna slika', opis(dr) + ' ' + JSON.stringify(ostale));
+
+  const L = await novi('rl', { nadimak: false }), V = await novi('rv', { nadimak: false });
+  const polica = await cvor(L, 'Polica R', 'folder');
+  const studij = await cvor(L, 'Materijal kao polica', 'study', polica);
+  const obrisana = await cvor(L, 'Obrisana polica', 'folder');
+  const del = await rpc(L.jwt, 'delete_node', { p_id: obrisana });
+  if (!uspjeh(del)) throw new Error('priprema: delete_node ' + opis(del));
+  const tudja = await cvor(V, 'Tuđa polica R', 'folder');
+  const datoteke = async () => [await sveSlike(L.id), await sveSlike(V.id)];
+  const nista = [[], []];
+
+  // (a) kriva polica staje PRIJE Storagea: na „pukloj" objavi bi svaki pokušaj kopiranja završio s 409
+  for (const [sto, cilj, status, kod] of [
+    ['nepostojeća polica', so.NULA, 403, 'node_denied'], ['tuđa polica', tudja, 403, 'node_denied'],
+    ['obrisana polica', obrisana, 403, 'node_deleted'], ['study-čvor kao polica', studij, 400, 'spremi_polica']
+  ]) {
+    for (const [koja, o] of [['zdrava', zdrava], ['pukla', pukla]]) {
+      const e = await spremiEdge(L.jwt, o.post, cilj);
+      tvrdi(e.status === status && !!e.json && e.json.error === kod, sto + ', objava ' + koja + ': Edge → ' + status + ' ' + kod, opis(e));
+    }
+    const pr = await svc('/rest/v1/rpc/mreza_spremi_pripremi', { method: 'POST',
+      body: JSON.stringify({ p_user: L.id, p_post: zdrava.post, p_polica: cilj, p_node: crypto.randomUUID() }) });
+    tvrdi(!uspjeh(pr) && !!pr.json && String(pr.json.message).startsWith(kod), sto + ': priprema (servisni ključ) odbija i ne vraća popis slika', opis(pr));
+    tvrdi(isDeepStrictEqual(await datoteke(), nista), sto + ': nijedna datoteka ni kod spremača ni kod vlasnika tuđe police', JSON.stringify(await datoteke()));
+  }
+  tvrdi((await pokusajiRed(L)).length === 0, 'odbijena polica ne upisuje pokušaj (ne troši branu)', JSON.stringify(await pokusajiRed(L)));
+  tvrdi((await djeca(polica)).length === 1, 'na polici nije ništa nastalo', 'djece ≠ 1');
+
+  // (b) pad POSLIJE pripreme: red pokušaja ostaje (node_id null) i troši branu
+  const prvi = await spremiEdge(L.jwt, pukla.post, polica);
+  tvrdi(prvi.status === 409 && !!prvi.json && prvi.json.error === 'spremi_promijenjena', 'kontrola: dobra polica na „pukloj" objavi pada tek na kopiranju (409)', opis(prvi));
+  const red1 = await pokusajiRed(L);
+  tvrdi(red1.length === 1 && red1[0].node_id === null && !!red1[0].pokusaj, 'neuspjeli pokušaj upisan: node_id NULL, pokusaj = čvor', JSON.stringify(red1));
+  tvrdi((await sveSlike(L.id)).length === 0, 'već kopirana prva slika obrisana poslije pada', JSON.stringify(await sveSlike(L.id)));
+  const NEUSPJEHA = 19;
+  const ishodi = [prvi.status];
+  for (let i = 1; i < NEUSPJEHA; i++) ishodi.push((await spremiEdge(L.jwt, pukla.post, polica)).status);
+  const red19 = await pokusajiRed(L);
+  tvrdi(ishodi.length === 19 && ishodi.every((x) => x === 409) && red19.length === 19 && red19.every((x) => x.node_id === null)
+    && new Set(red19.map((x) => x.pokusaj)).size === 19, '19 neuspjelih pokušaja kroz Edge = 19 redova, svaki svoj', JSON.stringify(ishodi) + ' redova ' + red19.length);
+
+  // 20. legitimno spremanje: vlastiti pokušaj se ne broji
+  const dvadeseti = await spremiEdge(L.jwt, zdrava.post, polica);
+  tvrdi(dvadeseti.status === 200 && !!dvadeseti.json && dvadeseti.json.nova === true, '20. spremanje (19 neuspjelih prije) kroz Edge PROLAZI', opis(dvadeseti));
+  const red20 = await pokusajiRed(L);
+  tvrdi(red20.length === 20 && red20.filter((x) => x.node_id !== null).length === 1
+    && !!dvadeseti.json && red20.some((x) => x.node_id === dvadeseti.json.node && x.pokusaj === dvadeseti.json.node),
+  'uspjeh popuni vlastiti pokušaj (20 redova, ne 21)', 'redova ' + red20.length);
+  const slikeL = await sveSlike(L.id);
+  tvrdi(slikeL.length === 2, 'kopija 20. spremanja ima svoje 2 slike', JSON.stringify(slikeL));
+
+  // 21. → limit, i to PRIJE kopiranja
+  const d2 = dvadeseti.json && dvadeseti.json.node ? await rpc(L.jwt, 'delete_node', { p_id: dvadeseti.json.node }) : null;
+  tvrdi(!!d2 && uspjeh(d2), 'priprema: kopija obrisana da 21. poziv ne vrati postojeću', d2 ? opis(d2) : 'nema kopije');
+  for (const [koja, o] of [['zdrava', zdrava], ['pukla', pukla]]) {
+    const e = await spremiEdge(L.jwt, o.post, polica);
+    tvrdi(e.status === 429 && !!e.json && e.json.error === 'spremi_limit', '21. pokušaj, objava ' + koja + ' → 429 spremi_limit', opis(e));
+  }
+  tvrdi((await pokusajiRed(L)).length === 20 && isDeepStrictEqual(await sveSlike(L.id), slikeL), 'preko granice: ni novog reda ni nove datoteke', 'promijenjeno');
+
+  // (c) tekst koji počinje s `post-img:` a nije puni oblik slike nije slika
+  const tekstovi = ['post-img: ovo je samo tekst', 'post-img:abc/1.png', 'post-img:' + crypto.randomUUID() + '/1.txt'];
+  const kartice = tekstovi.map((t, i) => ({ id: 'k' + i, question: 'Pojam ' + i, answer: t }));
+  const txt = await objavaSaSlikama('rt', [PNG], kartice);
+  const C = await novi('rc', { nadimak: false });
+  const cp = await cvor(C, 'Polica C', 'folder');
+  const c = await spremiEdge(C.jwt, txt.post, cp);
+  if (tvrdi(c.status === 200 && !!c.json && c.json.nova === true, 'objava s tekstom `post-img:…` sprema se kroz Edge (nova:true)', opis(c))) {
+    const pl = await sadrzaj(c.json.node);
+    tvrdi(isDeepStrictEqual(pl.prva.flashcards, kartice), 'tekst kartica u kopiji netaknut', JSON.stringify(pl.prva.flashcards));
+    const src = pl.prva.learn.blocks.filter((b) => b.type === 'image').map((b) => b.src);
+    tvrdi(src.length === 1 && src[0].startsWith('node-img:' + C.id + '/' + c.json.node + '/') && (await sveSlike(C.id)).length === 1,
+      'prava slika iste objave kopirana je (jedna datoteka)', JSON.stringify(src));
   }
 }
 

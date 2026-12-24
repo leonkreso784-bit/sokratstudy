@@ -294,7 +294,7 @@ const SERVISNI_RPC = {
   mreza_slike_pripremi: [{ p_user: NULA, p_node: NULA, p_kljuc: NULA }, /node_denied/],
   mreza_slike_smece: [{}, /^200 \[/],
   mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
-  mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA }, /objava_nema/],
+  mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA, p_polica: NULA, p_node: NULA }, /node_denied/],
   ai_lijevak_pristanci: [{}, /^200 \{/]   // `m1-ai-lijevak.sql`: brojevi iz sheme `auth`, samo service_role
 };
 
@@ -995,7 +995,7 @@ async function provjeriCitanjeTablica(inv, token, obicniToken) {
   };
   const soAi = await spremiNaPolicu(oauth.token);
   const soObican = await spremiNaPolicu(korisnikJwt);
-  zabrana('spremi-objavu odbija AI-token', /^403 .*ai_token_forbidden/.test(soAi), /^404 .*objava_nema/.test(soObican),
+  zabrana('spremi-objavu odbija AI-token', /^403 .*ai_token_forbidden/.test(soAi), /^403 .*node_denied/.test(soObican),
     'AI ' + jedanRed(soAi, 60) + ' · običan ' + jedanRed(soObican, 60));
 
   console.log('\n— brisanje računa (zadnje: briše jednokratnog korisnika) —');
