@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🎨 WIDGETI 5 › dva popravka (grana `feat/izgled-widgeti`)** — na niskom telefonu javni profil ima manji avatar i zbijeniji
+  vrh, pa je prva kontrola opet iznad donje trake. Slika materijala se prije prijenosa smanji na uređaju (dulja stranica do
+  1600 px, JPEG ili WebP), pa fotografija s kamere do 25 MB prolazi; GIF i male slike idu netaknuti.
+
 - **🎨 WIDGETI 4 › slika materijala (grana `feat/izgled-widgeti`; `supabase/w2-naslovnica.sql` je samo na STAGINGU i mora na produkciju PRIJE klijenta)** —
   „⋯ › Slika" na polici: fotografija s kamere ili iz galerije (PNG, JPG, WEBP, GIF do 5 MB), pločica je prikazuje umjesto boje; micanje vraća boju.
   Objavljeni materijal nosi naslovnicu u popisu predmeta, na otvorenoj objavi, Početnoj i javnom profilu. Objava se uz `objava_slike` sama ponovi jednom.

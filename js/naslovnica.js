@@ -2,8 +2,9 @@
 //
 // Prozor iz „⋯ › Slika" na polici. Stiže lijeno (paket `naslovnica`). Ugovor baze: `supabase/w2-naslovnica.sql`
 // — datoteka u PRIVATNOM `node-images` pod `<uid>/<čvor>/<ime>.<ext>`, a `nodes.cover_path` postavlja
-// ISKLJUČIVO RPC `postavi_naslovnicu`. Ograničenja su ista kao kod slika gradiva (`block-editor-media.js`;
-// da se ne raziđu čuva `tests/unit/naslovnica.test.js`), a bucket ih nameće i sam.
+// ISKLJUČIVO RPC `postavi_naslovnicu`. Granica PRIJENOSA i vrste su iste kao kod slika gradiva
+// (`block-editor-media.js`; da se ne raziđu čuva `tests/unit/naslovnica.test.js`), a bucket ih nameće i sam.
+// Granica IZVORNE datoteke je veća jer se fotografija prije prijenosa smanjuje na uređaju (urednik to ne radi).
 //
 // ⚠️ Ime materijala ide ISKLJUČIVO kroz `textContent`. Pregled prije spremanja je `data:` adresa jer CSP
 //    ne dopušta `blob:`.
@@ -11,7 +12,11 @@
 (function () {
   'use strict';
 
-  var NAJVISE_BAJTOVA = 5 * 1024 * 1024;
+  var NAJVISE_BAJTOVA = 5 * 1024 * 1024;       // prijenos (= bucket file_size_limit)
+  var NAJVISE_IZVORNIH = 25 * 1024 * 1024;     // datoteka s uređaja; veća se ne čita
+  var NAJVECA_STRANICA = 1600;                 // px, dulja stranica poslije smanjivanja
+  var PRAG_DIRANJA = 1024 * 1024;              // do ove veličine (i ≤ 1600 px) ide netaknuta
+  var KVALITETA = 0.82;
   var VRSTE = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 
   var t = function (k) { return typeof window.t === 'function' ? window.t('materials.cover.' + k) : k; };
@@ -30,11 +35,84 @@
   function klijent() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getClient) ? SokratAuth.getClient() : null; }
   function korisnik() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getUser) ? SokratAuth.getUser() : null; }
 
-  /** `null` ako datoteka smije na prijenos, inače ključ poruke. */
+  /** Datoteka s uređaja: `null` ako se smije čitati, inače ključ poruke. HEIC i sl. prolaze — dekoder odlučuje. */
   function provjeri(file) {
-    if (!file || !Object.prototype.hasOwnProperty.call(VRSTE, file.type)) return 'errType';
-    if (file.size > NAJVISE_BAJTOVA) return 'errSize';
+    var vrsta = file ? String(file.type || '') : '';
+    var slika = vrsta ? vrsta.indexOf('image/') === 0 && vrsta !== 'image/svg+xml' : /\.hei[cf]$/i.test(String(file && file.name));
+    if (!slika) return 'errType';
+    if (file.size > NAJVISE_IZVORNIH) return 'errSizeSource';
     return null;
+  }
+
+  /** Ono što stvarno ide na poslužitelj. */
+  function provjeriPrijenos(blob) {
+    if (!blob || !Object.prototype.hasOwnProperty.call(VRSTE, blob.type)) return 'errType';
+    if (blob.size > NAJVISE_BAJTOVA) return 'errSize';
+    return null;
+  }
+
+  function mjere(w, h) {
+    var k = Math.min(1, NAJVECA_STRANICA / Math.max(w, h));
+    return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+  }
+
+  function uDataUrl(blob) {
+    return new Promise(function (ok, ne) {
+      var citac = new FileReader();
+      citac.onload = function () { ok(String(citac.result)); };
+      citac.onerror = ne;
+      citac.readAsDataURL(blob);
+    });
+  }
+
+  /** `<img>` + `data:` (CSP ne dopušta `blob:`); preglednik EXIF orijentaciju primijeni sam. */
+  function dekodirajImg(file) {
+    return uDataUrl(file).then(function (url) {
+      var img = new Image();
+      img.src = url;
+      return img.decode().then(function () {
+        return { slika: img, w: img.naturalWidth, h: img.naturalHeight };
+      });
+    });
+  }
+
+  function dekodiraj(file) {
+    if (typeof createImageBitmap !== 'function') return dekodirajImg(file);
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (b) {
+      return { slika: b, w: b.width, h: b.height };
+    }, function () { return dekodirajImg(file); });
+  }
+
+  function izPlatna(platno, vrsta) {
+    return new Promise(function (ok) { platno.toBlob(ok, vrsta, KVALITETA); });
+  }
+
+  /**
+   * Priprema za prijenos: GIF (animacija) i mala slika prolaze netaknuti, ostalo se crta na ≤ 1600 px i
+   * sprema kao JPEG, ili WebP kad ga preglednik zna i manji je. Odbija se s ključem poruke.
+   */
+  function smanji(file) {
+    if (file.type === 'image/gif') return Promise.resolve(file);
+    var poznata = Object.prototype.hasOwnProperty.call(VRSTE, file.type);
+    return dekodiraj(file).then(function (d) {
+      if (!d.w || !d.h) throw new Error('prazna');
+      var m = mjere(d.w, d.h), cijela = m.w === d.w && m.h === d.h;
+      if (poznata && cijela && file.size <= PRAG_DIRANJA) return file;
+      var platno = document.createElement('canvas');
+      platno.width = m.w;
+      platno.height = m.h;
+      var x = platno.getContext('2d');
+      x.fillStyle = 'white';            // prozirnost bi u JPEG-u postala crna
+      x.fillRect(0, 0, m.w, m.h);
+      x.drawImage(d.slika, 0, 0, m.w, m.h);
+      if (d.slika.close) d.slika.close();
+      return Promise.all([izPlatna(platno, 'image/jpeg'), izPlatna(platno, 'image/webp')]).then(function (r) {
+        var jpg = r[0], webp = r[1];    // bez WebP kodera `toBlob` vrati PNG
+        var izlaz = webp && webp.type === 'image/webp' && (!jpg || webp.size < jpg.size) ? webp : jpg;
+        if (!izlaz) throw new Error('koder');
+        return poznata && cijela && izlaz.size >= file.size ? file : izlaz;
+      });
+    }).catch(function () { throw { poruka: poznata ? 'errRead' : 'errDecode' }; });
   }
 
   function obrisi(put) {
@@ -187,18 +265,26 @@
     function neCitljiva() { ponisti(); javi(t('errRead'), true); }
     function odaberi(file) {
       if (uTijeku) return;
+      ponisti();
       var kljuc = provjeri(file);
-      if (kljuc) { ponisti(); javi(t(kljuc), true); return; }
-      var citac = new FileReader();
-      citac.onload = function () {
-        odabrana = file;
-        spremi.hidden = false;
-        javi('');
-        pokazi(String(citac.result), neCitljiva);
-        spremi.focus();
-      };
-      citac.onerror = neCitljiva;
-      citac.readAsDataURL(file);
+      if (kljuc) { javi(t(kljuc), true); return; }
+      zauzmi(true);
+      javi(t('prepare'));
+      smanji(file).then(function (blob) {
+        var k2 = provjeriPrijenos(blob);
+        if (k2) throw { poruka: k2 };
+        return uDataUrl(blob).then(function (url) {
+          zauzmi(false);
+          odabrana = blob;
+          spremi.hidden = false;
+          javi('');
+          pokazi(url, neCitljiva);
+          spremi.focus();
+        });
+      }).catch(function (e) {
+        zauzmi(false);
+        javi(t((e && e.poruka) || 'errRead'), true);
+      });
     }
 
     /** Uspjeh: polica se osvježi, stara datoteka ide ako je nitko ne drži, prozor se zatvara. */
@@ -233,5 +319,6 @@
     m.open();
   }
 
-  window.SokratNaslovnica = { otvori: otvori, _: { provjeri: provjeri, NAJVISE_BAJTOVA: NAJVISE_BAJTOVA, VRSTE: VRSTE } };
+  window.SokratNaslovnica = { otvori: otvori, _: { provjeri: provjeri, provjeriPrijenos: provjeriPrijenos, mjere: mjere,
+    NAJVISE_BAJTOVA: NAJVISE_BAJTOVA, NAJVISE_IZVORNIH: NAJVISE_IZVORNIH, VRSTE: VRSTE } };
 })();

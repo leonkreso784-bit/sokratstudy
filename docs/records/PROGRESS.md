@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — WIDGETI 5: javni profil na 320×568 i smanjivanje slike
+
+Lokalno na `feat/izgled-widgeti`.
+
+- **Uzrok pada** (`mreza-telefon` 320×568): avatar 96 px i razmaci stavili su „Promijeni vidljivost" na y≈532–580, a donja traka počinje na 472.
+  Novi blok `max-height: 700px` i `max-width: 600px` u `css/mreza.css` (avatar 48 px, zbijeniji vrh) → gumb na 408–456. Mjera i osnovica netaknute.
+- **Slika:** granica prijenosa ostaje 5 MB (= bucket i urednik), izvorna datoteka do 25 MB (samo naslovnica). Smanjivanje je u `js/naslovnica.js`;
+  urednik gradiva ga nema.
+- **Nije provjereno:** WebKit/pravi iPhone (WebKit nije instaliran), pravi HEIC, pravi prijenos na STAGING. Mala slika koja se ne dira zadržava EXIF
+  (uključivo lokaciju ako je ima), kao i dosad.
+
 ## 2026-12-24 — WIDGETI 4: slika (naslovnica) materijala
 
 Lokalno na `feat/izgled-widgeti`. Novo: `js/naslovnica.js` (paket `naslovnica`, stiže tek na „⋯ › Slika"), `tests/naslovnica.spec.js`, `tests/unit/naslovnica.test.js`.

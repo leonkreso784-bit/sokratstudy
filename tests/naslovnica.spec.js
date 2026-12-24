@@ -192,13 +192,91 @@ test('prevelika i kriva datoteka odbijene prije prijenosa', async ({ page }) => 
   const status = modal(page).locator('[role="status"]');
   await datoteka(page, 'a.svg', 'image/svg+xml', Buffer.from('<svg/>'));
   await expect(status).toHaveText('Dopušteni formati: PNG, JPG, WEBP, GIF.');
-  await datoteka(page, 'b.png', 'image/png', Buffer.alloc(5 * 1024 * 1024 + 1));
+  await datoteka(page, 'b.png', 'image/png', Buffer.alloc(25 * 1024 * 1024 + 1));
+  await expect(status).toHaveText('Datoteka je prevelika (max 25 MB).');
+  await datoteka(page, 'b.gif', 'image/gif', Buffer.alloc(5 * 1024 * 1024 + 1));   // GIF se ne smanjuje
   await expect(status).toHaveText('Slika je prevelika (max 5 MB).');
+  await datoteka(page, 'd.heic', 'image/heic', Buffer.from('nije slika'));
+  await expect(status).toHaveText('Ovaj preglednik ne može otvoriti tu vrstu slike. Odaberi JPG ili PNG.');
   await datoteka(page, 'c.png', 'image/png', Buffer.from('nije slika'));
   await expect(status).toHaveText('Datoteka se ne može pročitati kao slika.');
   await expect(modal(page).locator('[data-naslovnica="spremi"]')).toBeHidden();
   expect(s.upload).toEqual([]);
   expect(s.rpc).toEqual([]);
+});
+
+// ── smanjivanje prije prijenosa ─────────────────────────────────────────────────────────────────
+/** Šumovit JPEG iz canvasa (šum se ne da stisnuti, pa je datoteka velika kao prava fotografija). */
+async function fotografija(page, w, h) {
+  const b64 = await page.evaluate(([w, h]) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d'), p = x.createImageData(w, h);
+    for (let i = 0; i < p.data.length; i++) p.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
+    x.putImageData(p, 0, 0);
+    return c.toDataURL('image/jpeg', 0.95).split(',')[1];
+  }, [w, h]);
+  return Buffer.from(b64, 'base64');
+}
+/** Datoteka izvučena iz tijela zahtjeva koji je STIGAO na Storage (multipart ili goli bajtovi). */
+function datotekaIzZahtjeva(tijelo, vrsta) {
+  const granica = /boundary=(.+)$/.exec(vrsta || '');
+  if (!granica) return { tip: vrsta, bajtovi: tijelo };
+  const kraj = Buffer.from('\r\n--' + granica[1]);
+  for (let od = 0; ;) {
+    const glava = tijelo.indexOf('\r\n\r\n', od);
+    if (glava < 0) return null;
+    const tip = /Content-Type: (image\/[a-z]+)/i.exec(tijelo.subarray(od, glava).toString('latin1'));
+    const k = tijelo.indexOf(kraj, glava + 4);
+    if (tip) return { tip: tip[1], bajtovi: tijelo.subarray(glava + 4, k) };
+    od = k + kraj.length;
+  }
+}
+async function prenesi(page, ime, mimeType, buffer) {
+  await otvoriIzbor(page);
+  await datoteka(page, ime, mimeType, buffer);
+  const zahtjev = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/storage/v1/object/node-images/'));
+  await modal(page).locator('[data-naslovnica="spremi"]').click();
+  const r = await zahtjev;
+  await expect(modal(page)).toHaveCount(0);
+  const d = datotekaIzZahtjeva(r.postDataBuffer(), await r.headerValue('content-type'));
+  d.put = r.url();
+  Object.assign(d, await page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = b64;
+    await img.decode();
+    return { w: img.naturalWidth, h: img.naturalHeight };
+  }, 'data:' + d.tip + ';base64,' + d.bajtovi.toString('base64')));
+  return d;
+}
+
+test('velika fotografija se prije prijenosa smanji na ≤ 1600 px i ≤ 5 MB', async ({ page }) => {
+  const s = await polica(page);
+  const velika = await fotografija(page, 4000, 3000);
+  expect(velika.length).toBeGreaterThan(5 * 1024 * 1024);
+  const d = await prenesi(page, 'IMG_0001.jpg', 'image/jpeg', velika);
+  console.log('izvor ' + velika.length + ' B 4000x3000 -> ' + d.tip + ' ' + d.bajtovi.length + ' B ' + d.w + 'x' + d.h);
+  expect([d.w, d.h]).toEqual([1600, 1200]);
+  expect(d.bajtovi.length).toBeLessThanOrEqual(5 * 1024 * 1024);
+  expect(['image/jpeg', 'image/webp']).toContain(d.tip);
+  expect(s.upload[0]).toMatch(new RegExp('/[0-9A-Za-z-]{1,64}\\.' + (d.tip === 'image/webp' ? 'webp' : 'jpg') + '$'));
+  expect(s.errors).toEqual([]);
+});
+
+test('EXIF orijentacija se poštuje: položen zapis uspravne fotografije izlazi uspravan', async ({ page }) => {
+  await polica(page);
+  const jpg = await fotografija(page, 2000, 1000);
+  // APP1 s jednim unosom: Orientation = 6 (zakreni 90°).
+  const exif = Buffer.from('ffe1002245786966000049492a00080000000100120103000100000006000000' + '00000000', 'hex');
+  const d = await prenesi(page, 'u.jpg', 'image/jpeg', Buffer.concat([jpg.subarray(0, 2), exif, jpg.subarray(2)]));
+  expect([d.w, d.h]).toEqual([800, 1600]);
+});
+
+test('mala slika ide netaknuta', async ({ page }) => {
+  await polica(page);
+  const d = await prenesi(page, 'a.png', 'image/png', SLIKA);
+  expect(d.tip).toBe('image/png');
+  expect(Buffer.compare(d.bajtovi, SLIKA)).toBe(0);
 });
 
 test('telefon 320: prozor bez vodoravnog skrola, mete ≥ 44 px', async ({ page }) => {

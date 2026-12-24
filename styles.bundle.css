@@ -12738,6 +12738,33 @@ a.mreza-izvor {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-height: 700px) and (max-width: 600px) {
+  .korisnik-page .mreza-glava {
+    padding-block: 0.25rem 0;
+  }
+  .korisnik-page .mreza-glava .av {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 0;
+    font-size: 1.25rem;
+  }
+  .korisnik-page .profile-content {
+    padding-top: 0.5rem;
+  }
+  .korisnik-page .mreza-profil-opis {
+    margin-top: 0;
+  }
+  .korisnik-page .mreza-profil-zbroj {
+    padding: 6px;
+    margin-block: 8px;
+  }
+  .korisnik-page .mreza-profil-moj {
+    padding-block: 0.5rem;
+  }
+  .korisnik-page .mreza-profil-moj .profile-meta {
+    margin-bottom: 0.25rem;
+  }
+}
 @media (max-height: 500px) {
   .korisnik-page .mreza-glava .av {
     display: none;
