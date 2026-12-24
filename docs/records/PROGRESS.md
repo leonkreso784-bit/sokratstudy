@@ -5,9 +5,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M3: testovi za oba nalaza recenzije
+
+`99b1571a` na `feat/mreza-m3`. Dopunjuje raniji zapis o M3, prema kojem testova još nije bilo.
+
+- **Mjeri se** (pročitano iz koda testa): kriva polica u četiri oblika staje prije kopiranja i ne ostavlja nijednu datoteku · neuspjelo spremanje troši dnevnu granicu, pa poslije 19 neuspjelih 20. prolazi, a 21. staje prije kopiranja · tekst koji počinje s `post-img:` ostaje netaknut, a objava se da spremiti.
+- **Brojke:** `test:mreza-m3` 318/318, `mcp:brava` 103/0. To je obavijest sesije M3; orkestrator zapisnik još nije pročitao i potvrđuje ih pri spajanju.
+
 ## 2026-12-24 — MREŽA M3: napisan ispravak za `terms.html` i `privacy.html`
 
-Leon je zatražio ispravak. Tekst je na oba jezika, složen prema `supabase/m3-korisnost.sql` i sučelju na `99b1571a`, i predan orkestratoru kao zakrpa. Još nije primijenjen ni pravno pregledan.
+Leon je zatražio ispravak. Tekst je na oba jezika, složen prema `supabase/m3-korisnost.sql` i sučelju na `99b1571a`, i predan orkestratoru kao zakrpa. Orkestrator ga primjenjuje odmah poslije spajanja M3; pravno nije pregledan.
 
 - **`terms.html` §5:** spremljene kopije ostaju kod drugih i poslije povlačenja, uklanjanja ili brisanja računa, bez nadimka autora.
 - **`privacy.html` §2 i §8a:** javni profil je isključen dok ga vlasnik ne uključi i što tada pokazuje; oznake „korisno" i zapisi o spremanju; što ostaje poslije povlačenja i brisanja računa.
