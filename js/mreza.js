@@ -177,6 +177,26 @@
     });
   }
 
+  // ── šav za proširenja (`SokratMreza.prosiri`) ───────────────────────────────────────────────
+  // Zovu se pri SVAKOM crtanju, redom prijave:
+  //   'popis-glava' fn(main, pogled)       prije popisa, praznog stanja, greške i učitavanja
+  //   'redak'       fn(a, objava, pogled)  složen redak popisa, još NIJE u dokumentu
+  //   'objava'      fn(main, objava, pogled)  samo živa objava, iznad „Prijavi" i admin-radnji
+  // ⚠️ `fn` ne smije SINKRONO zvati `osvjezi` (beskonačno crtanje); dohvaćeno se pamti, pa se tek onda zove.
+  var prosirenja = { 'popis-glava': [], redak: [], objava: [] };
+  function prosiri(mjesto, fn) {
+    if (!Object.prototype.hasOwnProperty.call(prosirenja, mjesto)) throw new TypeError('prosiri: nepoznato mjesto ' + mjesto);
+    if (typeof fn !== 'function') throw new TypeError('prosiri: fn nije funkcija');
+    if (prosirenja[mjesto].indexOf(fn) !== -1) return;
+    prosirenja[mjesto].push(fn);
+    if (pogled) crtaj();   // paketi stižu i kad je ekran već nacrtan
+  }
+  function pozovi(mjesto, a, b, c) {
+    prosirenja[mjesto].forEach(function (fn) {
+      try { fn(a, b, c); } catch (e) { console.warn('[mreza] prosirenje', mjesto, e); }
+    });
+  }
+
   // ── crtanje ────────────────────────────────────────────────────────────────────────────────
   function glava(naslov, ispod) {
     var h = el('header', 'profile-header mreza-glava');
@@ -227,6 +247,7 @@
   }
 
   function crtajPopis(main, v) {
+    pozovi('popis-glava', main, v);
     if (v.greska && !v.stavke.length) { main.appendChild(porukaGreske(v.greska, function () { ucitajStranicu(v); })); return; }
     if (v.ucitava && !v.stavke.length) { main.appendChild(ucitavanje()); return; }
     if (!v.stavke.length) {
@@ -236,9 +257,11 @@
     }
     var popis = el('div', 'mreza-popis');
     v.stavke.forEach(function (o) {
-      popis.appendChild(redak(routeFor('zajednica', { predmet: v.predmet, objava: o.id }), 'fa-file-lines', o.naslov,
+      var a = redak(routeFor('zajednica', { predmet: v.predmet, objava: o.id }), 'fa-file-lines', o.naslov,
         [potpis(o), brojkeTekst(o.brojke)],
-        function () { navigateTo('zajednica', { predmet: v.predmet, objava: o.id }); }));
+        function () { navigateTo('zajednica', { predmet: v.predmet, objava: o.id }); });
+      pozovi('redak', a, o, v);
+      popis.appendChild(a);
     });
     main.appendChild(popis);
     if (v.greska) {
@@ -280,6 +303,7 @@
     var brojke = brojkeTekst(o.brojke);
     if (brojke) main.appendChild(el('p', 'mreza-tekst mreza-brojke', brojke));
     if (o.opis) main.appendChild(el('p', 'mreza-tekst mreza-opis', o.opis));
+    pozovi('objava', main, o, v);
     if (!o.moja) {
       var w = el('div', 'mreza-gumbi');
       w.appendChild(gumb('secondary mreza-prijavi', t('mreza.prijava.button'), function () {
@@ -318,11 +342,11 @@
     if (v.tip === 'objava' && o) root.appendChild(glava(o.naslov, potpis(o)));
     else if (v.sub) root.appendChild(glava(v.sub.name, t('mreza.kicker')));
     else root.appendChild(glava(t('mreza.title'), v.tip === 'sve' ? t('mreza.pick') : null));
+    root.appendChild(main);   // prije punjenja: proširenja dobivaju `main` koji je već u dokumentu
     if (v.tip === 'popis') crtajPopis(main, v);
     else if (v.tip === 'sve') crtajSve(main);
     else if (v.tip === 'objava') crtajObjavu(main, v);
     else main.appendChild(porukaGreske(v.greska));
-    root.appendChild(main);
   }
 
   // ── tok ────────────────────────────────────────────────────────────────────────────────────
@@ -415,6 +439,10 @@
     ensureRegistered: ensureRegistered,
     sadrzaj: sadrzaj,
     slikaUrl: slikaUrl,
+    prosiri: prosiri,
+    osvjezi: crtaj,
+    rpc: rpc,
+    alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske },
     _: { pripremiSlike: pripremiSlike, brojkeTekst: brojkeTekst, nacini: nacini, vrstaGreske: vrstaGreske, UUID: UUID }
   };
 })();
