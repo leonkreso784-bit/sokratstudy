@@ -107,7 +107,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   | 4/7 | pet sitnih nalaza recenzije (tri u sučelju, dva u testovima) | gotovo na grani, uz podmetnutu bazu |
   | 4/8 | završni STAGING prolaz: `cilj_ziv` u testu baze, izmijenjen STAGING spec, promjena računa | na STAGINGU zeleno (`4548cecd`); **ostali testovi na vrhu grane u tijeku** |
 
-  **Objava na ekranu prati promjenu računa** na `feat/mreza-m2-sve` (`e80ad8f5`) i u M4; **u M3 još nije spojeno**.
+  **Objava na ekranu prati promjenu računa** na `feat/mreza-m2-sve` (`e80ad8f5`) i u M4; **u M3 još nije spojeno**. Red prijava i brojanje otvaranja (`c05cccaa`, `5cb62349`) nisu ni u M4.
   **Uvjet spajanja M3:** promjena računa prazni i zapamćenu pretragu i poredak (`izbori`), uz test.
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.

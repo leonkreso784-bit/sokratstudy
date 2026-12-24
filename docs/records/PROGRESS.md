@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M2: red prijava poslije odjave i dvostruko brojanje (na `feat/mreza-m2-sve`)
+
+`c05cccaa` · `5cb62349` + bump `1d004f84`. Oba kvara su **izmjerena prije popravka**, uz podmetnutu bazu; brojke su iz izvještaja. U M4 i M3 još nije spojeno.
+
+- **Red prijava administratora:** poslije odjave u drugoj kartici, ili prijave nekoga tko nije administrator, prijava i napomena prijavitelja ostajale su na ekranu. Otvorena potvrda uklanjanja poslala je `admin_rijesi_prijave` **pod drugim računom** (o ovlasti i dalje odlučuje baza). Sada se red odmah prazni, otvorena potvrda zatvara, a red se ponovno puni tek kad baza potvrdi administratora. Test: `tests/mreza-admin-racun.spec.js`.
+- **Dvostruko brojanje:** prijavljenom je izravan dolazak na poveznicu slao dva dohvata i dva događaja `mreza_objava` (ili `mreza_zajednica`), gostu po jedan. **Kvar je uveo popravak `e80ad8f5` istog dana**, pa na produkciji nije bio. Obnova spremljene sesije prvo javi `SIGNED_IN`, a tek onda `INITIAL_SESSION`, pa izgleda kao prijava.
+  Sada se prijelaz s gosta na korisnika zanemaruje dok `getSession()` ne potvrdi da je obnova gotova, a događaj se šalje samo za pogled koji je još na ekranu.
+- **Izmjereno:** četiri speca na četiri profila 232 prošlo, 0 preskočeno (poslije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0. Obrnute provjere: četiri kvara, svaki oborio svoje testove.
+- **Otvoreno:** potvrda uklanjanja na stranici objave (`js/mreza-ukloni.js`) po kodu ostaje otvorena i poslala bi radnju pod novim računom, nemjereno · dolazak s poveznice za prijavu (OAuth, e-pošta) i istekao token nemjereni, moguć jedan dodatni dohvat · odlazak izvan zajednice prije odgovora i dalje šalje događaj · zatvorena potvrda zadržava tekst u skrivenom DOM-u · prava baza za ovo nije mjerena.
+- **Izvan mreže, stariji kod:** ni ostatak administratorske stranice ne prati promjenu računa → `BACKLOG.md`.
+
 ## 2026-12-24 — MREŽA 4/8: završno mjerenje M4 na STAGINGU
 
 Dvije vrtnje, **prije i poslije** popravka promjene računa. Brojke su iz izvještaja. Podmetnuti specovi, unit i preflight na novom vrhu grane još teku.
@@ -26,9 +37,7 @@ Dvije vrtnje, **prije i poslije** popravka promjene računa. Brojke su iz izvje�
 - Usput zatvoreno: objava uklonjena poslije otvaranja mogla se i pod drugim računom učiti iz memorije.
 - **Izmjereno uz podmetnutu bazu** (prijava i odjava kroz pravi `supabase-js`): `mreza` + `mreza-objavi` + `mreza-prijava` + novi `tests/mreza-racun-objava.spec.js` 292 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0.
 - Obrnute provjere: bez slušača palo je šest od sedam testova; bez usporedbe računa pao je onaj o tokenu; bez provjere generacije samo (d2), pa zakašnjeli odgovor u memoriji čuva jedino on.
-- **Iz čitanja, mjeri se** (popravlja se samo ono što test potvrdi):
-  ① prijavljenom koji dođe izravno na poveznicu sesija se može obnoviti tek poslije učitavanja `js/mreza.js`; to izgleda kao promjena računa, pa se objava dohvati, a `mreza_objava` pošalje dvaput;
-  ② red prijava administratora ostaje na ekranu, s napomenama prijavitelja, kad se račun promijeni u drugoj kartici. Ni potvrda već otvorenog dijaloga ne smije poslati radnju pod drugim računom.
+- Dvostruko brojanje pri dolasku i red prijava administratora: potvrđeno mjerenjem i ispravljeno, zapis iznad.
 - **Uvjet spajanja M3:** `js/mreza.js` ondje pamti poredak i upit pretrage po predmetu (`izbori`), pa bi sljedeća osoba vidjela što je prethodna tražila. Pri odlasku prijavljenog računa prazni se i to, uz test.
 - **STAGING:** potvrđeno na M4 (zapis 4/8); na samoj grani M2 nije mjereno.
 - **Otvoreno:** otvoren dijalog se ne zatvara · već učitana snimka ostaje na stranici učenja · i stvarna promjena računa ponovno šalje `mreza_objava` i `mreza_zajednica`.

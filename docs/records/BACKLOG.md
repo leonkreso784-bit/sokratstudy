@@ -9,6 +9,12 @@
 > tek mjerenje za M4. Cijela brava traži STAGING i piše u bazu, pa bi u CI-ju dijelila red s authed skupom. **Provjera
 > inventara** (`provjeriInventar`) samo čita `supabase/*.sql` s diska i mogla bi ići u preflight. Odluka nije donesena.
 
+> ### ➖ 2026-12-24 — administratorska stranica ne prati promjenu računa — **ČEKA LEONOVU ODLUKU**
+> Kod na produkciji, stariji od mreže. **Izmjereno:** odjavi li se administrator u drugoj kartici, na stranici ostaju naslov,
+> uvodna napomena i izbornici predmeta i lekcija, a provjera pristupa se ne ponovi. **Iz čitanja, nemjereno:** ostaju i učitane
+> kartice lekcije, traka uređivanja i skica u memoriji. Studio nije provjeren. Upis i dalje brani baza. Red prijava iz mreže
+> ispravljen je zasebno (`c05cccaa`), isti pristup vrijedio bi i ovdje.
+
 > ### 🔥 2026-12-04 — OZNAKA JEZIKA GRADIVA na karticama programa i predmeta — **OBEĆANO KORISNIKU**
 > **Povod:** studentica FMTU-a javila se preko kontakt-obrasca: otvorila je „Hospitality Management" i dobila gradivo
 > na engleskom, a njezin se program predaje na hrvatskom. **Nije bug ni njezina greška:** isti stvarni program postoji
