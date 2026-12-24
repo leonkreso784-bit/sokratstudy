@@ -122,7 +122,8 @@ prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igra�
 - **Materijal izvan kataloga** (drugi fakultet, škola): zajednica fakulteta/smjera, „slobodne teme", ili prijedlog
   novog predmeta administratoru?
 - **Licenca objave — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` §5 obećava da poslije povlačenja drugi gradivo više ne mogu
-  otvoriti ni iz njega učiti, a kopija na tuđoj polici povlačenje preživi.
+  otvoriti ni iz njega učiti, a kopija na tuđoj polici preživi i povlačenje i uklanjanje
+  (Leon 24.12.: tako i ostaje, ADR-052).
 - **Privatnost — isti uvjet:** `privacy.html` §2 kaže da profil osim nadimka vidiš samo ti; javni profil pokazuje ime i opis.
   Tekst za oba uvjeta je napisan (24.12.), a još nije na grani M3; `terms.html` §12 traži najavu važne izmjene **prije** nego stupi na snagu.
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.

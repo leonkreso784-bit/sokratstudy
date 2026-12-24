@@ -18,7 +18,7 @@ Leon je zatražio ispravak. Tekst je na oba jezika, složen prema `supabase/m3-k
 
 - **`terms.html` §5:** spremljene kopije ostaju kod drugih i poslije povlačenja, uklanjanja ili brisanja računa, bez nadimka autora.
 - **`privacy.html` §2 i §8a:** javni profil je isključen dok ga vlasnik ne uključi i što tada pokazuje; oznake „korisno" i zapisi o spremanju; što ostaje poslije povlačenja i brisanja računa.
-- **Nađeno usput:** `pravila-zajednice.html` §2 i §8 prešućuju spremljene kopije (zasebna zakrpa, čeka Leona). Kopija ostaje i kad administrator ukloni objavu, dakle i zbog autorskog prava.
+- **Nađeno usput:** `pravila-zajednice.html` §2 i §8 prešućuju spremljene kopije (zasebna zakrpa, čeka Leona). Kopija ostaje i kad administrator ukloni objavu, dakle i zbog autorskog prava; Leon je isti dan odlučio da tako i ostane (ADR-052), pa se tekst i baza ne mijenjaju.
 
 ## 2026-12-24 — MREŽA: izabran izgled, M3 se pomaknuo
 
