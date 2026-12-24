@@ -31,6 +31,9 @@
   - **Polju za pisanje daj `data-fokus="<stabilan ključ>"`** (`js/mreza.js`, zasad na grani M4). Sačuvan tekst nije dovoljan:
     precrtavanje zamijeni i samo polje, pa korisniku usred rečenice nestane kursor. Vlastito vraćanje fokusa ne piši, jer se
     dva takva mehanizma u istom crtanju sudare pri spajanju.
+  - **Podatke vezane uz korisnika isprazni u `SokratMreza.naRacun(fn)`** (zasad na grani M4), da ih na zajedničkom uređaju ne
+    vidi sljedeća osoba. `SokratAuth.onChange` ne slušaj izravno: obnova spremljene sesije izgleda kao prijava, pa modul sve
+    dohvati dvaput. Izmjereno 24.12. u dva odvojena modula.
   - **Greške u Promiseu hvataj sam.** Šav hvata samo sinkrone iznimke, a ono što si dodao u DOM prije iznimke ondje ostaje.
 - **`npm run bump` je zaseban, zadnji commit** grane, a poslije spajanja ide **jedan zajednički**. Bump mijenja token u
   svakoj stranici, pa se pomiješan s kodom sudara s bumpom druge grane i zatrpa prave izmjene u diffu.

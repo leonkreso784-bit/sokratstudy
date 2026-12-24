@@ -5,15 +5,18 @@ testirano, što slijedi.
 
 ---
 
-## 2026-12-24 — MREŽA M4 poslije spajanja: dva testa padaju (4/9 u izradi)
+## 2026-12-24 — MREŽA 4/9: jedan izvor promjene računa (na grani)
 
-Vrh `feat/mreza-m4` je `1e8c2967`, sa spojenim `feat/mreza-m2-sve` @ `1d004f84`. **Grana trenutačno nije zelena.** Brojke su iz izvještaja.
+`dba7c332` · `8ee45972` + bump `7764beb6` na `feat/mreza-m4`, poslije spajanja `feat/mreza-m2-sve` @ `1d004f84` (`1e8c2967`). Brojke su iz izvještaja. Preflight i svih 12 podmetnutih specova na `7764beb6` još teku.
 
 - **Na `4548cecd`, prije spajanja:** preflight izlaz 0 · deset `mreza*` specova uz podmetnutu bazu i `phone` 625 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu) · STAGING spec 14/14.
 - **Na `1e8c2967`** (četiri speca, jedan profil): 39 prošlo, **2 palo**, oba u `tests/mreza-admin-racun.spec.js`: „drugi ADMINISTRATOR: red se prazni pa ponovno puni" i „zakašnjeli popis starog računa ne crta se".
-- Uzrok nije potvrđen. **Iz čitanja:** spec je pisan za jedan popis prijava, a M4 ih ima dva. Prvi očekuje jednu poruku o učitavanju, drugi jedan zahtjev na čekanju, a na M4 su po dva.
-- Ručno je spojen samo `js/mreza-admin.js`: promjena računa poništava oba popisa i ponovno crta cijelu karticu.
-- **U izradi (4/9):** uzrok i popravak padova, spec proširen na oba popisa · mjerenje dohvaća li M4 pri izravnom dolasku iste podatke dvaput · jedan izvor promjene računa, `SokratMreza.naRacun(fn)`, umjesto vlastitog praćenja u svakom modulu. Isti šav pri spajanju dobiva i M3. `js/mreza-admin.js` zadržava svoje, jer na `editor.html` jezgra mreže nije učitana.
+  Uzrok je bio **spec, ne kod** (potvrđeno porukama o grešci): pisan je za jedan popis prijava, a M4 ih ima dva. Uz to je lažni poslužitelj za prijavljeni tekst vraćao odgovor koji nije popis, pa ni slučajevi koji su na M4 prošli nisu govorili ništa o drugom popisu. Sada se svaki popis tvrdi zasebno, i otvorena potvrda ne smije poslati `admin_rijesi_tekst`: 8/8.
+- **Dvostruki dohvat pri izravnom dolasku prijavljenog, izmjeren prije popravka:** popis rasprava i jedna rasprava po 2, komentari uz objavu 1 (nit nastaje tek poslije objave, kad je sesija već obnovljena); gost svugdje 1. Isti uzrok kao na M2: modul je obnovu sesije čitao kao novi račun.
+- **Ispravak:** `SokratMreza.naRacun(fn)` javlja samo stvarnu promjenu računa, pa `js/mreza-komentari.js` i `js/mreza-rasprava.js` više nemaju vlastito praćenje. `js/mreza-admin.js` ga zadržava, jer `editor.html` ne učitava jezgru mreže. M3 (`js/mreza-korisno.js`) prelazi na isti šav pri spajanju.
+- **Izmjereno:** osam specova uz podmetnutu bazu 532 prošlo, 0 palo, 0 preskočeno · unit 79/79 · preflight izlaz 0 · **STAGING spec na `7764beb6` 14 prošlo, 0 palo**.
+- **Obrnute provjere:** staro praćenje oborilo je 2 testa izravnog dolaska, nepozivanje slušača 9 testova; bez brojača za popis teksta pao je jedan, ali tu razliku korisnik ne može vidjeti, jer je stari okvir već izvan stranice.
+- **Nije pokriveno:** gost koji se prijavi prije nego obnova sesije završi.
 
 ## 2026-12-24 — MREŽA M2: red prijava poslije odjave i dvostruko brojanje (na `feat/mreza-m2-sve`)
 
