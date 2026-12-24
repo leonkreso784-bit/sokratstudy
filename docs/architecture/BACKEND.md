@@ -136,45 +136,28 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 **PRODUKCIJA, redom:** ① SQL (poslije `g5c-moderacija-nadimka.sql`) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za svaki novi
 predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ bez njega raspored **tiho ne čisti**) → ⑤ klijent.
 
-## Arhitektura
-```
-Frontend (statički, vanilla JS, fetch)
-   │  fetch('/api/...')
-   ▼
-Vercel Functions  (/api/*.js, Node, @supabase/supabase-js)   ← isti repo, isti deploy
-   ▼
-Supabase  (Postgres + Auth + Storage)
-```
-- Vercel automatski servira `api/*.js` kao funkcije — bez framework-a/builda.
-- Tajne (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, kasnije `ANTHROPIC_API_KEY`) u
-  Vercel Project Settings → Environment Variables (nikad u frontend).
+## MREŽA M3 — korisnost i polica (`m3-korisnost.sql`, model u zaglavlju; samo STAGING)
 
-## API površina (POVIJESNI plan — NADIĐENO)
-> ⚠️ **Nadiđeno odlukama:** read = direktno supabase-js anon+RLS bez `/api` (ADR-011) · admin-write = direktno klijent→RLS (ADR-021) · privilegirano = Supabase Edge Functions, NE Vercel `/api` (ADR-016) · write-kanal = **publish-RPC ✅** (U4, 2026-07-13; `EDITOR_PLAN.md` §4.2). Ostavljeno kao trag razmišljanja.
-- `GET /api/catalog` — hijerarhija (faculties→programs→years→subjects/lessons), lagano, keširano.
-- `GET /api/subject?slug=…` — sadržaj jednog predmeta (lazy, na otvaranje).
-- `POST /api/admin/*` — CRUD (iza Supabase Auth, samo admin).
-- `POST /api/ingest` — (kasnije) PDF → Claude → draft sadržaj.
+- Tablice `community_votes` · `community_saves` (RLS bez politika); izvor kopije je na čvoru (`nodes.source_post_id`, `source_saved_at`).
+- RPC: gost `zajednica_popis` (novi potpis, 4 argumenta) · `objava_korisnost` · `profil_javni`; prijavljen `oznaci_korisno` · `spremi_objavu` ·
+  `materijal_izvor` · `set_profile_visibility`; servisna uloga `mreza_spremi_pripremi`. Slike kopira Edge `spremi-objavu`.
 
-## Ograničenja (bitno)
-- Funkcije kratkotrajne (Hobby ~10–60s) → CRUD OK; teška AI obrada se chunka ili ide
-  na zaseban worker (npr. Railway) tek u AI fazi.
-- Stateless, bez trajnog diska. Cijena: Vercel Hobby besplatno; Supabase free → Pro ~$25/mj na skali.
+## MREŽA M4 — rasprava (`m4-rasprava.sql`, model u zaglavlju; samo STAGING)
 
-## Plan migracije sadržaja (KLJUČNO)
-**Sad NE migriramo ništa.** Sadržaj ostaje u datotekama (catalog + `data/*`), jer:
-- uskoro dodajemo puno (1. godina) — migrirati sad pa opet kasnije = dupli posao;
-- autorstvo u datotekama je brže i **migracijski sigurno** (ADR-006).
+- Tablice `community_threads` · `community_comments` · `community_text_reports` (RLS bez politika), kao M2 samo kroz RPC.
+- RPC: gost `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`; prijavljen `rasprava_objavi` · `komentiraj` · `povuci_raspravu` ·
+  `povuci_komentar` · `prihvati_odgovor` · `prijavi_tekst` · `moje_rasprave` ·
+  `moji_uklonjeni_komentari`; administrator `admin_prijave_teksta` · `admin_rijesi_tekst`.
+- Primjenjuje se **poslije** `m2-objave.sql` s iste grane: ondje je zajednički brojač prijava `_mreza_prijava_danas`.
+- Naslov rasprave mora imati slovo ili brojku (`[[:alnum:]]`), a to **ovisi o ctype baze**: STAGING i produkcija su `en_US.UTF-8` i
+  prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi prošao samo ASCII, pa bi naslov od samih naših slova bio odbijen.
 
-**Migracija ide JEDNOM, u Bloku B**, kad je sadržaj uglavnom unutra:
-1. Postavi Supabase + shemu (B6).
-2. Skripta pročita `data/catalog.js` + `data/*` → upiše u tablice **1:1** (B7).
-3. Frontend `loadSubjectContent()` se prebaci s lokalnih datoteka na `/api` (B8).
-4. Admin login + CRUD (B9/B10) → od tada DB postaje izvor istine.
+## Put do baze
 
-**Sirovi materijali (`_materials/` PDF/JPG):** ostaju lokalni (gitignored). U Supabase
-Storage idu tek ako/kad gradimo AI ingest (da ih `/api/ingest` može čitati). Inače su
-samo ulaz iz kojeg nastaje sadržaj.
+Klijent ide **izravno na Supabase** (anon ili korisnički JWT uz RLS, bez `/api`; ADR-011), a privilegirano rade **samo Supabase Edge
+Functions** (ADR-016); opis arhitekture je u [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+> Prvotni plan (Vercel Functions, `/api`, jednokratna migracija sadržaja), nadiđen: [BACKEND_PRVI_PLAN.md](../archive/BACKEND_PRVI_PLAN.md).
 
 ## Shema baze (sažeto; detalji u ARCHITECTURE.md)
 `institutions → faculties → programs → subjects(year,semester) → lessons → categories

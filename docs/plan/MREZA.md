@@ -12,9 +12,9 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 ## 0 · Pravila vožnje
 
 - Jedna cigla = jedan commit, gate na svakoj; **zastanak na kraju faze**; `main` i produkcija = Leonov OK.
-- **SQL, RPC i Edge piše orkestrator**, sve prvo na STAGING. Ostalo kroz agente (`docs/workflow/AGENTI.md`).
-- **Mreža je paket `mreza`** u `js/loader.js`, ne novi `<script>`. Tekstovi mreže idu u **lijeni rječnik**: prvi
-  kadar ima 26,6 KiB zalihe do granice `check:budget`, a `js/i18n.js` je u njemu.
+- **SQL, RPC i Edge piše orkestrator**, sve prvo na STAGING. Ostalo kroz agente. Više sesija odjednom: [USPOREDNO.md](../workflow/USPOREDNO.md).
+- **Mreža je paket `mreza`** u `js/loader.js`, ne novi `<script>`. Tekstovi su u `js/i18n.js` (`check:i18n` traži
+  rječnik u jezgri), a on je u prvom kadru: svaki ključ troši zalihu do granice `check:budget`.
 - **Nijedan izravan upis ni čitanje tablica.** Sve tablice mreže: RLS bez politika, bez grantova; upis i čitanje samo
   `SECURITY DEFINER` RPC-om (obrazac igre, `supabase/g4-igra-lige.sql`). RPC za čitanje vraća samo dopušteno i
   **nikad tuđi `user_id`** — autor je `handle`.
@@ -40,10 +40,10 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | # | faza | gotovo kad korisnik može… | stanje |
 |---|---|---|---|
 | M0 | **ODLUKE** | — odluke iz §1, ADR-052, ovaj plan | ✅ 23.12. |
-| M1 | **SPOJI AI** | …od gumba „Spoji AI" sam doći do prvog materijala na polici, bez naše pomoći; mi vidimo gdje ljudi odustaju | ⏳ |
+| M1 | **SPOJI AI** | …od gumba „Spoji AI" sam doći do prvog materijala na polici, bez naše pomoći; mi vidimo gdje ljudi odustaju | 🟦 1/1–1/4 na grani; 1/5–1/7 otvoreno |
 | M2 | **OBJAVA I MODERACIJA** | …objaviti materijal u zajednicu predmeta; drugi (i gost) ga otvori i uči u sva četiri načina; svatko prijavljen ga **prijavi**; administrator ga ukloni s obrazloženjem; autor ga povuče | 🟦 gotovo lokalno + STAGING; produkcija čeka Leonov OK |
-| M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | ⏳ |
-| M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | ⏳ |
+| M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | 🟦 spojeno s M4 lokalno + STAGING; otvoreno u §5 |
+| M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | 🟦 spojeno s M3 lokalno + STAGING; otvoreno u §5 |
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | ⏳ |
 | M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | ⏳ |
 | M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | ⏳ |
@@ -51,17 +51,16 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 
 ## 3 · M1 — SPOJI AI (prvo, jer bez materijala nema što objaviti)
 
-**Izmjereno 06.12. (ADR-045):** MCP na produkciji koristi samo administrator; svih 7 materijala ostalih korisnika je
-prazno. Put danas ima desetak ručnih radnji u tuđim postavkama, a naslovnica uz gumb još piše „uskoro".
+**Izmjereno 06.12. (ADR-045):** MCP na produkciji koristi samo administrator; svih 7 materijala ostalih korisnika je prazno.
 
-| cigla | što |
+**Gotovo, na produkciji još ne** (opis i mjerenja: [PROGRESS](../records/PROGRESS.md), unosi „MREŽA 1/…"): 1/1 javne upute `ai.html` i
+istina na naslovnici · 1/2 lijevak (`npm run ai:lijevak` + GA4) · 1/3 prijava prije uputa · 1/4 gumb „Dodaj u Claude".
+
+| otvoreno | što |
 |---|---|
-| 1/1 | **Javne upute i istina na naslovnici:** prenijeti `ai.html`, privatnost §8 i FAQ s grane `feat/imenik`; maknuti „Coming soon" i obećanje koje konektor ne ispunjava (`index.html`) |
-| 1/2 | **Mjerenje lijevka** (GA4 kroz `SokratMetrika` + brojke iz baze): otvorio upute → kopirao adresu → odobrio pristup → prvi nacrt → prvi materijal na polici. Bez toga ne znamo koji korak odbija ljude |
-| 1/3 | **Prijava prije uputa:** odjavljen korisnik se prijavi PRIJE nego ode u svoj AI; istek zahtjeva dobiva rečenicu „vrati se u AI i spoji ponovno", ne golo „Nije uspjelo" |
-| 1/4 | **Jedan klik umjesto ručnog upisa:** Claude ima službenu poveznicu koja otvara „Add custom connector" s upisanim imenom i adresom (`claude.ai/customize/connectors?modal=add-custom-connector&connectorName=…&connectorUrl=…`) → gumb „Dodaj u Claude". Upute sa slikama po AI-ju; put kroz postavke provjeren na živom sučelju |
-| 1/5 | **Izmjeriti na živom računu** (web-provjera 23.12., izvori u PROGRESS-u): besplatni Claude smije **jedan** vlastiti konektor — cijeli cjevovod na produkciji · ChatGPT: dokumentacija vlastiti MCP navodi samo za Business/Enterprise/Edu i samo web → **ne obećavati** dok se ne isproba (Leon/Simon) · dodavanje s mobitela nije dokumentirano · Mistral i Grok kao besplatni put tek poslije probe (traže svoj host na popisu u `js/odobrenje.js`) |
-| 1/6 | **Imenik konektora:** materijali su na grani `feat/imenik` (`CLAUDE_IMENIK.md`); prijavu predaje Leon. Imenik skida ručno dodavanje adrese — najveći pojedinačni korak |
+| 1/4 rep | Poveznica „Dodaj u Claude" je iz dokumentacije i **nije isprobana**: treba je kliknuti netko čiji Claude Sokrat još nema |
+| 1/5 | **Izmjeriti na živom računu** (web-provjera i izvori: PROGRESS 23.12.): besplatni Claude (smije **jedan** vlastiti konektor), cijeli cjevovod na produkciji · ChatGPT **ne obećavati** dok se ne isproba (Leon/Simon) · dodavanje s mobitela · Mistral i Grok tek poslije probe (traže svoj host na popisu u `js/odobrenje.js`) |
+| 1/6 | **Imenik konektora:** odgovori za prijavu su u [CLAUDE_IMENIK.md](../workflow/CLAUDE_IMENIK.md); predaje je Leon. Skida ručno dodavanje adrese — najveći pojedinačni korak |
 | 1/7 | **Prvi materijal bez praznog ekrana:** poslije spajanja aplikacija kaže što reći AI-ju (gotova rečenica za kopiranje) i pokaže materijal čim stigne na policu |
 
 Izvan naše kontrole: plan korisnikova AI-ja. **Vlastiti AI** (`BACKLOG.md`, 01.10.) ostaje zasebna odluka; 1/2 daje
@@ -69,45 +68,34 @@ brojku koja je treba.
 
 ## 4 · M2 — OBJAVA I MODERACIJA (jezgra)
 
-**Stanje (24.12.):** cigle 2/1–2/8 i nalazi recenzije gotovi lokalno i na STAGINGU; na produkciji ništa. Redoslijed
-postavljanja: `docs/architecture/BACKEND.md` §MREŽA.
+**Gotovo lokalno i na STAGINGU (24.12.), s nalazima recenzije; na produkciji ništa.** Gdje što piše:
 
-**Model (odluke orkestratora, mijenjaju se samo uz razlog):**
-
-- **Objava je SNIMKA, ne živi materijal.** `objavi_materijal` kopira `node_content.payload` u red objave; autor
-  dalje uređuje svoj materijal privatno, a novu verziju objavi izričito. Moderacija tako gleda točno ono što je javno.
-- **Zajednica = predmet iz kataloga** (`subject_id` iz `data/catalog.js`), bira se pri objavi. Polica ostaje
-  slobodna (ADR-024/025): veza s katalogom živi na objavi, ne na materijalu. Materijal bez predmeta u katalogu → §7.
-- **Slike se KOPIRAJU** u javni bucket `post-images` pod ključem objave (Edge `objava-slike`, jedina sa
-  `service_role`-om); povlačenje, uklanjanje, nova verzija i brisanje računa šalju ključ u smeće koje funkcija briše.
-  ⚠️ Pokušaj bez kopije (čitanje privatne slike dok je objava živa) je **oboren mjerenjem 23.12.**: potpisani URL
-  si svatko izda na 10 godina i on preživi povlačenje i uklanjanje.
-- **Poveznice:** shema danas pušta vanjski `href`. U javnoj snimci se vanjska poveznica crta kao tekst, ne kao
-  poveznica, dok M2 ne dobije popis dopuštenih domena.
-- **Video:** video blok se u objavi ne crta (ni vlastitoj): umjesto njega stoji redak teksta; na polici i u katalogu radi.
-- **Brane u bazi:** 5 objava dnevno, novi račun 1 dnevno prvih 7 dana; 20 prijava dnevno; prijava vlastite objave odbijena.
-- **Stanja objave:** `ziva` · `povucena` (autor; sadržaj se briše) · `uklonjena` (administrator, s razlogom koji autor vidi; sadržaj ostaje kao dokaz, a isti materijal se ne objavljuje ponovno). Svaka
-  moderacijska radnja ide u `mod_actions` (donosi je `g5c-moderacija-nadimka.sql`).
-- **Brisanje računa:** objave nestaju s autorom (FK `cascade`); kopije na tuđim policama ostaju (M3).
-
-| cigla | što |
+| pitanje | tko zna odgovor |
 |---|---|
-| 2/1 | SQL: `community_posts` (snimka, predmet, stanje), `community_reports`, RPC `objavi_materijal` · `povuci_objavu` · `zajednica_popis` · `objava_citaj` (anon smije) · `prijavi_objavu` + `test:mreza-objava` s obrnutom provjerom |
-| 2/2 | Slike objave: bucket `post-images`, Edge `objava-slike` (pripremi · počisti), jednokratan ključ po korisniku, najviše 40 slika, `delete-account` |
-| 2/3 | Paket `mreza`: ruta `#/zajednica/<predmet>` (popis) i `#/zajednica/<predmet>/<objava>`; učenje tuđe snimke kroz postojeće modove (danas `loadNodeContent` pretpostavlja vlasnika) |
-| 2/4 | „Objavi u zajednicu" na polici i u Studiju: izbor predmeta, pregled što postaje javno, potvrda autorstva |
-| 2/5 | Prijava (razlog iz popisa) + red prijava za administratora (`editor.html?view=admin`), uklanjanje s obrazloženjem, `admin_*` RPC-ovi |
-| 2/6 | Traka: treće odredište; kartica „Zajednica" na predmetu; `materials-entry.spec`, `layout-guard`, phone-gate |
-| 2/7 | Pravno: `terms.html` §4–§6 (objave, pravila zajednice, prijava u aplikaciji), `privacy.html` (objave, prijave, javni nadimak), HR i EN. ⚠️ DSA i dob provjeriti s pravnikom — ovo nije pravni savjet |
-| 2/8 | Napredak nad tuđom snimkom (ključ `objava:<id>`), GA4 događaji, statična stranica predmeta (`build:seo`) dobiva poveznicu na zajednicu |
+| model, brane, stanja objave i **zašto baš tako** (snimka, kopija slika, oboren pokus) | zaglavlje `supabase/m2-objave.sql` |
+| tablice, RPC-ovi, čišćenje slika, **redoslijed postavljanja na produkciju** | [BACKEND.md](../architecture/BACKEND.md) §MREŽA |
+| rute, učenje iz tuđe snimke, crtanje bez vanjskih poveznica | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) |
+| što je koja cigla donijela i što je izmjereno | [PROGRESS](../records/PROGRESS.md), unosi „MREŽA 2/…" i „MREŽA M2" |
+
+**Na čemu M3 i M4 grade:** objava je **snimka**, ne živi materijal (nova verzija je izričita radnja) · zajednica = predmet iz
+kataloga, a veza živi na objavi, ne na polici · slika objave je javna kopija koja nestaje s objavom · uklonjena objava
+čuva sadržaj kao dokaz, povučena ga gubi · svaka moderacijska radnja piše `mod_actions` · brisanje računa nosi objave,
+kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njega stoji redak teksta (Leon 24.12.).
 
 ## 5 · M3–M8 u kratko (cigle se režu kad faza dođe na red)
 
-- **M3:** `votes` (jedan glas „korisno" po korisniku), rang = korisnost × svježina **u bazi**; „Spremi na policu" =
-  kopija snimke sa slikama u vlastiti prefiks (kvota vrijedi); javni profil `#/u/<handle>` (traži RPC za
-  `visibility`, koji danas ne postoji); pretraga unutar zajednice.
-- **M4:** `posts` vrste `pitanje` · `savjet` · `rok`, `comments` s najviše 2 razine, prihvaćen odgovor, prikaz „Bez
-  odgovora". Tekst bez HTML-a, duljina u bazi; prijava vrijedi i ovdje.
+- **M3** (glas „korisno", Najbolje/Najnovije, pretraga, „Spremi na policu", javni profil `#/u/<nadimak>`) i **M4** (rasprava vrste
+  `pitanje` · `savjet` · `rok`, komentari u najviše 2 razine, prihvaćen odgovor, „Bez odgovora", prijava teksta) **spojeni su
+  24.12. na `feat/mreza-m2-sve`**, lokalno, s bazom na STAGINGU. Model i odluke: zaglavlja `m3-korisnost.sql` i `m4-rasprava.sql`;
+  cigle, mjere i što nije pokriveno: `PROGRESS.md`, 24.12. Izlaze zajedno, u jednom PR-u.
+
+  **Otvoreno prije nego se faza zatvori:**
+  - Promjena računa ne prazni zapamćenu pretragu i poredak (`izbori` u `js/mreza.js`): sljedeća osoba na istom uređaju dobije
+    tuđi upit u polju. Treba ispravak i test.
+  - Tester mjeri: fokus M3 elemenata, promjena računa na otvorenom profilu, započet komentar kroz „Korisno", spremanje i
+    ponovno učitavanje.
+  - Gost koji se prijavi prije nego se sesija učita ostaje na ekranu za gosta: riješiti ako stane u malu izmjenu, inače Leonu kao poznato.
+
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
   zajednica s kodom, mehanika liga); MCP alat „predloži objavu" samo ako M1 pokaže potrebu — AI i dalje ne objavljuje.
@@ -124,5 +112,8 @@ prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igra�
 
 - **Materijal izvan kataloga** (drugi fakultet, škola): zajednica fakulteta/smjera, „slobodne teme", ili prijedlog
   novog predmeta administratoru?
-- **Licenca objave:** `terms.html` §5 kaže „drugi samo uče"; „Spremi na policu" (M3) je kopija — treba izričitu rečenicu.
+- **Pravni tekst — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` i `privacy.html` opisuju M3 (`1aadff75`). Ostaje: najava **prije**
+  stupanja na snagu (`terms.html` §12), datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
+- **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
+- **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).

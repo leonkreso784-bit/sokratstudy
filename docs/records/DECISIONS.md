@@ -40,6 +40,9 @@ administrator. Osobni materijal je danas potpuno privatan — nema ni dijeljenja
   vanjske poveznice i slike u javnom sadržaju postaju naš posao. DSA i dob treba provjeriti s pravnikom.
 - ➖ `UGC_SPEC` „privatno, ne objavljuje se" i PRD „bez javne biblioteke" više ne vrijede u tom obliku (usklađeni).
 - ⚠️ Obrisan račun povlači svoje objave; kopije na tuđim policama ostaju.
+- ⚠️ **Dopuna 2026-12-24 (Leon: *„kopije neka ostanu i poslije uklanjanja"*):** spremljena kopija ostaje i kad objavu
+  ukloni administrator, uključivo zbog povrede autorskog prava. Cijena: uklanjanje zaustavlja daljnje širenje, a ne
+  povlači ono što je već spremljeno. Kopija je privatna i ne može se ponovno objaviti.
 
 ## ADR-051 — Početni igrači igre: 20 računa da ljestvica pri prvom dolasku nije prazna (PRIVREMENO)
 

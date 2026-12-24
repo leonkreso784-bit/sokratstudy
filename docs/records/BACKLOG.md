@@ -3,6 +3,18 @@
 > Ovdje skupljamo ideje da se ne izgube. Nije obaveza — kad ideja sazri, seli se u
 > [ROADMAP.md](../plan/ROADMAP.md) kao milestone/korak. Prioritet: 🔥 visok · ➖ srednji · 💤 nekad.
 
+> ### 🔥 2026-12-24 — `mcp:brava` NIJE U CI-ju — **OTVORENO**
+> Brava pada kad SQL donese funkciju koju nitko nije razvrstao, ali je vrti samo onaj tko se sjeti. `ai_lijevak_pristanci`
+> (M1) zato je ušla u `feat/mreza-m2-sve` nerazvrstana, uz zapis „brava drži" izmjeren na grani bez te datoteke; našlo ju je
+> tek mjerenje za M4. Cijela brava traži STAGING i piše u bazu, pa bi u CI-ju dijelila red s authed skupom. **Provjera
+> inventara** (`provjeriInventar`) samo čita `supabase/*.sql` s diska i mogla bi ići u preflight. Odluka nije donesena.
+
+> ### ➖ 2026-12-24 — administratorska stranica ne prati promjenu računa — **ČEKA LEONOVU ODLUKU**
+> Kod na produkciji, stariji od mreže. **Izmjereno:** odjavi li se administrator u drugoj kartici, na stranici ostaju naslov,
+> uvodna napomena i izbornici predmeta i lekcija, a provjera pristupa se ne ponovi. **Iz čitanja, nemjereno:** ostaju i učitane
+> kartice lekcije, traka uređivanja i skica u memoriji. Studio nije provjeren. Upis i dalje brani baza. Red prijava iz mreže
+> ispravljen je zasebno (`c05cccaa`), isti pristup vrijedio bi i ovdje.
+
 > ### 🔥 2026-12-04 — OZNAKA JEZIKA GRADIVA na karticama programa i predmeta — **OBEĆANO KORISNIKU**
 > **Povod:** studentica FMTU-a javila se preko kontakt-obrasca: otvorila je „Hospitality Management" i dobila gradivo
 > na engleskom, a njezin se program predaje na hrvatskom. **Nije bug ni njezina greška:** isti stvarni program postoji

@@ -57,7 +57,9 @@
 - [ ] `npm run test:rls` → anon čita `subject_content`, **ne vidi** `progress`. Pad = curenje; SKIP na uspavanu bazu.
 - [ ] `npm run test:storage` → bucket `node-images` kroz pravi HTTP Storage API. **WRITE → TVRDO odbija prod.**
 - [ ] `npm run test:mreza-objava` → baza objava, slike i brane kroz PostgREST + Storage + JWT. **WRITE → TVRDO odbija sve osim STAGING-a.** `-- --raspored` je zaseban, spor prolaz koji mjeri `pg_cron` → Edge čišćenje bez ijednog našeg `pocisti`.
-- [ ] `tests/mreza*.spec.js` → sučelje mreže nad LAŽNIM Supabase projektom (ništa ne piše). `tests/mreza-staging.authed.spec.js` → isti put kroz sučelje i pravu STAGING bazu (`--project=authenticated`; traži `STAGING_SUPABASE_SERVICE_KEY`, bez njega se PRESKAČE; admin račun je zajednički).
+- [ ] `npm run test:mreza-m3` (korisnost, polica, javni profil) i `npm run test:mreza-rasprava` (rasprava, komentari, prijava teksta) → isto za M3 i M4. **WRITE → samo STAGING**, pod bravom (`USPOREDNO.md`).
+- [ ] `tests/mreza*.spec.js` → sučelje mreže nad LAŽNIM Supabase projektom (ništa ne piše). `tests/mreza-staging.authed.spec.js` (objave), `mreza-m3-staging.authed.spec.js` (korisnost, polica) i `mreza-m4-staging.authed.spec.js` (rasprava) → isti put kroz sučelje i pravu STAGING bazu (`--project=authenticated`; traži `STAGING_SUPABASE_SERVICE_KEY`, bez njega se PRESKAČE; admin račun je zajednički).
+- [ ] `tests/igra-lige*.spec.js` → Lige su skrivene prekidačem u `js/igra.js`, pa se njihovi testovi **namjerno preskaču**, a skriveno stanje čuva `tests/igra-lige-skrivene.spec.js`. Oba čitaju isti prekidač (`tests/helpers/lige.js`), pa se kod vraćanja Liga sami uključe.
 - [ ] `npm run test:delete-account` → Edge Function `delete-account`. **HARD-DELETE → TVRDO odbija prod.** T5 stavlja datoteku u **oba** osobna bucketa (`node-images` + `profile-images`) i traži da oba budu prazna — izmjereno 13.09.: bucket izvan popisa u funkciji ne ruši brisanje, nego ostavlja **javno siroče**.
 
 ### Što suita čuva — po skupinama, ne po datotekama
@@ -206,6 +208,36 @@ sharding: 533 testa u jednom procesu je uzrok, a ne simptom.
 (`workers: 1` unutar svakog = determinizam netaknut; `needs: build` = fail-fast ostaje). Prvi
 run: build **0.4 min** · shardovi **11.2 / 10.0 min** — stari job je bio 97 % Playwright.
 Rast suite se apsorbira **novim shardom** u matrici, nikad većim timeoutom.
+
+## ⚠️ plpgsql: `case` u uvjetu `if`-a (2026-12-24, MREŽA 4/1)
+
+`if n >= case when x then 3 else 10 end then` ne prolazi: plpgsql uzme **prvi** `then` (onaj iz `case`-a) kao kraj uvjeta.
+Granicu zato prvo stavi u varijablu. Grešku vidi tek baza, ne preflight, pa se SQL primijeni na STAGING **prije** commita.
+
+## ⚠️ „Ostalo je netaknuto" se mjeri nad CIJELIM izlazom (2026-12-24, MREŽA 3/1)
+
+Funkcija koja iz kopije izbacuje video brisala je i sve kartice, pitanja i dopune. Uvjet `where not (v ->> 'type' = 'video')`
+za objekt **bez** ključa `type` daje NULL, `not NULL` je opet NULL, i redak ispadne. Ispravno: `(v ->> 'type') is not distinct from 'video'`.
+
+Ručna provjera je bila zelena jer su svi njezini objekti imali `type`. Kvar je našao tek test koji cijelu kopiju uspoređuje sa
+snimkom. **Kad nešto izbacuješ, provjeri da je sve ostalo jednako ulazu**, ne samo da je nestalo ono što treba, i u ulaz
+stavi i oblik koji filtar ne očekuje.
+
+## ⚠️ Tvrdnja da nečega NEMA prolazi i na praznom ekranu (2026-12-24, MREŽA M4)
+
+`not.toContainText(…)` prođe čim teksta nema, dakle i dok se stranica tek učitava. STAGING spec je tako mogao „potvrditi" da
+se uklonjen komentar ne vidi: čekao je odgovor baze i naslov koji stoji i uz „Učitavanje", ali ne i da se nit nacrta. **Prvo potvrdi nešto što stiže istim odgovorom**
+(npr. drugi, živi komentar), pa tek onda da traženog nema.
+
+Isti kvar s druge strane: petlja kroz greške tražila je poruku koju je prethodni slučaj već ostavio na ekranu. **Dva slučaja
+zaredom s istim očekivanim tekstom ne razlikuju se**, pa poruku između njih ukloni. Oba je našla recenzija, ne obrnuta provjera.
+
+## ⚠️ `signIn 429` na STAGINGU nije kvar koda (2026-12-24, MREŽA 4/1)
+
+Poslije četiri pune vrtnje zaredom STAGING je odbio prijave: jedan prolaz je pao 278/286, svih 8 padova od prijave. Prije
+traženja kvara pogledaj počinju li padovi sa `signIn 429`; ako da, pričekaj pa ponovi. `mreza-rasprava-check.js` to radi sam
+(samo na 429, po 30 s); `mreza-objava-check.js` i `mreza-m3-check.js` **ne**.
+**Otvoreno:** ponavljanje ide jednom u `prijava` (`scripts/lib/staging-oauth.js`), pri spajanju, a ne u tri kopije. Ponavljanje na bilo koju drugu grešku skrivalo bi kvar.
 
 ## ⚠️ ZELENO NA TUĐEM STABLU (2026-09-16, F3/1)
 
