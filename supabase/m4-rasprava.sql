@@ -27,6 +27,7 @@
 --   • BRISANJE RAČUNA: rasprava i komentari nestaju s autorom (`on delete cascade`), zajedno s odgovorima
 --     ispod njih — isto pravilo kao objava u M2. Tuđi tekst ispod obrisane rasprave nestaje s njom:
 --     svjesno, jer bi rasprava bez pitanja bila besmislena, a GDPR traži brisanje autorova teksta.
+--   • NIT SE NE STRANIČI: najviše 500 komentara po objavi ili raspravi (`komentar_puno`), vraća se cijela.
 --   • BRANE (24 h): 10 rasprava (novi račun, prvih 7 dana: 3) · 40 komentara (novi račun: 10) ·
 --     prijave dijele granicu 20 s prijavama objava (jedan brojač, `_mreza_prijava_danas` u m2-objave.sql). Zabrana objavljivanja (`community_bans`) vrijedi i ovdje.
 --   • KOMENTAR UZ OBJAVU živi dok je objava `ziva`; nova verzija objave zadržava id, pa i komentare.
@@ -120,14 +121,18 @@ do $$ begin
 end $$;
 
 -- ── POMOĆNE (nitko ih ne zove izravno) ───────────────────────────────────────────────────
--- Čisti tekst: obreži, odbij kontrolne znakove (osim novog retka), stisni više od dva prazna retka.
+-- Čisti tekst: tabulator i tvrdi razmak postaju razmak, obreži, odbij kontrolne i NEVIDLJIVE znakove
+-- (širina nula, okretanje smjera, U+2028/9 — inače prolazi naslov od pet nevidljivih znakova), stisni više
+-- od jednog praznog retka u jedan. Duljina se mjeri POSLIJE čišćenja.
 -- `<` i `>` se NE diraju: tekst nikad ne ide u HTML, a student smije napisati „a < b".
 create or replace function public._mreza_tekst(p text, p_min integer, p_max integer, p_ime text)
 returns text language plpgsql immutable set search_path = public, pg_temp
 as $$
-declare v text := btrim(replace(coalesce(p, ''), E'\r', ''), E' \n\t');
+declare v text := btrim(translate(replace(coalesce(p, ''), E'\r', ''), E'\t\u00A0', '  '), E' \n');
 begin
-  if v ~ '[\x01-\x09\x0B-\x1F\x7F]' then raise exception '%: nedopušteni znakovi', p_ime using errcode = '22023'; end if;
+  if v ~ E'[\\x01-\\x09\\x0B-\\x1F\\x7F\u200B-\u200F\u2028-\u202E\u2060-\u2064\uFEFF]' then
+    raise exception '%: nedopušteni znakovi', p_ime using errcode = '22023';
+  end if;
   v := regexp_replace(v, E'\n{3,}', E'\n\n', 'g');
   if char_length(v) < p_min or char_length(v) > p_max then
     raise exception '%: duljina od % do % znakova', p_ime, p_min, p_max using errcode = '22023';
@@ -168,8 +173,10 @@ as $$
 $$;
 revoke execute on function public._mreza_komentar_van(public.community_comments, text, uuid) from public, anon, authenticated;
 
--- Nit komentara jednog cilja: prva razina po vremenu, odgovori ispod roditelja po vremenu; najviše 300.
--- Povučen/uklonjen komentar BEZ živih odgovora se ne vraća (nema što držati).
+-- Nit komentara jednog cilja, po vremenu. VIDLJIV je živ komentar i gledateljev vlastiti uklonjeni (s razlogom);
+-- uz njih se vraća i svaki RODITELJ vidljivog komentara, kao prazno mjesto — odgovor bez roditelja u odgovoru
+-- klijent ne može smjestiti. Granice nema u upitu: `komentiraj` ne pušta više od 500 redova po cilju, pa se nit
+-- nikad ne reže (odrezana nit je znala izostaviti baš prihvaćen odgovor).
 create or replace function public._mreza_nit(p_post uuid, p_thread uuid, p_uid uuid)
 returns jsonb language sql stable set search_path = public, pg_temp
 as $$
@@ -178,8 +185,10 @@ as $$
            where ((p_post is not null and x.post_id = p_post) or (p_thread is not null and x.thread_id = p_thread))
              and (x.stanje = 'ziva'
                   or (p_uid is not null and x.author_id = p_uid and x.stanje = 'uklonjena')
-                  or exists (select 1 from public.community_comments d where d.parent_id = x.id and d.stanje = 'ziva'))
-           order by x.created_at, x.id limit 300) c
+                  or exists (select 1 from public.community_comments d
+                              where d.parent_id = x.id
+                                and (d.stanje = 'ziva' or (p_uid is not null and d.author_id = p_uid and d.stanje = 'uklonjena'))))
+           order by x.created_at, x.id limit 600) c
     left join public.profile_identity i on i.user_id = c.author_id
 $$;
 revoke execute on function public._mreza_nit(uuid, uuid, uuid) from public, anon, authenticated;
@@ -331,6 +340,13 @@ begin
     end if;
   end if;
 
+  -- najviše 500 redova po cilju (svih stanja): nit se vraća CIJELA, pa mora imati gornju granicu
+  perform pg_advisory_xact_lock(hashtextextended('mreza_cilj:' || p_id::text, 0));
+  if (select count(*) from public.community_comments c
+       where (p_cilj = 'objava' and c.post_id = p_id) or (p_cilj = 'rasprava' and c.thread_id = p_id)) >= 500 then
+    raise exception 'komentar_puno: rasprava je dosegla najveći broj komentara' using errcode = '53400';
+  end if;
+
   perform pg_advisory_xact_lock(hashtextextended('mreza_komentar:' || v_uid::text, 0));
   select count(*) into v_danas from public.community_comments
    where author_id = v_uid and created_at > now() - interval '24 hours';
@@ -410,7 +426,11 @@ begin
   if p_vrsta = 'rasprava' then
     select author_id into v_autor from public.community_threads where id = p_id and stanje = 'ziva';
   else
-    select author_id into v_autor from public.community_comments where id = p_id and stanje = 'ziva';
+    -- komentar se prijavljuje samo dok je VIDLJIV: živ, pod živom objavom ili raspravom
+    select c.author_id into v_autor from public.community_comments c
+     where c.id = p_id and c.stanje = 'ziva'
+       and (exists (select 1 from public.community_posts x where x.id = c.post_id and x.stanje = 'ziva')
+            or exists (select 1 from public.community_threads x where x.id = c.thread_id and x.stanje = 'ziva'));
   end if;
   if not found then raise exception 'prijava_nema' using errcode = 'P0002'; end if;
   if v_autor = v_uid then raise exception 'prijava_vlastita: svoj tekst povuci, ne prijavljuj' using errcode = '22023'; end if;
