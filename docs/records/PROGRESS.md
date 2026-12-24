@@ -9,6 +9,11 @@ testirano, što slijedi.
 
 - `m4-rasprava.sql` (`13e8c63b`, grana `feat/mreza-m4`; model i odluke u zaglavlju): rasprave, komentari u dvije razine, prihvaćen odgovor, prijava teksta. Dvije migracije na STAGINGU; po izvještaju je tijelo svih 16 funkcija u bazi jednako datoteci (md5). Produkcija netaknuta.
 - ⏳ Ponašanje i brane **nisu izmjereni**: tester još radi.
+- **Tri rupe nađene čitanjem SQL-a** (sesija dokumentacije), ispravljene u `d6dada70` (orkestrator; na STAGINGU, u testu još nepotvrđeno):
+  ① granica 20 prijava vrijedila je samo u jednom smjeru, jer `prijavi_objavu` nije brojala prijave teksta (20 + 20) → jedan brojač `_mreza_prijava_danas` u `m2-objave.sql`, zovu ga obje; ondje je da ga ponovno puštanje te datoteke ne pregazi;
+  ② povlačenje rasprave ostavljalo je naslov u bazi → briše se i naslov, a najmanja duljina vrijedi samo za živu;
+  ③ povlačenje je bilo izlaz iz moderacije → `ukloni` vrijedi i na povučenom i autor dobiva razlog, kao kod objave.
+- Namjerno ostaje: video i dalje broji kao vanjski sadržaj, pa ga račun mlađi od 7 dana ne može objaviti. „Spremi na policu" (M3) kopira snimku na policu, gdje bi video radio; brana stoji dok se ne izmjeri da kopija video ne prenosi.
 - Prva primjena je pala na sintaksi prije ijedne izmjene u bazi; pouka u `TESTING.md` („plpgsql: `case` u uvjetu `if`-a").
 
 ## 2026-12-24 — MREŽA M2: video se u objavi ne prikazuje

@@ -141,7 +141,7 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 - Tablice `community_threads` · `community_comments` · `community_text_reports` (RLS bez politika), kao M2 samo kroz RPC.
 - RPC: gost `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`; prijavljen `rasprava_objavi` · `komentiraj` · `povuci_raspravu` ·
   `povuci_komentar` · `prihvati_odgovor` · `prijavi_tekst`; administrator `admin_prijave_teksta` · `admin_rijesi_tekst`.
-- Primjenjuje se **poslije** `m2-objave.sql`.
+- Primjenjuje se **poslije** `m2-objave.sql` s iste grane: ondje je zajednički brojač prijava `_mreza_prijava_danas`.
 
 ## Put do baze
 
