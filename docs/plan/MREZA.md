@@ -107,7 +107,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   | 4/7 | pet sitnih nalaza recenzije (tri u sučelju, dva u testovima) | gotovo na grani, uz podmetnutu bazu |
   | 4/8 | završni STAGING prolaz: `cilj_ziv` u testu baze, izmijenjen STAGING spec, promjena računa na objavi | u izradi |
 
-  **Otvoreno za M2, M3 i M4:** objava na ekranu ne prati promjenu računa; popravak u izradi na `feat/mreza-m2-sve` (zapis 4/7 u `PROGRESS.md`).
+  **Objava na ekranu prati promjenu računa** na `feat/mreza-m2-sve` (`e80ad8f5`); **u M4 i M3 još nije spojeno**, STAGING neizmjeren.
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
