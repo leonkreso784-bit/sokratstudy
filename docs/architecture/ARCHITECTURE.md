@@ -180,6 +180,7 @@ Od K1 (2026-08-18) svaka od njih ima adresu, pa je adresa **identitet stranice**
 | `#/zajednica` | popis zajednica (predmeti kataloga, bez mreže) |
 | `#/zajednica/<predmetId>` | objave predmeta |
 | `#/zajednica/<predmetId>/<objavaId>` | jedna objava |
+| `#/zajednica/<predmetId>/rasprava[/<id>]` | popis rasprava · jedna rasprava (M4, na grani) |
 | `#/u/<nadimak>` | javni profil (M3, na grani) |
 
 **MREŽA (paket `mreza`, `js/mreza.js`):** učenje iz tuđe objave koristi isti put kao osobni materijal — snimka se registrira kao

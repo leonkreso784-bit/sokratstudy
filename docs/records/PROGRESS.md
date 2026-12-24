@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA 4/2 i 4/3: komentari uz objavu i rasprava zajednice (na grani, uz podmetnutu bazu)
+
+`b15450d7` (4/2) · `5065a874` (4/3) · `5428b764`, spojeno u `feat/mreza-m4` (`385d0fa4`, bump `85c71918`). Brojke su iz izvještaja.
+
+- **Što korisnik može:** komentirati objavu i odgovoriti na komentar (dvije razine) · u zajednici predmeta otvoriti raspravu (pitanje, savjet ili rok), filtrirati po vrsti i „Bez odgovora" · kao autor pitanja prihvatiti odgovor · povući svoj tekst i prijaviti tuđi · u „Moje rasprave" vidjeti zašto mu je rasprava ili komentar uklonjen. Gost čita, a za pisanje dobiva poziv na prijavu.
+- Ista komponenta niti radi uz objavu i uz raspravu. Nespremljen komentar i obrazac rasprave žive u stanju, pa prežive `osvjezi()` i promjenu jezika (test); pri promjeni računa se brišu, da tuđi tekst ne prijeđe na drugi račun.
+- `js/mreza.js` je ipak diran, jer šav nema mjesto za novu vrstu ekrana: grana `tip: 'rasprava'` u crtanju i razlikovanje rasprave od objave u zaštiti od dvostrukog otvaranja.
+- **Izmjereno:** `mreza` + `mreza-prijava` + `mreza-komentari` + `mreza-rasprava` + `phone` 309 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu) · preflight poslije spajanja izlaz 0 · unit 79/79. Zaliha prvog okvira 19,3 KiB, mjereno prije spajanja s 4/4. Sedam obrnutih provjera, sve pale.
+- **Nije izmjereno:** pravi STAGING kroz sučelje (u tijeku) · promjena računa usred ekrana (kod postoji, testa nema) · izgled okom · **telefon za ekrane rasprave**: `phone` mjeri objavu s komentarima, a rasprava ima samo provjeru širine na 320 px.
+- **Poznato:** „Moje rasprave" nema straničenja (baza vraća najviše 200 rasprava i 100 komentara) · uz uklonjen komentar čiji cilj više nije živ uvijek piše „Rasprava više nije dostupna", i kad je bio uz objavu.
+- ⚠️ **Otvoreno, kod iz M2 (nije na produkciji):** stranica objave upisuje **naslov objave** u `document.title` (`js/mreza.js`), a GA4 uz pristanak šalje naslov stranice. To je isti put kojim je u M3 izlazio nadimak. Popravak s testom je u izradi; ekrani rasprave naslov ne diraju (test).
+
 ## 2026-12-24 — MREŽA 4/4: red prijava teksta za administratora (na grani, uz podmetnutu bazu)
 
 `d9c43296` + bump `8aeaa90d`, spojeno u `feat/mreza-m4` (`4a0e55c9`). Brojke su iz izvještaja.
@@ -15,7 +27,7 @@ testirano, što slijedi.
 - Izmjereno: `mreza-admin.spec` + `mreza-admin-tekst.spec` 80 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0 · prvi okvir 179,5 od 200 KiB. Četiri obrnute provjere (XSS kroz `innerHTML`, obrazloženje, poruka greške, vezani popisi) pale su svaka na svom testu.
 - Usput nađeno i pokriveno testom: gumb zabrane po nadimku ostajao je zaključan poslije uspjeha (uvedeno u istoj cigli).
 - **Nije pokriveno:** prava baza i ovlasti (svi RPC-ovi su podmetnuti, `test:authed` nije vrćen) · poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
-- **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. **Obje su neizmjerene:** nisu u testu baze ni u inventaru brave, a sučelje dolazi s 4/3.
+- **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. **Obje su neizmjerene:** nisu u testu baze ni u inventaru brave; sučelje je u 4/3.
 - **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu.
 
 ## 2026-12-24 — MREŽA M3: korisnost i polica (3/1–3/3 na grani, završna provjera 3/4 u tijeku)
