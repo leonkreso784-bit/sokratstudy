@@ -23,11 +23,14 @@
 //    objave obrisao tuđe slike.
 // 4. PREKINUTA PRIPREMA NE OSTAVLJA JAVNE SLIKE ZAUVIJEK: ključ koji nijedna objava ne potvrdi u roku od
 //    sat vremena baza sama označi kao smeće.
+// 6. JAVNA KOPIJA JE OČIŠĆENA: `_shared/slika-cisti.ts` ispušta EXIF/XMP/IPTC (GPS mjesto snimanja) i čuva
+//    samo orijentaciju. Klijent čisti prije prijenosa, ali brana je ovdje, gdje kopija nastaje (BUG-062).
 // 5. AI-token ovdje nema što raditi (ADR-052 t.3: objavljuje čovjek) — staje prije `getUser()`.
 
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2.117.0';
 import { biljegTokena } from '../_shared/token-guard.ts';
 import { BUCKET_OBJAVA, obrisiKljuc, pocistiSmece } from '../_shared/slike-objava.ts';
+import { ocistiSliku } from '../_shared/slika-cisti.ts';
 
 const IZVOR = 'node-images';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -80,8 +83,13 @@ async function pripremi(req: Request, url: string, anonKey: string, admin: Supab
       const nova = `${kljuc}/${i}.${ext}`;
       const { data: blob, error: e1 } = await admin.storage.from(IZVOR).download(stara);
       if (e1 || !blob) throw new Error('nema_slike');
+      // JAVNA kopija ne nosi EXIF/GPS (BUG-062). Sliku čija se građa ne da pročitati ne kopiramo:
+      // `ocistiSliku` baca, a objava staje s `objava_slike` — pada zatvoreno.
+      let cista: Uint8Array;
+      try { cista = ocistiSliku(new Uint8Array(await blob.arrayBuffer()), ext); }
+      catch (_e) { throw new Error('nema_slike'); }
       const { error: e2 } = await admin.storage.from(BUCKET_OBJAVA)
-        .upload(nova, blob, { contentType: MIME[ext], cacheControl: '60', upsert: false });
+        .upload(nova, cista, { contentType: MIME[ext], cacheControl: '60', upsert: false });
       if (e2) throw new Error('upload');
       slike[stara] = nova;
     }
