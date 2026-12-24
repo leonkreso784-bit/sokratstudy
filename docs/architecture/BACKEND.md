@@ -142,6 +142,8 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 - RPC: gost `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`; prijavljen `rasprava_objavi` · `komentiraj` · `povuci_raspravu` ·
   `povuci_komentar` · `prihvati_odgovor` · `prijavi_tekst`; administrator `admin_prijave_teksta` · `admin_rijesi_tekst`.
 - Primjenjuje se **poslije** `m2-objave.sql` s iste grane: ondje je zajednički brojač prijava `_mreza_prijava_danas`.
+- Naslov rasprave mora imati slovo ili brojku (`[[:alnum:]]`), a to **ovisi o ctype baze**: STAGING i produkcija su `en_US.UTF-8` i
+  prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi prošao samo ASCII, pa bi naslov od samih naših slova bio odbijen.
 
 ## Put do baze
 
