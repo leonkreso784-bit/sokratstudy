@@ -275,6 +275,19 @@ test.describe('objava i učenje iz snimke', () => {
     expect(st.pozivi.filter((p) => p.ime === 'objava_citaj')).toHaveLength(1);
   });
 
+  test('video blok iz objave se ne crta: obavijest umjesto gumba; bez objave gumb ostaje', async ({ page }) => {
+    const video = { type: 'video', videoId: 'dQw4w9WgXcQ' };
+    const st = await otvoriObjavu(page, { dodatno: { payload: { tema: { name: 'T', learn: { blocks: [video] } } } } });
+    await udi(page, 'learn');
+    await expect(page.locator('#learnContent')).toContainText('Video nije dostupan u objavama zajednice.');
+    await expect(page.locator('#learnContent [data-lb-yt]')).toHaveCount(0);
+    await expect(page.locator('#learnContent iframe')).toHaveCount(0);
+    await expect(page.locator('#learnContent a[href*="youtu"]')).toHaveCount(0);
+    // kontrola: polica i katalog zovu isti renderer bez pretvorbe snimke
+    expect(await page.evaluate((b) => renderContentBlocks([b]), video)).toContain('data-lb-yt="dQw4w9WgXcQ"');
+    expect(st.errors).toEqual([]);
+  });
+
   test('katalog i osobni materijal zadržavaju vanjske poveznice (renderer bez podrijetla)', async ({ page }) => {
     await pripremi(page, { popis: popisOd([]) });
     const n = await page.evaluate(async (b) => {
@@ -476,5 +489,137 @@ test.describe('ulazi u zajednicu', () => {
     await idi(page, '#/skola');
     await expect(page.locator('body')).toHaveClass(/on-skola/);
     await expect(page.locator('#topbarCommunity')).toBeHidden();
+  });
+});
+
+// ── šav `SokratMreza.prosiri` (M3/M4 se prijavljuju na tri mjesta) ──────────────────────────
+test.describe('šav za proširenja', () => {
+  // Svako proširenje ostavi čvor `.prosirenje-<mjesto>` i zapiše što je dobilo.
+  const prijavi = (page) => page.evaluate(async () => {
+    await SokratLoad.paket('mreza');
+    const Z = window.SokratMreza;
+    window.__poz = [];
+    const cvor = (m) => Z.alati.el('span', 'prosirenje-' + m, m);
+    Z.prosiri('popis-glava', (main, v) => {
+      window.__poz.push({ m: 'popis-glava', main: main.tagName, uDok: main.isConnected, tip: v.tip, predmet: v.predmet });
+      main.appendChild(cvor('popis-glava'));
+    });
+    Z.prosiri('redak', (a, o, v) => {
+      window.__poz.push({ m: 'redak', a: a.tagName, uDok: a.isConnected, id: o.id, tip: v.tip });
+      a.appendChild(cvor('redak'));
+    });
+    Z.prosiri('objava', (main, o, v) => {
+      window.__poz.push({ m: 'objava', main: main.tagName, uDok: main.isConnected, id: o.id, isti: v.objava === o, tip: v.tip });
+      main.appendChild(cvor('objava'));
+    });
+  });
+  const pozivi = (page, m) => page.evaluate((x) => window.__poz.filter((p) => p.m === x), m);
+  const redoslijed = (page) => page.locator('#zajednica-page main > *').evaluateAll((e) => e.map((x) => x.className.split(' ')[0]));
+
+  test('popis-glava i redak: točni argumenti i mjesto u DOM-u', async ({ page }) => {
+    const st = await pripremi(page, { popis: popisOd([stavka(1), stavka(2)]) });
+    await prijavi(page);
+    await idi(page, '#/zajednica/' + st.sid);
+    await expect(page.locator('#zajednica-page a.lesson-card > .prosirenje-redak')).toHaveCount(2);
+    expect(await redoslijed(page)).toEqual(['prosirenje-popis-glava', 'mreza-popis']);
+    const glave = await pozivi(page, 'popis-glava');
+    expect(glave[glave.length - 1]).toEqual({ m: 'popis-glava', main: 'MAIN', uDok: true, tip: 'popis', predmet: st.sid });
+    expect(await pozivi(page, 'redak')).toEqual([1, 2].map((i) => ({ m: 'redak', a: 'A', uDok: false, id: stavka(i).id, tip: 'popis' })));
+    expect(await pozivi(page, 'objava')).toEqual([]);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('popis-glava stoji i nad praznim popisom i nad greškom', async ({ page }) => {
+    let puklo = false;
+    const st = await pripremi(page, { popis: (a) => (puklo ? { status: 500, tijelo: { code: 'XX000', message: 'puklo' } } : popisOd([])(a)) });
+    await prijavi(page);
+    await idi(page, '#/zajednica/' + st.sid);
+    await expect(page.locator('#zajednica-page .mreza-poruka h2')).toHaveText('Još nema objavljenih materijala');
+    expect(await redoslijed(page)).toEqual(['prosirenje-popis-glava', 'profile-card']);
+    puklo = true;
+    await idi(page, '#/zajednica');
+    await idi(page, '#/zajednica/' + st.sid);
+    await expect(page.locator('#zajednica-page .mreza-poruka h2')).toContainText('Učitavanje nije uspjelo');
+    expect(await redoslijed(page)).toEqual(['prosirenje-popis-glava', 'profile-card']);
+  });
+
+  test('objava: pravi id, iznad „Prijavi"; povučena objava ne zove proširenje', async ({ page }) => {
+    let ziva = true;
+    const st = await pripremi(page, { popis: popisOd([]), citaj: () => ({
+      tijelo: objavaTijelo(st.sid, ziva ? {} : { stanje: 'povucena', payload: null }) }) });
+    await prijavi(page);
+    await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+    await expect(page.locator('#zajednica-page .prosirenje-objava')).toHaveCount(1);
+    expect(await redoslijed(page)).toEqual(['mreza-popis', 'mreza-tekst', 'mreza-tekst', 'prosirenje-objava', 'mreza-gumbi']);
+    await expect(page.locator('#zajednica-page .prosirenje-objava + .mreza-gumbi .mreza-prijavi')).toHaveCount(1);
+    expect(await pozivi(page, 'objava')).toEqual([{ m: 'objava', main: 'MAIN', uDok: true, id: ID, isti: true, tip: 'objava' }]);
+
+    ziva = false;
+    await page.evaluate(() => { window.__poz = []; });
+    await idi(page, '#/zajednica');
+    await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+    await expect(page.locator('#zajednica-page .mreza-poruka h2')).toBeVisible();
+    expect(await pozivi(page, 'objava')).toEqual([]);
+  });
+
+  test('proširenje koje baci ne ruši stranicu; sljedeća se zovu redom prijave', async ({ page }) => {
+    const st = await pripremi(page, { popis: popisOd([stavka(1)]), citaj: () => ({ tijelo: objavaTijelo(st.sid) }) });
+    const upozorenja = [];
+    page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('[mreza] prosirenje')) upozorenja.push(m.text().split(' ')[2]); });
+    await page.evaluate(async () => {
+      await SokratLoad.paket('mreza');
+      window.__red = [];
+      ['popis-glava', 'redak', 'objava'].forEach((m) => {
+        SokratMreza.prosiri(m, () => { window.__red.push(m + ':1'); throw new Error('puklo'); });
+        SokratMreza.prosiri(m, () => { window.__red.push(m + ':2'); });
+      });
+    });
+    await idi(page, '#/zajednica/' + st.sid);
+    await expect(page.locator('#zajednica-page a.lesson-card')).toHaveCount(1);
+    expect((await page.evaluate(() => window.__red)).slice(-4)).toEqual(['popis-glava:1', 'popis-glava:2', 'redak:1', 'redak:2']);
+    await page.evaluate(() => { window.__red = []; });
+    await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+    await expect(page.locator('#zajednica-page .mreza-prijavi')).toBeVisible();
+    expect(await page.evaluate(() => window.__red)).toEqual(['objava:1', 'objava:2']);
+    expect([...new Set(upozorenja)].sort()).toEqual(['objava', 'popis-glava', 'redak']);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('kasna prijava precrta bez mreže; dvostruka prijava je jedan poziv', async ({ page }) => {
+    const st = await pripremi(page, { popis: popisOd([]), citaj: () => ({ tijelo: objavaTijelo(st.sid) }) });
+    await idi(page, '#/zajednica/' + st.sid + '/' + ID);
+    await expect(page.locator('#zajednica-page .mreza-prijavi')).toBeVisible();
+    const prije = await page.locator('#zajednicaRoot').innerHTML();
+    await page.evaluate(() => {
+      window.__n = 0;
+      window.__f = () => { window.__n += 1; };
+      SokratMreza.prosiri('objava', window.__f);
+      SokratMreza.prosiri('objava', window.__f);
+    });
+    expect(await page.evaluate(() => window.__n)).toBe(1);
+    expect(await page.locator('#zajednicaRoot').innerHTML()).toBe(prije);   // prazno proširenje = isti DOM
+    await page.evaluate(() => SokratMreza.osvjezi());
+    expect(await page.evaluate(() => window.__n)).toBe(2);
+    await page.evaluate(() => SokratMreza.prosiri('objava', (main) => main.appendChild(SokratMreza.alati.el('span', 'kasno', 'k'))));
+    await expect(page.locator('#zajednica-page .kasno')).toHaveCount(1);
+    expect(st.pozivi).toHaveLength(1);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('nepoznato mjesto i ne-funkcija bacaju TypeError; `rpc` i `alati` su izloženi', async ({ page }) => {
+    const st = await pripremi(page, { popis: popisOd([stavka(1)]) });
+    const r = await page.evaluate(async (sid) => {
+      await SokratLoad.paket('mreza');
+      const baca = (m, f) => { try { SokratMreza.prosiri(m, f); return 'prošlo'; } catch (e) { return e.name; } };
+      const d = await SokratMreza.rpc('zajednica_popis', { p_subject: sid, p_offset: 0 });
+      return {
+        greske: [baca('komentari', () => {}), baca('toString', () => {}), baca('redak', 'x'), baca('objava')],
+        ukupno: d.ukupno,
+        alati: Object.keys(SokratMreza.alati).filter((k) => typeof SokratMreza.alati[k] === 'function')
+      };
+    }, st.sid);
+    expect(r.greske).toEqual(['TypeError', 'TypeError', 'TypeError', 'TypeError']);
+    expect(r.ukupno).toBe(1);
+    expect(r.alati).toEqual(['el', 'gumb', 'ikona', 'datum', 'potpis', 'prijavljen', 'porukaGreske', 'vrstaGreske']);
   });
 });
