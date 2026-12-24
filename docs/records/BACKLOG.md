@@ -9,6 +9,12 @@
 > tek mjerenje za M4. Cijela brava traži STAGING i piše u bazu, pa bi u CI-ju dijelila red s authed skupom. **Provjera
 > inventara** (`provjeriInventar`) samo čita `supabase/*.sql` s diska i mogla bi ići u preflight. Odluka nije donesena.
 
+> ### 💤 2026-12-24 — spremanje iz zajednice gubi fokus tipkovnice — **POZNATO, NIJE POPRAVLJENO**
+> Tri mjesta u `js/mreza-korisno.js` (tester, uz podmetnutu bazu): ① „Spremi na policu" otvori izbor police, a fokus padne na `<body>`
+> (`otvoriPanel`) · ② isto poslije uspješnog spremanja (`spremi`) · ③ „Pokušaj ponovno" u okviru „Korisno" nema `data-fokus` (`nacrtaj`).
+> Tko radi tipkovnicom ili čitačem ekrana nastavlja od početka stranice; miš i dodir to ne osjete. Ključ sam nije dovoljan za ① i ②, jer
+> gumb s fokusom nestaje: fokus treba **prebaciti**, u izbor police odnosno na „Otvori", kao što „Očisti" prelazi u polje pretrage.
+
 > ### ➖ 2026-12-24 — administratorska stranica ne prati promjenu računa — **ČEKA LEONOVU ODLUKU**
 > Kod na produkciji, stariji od mreže. **Izmjereno:** odjavi li se administrator u drugoj kartici, na stranici ostaju naslov,
 > uvodna napomena i izbornici predmeta i lekcija, a provjera pristupa se ne ponovi. **Iz čitanja, nemjereno:** ostaju i učitane

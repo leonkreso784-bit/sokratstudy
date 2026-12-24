@@ -86,14 +86,11 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
 - **M3** (glas „korisno", Najbolje/Najnovije, pretraga, „Spremi na policu", javni profil `#/u/<nadimak>`) i **M4** (rasprava vrste
   `pitanje` · `savjet` · `rok`, komentari u najviše 2 razine, prihvaćen odgovor, „Bez odgovora", prijava teksta) **spojeni su
-  24.12. na `feat/mreza-m2-sve`**, lokalno, s bazom na STAGINGU. Model i odluke: zaglavlja `m3-korisnost.sql` i `m4-rasprava.sql`;
+  24.12. na `feat/mreza-m2-sve`**, lokalno, s bazom na STAGINGU. Model i odluke: zaglavlja `supabase/m3-korisnost.sql` i `supabase/m4-rasprava.sql`;
   cigle, mjere i što nije pokriveno: `PROGRESS.md`, 24.12. Izlaze zajedno, u jednom PR-u.
 
   **Otvoreno prije nego se faza zatvori:**
-  - Promjena računa ne prazni zapamćenu pretragu i poredak (`izbori` u `js/mreza.js`): sljedeća osoba na istom uređaju dobije
-    tuđi upit u polju. Treba ispravak i test.
-  - Tester mjeri: fokus M3 elemenata, promjena računa na otvorenom profilu, započet komentar kroz „Korisno", spremanje i
-    ponovno učitavanje.
+  - Cijeli skup sučelja na konačnom vrhu grane (u tijeku). Poznato i nepopravljeno: fokus tipkovnice kod spremanja (`BACKLOG.md`).
   - Gost koji se prijavi prije nego se sesija učita ostaje na ekranu za gosta: riješiti ako stane u malu izmjenu, inače Leonu kao poznato.
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
