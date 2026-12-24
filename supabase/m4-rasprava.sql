@@ -21,14 +21,14 @@
 --     Povučen ili uklonjen odgovor prestaje biti prihvaćen (isti upit ga ne vraća kao rješenje).
 --   • BROJ ODGOVORA SE RAČUNA, ne sprema: brojač u retku bi se razišao s istinom pri prvom povlačenju,
 --     uklanjanju ili brisanju računa.
---   • POVLAČENJE briše TEKST (autor ima pravo maknuti svoje riječi), red ostaje da odgovori ispod njega
+--   • POVLAČENJE briše TEKST I NASLOV (autor ima pravo maknuti svoje riječi), red ostaje da odgovori ispod njega
 --     ne ostanu bez roditelja. UKLANJANJE (administrator) čuva tekst kao dokaz, ali ga NITKO ne dobiva
 --     natrag osim autora razlog.
 --   • BRISANJE RAČUNA: rasprava i komentari nestaju s autorom (`on delete cascade`), zajedno s odgovorima
 --     ispod njih — isto pravilo kao objava u M2. Tuđi tekst ispod obrisane rasprave nestaje s njom:
 --     svjesno, jer bi rasprava bez pitanja bila besmislena, a GDPR traži brisanje autorova teksta.
 --   • BRANE (24 h): 10 rasprava (novi račun, prvih 7 dana: 3) · 40 komentara (novi račun: 10) ·
---     prijave dijele granicu 20 s prijavama objava. Zabrana objavljivanja (`community_bans`) vrijedi i ovdje.
+--     prijave dijele granicu 20 s prijavama objava (jedan brojač, `_mreza_prijava_danas` u m2-objave.sql). Zabrana objavljivanja (`community_bans`) vrijedi i ovdje.
 --   • KOMENTAR UZ OBJAVU živi dok je objava `ziva`; nova verzija objave zadržava id, pa i komentare.
 --
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ create table if not exists public.community_threads (
     subject_id text not null references public.community_subjects(subject_id),
     author_id  uuid not null references auth.users(id) on delete cascade,
     vrsta      text not null check (vrsta in ('pitanje', 'savjet', 'rok')),
-    naslov     text not null check (char_length(naslov) between 5 and 150),
+    naslov     text not null default '' check (char_length(naslov) <= 150),
     tekst      text not null default '' check (char_length(tekst) <= 2000),
     rok_datum  date,
     stanje     text not null default 'ziva' check (stanje in ('ziva', 'povucena', 'uklonjena')),
@@ -54,6 +54,15 @@ create table if not exists public.community_threads (
     updated_at timestamptz not null default now(),
     constraint community_threads_rok_chk check ((vrsta = 'rok') = (rok_datum is not null))
 );
+-- naslov je obavezan samo ŽIVOJ raspravi: povlačenje briše i naslov (i on su autorove riječi)
+alter table public.community_threads drop constraint if exists community_threads_naslov_check;
+alter table public.community_threads alter column naslov set default '';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'community_threads_ziv_chk') then
+    alter table public.community_threads add constraint community_threads_ziv_chk
+      check (char_length(naslov) <= 150 and (stanje <> 'ziva' or char_length(naslov) >= 5));
+  end if;
+end $$;
 alter table public.community_threads enable row level security;
 revoke all on public.community_threads from public, anon, authenticated;
 create index if not exists community_threads_popis_idx  on public.community_threads (subject_id, created_at desc) where stanje = 'ziva';
@@ -345,7 +354,7 @@ begin
   perform public._mreza_ai_zabrana();
   if v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
   update public.community_threads
-     set stanje = 'povucena', tekst = '', prihvacen = null, updated_at = now()
+     set stanje = 'povucena', naslov = '', tekst = '', prihvacen = null, updated_at = now()
    where id = p_id and author_id = v_uid and stanje = 'ziva';
   if not found then raise exception 'rasprava_nema' using errcode = 'P0002'; end if;
   return jsonb_build_object('ok', true);
@@ -411,9 +420,7 @@ begin
   if exists (select 1 from public.community_text_reports where vrsta = p_vrsta and target_id = p_id and reporter_id = v_uid) then
     return jsonb_build_object('ok', true, 'nova', false);
   end if;
-  select (select count(*) from public.community_reports where reporter_id = v_uid and created_at > now() - interval '24 hours')
-       + (select count(*) from public.community_text_reports where reporter_id = v_uid and created_at > now() - interval '24 hours')
-    into v_danas;
+  v_danas := public._mreza_prijava_danas(v_uid);      -- jedan brojač za obje vrste prijava (m2-objave.sql)
   if v_danas >= 20 then raise exception 'prijava_limit: najviše 20 prijava u 24 sata' using errcode = '53400'; end if;
   insert into public.community_text_reports (vrsta, target_id, reporter_id, razlog, napomena)
   values (p_vrsta, p_id, v_uid, p_razlog, v_nap);
@@ -474,8 +481,9 @@ begin
   if not found then raise exception 'prijava_nema' using errcode = 'P0002'; end if;
 
   if p_odluka = 'ukloni' then
-    -- povučen tekst je već obrisan; uklanja se samo ŽIV (nema dokaza koji bi se čuvao)
-    if v_stanje = 'ziva' then
+    -- I POVUČEN postaje uklonjen (isto pravilo kao objava u M2): povlačenje ne smije biti izlaz iz moderacije.
+    -- Tekst povučenog je već obrisan, ali autor dobiva razlog, a administrator istinitu potvrdu.
+    if v_stanje in ('ziva', 'povucena') then
       if p_vrsta = 'rasprava' then
         update public.community_threads set stanje = 'uklonjena', razlog = v_raz, prihvacen = null, updated_at = now() where id = p_id;
       else

@@ -576,6 +576,24 @@ begin
       from public.community_posts p where p.author_id = v_uid), '[]'::jsonb);
 end $$;
 
+-- Koliko je prijava korisnik poslao u 24 h — JEDAN brojač za sve vrste prijava. M4 (`m4-rasprava.sql`) donosi
+-- `community_text_reports`; dok te tablice nema, broje se samo prijave objava. Brojač živi OVDJE (ne u M4) jer
+-- se ova datoteka smije pustiti ponovno, a kopija u M4 bi pri tome tiho vratila granicu na „svaka tablica svojih 20".
+create or replace function public._mreza_prijava_danas(p_uid uuid)
+returns integer language plpgsql stable set search_path = public, pg_temp
+as $$
+declare v_n integer; v_t integer := 0;
+begin
+  select count(*) into v_n from public.community_reports
+   where reporter_id = p_uid and created_at > now() - interval '24 hours';
+  if to_regclass('public.community_text_reports') is not null then
+    execute 'select count(*) from public.community_text_reports where reporter_id = $1 and created_at > now() - interval ''24 hours'''
+       into v_t using p_uid;
+  end if;
+  return v_n + v_t;
+end $$;
+revoke execute on function public._mreza_prijava_danas(uuid) from public, anon, authenticated;
+
 -- ── PRIJAVI ──────────────────────────────────────────────────────────────────────────────
 create or replace function public.prijavi_objavu(p_id uuid, p_razlog text, p_napomena text default null)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
@@ -599,8 +617,7 @@ begin
   if v_stara.id is not null and not (v_stara.stanje = 'odbacena' and v_izmj > v_stara.created_at) then
     return jsonb_build_object('ok', true, 'nova', false);
   end if;
-  select count(*) into v_danas from public.community_reports
-   where reporter_id = v_uid and created_at > now() - interval '24 hours';
+  v_danas := public._mreza_prijava_danas(v_uid);
   if v_danas >= 20 then raise exception 'prijava_limit: najviše 20 prijava u 24 sata' using errcode = '53400'; end if;
 
   if v_stara.id is not null then
