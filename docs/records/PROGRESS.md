@@ -15,7 +15,7 @@ testirano, što slijedi.
 - **Testovi koji su mogli proći uprazno:** ispravljeno je sedam mjesta, ne jedno (pet u STAGING specu, dva u pomoćnicima podmetnutih). Dokaz: uz nit usporenu 3 s staro čekanje je prošlo iako je tekst u niti bio, novo je palo. Poruka o grešci se sada briše između slučajeva, a `zabranjeno` ima i slučaj s drugim kodom, jer uz `42501` istu rečenicu daje i druga grana koda.
 - **Izmjereno:** sedam podmetnutih specova 444 prošlo, 0 palo, 0 preskočeno · unit 79/79 · preflight izlaz 0. Devet obrnutih provjera na jednom profilu, svaka oborila barem jedan test.
 - **Nije izmjereno:** izmijenjeni STAGING spec na pravoj bazi · `cilj_ziv` u testu baze.
-- **Otvoreno, iz čitanja:** `js/mreza.js` (M2) ne prati promjenu računa, pa dohvaćena **objava** ostaje na ekranu s razlogom uklanjanja i oznakom vlasnika dok se ekran ne otvori iznova. Potvrdi li se u 4/8, vrijedi i za `feat/mreza-m2-sve` (PR #80).
+- **OTVORENO, vrijedi za sve tri grane (M2, M3, M4):** `js/mreza.js` ne prati promjenu računa, pa dohvaćena **objava** ostaje na ekranu s razlogom uklanjanja i oznakom vlasnika dok se ekran ne otvori iznova; oznaku nosi i popis objava. Potvrđeno čitanjem, **neizmjereno**. Popravak je u izradi na `feat/mreza-m2-sve`, da PR #80 ne izađe bez njega, a odande ide u M3 i M4. Put „odjava na profilu pa natrag" kvar ne pokazuje, jer povratak objavu otvara iznova; mjeri se promjenom računa dok objava stoji na ekranu.
 - **Poznato:** promijeni li se račun dok slanje traje, rečenica o grešci može se pokazati novom korisniku; sadržaj i nacrt ne prelaze.
 
 ## 2026-12-24 — MREŽA M4: recenzija bez važnih nalaza, pet sitnih (ispravljeni u 4/7)
