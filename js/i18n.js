@@ -1311,7 +1311,7 @@
     'mreza.rasprava.removed': { en: 'This topic was removed.', hr: 'Ova rasprava je uklonjena.' },
     'mreza.rasprava.errNema': { en: 'This topic is not available.', hr: 'Ova rasprava nije dostupna.' },
     'mreza.rasprava.errLimit': { en: 'Topic limit for 24 hours reached.', hr: 'Dosegnut je broj rasprava u 24 sata.' },
-    'mreza.rasprava.errNaslov': { en: 'Title: 5 to 150 characters, one line.', hr: 'Naslov: 5 do 150 znakova, jedan redak.' },
+    'mreza.rasprava.errNaslov': { en: 'Title: 5 to 150 characters, one line, with a letter or digit.', hr: 'Naslov: 5 do 150 znakova, jedan redak, sa slovom ili brojkom.' },
     'mreza.rasprava.errTekst': { en: 'Text: up to 2000 characters.', hr: 'Tekst: do 2000 znakova.' },
     'mreza.rasprava.errRok': { en: 'Choose a date within two years.', hr: 'Odaberi datum unutar dvije godine.' },
     'mreza.rasprava.errVrsta': { en: 'Only questions have accepted answers.', hr: 'Odgovor se prihvaća samo na pitanju.' },

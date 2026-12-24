@@ -197,7 +197,7 @@ test.describe('nova rasprava', () => {
     await expect(datum).toBeHidden();
     await forma(page).locator('input[type="text"]').fill('abc');
     await forma(page).locator('button[type="submit"]').click();
-    await expect(forma(page).locator('.mreza-status.is-error')).toHaveText('Naslov: 5 do 150 znakova, jedan redak.');
+    await expect(forma(page).locator('.mreza-status.is-error')).toHaveText('Naslov: 5 do 150 znakova, jedan redak, sa slovom ili brojkom.');
     await forma(page).locator('select').selectOption('rok');
     await expect(datum).toBeVisible();
     await forma(page).locator('input[type="text"]').fill('Prijava ispita ' + XSS);
@@ -226,7 +226,7 @@ test.describe('nova rasprava', () => {
   test('greške objave imaju svoje rečenice', async ({ page }) => {
     const slucajevi = [
       [500, '53400', 'rasprava_limit: previše rasprava u 24 sata', 'Dosegnut je broj rasprava u 24 sata.'],
-      [400, '22023', 'rasprava_naslov: jedan redak', 'Naslov: 5 do 150 znakova, jedan redak.'],
+      [400, '22023', 'rasprava_naslov: jedan redak', 'Naslov: 5 do 150 znakova, jedan redak, sa slovom ili brojkom.'],
       [400, '22023', 'rasprava_tekst: nedopušteni znakovi', 'Tekst sadrži nedopuštene znakove.'],
       [400, '22023', 'rasprava_rok: datum izvan raspona', 'Odaberi datum unutar dvije godine.'],
       [403, '42501', 'objava_nadimak: prvo postavi nadimak', 'Prvo postavi nadimak. Objave izlaze pod njim.']
