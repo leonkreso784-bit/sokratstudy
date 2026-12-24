@@ -9,6 +9,7 @@
 // kick(p_league,p_clan) · my_leagues() · board(p_league,p_razdoblje). DOM: vidi pojedini test.
 // Poslužiteljsku stranu (RLS, granice, utrke) mjeri skripta nad STAGING bazom, ne ovaj spec.
 const { test, expect } = require('@playwright/test');
+const { LIGE_UKLJUCENE, RAZLOG } = require('./helpers/lige');
 
 const SUPA = 'https://igralige.supabase.co';
 const KOD = 'ABC234';
@@ -18,6 +19,7 @@ const LIGE_RPC = /^game_(league_create|league_join|league_leave|league_kick|my_l
 
 test.use({ reducedMotion: 'reduce' });
 test.beforeEach(({}, testInfo) => {
+  test.skip(!LIGE_UKLJUCENE, RAZLOG);
   test.skip(testInfo.project.name !== 'iPhone-15Pro-393', 'sučelje se ispituje jednom; 320 px test postavlja vlastitu širinu');
 });
 

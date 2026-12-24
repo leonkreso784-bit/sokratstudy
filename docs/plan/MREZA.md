@@ -84,6 +84,7 @@ postavljanja: `docs/architecture/BACKEND.md` §MREŽA.
   si svatko izda na 10 godina i on preživi povlačenje i uklanjanje.
 - **Poveznice:** shema danas pušta vanjski `href`. U javnoj snimci se vanjska poveznica crta kao tekst, ne kao
   poveznica, dok M2 ne dobije popis dopuštenih domena.
+- **Video:** video blok se u objavi ne crta (ni vlastitoj): umjesto njega stoji redak teksta; na polici i u katalogu radi.
 - **Brane u bazi:** 5 objava dnevno, novi račun 1 dnevno prvih 7 dana; 20 prijava dnevno; prijava vlastite objave odbijena.
 - **Stanja objave:** `ziva` · `povucena` (autor; sadržaj se briše) · `uklonjena` (administrator, s razlogom koji autor vidi; sadržaj ostaje kao dokaz, a isti materijal se ne objavljuje ponovno). Svaka
   moderacijska radnja ide u `mod_actions` (donosi je `g5c-moderacija-nadimka.sql`).
