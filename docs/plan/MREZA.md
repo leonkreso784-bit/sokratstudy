@@ -99,7 +99,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
   | cigla | što | stanje |
   |---|---|---|
-  | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | na STAGINGU; nalazi dvaju prolaza testa ispravljeni; **završno mjerenje traje** |
+  | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | gotovo na grani; na STAGINGU, završni prolaz testa zelen |
   | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava | u izradi |
   | 4/4 | red prijava teksta za administratora | u izradi |
 

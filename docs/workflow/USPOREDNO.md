@@ -49,6 +49,9 @@ rmdir ~/Documents/.sokrat-staging.brava    # čim završiš, i kad je test pao
 - **Brava ne vidi CI.** Grupa `authed-staging` u `ci.yml` ređa samo CI poslove među sobom, pa prije lokalnog authed
   skupa provjeri i `gh run list --status in_progress` ([TESTING.md](./TESTING.md#koji-testovi-kada-leon-2026-10-11)).
 
+- **Ni brava ne štiti od ograničenja prijava.** STAGING ograničava prijave po IP-u, a jedan prolaz ih treba stotinjak, pa
+  uzastopne vrtnje padnu na `429` iako je kod ispravan ([TESTING.md](./TESTING.md)).
+
 **Push: samo jedna sesija odjednom.** Svaki push grane pokreće authed skup u CI-ju na istom STAGINGU, dakle posao koji
 brava ne može zaustaviti. Ostale za to vrijeme commitaju lokalno.
 

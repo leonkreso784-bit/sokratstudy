@@ -213,6 +213,12 @@ Rast suite se apsorbira **novim shardom** u matrici, nikad većim timeoutom.
 `if n >= case when x then 3 else 10 end then` ne prolazi: plpgsql uzme **prvi** `then` (onaj iz `case`-a) kao kraj uvjeta.
 Granicu zato prvo stavi u varijablu. Grešku vidi tek baza, ne preflight, pa se SQL primijeni na STAGING **prije** commita.
 
+## ⚠️ `signIn 429` na STAGINGU nije kvar koda (2026-12-24, MREŽA 4/1)
+
+Poslije četiri pune vrtnje zaredom STAGING je odbio prijave: jedan prolaz je pao 278/286, svih 8 padova od prijave. Prije
+traženja kvara pogledaj počinju li padovi sa `signIn 429`; ako da, pričekaj pa ponovi. `mreza-rasprava-check.js` to radi sam
+(samo na 429, po 30 s); `mreza-objava-check.js` i `mreza-m3-check.js` **ne**. Ponavljanje na bilo koju drugu grešku skrivalo bi kvar.
+
 ## ⚠️ ZELENO NA TUĐEM STABLU (2026-09-16, F3/1)
 
 Playwright ima `reuseExistingServer: true`, a na računalu stoji **više radnih stabala** (`.dev`,
