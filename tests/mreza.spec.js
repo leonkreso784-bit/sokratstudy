@@ -275,6 +275,19 @@ test.describe('objava i učenje iz snimke', () => {
     expect(st.pozivi.filter((p) => p.ime === 'objava_citaj')).toHaveLength(1);
   });
 
+  test('video blok iz objave se ne crta: obavijest umjesto gumba; bez objave gumb ostaje', async ({ page }) => {
+    const video = { type: 'video', videoId: 'dQw4w9WgXcQ' };
+    const st = await otvoriObjavu(page, { dodatno: { payload: { tema: { name: 'T', learn: { blocks: [video] } } } } });
+    await udi(page, 'learn');
+    await expect(page.locator('#learnContent')).toContainText('Video nije dostupan u objavama zajednice.');
+    await expect(page.locator('#learnContent [data-lb-yt]')).toHaveCount(0);
+    await expect(page.locator('#learnContent iframe')).toHaveCount(0);
+    await expect(page.locator('#learnContent a[href*="youtu"]')).toHaveCount(0);
+    // kontrola: polica i katalog zovu isti renderer bez pretvorbe snimke
+    expect(await page.evaluate((b) => renderContentBlocks([b]), video)).toContain('data-lb-yt="dQw4w9WgXcQ"');
+    expect(st.errors).toEqual([]);
+  });
+
   test('katalog i osobni materijal zadržavaju vanjske poveznice (renderer bez podrijetla)', async ({ page }) => {
     await pripremi(page, { popis: popisOd([]) });
     const n = await page.evaluate(async (b) => {

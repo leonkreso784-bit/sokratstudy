@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M2: video se u objavi ne pokreće
+
+Leonova odluka. `js/mreza.js` video blok snimke pretvara u redak teksta prije nego dođe do modova; polica i
+katalog nedirnuti. Pregled prije objave kaže autoru da se video neće prikazati. SQL nedirnut.
+
 ## 2026-12-24 — MREŽA M2: nalazi recenzije i testera (klijent)
 
 Grana `feat/mreza-m2-sve`; ništa nije pushano, baza samo na STAGINGU.

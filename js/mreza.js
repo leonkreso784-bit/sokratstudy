@@ -38,10 +38,13 @@
   /**
    * Kopija snimke u kojoj su `quiz[].image` i `learn.image` adrese (ili prazno). Te dvije ne idu kroz
    * blok-renderer, koji sam razrješava blokove. Izvorni odgovor ostaje netaknut.
+   * Video blok postaje redak teksta (Leon 24.12.): ovo je jedini ulaz snimke u modove, pa renderer
+   * ne treba zastavicu, a polica i katalog ostaju netaknuti.
    */
   function pripremiSlike(value) {
     if (Array.isArray(value)) return value.map(pripremiSlike);
     if (!value || typeof value !== 'object') return value;
+    if (value.type === 'video') return { type: 'paragraph', text: t('mreza.videoNema') };
     var copy = {};
     Object.keys(value).forEach(function (k) {
       copy[k] = (k === 'image' && typeof value[k] === 'string') ? slikaUrl(value[k]) : pripremiSlike(value[k]);
