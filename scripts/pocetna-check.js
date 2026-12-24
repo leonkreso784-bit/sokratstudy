@@ -391,7 +391,7 @@ async function kartice() {
   const kd = ((po(r, deset) || {}).kartica || {}).pitanje;
   const zn = await rpc(w.V1.jwt, 'objava_citaj', { p_id: deset });
   const redKlijenta = Object.keys((zn.json || {}).payload || {}).filter((k) => k !== 'schemaVersion');
-  opazi('lekcije l1 (bez kartica), l2, l10: kartica = ' + kd + ' (order by l.key), a redoslijed ključeva koji klijent dobiva od baze je ' + redKlijenta.join(','));
+  record('deset i više lekcija: kartica iz prve lekcije redom kojim ih klijent dobiva (l2, ne l10)', kd === 'IZ-L2' && redKlijenta.join(',') === 'l1,l2,l10', kd + ' · ' + redKlijenta.join(','));
 }
 
 async function ovlasti() {

@@ -23,7 +23,7 @@
 create index if not exists community_posts_tok_idx   on public.community_posts   (created_at desc) where stanje = 'ziva';
 create index if not exists community_threads_tok_idx on public.community_threads (created_at desc) where stanje = 'ziva';
 
--- Prva kartica snimke: prva lekcija (po ključu) koja ima barem jednu karticu s pitanjem.
+-- Prva kartica snimke: prva lekcija (redom ključeva kako ih jsonb drži: kraći prvi) koja ima barem jednu karticu s pitanjem.
 create or replace function public._mreza_prva_kartica(p jsonb)
 returns jsonb language sql immutable set search_path = public, pg_temp
 as $$
@@ -35,7 +35,7 @@ as $$
     ) with ordinality k(value, rb)
    where jsonb_typeof(l.value) = 'object'
      and jsonb_typeof(k.value -> 'question') = 'string' and btrim(k.value ->> 'question') <> ''
-   order by l.key, k.rb
+   order by length(l.key), l.key collate "C", k.rb      -- redoslijed kojim jsonb drži ključeve (l2 prije l10)
    limit 1
 $$;
 revoke execute on function public._mreza_prva_kartica(jsonb) from public, anon, authenticated;
