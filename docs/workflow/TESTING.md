@@ -125,7 +125,7 @@
 
 ## CI/CD — automatski gate (od 2026-06-29, FOUNDATION_PLAN F1)
 > Iste provjere gore vrte se **automatski na svaki push/PR** preko GitHub Actions (`.github/workflows/ci.yml`).
-- **Jobovi (4):** `build` (brze brane bez preglednika, fail-fast) · `playwright` (3 sharda od 15.12.2026, `needs: build`) · `authed` (prijavljeni put) · **`gate` (roll-up)**.
+- **Jobovi (4):** `build` (brze brane bez preglednika, fail-fast) · `playwright` (6 shardova od 24.12.2026 — na 4 je jedan dotaknuo granicu od 25 min; `needs: build`) · `authed` (prijavljeni put) · **`gate` (roll-up)**.
 - **`gate` job (S1, 2026-09-24) = JEDINA provjera koju označavaš kao required.** `needs: [build, playwright, authed]`, `if: always()`, i **sudi** `needs.<job>.result != success` (dakle `cancelled`/`skipped` ne prolaze). Zašto roll-up a ne „označi svaki job": required-popis živi u GitHub postavkama, **izvan repozitorija**, i stari kao svaki ručni popis — a broj jobova raste. Ovako koje jobove pokriva piše u `ci.yml`, i brana traži da `needs` nabraja **sve** ostale.
 - **⚠️ `Gate` se u popis required-provjera pojavljuje SAMO nakon što se barem jednom izvrti** (GitHub nudi provjere koje je nedavno vidio) → redoslijed je **tajne → push → CI → pa onda required**.
 - **`npm run test:authed:mjeri`** (`scripts/authed-mjera.js`) — **ovo vrte CI i pre-push hook**, ne goli `test:authed`. Vrti suite pa **sudi statistiku**: `expected` ≥ **154** · `skipped` ≤ **granica koja se IZVODI iz imenovanih iznimki** (`preskocenihPoIznimkama()`, danas **0**) · `unexpected` = 0 · nečitljiv izvještaj ili Playwright koji se ne pokrene = **pad**. I **ispisuje koliko je dotaknuo**.
