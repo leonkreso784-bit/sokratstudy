@@ -195,6 +195,8 @@ test('1. komentar uz živu objavu: napiši, odgovori drugim računom, na odgovor
 
   const pa = await kao(browser, baseURL, await racun('autor'));
   await naObjavu(pa);
+  // Pričekaj da je nadimak pročitan (glavno polje postoji): klik prije toga ostavi polje odgovora bez fokusa.
+  await expect(glavniObrazac(pa).locator('textarea')).toBeVisible();
   await gumbKom(pa, PRVI, '.mreza-odgovori').click();
   const polje = stavka(pa, PRVI).locator('textarea');
   await expect(polje).toBeFocused();
@@ -224,7 +226,8 @@ test('2. nespremljen tekst (komentar, odgovor, nova rasprava) preživi SokratMre
   await p.evaluate(() => window.SokratMreza.osvjezi());
   await expect(glavniObrazac(p).locator('textarea')).toHaveValue('nespremljen glavni');
   await expect(odg).toHaveValue('nespremljen odgovor');
-  console.log('[2] fokus poslije osvjezi() na objavi: ' + await p.evaluate(() => document.activeElement && (document.activeElement.getAttribute('data-polje') || document.activeElement.tagName)));
+  // `soft`: tekst i fokus su dvije tvrdnje; pad fokusa ne smije sakriti ostatak testa.
+  await expect.soft(odg, 'fokus ostaje u polju odgovora poslije vanjskog osvjezi() (objava)').toBeFocused({ timeout: 3000 });
 
   await naPopis(p);
   await korijen(p).locator('.mreza-nova').click();
@@ -233,6 +236,7 @@ test('2. nespremljen tekst (komentar, odgovor, nova rasprava) preživi SokratMre
   await p.evaluate(() => window.SokratMreza.osvjezi());
   await expect(korijen(p).locator('[data-polje="naslov"]')).toHaveValue('nespremljen naslov');
   await expect(korijen(p).locator('[data-polje="tekst"]')).toHaveValue('nespremljen tekst');
+  await expect.soft(korijen(p).locator('[data-polje="tekst"]'), 'fokus u obrascu nove rasprave poslije vanjskog osvjezi()').toBeFocused({ timeout: 3000 });
 });
 
 test('3+4. pitanje kroz obrazac → popis, Moje, Bez odgovora; prihvat = „Riješeno" i prvi; poništavanje', async ({ browser, baseURL }) => {
