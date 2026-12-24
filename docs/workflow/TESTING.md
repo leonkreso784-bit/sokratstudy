@@ -217,7 +217,8 @@ Granicu zato prvo stavi u varijablu. Grešku vidi tek baza, ne preflight, pa se 
 
 Poslije četiri pune vrtnje zaredom STAGING je odbio prijave: jedan prolaz je pao 278/286, svih 8 padova od prijave. Prije
 traženja kvara pogledaj počinju li padovi sa `signIn 429`; ako da, pričekaj pa ponovi. `mreza-rasprava-check.js` to radi sam
-(samo na 429, po 30 s); `mreza-objava-check.js` i `mreza-m3-check.js` **ne**. Ponavljanje na bilo koju drugu grešku skrivalo bi kvar.
+(samo na 429, po 30 s); `mreza-objava-check.js` i `mreza-m3-check.js` **ne**.
+**Otvoreno:** ponavljanje ide jednom u `prijava` (`scripts/lib/staging-oauth.js`), pri spajanju, a ne u tri kopije. Ponavljanje na bilo koju drugu grešku skrivalo bi kvar.
 
 ## ⚠️ ZELENO NA TUĐEM STABLU (2026-09-16, F3/1)
 
