@@ -85,11 +85,23 @@ const PREDMET = 'zz-test-' + hex(5);
 const PREDMET2 = 'zz-test-' + hex(5);   // samo straničenje, da brojke ne ovise o ostalim grupama
 const stanje = { korisnici: [], mailovi: [], nadimci: [] };
 
+/** Prijava uz strpljenje na 429: staging ograničava prijave po IP-u, a skripta ih treba stotinjak. */
+async function prijava(email, password) {
+  for (let i = 0; ; i++) {
+    try { return await so.prijava(email, password); }
+    catch (e) {
+      if (i >= 20 || !/^signIn 429/.test(e.message)) throw e;
+      console.log('     prijava: 429, čekam 30 s');
+      await new Promise((ok) => setTimeout(ok, 30000));
+    }
+  }
+}
+
 async function novi(oznaka, { nadimak = true } = {}) {
   const k = await so.noviKorisnik({ prefiks: 'mreza-r-' + oznaka });
   stanje.korisnici.push(k.id);
   stanje.mailovi.push(k.email);
-  k.jwt = await so.prijava(k.email, k.password);
+  k.jwt = await prijava(k.email, k.password);
   if (nadimak) {
     k.nadimak = 'mr' + hex(5);
     const r = await rpc(k.jwt, 'set_profile_handle', { p_handle: k.nadimak });
@@ -248,20 +260,52 @@ async function unos() {
   odbija(await objaviR(N.jwt, { p_naslov: '\ufe0f'.repeat(5) }), '22023', 'rasprava_naslov: duljina', 'naslov 5 × U+FE0F');
   odbija(await objaviR(N.jwt, { p_naslov: 'abcd\u200d\ufe0f' }), '22023', 'rasprava_naslov: duljina', 'naslov od 4 vidljiva znaka uz U+200D i U+FE0F');
   odbija(await komentirajR(N.jwt, 'rasprava', te, '\u200d\ufe0f'), '22023', 'komentar_tekst: duljina', 'komentar samo od spojnica');
-  // razmaci omeđeni spojnicom: obrezivanje ih ne vidi, a u duljinu se broje
-  await ocisti();
-  const praz = await objaviR(N.jwt, { p_naslov: '\u200d     \u200d' });
-  tvrdi(!uspjeh(praz), 'naslov bez ijednog vidljivog znaka (U+200D + 5 razmaka + U+200D) se odbija', opis(praz));
-  await ocisti();
-  const te2 = await tema(N);
-  const pk = await komentirajR(N.jwt, 'rasprava', te2, '\u200d \u200d');
-  tvrdi(!uspjeh(pk), 'komentar bez ijednog vidljivog znaka (U+200D + razmak + U+200D) se odbija', opis(pk));
-  for (const [sto, naslov] of [['5 × U+2003 (široki razmak)', '\u2003'.repeat(5)], ['5 × U+3000', '\u3000'.repeat(5)], ['5 × U+00AD (meki spoj)', '\u00ad'.repeat(5)],
-    ['5 × U+3164 (Hangul filler)', '\u3164'.repeat(5)], ['5 × U+2800 (prazni Braille)', '\u2800'.repeat(5)], ['s U+2066/U+2067 (izolati smjera)', 'abc\u2067def\u2069'], ['s U+0085 (C1 kontrolni)', 'abc\u0085def']]) {
+  // NAJMANJA duljina broji samo VIDLJIVE znakove; dio nevidljivih je i izravno zabranjen
+  const BEZ_VIDLJIVOG = [
+    ['5 × U+2003 (široki razmak)', '\u2003'.repeat(5), 'duljina'], ['5 × U+3000', '\u3000'.repeat(5), 'duljina'],
+    ['5 × U+3164 (Hangul filler)', '\u3164'.repeat(5), 'duljina'], ['5 × U+2800 (prazni Braille)', '\u2800'.repeat(5), 'duljina'],
+    ['5 × U+115F', '\u115f'.repeat(5), 'duljina'], ['5 × U+034F', '\u034f'.repeat(5), 'duljina'],
+    ['5 × U+202F', '\u202f'.repeat(5), 'duljina'], ['5 × U+205F', '\u205f'.repeat(5), 'duljina'], ['5 × U+FFA0', '\uffa0'.repeat(5), 'duljina'],
+    ['U+200D + 5 razmaka + U+200D', '\u200d     \u200d', 'duljina'],
+    ['5 × U+00AD (meki spoj)', '\u00ad'.repeat(5), 'nedopušteni'], ['5 × U+2066 (izolat smjera)', '\u2066'.repeat(5), 'nedopušteni'],
+    ['s U+2067/U+2069', 'abcde\u2067fghij\u2069', 'nedopušteni'], ['s U+206F', 'abcde\u206f', 'nedopušteni'], ['s U+0085 (C1)', 'abcde\u0085fghij', 'nedopušteni'],
+    ['4 vidljiva znaka s razmacima („a b c d")', 'a b c d', 'duljina']
+  ];
+  for (const [sto, naslov, zasto] of BEZ_VIDLJIVOG) {
     await ocisti();
     const r = await objaviR(N.jwt, { p_naslov: naslov });
-    opazi('naslov ' + sto + ' → ' + (uspjeh(r) ? 'PRIMLJEN' : 'odbijen ' + r.json.message));
+    tvrdi(greska(r, '22023', 'rasprava_naslov: ' + zasto), 'naslov bez 5 vidljivih znakova je odbijen: ' + sto + ' (' + zasto + ')', opis(r));
   }
+  await ocisti();
+  const te2 = await tema(N);
+  for (const [sto, tekst] of [['U+200D + razmak + U+200D', '\u200d \u200d'], ['U+2003', '\u2003'], ['U+2800', '\u2800'], ['U+3164', '\u3164']]) {
+    odbija(await komentirajR(N.jwt, 'rasprava', te2, tekst), '22023', 'komentar_tekst: duljina', 'komentar bez ijednog vidljivog znaka: ' + sto);
+  }
+  for (const [sto, naslov] of [['točno 5 vidljivih s razmacima', 'a b c d e']]) {
+    const r = await prolazi({ p_naslov: naslov });
+    tvrdi(!!r.c && r.c.naslov === naslov, 'kontrola: naslov prolazi netaknut: ' + sto, r.c ? JSON.stringify(r.c.naslov) : opis(r.r));
+  }
+  // naslov mora imati barem jedno slovo ili brojku — ne ovisi o popisu nevidljivih znakova
+  for (const [sto, naslov] of [['5 × U+061C (oznaka smjera)', '\u061c'.repeat(5)], ['5 × U+FFF9', '\ufff9'.repeat(5)], ['5 × U+E0020 (tag-znak)', '\u{e0020}'.repeat(5)],
+    ['5 × U+1D173 (nevidljivi glazbeni)', '\u{1d173}'.repeat(5)], ['5 × U+0090 (C1)', '\u0090'.repeat(5)], ['5 × U+0301 (kombinirajući znak)', '\u0301'.repeat(5)],
+    ['„?????"', '?????'], ['5 × 😀', '😀'.repeat(5)]]) {
+    await ocisti();
+    const r = await objaviR(N.jwt, { p_naslov: naslov });
+    tvrdi(greska(r, '22023', 'rasprava_naslov: naslov mora imati'), 'naslov bez slova i brojke je odbijen: ' + sto, opis(r));
+  }
+  // „Čšžćđ" (samo naša slova) pada ako se postavka jezika baze promijeni: [[:alnum:]] ovisi o njoj
+  for (const naslov of ['Što je BDP?', 'Čšžćđ', 'Ж中7 ispit', '5 + 5 = ?']) {
+    const r = await prolazi({ p_naslov: naslov });
+    tvrdi(!!r.c && r.c.naslov === naslov, 'naslov sa slovom ili brojkom prolazi netaknut: „' + naslov + '"', r.c ? JSON.stringify(r.c.naslov) : opis(r.r));
+  }
+  await ocisti();
+  const te3 = await tema(N);
+  const em = await komentirajR(N.jwt, 'rasprava', te3, '👍');
+  const ce = uspjeh(em) ? poId(await citaj(so.ANON, te3), em.json.id) : null;
+  tvrdi(!!ce && ce.tekst === '👍', 'komentar od samog emojija „👍" prolazi (pravilo o slovu vrijedi samo za naslov)', opis(em));
+  await ocisti();
+  const jedno = await objaviR(N.jwt, { p_naslov: 'a' + '\u061c'.repeat(4) });
+  opazi('naslov „a" + 4 × U+061C (jedno vidljivo slovo) → ' + (uspjeh(jedno) ? 'PRIMLJEN' : 'odbijen ' + jedno.json.message));
   await ocisti();
 }
 
@@ -991,7 +1035,7 @@ async function glavno() {
   let admin = null;
   const em = process.env.STAGING_TEST_ADMIN_EMAIL, pw = process.env.STAGING_TEST_ADMIN_PASSWORD;
   if (em && pw) {
-    admin = await so.prijava(em, pw);
+    admin = await prijava(em, pw);
     const ja = await rpc(admin, 'is_admin');
     if (ja.json !== true) throw new Error('STAGING_TEST_ADMIN nije is_admin(): ' + opis(ja));
     adminId = JSON.parse(Buffer.from(admin.split('.')[1], 'base64url').toString()).sub;
