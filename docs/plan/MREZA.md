@@ -104,7 +104,8 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   | 4/4 | red prijava teksta za administratora | gotovo na grani; izmjereno i kroz pravu bazu |
   | 4/5 | pozitivan put na STAGINGU kroz sučelje | gotovo na grani; poslije 4/6 prolazi cijeli |
   | 4/6 | fokus u polju za pisanje preživi precrtavanje | gotovo na grani |
-  | 4/7 | pet sitnih nalaza recenzije (tri u sučelju, dva u testovima) | **u izradi**; važnih nalaza nema |
+  | 4/7 | pet sitnih nalaza recenzije (tri u sučelju, dva u testovima) | gotovo na grani, uz podmetnutu bazu |
+  | 4/8 | završni STAGING prolaz: `cilj_ziv` u testu baze, izmijenjen STAGING spec, promjena računa na objavi | u izradi |
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena

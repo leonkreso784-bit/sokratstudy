@@ -5,13 +5,26 @@ testirano, što slijedi.
 
 ---
 
-## 2026-12-24 — MREŽA M4: recenzija bez važnih nalaza, pet sitnih u popravku (4/7)
+## 2026-12-24 — MREŽA 4/7: ispravljeno pet nalaza recenzije (na grani, uz podmetnutu bazu)
 
-Grana `feat/mreza-m4` prema `feat/mreza-m2-sve`; iz izvještaja, nalazi potvrđeni čitanjem koda, ne testom. **M4 je zelen, ali nije gotov.**
+`dc79f37e` + bump `1f20180d`, spojeno u `feat/mreza-m4` (`2a0eee1f`). Brojke su iz izvještaja. Završni prolaz na STAGINGU (4/8) je u tijeku.
+
+- **Promjena računa:** dohvaćene niti, rasprave i nacrti se brišu odmah, a zakašnjeli odgovor prethodnog računa se odbacuje. `tests/mreza-racun.spec.js` (8 testova, drugi račun i odjava) drži odgovor baze i tvrdi da razloga, gumba i nacrta nema **prije** njega.
+- **„Bez odgovora"** iz „Mojih rasprava" uključuje filtar.
+- **Administrator:** poveznica „Otvori" stoji samo uz `cilj_ziv`; inače piše da stranica više nije javna.
+- **Testovi koji su mogli proći uprazno:** ispravljeno je sedam mjesta, ne jedno (pet u STAGING specu, dva u pomoćnicima podmetnutih). Dokaz: uz nit usporenu 3 s staro čekanje je prošlo iako je tekst u niti bio, novo je palo. Poruka o grešci se sada briše između slučajeva, a `zabranjeno` ima i slučaj s drugim kodom, jer uz `42501` istu rečenicu daje i druga grana koda.
+- **Izmjereno:** sedam podmetnutih specova 444 prošlo, 0 palo, 0 preskočeno · unit 79/79 · preflight izlaz 0. Devet obrnutih provjera na jednom profilu, svaka oborila barem jedan test.
+- **Nije izmjereno:** izmijenjeni STAGING spec na pravoj bazi · `cilj_ziv` u testu baze.
+- **Otvoreno, iz čitanja:** `js/mreza.js` (M2) ne prati promjenu računa, pa dohvaćena **objava** ostaje na ekranu s razlogom uklanjanja i oznakom vlasnika dok se ekran ne otvori iznova. Potvrdi li se u 4/8, vrijedi i za `feat/mreza-m2-sve` (PR #80).
+- **Poznato:** promijeni li se račun dok slanje traje, rečenica o grešci može se pokazati novom korisniku; sadržaj i nacrt ne prelaze.
+
+## 2026-12-24 — MREŽA M4: recenzija bez važnih nalaza, pet sitnih (ispravljeni u 4/7)
+
+Grana `feat/mreza-m4` prema `feat/mreza-m2-sve`; iz izvještaja, nalazi potvrđeni čitanjem koda, ne testom. Opisano je stanje **prije** 4/7.
 
 1. Poslije odjave ili promjene računa ekran do novog odgovora (najdulje 10 s) crta podatke prethodnog korisnika: razlog uklanjanja i gumbe „Povuci" i „Prihvati". Radnje baza odbija, ali razlog na zajedničkom računalu vidi sljedeća osoba.
 2. „Bez odgovora" kliknut iz „Mojih rasprava" radi obrnuto: gumb izgleda isključen dok je filtar uključen.
-3. Administratorov „Otvori" vodi na stranicu koju baza više ne vraća kad je cilj povučen ili uklonjen → `admin_prijave_teksta` sada vraća `cilj_ziv` (`f055ea86`, na STAGINGU). **Nova vrijednost nije u testu baze**, a sučelje ju još ne čita.
+3. Administratorov „Otvori" vodi na stranicu koju baza više ne vraća kad je cilj povučen ili uklonjen → `admin_prijave_teksta` sada vraća `cilj_ziv` (`f055ea86`, na STAGINGU). Nova vrijednost nije u testu baze.
 4. STAGING spec: tvrdnja da drugi korisnik ne vidi tekst ni razlog uklonjenog komentara može proći **prije** nego se nit nacrta. U bazi je isto pravilo mjereno zasebno.
 5. `tests/mreza-admin-tekst.spec.js`: slučaj `zabranjeno` ne može pasti, jer prethodni slučaj ostavi na ekranu istu rečenicu.
 
@@ -73,7 +86,7 @@ Grana `feat/mreza-m4` prema `feat/mreza-m2-sve`; iz izvještaja, nalazi potvrđe
 - Usput nađeno i pokriveno testom: gumb zabrane po nadimku ostajao je zaključan poslije uspjeha (uvedeno u istoj cigli).
 - **Nije pokriveno** ovdje (prava baza: v. 4/5): poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
 - **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. Obje su izmjerene u 4/5; sučelje je u 4/3.
-- **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu (nalaz 3 recenzije, u popravku).
+- **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu (nalaz 3 recenzije, ispravljen u 4/7).
 
 ## 2026-12-24 — MREŽA M3: korisnost i polica (3/1–3/3 na grani, završna provjera 3/4 u tijeku)
 
