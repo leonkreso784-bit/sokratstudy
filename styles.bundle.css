@@ -12076,6 +12076,13 @@ button.igra-predmet {
 .mreza-zabrana-nadimak {
   margin-top: 24px;
 }
+.mreza-prijt {
+  margin-top: 24px;
+}
+.mreza-prijt-tekst {
+  margin: 6px 0;
+  color: var(--color-ink-0);
+}
 .mreza-dijalog .mreza-nadimak[hidden], .mreza-moje[hidden] {
   display: none;
 }
