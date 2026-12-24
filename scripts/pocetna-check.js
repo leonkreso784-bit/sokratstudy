@@ -152,7 +152,7 @@ const jeIste = (a, b) => isDeepStrictEqual(a, b);
 const skup = (a) => a.slice().sort();
 
 const KLJUCEVI_OBJAVE = ['tip', 'id', 'predmet', 'naslov', 'opis', 'autor', 'brojke', 'ima_poveznice', 'verzija',
-  'objavljeno', 'izmijenjeno', 'moja', 'korisno', 'moj_glas', 'komentara', 'kartica'];
+  'objavljeno', 'izmijenjeno', 'naslovnica', 'moja', 'korisno', 'moj_glas', 'komentara', 'kartica'];
 const KLJUCEVI_RASPRAVE = ['tip', 'id', 'predmet', 'vrsta', 'naslov', 'autor', 'rok', 'objavljeno', 'odgovora',
   'rijeseno', 'moja', 'pocetak'];
 
