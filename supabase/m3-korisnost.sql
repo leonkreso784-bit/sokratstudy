@@ -59,7 +59,8 @@
 --   glas: 200 novih u 24 h · isti glas se mijenja najviše jednom u 2 s · vlastita objava ne
 --   spremanje: 20 KOPIJA u 24 h (i iste objave) · vlastita objava se ne sprema · ista verzija iste objave dvaput = vrati
 --     postojeću kopiju (ako je još živa), ne pravi drugu
---   pretraga: upit 1–80 znakova; `%`, `_` i `\` su obični znakovi
+--   pretraga: upit 1–80 znakova; `%`, `_` i `\` su obični znakovi; nadimak se pretražuje samo kad autorov
+--     profil nije `private` (inače bi pretraga radila ono što privatan profil odbija: skupljala njegove objave)
 --
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
 --   • Nove tablice: RLS BEZ politika, bez grantova. Sve kroz SECURITY DEFINER, `search_path` zaključan,
@@ -183,7 +184,7 @@ as $$
 $$;
 revoke execute on function public._mreza_objava_van3(public.community_posts, text, uuid) from public, anon, authenticated;
 
--- ── POPIS ZAJEDNICE (javno): poredak `novo` | `najbolje`, pretraga po naslovu, opisu i nadimku ─
+-- ── POPIS ZAJEDNICE (javno): poredak `novo` | `najbolje`, pretraga po naslovu, opisu i nadimku (javnog profila) ─
 create or replace function public.zajednica_popis(p_subject text, p_offset integer, p_poredak text, p_upit text)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
 as $$
@@ -214,7 +215,9 @@ begin
        and (v_uzorak is null
             or p.naslov ilike v_uzorak escape '\'
             or coalesce(p.opis, '') ilike v_uzorak escape '\'
-            or coalesce(i.handle, '') ilike v_uzorak escape '\')
+            -- nadimak SAMO javnog profila: inače bi upis nadimka skupio sve objave privatnog autora
+            -- na jedno mjesto, a to je baš ono što privatan profil ne pokazuje (recenzija docs-sesije 24.12.)
+            or (i.visibility <> 'private' and coalesce(i.handle, '') ilike v_uzorak escape '\'))
   ), poredano as (
     select k.*, row_number() over (
              order by case when v_por = 'najbolje' then public._mreza_rang(k.glasova, k.created_at) end desc nulls last,
