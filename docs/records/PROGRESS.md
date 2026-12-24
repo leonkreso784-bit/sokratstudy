@@ -5,16 +5,30 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M4: recenzija bez važnih nalaza, pet sitnih u popravku (4/7)
+
+Grana `feat/mreza-m4` prema `feat/mreza-m2-sve`; iz izvještaja, nalazi potvrđeni čitanjem koda, ne testom. **M4 je zelen, ali nije gotov.**
+
+1. Poslije odjave ili promjene računa ekran do novog odgovora (najdulje 10 s) crta podatke prethodnog korisnika: razlog uklanjanja i gumbe „Povuci" i „Prihvati". Radnje baza odbija, ali razlog na zajedničkom računalu vidi sljedeća osoba.
+2. „Bez odgovora" kliknut iz „Mojih rasprava" radi obrnuto: gumb izgleda isključen dok je filtar uključen.
+3. Administratorov „Otvori" vodi na stranicu koju baza više ne vraća kad je cilj povučen ili uklonjen → `admin_prijave_teksta` sada vraća `cilj_ziv` (`f055ea86`, na STAGINGU). **Nova vrijednost nije u testu baze**, a sučelje ju još ne čita.
+4. STAGING spec: tvrdnja da drugi korisnik ne vidi tekst ni razlog uklonjenog komentara može proći **prije** nego se nit nacrta. U bazi je isto pravilo mjereno zasebno.
+5. `tests/mreza-admin-tekst.spec.js`: slučaj `zabranjeno` ne može pasti, jer prethodni slučaj ostavi na ekranu istu rečenicu.
+
+- Nalazi 4 i 5 znače da te dvije tvrdnje u 4/4 i 4/5 **nisu bile pouzdana mjera**, iako su brojene kao prošle; ostale brojke stoje. Pouka: `TESTING.md`, „Tvrdnja da nečega NEMA".
+- **Pročitano cijelo:** `m4-rasprava.sql`, `m2-objave.sql`, `js/mreza.js`, `js/mreza-komentari.js`, `js/mreza-rasprava.js`, `js/mreza-prijava.js`, lažni poslužitelj i specovi M4. Samo diff: `js/mreza-admin.js`, `js/navigation.js`, `js/loader.js`, CSS.
+- **Nije pregledano:** `mreza-rasprava-check.js`, `js/i18n.js`; `mcp-brava-check.js` samo pretragom. Plan upita za nit nije mjeren.
+
 ## 2026-12-24 — MREŽA 4/6: polje u kojem pišeš zadržava fokus (na grani)
 
-`3db5829b` + bump `3e3e07e5`, spojeno u `feat/mreza-m4` (`38aaab91`). Brojke su iz izvještaja. **Testovi M4 su zeleni na vrhu grane; faza nije gotova dok ne prođe recenziju**, koja je u tijeku.
+`3db5829b` + bump `3e3e07e5`, spojeno u `feat/mreza-m4` (`38aaab91`). Brojke su iz izvještaja. Testovi M4 su zeleni na `38aaab91`; recenzija: zapis iznad.
 
 - **Što se mijenja za korisnika:** osvježi li se ekran dok piše komentar, odgovor ili raspravu (npr. promjena jezika), kursor i označeni tekst ostaju. „Odgovori" kliknut prije nego je nadimak pročitan dobije kursor čim se polje pojavi, osim ako je korisnik u međuvremenu otišao drugamo.
 - Oba nalaza iz 4/5 rješava jedan mehanizam u `js/mreza.js`: element s `data-fokus="<ključ>"`, a za module koji sami docrtavaju `SokratMreza.fokus`. Zasebno čuvanje fokusa u `js/mreza-rasprava.js` je uklonjeno.
 - **STAGING spec na `38aaab91`: 10 prošlo, 0 palo** (9 testova i prijava), bez izmjene speca od pada u 4/5.
 - Uz podmetnutu bazu: `mreza` + `mreza-komentari` + `mreza-rasprava` + `phone` 309 prošlo, 0 palo, 39 preskočeno (sve u `phone`) · unit 79/79 · preflight izlaz 0.
 - **Vrh grane `38aaab91`:** preflight izlaz 0 · unit 79/79 · svih osam `mreza*` specova uz podmetnutu bazu i `phone` 557 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu).
-- **Nije ponovljeno na vrhu:** test baze 437/437, `mcp:brava` 108/0 i `test:mreza-objava` 340/340 mjereni su na `3a5b16ba`. Od tada se ni SQL ni te skripte nisu mijenjali (diff prazan).
+- **Nije ponovljeno na vrhu:** test baze 437/437, `mcp:brava` 108/0 i `test:mreza-objava` 340/340 mjereni su na `3a5b16ba`. Do `38aaab91` se ni SQL ni te skripte nisu mijenjali (diff prazan); poslije njega jest (`f055ea86`, v. recenziju).
 - Obrnute provjere: pamćenje, čekanje, poništenje pri prelasku u drugo polje i provjera ekrana, svaka oborila svoj test. Test za napuštanje ekrana je pritom **prepravljen**, jer je prva verzija prolazila i bez popravka.
 - **Nije pokriveno:** iOS Safari i tipkovnica na pravom telefonu (ostaje li otvorena kad se polje zamijeni novim; otvara li ju fokus koji stigne sa zakašnjenjem).
 - **Ostaje:** polje razloga pri administratorskom uklanjanju objave (`js/mreza-ukloni.js`) i dalje pri precrtavanju gubi i fokus i upisani tekst · gumbi osim filtara rasprave ne zadržavaju fokus.
@@ -59,7 +73,7 @@ testirano, što slijedi.
 - Usput nađeno i pokriveno testom: gumb zabrane po nadimku ostajao je zaključan poslije uspjeha (uvedeno u istoj cigli).
 - **Nije pokriveno** ovdje (prava baza: v. 4/5): poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
 - **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. Obje su izmjerene u 4/5; sučelje je u 4/3.
-- **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu.
+- **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu (nalaz 3 recenzije, u popravku).
 
 ## 2026-12-24 — MREŽA M3: korisnost i polica (3/1–3/3 na grani, završna provjera 3/4 u tijeku)
 

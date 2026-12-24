@@ -223,6 +223,15 @@ Ručna provjera je bila zelena jer su svi njezini objekti imali `type`. Kvar je 
 snimkom. **Kad nešto izbacuješ, provjeri da je sve ostalo jednako ulazu**, ne samo da je nestalo ono što treba, i u ulaz
 stavi i oblik koji filtar ne očekuje.
 
+## ⚠️ Tvrdnja da nečega NEMA prolazi i na praznom ekranu (2026-12-24, MREŽA M4)
+
+`not.toContainText(…)` prođe čim teksta nema, dakle i dok se stranica tek učitava. STAGING spec je tako mogao „potvrditi" da
+se uklonjen komentar ne vidi: čekao je odgovor baze i naslov koji stoji i uz „Učitavanje", ali ne i da se nit nacrta. **Prvo potvrdi nešto što stiže istim odgovorom**
+(npr. drugi, živi komentar), pa tek onda da traženog nema.
+
+Isti kvar s druge strane: petlja kroz greške tražila je poruku koju je prethodni slučaj već ostavio na ekranu. **Dva slučaja
+zaredom s istim očekivanim tekstom ne razlikuju se**, pa poruku između njih ukloni. Oba je našla recenzija, ne obrnuta provjera.
+
 ## ⚠️ `signIn 429` na STAGINGU nije kvar koda (2026-12-24, MREŽA 4/1)
 
 Poslije četiri pune vrtnje zaredom STAGING je odbio prijave: jedan prolaz je pao 278/286, svih 8 padova od prijave. Prije
