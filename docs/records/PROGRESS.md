@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — IGRA: Lige privremeno skrivene u sučelju
+
+Grana `chore/lige-skrivene`; ništa nije pushano. Leon: „ja bi to privremeno maknuo dok nismo skroz završili cijeli frontend" (izgled Liga na mobitelu), samo Lige, na svim širinama. Dvoboji ostaju.
+
+- Prekidač `LIGE_UKLJUCENE = false` u `js/igra.js`: nema poveznice „Lige", `#/igra/lige` i `#/igra/liga/<KOD>` vode na izbor predmeta, nema league RPC-ova. Kod, CSS, i18n i baza netaknuti.
+- Testovi Liga čitaju prekidač (`tests/helpers/lige.js`) i preskaču se; skriveno stanje drži `tests/igra-lige-skrivene.spec.js`.
+
 ## 2026-12-24 — MREŽA M2: nalazi recenzije i testera (klijent)
 
 Grana `feat/mreza-m2-sve`; ništa nije pushano, baza samo na STAGINGU.
