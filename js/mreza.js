@@ -152,13 +152,15 @@
   }
   /** Dohvati objavu i zapamti je; živu registrira. Baca grešku RPC-a. */
   function dohvati(id) {
+    var g = generacija;
     return rpc('objava_citaj', { p_id: id }).then(function (o) {
       if (!o || !o.id) throw { code: 'P0002', message: 'objava_nema' };
+      if (g !== generacija) return o;   // odgovor prethodnog računa se ne pamti
       if (o.stanje === 'ziva' && o.payload) { objave[o.id] = o; registriraj(o); }
       else { delete objave[o.id]; delete subjectDataMap['objava:' + o.id]; }
       return o;
     }, function (e) {
-      if (vrstaGreske(e) === 'nemaObjave') zaboravi(id);
+      if (g === generacija && vrstaGreske(e) === 'nemaObjave') zaboravi(id);
       throw e;
     });
   }
@@ -468,6 +470,23 @@
       });
     });
   }
+
+  // ── promjena računa (zajednički uređaj): ništa dohvaćeno pod prethodnim računom ne smije ostati ──
+  var generacija = 0;
+  var racun = (typeof SokratAuth !== 'undefined' && SokratAuth.getUser && (SokratAuth.getUser() || {}).id) || null;
+  function naPromjenuRacuna(user) {
+    var prije = racun;
+    racun = (user && user.id) || null;
+    if (racun === prije) return;                 // osvježenje tokena, ponovljeni SIGNED_IN
+    if (prije) { generacija += 1; objave = Object.create(null); }   // gost nema što ostaviti
+    var v = pogled;
+    if (!v || (v.tip !== 'popis' && v.tip !== 'objava')) return;
+    pogled = null;                               // novi objekt: zakašnjeli odgovor puni samo stari
+    var root = document.getElementById('zajednicaRoot');
+    if (root) root.textContent = '';
+    initZajednica({ predmet: v.predmet, objava: v.id });   // izvan stranice zajednice ne radi ništa
+  }
+  if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) SokratAuth.onChange(naPromjenuRacuna);
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('sokrat:lang', function () { crtaj(); });   // precrtaj iz stanja, bez mreže
