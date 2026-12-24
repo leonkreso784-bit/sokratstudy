@@ -97,9 +97,8 @@
       v.ucitava = false;
       if (pogled !== v) return;
       crtaj();
-      if (v.profil && !v.profil.privatan && typeof AppState !== 'undefined' && AppState.nav.page === 'korisnik') {
-        document.title = '@' + v.profil.nadimak + ' — Sokrat Study';
-      }
+      // Naslov kartice OSTAJE opći („Profil — Sokrat Study", postavlja ga ruter): GA4 šalje `document.title` kao
+      // `dt`, pa bi `@nadimak` u naslovu otišao u analitiku (izmjereno 24.12., tests/mreza-ga.spec.js).
     });
   }
 
