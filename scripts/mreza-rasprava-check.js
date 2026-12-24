@@ -882,6 +882,47 @@ async function administrator(admin) {
   tvrdi(!poId(zg, sam) && !!poId(zg, sDj) && poId(zg, sDj).razlog === null && poId(zg, sDj).tekst === null, 'gost: bez odgovora ga nema, s odgovorom prazno mjesto bez razloga', opis(zg));
 }
 
+// `cilj_ziv` = je li stranica na kojoj prijavljeni tekst stoji još javna (bez toga „Otvori" vodi u „nema").
+async function ciljZiv(admin) {
+  nova('12b cilj_ziv');
+  if (!admin) { preskoci('cilj_ziv u redu prijava', 'nema STAGING_TEST_ADMIN_EMAIL/PASSWORD'); return; }
+  const A = await novi('cz1'), B = await novi('cz2'), V = await novi('cz3');
+  const tZiva = await tema(A), tKom = await tema(A), tPov = await tema(A);
+  const kZiva = await kom(B, 'rasprava', tZiva, 'pod živom raspravom'), kPov = await kom(B, 'rasprava', tKom, 'pod raspravom koju autor povuče');
+  const oZiva = await objava(V), oPov = await objava(V);
+  const koZiva = await kom(B, 'objava', oZiva, 'pod živom objavom'), koPov = await kom(B, 'objava', oPov, 'pod objavom koju autor povuče');
+  const SVI = [
+    ['rasprava', tZiva, true, 'prijavljena živa rasprava'],
+    ['komentar', kZiva, true, 'komentar pod živom raspravom'],
+    ['komentar', koZiva, true, 'komentar pod živom objavom'],
+    ['komentar', kPov, false, 'komentar pod raspravom koju autor poslije prijave povuče'],
+    ['komentar', koPov, false, 'komentar pod objavom koju autor poslije prijave povuče'],
+    ['rasprava', tPov, false, 'prijavljena rasprava koju autor povuče']
+  ];
+  const prijavitelj = await novi('cz4');
+  for (const [vrsta, id, , ime] of SVI) {
+    const r = await rpc(prijavitelj.jwt, 'prijavi_tekst', { p_vrsta: vrsta, p_id: id, p_razlog: 'spam' });
+    if (!uspjeh(r)) throw new Error('priprema: prijavi ' + ime + ' ' + opis(r));
+  }
+  const red = async () => {
+    const r = await rpc(admin, 'admin_prijave_teksta');
+    if (!Array.isArray(r.json)) throw new Error('admin_prijave_teksta ' + opis(r));
+    return r.json;
+  };
+  const prije = await red();
+  tvrdi(SVI.every(([, id]) => (prije.find((x) => x.id === id) || {}).cilj_ziv === true), 'kontrola: prije povlačenja svih 6 ima cilj_ziv=true',
+    JSON.stringify(SVI.map(([, id]) => (prije.find((x) => x.id === id) || {}).cilj_ziv)));
+  for (const [tok, ime, args] of [[A.jwt, 'povuci_raspravu', { p_id: tKom }], [A.jwt, 'povuci_raspravu', { p_id: tPov }], [V.jwt, 'povuci_objavu', { p_id: oPov }]]) {
+    const r = await rpc(tok, ime, args);
+    if (!uspjeh(r)) throw new Error('priprema: ' + ime + ' ' + opis(r));
+  }
+  const poslije = await red();
+  for (const [, id, zeli, ime] of SVI) {
+    const x = poslije.find((y) => y.id === id);
+    tvrdi(!!x && x.cilj_ziv === zeli, ime + ' → cilj_ziv ' + zeli, JSON.stringify(x));
+  }
+}
+
 async function aiToken(admin) {
   nova('13 AI-token');
   const A = await novi('ai1'), B = await novi('ai2');
@@ -1133,6 +1174,7 @@ async function glavno() {
     () => brane(admin),
     komentari, () => nit(admin), prihvat, popisGrupa, povlacenje, prijave,
     () => administrator(admin),
+    () => ciljZiv(admin),
     () => aiToken(admin),
     brisanje,
     mojeRasprave, mojiUklonjeni

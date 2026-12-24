@@ -567,3 +567,171 @@ test('10. XSS kroz pravu bazu: naslov i komentar su TEKST i kod autora, gosta i 
   await nemaXss(p);
 });
 async function otvoriMojeSvjeze(p) { await naPopis(p); await otvoriMoje(p); }
+
+// ── promjena računa DOK ekran stoji (M4/8) ────────────────────────────────────────────────────
+// ⚠️ Račun se mijenja u DRUGOJ kartici istog preglednika: odlazak na profil pa povratak otvara ekran
+//    iznova i kvar se ne bi vidio. Prva kartica se poslije toga NE navigira.
+/** Prozori računa `tko` u vlastitom kontekstu; prvi je prijavljen, ostali dijele tu prijavu. */
+async function prozori(browser, baseURL, tko, kljuc, koliko) {
+  const prvi = await kao(browser, baseURL, tko, kljuc);
+  const svi = [prvi];
+  while (svi.length < koliko) {
+    const s = await prvi.context().newPage();
+    s.on('pageerror', (e) => greskeStranica.push(e.message));
+    await s.goto('/');
+    await s.waitForFunction(() => typeof SokratAuth !== 'undefined' && !!SokratAuth.getUser(), null, { timeout: 25000 });
+    svi.push(s);
+  }
+  return svi;
+}
+/** Odjava (i, uz `novi`, prijava drugog računa) kroz prozor prijave aplikacije u NOVOJ kartici. */
+async function promijeniRacunDrugdje(context, novi) {
+  const k = await context.newPage();
+  k.on('pageerror', (e) => greskeStranica.push(e.message));
+  await k.goto('/');
+  await k.waitForFunction(() => typeof SokratAuth !== 'undefined' && !!SokratAuth.getUser(), null, { timeout: 25000 });
+  await k.evaluate(() => SokratAuth.openModal());
+  await k.locator('#authSignOutBtn').click();
+  await k.waitForFunction(() => !SokratAuth.getUser());
+  if (novi) {
+    await k.evaluate(() => SokratAuth.openModal());
+    await k.locator('#authSignInEmail').fill(novi.email);
+    await k.locator('#authSignInPassword').fill(novi.password);
+    await k.locator('#authSignInForm button[type="submit"]').click();
+    await k.waitForFunction((id) => (SokratAuth.getUser() || {}).id === id, novi.id, { timeout: 20000 });
+  }
+  return k;
+}
+const vidiRacun = (page, id) => page.waitForFunction((x) => ((typeof SokratAuth !== 'undefined' && SokratAuth.getUser()) || {}).id === x
+  || (x === null && !SokratAuth.getUser()), id, { timeout: 20000 });
+/** Stvarni odgovori baze STOJE do `pusti()`: ništa se ne podmeće, samo se kasni. */
+async function zadrzi(page) {
+  let pusti;
+  const stoji = new Promise((ok) => { pusti = ok; });
+  const uzorak = /\/rest\/v1\/rpc\/(rasprava_citaj|komentari_citaj|objava_citaj)/;
+  await page.route(uzorak, async (route) => { await stoji; await route.continue(); });
+  return async () => { pusti(); await page.unrouteAll({ behavior: 'wait' }); };
+}
+
+let zamjena = null;
+/** Priprema kroz RPC i servisni ključ: A-ova uklonjena rasprava i živo pitanje s vlastitim komentarima. */
+async function zaZamjenu() {
+  if (zamjena) return zamjena;
+  const a = await racun('mijenja');
+  const z = { razlogT: OZNAKA + ' RAZLOG-RASPRAVE', razlogK: OZNAKA + ' RAZLOG-KOMENTARA', kom: OZNAKA + ' moj komentar u zamjeni' };
+  const uklonjeno = async (tablica, id, razlog) => {
+    const r = await svc('/rest/v1/' + tablica + '?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ stanje: 'uklonjena', razlog }) });
+    expect(r.json && r.json.length, 'priprema: uklanjanje u ' + tablica + ' ' + r.tekst).toBe(1);
+  };
+  z.uklonjena = await temaRpc(a, OZNAKA + ' uklonjena u zamjeni');
+  await uklonjeno('community_threads', z.uklonjena, z.razlogT);
+  z.ziva = await temaRpc(a, OZNAKA + ' živa u zamjeni');
+  await komRpc(a, 'rasprava', z.ziva, z.kom);
+  await uklonjeno('community_comments', await komRpc(a, 'rasprava', z.ziva, OZNAKA + ' komentar koji admin miče'), z.razlogK);
+  return (zamjena = z);
+}
+
+for (const [naziv, dajNovi] of [['odjava', async () => null], ['prijava drugim računom', () => racun('drugi')]]) {
+  test('11. promjena računa (' + naziv + ') dok stoji rasprava: ni razloga, ni radnji, ni nacrta prethodnog', async ({ browser, baseURL }) => {
+    const z = await zaZamjenu();
+    const a = await racun('mijenja');
+    const novi = await dajNovi();
+    const [p1, p2] = await prozori(browser, baseURL, a, 'zamjena-rasprava-' + naziv, 2);
+
+    await idi(p1, BAZA_POPISA + '/' + z.uklonjena, 'rasprava_citaj');
+    await expect(korijen(p1)).toContainText(z.razlogT);
+    await naTemu(p2, z.ziva);
+    await expect(korijen(p2)).toContainText(z.razlogK);
+    await expect(korijen(p2).locator('.mreza-povuci-raspravu')).toHaveCount(1);
+    await expect(korijen(p2).locator('.mreza-povuci')).toHaveCount(1);
+    await expect(korijen(p2).locator('.mreza-prihvati')).toHaveCount(1);
+    const nacrt = glavniObrazac(p2).locator('textarea');
+    await nacrt.fill(OZNAKA + ' A-ov nacrt');
+    await gumbKom(p2, z.kom, '.mreza-odgovori').click();
+    await stavka(p2, z.kom).locator('textarea').fill(OZNAKA + ' A-ov nacrt odgovora');
+
+    const pusti1 = await zadrzi(p1), pusti2 = await zadrzi(p2);
+    // Signal da je prva kartica obradila promjenu: sama je ponovno zatražila raspravu (odgovor stoji na ruti).
+    const upiti = [p1, p2].map((p) => p.waitForRequest((r) => r.url().includes('/rpc/rasprava_citaj'), { timeout: 30000 }));
+    await promijeniRacunDrugdje(p1.context(), novi);
+    for (const p of [p1, p2]) await vidiRacun(p, novi ? novi.id : null);
+    await Promise.all(upiti);
+    // Prije novog odgovora baze.
+    await expect(korijen(p1)).not.toContainText(z.razlogT, { timeout: 500 });
+    await expect(korijen(p2)).not.toContainText(z.razlogK, { timeout: 500 });
+    await expect(korijen(p2).locator('.mreza-povuci, .mreza-povuci-raspravu, .mreza-prihvati')).toHaveCount(0, { timeout: 500 });
+    await expect(korijen(p2).locator('textarea')).toHaveCount(0, { timeout: 500 });
+    for (const p of [p1, p2]) await expect(korijen(p).locator('.mreza-status', { hasText: 'Učitavanje' }).first()).toBeVisible();
+
+    // Poslije stvarnog odgovora baze.
+    const o1 = p1.waitForResponse((r) => r.url().includes('/rpc/rasprava_citaj'));
+    const o2 = p2.waitForResponse((r) => r.url().includes('/rpc/rasprava_citaj'));
+    await pusti1(); await pusti2();
+    await o1; await o2;
+    await expect(korijen(p1).locator('.mreza-poruka h2')).toHaveText(await tekst(p1, 'mreza.rasprava.errNema'), { timeout: 20000 });
+    await expect(korijen(p1)).not.toContainText(z.razlogT);
+    await expect(stavka(p2, z.kom)).toHaveCount(1, { timeout: 20000 });
+    await expect(korijen(p2)).not.toContainText(z.razlogK);
+    await expect(korijen(p2).locator('.mreza-povuci, .mreza-povuci-raspravu, .mreza-prihvati')).toHaveCount(0);
+    await expect(korijen(p2)).not.toContainText('A-ov nacrt');
+    if (novi) {
+      await expect(glavniObrazac(p2).locator('textarea'), 'B dobiva prazno polje').toHaveValue('', { timeout: 20000 });
+      await expect(korijen(p2).locator('.mreza-kom textarea'), 'obrazac odgovora ne ostaje otvoren').toHaveCount(1);
+    } else await expect(korijen(p2).locator('textarea')).toHaveCount(0);
+  });
+}
+
+// Nalaz D: `js/mreza.js` ne sluša promjenu računa. `soft`: mjeri se SVAKA tvrdnja, test smije pasti.
+for (const [naziv, dajNovi] of [['odjava', async () => null], ['prijava drugim računom', () => racun('drugi')]]) {
+  test('12. promjena računa (' + naziv + ') dok stoji objava: ni razloga ni oznake „moja" prethodnog', async ({ browser, baseURL }) => {
+    const a = await racun('vlasnik');
+    const RAZLOG = OZNAKA + ' RAZLOG-OBJAVE';
+    if (!a.objave) {
+      // Živa kroz pravi RPC; uklonjena servisnim ključem (brana: novi račun smije 1 objavu u 24 h).
+      const node = await rpcKao(a.jwt, 'create_node', { p_parent: null, p_kind: 'study', p_name: OZNAKA + ' A živa' });
+      const v = await svc('/rest/v1/node_content?node_id=eq.' + node + '&select=version');
+      await rpcKao(a.jwt, 'publish_node', { p_node_id: node, p_base_version: v.json[0].version, p_payload: {
+        schemaVersion: 2, prva: { name: 'Prva', flashcards: [{ id: 'k1', question: 'Pojam', answer: 'Objašnjenje' }] } } });
+      const ziva_ = (await rpcKao(a.jwt, 'objavi_materijal', { p_node: node, p_subject: PREDMET })).id;
+      const r = await svc('/rest/v1/community_posts', { method: 'POST', headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ subject_id: PREDMET, author_id: a.id, naslov: OZNAKA + ' A uklonjena', payload: {}, stanje: 'uklonjena', razlog: RAZLOG }) });
+      expect(r.json && r.json.length, 'priprema: uklonjena objava ' + r.tekst).toBe(1);
+      a.objave = [ziva_, r.json[0].id];
+    }
+    const [ziva, uklonjena] = a.objave;
+    const novi = await dajNovi();
+    const [p1, p2, p3] = await prozori(browser, baseURL, a, 'zamjena-objava-' + naziv, 3);
+    const MOJA = await tekst(p1, 'mreza.mine');
+
+    await idi(p1, '#/zajednica/' + PREDMET + '/' + uklonjena, 'objava_citaj');
+    await expect(korijen(p1)).toContainText(RAZLOG);
+    await naObjavuA(p2, ziva);
+    await expect(korijen(p2).locator('.mreza-glava')).toContainText(MOJA);
+    await expect(korijen(p2).locator('.mreza-prijavi')).toHaveCount(0);
+    await idi(p3, '#/zajednica/' + PREDMET, 'zajednica_popis');
+    const redakZive = korijen(p3).locator('a.lesson-card[href$="' + ziva + '"]');
+    await expect(redakZive).toContainText(MOJA);
+
+    await promijeniRacunDrugdje(p1.context(), novi);
+    for (const p of [p1, p2, p3]) await vidiRacun(p, novi ? novi.id : null);
+    // Živa objava: nova nit komentara je znak da je kartica obradila promjenu i ponovno crtala.
+    await expect(korijen(p2).locator('.mreza-kom > .mreza-kom__popis, .mreza-kom > .mreza-kom__prazno')).toBeVisible({ timeout: 20000 });
+    await expect.soft(korijen(p1), 'uklonjena objava: razlog ne smije ostati').not.toContainText(RAZLOG, { timeout: 12000 });
+    await expect.soft(korijen(p2).locator('.mreza-glava'), 'živa objava: oznaka „moja" ne smije ostati').not.toContainText(MOJA, { timeout: 3000 });
+    await expect.soft(korijen(p2).locator('.mreza-prijavi'), 'živa objava: drugi korisnik ima „Prijavi"').toHaveCount(1, { timeout: 3000 });
+    await expect.soft(redakZive, 'popis: oznaka „moja" ne smije ostati').not.toContainText(MOJA, { timeout: 3000 });
+    console.log('[12 ' + naziv + '] razlog na ekranu: ' + await korijen(p1).getByText(RAZLOG).count()
+      + ' · „moja" u glavi: ' + await korijen(p2).locator('.mreza-glava', { hasText: MOJA }).count()
+      + ' · „Prijavi": ' + await korijen(p2).locator('.mreza-prijavi').count()
+      + ' · „moja" u popisu: ' + await korijen(p3).locator('a.lesson-card', { hasText: MOJA }).count());
+
+    // Kontrola: baza B-u/gostu uklonjenu objavu ne daje — ono što je ostalo je stanje klijenta.
+    await idi(p1, '#/zajednica/' + PREDMET + '/' + uklonjena, 'objava_citaj');
+    await expect(korijen(p1).locator('.mreza-poruka h2')).toHaveText(await tekst(p1, 'mreza.noPost'), { timeout: 20000 });
+    await expect(korijen(p1)).not.toContainText(RAZLOG);
+  });
+}
+async function naObjavuA(page, id) {
+  await idi(page, '#/zajednica/' + PREDMET + '/' + id, 'komentari_citaj');
+  await nitNacrtana(page);
+}
