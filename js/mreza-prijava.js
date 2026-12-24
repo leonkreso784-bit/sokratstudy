@@ -16,6 +16,12 @@
     ['uvredljivo', 'mreza.prijava.razlog.uvredljivo'],
     ['ostalo', 'mreza.prijava.razlog.ostalo']
   ];
+  // M4: isti dijalog prima i tekst (`rasprava` | `komentar`) → `prijavi_tekst`; razlozi bez autorskih prava.
+  var TEKST = {
+    prijava_vlastita: 'mreza.komentari.errVlastita',
+    prijava_nema: 'mreza.komentari.errNedostupno',
+    auth_required: 'mreza.komentari.errPrijava'
+  };
   // kod greške = dio poruke prije dvotočke
   var GRESKE = {
     prijava_razlog: 'mreza.prijava.errRazlog',
@@ -34,8 +40,9 @@
     return e;
   };
 
-  function kljucGreske(e) {
+  function kljucGreske(e, vrsta) {
     var kod = String((e && e.message) || '').split(':')[0].trim();
+    if (vrsta && TEKST.hasOwnProperty(kod)) return TEKST[kod];
     return GRESKE.hasOwnProperty(kod) ? GRESKE[kod] : 'mreza.prijava.errOpce';
   }
 
@@ -43,10 +50,10 @@
   function klijent() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getClient) ? SokratAuth.getClient() : null; }
   function prijavljen() { return !!(typeof SokratAuth !== 'undefined' && SokratAuth.getUser && SokratAuth.getUser()); }
 
-  function posalji(args) {
+  function posalji(ime, args) {
     var c = klijent();
     if (!c) return Promise.reject(new Error('bez_klijenta'));
-    var upit = Promise.resolve(c.rpc('prijavi_objavu', args)).then(function (res) {
+    var upit = Promise.resolve(c.rpc(ime, args)).then(function (res) {
       if (res && res.error) throw res.error;
       return res ? res.data : null;
     });
@@ -66,7 +73,7 @@
   }
 
   /** Obrazac se gradi pri SVAKOM otvaranju (druga objava, drugi jezik). */
-  function crtaj(m, id) {
+  function crtaj(m, id, vrsta) {
     m.textContent = '';
     var kartica = el('div', 'auth-modal__card');
     var x = el('button', 'auth-modal__close', '×');
@@ -74,7 +81,8 @@
     x.setAttribute('aria-label', t('mreza.prijava.close'));
     x.addEventListener('click', function () { m.close(); });
     kartica.appendChild(x);
-    var h = el('h3', 'auth-modal__title', t('mreza.prijava.title'));
+    var h = el('h3', 'auth-modal__title', t(!vrsta ? 'mreza.prijava.title'
+      : vrsta === 'komentar' ? 'mreza.komentari.reportComment' : 'mreza.komentari.reportThread'));
     h.id = 'prijavaNaslov';
     kartica.appendChild(h);
 
@@ -87,6 +95,7 @@
     prazno.value = '';
     izbor.appendChild(prazno);
     RAZLOZI.forEach(function (r) {
+      if (vrsta && r[0] === 'autorska_prava') return;
       var o = el('option', null, t(r[1]));
       o.value = r[0];
       izbor.appendChild(o);
@@ -120,28 +129,31 @@
       if (!izbor.value) { javi('mreza.prijava.errRazlog', true); return; }
       salji.disabled = true;
       stanje.hidden = true;
-      posalji({ p_id: id, p_razlog: izbor.value, p_napomena: napomena.value.trim() || null }).then(function (d) {
+      var args = { p_id: id, p_razlog: izbor.value, p_napomena: napomena.value.trim() || null };
+      if (vrsta) args.p_vrsta = vrsta;
+      posalji(vrsta ? 'prijavi_tekst' : 'prijavi_objavu', args).then(function (d) {
         forma.hidden = true;
         if (!(d && d.nova === false)) {
           try { if (window.SokratMetrika) window.SokratMetrika.dogadaj('mreza_prijava', { razlog: izbor.value }); } catch (e2) { /* mjerenje nikad ne smeta */ }
         }
-        javi(d && d.nova === false ? 'mreza.prijava.already' : 'mreza.prijava.sent', false);
+        javi(d && d.nova === false ? (vrsta ? 'mreza.komentari.reported' : 'mreza.prijava.already') : 'mreza.prijava.sent', false);
         x.focus();
       }, function (err) {
         salji.disabled = false;
-        javi(kljucGreske(err), true);
+        javi(kljucGreske(err, vrsta), true);
       });
     });
     m.appendChild(kartica);
   }
 
-  function otvori(id) {
+  /** `vrsta` izostavljena = objava materijala. */
+  function otvori(id, vrsta) {
     if (!prijavljen()) {
       if (typeof SokratAuth !== 'undefined' && SokratAuth.openModal) SokratAuth.openModal();
       return;
     }
     var m = prozor();
-    crtaj(m, id);
+    crtaj(m, id, vrsta);
     m.open();
   }
 

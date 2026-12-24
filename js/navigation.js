@@ -227,7 +227,7 @@ function navigateTo(page, data = {}) {
         case 'zajednica':
             // MREŽA M2: zajednica predmeta / jedna objava. Predmet je `predmet`, NE `subject`: nepoznat
             // mora dobiti poruku (a `applyRoute` bi `subject` tiho odbacio). Id i predmet provjerava paket.
-            zajednicaStanje = { predmet: data.predmet || null, objava: data.objava || null };
+            zajednicaStanje = { predmet: data.predmet || null, objava: data.objava || null, rasprava: data.rasprava || null };
             document.getElementById('zajednica-page').classList.add('active');
             SokratLoad.paket('mreza')
                 .then(function () { if (typeof window.initZajednica === 'function') window.initZajednica(data); })
@@ -317,7 +317,7 @@ const UNROUTED_PAGES = ['profile'];
 /** Gdje smo u školi (razred, predmet); `roditeljOd` i mrvica ga čitaju. Piše ga `navigateTo('skola')`. */
 let skolaStanje = { grade: null, slug: null };
 /** Gdje smo u zajednici (predmet, objava); čitaju ga `roditeljOd` i mrvica. */
-let zajednicaStanje = { predmet: null, objava: null };
+let zajednicaStanje = { predmet: null, objava: null, rasprava: null };
 
 /** Stanje aplikacije → adresa. `null` = stranica nema rutu (v. `UNROUTED_PAGES`). */
 function routeFor(page, data) {
@@ -337,7 +337,9 @@ function routeFor(page, data) {
                       if (d.liga) return '#/igra/liga/' + enc(String(d.liga).toUpperCase());
                       if (d.dvoboj) return '#/igra/dvoboj/' + enc(String(d.dvoboj));
                       return d.subject ? '#/igra/' + enc(d.subject) + (d.ljestvica ? '/ljestvica' : '') : '#/igra';
-        case 'zajednica': return d.predmet ? '#/zajednica/' + enc(d.predmet) + (d.objava ? '/' + enc(d.objava) : '') : '#/zajednica';
+        case 'zajednica': return d.predmet ? '#/zajednica/' + enc(d.predmet)
+                      + (d.rasprava ? '/rasprava' + (d.rasprava === true ? '' : '/' + enc(d.rasprava)) : d.objava ? '/' + enc(d.objava) : '')
+                      : '#/zajednica';
         case 'korisnik':  return d.nadimak ? '#/u/' + enc(d.nadimak) : null;
         case 'skola':     return d.grade ? (d.slug ? '#/skola/' + enc(d.grade) + '/' + enc(d.slug) : '#/skola/' + enc(d.grade)) : '#/skola';
         case 'lessons':   return subject ? '#/subject/' + enc(subject) : null;
@@ -374,6 +376,10 @@ function parseRoute(hash) {
     if (parts[0] === 'igra' && parts.length <= 2) return { page: 'igra', data: parts[1] ? { subject: parts[1] } : {} };
     if (parts[0] === 'igra' && parts.length === 3 && parts[2] === 'ljestvica') return { page: 'igra', data: { subject: parts[1], ljestvica: true } };
     if (parts[0] === 'zajednica' && parts.length === 1) return { page: 'zajednica', data: {} };   // popis zajednica
+    // `rasprava` kao treći segment ima prednost pred objavom (id objave je UUID, pa se ne sudaraju).
+    if (parts[0] === 'zajednica' && parts[2] === 'rasprava' && parts.length <= 4) {
+        return { page: 'zajednica', data: { predmet: parts[1], rasprava: parts[3] || true } };
+    }
     if (parts[0] === 'zajednica' && (parts.length === 2 || parts.length === 3)) {
         return { page: 'zajednica', data: parts[2] ? { predmet: parts[1], objava: parts[2] } : { predmet: parts[1] } };
     }
@@ -547,6 +553,7 @@ function roditeljOd(page, nav) {
         // MREŽA: objava → popis zajednice → lekcije predmeta.
         case 'zajednica':
             if (zajednicaStanje.objava) return { page: 'zajednica', data: { predmet: zajednicaStanje.predmet } };
+            if (typeof zajednicaStanje.rasprava === 'string') return { page: 'zajednica', data: { predmet: zajednicaStanje.predmet, rasprava: true } };
             if (typeof SokratCatalog !== 'undefined' && SokratCatalog.getSubject(zajednicaStanje.predmet)) {
                 return { page: 'lessons', data: { subject: zajednicaStanje.predmet } };
             }
@@ -773,6 +780,9 @@ function renderPathbar() {
                 stavke.push({ naziv: _pt('mreza.title', 'Community'), klik: () => { navigateTo('zajednica', { predmet: predmet }); } });
                 const id = page === 'zajednica' ? zajednicaStanje.objava : null;
                 if (id) stavke.push({ naziv: _pt('mreza.post', 'Material'), klik: () => { navigateTo('zajednica', { predmet: predmet, objava: id }); } });
+                const rasprava = page === 'zajednica' ? zajednicaStanje.rasprava : null;
+                if (rasprava) stavke.push({ naziv: _pt('mreza.rasprava.tab', 'Discussion'), klik: () => { navigateTo('zajednica', { predmet: predmet, rasprava: true }); } });
+                if (typeof rasprava === 'string') stavke.push({ naziv: _pt('mreza.rasprava.thread', 'Topic'), klik: () => { navigateTo('zajednica', { predmet: predmet, rasprava: rasprava }); } });
             }
             return;
         }

@@ -26,6 +26,7 @@
     "mreza:zajednice": "node scripts/mreza-zajednice.js",
     "test:mreza-objava": "node scripts/mreza-objava-check.js",
     "test:mreza-m3": "node scripts/mreza-m3-check.js",
+    "test:mreza-rasprava": "node scripts/mreza-rasprava-check.js",
     "test:delete-account": "node scripts/delete-account-check.js",
     "mcp:brava": "node scripts/mcp-brava-check.js",
     "mcp:nacrt": "node scripts/mcp-nacrt-check.js",

@@ -244,6 +244,40 @@
     });
   }
 
+  // ── fokus preko precrtavanja ───────────────────────────────────────────────────────────────
+  // Element s `data-fokus="<stabilan ključ>"` zadržava fokus, izbor i skrol kad se ekran (ili njegov dio)
+  // nacrta iznova. Ako ga još nema (nadimak se čita), ključ čeka dok ga modul ne nacrta — osim ako
+  // korisnik u međuvremenu fokusira drugo ili napusti ekran.
+  var ceka = null;   // { kljuc, pogled, izbor, skrol }
+  function kljucFokusa(e) { return e && e.getAttribute ? e.getAttribute('data-fokus') : null; }
+  /** Zove se PRIJE pražnjenja `korijen`-a. */
+  function zapamtiFokus(korijen) {
+    var a = document.activeElement, k = kljucFokusa(a);
+    if (k && korijen.contains(a)) ceka = { kljuc: k, pogled: pogled, izbor: [a.selectionStart, a.selectionEnd], skrol: a.scrollTop };
+  }
+  /** Zove se POSLIJE crtanja, i onog zakašnjelog. */
+  function vratiFokus(smijeSkrol) {
+    if (!ceka) return;
+    if (ceka.pogled !== pogled || (typeof AppState !== 'undefined' && AppState.nav.page !== 'zajednica')) { ceka = null; return; }
+    var root = document.getElementById('zajednicaRoot');
+    var n = root && root.querySelector('[data-fokus="' + ceka.kljuc + '"]');
+    if (!n) return;
+    var c = ceka;
+    ceka = null;
+    n.focus({ preventScroll: !smijeSkrol });
+    if (!c.izbor) return;
+    if (c.izbor[0] != null) try { n.setSelectionRange(c.izbor[0], c.izbor[1]); } catch (e) { /* polje bez kursora */ }
+    n.scrollTop = c.skrol;
+  }
+  /** Korisnik je zatražio polje koje možda još nije nacrtano. */
+  function cekajFokus(kljuc) {
+    var a = document.activeElement, k = kljucFokusa(a);
+    if (k && k !== kljuc) a.blur();   // inače bi ga iduće crtanje vratilo umjesto traženog
+    ceka = { kljuc: kljuc, pogled: pogled };
+    vratiFokus(true);
+  }
+  function otkaziFokus(kljuc) { if (ceka && ceka.kljuc === kljuc) ceka = null; }
+
   // ── crtanje ────────────────────────────────────────────────────────────────────────────────
   function glava(naslov, ispod) {
     var h = el('header', 'profile-header mreza-glava');
@@ -452,9 +486,7 @@
     var root = document.getElementById('zajednicaRoot');
     var v = pogled;
     if (!root || !v) return;
-    // Precrtavanje briše i polje u kojem korisnik stoji → vrati fokus (i kursor) na isti element.
-    var ziv = document.activeElement;
-    var fokus = ziv && ziv.id && root.contains(ziv) ? { id: ziv.id, od: ziv.selectionStart, do_: ziv.selectionEnd } : null;
+    zapamtiFokus(root);
     root.textContent = '';
     var main = el('main', 'profile-content w-full max-w-[860px] mx-auto');
     var o = v.objava;
@@ -465,12 +497,9 @@
     if (v.tip === 'popis') crtajPopis(main, v);
     else if (v.tip === 'sve') crtajSve(main);
     else if (v.tip === 'objava') crtajObjavu(main, v);
+    else if (v.tip === 'rasprava') window.SokratMrezaRasprava.crtaj(main, v);   // M4/3: `mreza-rasprava.js`
     else main.appendChild(porukaGreske(v.greska));
-    var novi = fokus && document.getElementById(fokus.id);
-    if (novi) {
-      novi.focus({ preventScroll: true });
-      if (typeof fokus.od === 'number' && novi.setSelectionRange) novi.setSelectionRange(fokus.od, fokus.do_);
-    }
+    vratiFokus();
   }
 
   // ── tok ────────────────────────────────────────────────────────────────────────────────────
@@ -521,8 +550,11 @@
     var predmet = String((data && data.predmet) || '');
     var id = data && data.objava ? String(data.objava) : '';
     var sub = SokratCatalog.getSubject(predmet) || null;
+    var tema = data && data.rasprava ? (data.rasprava === true ? '' : String(data.rasprava)) : null;   // M4/3: popis (`''`) ili jedna
     // Ručna izmjena adrese okine i `popstate` i `hashchange` → isti ekran dvaput dok prvi još učitava.
-    if (pogled && pogled.ucitava && pogled.predmet === predmet && (pogled.id || '') === id.toLowerCase()) { crtaj(); return; }
+    if (pogled && pogled.ucitava && pogled.predmet === predmet && (pogled.tip === 'rasprava') === (tema !== null)
+      && (pogled.id || '') === (tema === null ? id.toLowerCase() : tema)) { crtaj(); return; }
+    if (tema !== null && sub) { pogled = { tip: 'rasprava', predmet: predmet, sub: sub, id: tema }; crtaj(); return; }
     if (!predmet) { pogled = { tip: 'sve' }; crtaj(); return; }   // `#/zajednica` — popis zajednica, bez mreže
     if (!sub) { pogled = { tip: 'greska', greska: 'nemaPredmeta' }; crtaj(); return; }
     if (id) {
@@ -557,6 +589,9 @@
 
   // ── promjena računa (zajednički uređaj): ništa dohvaćeno pod prethodnim računom ne smije ostati ──
   var generacija = 0;
+  var slusaciRacuna = [];   // JEDINI izvor promjene računa za module mreže (`SokratMreza.naRacun`)
+  /** `fn(noviId|null, stariId|null)`: poslije pražnjenja jezgre, prije ponovnog crtanja. */
+  function naRacun(fn) { slusaciRacuna.push(fn); }
   var racun = (typeof SokratAuth !== 'undefined' && SokratAuth.getUser && (SokratAuth.getUser() || {}).id) || null;
   function naPromjenuRacuna(user) {
     var prije = racun;
@@ -564,10 +599,18 @@
     if (racun === prije) return;                 // osvježenje tokena, ponovljeni SIGNED_IN
     if (prije) { generacija += 1; objave = Object.create(null); }   // gost nema što ostaviti
     else if (!authSpreman) return;               // obnova spremljene sesije: prvi dohvat već nosi njezin token
+    slusaciRacuna.forEach(function (fn) {
+      try { fn(racun, prije); } catch (e) { console.warn('[mreza] naRacun', e); }
+    });
     var v = pogled;
-    if (!v || (v.tip !== 'popis' && v.tip !== 'objava')) return;
-    pogled = null;                               // novi objekt: zakašnjeli odgovor puni samo stari
+    if (!v) return;
     var root = document.getElementById('zajednicaRoot');
+    if (v.tip !== 'popis' && v.tip !== 'objava') {   // stanje su ispraznili slušači; izvan stranice se ne dohvaća
+      if (typeof AppState === 'undefined' || AppState.nav.page === 'zajednica') crtaj();
+      else if (root) root.textContent = '';
+      return;
+    }
+    pogled = null;                               // novi objekt: zakašnjeli odgovor puni samo stari
     if (root) root.textContent = '';
     initZajednica({ predmet: v.predmet, objava: v.id });   // izvan stranice zajednice ne radi ništa
   }
@@ -576,6 +619,7 @@
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('sokrat:lang', function () { crtaj(); });   // precrtaj iz stanja, bez mreže
+    document.addEventListener('focusin', function (e) { if (ceka && kljucFokusa(e.target) !== ceka.kljuc) ceka = null; });   // ne kradi fokus
   }
 
   window.initZajednica = initZajednica;
@@ -585,12 +629,14 @@
     slikaUrl: slikaUrl,
     prosiri: prosiri,
     osvjezi: crtaj,
+    naRacun: naRacun,
     rpc: rpc,
     alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske },
     // zajednički dijelovi za `js/mreza-profil.js` (isti paket, učitava se poslije ove datoteke)
     ui: { el: el, gumb: gumb, poruka: poruka, natrag: natrag, glava: glava, ucitavanje: ucitavanje, rpc: rpc,
       karticaObjave: karticaObjave, potpisOstalo: potpisOstalo, brojkeTekst: brojkeTekst, vrstaGreske: vrstaGreske,
       porukaGreske: porukaGreske, NADIMAK: NADIMAK, UUID: UUID },
+    fokus: { zapamti: zapamtiFokus, vrati: vratiFokus, cekaj: cekajFokus, otkazi: otkaziFokus },   // za module koji sami docrtavaju
     _: { pripremiSlike: pripremiSlike, brojkeTekst: brojkeTekst, nacini: nacini, vrstaGreske: vrstaGreske, UUID: UUID }
   };
 })();
