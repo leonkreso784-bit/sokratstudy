@@ -4,7 +4,7 @@
 // `phone.authed.spec.js`, koji bi ih mjerio samo uz pravi staging s M3 bazom.
 const { test, expect } = require('@playwright/test');
 const G = require('./helpers/phone-gate');
-const { ID, P1, P2, KOPIJA, MRTVA, pripremi } = require('./helpers/mreza-lazni');
+const { ID, P1, P2, KOPIJA, MRTVA, pripremi } = require('./helpers/mreza-lazni-m3');
 
 test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== 'iPhone-SE-375', 'spec sam postavlja veličine — vrti se jednom');

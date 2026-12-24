@@ -29,6 +29,7 @@
     objava_limit: 'mreza.objavi.errLimit',
     objava_limit_priprema: 'mreza.objavi.errLimitPriprema',   // isti kod iz Edge funkcije (429) = druga granica
     objava_nije_materijal: 'mreza.objavi.errNijeMaterijal',
+    objava_kopija: 'mreza.objavi.errKopija',
     node_denied: 'mreza.objavi.errTudje',
     objava_zabranjeno: 'mreza.objavi.errTudje',
     node_deleted: 'mreza.objavi.errObrisan',
@@ -241,8 +242,10 @@
       var ziva = zivaZa(redak.getAttribute('data-mm-id'));
       var prije = menu.querySelector('[data-mm-rename]');
       var uklonjena = !ziva && uklonjenaZa(redak.getAttribute('data-mm-id'));
-      menu.insertBefore(uklonjena ? stavka('data-mm-post', 'fa-ban', t('mreza.objavi.uklonjenaStavka'))
-        : stavka('data-mm-post', 'fa-users', t(ziva ? 'mreza.objavi.novaVerzija' : 'mreza.objavi.akcija')), prije);
+      if (!jeKopija(redak.getAttribute('data-mm-id'))) {   // kopija iz zajednice se ne objavljuje
+        menu.insertBefore(uklonjena ? stavka('data-mm-post', 'fa-ban', t('mreza.objavi.uklonjenaStavka'))
+          : stavka('data-mm-post', 'fa-users', t(ziva ? 'mreza.objavi.novaVerzija' : 'mreza.objavi.akcija')), prije);
+      }
       if (ziva) menu.insertBefore(stavka('data-mm-withdraw', 'fa-eye-slash', t('mreza.objavi.povuci')), prije);
     });
   }
@@ -300,8 +303,23 @@
     select.value = predmeti.some(function (p) { return p.id === odabran; }) ? odabran : '';
   }
 
-  /** Otvori dijalog objave (nova objava ili nova verzija žive). */
+  /** Je li već POZNATO da je materijal kopija iz zajednice (`js/mreza-izvor.js`). */
+  function jeKopija(nodeId) {
+    var I = window.SokratMrezaIzvor;
+    return !!I && I.jeKopija(nodeId) === true;
+  }
+  /** Ulaz u objavu: provjera izvora ide PRIJE dijaloga, da Edge ne kopira slike materijala koji baza odbija. */
   function otvori(nodeId, imeMaterijala) {
+    var I = window.SokratMrezaIzvor;
+    if (!I || I.jeKopija(nodeId) === false) { dijalogObjave(nodeId, imeMaterijala); return; }
+    I.provjeri(nodeId).then(function (kopija) {
+      if (kopija) toast(tekstGreske('objava_kopija'));
+      else dijalogObjave(nodeId, imeMaterijala);
+    });
+  }
+
+  /** Otvori dijalog objave (nova objava ili nova verzija žive). */
+  function dijalogObjave(nodeId, imeMaterijala) {
     if (document.querySelector('.mreza-dijalog')) return;
     var ziva = zivaZa(nodeId);
     var uklonjena = !ziva && uklonjenaZa(nodeId);

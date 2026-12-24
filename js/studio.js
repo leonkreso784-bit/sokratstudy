@@ -925,7 +925,11 @@ const SokratStudio = (function () {
     renderCanvas();
     refreshTopbar();
     // Gumb zajednice se nudi tek kad se zna da baza ima objave (i je li materijal već javan).
-    if (window.SokratObjave) window.SokratObjave.osvjezi().then(refreshTopbar);
+    // Kopiji iz zajednice gumb se ne nudi, pa se čeka i njezin izvor (`js/mreza-izvor.js`).
+    if (window.SokratObjave) {
+      var I = window.SokratMrezaIzvor;
+      Promise.all([window.SokratObjave.osvjezi(), I && I.provjeri(_node.id)]).then(refreshTopbar);
+    }
   }
 
   /** Objavljuje se ono što je U BAZI — s nespremljenim nacrtom bi izašla stara verzija. */
@@ -959,7 +963,8 @@ const SokratStudio = (function () {
     var zaj = byId('stObjavi');
     if (zaj) {
       var O = window.SokratObjave;
-      zaj.hidden = !(_node && _data && O && O.dostupno());
+      var I = window.SokratMrezaIzvor;
+      zaj.hidden = !(_node && _data && O && O.dostupno()) || !!(I && I.jeKopija(_node.id) === true);
       var ziva = !zaj.hidden && O.zivaZa(_node.id);
       var uklonjena = !zaj.hidden && !ziva && O.uklonjenaZa(_node.id);
       byId('stObjaviTekst').textContent = uklonjena ? t('mreza.objavi.uklonjenaStavka', 'Objavu je uklonio administrator')

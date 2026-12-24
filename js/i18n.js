@@ -1369,6 +1369,7 @@
     'mreza.objavi.errLimit': { en: 'You have reached the publishing limit. New posts: 5 per day (1 in the first week). A new version: one minute after the previous one.', hr: 'Dosegnuto je ograničenje objavljivanja. Nove objave: 5 dnevno (prvi tjedan 1). Nova verzija: minutu nakon prethodne.' },
     'mreza.objavi.errLimitPriprema': { en: 'You have reached the image preparation limit: 10 attempts in 24 hours. Try again later.', hr: 'Dosegnuta je granica priprema slika: 10 u 24 sata. Pokušaj ponovno kasnije.' },
     'mreza.objavi.errNijeMaterijal': { en: 'Only a material can be published, not a folder.', hr: 'Objaviti se može samo materijal, ne polica.' },
+    'mreza.objavi.errKopija': { en: 'A material saved from the community can’t be published again.', hr: 'Materijal spremljen iz zajednice ne može se ponovno objaviti.' },
     'mreza.objavi.errTudje': { en: 'You can publish only your own material.', hr: 'Objaviti možeš samo vlastiti materijal.' },
     'mreza.objavi.errObrisan': { en: 'This material is in the bin.', hr: 'Ovaj materijal je obrisan.' },
     'mreza.objavi.errPrijava': { en: 'Sign in again, then retry.', hr: 'Prijavi se ponovno pa pokušaj još jednom.' },

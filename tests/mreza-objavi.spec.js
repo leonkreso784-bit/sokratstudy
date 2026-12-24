@@ -58,6 +58,7 @@ async function pripremi(page, o = {}) {
       const ime = u.pathname.split('/').pop();
       const args = r.postDataJSON() || {};
       st.pozivi.push({ ime, args });
+      if (ime === 'materijal_izvor' && o.izvor) return odgovor(route, await o.izvor(args));
       if (ime === 'moje_objave') return odgovor(route, o.moje ? o.moje() : { tijelo: st.objave });
       if (ime === 'objavi_materijal') {
         const odg = o.rpc ? o.rpc(args) : { tijelo: { id: POST, verzija: 1, nova: true } };
@@ -577,4 +578,61 @@ test('telefon 320 px: dijalog i „Moje objave" stanu u širinu', async ({ page 
   await page.evaluate(() => SokratObjave.osvjezi());
   await expect(page.locator('#myPostsCard .admin-card')).toHaveCount(1);
   expect(await mjeri()).toBeLessThanOrEqual(0);
+});
+
+// ── kopija iz zajednice se ne objavljuje ─────────────────────────────────────────────────────
+test.describe('kopija iz zajednice', () => {
+  const OBICNI = '55555555-5555-4555-8555-555555555555';
+  const PORUKA = 'Materijal spremljen iz zajednice ne može se ponovno objaviti.';
+  const kopija = (args) => ({ tijelo: [{ node: NODE, objava: null, predmet: null, autor: null }].filter((x) => args.p_nodes.includes(x.node)) });
+  const cvorovi = () => [cvor(NODE, 'study', 'Moj materijal'), cvor(OBICNI, 'study', 'Obični')];
+  const pripreme = (st) => st.pozivi.filter((p) => p.ime === 'pripremi').length;
+  const izvora = (st) => st.pozivi.filter((p) => p.ime === 'materijal_izvor').length;
+
+  test('polica: kopija nema „Objavi u zajednicu", obični materijal je ima', async ({ page }) => {
+    const st = await pripremi(page, { cvorovi: cvorovi(), izvor: kopija });
+    await expect(redak(page).locator('.mreza-izvor')).toHaveCount(1);
+    await expect(redak(page, OBICNI).locator('.mm-menu [data-mm-post]')).toHaveCount(1);
+    await expect(redak(page).locator('.mm-menu [data-mm-post]')).toHaveCount(0);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('polica: klik prije nego stanje stigne → poruka, bez dijaloga i bez `objava-slike`', async ({ page }) => {
+    let pusti;
+    const ceka = new Promise((ok) => { pusti = ok; });
+    const st = await pripremi(page, { cvorovi: cvorovi(), izvor: (a) => ceka.then(() => kopija(a)) });
+    await izbornik(page, '[data-mm-post]');
+    pusti();
+    await expect(page.locator('#toastMessage')).toHaveText(PORUKA);
+    await expect(dijalog(page)).toHaveCount(0);
+    await expect(redak(page).locator('.mm-menu [data-mm-post]')).toHaveCount(0);
+    expect(pripreme(st)).toBe(0);
+  });
+
+  test('Studio: kopija nema gumb', async ({ page }) => {
+    const st = await pripremi(page, { studio: true, izvor: kopija });
+    await expect.poll(() => izvora(st)).toBe(1);
+    await expect.poll(() => st.pozivi.filter((p) => p.ime === 'moje_objave').length).toBeGreaterThan(0);
+    await page.waitForTimeout(500);
+    await expect(page.locator('#stObjavi')).toBeHidden();
+    await page.evaluate((id) => SokratObjave.izStudija(id, 'Moj materijal'), NODE);   // ni mimo gumba
+    await expect(page.locator('#toastMessage')).toHaveText(PORUKA);
+    await expect(dijalog(page)).toHaveCount(0);
+    expect(pripreme(st)).toBe(0);
+    expect(izvora(st)).toBe(1);
+  });
+
+  test('Studio: obični materijal ima gumb', async ({ page }) => {
+    await pripremi(page, { studio: true, izvor: () => ({ tijelo: [] }) });
+    await expect(page.locator('#stObjavi')).toHaveText('Objavi u zajednicu');
+  });
+
+  test('izvor se ne da pročitati: objava se nudi, a `objava_kopija` iz baze ima svoju poruku', async ({ page }) => {
+    const st = await pripremi(page, {
+      izvor: () => ({ status: 404, tijelo: { code: 'PGRST202', message: 'nema funkcije' } }),
+      rpc: () => ({ status: 403, tijelo: { code: '42501', message: 'objava_kopija: materijal spremljen iz zajednice ne objavljuje se ponovno' } })
+    });
+    await objavi(page, st);
+    await expect(dijalog(page).locator('.admin-edit__status')).toHaveText(PORUKA);
+  });
 });

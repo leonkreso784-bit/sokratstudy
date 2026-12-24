@@ -340,8 +340,8 @@
   }
 
   function crtajPopis(main, v) {
-    if (v.greska !== 'nemaPredmeta') main.appendChild(alati(v));
     pozovi('popis-glava', main, v);
+    if (v.greska !== 'nemaPredmeta') main.appendChild(alati(v));
     if (v.greska && !v.stavke.length) { main.appendChild(porukaGreske(v.greska, function () { ucitajStranicu(v); })); return; }
     if (v.ucitava && !v.stavke.length) { main.appendChild(ucitavanje()); return; }
     if (!v.stavke.length) {
