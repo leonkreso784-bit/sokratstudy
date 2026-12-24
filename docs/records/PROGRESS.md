@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — WIDGETI 6: privatnost slike materijala
+
+Lokalno na `feat/izgled-widgeti`. Mala slika (≤ 1600 px i ≤ 1 MB) prenosila se netaknuta, s EXIF GPS-om, a objavljena naslovnica je javna.
+Sada se sve osim pravog GIF-a (po sadržaju, ne po nastavku) kodira iznova kroz canvas; proziran ili malen PNG ostaje PNG do 5 MB.
+**Otvoreno:** urednik gradiva (`js/block-editor-media.js`) i dalje prenosi datoteku netaknutu. Ranije prenesene naslovnice se ne čiste.
+
 ## 2026-12-24 — WIDGETI 5: javni profil na 320×568 i smanjivanje slike
 
 Lokalno na `feat/izgled-widgeti`.
@@ -13,8 +19,7 @@ Lokalno na `feat/izgled-widgeti`.
   Novi blok `max-height: 700px` i `max-width: 600px` u `css/mreza.css` (avatar 48 px, zbijeniji vrh) → gumb na 408–456. Mjera i osnovica netaknute.
 - **Slika:** granica prijenosa ostaje 5 MB (= bucket i urednik), izvorna datoteka do 25 MB (samo naslovnica). Smanjivanje je u `js/naslovnica.js`;
   urednik gradiva ga nema.
-- **Nije provjereno:** WebKit/pravi iPhone (WebKit nije instaliran), pravi HEIC, pravi prijenos na STAGING. Mala slika koja se ne dira zadržava EXIF
-  (uključivo lokaciju ako je ima), kao i dosad.
+- **Nije provjereno:** WebKit/pravi iPhone (WebKit nije instaliran), pravi HEIC, pravi prijenos na STAGING. (Zadržani EXIF male slike riješen je niže, „privatnost".)
 
 ## 2026-12-24 — WIDGETI 4: slika (naslovnica) materijala
 

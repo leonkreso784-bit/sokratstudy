@@ -15,7 +15,7 @@
   var NAJVISE_BAJTOVA = 5 * 1024 * 1024;       // prijenos (= bucket file_size_limit)
   var NAJVISE_IZVORNIH = 25 * 1024 * 1024;     // datoteka s uređaja; veća se ne čita
   var NAJVECA_STRANICA = 1600;                 // px, dulja stranica poslije smanjivanja
-  var PRAG_DIRANJA = 1024 * 1024;              // do ove veličine (i ≤ 1600 px) ide netaknuta
+  var MALI_PNG = 1024 * 1024;                  // PNG do ove veličine (i ≤ 1600 px) ostaje PNG i kad je neproziran
   var KVALITETA = 0.82;
   var VRSTE = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 
@@ -87,32 +87,56 @@
     return new Promise(function (ok) { platno.toBlob(ok, vrsta, KVALITETA); });
   }
 
+  /** GIF po SADRŽAJU: `file.type` dolazi iz nastavka, pa bi preimenovan JPEG inače prošao netaknut. */
+  function jeGif(file) {
+    return file.slice(0, 4).arrayBuffer().then(function (b) {
+      return String.fromCharCode.apply(null, new Uint8Array(b)) === 'GIF8';
+    });
+  }
+
+  function prozirna(x, w, h) {
+    var p = x.getImageData(0, 0, w, h).data;
+    for (var i = 3; i < p.length; i += 4) if (p[i] < 255) return true;
+    return false;
+  }
+
   /**
-   * Priprema za prijenos: GIF (animacija) i mala slika prolaze netaknuti, ostalo se crta na ≤ 1600 px i
-   * sprema kao JPEG, ili WebP kad ga preglednik zna i manji je. Odbija se s ključem poruke.
+   * Priprema za prijenos. PRIVATNOST: objavljena naslovnica je javna, pa se svaka slika (bez povećavanja) crta
+   * na canvas i kodira iznova — EXIF s GPS lokacijom i ostali metapodaci nikad ne odu, ni kad je izlaz veći
+   * od izvora. PNG ostaje PNG ako je proziran ili malen i stane u granicu; ostalo ide na bijelu podlogu kao
+   * JPEG, ili WebP kad ga preglednik zna i manji je. Odbija se s ključem poruke.
+   * ⚠️ Jedina iznimka je GIF (canvas bi ubio animaciju): ide netaknut. Nema EXIF GPS u praksi; njegove
+   * aplikacijske (XMP) i komentarske blokove NE čistimo.
    */
   function smanji(file) {
-    if (file.type === 'image/gif') return Promise.resolve(file);
     var poznata = Object.prototype.hasOwnProperty.call(VRSTE, file.type);
-    return dekodiraj(file).then(function (d) {
-      if (!d.w || !d.h) throw new Error('prazna');
-      var m = mjere(d.w, d.h), cijela = m.w === d.w && m.h === d.h;
-      if (poznata && cijela && file.size <= PRAG_DIRANJA) return file;
-      var platno = document.createElement('canvas');
-      platno.width = m.w;
-      platno.height = m.h;
-      var x = platno.getContext('2d');
-      x.fillStyle = 'white';            // prozirnost bi u JPEG-u postala crna
-      x.fillRect(0, 0, m.w, m.h);
-      x.drawImage(d.slika, 0, 0, m.w, m.h);
-      if (d.slika.close) d.slika.close();
-      return Promise.all([izPlatna(platno, 'image/jpeg'), izPlatna(platno, 'image/webp')]).then(function (r) {
-        var jpg = r[0], webp = r[1];    // bez WebP kodera `toBlob` vrati PNG
-        var izlaz = webp && webp.type === 'image/webp' && (!jpg || webp.size < jpg.size) ? webp : jpg;
-        if (!izlaz) throw new Error('koder');
-        return poznata && cijela && izlaz.size >= file.size ? file : izlaz;
+    var pad = function () { throw { poruka: poznata ? 'errRead' : 'errDecode' }; };
+    return jeGif(file).then(function (gif) {
+      if (gif && file.type === 'image/gif') return file;
+      return dekodiraj(file).then(function (d) {
+        if (!d.w || !d.h) throw new Error('prazna');
+        var m = mjere(d.w, d.h), cijela = m.w === d.w && m.h === d.h;
+        var platno = document.createElement('canvas');
+        platno.width = m.w;
+        platno.height = m.h;
+        var x = platno.getContext('2d');
+        x.drawImage(d.slika, 0, 0, m.w, m.h);
+        if (d.slika.close) d.slika.close();
+        var png = file.type === 'image/png' && ((cijela && file.size <= MALI_PNG) || prozirna(x, m.w, m.h));
+        return (png ? izPlatna(platno, 'image/png') : Promise.resolve(null)).then(function (izlazPng) {
+          if (izlazPng && izlazPng.size <= NAJVISE_BAJTOVA) return izlazPng;
+          x.globalCompositeOperation = 'destination-over';   // bijela podloga IZA slike: prozirnost bi u JPEG-u postala crna
+          x.fillStyle = 'white';
+          x.fillRect(0, 0, m.w, m.h);
+          return Promise.all([izPlatna(platno, 'image/jpeg'), izPlatna(platno, 'image/webp')]).then(function (r) {
+            var jpg = r[0], webp = r[1];    // bez WebP kodera `toBlob` vrati PNG
+            var izlaz = webp && webp.type === 'image/webp' && (!jpg || webp.size < jpg.size) ? webp : jpg;
+            if (!izlaz) throw new Error('koder');
+            return izlaz;
+          });
+        });
       });
-    }).catch(function () { throw { poruka: poznata ? 'errRead' : 'errDecode' }; });
+    }).catch(pad);
   }
 
   function obrisi(put) {

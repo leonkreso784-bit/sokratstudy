@@ -8,14 +8,15 @@ test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== 'iPhone-SE-375', 'spec ne ovisi o širini projekta — vrti se jednom');
 });
 
+function dio(ime, data) {
+  const t = Buffer.concat([Buffer.from(ime), data]), o = Buffer.alloc(8 + t.length);
+  let c = ~0;
+  for (const x of t) { c ^= x; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
+  o.writeUInt32BE(data.length, 0); t.copy(o, 4); o.writeUInt32BE((~c) >>> 0, 4 + t.length);
+  return o;
+}
 /** Jednobojni PNG (zadano BIJEL = najgori slučaj za bijeli natpis preko fotografije). */
 function png(w = 40, h = 30, rgb = [255, 255, 255]) {
-  const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return (~c) >>> 0; };
-  const dio = (ime, data) => {
-    const t = Buffer.concat([Buffer.from(ime), data]), o = Buffer.alloc(8 + t.length);
-    o.writeUInt32BE(data.length, 0); t.copy(o, 4); o.writeUInt32BE(crc(t), 4 + t.length);
-    return o;
-  };
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
   const red = Buffer.concat([Buffer.from([0]), Buffer.from(Array(w).fill(rgb).flat())]);
@@ -194,7 +195,9 @@ test('prevelika i kriva datoteka odbijene prije prijenosa', async ({ page }) => 
   await expect(status).toHaveText('Dopušteni formati: PNG, JPG, WEBP, GIF.');
   await datoteka(page, 'b.png', 'image/png', Buffer.alloc(25 * 1024 * 1024 + 1));
   await expect(status).toHaveText('Datoteka je prevelika (max 25 MB).');
-  await datoteka(page, 'b.gif', 'image/gif', Buffer.alloc(5 * 1024 * 1024 + 1));   // GIF se ne smanjuje
+  const velikiGif = Buffer.alloc(5 * 1024 * 1024 + 1);
+  velikiGif.write('GIF89a');
+  await datoteka(page, 'b.gif', 'image/gif', velikiGif);   // GIF se ne smanjuje
   await expect(status).toHaveText('Slika je prevelika (max 5 MB).');
   await datoteka(page, 'd.heic', 'image/heic', Buffer.from('nije slika'));
   await expect(status).toHaveText('Ovaj preglednik ne može otvoriti tu vrstu slike. Odaberi JPG ili PNG.');
@@ -272,11 +275,95 @@ test('EXIF orijentacija se poštuje: položen zapis uspravne fotografije izlazi 
   expect([d.w, d.h]).toEqual([800, 1600]);
 });
 
-test('mala slika ide netaknuta', async ({ page }) => {
+// ── privatnost: metapodaci ne smiju otići na poslužitelj ────────────────────────────────────────
+const TRAG = 'SOKRAT-GPS-45.3371N-14.3053E';
+/** TIFF s IFD0 → GPSInfo (0x8825) → GPS IFD s nizom `TRAG` (GPSMapDatum). */
+function gpsTiff() {
+  const t = Buffer.alloc(44);
+  t.write('II'); t.writeUInt16LE(42, 2); t.writeUInt32LE(8, 4);
+  const unos = (od, oznaka, tip, broj, v) => { t.writeUInt16LE(1, od); t.writeUInt16LE(oznaka, od + 2); t.writeUInt16LE(tip, od + 4); t.writeUInt32LE(broj, od + 6); t.writeUInt32LE(v, od + 10); };
+  unos(8, 0x8825, 4, 1, 26);
+  unos(26, 0x0012, 2, TRAG.length + 1, 44);
+  return Buffer.concat([t, Buffer.from(TRAG + '\0')]);
+}
+async function izCanvasa(page, vrsta) {
+  return Buffer.from(await page.evaluate((v) => {
+    const c = document.createElement('canvas');
+    c.width = 40; c.height = 30;
+    const x = c.getContext('2d');
+    x.fillStyle = 'white'; x.fillRect(0, 0, 40, 30);
+    return c.toDataURL(v).split(',')[1];
+  }, vrsta), 'base64');
+}
+const S_METAPODACIMA = {
+  jpg: ['image/jpeg', async (page) => {
+    const jpg = await izCanvasa(page, 'image/jpeg');
+    const exif = Buffer.concat([Buffer.from('Exif\0\0'), gpsTiff()]);
+    const glava = Buffer.from([0xff, 0xe1, 0, 0]);
+    glava.writeUInt16BE(exif.length + 2, 2);
+    return Buffer.concat([jpg.subarray(0, 2), glava, exif, jpg.subarray(2)]);
+  }],
+  png: ['image/png', async () => Buffer.concat([SLIKA.subarray(0, 33), dio('eXIf', gpsTiff()), dio('tEXt', Buffer.from('Exif\0' + TRAG)), SLIKA.subarray(33)])],
+  webp: ['image/webp', async (page) => {
+    const webp = await izCanvasa(page, 'image/webp');
+    const exif = Buffer.concat([Buffer.from('Exif\0\0'), gpsTiff()]);
+    const glava = Buffer.from('EXIF\0\0\0\0');
+    glava.writeUInt32LE(exif.length, 4);
+    const out = Buffer.concat([webp, glava, exif, Buffer.alloc(exif.length % 2)]);
+    out.writeUInt32LE(out.length - 8, 4);
+    return out;
+  }]
+};
+for (const [nastavak, [tip, sastavi]] of Object.entries(S_METAPODACIMA)) {
+  test('mala slika (' + nastavak + ') s EXIF/GPS odlazi bez metapodataka, istih dimenzija', async ({ page }) => {
+    await polica(page);
+    const izvor = await sastavi(page);
+    expect(izvor.includes('Exif')).toBe(true);
+    expect(izvor.includes(TRAG)).toBe(true);
+    const d = await prenesi(page, 'a.' + nastavak, tip, izvor);
+    expect(d.bajtovi.includes('Exif')).toBe(false);
+    expect(d.bajtovi.includes('EXIF')).toBe(false);
+    expect(d.bajtovi.includes(TRAG)).toBe(false);
+    expect([d.w, d.h]).toEqual([40, 30]);      // `prenesi` je sliku i dekodirao
+  });
+}
+
+test('JPEG preimenovan u .gif ne prolazi netaknut', async ({ page }) => {
   await polica(page);
-  const d = await prenesi(page, 'a.png', 'image/png', SLIKA);
-  expect(d.tip).toBe('image/png');
-  expect(Buffer.compare(d.bajtovi, SLIKA)).toBe(0);
+  const izvor = await S_METAPODACIMA.jpg[1](page);
+  const d = await prenesi(page, 'a.gif', 'image/gif', izvor);
+  expect(d.tip).not.toBe('image/gif');
+  expect(d.bajtovi.includes(TRAG)).toBe(false);
+});
+
+test('pravi GIF ide netaknut (animacija)', async ({ page }) => {
+  await polica(page);
+  const gif = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64');
+  const d = await prenesi(page, 'a.gif', 'image/gif', gif);
+  expect(d.tip).toBe('image/gif');
+  expect(Buffer.compare(d.bajtovi, gif)).toBe(0);
+});
+
+test('prozirni PNG veći od 1600 px smanji se i ostaje proziran PNG', async ({ page }) => {
+  await polica(page);
+  const b64 = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 2000; c.height = 1000;
+    c.getContext('2d').fillRect(0, 0, 1000, 1000);   // desna polovica ostaje prozirna
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  const d = await prenesi(page, 'p.png', 'image/png', Buffer.from(b64, 'base64'));
+  expect([d.tip, d.w, d.h]).toEqual(['image/png', 1600, 800]);
+  expect(await page.evaluate(async (url) => {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    return x.getImageData(1500, 400, 1, 1).data[3];
+  }, 'data:image/png;base64,' + d.bajtovi.toString('base64'))).toBe(0);
 });
 
 test('telefon 320: prozor bez vodoravnog skrola, mete ≥ 44 px', async ({ page }) => {
