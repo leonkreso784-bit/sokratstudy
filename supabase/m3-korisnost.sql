@@ -167,7 +167,9 @@ begin
   if jsonb_typeof(j) = 'array' then
     return coalesce((select jsonb_agg(public._mreza_bez_videa(e.v) order by e.n)
                        from jsonb_array_elements(j) with ordinality e(v, n)
-                      where not (jsonb_typeof(e.v) = 'object' and e.v ->> 'type' = 'video')), '[]'::jsonb);
+                      -- `is not distinct from`, NE `=`: objekt BEZ ključa `type` (kartica, pitanje, dio teksta) inače
+                      -- daje NULL, `not NULL` je NULL i stavka ispada — kopija je gubila sve kartice (test:mreza-m3)
+                      where not (jsonb_typeof(e.v) = 'object' and (e.v ->> 'type') is not distinct from 'video')), '[]'::jsonb);
   elsif jsonb_typeof(j) = 'object' then
     return coalesce((select jsonb_object_agg(o.k, public._mreza_bez_videa(o.v)) from jsonb_each(j) o(k, v)), '{}'::jsonb);
   end if;
