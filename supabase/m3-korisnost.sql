@@ -25,6 +25,14 @@
 --     (privatna, uređuje je kako hoće) i preživi povlačenje, uklanjanje i brisanje autorova računa
 --     (MREZA.md §4 „kopije na tuđim policama ostaju"). Kvota čvorova (`_cvor_kvota`, 2 000) vrijedi sama:
 --     okidač je na tablici `nodes`, pa ga i ovaj put prolazi.
+--   • IZVOR KOPIJE živi na ČVORU, ne u sadržaju (payload ostaje čist materijal; odluka orkestratora 24.12.):
+--     `nodes.source_post_id` (→ objava, `set null`) i `nodes.source_saved_at` (kada je spremljeno; NIKAD se
+--     ne briše). Postavlja ih samo `spremi_objavu`; nijedan RPC ih ne prima od klijenta. Nadimak autora se
+--     NE sprema: `materijal_izvor` ga čita uživo, pa potpis nestaje sam kad objava nije živa ili autor
+--     obriše račun — kopija tada ostaje, bez potpisa.
+--   • KOPIJA SE NE OBJAVLJUJE („Spremi → Objavi" bio bi put za prisvajanje tuđeg materijala): okidač na
+--     `community_posts` odbija objavu čvora sa `source_saved_at`. Biljeg je `source_saved_at`, a ne
+--     `source_post_id`, jer potonji postane NULL kad autor obriše račun — i to bi otključalo prisvajanje.
 --   • Javni profil vraća samo ono što `visibility` dopušta. `private` (zadano): samo nadimak i
 --     `privatan: true` — bez imena, opisa i popisa objava (objave su i dalje javne u zajednici, ali
 --     ih profil ne skuplja na jedno mjesto). `link` i `public`: ime, opis i žive objave. Razlike između
@@ -43,19 +51,20 @@
 --     3. `spremi_objavu` (atomično): svaka `post-img:` mora imati kopiju koja POSTOJI u `node-images`
 --        pod `<uid>/<čvor>/`; verzija se mora poklapati (autor je u međuvremenu objavio novu → odbij,
 --        inače bi kopija imala tekst jedne verzije, a slike druge); sadržaj prolazi `_provjeri_sadrzaj`.
+--   Video blokovi ne prelaze u kopiju (`_mreza_bez_videa`), pa ni njihove slike.
 --   Kopirati smije i sam korisnik (javni bucket → svoj prefiks), i to je bezopasno: mijenja samo SVOJU
 --   privatnu kopiju. Funkcija postoji zato što mobitel ne treba vući do 40 × 5 MB kroz sebe.
 --
 -- ── BRANE (u bazi) ──────────────────────────────────────────────────────────────────────
 --   glas: 200 novih u 24 h · isti glas se mijenja najviše jednom u 2 s · vlastita objava ne
---   spremanje: 20 u 24 h · vlastita objava se ne sprema · ista verzija iste objave dvaput = vrati
+--   spremanje: 20 KOPIJA u 24 h (i iste objave) · vlastita objava se ne sprema · ista verzija iste objave dvaput = vrati
 --     postojeću kopiju (ako je još živa), ne pravi drugu
 --   pretraga: upit 1–80 znakova; `%`, `_` i `\` su obični znakovi
 --
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
 --   • Nove tablice: RLS BEZ politika, bez grantova. Sve kroz SECURITY DEFINER, `search_path` zaključan,
 --     identitet isključivo `auth.uid()`; AI-token odbijen u SVAKOJ funkciji (`_mreza_ai_zabrana`).
---   • Gost smije: `zajednica_popis` (4), `objava_korisnost`, `profil_javni`. Ostalo samo `authenticated`;
+--   • Gost smije: `zajednica_popis` (4), `objava_korisnost`, `profil_javni`. Ostalo (i `materijal_izvor`) samo `authenticated`;
 --     `mreza_spremi_pripremi` samo `service_role`.
 --   • Nijedan odgovor ne nosi tuđi `user_id`. `spremljeno` u `objava_korisnost` je id SPREMAČEVA čvora.
 --   • Brisanje računa: glasovi i spremanja idu s korisnikom (`cascade`), s objavom (`cascade`), a
@@ -76,15 +85,18 @@ revoke all on public.community_votes from public, anon, authenticated;
 create index if not exists community_votes_user_idx on public.community_votes (user_id, created_at desc);
 create index if not exists community_votes_aktivni_idx on public.community_votes (post_id) where aktivan;
 
--- 2) spremanja na policu (jedan red po korisniku i objavi: koja kopija, koje verzije)
+-- 2) spremanja na policu — JEDAN RED PO KOPIJI (ne po korisniku i objavi): brana „20 u 24 h" broji redove,
+--    pa bi s jednim redom po objavi petlja „spremi, obriši kopiju, spremi" prolazila neograničeno (našao
+--    `test:mreza-m3` 24.12.: 25 kopija, 1 red). Važeća kopija = najnovija živa za (objava, korisnik).
 create table if not exists public.community_saves (
+    id         bigint generated always as identity primary key,
     post_id    uuid not null references public.community_posts(id) on delete cascade,
     user_id    uuid not null references auth.users(id) on delete cascade,
     node_id    uuid references public.nodes(id) on delete set null,
     verzija    integer not null,
-    created_at timestamptz not null default now(),
-    primary key (post_id, user_id)
+    created_at timestamptz not null default now()
 );
+create index if not exists community_saves_post_user_idx on public.community_saves (post_id, user_id, created_at desc);
 alter table public.community_saves enable row level security;
 revoke all on public.community_saves from public, anon, authenticated;
 create index if not exists community_saves_user_idx on public.community_saves (user_id, created_at desc);
@@ -94,6 +106,26 @@ do $$ begin
     revoke all on public.community_votes, public.community_saves from mcp_klijent;
   end if;
 end $$;
+
+-- 3) izvor kopije na čvoru (zaglavlje: zašto dva stupca)
+alter table public.nodes add column if not exists source_post_id uuid references public.community_posts(id) on delete set null;
+alter table public.nodes add column if not exists source_saved_at timestamptz;
+create index if not exists nodes_source_post_idx on public.nodes (source_post_id) where source_post_id is not null;
+
+-- Kopija iz zajednice se ne objavljuje (ni nova objava, ni premještanje objave na drugi čvor).
+create or replace function public._mreza_ne_kopija()
+returns trigger language plpgsql security definer set search_path = public, pg_temp
+as $$ begin
+  if new.node_id is not null
+     and exists (select 1 from public.nodes n where n.id = new.node_id and n.source_saved_at is not null) then
+    raise exception 'objava_kopija: materijal spremljen iz zajednice ne objavljuje se ponovno' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+revoke execute on function public._mreza_ne_kopija() from public, anon, authenticated;
+drop trigger if exists community_posts_ne_kopija on public.community_posts;
+create trigger community_posts_ne_kopija before insert or update of node_id on public.community_posts
+    for each row execute function public._mreza_ne_kopija();
 
 -- ── pomoćne (nitko ih ne zove izravno) ───────────────────────────────────────────────────
 create or replace function public._mreza_glasova(p_post uuid)
@@ -123,6 +155,24 @@ as $$
    where (v #>> '{}') like 'post-img:%'
 $$;
 revoke execute on function public._mreza_post_slike(jsonb) from public, anon, authenticated;
+
+-- Kopija bez video blokova (Leon, 24.12.: video u tuđoj objavi se ne pokreće, commit 726375d6). Na polici
+-- renderer video crta normalno, pa bi ga „Spremi" vratio — zato ga BAZA izbacuje iz kopije, dubinski: svaki
+-- objekt `{"type": "video"}` u bilo kojem nizu nestaje, poredak ostalih ostaje.
+create or replace function public._mreza_bez_videa(j jsonb)
+returns jsonb language plpgsql immutable set search_path = public, pg_temp
+as $$
+begin
+  if jsonb_typeof(j) = 'array' then
+    return coalesce((select jsonb_agg(public._mreza_bez_videa(e.v) order by e.n)
+                       from jsonb_array_elements(j) with ordinality e(v, n)
+                      where not (jsonb_typeof(e.v) = 'object' and e.v ->> 'type' = 'video')), '[]'::jsonb);
+  elsif jsonb_typeof(j) = 'object' then
+    return coalesce((select jsonb_object_agg(o.k, public._mreza_bez_videa(o.v)) from jsonb_each(j) o(k, v)), '{}'::jsonb);
+  end if;
+  return j;
+end $$;
+revoke execute on function public._mreza_bez_videa(jsonb) from public, anon, authenticated;
 
 -- Jedna objava prema van s korisnošću (M2 oblik + `korisno` + `moj_glas`).
 create or replace function public._mreza_objava_van3(p public.community_posts, p_handle text, p_uid uuid)
@@ -197,7 +247,8 @@ begin
   if v_uid is not null then
     select s.node_id into v_node
       from public.community_saves s join public.nodes n on n.id = s.node_id and n.deleted_at is null
-     where s.post_id = p_id and s.user_id = v_uid;
+     where s.post_id = p_id and s.user_id = v_uid
+     order by s.created_at desc limit 1;
   end if;
   return jsonb_build_object('korisno', public._mreza_glasova(p_id),
                             'moj_glas', case when v_uid is null then null else public._mreza_moj_glas(p_id, v_uid) end,
@@ -249,14 +300,15 @@ begin
   if p.author_id = p_user then raise exception 'spremi_vlastita: ovo je tvoj materijal' using errcode = '22023'; end if;
   select s.node_id into v_node
     from public.community_saves s join public.nodes n on n.id = s.node_id and n.deleted_at is null
-   where s.post_id = p_post and s.user_id = p_user and s.verzija = p.verzija;
+   where s.post_id = p_post and s.user_id = p_user and s.verzija = p.verzija
+   order by s.created_at desc limit 1;
   if v_node is not null then
     return jsonb_build_object('vec', v_node, 'verzija', p.verzija, 'slike', '[]'::jsonb);
   end if;
   if (select count(*) from public.community_saves where user_id = p_user and created_at > now() - interval '24 hours') >= 20 then
     raise exception 'spremi_limit: najviše 20 spremanja u 24 sata' using errcode = '53400';
   end if;
-  select coalesce(array_agg(s order by s), '{}') into v_putanje from public._mreza_post_slike(p.payload) s;
+  select coalesce(array_agg(s order by s), '{}') into v_putanje from public._mreza_post_slike(public._mreza_bez_videa(p.payload)) s;
   return jsonb_build_object('vec', null, 'verzija', p.verzija, 'slike', to_jsonb(v_putanje));
 end $$;
 revoke execute on function public.mreza_spremi_pripremi(uuid, uuid) from public, anon, authenticated;
@@ -271,7 +323,7 @@ declare
   v_uid     uuid := auth.uid();
   v_polica  public.nodes;
   p         public.community_posts;
-  v_stara   public.community_saves;
+  v_stara   uuid;
   v_putanje text[];
   v_tekst   text;
   v_put     text;
@@ -289,22 +341,26 @@ begin
   if not found then raise exception 'objava_nema' using errcode = 'P0002'; end if;
   if p.author_id = v_uid then raise exception 'spremi_vlastita: ovo je tvoj materijal' using errcode = '22023'; end if;
   if p_verzija is not null and p_verzija <> p.verzija then
-    raise exception 'spremi_promijenjena: autor je u međuvremenu objavio novu verziju' using errcode = '40001';
+    -- PT409 = HTTP 409 kroz PostgREST. NE 40001: to je `serialization_failure`, koji se ponavlja sam od sebe,
+    -- pa poziv nikad ne vrati odgovor (izmjereno 24.12.: bez odgovora ni poslije 90 s).
+    raise exception 'spremi_promijenjena: autor je u međuvremenu objavio novu verziju' using errcode = 'PT409';
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended('mreza_spremi:' || v_uid::text, 0));
-  select * into v_stara from public.community_saves where post_id = p_id and user_id = v_uid for update;
   -- ista verzija, kopija još živa: vrati nju (dvostruki klik i ponovljen zahtjev ne prave duplikat)
-  if v_stara.post_id is not null and v_stara.verzija = p.verzija
-     and exists (select 1 from public.nodes n where n.id = v_stara.node_id and n.deleted_at is null) then
-    return jsonb_build_object('node', v_stara.node_id, 'nova', false, 'verzija', p.verzija);
+  select s.node_id into v_stara
+    from public.community_saves s join public.nodes n on n.id = s.node_id and n.deleted_at is null
+   where s.post_id = p_id and s.user_id = v_uid and s.verzija = p.verzija
+   order by s.created_at desc limit 1;
+  if v_stara is not null then
+    return jsonb_build_object('node', v_stara, 'nova', false, 'verzija', p.verzija);
   end if;
   if (select count(*) from public.community_saves where user_id = v_uid and created_at > now() - interval '24 hours') >= 20 then
     raise exception 'spremi_limit: najviše 20 spremanja u 24 sata' using errcode = '53400';
   end if;
 
   -- SLIKE: svaka `post-img:` mora imati kopiju u MOM prefiksu, pod OVIM čvorom, i ona mora postojati
-  v_payload := p.payload;
+  v_payload := public._mreza_bez_videa(p.payload);      -- video se ne prenosi (vidi `_mreza_bez_videa`)
   select coalesce(array_agg(x order by x), '{}') into v_putanje from public._mreza_post_slike(v_payload) x;
   if coalesce(array_length(v_putanje, 1), 0) > 0 then
     if p_node is null or p_slike is null or jsonb_typeof(p_slike) <> 'object' then
@@ -332,14 +388,37 @@ begin
   end if;
   select coalesce(max(position), -1) + 1 into v_pos
     from public.nodes where owner_id = v_uid and parent_id = p_polica and deleted_at is null;
-  insert into public.nodes (id, owner_id, parent_id, kind, name, position)
-  values (v_node, v_uid, p_polica, 'study', p.naslov, v_pos);   -- `_cvor_kvota` i `nodes_validate` rade ovdje
+  insert into public.nodes (id, owner_id, parent_id, kind, name, position, source_post_id, source_saved_at)
+  values (v_node, v_uid, p_polica, 'study', p.naslov, v_pos, p.id, now());   -- `_cvor_kvota` i `nodes_validate` rade ovdje
   insert into public.node_content (node_id, payload) values (v_node, v_payload);
 
-  insert into public.community_saves (post_id, user_id, node_id, verzija)
-  values (p_id, v_uid, v_node, p.verzija)
-  on conflict (post_id, user_id) do update set node_id = excluded.node_id, verzija = excluded.verzija, created_at = now();
+  insert into public.community_saves (post_id, user_id, node_id, verzija) values (p_id, v_uid, v_node, p.verzija);
   return jsonb_build_object('node', v_node, 'nova', true, 'verzija', p.verzija);
+end $$;
+
+-- ── IZVOR MOJIH KOPIJA (vlasnik): „Iz zajednice · @nadimak" na polici i u materijalu ──────
+-- Samo MOJI živi čvorovi koji su kopija. Objava, predmet i autor izlaze SAMO dok je objava živa;
+-- inače je red `{node, objava: null, …}` (kopija bez potpisa). Najviše 2 000 id-ova po pozivu.
+create or replace function public.materijal_izvor(p_nodes uuid[])
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
+as $$
+declare v_uid uuid := auth.uid();
+begin
+  perform public._mreza_ai_zabrana();
+  if v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
+  if p_nodes is null or coalesce(array_length(p_nodes, 1), 0) > 2000 then raise exception 'neispravno' using errcode = '22023'; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'node', n.id,
+             'objava', case when p.stanje = 'ziva' then p.id end,
+             'predmet', case when p.stanje = 'ziva' then p.subject_id end,
+             'autor', case when p.stanje = 'ziva' then i.handle end)
+             order by n.id)
+      from public.nodes n
+      left join public.community_posts p on p.id = n.source_post_id
+      left join public.profile_identity i on i.user_id = p.author_id
+     where n.id = any (p_nodes) and n.owner_id = v_uid and n.deleted_at is null
+       and n.source_saved_at is not null), '[]'::jsonb);
 end $$;
 
 -- ── JAVNI PROFIL `#/u/<nadimak>` (javno) ─────────────────────────────────────────────────
@@ -403,16 +482,18 @@ grant  execute on function public.profil_javni(text, integer) to anon, authentic
 revoke execute on function public.oznaci_korisno(uuid, boolean) from public, anon;
 revoke execute on function public.spremi_objavu(uuid, uuid, uuid, integer, jsonb) from public, anon;
 revoke execute on function public.set_profile_visibility(text) from public, anon;
+revoke execute on function public.materijal_izvor(uuid[]) from public, anon;
 grant  execute on function public.oznaci_korisno(uuid, boolean) to authenticated;
 grant  execute on function public.spremi_objavu(uuid, uuid, uuid, integer, jsonb) to authenticated;
 grant  execute on function public.set_profile_visibility(text) to authenticated;
+grant  execute on function public.materijal_izvor(uuid[]) to authenticated;
 
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'mcp_klijent') then
     revoke execute on function public.zajednica_popis(text, integer, text, text), public.objava_korisnost(uuid),
       public.profil_javni(text, integer), public.oznaci_korisno(uuid, boolean),
       public.spremi_objavu(uuid, uuid, uuid, integer, jsonb), public.set_profile_visibility(text),
-      public.mreza_spremi_pripremi(uuid, uuid)
+      public.mreza_spremi_pripremi(uuid, uuid), public.materijal_izvor(uuid[])
       from mcp_klijent;
   end if;
 end $$;

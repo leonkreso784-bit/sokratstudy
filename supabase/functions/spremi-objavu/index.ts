@@ -46,7 +46,7 @@ function json(status: number, body: unknown): Response {
 function izBaze(e: { code?: string; message?: string }): Response {
   const kod = String(e.message ?? 'greska').split(':')[0].trim().slice(0, 40);
   const status = e.code === '42501' ? 403 : e.code === '53400' ? 429 : e.code === '22023' ? 400
-    : e.code === 'P0002' ? 404 : e.code === '40001' ? 409
+    : e.code === 'P0002' ? 404 : e.code === 'PT409' ? 409
     : /^node_/.test(kod) ? 403 : 500;
   return json(status, { error: status === 500 ? 'spremanje_palo' : kod });
 }
