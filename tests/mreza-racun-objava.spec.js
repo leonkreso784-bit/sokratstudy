@@ -190,3 +190,88 @@ test('(f) izvan zajednice promjena računa ne dohvaća ništa; keš snimke se pr
   await ceka(st, 2);
   await odgovori(page, st.red[1], NEMA);
 });
+
+// ── hladan dolazak na poveznicu: jedno otvaranje = jedan dohvat i jedan događaj ─────────────────
+const { SOKRAT_CATALOG } = require('../data/catalog.js');
+const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@**';
+
+/** Prva navigacija ide RAVNO na adresu; SDK kasni, pa `mreza.js` sigurno stigne prije sesije. */
+async function hladno(page, { gost, objava: naObjavu }) {
+  const st = { red: [], errors: [], prijavaKao: AUTOR, sid: SOKRAT_CATALOG.subjects[0].id };
+  page.on('pageerror', (e) => st.errors.push(e.message));
+  await page.route(PROJEKT + '/**', async (route) => {
+    const u = new URL(route.request().url());
+    const json = (tijelo) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(tijelo) });
+    if (u.pathname === '/rest/v1/rpc/zajednica_popis' || u.pathname === '/rest/v1/rpc/objava_citaj') {
+      st.red.push({ ime: u.pathname.split('/').pop(), route });
+      return;
+    }
+    if (u.pathname === '/auth/v1/token') return json(sesija(st.prijavaKao));
+    if (u.pathname === '/auth/v1/user') return json(korisnik(st.prijavaKao));
+    return json([]);
+  });
+  await page.route(SDK, async (route) => { await new Promise((r) => setTimeout(r, 500)); await route.continue(); });
+  await page.addInitScript(([p, s]) => {
+    try {
+      localStorage.setItem('sokrat-ui-lang', 'hr');
+      localStorage.setItem('sokrat-cookie-consent', 'denied');
+      localStorage.setItem('sokrat-supabase-override', JSON.stringify({ url: p, publishableKey: 'sb_publishable_test' }));
+      if (s) localStorage.setItem('sb-mrezatest-auth-token', JSON.stringify(s));
+    } catch (e) { /* privatni način */ }
+    window.__metrika = [];
+    window.__auth = [];
+    const spijun = { dogadaj: (ime) => { window.__metrika.push(ime); return true; } };
+    Object.defineProperty(window, 'SokratMetrika', { get: () => spijun, set: () => {} });
+    document.addEventListener('DOMContentLoaded', () => SokratAuth.onChange((u, e) => window.__auth.push(e)));
+  }, [PROJEKT, gost ? null : sesija(AUTOR)]);
+  await page.goto('/#/zajednica/' + st.sid + (naObjavu ? '/' + ID : ''));
+  await ceka(st, 1);
+  await expect.poll(() => page.evaluate(() => window.__auth)).toContain('INITIAL_SESSION');
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));   // drugi dohvat bi dotad krenuo
+  return st;
+}
+const metrika = (page, ime) => page.evaluate((i) => window.__metrika.filter((x) => x === i).length, ime);
+const odgovorObjava = (st) => ({ tijelo: objava(st.sid) });
+const odgovorPopis = (st) => ({ tijelo: { ukupno: 1, od: 0, objave: [objava(st.sid)] } });
+
+for (const gost of [false, true]) {
+  const tko = gost ? 'gost' : 'prijavljen';
+  for (const naObjavu of [true, false]) {
+    const rpcIme = naObjavu ? 'objava_citaj' : 'zajednica_popis';
+    const dogadaj = naObjavu ? 'mreza_objava' : 'mreza_zajednica';
+    test(`hladan dolazak (${tko}): jedan ${rpcIme} i jedan ${dogadaj}`, async ({ page }) => {
+      const st = await hladno(page, { gost, objava: naObjavu });
+      expect(st.red.map((z) => z.ime)).toEqual([rpcIme]);
+      await odgovori(page, st.red[0], naObjavu ? odgovorObjava(st) : odgovorPopis(st));
+      await expect(page.locator(Z + ' a.lesson-card')).toHaveCount(1);
+      expect(st.red.length).toBe(1);
+      expect(await metrika(page, dogadaj)).toBe(1);
+      expect(st.errors).toEqual([]);
+    });
+  }
+}
+
+test('hladan gost koji se potom prijavi i dalje dobiva svjež dohvat', async ({ page }) => {
+  const st = await hladno(page, { gost: true, objava: true });
+  await odgovori(page, st.red[0], odgovorObjava(st));
+  await expect(page.locator(Z + ' a.lesson-card')).toHaveCount(1);
+  await prijavaKao(page, st, DRUGI);
+  await ceka(st, 2);
+});
+
+for (const naObjavu of [true, false]) {
+  const dogadaj = naObjavu ? 'mreza_objava' : 'mreza_zajednica';
+  test(`napušten pogled ne šalje ${dogadaj}`, async ({ page }) => {
+    const st = await pripremi(page);
+    await page.evaluate(() => {
+      window.__metrika = [];
+      window.SokratMetrika = { dogadaj: (ime) => { window.__metrika.push(ime); return true; } };
+    });
+    await idi(page, '#/zajednica/' + st.sid + (naObjavu ? '/' + ID : ''));
+    await ceka(st, 1);
+    await idi(page, '#/zajednica');                        // otišao je prije odgovora
+    await expect(page.locator(Z + ' .mreza-smjer').first()).toBeVisible();
+    await odgovori(page, st.red[0], naObjavu ? odgovorObjava(st) : odgovorPopis(st));
+    expect(await metrika(page, dogadaj)).toBe(0);
+  });
+}
