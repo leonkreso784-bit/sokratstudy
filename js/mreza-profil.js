@@ -123,7 +123,12 @@
   if (window.SokratMreza && typeof window.SokratMreza.naRacun === 'function') {
     window.SokratMreza.naRacun(function () {
       if (!pogled) return;
-      if (typeof AppState !== 'undefined' && AppState.nav.page !== 'korisnik') { pogled = null; return; }
+      if (typeof AppState !== 'undefined' && AppState.nav.page !== 'korisnik') {
+        pogled = null;
+        var skriven = document.getElementById('korisnikRoot');   // skriveni DOM ne smije čuvati podatke prethodnog računa
+        if (skriven) skriven.textContent = '';
+        return;
+      }
       var nadimak = pogled.nadimak;
       pogled = null;
       initProfil({ nadimak: nadimak });

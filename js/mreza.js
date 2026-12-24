@@ -362,7 +362,7 @@
     go.setAttribute('data-fokus', go.id);
     f.appendChild(go);
     if (v.upit) {
-      var x = gumb('secondary mreza-ocisti', t('mreza.search.clear'), function () { promijeni(v, v.poredak, ''); });
+      var x = gumb('secondary mreza-ocisti', t('mreza.search.clear'), function () { cekajFokus('mrezaUpit'); promijeni(v, v.poredak, ''); });   // gumb nestaje s upitom → fokus ide u polje
       x.id = 'mrezaOcisti';
       x.setAttribute('data-fokus', x.id);
       f.appendChild(x);
@@ -597,7 +597,9 @@
     var prije = racun;
     racun = (user && user.id) || null;
     if (racun === prije) return;                 // osvježenje tokena, ponovljeni SIGNED_IN
-    if (prije) { generacija += 1; objave = Object.create(null); }   // gost nema što ostaviti
+    // `izbori` (zapamćena pretraga i poredak) su TUĐI unos: bez pražnjenja ih sljedeća osoba na istom uređaju
+    // vidi u polju, a zahtjev s tim upitom ide pod njezinim računom (nalaz 24.12.).
+    if (prije) { generacija += 1; objave = Object.create(null); izbori = Object.create(null); }   // gost nema što ostaviti
     else if (!authSpreman) return;               // obnova spremljene sesije: prvi dohvat već nosi njezin token
     slusaciRacuna.forEach(function (fn) {
       try { fn(racun, prije); } catch (e) { console.warn('[mreza] naRacun', e); }

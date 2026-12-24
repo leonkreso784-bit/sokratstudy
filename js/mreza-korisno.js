@@ -87,6 +87,7 @@
     if (javno) {
       var b = gumb(s.glas ? 'primary mreza-korisno-gumb' : 'secondary mreza-korisno-gumb', '', function () { glasaj(s); });
       b.id = 'mrezaKorisno';
+      b.setAttribute('data-fokus', b.id);
       b.setAttribute('aria-pressed', s.glas ? 'true' : 'false');
       if (s.glasZauzet) b.setAttribute('aria-disabled', 'true');
       b.appendChild(ikonaRedak());
@@ -206,6 +207,7 @@
     f.noValidate = true;
     var izbor = el('select', 'auth-modal__input');
     izbor.id = 'mrezaPolica';
+    izbor.setAttribute('data-fokus', izbor.id);
     izbor.setAttribute('aria-label', t('mreza.spremi.izbor'));
     s.police.forEach(function (p) {
       var op = el('option', null, p.naziv);
@@ -231,6 +233,7 @@
     var ok = el('button', 'cta-button primary auth-modal__submit', t(s.zauzet ? 'mreza.spremi.spremam' : 'mreza.spremi.potvrdi'));
     ok.type = 'submit';
     ok.id = 'mrezaSpremiPotvrdi';
+    ok.setAttribute('data-fokus', ok.id);
     ok.disabled = s.zauzet;
     f.appendChild(izbor);
     f.appendChild(ime);
@@ -256,6 +259,7 @@
     else {
       var b = gumb('secondary mreza-spremi-gumb', t('mreza.spremi.gumb'), function () { otvoriPanel(s); });
       b.id = 'mrezaSpremi';
+      b.setAttribute('data-fokus', b.id);
       w.appendChild(b);
     }
     w.appendChild(el('p', 'mreza-tekst mreza-spremi-napomena', t('mreza.spremi.napomena')));
@@ -273,7 +277,9 @@
   function nacrtaj(s) {
     var box = s.el;
     if (!box || stanja[s.o.id] !== s) return;
-    var fokus = box.contains(document.activeElement) ? document.activeElement.id : '';
+    var ziv = box.contains(document.activeElement) ? document.activeElement : null;
+    var fokus = ziv ? ziv.id : '';
+    var izbor = ziv && typeof ziv.selectionStart === 'number' ? [ziv.selectionStart, ziv.selectionEnd] : null;
     box.textContent = '';
     if (s.dohvat === 'palo') {
       box.appendChild(napomena('mreza.errLoad', 'mreza-korisnost-greska'));
@@ -288,7 +294,13 @@
       } else if (!s.o.moja) box.appendChild(spremiDio(s));
     }
     var n = fokus && box.querySelector('#' + fokus);
-    if (n) n.focus({ preventScroll: true });
+    if (n) {
+      n.focus({ preventScroll: true });
+      if (izbor && n.setSelectionRange) try { n.setSelectionRange(izbor[0], izbor[1]); } catch (e) { /* polje bez kursora */ }
+    }
+    // vanjsko precrtavanje (`SokratMreza.osvjezi`, promjena jezika) je okvir odspojilo prije ovog crtanja:
+    // fokus tada čeka u zajedničkom mehanizmu, a ovo je „zakašnjelo crtanje" koje ga smije vratiti
+    else if (window.SokratMreza && window.SokratMreza.fokus) window.SokratMreza.fokus.vrati();
   }
 
   // ⚠️ Vlastitog slušača prijave NEMA: na promjenu računa `js/mreza.js` stvara nov pogled, pa ovdje
