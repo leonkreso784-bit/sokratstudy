@@ -77,7 +77,7 @@ const ULOGA = 'mcp_klijent';
  */
 // 79 → 80 (23.12.): čitanje tablica razdvojeno na „običan čita" i „ne razlikuje".
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 105;  // 104 → 105: servisni `ai_lijevak_pristanci` (M1, dotad nerazvrstan) · 93 → 104 (MREŽA 4/1): jedanaest RPC-ova rasprave · 90 → 93 (MREŽA 2/2, kopija slika): −`_mreza_slika_javna`, +3 servisna `mreza_slike_*`, +Edge `objava-slike` · 80 → 90 (MREŽA 2/2, 23.12.): devet mrežnih RPC-ova + `_mreza_slika_javna` · 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
+const OCEKIVANO_PROVJERA = 107;  // 105 → 107 (MREŽA 4/5): `moje_rasprave`, `moji_uklonjeni_komentari` · 104 → 105: servisni `ai_lijevak_pristanci` (M1, dotad nerazvrstan) · 93 → 104 (MREŽA 4/1): jedanaest RPC-ova rasprave · 90 → 93 (MREŽA 2/2, kopija slika): −`_mreza_slika_javna`, +3 servisna `mreza_slike_*`, +Edge `objava-slike` · 80 → 90 (MREŽA 2/2, 23.12.): devet mrežnih RPC-ova + `_mreza_slika_javna` · 57 → 79 (IGRA 4/6): 21 igra-RPC (strogo 403 + 42501) + 1 redak za 10 game_* tablica ·    // +2 (②/0a): _ugc_shema, _provjeri_sadrzaj · +1 (②/1b F4): jedan potpis po otvorenom imenu · +4 (②/4.1): prihvat, odbacivanje, dva pomoćnika · +1 (②/4.3′): `_nacrt_u_materijal` · +3 (②/4b): tri pomoćnika izmjene · +1 (K/5): `_nacrt_upis`
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -272,6 +272,8 @@ const ZABRANJENI_RPC = {
   admin_zabrani_objave: { p_handle: 'brava_proba', p_dana: 0, p_razlog: 'probno obrazloženje' },
   // MREŽA 4/1 (`m4-rasprava.sql`): rasprava, komentari i prijave teksta — AI-token ne smije ništa.
   rasprava_popis: { p_subject: 'brava-proba' },
+  moje_rasprave: {},
+  moji_uklonjeni_komentari: {},
   rasprava_citaj: { p_id: NULA },
   komentari_citaj: { p_objava: NULA },
   rasprava_objavi: { p_subject: 'brava-proba', p_vrsta: 'pitanje', p_naslov: 'brava-proba' },
@@ -404,6 +406,8 @@ const KONTROLA_RPC = {
   admin_rijesi_prijave: /"message":"zabranjeno"/,
   admin_zabrani_objave: /"message":"zabranjeno"/,
   rasprava_popis: /objava_predmet/,
+  moje_rasprave: OK,
+  moji_uklonjeni_komentari: OK,
   rasprava_citaj: /rasprava_nema/,
   komentari_citaj: /objava_nema/,
   rasprava_objavi: /objava_predmet/,
@@ -456,7 +460,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 71;
+const OCEKIVANO_S_KONTROLOM = 73;
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

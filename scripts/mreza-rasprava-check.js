@@ -54,7 +54,8 @@ async function zahtjev(put, opt) {
 }
 const javni = [];   // sirovi tekstovi SVIH odgovora mrežnih RPC-ova pozvanih korisničkim tokenom ili anonimno
 const MREZNI = ['rasprava_popis', 'rasprava_citaj', 'komentari_citaj', 'rasprava_objavi', 'komentiraj', 'povuci_raspravu',
-  'povuci_komentar', 'prihvati_odgovor', 'prijavi_tekst', 'admin_prijave_teksta', 'admin_rijesi_tekst'];
+  'povuci_komentar', 'prihvati_odgovor', 'prijavi_tekst', 'admin_prijave_teksta', 'admin_rijesi_tekst',
+  'moje_rasprave', 'moji_uklonjeni_komentari'];
 async function rpc(tok, ime, tijelo) {
   const r = await zahtjev('/rest/v1/rpc/' + ime, { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify(tijelo || {}) });
   if (MREZNI.includes(ime) && tok !== so.SERVICE) javni.push({ ime, tekst: r.tekst });
@@ -986,6 +987,90 @@ async function brisanje() {
   opazi('tuđa prijava na obrisanu raspravu ostaje u community_text_reports: ' + siroce + ' red(a) (target_id nema FK; admin_prijave_teksta ga skriva)');
 }
 
+// Oba „moje" RPC-a: gost i AI-token stoje, običan token istim pozivom prolazi (inače zabrana ne razlikuje).
+async function samoVlasnik(ime, k) {
+  const g = await rpc(so.ANON, ime);
+  tvrdi(bezPrava(g), 'gost: ' + ime + ' odbijen (42501)', opis(g));
+  const ai = await rpc((await so.oauthToken(k.jwt)).token, ime);
+  tvrdi(ai.status === 403 && !!ai.json && ai.json.code === '42501' && /^(permission denied for function|mreza_zabranjeno)/.test(ai.json.message),
+    'AI-token: ' + ime + ' odbijen (42501)', opis(ai));
+  const o = await rpc(k.jwt, ime);
+  tvrdi(uspjeh(o) && Array.isArray(o.json), 'kontrola: ' + ime + ' običnim tokenom istog korisnika prolazi', opis(o));
+}
+const skup = (niz) => JSON.stringify(niz.slice().sort());
+
+async function mojeRasprave() {
+  nova('16 moje_rasprave');
+  const A = await novi('m1'), B = await novi('m2'), C = await novi('m3');
+  const ziva = await tema(A, { p_naslov: 'MOJA-ZIVA pitanje', p_tekst: 'TEKST-MOJE-ZIVE' });
+  const pov = await tema(A, { p_vrsta: 'savjet', p_naslov: 'MOJA-POVUCENA savjet' });
+  const ukl = await tema(A, { p_vrsta: 'rok', p_rok: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), p_naslov: 'MOJA-UKLONJENA rok' });
+  const tudaZiva = await tema(B, { p_naslov: 'TUDA-ZIVA rasprava' });
+  const tudaUkl = await tema(B, { p_naslov: 'TUDA-UKLONJENA rasprava' });
+  await rpc(A.jwt, 'povuci_raspravu', { p_id: pov });
+  await zakrpaj('community_threads?id=eq.' + ukl, { stanje: 'uklonjena', razlog: 'razlog moje uklonjene' });
+  await zakrpaj('community_threads?id=eq.' + tudaUkl, { stanje: 'uklonjena', razlog: 'TUDI-RAZLOG uklanjanja' });
+  await samoVlasnik('moje_rasprave', A);
+  const r = await rpc(A.jwt, 'moje_rasprave');
+  const niz = Array.isArray(r.json) ? r.json : [];
+  const po = (id) => niz.find((x) => x.id === id) || {};
+  tvrdi(skup(niz.map((x) => x.id)) === skup([ziva, pov, ukl]), 'autor dobiva TOČNO svoje tri rasprave, svih stanja', opis(r));
+  tvrdi(!niz.some((x) => x.id === tudaZiva || x.id === tudaUkl) && !/TUDA-|TUDI-RAZLOG/.test(r.tekst), 'tuđe rasprave se ne pojavljuju (ni id, ni naslov, ni razlog)', opis(r));
+  tvrdi(po(ziva).stanje === 'ziva' && po(ziva).razlog === null && po(ziva).naslov === 'MOJA-ZIVA pitanje' && po(ziva).moja === true, 'živa: stanje, bez razloga, naslov, moja', JSON.stringify(po(ziva)));
+  tvrdi(po(pov).stanje === 'povucena' && po(pov).naslov === '' && po(pov).razlog === null, 'povučena: stanje i PRAZAN naslov', JSON.stringify(po(pov)));
+  tvrdi(po(ukl).stanje === 'uklonjena' && po(ukl).razlog === 'razlog moje uklonjene' && po(ukl).naslov === 'MOJA-UKLONJENA rok', 'uklonjena: stanje, razlog i naslov', JSON.stringify(po(ukl)));
+  tvrdi(JSON.stringify(niz.map((x) => x.id)) === JSON.stringify([ukl, pov, ziva]), 'najnovija prva', JSON.stringify(niz.map((x) => x.naslov)));
+  tvrdi(niz.length === 3 && !/"(user_id|author_id)"/.test(r.tekst) && !r.tekst.includes(A.id), 'odgovor nema user_id ni UUID autora', opis(r));
+  const rb = await rpc(B.jwt, 'moje_rasprave');
+  tvrdi(uspjeh(rb) && skup(rb.json.map((x) => x.id)) === skup([tudaZiva, tudaUkl]) && !/MOJA-/.test(rb.tekst), 'drugi autor dobiva samo svoje dvije', opis(rb));
+  const rc = await rpc(C.jwt, 'moje_rasprave');
+  tvrdi(uspjeh(rc) && JSON.stringify(rc.json) === '[]', 'bez ijedne rasprave → []', opis(rc));
+}
+
+async function mojiUklonjeni() {
+  nova('17 moji_uklonjeni_komentari');
+  const A = await novi('mu1'), B = await novi('mu2'), C = await novi('mu3');
+  const t = await tema(A, { p_naslov: 'Rasprava s uklonjenim' });
+  const o = (await umetni('community_posts', [{ subject_id: PREDMET, author_id: A.id, naslov: 'zz objava s uklonjenim', payload: {} }]))[0].id;
+  const cR = await kom(B, 'rasprava', t, 'SKRIVENI-TEKST u raspravi');
+  const cO = await kom(B, 'objava', o, 'SKRIVENI-TEKST uz objavu');
+  const cP = await kom(B, 'rasprava', t, 'povukao sam ga sam');
+  const cZ = await kom(B, 'rasprava', t, 'živ komentar');
+  const cC = await kom(C, 'rasprava', t, 'tuđi uklonjen');
+  await rpc(B.jwt, 'povuci_komentar', { p_id: cP });
+  const vr = (s) => new Date(Date.now() - s * 1000).toISOString();
+  await zakrpaj('community_comments?id=eq.' + cR, { stanje: 'uklonjena', razlog: 'razlog za raspravni', updated_at: vr(20) });
+  await zakrpaj('community_comments?id=eq.' + cO, { stanje: 'uklonjena', razlog: 'razlog za objavni', updated_at: vr(10) });
+  await zakrpaj('community_comments?id=eq.' + cC, { stanje: 'uklonjena', razlog: 'TUDI-RAZLOG komentara' });
+  // kontrola: uklonjen komentar ČUVA tekst u bazi — inače „tekst se ne vraća" ne mjeri ništa
+  tvrdi(String((await jedan('community_comments?id=eq.' + cR + '&select=tekst')).tekst).startsWith('SKRIVENI-TEKST'), 'kontrola: tekst uklonjenog komentara i dalje je u bazi');
+  await samoVlasnik('moji_uklonjeni_komentari', B);
+  const citajB = async () => {
+    const r = await rpc(B.jwt, 'moji_uklonjeni_komentari');
+    const niz = Array.isArray(r.json) ? r.json : [];
+    return { r, niz, po: (id) => niz.find((x) => x.id === id) || {} };
+  };
+  let m = await citajB();
+  tvrdi(JSON.stringify(m.niz.map((x) => x.id)) === JSON.stringify([cO, cR]), 'samo vlastiti uklonjeni (ne povučen, ne živ, ne tuđi), zadnje uklonjen prvi', opis(m.r));
+  tvrdi(m.niz.length === 2 && !/SKRIVENI-TEKST|"tekst"/.test(m.r.tekst), 'TEKST uklonjenog komentara se ne vraća', opis(m.r));
+  tvrdi(!m.r.tekst.includes('TUDI-RAZLOG') && !/"(user_id|author_id)"/.test(m.r.tekst) && !m.r.tekst.includes(B.id), 'bez tuđeg razloga i bez user_id', opis(m.r));
+  tvrdi(m.niz.every((x) => JSON.stringify(Object.keys(x).sort()) === JSON.stringify(['id', 'naslov', 'objava', 'objavljeno', 'predmet', 'rasprava', 'razlog', 'uklonjeno'])), 'točan skup polja', JSON.stringify(m.niz[0]));
+  const R = () => m.po(cR), O = () => m.po(cO);
+  tvrdi(R().razlog === 'razlog za raspravni' && R().rasprava === t && R().objava === null && R().naslov === 'Rasprava s uklonjenim' && R().predmet === PREDMET, 'pod živom raspravom: razlog, id i naslov rasprave', JSON.stringify(R()));
+  tvrdi(O().razlog === 'razlog za objavni' && O().objava === o && O().rasprava === null && O().naslov === 'zz objava s uklonjenim' && O().predmet === PREDMET, 'uz živu objavu: razlog, id i naslov objave', JSON.stringify(O()));
+  await rpc(A.jwt, 'povuci_raspravu', { p_id: t });
+  await zakrpaj('community_posts?id=eq.' + o, { stanje: 'povucena' });
+  m = await citajB();
+  tvrdi(R().razlog === 'razlog za raspravni' && R().rasprava === null && R().naslov === null && R().predmet === PREDMET, 'povučena rasprava: cilj i naslov null, razlog i dalje stiže', JSON.stringify(R()));
+  tvrdi(O().razlog === 'razlog za objavni' && O().objava === null && O().naslov === null && O().predmet === PREDMET, 'povučena objava: cilj i naslov null, razlog i dalje stiže', JSON.stringify(O()));
+  await zakrpaj('community_threads?id=eq.' + t, { stanje: 'uklonjena', razlog: 'razlog rasprave' });
+  await zakrpaj('community_posts?id=eq.' + o, { stanje: 'uklonjena' });
+  m = await citajB();
+  tvrdi(R().rasprava === null && R().naslov === null && O().objava === null && O().naslov === null && !/razlog rasprave|Rasprava s uklonjenim/.test(m.r.tekst), 'uklonjen cilj: isto null, bez naslova i razloga cilja', opis(m.r));
+  const ra = await rpc(A.jwt, 'moji_uklonjeni_komentari');
+  tvrdi(uspjeh(ra) && JSON.stringify(ra.json) === '[]', 'vlasnik rasprave i objave ne dobiva tuđe uklonjene komentare', opis(ra));
+}
+
 function identitet() {
   nova('3 bez user_id i maila');
   const sve = javni.map((j) => j.tekst).join('\n').toLowerCase();
@@ -1049,7 +1134,8 @@ async function glavno() {
     komentari, () => nit(admin), prihvat, popisGrupa, povlacenje, prijave,
     () => administrator(admin),
     () => aiToken(admin),
-    brisanje
+    brisanje,
+    mojeRasprave, mojiUklonjeni
   ];
   for (const g of grupeRedom) {
     try { await g(); } catch (e) { tvrdi(false, 'grupa prekinuta: ' + e.message); }
