@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — CLAUDE.md: ispravljene zastarjele tvrdnje
+
+Leon je dopustio da se `CLAUDE.md` ispravlja čim nešto u njemu postane netočno. Svaka je tvrdnja prije izmjene provjerena u kodu ili pokretanjem brane.
+
+- **Brojke koje su ostarjele su maknute, ne prepisane** (ADR-027), jer ih brane same ispisuju: `build:seo` 66 → danas 70, `check:seo` 71 → 77, `check:contrast` 358 → 403, a `check:contrast:live` obilazi više od zapisanih 19 ruta.
+- **Popis preflighta** dobio je `build:ugc-sql --check` i `build:pravila --check`, koje su se već vrtjele.
+- **Edge Functions:** dodane `mcp`, `send-notification` i `mail-unsubscribe`. `post-images` se čisti **poslije** brisanja korisnika, za razliku od osobnih bucketa.
+- **ADR-040:** „Sokrat ide u održavanje" više ne vrijedi (ADR-045, ADR-052).
+- **RAD.xlsx:** dnevno punjenje je Windows zadatak. Na Macu ga nema ni u `LaunchAgents` ni u `crontab`, a zadnja izmjena datoteke u gitu je od 2026-11-22.
+- **Sitno:** maknut krivi broj retka u `js/auth.js` i arhivirani TEAM iz popisa `docs/workflow/`.
+
 ## 2026-12-24 — MREŽA M3: recenzija našla dva propusta, ispravci još nisu primijenjeni (3/4 stoji)
 
 Sesija M3 ne odgovara od 05:51 (zadnji commit `02bf33ce`). Ispravci postoje samo kao nespremljene izmjene u njezinu stablu i kao kopija izvan repozitorija. Izvještaja o njima nema, pa je ovo iz diffa i iz čitanja STAGINGA. Recenzija je možda našla i više od ovoga.
