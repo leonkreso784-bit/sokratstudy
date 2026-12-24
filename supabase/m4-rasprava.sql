@@ -8,7 +8,7 @@
 --   `community_comments`    komentar uz OBJAVU (materijal) ili uz RASPRAVU; najviše DVIJE razine
 --   `community_text_reports` prijava rasprave ili komentara (objava materijala ima svoju, M2)
 --   RPC (gost čita):        `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`
---   RPC (prijavljen čita):  `moje_rasprave`
+--   RPC (prijavljen čita):  `moje_rasprave` · `moji_uklonjeni_komentari`
 --   RPC (prijavljen piše):  `rasprava_objavi` · `komentiraj` · `povuci_raspravu` · `povuci_komentar`
 --                           `prihvati_odgovor` · `prijavi_tekst`
 --   RPC (administrator):    `admin_prijave_teksta` · `admin_rijesi_tekst`
@@ -328,6 +328,31 @@ begin
                      order by t.created_at desc limit 200)), '[]'::jsonb);
 end $$;
 
+-- Uklonjeni komentari autora, s razlogom. Kroz nit ih vidi samo dok je cilj živ i samo ako se sam vrati
+-- onamo; povuče li vlasnik raspravu ili objavu, razlog bi mu inače ostao nedostupan. Tekst se NE vraća.
+create or replace function public.moji_uklonjeni_komentari()
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
+as $$
+declare v_uid uuid := auth.uid();
+begin
+  perform public._mreza_ai_zabrana();
+  if v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'id', c.id, 'razlog', c.razlog, 'objavljeno', c.created_at, 'uklonjeno', c.updated_at,
+             'predmet', coalesce(t.subject_id, p.subject_id),
+             'rasprava', case when t.stanje = 'ziva' then t.id end,
+             'objava',   case when p.stanje = 'ziva' then p.id end,
+             'naslov',   case when t.stanje = 'ziva' then t.naslov when p.stanje = 'ziva' then p.naslov end)
+             order by c.updated_at desc)
+      from public.community_comments c
+      left join public.community_threads t on t.id = c.thread_id
+      left join public.community_posts   p on p.id = c.post_id
+     where c.id in (select x.id from public.community_comments x
+                     where x.author_id = v_uid and x.stanje = 'uklonjena'
+                     order by x.updated_at desc limit 100)), '[]'::jsonb);
+end $$;
+
 -- ── KOMENTARI UZ OBJAVU MATERIJALA (javno) ───────────────────────────────────────────────
 create or replace function public.komentari_citaj(p_objava uuid)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
@@ -569,6 +594,8 @@ grant  execute on function public.komentari_citaj(uuid) to anon, authenticated;
 
 revoke execute on function public.moje_rasprave() from public, anon;
 grant  execute on function public.moje_rasprave() to authenticated;
+revoke execute on function public.moji_uklonjeni_komentari() from public, anon;
+grant  execute on function public.moji_uklonjeni_komentari() to authenticated;
 revoke execute on function public.rasprava_objavi(text, text, text, text, date) from public, anon;
 revoke execute on function public.komentiraj(text, uuid, text, uuid) from public, anon;
 revoke execute on function public.povuci_raspravu(uuid) from public, anon;
@@ -592,7 +619,7 @@ do $$ begin
       public.rasprava_popis(text, text, boolean, integer), public.rasprava_citaj(uuid), public.komentari_citaj(uuid),
       public.rasprava_objavi(text, text, text, text, date), public.komentiraj(text, uuid, text, uuid),
       public.povuci_raspravu(uuid), public.povuci_komentar(uuid), public.prihvati_odgovor(uuid, uuid),
-      public.moje_rasprave(), public.prijavi_tekst(text, uuid, text, text), public.admin_prijave_teksta(), public.admin_rijesi_tekst(text, uuid, text, text)
+      public.moje_rasprave(), public.moji_uklonjeni_komentari(), public.prijavi_tekst(text, uuid, text, text), public.admin_prijave_teksta(), public.admin_rijesi_tekst(text, uuid, text, text)
       from mcp_klijent;
   end if;
 end $$;
