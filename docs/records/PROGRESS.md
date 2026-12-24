@@ -5,9 +5,19 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M4 poslije spajanja: dva testa padaju (4/9 u izradi)
+
+Vrh `feat/mreza-m4` je `1e8c2967`, sa spojenim `feat/mreza-m2-sve` @ `1d004f84`. **Grana trenutačno nije zelena.** Brojke su iz izvještaja.
+
+- **Na `4548cecd`, prije spajanja:** preflight izlaz 0 · deset `mreza*` specova uz podmetnutu bazu i `phone` 625 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu) · STAGING spec 14/14.
+- **Na `1e8c2967`** (četiri speca, jedan profil): 39 prošlo, **2 palo**, oba u `tests/mreza-admin-racun.spec.js`: „drugi ADMINISTRATOR: red se prazni pa ponovno puni" i „zakašnjeli popis starog računa ne crta se".
+- Uzrok nije potvrđen. **Iz čitanja:** spec je pisan za jedan popis prijava, a M4 ih ima dva. Prvi očekuje jednu poruku o učitavanju, drugi jedan zahtjev na čekanju, a na M4 su po dva.
+- Ručno je spojen samo `js/mreza-admin.js`: promjena računa poništava oba popisa i ponovno crta cijelu karticu.
+- **U izradi (4/9):** uzrok i popravak padova, spec proširen na oba popisa · mjerenje dohvaća li M4 pri izravnom dolasku iste podatke dvaput · jedan izvor promjene računa, `SokratMreza.naRacun(fn)`, umjesto vlastitog praćenja u svakom modulu. Isti šav pri spajanju dobiva i M3. `js/mreza-admin.js` zadržava svoje, jer na `editor.html` jezgra mreže nije učitana.
+
 ## 2026-12-24 — MREŽA M2: red prijava poslije odjave i dvostruko brojanje (na `feat/mreza-m2-sve`)
 
-`c05cccaa` · `5cb62349` + bump `1d004f84`. Oba kvara su **izmjerena prije popravka**, uz podmetnutu bazu; brojke su iz izvještaja. U M4 i M3 još nije spojeno.
+`c05cccaa` · `5cb62349` + bump `1d004f84`. Oba kvara su **izmjerena prije popravka**, uz podmetnutu bazu; brojke su iz izvještaja. Spojeno u M4 (`6a85a471`), u M3 još nije.
 
 - **Red prijava administratora:** poslije odjave u drugoj kartici, ili prijave nekoga tko nije administrator, prijava i napomena prijavitelja ostajale su na ekranu. Otvorena potvrda uklanjanja poslala je `admin_rijesi_prijave` **pod drugim računom** (o ovlasti i dalje odlučuje baza). Sada se red odmah prazni, otvorena potvrda zatvara, a red se ponovno puni tek kad baza potvrdi administratora. Test: `tests/mreza-admin-racun.spec.js`.
 - **Dvostruko brojanje:** prijavljenom je izravan dolazak na poveznicu slao dva dohvata i dva događaja `mreza_objava` (ili `mreza_zajednica`), gostu po jedan. **Kvar je uveo popravak `e80ad8f5` istog dana**, pa na produkciji nije bio. Obnova spremljene sesije prvo javi `SIGNED_IN`, a tek onda `INITIAL_SESSION`, pa izgleda kao prijava.
@@ -18,7 +28,7 @@ testirano, što slijedi.
 
 ## 2026-12-24 — MREŽA 4/8: završno mjerenje M4 na STAGINGU
 
-Dvije vrtnje, **prije i poslije** popravka promjene računa. Brojke su iz izvještaja. Podmetnuti specovi, unit i preflight na novom vrhu grane još teku.
+Dvije vrtnje, **prije i poslije** popravka promjene računa. Brojke su iz izvještaja.
 
 - **Prije** (`ce74dc75`): `tests/mreza-m4-staging.authed.spec.js` 12 prošlo, 2 palo od 14 (13 testova i prijava). Pala su oba oblika testa 12, napisana da izmjere kvar: korisnik otvori svoju uklonjenu objavu, a u drugoj se kartici odjavi ili se prijavi netko drugi. U prvoj su i poslije 12 s stajali razlog uklanjanja i „Tvoja objava", na živoj objavi drugi korisnik nije imao „Prijavi", a popis je zadržao oznaku vlasnika. **Kvar je time potvrđen na pravoj bazi.**
 - **Poslije** (`4548cecd`, spojen `feat/mreza-m2-sve` @ `42bf7a51`): isti spec, test 12 nepromijenjen, **14 prošlo, 0 palo**.

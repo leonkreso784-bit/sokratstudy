@@ -105,9 +105,10 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   | 4/5 | pozitivan put na STAGINGU kroz sučelje | gotovo na grani; poslije 4/6 prolazi cijeli |
   | 4/6 | fokus u polju za pisanje preživi precrtavanje | gotovo na grani |
   | 4/7 | pet sitnih nalaza recenzije (tri u sučelju, dva u testovima) | gotovo na grani, uz podmetnutu bazu |
-  | 4/8 | završni STAGING prolaz: `cilj_ziv` u testu baze, izmijenjen STAGING spec, promjena računa | na STAGINGU zeleno (`4548cecd`); **ostali testovi na vrhu grane u tijeku** |
+  | 4/8 | završni STAGING prolaz: `cilj_ziv` u testu baze, izmijenjen STAGING spec, promjena računa | zeleno na `4548cecd` |
+  | 4/9 | dva pala testa poslije spajanja baze; jedan izvor promjene računa (`naRacun`) | **u izradi; grana nije zelena** |
 
-  **Objava na ekranu prati promjenu računa** na `feat/mreza-m2-sve` (`e80ad8f5`) i u M4; **u M3 još nije spojeno**. Red prijava i brojanje otvaranja (`c05cccaa`, `5cb62349`) nisu ni u M4.
+  **Objava na ekranu prati promjenu računa** na `feat/mreza-m2-sve` (`e80ad8f5`) i u M4; **u M3 još nije spojeno**. Isto vrijedi za red prijava i brojanje otvaranja (`c05cccaa`, `5cb62349`).
   **Uvjet spajanja M3:** promjena računa prazni i zapamćenu pretragu i poredak (`izbori`), uz test.
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
