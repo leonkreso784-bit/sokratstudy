@@ -7,12 +7,14 @@ testirano, što slijedi.
 
 ## 2026-12-24 — MREŽA 4/6: polje u kojem pišeš zadržava fokus (na grani)
 
-`3db5829b` + bump `3e3e07e5`, spojeno u `feat/mreza-m4` (`38aaab91`). Brojke su iz izvještaja. Završna mjerenja na vrhu grane (preflight, svi specovi uz podmetnutu bazu) još teku, pa M4 **još nije proglašen zelenim**.
+`3db5829b` + bump `3e3e07e5`, spojeno u `feat/mreza-m4` (`38aaab91`). Brojke su iz izvještaja. **Testovi M4 su zeleni na vrhu grane; faza nije gotova dok ne prođe recenziju**, koja je u tijeku.
 
 - **Što se mijenja za korisnika:** osvježi li se ekran dok piše komentar, odgovor ili raspravu (npr. promjena jezika), kursor i označeni tekst ostaju. „Odgovori" kliknut prije nego je nadimak pročitan dobije kursor čim se polje pojavi, osim ako je korisnik u međuvremenu otišao drugamo.
 - Oba nalaza iz 4/5 rješava jedan mehanizam u `js/mreza.js`: element s `data-fokus="<ključ>"`, a za module koji sami docrtavaju `SokratMreza.fokus`. Zasebno čuvanje fokusa u `js/mreza-rasprava.js` je uklonjeno.
 - **STAGING spec na `38aaab91`: 10 prošlo, 0 palo** (9 testova i prijava), bez izmjene speca od pada u 4/5.
 - Uz podmetnutu bazu: `mreza` + `mreza-komentari` + `mreza-rasprava` + `phone` 309 prošlo, 0 palo, 39 preskočeno (sve u `phone`) · unit 79/79 · preflight izlaz 0.
+- **Vrh grane `38aaab91`:** preflight izlaz 0 · unit 79/79 · svih osam `mreza*` specova uz podmetnutu bazu i `phone` 557 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu).
+- **Nije ponovljeno na vrhu:** test baze 437/437, `mcp:brava` 108/0 i `test:mreza-objava` 340/340 mjereni su na `3a5b16ba`. Od tada se ni SQL ni te skripte nisu mijenjali (diff prazan).
 - Obrnute provjere: pamćenje, čekanje, poništenje pri prelasku u drugo polje i provjera ekrana, svaka oborila svoj test. Test za napuštanje ekrana je pritom **prepravljen**, jer je prva verzija prolazila i bez popravka.
 - **Nije pokriveno:** iOS Safari i tipkovnica na pravom telefonu (ostaje li otvorena kad se polje zamijeni novim; otvara li ju fokus koji stigne sa zakašnjenjem).
 - **Ostaje:** polje razloga pri administratorskom uklanjanju objave (`js/mreza-ukloni.js`) i dalje pri precrtavanju gubi i fokus i upisani tekst · gumbi osim filtara rasprave ne zadržavaju fokus.

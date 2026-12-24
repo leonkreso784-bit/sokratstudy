@@ -103,7 +103,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava i „Moje rasprave" | gotovo na grani; izmjereno i kroz pravu bazu |
   | 4/4 | red prijava teksta za administratora | gotovo na grani; izmjereno i kroz pravu bazu |
   | 4/5 | pozitivan put na STAGINGU kroz sučelje | gotovo na grani; poslije 4/6 prolazi cijeli |
-  | 4/6 | fokus u polju za pisanje preživi precrtavanje | gotovo na grani; **ostali testovi na vrhu grane u tijeku** |
+  | 4/6 | fokus u polju za pisanje preživi precrtavanje | gotovo na grani; testovi na vrhu grane zeleni, **recenzija u tijeku** |
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
