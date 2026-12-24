@@ -146,7 +146,6 @@ OBAVEZNO re-export**, inače CI drift-gate pada; vježbe se **ne** exportaju ·
 `mreza:zajednice` · `test:mreza-objava` ·
 generator predmeta: `docs/workflow/CONTENT_GENERATOR.md`.
 
-**Analiza rada:** `RAD.xlsx` se puni **automatski svaki dan 23:45** (`scripts/rad-dnevno.ps1`, Task Scheduler; commit na grani, nikad push). Ručno: `python scripts/rad-xlsx.py`.
 
 **Naše lokalne komande (gitignored):** `/next` (raspoređivač) · `/brick` (jedna cigla end-to-end) ·
 `/deploy` (siguran deploy). Agenti: `content-review` / `exercise-review` · `agent-builder`
