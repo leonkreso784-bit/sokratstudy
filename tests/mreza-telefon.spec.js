@@ -95,7 +95,12 @@ for (const e of G.EKRANI) {
       // isto što radi `G.idiNa`: prikaz se smiri i prolazna obavijest ode prije mjere
       await page.waitForTimeout(400);
       await page.waitForFunction(() => { const t = document.getElementById('toast'); return !t || !t.classList.contains('show'); }, null, { timeout: 6000 }).catch(() => {});
-      await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); });
+      // ⚠️ `behavior: 'instant'` + čekanje vrha: klik na gumb ispod ruba ekrana pokrene GLATKI skrol, a obično
+      // `scrollTo(0, 0)` ga tada samo preusmjeri — mjera je hvatala stranicu usred pomaka (y = 145), pa je
+      // poveznica autora „ušla u otok". Izmjereno 24.12. poslije spajanja M3 + M4: s komentarima je objava
+      // prvi put viša od ekrana 320×568.
+      await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); });
+      await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 4000 });
       await G.postaviRub(page, e.rub);
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const m = await G.mjeriStranicu(page, e.rub);
