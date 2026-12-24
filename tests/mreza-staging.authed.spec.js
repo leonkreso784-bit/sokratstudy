@@ -297,7 +297,10 @@ test.describe.serial('MREŽA M2 na stagingu — objava, gost, verzija, prijava, 
       await popisPredmeta(g.page);
       const k = uPopisu(g.page, post);
       await expect(k.locator('h3')).toHaveText(autor.naslov);
-      await expect(g.page.locator('#zajednicaRoot .mreza-stavka', { has: k }).locator('.mreza-autor')).toHaveText('@' + autor.nadimak);
+      // `has` se traži UNUTAR retka, pa lokator ne smije počinjati s `#zajednicaRoot` (redak ga ne sadrži):
+      // s njim tvrdnja nije nalazila ništa i test je padao iako je autor na ekranu (izmjereno 24.12.).
+      await expect(g.page.locator('#zajednicaRoot .mreza-stavka', { has: g.page.locator('a.lesson-card[href$="' + post + '"]') })
+        .locator('.mreza-autor')).toHaveText('@' + autor.nadimak);
       await k.click();
       await expect(g.page.locator('#zajednicaRoot h1')).toHaveText(autor.naslov);
       await expect(g.page.locator('#zajednicaRoot .mreza-opis')).toHaveText(OPIS);
