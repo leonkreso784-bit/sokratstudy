@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — Pokazni podaci zajednice na STAGINGU
+
+- `scripts/demo-zajednica.js` (samo staging): 6 autora, 6 objava (3 s naslovnicom), 6 rasprava, 14 komentara, 12 glasova. `--ocisti` uklanja sve; prepoznaje po e-pošti `demo-zajednica-*`.
+- Autora je 6 jer nov račun smije 1 objavu u 24 sata. Datumi su razmaknuti servisnim ključem.
+- **Uz pokazne podatke `npm run test:pocetna` daje 99/100:** „svaki UUID u odgovorima je id neke stavke” ne dopušta ključ naslovnice u putanji. Nije curenje; prije te brane pokreni `--ocisti`.
+
+---
+
 ## 2026-12-24 — MREŽA: tuđa pretraga poslije odjave i fokus poslije spajanja
 
 `8eb42edb` · `52792cf0` (spojena dokumentacija) + bump `11e5deef`, lokalno na `feat/mreza-m2-sve`. Brojke su iz izvještaja orkestratora.
