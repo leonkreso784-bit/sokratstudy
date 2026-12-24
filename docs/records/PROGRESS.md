@@ -38,7 +38,8 @@ Grana `chore/lige-skrivene`; ništa nije pushano. Leon: „ja bi to privremeno m
 - `9d02569f`, spojeno u zajedničku bazu mreže. Na produkciji su Lige i dalje vidljive dok ovo ne izađe.
 - Izmjereno (izvještaj): unit 79/79 · preflight izlaz 0 · Playwright, šest specova na svim profilima: 121 prošlo, **7 palo**, 348 preskočeno. Palih 7 (`igra-metrika` 1, `igra-naslovnica` 6: „živa kartica se nije pojavila u 30 s") prošlo je u ponovljenom prolazu 26/26; ⚠️ **uzrok nije dokazan** i nije vrćeno na bazi bez izmjene. Obrnuta provjera: uz `true` pada svih 9 novih testova.
 - Nije provjereno: izgled na uređaju · STAGING · CI.
-- Otvoreno: `privacy.html` i dalje opisuje Lige (EN i HR), a dok su skrivene član iz lige ne može izaći kroz sučelje.
+- Skrivanje danas nikoga ne zaključava: dok su Lige skrivene iz lige se ne može izaći kroz sučelje, ali na produkciji su sve četiri tablice liga prazne (izbrojeno 24.12., izvještaj). Uvjet za isporuku je u `docs/plan/IGRA.md` §4.
+- Otvoreno: `privacy.html` i dalje opisuje Lige (EN i HR).
 
 ## 2026-12-24 — MREŽA M2: nalazi recenzije i testera (klijent)
 
