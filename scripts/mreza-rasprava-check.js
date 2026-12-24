@@ -294,7 +294,7 @@ async function unos() {
     tvrdi(greska(r, '22023', 'rasprava_naslov: naslov mora imati'), 'naslov bez slova i brojke je odbijen: ' + sto, opis(r));
   }
   // „Čšžćđ" (samo naša slova) pada ako se postavka jezika baze promijeni: [[:alnum:]] ovisi o njoj
-  for (const naslov of ['Što je BDP?', 'Čšžćđ', 'Ж中7 ispit', '5 + 5 = ?']) {
+  for (const naslov of ['Što je BDP?', 'Čšžćđ', '\u0416中7 ispit', '5 + 5 = ?']) {
     const r = await prolazi({ p_naslov: naslov });
     tvrdi(!!r.c && r.c.naslov === naslov, 'naslov sa slovom ili brojkom prolazi netaknut: „' + naslov + '"', r.c ? JSON.stringify(r.c.naslov) : opis(r.r));
   }
