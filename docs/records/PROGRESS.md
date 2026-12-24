@@ -5,6 +5,21 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M3: korisnost i polica (baza i prvi dio sučelja; mjerenje još traje)
+
+Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razlozi: zaglavlje `m3-korisnost.sql`. Brojke su iz izvještaja sesije M3.
+
+- **3/1 baza** (`8f584f0a`, ispravci `39c159d3`): glas „korisno", poredak Najbolje/Najnovije u bazi, pretraga, „Spremi na policu" (kopija snimke sa slikama, Edge `spremi-objavu`), javni profil, vidljivost profila.
+- **3/2 sučelje** (`0f2a96e0`): poredak i pretraga u zajednici, broj „korisno", `#/u/<nadimak>`, prekidač vidljivosti.
+- `test:mreza-m3` na `8f584f0a`: **210 prošlo, palo 2, preskočena 1**. ⏳ **Poslije ispravaka `39c159d3` nije ponovljen.** Nađeno i ispravljeno:
+  ① kriva verzija pri spremanju vraćala je `40001`, koji se sam ponavlja, pa poziv nije odgovorio ni poslije 90 s → `PT409` (HTTP 409);
+  ② brana od 20 spremanja dnevno nije držala petlju „spremi, obriši, spremi" (25 puta, jedan red) → jedan red po kopiji.
+- Obrnute provjere: 6 okrenutih tvrdnji u testu baze i 3 u sučelju, sve pale. Nad SQL-om još nisu izvedene.
+- `mcp:brava` na `f703e893`: 102 provjere, **palo 1** (nerazvrstane funkcije: nove iz `39c159d3` i `ai_lijevak_pristanci`); svih 8 novih zabrana AI-tokena prolazi.
+- Sučelje: `tests/mreza*.spec.js` 304/0 prije spajanja sa šavom; poslije 324 prošlo, 8 palo jer alati poretka stoje ispred `popis-glava`. Test šava je dopunjen i prolazi 24/24; cijeli skup poslije toga nije javljen. `phone` i `routes` 37 prošlo, 39 preskočeno po dizajnu.
+- **Nije izmjereno:** video u kopiji kroz pravi put (`_mreza_bez_videa` provjeren samo izravno u SQL-u) · formula ranga (samo poredak) · phone-gate za `#/u/<nadimak>` i karticu vidljivosti · šalje li se nadimak iz adrese u GA4.
+- **Poznato:** IT/DE nemaju nove ključeve, pa ondje ide engleski · `53400` i `P0002` izravno iz RPC-a su HTTP 500, kroz Edge 429 i 404 · padne li Edge između kopije slika i upisa, datoteke ostaju u spremačevu privatnom prefiksu.
+
 ## 2026-12-24 — MREŽA: šav za usporedne faze (`SokratMreza.prosiri`)
 
 - `60c1cf76` (`js/mreza.js`): M3 i M4 dodaju svoje na tri mjesta (`popis-glava` · `redak` · `objava`) bez prepravljanja crtanja; uz to `osvjezi`, `rpc` i `alati`. Proširenje koje baci ne ruši stranicu ni ostala. Pravila i zašto: `docs/workflow/USPOREDNO.md`.

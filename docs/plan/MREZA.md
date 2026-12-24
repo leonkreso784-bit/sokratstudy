@@ -84,9 +84,16 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
 ## 5 · M3–M8 u kratko (cigle se režu kad faza dođe na red)
 
-- **M3:** `votes` (jedan glas „korisno" po korisniku), rang = korisnost × svježina **u bazi**; „Spremi na policu" =
-  kopija snimke sa slikama u vlastiti prefiks (kvota vrijedi); javni profil `#/u/<handle>` (traži RPC za
-  `visibility`, koji danas ne postoji); pretraga unutar zajednice.
+- **M3** (u izradi, grana `feat/mreza-m3`): glas „korisno", Najbolje/Najnovije, pretraga, „Spremi na policu", javni profil
+  `#/u/<nadimak>`. Model i odluke: zaglavlje `m3-korisnost.sql`.
+
+  | cigla | što | stanje |
+  |---|---|---|
+  | 3/1 | baza + Edge `spremi-objavu` | na STAGINGU; **ponovljeno mjerenje poslije ispravaka traje** |
+  | 3/2 | sučelje: poredak, pretraga, javni profil, vidljivost | gotovo na grani |
+  | 3/3 | sučelje: gumbi „Korisno" i „Spremi", oznaka izvora na polici | u izradi |
+  | 3/4 | recenzija, pozitivan put na STAGINGU, bump | ⏳ |
+
 - **M4** (u izradi, grana `feat/mreza-m4`): rasprava vrste `pitanje` · `savjet` · `rok`, komentari uz raspravu i uz objavu u
   najviše 2 razine, prihvaćen odgovor, prikaz „Bez odgovora", prijava teksta. Model i odluke: zaglavlje `m4-rasprava.sql`.
 
@@ -112,7 +119,9 @@ prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igra�
 
 - **Materijal izvan kataloga** (drugi fakultet, škola): zajednica fakulteta/smjera, „slobodne teme", ili prijedlog
   novog predmeta administratoru?
-- **Licenca objave:** `terms.html` §5 kaže „drugi samo uče"; „Spremi na policu" (M3) je kopija — treba izričitu rečenicu.
+- **Licenca objave — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` §5 obećava da poslije povlačenja drugi gradivo više ne mogu
+  otvoriti ni iz njega učiti, a kopija na tuđoj polici povlačenje preživi.
+- **Privatnost — isti uvjet:** `privacy.html` §2 kaže da profil osim nadimka vidiš samo ti; javni profil pokazuje ime i opis.
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).
