@@ -8,6 +8,7 @@
 --   `community_comments`    komentar uz OBJAVU (materijal) ili uz RASPRAVU; najviše DVIJE razine
 --   `community_text_reports` prijava rasprave ili komentara (objava materijala ima svoju, M2)
 --   RPC (gost čita):        `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`
+--   RPC (prijavljen čita):  `moje_rasprave`
 --   RPC (prijavljen piše):  `rasprava_objavi` · `komentiraj` · `povuci_raspravu` · `povuci_komentar`
 --                           `prihvati_odgovor` · `prijavi_tekst`
 --   RPC (administrator):    `admin_prijave_teksta` · `admin_rijesi_tekst`
@@ -307,6 +308,26 @@ begin
                             'komentari', public._mreza_nit(null, r.id, v_uid));
 end $$;
 
+-- ── MOJE RASPRAVE (autor vidi i povučene i uklonjene, s razlogom) ───────────────────────
+-- Bez ovoga je „autor će vidjeti obrazloženje" pri uklanjanju prazno obećanje: uklonjene rasprave nema ni na
+-- jednom popisu, pa je autor nađe samo ako zna adresu.
+create or replace function public.moje_rasprave()
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
+as $$
+declare v_uid uuid := auth.uid(); v_handle text;
+begin
+  perform public._mreza_ai_zabrana();
+  if v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
+  select handle into v_handle from public.profile_identity where user_id = v_uid;
+  return coalesce((
+    select jsonb_agg(public._mreza_rasprava_van(r, v_handle, v_uid)
+             || jsonb_build_object('stanje', r.stanje, 'razlog', r.razlog)
+             order by r.created_at desc)
+      from public.community_threads r
+     where r.id in (select t.id from public.community_threads t where t.author_id = v_uid
+                     order by t.created_at desc limit 200)), '[]'::jsonb);
+end $$;
+
 -- ── KOMENTARI UZ OBJAVU MATERIJALA (javno) ───────────────────────────────────────────────
 create or replace function public.komentari_citaj(p_objava uuid)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
@@ -546,6 +567,8 @@ grant  execute on function public.rasprava_popis(text, text, boolean, integer) t
 grant  execute on function public.rasprava_citaj(uuid) to anon, authenticated;
 grant  execute on function public.komentari_citaj(uuid) to anon, authenticated;
 
+revoke execute on function public.moje_rasprave() from public, anon;
+grant  execute on function public.moje_rasprave() to authenticated;
 revoke execute on function public.rasprava_objavi(text, text, text, text, date) from public, anon;
 revoke execute on function public.komentiraj(text, uuid, text, uuid) from public, anon;
 revoke execute on function public.povuci_raspravu(uuid) from public, anon;
@@ -569,7 +592,7 @@ do $$ begin
       public.rasprava_popis(text, text, boolean, integer), public.rasprava_citaj(uuid), public.komentari_citaj(uuid),
       public.rasprava_objavi(text, text, text, text, date), public.komentiraj(text, uuid, text, uuid),
       public.povuci_raspravu(uuid), public.povuci_komentar(uuid), public.prihvati_odgovor(uuid, uuid),
-      public.prijavi_tekst(text, uuid, text, text), public.admin_prijave_teksta(), public.admin_rijesi_tekst(text, uuid, text, text)
+      public.moje_rasprave(), public.prijavi_tekst(text, uuid, text, text), public.admin_prijave_teksta(), public.admin_rijesi_tekst(text, uuid, text, text)
       from mcp_klijent;
   end if;
 end $$;
