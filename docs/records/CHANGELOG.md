@@ -11,6 +11,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Prijava objave, red za administratora (ukloni s obrazloženjem, ostavi, zabrana objavljivanja), uklanjanje i neprijavljene objave s njezine stranice.
   Pravila zajednice, uvjeti i privatnost (HR+EN). U javnoj snimci vanjske poveznice su tekst, a video se ne prikazuje (umjesto njega redak teksta).
 
+- **🙈 IGRA › Lige privremeno skrivene (grana `feat/mreza-m2-sve`, 24.12.)** — nema poveznice „Lige", a stare adrese i pozivnice s kodom vode na izbor
+  predmeta; dvoboji, ljestvice i baza ostaju. Vraća ih prekidač `LIGE_UKLJUCENE` u `js/igra.js`.
+
 - **📝 RELOAD NE „GUBI" NACRT u Studiju (grana `fix/nacrt-reload`, 20.12., issue #33)** — osobni materijal s neobjavljenim nacrtom nakon reloada se otvara
   ravno u uređivanju (chip `dirty`, kartica vidljiva, toast `admin.draftRestored`), bez klika na „Uredi". Novi `SokratDraft.peek` samo čita autosave (ne briše);
   `studioBridge.hasNodeDraft` ga zove iz `loadNode`. Bez nacrta (ili kad se otisak baze razlikuje) ostaje read-only pregled. Katalog i `publish_document` nedirnuti.

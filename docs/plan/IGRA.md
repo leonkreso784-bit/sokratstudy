@@ -111,6 +111,9 @@ pitanje, karta s animacijom, kraj puta)
 ### 4 · DRUŠTVO
 
 - **Lige:** grupa s kodom (studijska grupa, godina); vlasnik lige je osnivač; izlazak bilo kad.
+  ⚠️ **Od 24.12. skrivene u sučelju** (Leon: *„privremeno maknuo dok nismo skroz završili cijeli frontend"*; povod: izgled
+  na mobitelu). Dvoboji ostaju.
+  Baza i kod stoje. Vraćanje: `LIGE_UKLJUCENE = true` u `js/igra.js` + `npm run bump`.
 - **Dvoboj:** izazovi kolegu na **isti** set; rezultat kad oba završe. Bez chata i slobodnog teksta (moderacija
   ADR-047 nije riješena → nema tuđeg teksta na ekranu osim `handle`-a s popisom rezerviranih imena).
 - **Dijeljenje:** slika iz preglednika (Web Share), bez og:image — Supabase ne poslužuje HTML (22.12.).

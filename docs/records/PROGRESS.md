@@ -29,6 +29,17 @@ testirano, što slijedi.
 - Izmjereno (izvještaj): unit 79/79 · `mreza.spec` + `mreza-objavi.spec` 212 prošlo (prije bumpa) · preflight poslije bumpa izlaz 0. Obrnuta provjera: bez retka pretvorbe tvrdnja pada na sva 4 profila.
 - Nije pokriveno: cijeli tok učenja s police i iz kataloga (kontrola samo na razini renderera) · obavijest ostaje na starom jeziku dok se lekcija ponovno ne otvori · IT/DE prijevod · authed staging spec nije vrćen.
 
+## 2026-12-24 — IGRA: Lige privremeno skrivene u sučelju
+
+Grana `chore/lige-skrivene`; ništa nije pushano. Leon: „ja bi to privremeno maknuo dok nismo skroz završili cijeli frontend" (izgled Liga na mobitelu), samo Lige, na svim širinama. Dvoboji ostaju.
+
+- Prekidač `LIGE_UKLJUCENE = false` u `js/igra.js`: nema poveznice „Lige", `#/igra/lige` i `#/igra/liga/<KOD>` vode na izbor predmeta, nema league RPC-ova. Kod, CSS, i18n i baza netaknuti.
+- Testovi Liga čitaju prekidač (`tests/helpers/lige.js`) i preskaču se; skriveno stanje drži `tests/igra-lige-skrivene.spec.js`.
+- `9d02569f`, spojeno u zajedničku bazu mreže. Na produkciji su Lige i dalje vidljive dok ovo ne izađe.
+- Izmjereno (izvještaj): unit 79/79 · preflight izlaz 0 · Playwright, šest specova na svim profilima: 121 prošlo, **7 palo**, 348 preskočeno. Palih 7 (`igra-metrika` 1, `igra-naslovnica` 6: „živa kartica se nije pojavila u 30 s") prošlo je u ponovljenom prolazu 26/26; ⚠️ **uzrok nije dokazan** i nije vrćeno na bazi bez izmjene. Obrnuta provjera: uz `true` pada svih 9 novih testova.
+- Nije provjereno: izgled na uređaju · STAGING · CI.
+- Otvoreno: `privacy.html` i dalje opisuje Lige (EN i HR), a dok su skrivene član iz lige ne može izaći kroz sučelje.
+
 ## 2026-12-24 — MREŽA M2: nalazi recenzije i testera (klijent)
 
 Grana `feat/mreza-m2-sve`; ništa nije pushano, baza samo na STAGINGU.
