@@ -213,6 +213,15 @@ Rast suite se apsorbira **novim shardom** u matrici, nikad većim timeoutom.
 `if n >= case when x then 3 else 10 end then` ne prolazi: plpgsql uzme **prvi** `then` (onaj iz `case`-a) kao kraj uvjeta.
 Granicu zato prvo stavi u varijablu. Grešku vidi tek baza, ne preflight, pa se SQL primijeni na STAGING **prije** commita.
 
+## ⚠️ „Ostalo je netaknuto" se mjeri nad CIJELIM izlazom (2026-12-24, MREŽA 3/1)
+
+Funkcija koja iz kopije izbacuje video brisala je i sve kartice, pitanja i dopune. Uvjet `where not (v ->> 'type' = 'video')`
+za objekt **bez** ključa `type` daje NULL, `not NULL` je opet NULL, i redak ispadne. Ispravno: `(v ->> 'type') is not distinct from 'video'`.
+
+Ručna provjera je bila zelena jer su svi njezini objekti imali `type`. Kvar je našao tek test koji cijelu kopiju uspoređuje sa
+snimkom. **Kad nešto izbacuješ, provjeri da je sve ostalo jednako ulazu**, ne samo da je nestalo ono što treba, i u ulaz
+stavi i oblik koji filtar ne očekuje.
+
 ## ⚠️ `signIn 429` na STAGINGU nije kvar koda (2026-12-24, MREŽA 4/1)
 
 Poslije četiri pune vrtnje zaredom STAGING je odbio prijave: jedan prolaz je pao 278/286, svih 8 padova od prijave. Prije
