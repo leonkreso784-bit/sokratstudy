@@ -523,7 +523,9 @@ begin
                  'naslov', coalesce(t.naslov, t2.naslov, p.naslov),
                  'tekst', coalesce(t.tekst, c.tekst),
                  'predmet', coalesce(t.subject_id, t2.subject_id, p.subject_id),
-                 'rasprava', coalesce(t.id, c.thread_id), 'objava', c.post_id) red
+                 'rasprava', coalesce(t.id, c.thread_id), 'objava', c.post_id,
+                 -- je li stranica na kojoj tekst stoji još javna: bez toga „Otvori" vodi administratora u „nema"
+                 'cilj_ziv', coalesce(t.stanje, t2.stanje, p.stanje) = 'ziva') red
           from (select vrsta, target_id, count(*) n, min(created_at) prva,
                        jsonb_agg(distinct razlog) razlozi,
                        coalesce(jsonb_agg(napomena) filter (where napomena is not null), '[]'::jsonb) napomene
