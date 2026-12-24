@@ -131,12 +131,15 @@ returns text language plpgsql immutable set search_path = public, pg_temp
 as $$
 declare v text := btrim(translate(replace(coalesce(p, ''), E'\r', ''), E'\t\u00A0', '  '), E' \n');
 begin
-  if v ~ E'[\\x01-\\x09\\x0B-\\x1F\\x7F\u200B\u200C\u200E\u200F\u2028-\u202E\u2060-\u2064\uFEFF]' then
+  if v ~ E'[\\x01-\\x09\\x0B-\\x1F\\x7F\u0085\u00AD\u200B\u200C\u200E\u200F\u2028-\u202E\u2060-\u206F\uFEFF]' then
     raise exception '%: nedopušteni znakovi', p_ime using errcode = '22023';
   end if;
   v := regexp_replace(v, E'\n{3,}', E'\n\n', 'g');
-  -- U+200D (spaja složene emojije) i U+FE0F PROLAZE, ali se ne broje u najmanju duljinu
-  if char_length(regexp_replace(v, E'[\u200D\uFE0F]', '', 'g')) < p_min or char_length(v) > p_max then
+  -- NAJMANJA duljina broji samo VIDLJIVE znakove: bez praznina svih vrsta (i U+2003, U+3000…), bez praznih
+  -- „slova" (U+3164, U+2800, U+115F…) i bez U+200D/U+FE0F, koji prolaze jer grade složene emojije. Popis
+  -- zabranjenih znakova se ne može dovršiti; brojanje vidljivih ne ovisi o tome je li potpun.
+  if char_length(regexp_replace(v, E'[\\s\u034F\u115F\u1160\u17B4\u17B5\u180B-\u180F\u2000-\u200F\u202F\u205F\u2800\u3000\u3164\uFE00-\uFE0F\uFFA0]', '', 'g')) < p_min
+     or char_length(v) > p_max then
     raise exception '%: duljina od % do % znakova', p_ime, p_min, p_max using errcode = '22023';
   end if;
   return v;
