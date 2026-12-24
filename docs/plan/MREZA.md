@@ -92,7 +92,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
   | cigla | što | stanje |
   |---|---|---|
-  | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | na STAGINGU; **test baze još nije gotov** |
+  | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | na STAGINGU; prvi prolaz testa našao 2 greške, ispravljene; **ponovljeno mjerenje traje** |
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
