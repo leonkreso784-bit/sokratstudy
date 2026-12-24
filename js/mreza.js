@@ -110,8 +110,17 @@
       })();
     });
   }
+  var authSpreman = false;   // supabase je dovršio obnovu spremljene sesije
+  /** `getSession` se razriješi tek poslije obnove, dakle i poslije njezina `SIGNED_IN`. */
+  function cekajPocetnoStanje() {
+    var c = klijent();
+    if (authSpreman || !c || !c.auth || !c.auth.getSession) return;
+    var gotovo = function () { authSpreman = true; };
+    c.auth.getSession().then(gotovo, gotovo);
+  }
   function rpc(ime, args) {
     return cekajKlijenta(3000).then(function () {
+      cekajPocetnoStanje();
       var c = klijent();
       if (!c) throw new Error('bez_klijenta');
       var upit = Promise.resolve(c.rpc(ime, args)).then(function (res) {
@@ -404,7 +413,7 @@
         if (o && UUID.test(o.id) && !v.stavke.some(function (x) { return x.id === o.id; })) v.stavke.push(o);
       });
       v.ima = novi.length > 0 && v.od < (Number(d && d.ukupno) || 0);
-      if (od === 0) metrika('mreza_zajednica', { predmet: v.predmet, prijavljen: prijavljen() });
+      if (od === 0 && pogled === v) metrika('mreza_zajednica', { predmet: v.predmet, prijavljen: prijavljen() });
     }).catch(function (e) {
       v.ucitava = false;
       v.greska = vrstaGreske(e);
@@ -420,10 +429,10 @@
       // Adresa kaže jedan predmet, objava drugi → ne prikazuj tuđu pod krivim zaglavljem.
       if (o.predmet !== v.predmet) { v.greska = 'nemaObjave'; return; }
       v.objava = o;
-      metrika('mreza_objava', { predmet: v.predmet, prijavljen: prijavljen() });
     }).catch(function (e) { v.greska = vrstaGreske(e); }).then(function () {
       v.ucitava = false;
       if (pogled !== v) return;
+      if (v.objava && !v.brojano) { v.brojano = true; metrika('mreza_objava', { predmet: v.predmet, prijavljen: prijavljen() }); }
       // ⚠️ `document.title` se ovdje NE dira: GA4 (uz pristanak) šalje naslov kao `page_title`, a naslov objave
       // je korisnički tekst. Vrijedi ruterov naslov (`syncTitle`): „Zajednica · <predmet>".
       crtaj();
@@ -479,6 +488,7 @@
     racun = (user && user.id) || null;
     if (racun === prije) return;                 // osvježenje tokena, ponovljeni SIGNED_IN
     if (prije) { generacija += 1; objave = Object.create(null); }   // gost nema što ostaviti
+    else if (!authSpreman) return;               // obnova spremljene sesije: prvi dohvat već nosi njezin token
     var v = pogled;
     if (!v || (v.tip !== 'popis' && v.tip !== 'objava')) return;
     pogled = null;                               // novi objekt: zakašnjeli odgovor puni samo stari
@@ -487,6 +497,7 @@
     initZajednica({ predmet: v.predmet, objava: v.id });   // izvan stranice zajednice ne radi ništa
   }
   if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) SokratAuth.onChange(naPromjenuRacuna);
+  cekajPocetnoStanje();
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('sokrat:lang', function () { crtaj(); });   // precrtaj iz stanja, bez mreže

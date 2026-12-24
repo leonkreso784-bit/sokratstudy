@@ -28,6 +28,9 @@
   // pa pad jednog RPC-a ne dira drugi.
   var OBJAVE = { okvir: null, zahtjev: 0 };
   var TEKST = { okvir: null, zahtjev: 0 };
+  var racun = null;  // pod čijim je računom red nacrtan
+  var epoha = 0;     // raste s promjenom računa: potvrda i odgovor starog računa otpadaju
+  var upit = false;  // je li otvorena potvrda OVOG reda
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
   var el = function (tag, cls, tekst) {
@@ -93,12 +96,18 @@
     var gumbi = red.querySelectorAll('button');
     var zakljucaj = function (da) { Array.prototype.forEach.call(gumbi, function (b) { b.disabled = da; }); };
     zakljucaj(true);
+    var moja = epoha;
+    upit = true;
     return window.askConfirm(opts).then(function (ok) {
+      upit = false;
+      if (moja !== epoha) return;
       if (!ok) { zakljucaj(false); return; }
       return rpc(ime, args).then(function (d) {
+        if (moja !== epoha) return;
         uspjeh(d);
         osvjezi();
       }, function (e) {
+        if (moja !== epoha) return;
         zakljucaj(false);
         if (greska && greska(e)) return;
         javi(t(kljucGreske(e)));
@@ -397,9 +406,31 @@
     k.appendChild(TEKST.okvir);
     k.appendChild(zabranaPoNadimku());
     host.appendChild(k);
+    racun = trenutniRacun();
     ucitajObjave();
     ucitajTekst();
   }
+
+  // ── promjena računa (odjava i u drugoj kartici): prijave i napomene ne smiju ostati na ekranu ──
+  function trenutniRacun() {
+    return (typeof SokratAuth !== 'undefined' && SokratAuth.getUser && (SokratAuth.getUser() || {}).id) || null;
+  }
+  function naPromjenuRacuna(user) {
+    var novi = (user && user.id) || null;
+    if (!host || novi === racun) return;         // osvježenje tokena, ponovljeni SIGNED_IN
+    racun = novi;
+    epoha += 1;
+    OBJAVE.zahtjev += 1;                         // zakašnjeli odgovor starog računa otpada (oba popisa)
+    TEKST.zahtjev += 1;
+    host.textContent = '';
+    var otkazi = upit && document.querySelector('#confirmDialog .sokrat-confirm__cancel');
+    if (otkazi) otkazi.click();                  // potvrda nosi naslov ili nadimak
+    var admin = window.SokratAdmin;              // ista provjera kojom se pogled i otvara (`editor-page.js`)
+    if (!novi || !admin) return;
+    var moja = epoha;
+    admin.refresh().then(function (jest) { if (jest && moja === epoha) nacrtaj(host); });
+  }
+  if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) SokratAuth.onChange(naPromjenuRacuna);
 
   window.SokratMrezaAdmin = { nacrtaj: nacrtaj };
 })();
