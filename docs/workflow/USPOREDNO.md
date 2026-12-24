@@ -28,6 +28,9 @@
     zaustavlja, pa prvo zapamti dohvaćeno, a `osvjezi()` zovi tek kad podaci stignu.
   - **Nespremljen unos sačuvaj prije svakog crtanja.** `osvjezi()` precrta **cijeli** ekran, i kad ga pozove druga faza ili
     promjena jezika, pa započeti komentar nestane zbog tuđeg klika.
+  - **Polju za pisanje daj `data-fokus="<stabilan ključ>"`** (`js/mreza.js`, zasad na grani M4). Sačuvan tekst nije dovoljan:
+    precrtavanje zamijeni i samo polje, pa korisniku usred rečenice nestane kursor. Vlastito vraćanje fokusa ne piši, jer se
+    dva takva mehanizma u istom crtanju sudare pri spajanju.
   - **Greške u Promiseu hvataj sam.** Šav hvata samo sinkrone iznimke, a ono što si dodao u DOM prije iznimke ondje ostaje.
 - **`npm run bump` je zaseban, zadnji commit** grane, a poslije spajanja ide **jedan zajednički**. Bump mijenja token u
   svakoj stranici, pa se pomiješan s kodom sudara s bumpom druge grane i zatrpa prave izmjene u diffu.
