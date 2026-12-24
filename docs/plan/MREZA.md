@@ -124,6 +124,7 @@ prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igra�
 - **Licenca objave — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` §5 obećava da poslije povlačenja drugi gradivo više ne mogu
   otvoriti ni iz njega učiti, a kopija na tuđoj polici povlačenje preživi.
 - **Privatnost — isti uvjet:** `privacy.html` §2 kaže da profil osim nadimka vidiš samo ti; javni profil pokazuje ime i opis.
+  Tekst za oba uvjeta je napisan (24.12.), a još nije na grani M3; `terms.html` §12 traži najavu važne izmjene **prije** nego stupi na snagu.
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).

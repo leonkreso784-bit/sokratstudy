@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA M3: napisan ispravak za `terms.html` i `privacy.html`
+
+Leon je zatražio ispravak. Tekst je na oba jezika, složen prema `supabase/m3-korisnost.sql` i sučelju na `99b1571a`, i predan orkestratoru kao zakrpa. Još nije primijenjen ni pravno pregledan.
+
+- **`terms.html` §5:** spremljene kopije ostaju kod drugih i poslije povlačenja, uklanjanja ili brisanja računa, bez nadimka autora.
+- **`privacy.html` §2 i §8a:** javni profil je isključen dok ga vlasnik ne uključi i što tada pokazuje; oznake „korisno" i zapisi o spremanju; što ostaje poslije povlačenja i brisanja računa.
+- **Nađeno usput:** `pravila-zajednice.html` §2 i §8 prešućuju spremljene kopije (zasebna zakrpa, čeka Leona). Kopija ostaje i kad administrator ukloni objavu, dakle i zbog autorskog prava.
+
 ## 2026-12-24 — MREŽA: izabran izgled, M3 se pomaknuo
 
 - **Izgled (Leon, prenio orkestrator): „A · Staklo".** Boje i pozadina mijenjaju se svuda, staklo dolazi prvo na zajednicu; donja traka kasnije, uz ADR. Ostaju samo svijetla i tamna tema, a `chalk` i `mint` se ukidaju. Gradi se poslije spajanja M3 i M4, pa do tada vrijede dosadašnje četiri teme.
