@@ -136,7 +136,7 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 **PRODUKCIJA, redom:** ① SQL (poslije `g5c-moderacija-nadimka.sql`) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za svaki novi
 predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ bez njega raspored **tiho ne čisti**) → ⑤ klijent.
 
-## MREŽA M3 — korisnost i polica (`m3-korisnost.sql` na grani `feat/mreza-m3`, model u zaglavlju; STAGING, test u tijeku)
+## MREŽA M3 — korisnost i polica (`m3-korisnost.sql` na grani `feat/mreza-m3`, model u zaglavlju; samo STAGING)
 
 - Tablice `community_votes` · `community_saves` (RLS bez politika); izvor kopije je na čvoru (`nodes.source_post_id`, `source_saved_at`).
 - RPC: gost `zajednica_popis` (novi potpis, 4 argumenta) · `objava_korisnost` · `profil_javni`; prijavljen `oznaci_korisno` · `spremi_objavu` ·
@@ -146,7 +146,7 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 
 - Tablice `community_threads` · `community_comments` · `community_text_reports` (RLS bez politika), kao M2 samo kroz RPC.
 - RPC: gost `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`; prijavljen `rasprava_objavi` · `komentiraj` · `povuci_raspravu` ·
-  `povuci_komentar` · `prihvati_odgovor` · `prijavi_tekst`; administrator `admin_prijave_teksta` · `admin_rijesi_tekst`.
+  `povuci_komentar` · `prihvati_odgovor` · `prijavi_tekst` · `moje_rasprave`; administrator `admin_prijave_teksta` · `admin_rijesi_tekst`.
 - Primjenjuje se **poslije** `m2-objave.sql` s iste grane: ondje je zajednički brojač prijava `_mreza_prijava_danas`.
 - Naslov rasprave mora imati slovo ili brojku (`[[:alnum:]]`), a to **ovisi o ctype baze**: STAGING i produkcija su `en_US.UTF-8` i
   prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi prošao samo ASCII, pa bi naslov od samih naših slova bio odbijen.

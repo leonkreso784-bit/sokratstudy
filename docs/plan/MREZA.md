@@ -89,8 +89,8 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
   | cigla | što | stanje |
   |---|---|---|
-  | 3/1 | baza + Edge `spremi-objavu` | na STAGINGU; **ponovljeno mjerenje poslije ispravaka traje** |
-  | 3/2 | sučelje: poredak, pretraga, javni profil, vidljivost | gotovo na grani |
+  | 3/1 | baza + Edge `spremi-objavu` | gotovo na grani; na STAGINGU, test zelen |
+  | 3/2 | sučelje: poredak, pretraga, javni profil, vidljivost | gotovo na grani; phone-gate neizmjeren |
   | 3/3 | sučelje: gumbi „Korisno" i „Spremi", oznaka izvora na polici | u izradi |
   | 3/4 | recenzija, pozitivan put na STAGINGU, bump | ⏳ |
 
@@ -99,8 +99,8 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 
   | cigla | što | stanje |
   |---|---|---|
-  | 4/1 | baza rasprave: 3 tablice, 11 RPC-ova | gotovo na grani; na STAGINGU, završni prolaz testa zelen |
-  | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava | u izradi |
+  | 4/1 | baza rasprave: 3 tablice, 12 RPC-ova | gotovo na grani; na STAGINGU, test zelen **osim `moje_rasprave` (neizmjereno)** |
+  | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava i „Moje rasprave" | u izradi |
   | 4/4 | red prijava teksta za administratora | gotovo na grani; **kroz pravu bazu neizmjereno** |
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.

@@ -15,22 +15,28 @@ testirano, što slijedi.
 - Izmjereno: `mreza-admin.spec` + `mreza-admin-tekst.spec` 80 prošlo, 0 palo, 0 preskočeno (prije bumpa) · unit 79/79 · preflight poslije bumpa izlaz 0 · prvi okvir 179,5 od 200 KiB. Četiri obrnute provjere (XSS kroz `innerHTML`, obrazloženje, poruka greške, vezani popisi) pale su svaka na svom testu.
 - Usput nađeno i pokriveno testom: gumb zabrane po nadimku ostajao je zaključan poslije uspjeha (uvedeno u istoj cigli).
 - **Nije pokriveno:** prava baza i ovlasti (svi RPC-ovi su podmetnuti, `test:authed` nije vrćen) · poveznica na raspravu samo kao `href`, jer rutu gradi 4/3 · engleski prikaz · tamna tema.
+- **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. **Neizmjereno:** nije u testu baze ni u inventaru brave, a sučelje dolazi s 4/3.
 - **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu.
 
-## 2026-12-24 — MREŽA M3: korisnost i polica (baza i prvi dio sučelja; mjerenje još traje)
+## 2026-12-24 — MREŽA M3: korisnost i polica (3/1 i 3/2 izmjereni, gumbi 3/3 u izradi)
 
 Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razlozi: zaglavlje `m3-korisnost.sql`. Brojke su iz izvještaja sesije M3.
 
-- **3/1 baza** (`8f584f0a`, ispravci `39c159d3`): glas „korisno", poredak Najbolje/Najnovije u bazi, pretraga, „Spremi na policu" (kopija snimke sa slikama, Edge `spremi-objavu`), javni profil, vidljivost profila.
-- **3/2 sučelje** (`0f2a96e0`): poredak i pretraga u zajednici, broj „korisno", `#/u/<nadimak>`, prekidač vidljivosti.
-- `test:mreza-m3` na `8f584f0a`: **210 prošlo, palo 2, preskočena 1**. ⏳ **Poslije ispravaka `39c159d3` nije ponovljen.** Nađeno i ispravljeno:
+- **3/1 baza** (`8f584f0a`; ispravci `39c159d3`, `6e1ecde2`, `4c88b737`): glas „korisno", poredak Najbolje/Najnovije u bazi, pretraga, „Spremi na policu" (kopija snimke sa slikama, Edge `spremi-objavu`), javni profil, vidljivost profila.
+- **3/2 sučelje** (`0f2a96e0`, ispravak `25c8a121`): poredak i pretraga u zajednici, broj „korisno", `#/u/<nadimak>`, prekidač vidljivosti.
+- **`test:mreza-m3`: 286/286, palo 0, preskočeno 0** (`4c88b737`, poslije zadnje izmjene SQL-a). Granice od 20 spremanja i 200 glasova sada se mjere pravim pozivima; servisni ključ pomiče samo vrijeme.
+- **Nađeno i ispravljeno putem:**
   ① kriva verzija pri spremanju vraćala je `40001`, koji se sam ponavlja, pa poziv nije odgovorio ni poslije 90 s → `PT409` (HTTP 409);
-  ② brana od 20 spremanja dnevno nije držala petlju „spremi, obriši, spremi" (25 puta, jedan red) → jedan red po kopiji.
-- Obrnute provjere: 6 okrenutih tvrdnji u testu baze i 3 u sučelju, sve pale. Nad SQL-om još nisu izvedene.
-- `mcp:brava` na `f703e893`: 102 provjere, **palo 1** (nerazvrstane funkcije: nove iz `39c159d3` i `ai_lijevak_pristanci`); svih 8 novih zabrana AI-tokena prolazi.
-- Sučelje: `tests/mreza*.spec.js` 304/0 prije spajanja sa šavom; poslije 324 prošlo, 8 palo jer alati poretka stoje ispred `popis-glava`. Test šava je dopunjen i prolazi 24/24; cijeli skup poslije toga nije javljen. `phone` i `routes` 37 prošlo, 39 preskočeno po dizajnu.
-- **Nije izmjereno:** video u kopiji kroz pravi put (`_mreza_bez_videa` provjeren samo izravno u SQL-u) · formula ranga (samo poredak) · phone-gate za `#/u/<nadimak>` i karticu vidljivosti · šalje li se nadimak iz adrese u GA4.
-- **Poznato:** IT/DE nemaju nove ključeve, pa ondje ide engleski · `53400` i `P0002` izravno iz RPC-a su HTTP 500, kroz Edge 429 i 404 · padne li Edge između kopije slika i upisa, datoteke ostaju u spremačevu privatnom prefiksu.
+  ② petlja „spremi, obriši, spremi" zaobilazila je dnevnu granicu (25 puta, jedan red) → jedan red po kopiji;
+  ③ izbacivanje videa brisalo je iz kopije i **sve kartice, pitanja i dopune**: objekt bez `type` daje NULL, a `where not NULL` ga izostavi → `is not distinct from` (prolaz na `b728f9c0`: 273 prošlo, 13 palo, svih 13 od ovoga);
+  ④ pretraga po nadimku skupljala je na jedno mjesto objave autora s privatnim profilom → nadimak se pretražuje samo kad profil nije privatan;
+  ⑤ nadimak je odlazio u GA4 kroz **naslov kartice** (`dt`), ne kroz adresu → naslov javnog profila je opći, čuva ga `tests/mreza-ga.spec.js`.
+- **Video u kopiji: potvrđeno pravim putem** (20/0): kopija spremljena kroz RPC i kroz Edge nema video blok, ostali blokovi i redoslijed su netaknuti. Video objavu je u testu umetnuo servisni ključ, a ugniježđen video je mjeren izravno na funkciji, jer ga shema ne dopušta.
+- **Obrnute provjere:** 24 okrenute tvrdnje, sve pale. Šest mutacija SQL-a na STAGINGU u dva kruga (rang bez starenja, brojanje povučenih glasova, profil bez brave · izvor bez vlasnika, zabrana kopije preko `source_post_id`, nadimak bez vidljivosti): palo 10, odnosno 9. Drugi krug je prekinut zbog potrošene kvote, pa je jedan od 9 padova njegova posljedica. Funkcije su vraćene (md5 jednak datoteci), pa opet 286/286.
+- `mcp:brava` na `b728f9c0`: 104 provjere, palo 0. M3 nosi devet novih zabrana AI-tokena.
+- Sučelje: `tests/mreza*.spec.js` **340 prošlo, 0 palo, 0 preskočeno** (`25c8a121`, cijeli skup poslije spajanja sa šavom).
+- **Nije izmjereno:** phone-gate za `#/u/<nadimak>` i karticu vidljivosti · put kroz sučelje i pravu bazu (3/4).
+- **Poznato:** IT/DE nemaju nove ključeve, pa ondje ide engleski · `53400` i `P0002` izravno iz RPC-a su HTTP 500, kroz Edge 429 i 404 · padne li Edge između kopije slika i upisa, datoteke ostaju u spremačevu privatnom prefiksu · `mreza_slike_pripremi` (M2) napravi javnu kopiju slika i za materijal spremljen iz zajednice prije nego objava padne; ostaje tako jer M2 ne smije ovisiti o stupcu iz M3.
 
 ## 2026-12-24 — MREŽA: šav za usporedne faze (`SokratMreza.prosiri`)
 
@@ -59,7 +65,7 @@ Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razl
   ① granica 20 prijava vrijedila je samo u jednom smjeru, jer `prijavi_objavu` nije brojala prijave teksta (20 + 20) → jedan brojač `_mreza_prijava_danas` u `m2-objave.sql`, zovu ga obje; ondje je da ga ponovno puštanje te datoteke ne pregazi;
   ② povlačenje rasprave ostavljalo je naslov u bazi → briše se i naslov, a najmanja duljina vrijedi samo za živu;
   ③ povlačenje je bilo izlaz iz moderacije → `ukloni` vrijedi i na povučenom i autor dobiva razlog, kao kod objave.
-- Namjerno ostaje: video i dalje broji kao vanjski sadržaj, pa ga račun mlađi od 7 dana ne može objaviti. „Spremi na policu" (M3) kopira snimku na policu, gdje bi video radio; brana stoji dok se ne izmjeri da kopija video ne prenosi.
+- Namjerno ostaje: video i dalje broji kao vanjski sadržaj, pa ga račun mlađi od 7 dana ne može objaviti. „Spremi na policu" (M3) kopira snimku na policu, gdje bi video radio; brana je stajala do mjerenja da kopija video ne prenosi. To je **izmjereno** (zapis M3); ukidanje brane nije odlučeno.
 - Prva primjena je pala na sintaksi prije ijedne izmjene u bazi; pouka u `TESTING.md` („plpgsql: `case` u uvjetu `if`-a").
 
 ## 2026-12-24 — MREŽA M2: video se u objavi ne prikazuje
