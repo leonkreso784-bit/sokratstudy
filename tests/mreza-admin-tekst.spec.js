@@ -14,7 +14,7 @@ const XSS = '<img src=x onerror="window.__pwned=1">';
 
 const prijava = (id, dodatno) => Object.assign({
   vrsta: 'rasprava', id, prijava: 2, razlozi: ['netocno', 'spam', 'uvredljivo', 'ostalo'], napomene: [], prva: '2026-12-01T10:00:00Z',
-  autor: 'ana', stanje: 'ziva', naslov: 'Kada je rok?', tekst: 'Prvi redak\nDrugi redak', predmet: 'nepoznat', rasprava: id, objava: null
+  autor: 'ana', stanje: 'ziva', naslov: 'Kada je rok?', tekst: 'Prvi redak\nDrugi redak', predmet: 'nepoznat', rasprava: id, objava: null, cilj_ziv: true
 }, dodatno);
 const komentar = (id, dodatno) => prijava(id, Object.assign({ vrsta: 'komentar', rasprava: RASPRAVA }, dodatno));
 const objava = { objava: OBJAVA, naslov: 'Objavljeni materijal', predmet: 'nepoznat', autor: 'iva', prijava: 1, razlozi: ['spam'], napomene: [], prva: '2026-12-01T10:00:00Z' };
@@ -94,7 +94,7 @@ test.describe('admin: prijavljeni tekst', () => {
   test('povučen tekst ima oznaku; potvrda to kaže; povučena rasprava nema poveznicu, komentar ima', async ({ page }) => {
     const prazno = { stanje: 'povucena', tekst: '' };
     const st = await otvori(page, {
-      tekst: [prijava(ID, Object.assign({ naslov: '' }, prazno)), komentar(ID2, prazno), prijava(ID3, { tekst: '' })]
+      tekst: [prijava(ID, Object.assign({ naslov: '', cilj_ziv: false }, prazno)), komentar(ID2, prazno), prijava(ID3, { tekst: '' })]
     });
     const r = redovi(page).first();
     await expect(r.locator('.mreza-povucena')).toHaveText('Autor je povukao tekst');
@@ -111,6 +111,26 @@ test.describe('admin: prijavljeni tekst', () => {
     await potvrdi(page);
     await expect(redovi(page)).toHaveCount(2);
     expect(zvano(st, 'admin_rijesi_tekst').map((p) => p.args.p_odluka)).toEqual(['ukloni']);
+  });
+
+  test('„Otvori" samo kad je stranica javna; inače rečenica; bez polja u odgovoru kao prije', async ({ page }) => {
+    const bezPolja = komentar(ID4);
+    delete bezPolja.cilj_ziv;
+    const st = await otvori(page, {
+      tekst: [prijava(ID, { cilj_ziv: false }), komentar(ID2, { rasprava: null, objava: OBJAVA, cilj_ziv: false }), komentar(ID3), bezPolja]
+    });
+    await expect(redovi(page)).toHaveCount(4);
+    for (const i of [0, 1]) {
+      await expect(redovi(page).nth(i).locator('.mreza-nije-javna')).toHaveText('Stranica s ovim tekstom više nije javna.');
+      await expect(redovi(page).nth(i).locator('a.mreza-otvori')).toHaveCount(0);
+    }
+    for (const i of [2, 3]) {
+      await expect(redovi(page).nth(i).locator('a.mreza-otvori')).toHaveAttribute('href', '/#/zajednica/nepoznat/rasprava/' + RASPRAVA);
+      await expect(redovi(page).nth(i).locator('.mreza-nije-javna')).toHaveCount(0);
+    }
+    await page.evaluate(() => { setUiLang('en', true); window.SokratMrezaAdmin.nacrtaj(document.getElementById('adminPrijave')); });
+    await expect(redovi(page).first().locator('.mreza-nije-javna')).toHaveText('The page with this text is no longer public.');
+    expect(st.errors).toEqual([]);
   });
 
   test('„Ukloni" bez obrazloženja ne šalje RPC; s njim šalje točne argumente i miče redak', async ({ page }) => {
@@ -172,6 +192,7 @@ test.describe('admin: prijavljeni tekst', () => {
     const slucajevi = [
       ['42501', 'auth_required', 'Ovo može samo administrator.'],
       ['42501', 'zabranjeno', 'Ovo može samo administrator.'],
+      ['P0001', 'zabranjeno', 'Ovo može samo administrator.'],   // po imenu, i kad kod nije 42501
       ['22023', 'razlog_obavezan: x', 'Obrazloženje mora imati od 10 do 500 znakova.'],
       ['22023', 'neispravno', 'Zahtjev nije ispravan.'],
       ['XX000', 'puklo', 'Radnja nije uspjela. Pokušaj ponovno.'],
@@ -180,6 +201,8 @@ test.describe('admin: prijavljeni tekst', () => {
     for (const [kod, msg, ocekivano] of slucajevi) {
       greska = [kod, msg];
       nestao = kod === 'P0002';
+      // Toast ostaje u DOM-u: bez pražnjenja bi ista rečenica iz prošlog slučaja prošla i ovaj.
+      await toast(page).evaluate((e) => { e.textContent = ''; });
       await redovi(page).first().locator('.mreza-ostavi').click();
       await potvrdi(page);
       await expect(toast(page)).toHaveText(ocekivano);

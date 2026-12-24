@@ -6,6 +6,8 @@ async function objava(page, o) {
   const st = await pripremi(page, o);
   await idi(page, '#/zajednica/' + st.sid + '/' + ID);
   await expect(page.locator('#zajednica-page h1')).toHaveText('Naslov objave');
+  // h1 stoji prije niti: čekaj nacrtanu nit (ili njezinu grešku), da negativne tvrdnje ne prođu uprazno.
+  await expect(page.locator('#zajednica-page .mreza-kom').locator(':scope > .mreza-kom__popis, :scope > .mreza-kom__prazno, :scope > .mreza-ponovi')).toBeVisible();
   return st;
 }
 const nit = (page) => page.locator('#zajednica-page .mreza-kom');

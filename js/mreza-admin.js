@@ -202,9 +202,12 @@
 
     var radnje = el('div', 'admin-pickers');
     // Povučena rasprava više nema stranicu; komentar vodi na ono pod čim stoji.
-    var cilj = p.rasprava
+    // `cilj_ziv` kaže baza: je li ta stranica još javna. Starija baza polje ne šalje → sudi se kao prije.
+    var nijeJavna = p.cilj_ziv !== undefined && p.cilj_ziv !== true;
+    var cilj = nijeJavna ? null : p.rasprava
       ? (povucena && p.vrsta === 'rasprava' ? null : 'rasprava/' + encodeURIComponent(p.rasprava))
       : (p.objava ? encodeURIComponent(p.objava) : null);
+    if (nijeJavna) tijelo.appendChild(el('div', 'admin-card-a mreza-nije-javna', t('mreza.admin.tekst.gone')));
     if (cilj) {
       var otvori = el('a', 'cta-button secondary mreza-otvori', t('mreza.admin.tekst.open'));
       otvori.href = '/#/zajednica/' + encodeURIComponent(p.predmet) + '/' + cilj;

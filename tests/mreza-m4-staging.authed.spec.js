@@ -108,26 +108,38 @@ async function idi(page, hash, rpc) {
   await page.goto('/' + hash);
   const odgovor = page.waitForResponse((r) => r.url().includes('/rpc/' + rpc), { timeout: 30000 });
   await page.reload();
-  expect((await odgovor).status(), rpc).toBeLessThan(600);
+  const status = (await odgovor).status();
+  expect(status, rpc).toBeLessThan(600);
+  return status;
+}
+// ⚠️ Negativna tvrdnja smije doći tek kad je sadržaj NACRTAN: naslov niti i filtri postoje i dok piše
+// „Učitavanje", pa bi `not.toContainText` / `toHaveCount(0)` prošli uprazno.
+/** Popis ili „još nema komentara" crtaju se samo iz dohvaćene niti. */
+const nitNacrtana = (page) => expect(korijen(page).locator('.mreza-kom > .mreza-kom__popis, .mreza-kom > .mreza-kom__prazno')).toBeVisible();
+/** Popis rasprava je dočitan: nema ni „Učitavanje" ni kartice greške. */
+async function popisNacrtan(page) {
+  await expect(korijen(page).locator('.mreza-filtri')).toBeVisible();
+  await expect(korijen(page).locator('.mreza-status', { hasText: 'Učitavanje' })).toHaveCount(0);
+  await expect(korijen(page).locator('.mreza-poruka .cta-button.primary')).toHaveCount(0);
 }
 const naObjavu = async (page) => {
   await idi(page, '#/zajednica/' + PREDMET + '/' + objavaId, 'komentari_citaj');
-  await expect(korijen(page).locator('.mreza-kom__naslov')).toBeVisible();
+  await nitNacrtana(page);
 };
 const naTemu = async (page, id) => {
   await idi(page, BAZA_POPISA + '/' + id, 'rasprava_citaj');
   await expect(korijen(page).locator('.mreza-clanak')).toBeVisible();
 };
 const naPopis = async (page) => {
-  await idi(page, BAZA_POPISA, 'rasprava_popis');
-  await expect(korijen(page).locator('.mreza-filtri')).toBeVisible();
-  await expect(korijen(page).locator('.mreza-status', { hasText: 'Učitavanje' })).toHaveCount(0);
+  expect(await idi(page, BAZA_POPISA, 'rasprava_popis'), 'rasprava_popis').toBe(200);
+  await popisNacrtan(page);
 };
 /** Klik na filtar + odgovor popisa. */
 async function filtar(page, ime) {
   const odgovor = page.waitForResponse((r) => r.url().includes('/rpc/rasprava_popis'));
   await korijen(page).locator('[data-filtar="' + ime + '"]').click();
   expect((await odgovor).status()).toBe(200);
+  await popisNacrtan(page);      // klik prazni popis: bez ovoga `toHaveCount(0)` prolazi prije podataka
 }
 const otvoriMoje = async (page) => {
   const r = page.waitForResponse((x) => x.url().includes('/rpc/moje_rasprave'));
@@ -296,6 +308,7 @@ test('3+4. pitanje kroz obrazac → popis, Moje, Bez odgovora; prihvat = „Rije
   await expect(prva, 'poništeno: opet po vremenu').toContainText(K1);
   await expect(korijen(p).locator('.mreza-clanak .mreza-oznaka')).toHaveCount(0);
   await naPopis(p);
+  await expect(redakTeme(p, NASLOV)).toHaveCount(1);
   await expect(redakTeme(p, NASLOV).locator('.mreza-oznaka')).toHaveCount(0);
 });
 
@@ -442,8 +455,7 @@ test('7. povučen komentar sa živim odgovorom ostavlja prazno mjesto; povučena
   await korijen(p).locator('.mreza-povuci-raspravu').click();
   await p.locator('.sokrat-confirm__ok').click();
   await expect(p).toHaveURL(new RegExp(BAZA_POPISA + '$'), { timeout: 20000 });
-  await expect(korijen(p).locator('.mreza-filtri')).toBeVisible();
-  await expect(korijen(p).locator('.mreza-status', { hasText: 'Učitavanje' })).toHaveCount(0);
+  await popisNacrtan(p);
   await expect(redakTeme(p, NASLOV)).toHaveCount(0);
   await naPopis(p);                                     // i iz svježeg dohvata
   await expect(redakTeme(p, NASLOV)).toHaveCount(0);
