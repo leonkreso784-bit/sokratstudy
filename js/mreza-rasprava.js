@@ -17,19 +17,7 @@
   var M = window.SokratMreza, K = window.SokratMrezaKomentari;
   var A = M.alati, el = A.el, gumb = A.gumb, status = K.status;
 
-  /** Precrtavanje koje NE otima fokus: polje u kojem se tipka (ili pritisnut filtar) ostaje aktivno. */
-  function osvjezi() {
-    var a = document.activeElement, ime = null, kursor = null;
-    ['data-polje', 'data-filtar'].forEach(function (atr) {
-      if (!ime && a && a.getAttribute && a.getAttribute(atr)) ime = '[' + atr + '="' + a.getAttribute(atr) + '"]';
-    });
-    if (ime) try { kursor = [a.selectionStart, a.selectionEnd]; } catch (e) { /* polje bez kursora */ }
-    M.osvjezi();
-    var n = ime && document.querySelector('#zajednicaRoot ' + ime);
-    if (!n || n === document.activeElement) return;
-    n.focus();
-    if (kursor && kursor[0] != null) try { n.setSelectionRange(kursor[0], kursor[1]); } catch (e2) { /* polje bez kursora */ }
-  }
+  var osvjezi = M.osvjezi;   // fokus preko precrtavanja čuva `mreza.js` (`data-fokus`)
   /** Stoji li korisnik još na ovoj adresi (zakašnjeli upis ne smije preotimati stranicu). */
   function naAdresi(predmet, rasprava) { return location.hash === routeFor('zajednica', { predmet: predmet, rasprava: rasprava }); }
 
@@ -138,6 +126,7 @@
     function filtar(oznaka, kljuc, ukljucen, primijeni) {
       var b = gumb(ukljucen ? 'primary' : 'secondary', t(kljuc), function () { P.moje = false; primijeni(); ucitaj(P, true); osvjezi(); });
       b.setAttribute('data-filtar', oznaka);
+      b.setAttribute('data-fokus', 'rasprava:filtar:' + oznaka);
       b.setAttribute('aria-pressed', String(ukljucen));
       w.appendChild(b);
     }
@@ -151,6 +140,7 @@
         osvjezi();
       });
       m.setAttribute('data-filtar', 'moje');
+      m.setAttribute('data-fokus', 'rasprava:filtar:moje');
       m.setAttribute('aria-pressed', String(P.moje));
       w.appendChild(m);
     }
@@ -274,11 +264,13 @@
     main.appendChild(K.vrata(v, function () { osvjezi(); }) || obrazac(P));
   }
 
-  function polje(forma, kljuc, unos, ime, O) {
+  function polje(forma, kljuc, unos, ime, P) {
+    var O = P.o;
     var natpis = el('label', 'mreza-polje');
     natpis.appendChild(el('span', null, t(kljuc)));
     unos.classList.add('auth-modal__input');
     unos.setAttribute('data-polje', ime);
+    unos.setAttribute('data-fokus', 'rasprava:nova:' + P.predmet + ':' + ime);
     unos.value = O[ime];
     unos.addEventListener('input', function () { O[ime] = unos.value; });
     natpis.appendChild(unos);
@@ -296,18 +288,18 @@
       op.value = x[0];
       izbor.appendChild(op);
     });
-    polje(forma, 'mreza.rasprava.kind', izbor, 'vrsta', O);
+    polje(forma, 'mreza.rasprava.kind', izbor, 'vrsta', P);
     var naslov = el('input');
     naslov.type = 'text';
     naslov.maxLength = 150;
-    polje(forma, 'mreza.rasprava.title', naslov, 'naslov', O);
+    polje(forma, 'mreza.rasprava.title', naslov, 'naslov', P);
     var tekst = el('textarea');
     tekst.rows = 4;
     tekst.maxLength = 2000;
-    polje(forma, 'mreza.rasprava.text', tekst, 'tekst', O);
+    polje(forma, 'mreza.rasprava.text', tekst, 'tekst', P);
     var rok = el('input');
     rok.type = 'date';
-    var rokRed = polje(forma, 'mreza.rasprava.date', rok, 'rok', O);
+    var rokRed = polje(forma, 'mreza.rasprava.date', rok, 'rok', P);
     rokRed.hidden = O.vrsta !== 'rok';
     izbor.addEventListener('change', function () { O.vrsta = izbor.value; rokRed.hidden = O.vrsta !== 'rok'; });
     var salji = el('button', 'cta-button primary', t('mreza.objavi.objavi'));

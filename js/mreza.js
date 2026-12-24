@@ -197,6 +197,40 @@
     });
   }
 
+  // ── fokus preko precrtavanja ───────────────────────────────────────────────────────────────
+  // Element s `data-fokus="<stabilan ključ>"` zadržava fokus, izbor i skrol kad se ekran (ili njegov dio)
+  // nacrta iznova. Ako ga još nema (nadimak se čita), ključ čeka dok ga modul ne nacrta — osim ako
+  // korisnik u međuvremenu fokusira drugo ili napusti ekran.
+  var ceka = null;   // { kljuc, pogled, izbor, skrol }
+  function kljucFokusa(e) { return e && e.getAttribute ? e.getAttribute('data-fokus') : null; }
+  /** Zove se PRIJE pražnjenja `korijen`-a. */
+  function zapamtiFokus(korijen) {
+    var a = document.activeElement, k = kljucFokusa(a);
+    if (k && korijen.contains(a)) ceka = { kljuc: k, pogled: pogled, izbor: [a.selectionStart, a.selectionEnd], skrol: a.scrollTop };
+  }
+  /** Zove se POSLIJE crtanja, i onog zakašnjelog. */
+  function vratiFokus(smijeSkrol) {
+    if (!ceka) return;
+    if (ceka.pogled !== pogled || (typeof AppState !== 'undefined' && AppState.nav.page !== 'zajednica')) { ceka = null; return; }
+    var root = document.getElementById('zajednicaRoot');
+    var n = root && root.querySelector('[data-fokus="' + ceka.kljuc + '"]');
+    if (!n) return;
+    var c = ceka;
+    ceka = null;
+    n.focus({ preventScroll: !smijeSkrol });
+    if (!c.izbor) return;
+    if (c.izbor[0] != null) try { n.setSelectionRange(c.izbor[0], c.izbor[1]); } catch (e) { /* polje bez kursora */ }
+    n.scrollTop = c.skrol;
+  }
+  /** Korisnik je zatražio polje koje možda još nije nacrtano. */
+  function cekajFokus(kljuc) {
+    var a = document.activeElement, k = kljucFokusa(a);
+    if (k && k !== kljuc) a.blur();   // inače bi ga iduće crtanje vratilo umjesto traženog
+    ceka = { kljuc: kljuc, pogled: pogled };
+    vratiFokus(true);
+  }
+  function otkaziFokus(kljuc) { if (ceka && ceka.kljuc === kljuc) ceka = null; }
+
   // ── crtanje ────────────────────────────────────────────────────────────────────────────────
   function glava(naslov, ispod) {
     var h = el('header', 'profile-header mreza-glava');
@@ -336,6 +370,7 @@
     var root = document.getElementById('zajednicaRoot');
     var v = pogled;
     if (!root || !v) return;
+    zapamtiFokus(root);
     root.textContent = '';
     var main = el('main', 'profile-content w-full max-w-[860px] mx-auto');
     var o = v.objava;
@@ -348,6 +383,7 @@
     else if (v.tip === 'objava') crtajObjavu(main, v);
     else if (v.tip === 'rasprava') window.SokratMrezaRasprava.crtaj(main, v);   // M4/3: `mreza-rasprava.js`
     else main.appendChild(porukaGreske(v.greska));
+    vratiFokus();
   }
 
   // ── tok ────────────────────────────────────────────────────────────────────────────────────
@@ -435,6 +471,7 @@
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('sokrat:lang', function () { crtaj(); });   // precrtaj iz stanja, bez mreže
+    document.addEventListener('focusin', function (e) { if (ceka && kljucFokusa(e.target) !== ceka.kljuc) ceka = null; });   // ne kradi fokus
   }
 
   window.initZajednica = initZajednica;
@@ -446,6 +483,7 @@
     osvjezi: crtaj,
     rpc: rpc,
     alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske },
+    fokus: { zapamti: zapamtiFokus, vrati: vratiFokus, cekaj: cekajFokus, otkazi: otkaziFokus },   // za module koji sami docrtavaju
     _: { pripremiSlike: pripremiSlike, brojkeTekst: brojkeTekst, nacini: nacini, vrstaGreske: vrstaGreske, UUID: UUID }
   };
 })();
