@@ -22,14 +22,14 @@ testirano, što slijedi.
 
 Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razlozi: zaglavlje `m3-korisnost.sql`. Brojke su iz izvještaja sesije M3.
 
-- **3/1 baza** (`8f584f0a`; ispravci `39c159d3`, `6e1ecde2`, `4c88b737`): glas „korisno", poredak Najbolje/Najnovije u bazi, pretraga, „Spremi na policu" (kopija snimke sa slikama, Edge `spremi-objavu`), javni profil, vidljivost profila.
+- **3/1 baza** (`8f584f0a`; ispravci `39c159d3`, `6e1ecde2`, `4c88b737`, `e2fc7b9d`): glas „korisno", poredak Najbolje/Najnovije u bazi, pretraga, „Spremi na policu" (kopija snimke sa slikama, Edge `spremi-objavu`), javni profil, vidljivost profila.
 - **3/2 sučelje** (`0f2a96e0`, ispravak `25c8a121`): poredak i pretraga u zajednici, broj „korisno", `#/u/<nadimak>`, prekidač vidljivosti.
-- **`test:mreza-m3`: 286/286, palo 0, preskočeno 0** (`4c88b737`, poslije zadnje izmjene SQL-a). Granice od 20 spremanja i 200 glasova sada se mjere pravim pozivima; servisni ključ pomiče samo vrijeme.
+- **`test:mreza-m3`: 285/285, palo 0, preskočeno 0** (`e2fc7b9d`, poslije zadnje izmjene SQL-a; prije nje 286/286 na `4c88b737`, tvrdnja manje jer je jedna za `link` otpala). Granice od 20 spremanja i 200 glasova sada se mjere pravim pozivima; servisni ključ pomiče samo vrijeme.
 - **Nađeno i ispravljeno putem:**
   ① kriva verzija pri spremanju vraćala je `40001`, koji se sam ponavlja, pa poziv nije odgovorio ni poslije 90 s → `PT409` (HTTP 409);
   ② petlja „spremi, obriši, spremi" zaobilazila je dnevnu granicu (25 puta, jedan red) → jedan red po kopiji;
   ③ izbacivanje videa brisalo je iz kopije i **sve kartice, pitanja i dopune**: objekt bez `type` daje NULL, a `where not NULL` ga izostavi → `is not distinct from` (prolaz na `b728f9c0`: 273 prošlo, 13 palo, svih 13 od ovoga);
-  ④ pretraga po nadimku skupljala je na jedno mjesto objave autora s privatnim profilom → nadimak se pretražuje samo kad profil nije privatan;
+  ④ pretraga po nadimku skupljala je na jedno mjesto objave autora s privatnim profilom → nadimak se pretražuje samo kad je profil `public`. Ni `link` se ne pretražuje (`e2fc7b9d`), jer znači „ne nabrajaj me", a pretraga po nadimku je nabrajanje;
   ⑤ nadimak je odlazio u GA4 kroz **naslov kartice** (`dt`), ne kroz adresu → naslov javnog profila je opći, čuva ga `tests/mreza-ga.spec.js`.
 - **Video u kopiji: potvrđeno pravim putem** (20/0): kopija spremljena kroz RPC i kroz Edge nema video blok, ostali blokovi i redoslijed su netaknuti. Video objavu je u testu umetnuo servisni ključ, a ugniježđen video je mjeren izravno na funkciji, jer ga shema ne dopušta.
 - **Obrnute provjere:** 24 okrenute tvrdnje, sve pale. Šest mutacija SQL-a na STAGINGU u dva kruga (rang bez starenja, brojanje povučenih glasova, profil bez brave · izvor bez vlasnika, zabrana kopije preko `source_post_id`, nadimak bez vidljivosti): palo 10, odnosno 9. Drugi krug je prekinut zbog potrošene kvote, pa je jedan od 9 padova njegova posljedica. Funkcije su vraćene (md5 jednak datoteci), pa opet 286/286.
