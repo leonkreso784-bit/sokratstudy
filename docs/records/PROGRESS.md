@@ -15,7 +15,9 @@ testirano, što slijedi.
 - **Izmjereno:** `mreza` + `mreza-prijava` + `mreza-komentari` + `mreza-rasprava` + `phone` 309 prošlo, 0 palo, 39 preskočeno (`phone` se vrti samo na jednom profilu) · preflight poslije spajanja izlaz 0 · unit 79/79. Zaliha prvog okvira 19,3 KiB, mjereno prije spajanja s 4/4. Sedam obrnutih provjera, sve pale.
 - **Nije izmjereno:** pravi STAGING kroz sučelje (u tijeku) · promjena računa usred ekrana (kod postoji, testa nema) · izgled okom · **telefon za ekrane rasprave**: `phone` mjeri objavu s komentarima, a rasprava ima samo provjeru širine na 320 px.
 - **Poznato:** „Moje rasprave" nema straničenja (baza vraća najviše 200 rasprava i 100 komentara) · uz uklonjen komentar čiji cilj više nije živ uvijek piše „Rasprava više nije dostupna", i kad je bio uz objavu.
-- ⚠️ **Otvoreno, kod iz M2 (nije na produkciji):** stranica objave upisuje **naslov objave** u `document.title` (`js/mreza.js`), a GA4 uz pristanak šalje naslov stranice. To je isti put kojim je u M3 izlazio nadimak. Popravak s testom je u izradi; ekrani rasprave naslov ne diraju (test).
+- **Naslov objave u analitici, ispravljeno (kod iz M2, nikad na produkciji):** stranica objave upisivala je naslov objave u `document.title`, a GA4 uz pristanak šalje naslov stranice; istim putem je u M3 izlazio nadimak. Sada vrijedi ruterov opći naslov „Zajednica · <predmet>". Popravak je na obje grane, da M2 ne izađe bez njega: `b528c827` (`feat/mreza-m2-sve`) i `1b945ff8` (`feat/mreza-m4-rasprava`, još nije u `feat/mreza-m4`).
+  - Test je samo na M4: `tests/mreza-ga-naslov.spec.js` učitava pravi `gtag.js` i hvata sve što ide Googleu. Šalje i događaj **poslije** crtanja, jer prvi `page_view` ode prije sadržaja pa bi tvrdnja inače prošla uprazno. S `mreza.spec` 128 prošlo; sa starim retkom palo je svih 8 testova objave.
+  - Na `m2-sve` je vrćen samo `mreza.spec` na jednom profilu (28 prošlo), analitika ondje **nije mjerena**. Mjeren je gost, ne prijavljen korisnik. Test traži mrežu do `googletagmanager.com` i bez nje **pada**, ne preskače se.
 
 ## 2026-12-24 — MREŽA 4/4: red prijava teksta za administratora (na grani, uz podmetnutu bazu)
 
