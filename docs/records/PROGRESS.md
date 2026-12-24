@@ -9,14 +9,14 @@ testirano, što slijedi.
 
 `8f9bfb80` · `3a5b16ba` na `feat/mreza-m4`. Brojke su iz izvještaja. **M4 još nije zelen:** pada test 2, fokus.
 
-- **`tests/mreza-m4-staging.authed.spec.js`** (Chromium, projekt `authenticated`, nijedan RPC podmetnut): pao je samo test 2, ostali su prošli. Pokriveno je: komentar i odgovor uz objavu · nova rasprava i „Moje rasprave" · „Bez odgovora" · prihvat i poništavanje · rok s datumom · naslov bez slova · prijava teksta → administrator ostavi ili ukloni → autor vidi razlog · povlačenje · gost · 320 px bez vodoravnog pomaka · XSS.
+- **`tests/mreza-m4-staging.authed.spec.js`** (Chromium, projekt `authenticated`, nijedan RPC podmetnut): **9 prošlo, 1 palo** (test 2) od 10 stavki, tj. 9 testova i prijava. U prvoj vrtnji pala su 2: i test 1, zbog nalaza ② niže. Pokriveno je: komentar i odgovor uz objavu · nova rasprava i „Moje rasprave" · „Bez odgovora" · prihvat i poništavanje · rok s datumom · naslov bez slova · prijava teksta → administrator ostavi ili ukloni → autor vidi razlog · povlačenje · gost · 320 px bez vodoravnog pomaka · XSS.
 - **Dva nalaza o fokusu, u popravku (4/6):**
   ① `SokratMreza.osvjezi()` pozvan izvana (promjena jezika ili računa, klik u tuđem proširenju) gubi fokus iz polja komentara i iz obrasca nove rasprave; tekst ostaje;
   ② „Odgovori" kliknut prije nego je nadimak pročitan otvori polje bez fokusa. Ovo **ne čuva nijedan test**: STAGING spec sada čeka da se obrazac pojavi, pa taj slučaj zaobilazi.
 - `test:mreza-rasprava` **437/437, palo 0, preskočeno 1** (granice starog računa). Novih 26 tvrdnji mjeri `moje_rasprave` i `moji_uklonjeni_komentari`: samo vlastito, razlog stiže i kad cilj više nije živ, tekst uklonjenog komentara se ne vraća, gost i AI-token odbijeni.
 - `mcp:brava` 108 provjera, palo 0; obje funkcije su u inventaru · `test:mreza-objava` 340/340, preskočeno 2 · specovi uz podmetnutu bazu (6 datoteka) 376 prošlo.
 - **Obrnute provjere:** testovi 2, 6 i 10 pali su svaki na svojoj tvrdnji (nacrt se ne vraća · razlog se ne crta · komentar kroz `innerHTML`). Za bazu je pokvaren **odgovor** u kopiji skripte, ne SQL: 2 pale za „vraća tekst", 4 za „vraća tuđe". To dokazuje da tvrdnje hvataju takav odgovor, ne da bi ga određena izmjena SQL-a proizvela.
-- **Nije izmjereno:** iOS Safari i dodir (320 px je prozor u Chromiumu) · poruke u sučelju kad se potroše granice učestalosti · zabrana autora iz retka prijavljenog teksta.
+- **Nije izmjereno:** vrh grane `701a8cfd` (spoj popravka naslova došao je poslije ovih vrtnji; ponavlja se poslije 4/6) · iOS Safari i dodir (320 px je prozor u Chromiumu) · poruke u sučelju kad se potroše granice učestalosti · zabrana autora iz retka prijavljenog teksta.
 - **Poznato:** upit niti ima sigurnosnu granicu od 1000 redova, do koje se dolazi tek s 500 živih odgovora pod isto toliko mrtvih roditelja (komentar uz `_mreza_nit`) · zapisi testa u `mod_actions` namjerno ostaju na STAGINGU.
 
 ## 2026-12-24 — MREŽA 4/2 i 4/3: komentari uz objavu i rasprava zajednice (na grani, uz podmetnutu bazu)
