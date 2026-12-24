@@ -39,7 +39,7 @@ async function pripremi(page, o = {}) {
       }
       if (ime === 'zajednica_popis') return json(route, o.popis ? o.popis(args) : { ukupno: 0, od: 0, objave: [] });
       if (ime === 'objava_korisnost') {
-        const d = o.korisnost ? o.korisnost(args) : { korisno: 4, moj_glas: false, spremljeno: null };
+        const d = o.korisnost ? await o.korisnost(args) : { korisno: 4, moj_glas: false, spremljeno: null };
         return json(route, d.tijelo || d, d.status || 200);
       }
       if (ime === 'oznaci_korisno') {
@@ -49,7 +49,7 @@ async function pripremi(page, o = {}) {
       if (ime === 'profil_javni') return json(route, o.profil ? o.profil(args) : {});
       if (ime === 'create_node') return json(route, NOVA_POLICA);
       if (ime === 'materijal_izvor') {
-        const d = o.izvor ? o.izvor(args) : { tijelo: [] };
+        const d = o.izvor ? await o.izvor(args) : { tijelo: [] };
         return json(route, d.tijelo, d.status || 200);
       }
       return json(route, ime === 'is_admin' ? false : []);
