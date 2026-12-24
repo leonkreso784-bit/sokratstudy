@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — MREŽA: šav za usporedne faze (`SokratMreza.prosiri`)
+
+- `60c1cf76` (`js/mreza.js`): M3 i M4 dodaju svoje na tri mjesta (`popis-glava` · `redak` · `objava`) bez prepravljanja crtanja; uz to `osvjezi`, `rpc` i `alati`. Proširenje koje baci ne ruši stranicu ni ostala. Pravila i zašto: `docs/workflow/USPOREDNO.md`.
+- Izmjereno (izvještaj): unit 79/79 · `mreza.spec` 112 prošlo, 0 preskočeno (prije bumpa) · paket `mreza` 9,1 KiB · preflight poslije bumpa izlaz 0. Obrnute provjere na jednom profilu: bez `try/catch` pada 1, bez poziva `popis-glava` 3, `redak` 2, `objava` 3.
+- Nije pokriveno: odbijen Promise iz proširenja · DOM dodan prije iznimke ostaje · `osvjezi()` iz klika · proširenje koje stigne usred dohvata.
+
 ## 2026-12-24 — MREŽA 4/1: baza rasprave na STAGINGU, test još nije gotov
 
 - `m4-rasprava.sql` (`13e8c63b`, grana `feat/mreza-m4`; model i odluke u zaglavlju): rasprave, komentari u dvije razine, prihvaćen odgovor, prijava teksta. Dvije migracije na STAGINGU; po izvještaju je tijelo svih 16 funkcija u bazi jednako datoteci (md5). Produkcija netaknuta.

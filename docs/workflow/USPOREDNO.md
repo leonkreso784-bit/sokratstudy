@@ -19,10 +19,16 @@
 - **Nov kôd ide u nove datoteke.** U zajedničkima — `js/loader.js`, `js/i18n.js`, `js/navigation.js`, `package.json`,
   `scripts/mcp-brava-check.js`, `css/app.css` — sesija dodaje **samo vlastite retke**: ne preslaguje, ne preimenuje i
   ne čisti tuđe. Dodani se redci pri spajanju slože gotovo sami; preslagivanje pretvori svaki u ručnu odluku.
-- **U `js/mreza.js` se faza prijavljuje kroz šav** `SokratMreza.prosiri(mjesto, fn)` umjesto da ga prepravlja.
-  ⏳ **Šav stiže u zajedničkoj bazi i u kodu ga još nema**; do tada se na njega ne oslanjaj ni ne piši vlastiti. Bez šava
-  dvije faze mijenjaju isto crtanje iste objave, a spajanje bira čija će preživjeti. Treba li ti mjesto kojeg nema,
-  javi sesiji koja drži zajedničku bazu; ne dodaji ga u svojoj grani.
+- **U `js/mreza.js` se faza prijavljuje kroz šav** `SokratMreza.prosiri(mjesto, fn)` umjesto da ga prepravlja. Bez šava
+  dvije faze mijenjaju isto crtanje iste objave, a spajanje bira čija će preživjeti. Mjesta i argumente popisuje komentar
+  iznad `prosiri` u `js/mreza.js`. Treba li ti mjesto kojeg nema, javi sesiji koja drži zajedničku bazu; ne dodaji ga u
+  svojoj grani. Pravila za proširenje:
+  - **Podatke drži u svom stanju, ne u DOM-u.** Zove se pri **svakom** crtanju, a crtanje briše prethodni ekran.
+  - **Ne zovi `osvjezi()` sinkrono** iz proširenja: crtanje zove proširenje, ono opet crtanje, bez kraja. Ništa to ne
+    zaustavlja, pa prvo zapamti dohvaćeno, a `osvjezi()` zovi tek kad podaci stignu.
+  - **Nespremljen unos sačuvaj prije svakog crtanja.** `osvjezi()` precrta **cijeli** ekran, i kad ga pozove druga faza ili
+    promjena jezika, pa započeti komentar nestane zbog tuđeg klika.
+  - **Greške u Promiseu hvataj sam.** Šav hvata samo sinkrone iznimke, a ono što si dodao u DOM prije iznimke ondje ostaje.
 - **`npm run bump` je zaseban, zadnji commit** grane, a poslije spajanja ide **jedan zajednički**. Bump mijenja token u
   svakoj stranici, pa se pomiješan s kodom sudara s bumpom druge grane i zatrpa prave izmjene u diffu.
 
