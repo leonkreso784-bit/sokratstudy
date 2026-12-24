@@ -11,6 +11,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   Prijava objave, red za administratora (ukloni s obrazloženjem, ostavi, zabrana objavljivanja), uklanjanje i neprijavljene objave s njezine stranice.
   Pravila zajednice, uvjeti i privatnost (HR+EN). U javnoj snimci vanjske poveznice su tekst, a video se ne prikazuje (umjesto njega redak teksta).
 
+- **💬 MREŽA M4 › pitanja i odgovori (grana `feat/mreza-m4`, [ADR-052](DECISIONS.md); baza je SAMO na STAGINGU, ništa na produkciji)** — komentari
+  uz objavu i rasprave u zajednici predmeta (pitanje, savjet, rok), odgovori u dvije razine, prihvaćen odgovor, „Bez odgovora" i „Moje rasprave" s
+  razlogom uklanjanja. Prijava rasprave i komentara, a administrator uz prijavljene objave vidi i prijavljeni tekst. Gost čita, a piše samo prijavljen
+  s korisničkim imenom.
+
 - **🙈 IGRA › Lige privremeno skrivene (grana `feat/mreza-m2-sve`, 24.12.)** — nema poveznice „Lige", a stare adrese i pozivnice s kodom vode na izbor
   predmeta; dvoboji, ljestvice i baza ostaju. Vraća ih prekidač `LIGE_UKLJUCENE` u `js/igra.js`.
 

@@ -43,7 +43,7 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | M1 | **SPOJI AI** | …od gumba „Spoji AI" sam doći do prvog materijala na polici, bez naše pomoći; mi vidimo gdje ljudi odustaju | 🟦 1/1–1/4 na grani; 1/5–1/7 otvoreno |
 | M2 | **OBJAVA I MODERACIJA** | …objaviti materijal u zajednicu predmeta; drugi (i gost) ga otvori i uči u sva četiri načina; svatko prijavljen ga **prijavi**; administrator ga ukloni s obrazloženjem; autor ga povuče | 🟦 gotovo lokalno + STAGING; produkcija čeka Leonov OK |
 | M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | ⏳ |
-| M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | ⏳ u izradi |
+| M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | 🟦 gotovo na grani, STAGING; izlazi zajedno s M3 |
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | ⏳ |
 | M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | ⏳ |
 | M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | ⏳ |
@@ -94,22 +94,16 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   | 3/3 | sučelje: gumbi „Korisno" i „Spremi", oznaka izvora na kopiji | gotovo na grani; **kroz pravu bazu neizmjereno** |
   | 3/4 | recenzija, pozitivan put na STAGINGU, bump | u izradi |
 
-- **M4** (u izradi, grana `feat/mreza-m4`): rasprava vrste `pitanje` · `savjet` · `rok`, komentari uz raspravu i uz objavu u
-  najviše 2 razine, prihvaćen odgovor, prikaz „Bez odgovora", prijava teksta. Model i odluke: zaglavlje `m4-rasprava.sql`.
+- **M4** (gotovo na grani `feat/mreza-m4`, vrh `7764beb6`, baza na STAGINGU): rasprava vrste `pitanje` · `savjet` · `rok`, komentari
+  uz raspravu i uz objavu u najviše 2 razine, prihvaćen odgovor, prikaz „Bez odgovora", prijava teksta. Model i odluke: zaglavlje
+  `m4-rasprava.sql`; cigle 4/1–4/9, mjere i što nije pokriveno: `PROGRESS.md`, 24.12.
 
-  | cigla | što | stanje |
-  |---|---|---|
-  | 4/1 | baza rasprave: 3 tablice, 13 RPC-ova | gotovo na grani; na STAGINGU, test zelen |
-  | 4/2 · 4/3 | sučelje: komentari uz objavu · rasprava i „Moje rasprave" | gotovo na grani; izmjereno i kroz pravu bazu |
-  | 4/4 | red prijava teksta za administratora | gotovo na grani; izmjereno i kroz pravu bazu |
-  | 4/5 | pozitivan put na STAGINGU kroz sučelje | gotovo na grani; poslije 4/6 prolazi cijeli |
-  | 4/6 | fokus u polju za pisanje preživi precrtavanje | gotovo na grani |
-  | 4/7 | pet sitnih nalaza recenzije (tri u sučelju, dva u testovima) | gotovo na grani, uz podmetnutu bazu |
-  | 4/8 | završni STAGING prolaz: `cilj_ziv` u testu baze, izmijenjen STAGING spec, promjena računa | zeleno na `4548cecd` |
-  | 4/9 | dva pala testa poslije spajanja baze; jedan izvor promjene računa (`naRacun`) | gotovo na grani, STAGING zelen (`7764beb6`); **ostali testovi na vrhu grane u tijeku** |
-
-  **Objava na ekranu prati promjenu računa** na `feat/mreza-m2-sve` (`e80ad8f5`) i u M4; **u M3 još nije spojeno**. Isto vrijedi za red prijava i brojanje otvaranja (`c05cccaa`, `5cb62349`).
-  **Uvjet spajanja M3:** promjena računa prazni i zapamćenu pretragu i poredak (`izbori`), uz test.
+- **Spajanje M3 i M4 (jedno spajanje, jedan PR).** Uvjeti, svaki uz test na spojenoj grani:
+  - `js/mreza-korisno.js` prelazi na `SokratMreza.naRacun`; izravan dolazak prijavljenog šalje točno jedan `objava_citaj`.
+  - Promjena računa prazni i zapamćenu pretragu i poredak (`izbori`).
+  - Od dva vraćanja fokusa u `crtaj()` ostaje ono iz M4, a M3 polja i gumbi dobivaju `data-fokus`.
+  - M3 dobiva i popravke s `feat/mreza-m2-sve` (promjena računa, red prijava, brojanje otvaranja), kojih danas nema.
+  - Gost koji se prijavi prije nego se sesija učita ostaje na ekranu za gosta: riješiti ako stane u malu izmjenu, inače Leonu kao poznato.
 
 - **M5:** `follows` (predmet, osoba), `blocks`, tok računa RPC; privatni profil se ne prati bez odobrenja.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
