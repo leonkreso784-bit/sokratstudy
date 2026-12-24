@@ -385,10 +385,9 @@
     }).catch(function (e) { v.greska = vrstaGreske(e); }).then(function () {
       v.ucitava = false;
       if (pogled !== v) return;
+      // ⚠️ `document.title` se ovdje NE dira: GA4 (uz pristanak) šalje naslov kao `page_title`, a naslov objave
+      // je korisnički tekst. Vrijedi ruterov naslov (`syncTitle`): „Zajednica · <predmet>".
       crtaj();
-      if (v.objava && typeof AppState !== 'undefined' && AppState.nav.page === 'zajednica') {
-        document.title = v.objava.naslov + ' · ' + v.sub.name + ' — Sokrat Study';
-      }
     });
   }
 
