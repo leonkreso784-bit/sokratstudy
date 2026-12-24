@@ -1,8 +1,8 @@
 // MREŽA M3 (3/3): glas „korisno", „Spremi na policu" i „Iz zajednice" na kopiji.
 //
-// Backend je lažni (`helpers/mreza-lazni.js`).
+// Backend je lažni (`helpers/mreza-lazni-m3.js`).
 const { test, expect } = require('@playwright/test');
-const { ID, P1, P2, NOVA_POLICA, KOPIJA, MRTVA, OBICNI, XSS, pripremi } = require('./helpers/mreza-lazni');
+const { ID, P1, P2, NOVA_POLICA, KOPIJA, MRTVA, OBICNI, XSS, pripremi } = require('./helpers/mreza-lazni-m3');
 
 const idi = (page, hash) => page.evaluate((h) => { location.hash = h; }, hash);
 const naObjavu = async (page, o) => {
@@ -105,6 +105,7 @@ test.describe('glas „korisno"', () => {
 
   test('stari backend (PGRST202): ništa se ne crta i nema greške', async ({ page }) => {
     const st = await naObjavu(page, { korisnost: () => ({ status: 404, tijelo: { code: 'PGRST202', message: 'nema funkcije' } }) });
+    await expect.poll(() => zovi(st, 'objava_korisnost').length).toBe(1);   // inače je prazno i dok se čeka
     await page.waitForTimeout(400);
     await expect(page.locator('.mreza-korisnost')).toBeEmpty();
     expect(st.errors).toEqual([]);
