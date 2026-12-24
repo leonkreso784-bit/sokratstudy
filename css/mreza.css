@@ -26,8 +26,9 @@
 .mreza-korisnost a.mreza-otvori:not(.cta-button) { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-500); font-weight: 600; }
 .mreza-izvor { overflow-wrap: anywhere; color: var(--color-ink-1); font-size: 0.85rem; }
 a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-500); }
-.mm-row--izvor { flex-wrap: wrap; }
-.mm-row--izvor > .mreza-izvor { flex-basis: 100%; }
+/* Na pločici police (stupac) oznaka stoji ispod imena i nosi tintu pločice. ⚠️ Bez `flex-wrap`:
+   stupac koji se prelama gura oznaku u DRUGI stupac, izvan pločice (CI 24.12., 320 px: 1 px skrola). */
+.mm-row--study > .mreza-izvor { min-width: 0; color: inherit; }
 .mreza-vis-greska:empty { display: none; }
 .korisnik-page .mreza-profil-zbroj { margin: 12px 0; color: var(--color-ink-1); }
 .mreza-popis { display: flex; flex-direction: column; gap: 12px; }

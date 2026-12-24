@@ -139,6 +139,15 @@ const AS_TEXT = ['--color-ink-0', '--color-ink-1', '--color-ink-2', '--color-bra
 const AS_UI = ['--color-brand-400', '--color-brand-600', '--color-line-strong',
                '--color-ok-strong', '--color-warn', '--color-danger'];
 
+// Postoci se čitaju iz css/profile.css, da pravilo i brana ne mogu otići svaki na svoju stranu.
+const DANGER_MIX = [...bezKomentara(fs.readFileSync(path.resolve(__dirname, '..', 'css', 'profile.css'), 'utf8'))
+  .matchAll(/\.profile-danger-btn(?:--hard)?(?::hover)?\s*\{[^}]*?background:\s*color-mix\(in srgb, var\(--color-danger\) (\d+)%, transparent\)/g)]
+  .map((m) => +m[1]);
+if (DANGER_MIX.length < 4) {
+  console.log('❌ check:contrast: u css/profile.css očekujem 4 plohe .profile-danger-btn, našao ' + DANGER_MIX.length);
+  process.exit(1);
+}
+
 console.log('\n=== check:contrast — WCAG po temi ===');
 console.log(`    tekst ≥ ${TEXT_MIN} · UI/ispune ≥ ${UI_MIN} · hue „točno" vs marka ≥ ${HUE_MIN}°\n`);
 
@@ -201,6 +210,21 @@ for (const [name, t] of Object.entries(themes)) {
     checks++;
     const r = ratio(brand, onBrand);
     if (r < TEXT_MIN) problems.push(`--color-on-brand na --color-brand-500: ${r.toFixed(2)} < ${TEXT_MIN}  (tekst na gumbu)`);
+  }
+
+  // Opasni gumbi profila: tinta `--color-danger-ink` na plohi kartice zatonjenoj `--color-danger`
+  // (mirovanje i hover). Povod: CI 24.12., „Obriši račun" u carbon temi 4.48 na 18 % — par je
+  // nastajao tek u pregledniku (`color-mix`), pa ga je vidio samo prijavljeni a11y.
+  const inkD = parseHex(t['--color-danger-ink']);
+  const dng = parseHex(t['--color-danger']);
+  const karta = parseHex(t['--color-surface-1']);
+  if (inkD && dng && karta) {
+    for (const pct of DANGER_MIX) {
+      checks++;
+      const bg = dng.map((v, i) => Math.round(v * pct / 100 + karta[i] * (1 - pct / 100)));
+      const r = ratio(inkD, bg);
+      if (r < TEXT_MIN) problems.push(`--color-danger-ink na ${pct} % --color-danger preko --color-surface-1: ${r.toFixed(2)} < ${TEXT_MIN}  (opasni gumb profila)`);
+    }
   }
 
   // „točno" se ne smije stopiti s markom

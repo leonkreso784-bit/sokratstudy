@@ -73,6 +73,12 @@ const POVRSINE = {
   otvori: async (page) => {
     await idi(page, '#/materials');
     await page.waitForSelector('#myMaterials a.mreza-izvor');
+    // oznaka leži UNUTAR svoje pločice — neovisno o širini slova (na macOS-u vodoravni skrol to ne pokaže)
+    const vani = await page.locator('#myMaterials .mreza-izvor').evaluateAll((els) => els.filter((e) => {
+      const a = e.getBoundingClientRect(), b = e.closest('.mm-row').getBoundingClientRect();
+      return a.left < b.left - 0.5 || a.right > b.right + 0.5 || a.bottom > b.bottom + 0.5;
+    }).length);
+    expect(vani).toBe(0);
   } },
   'materijal s „Iz zajednice"': { o: { nodes: MATERIJALI, izvor: () => ({ tijelo: [{ node: KOPIJA, objava: ID, predmet: 'te2', autor: NADIMAK }] }) },
     otvori: async (page) => {

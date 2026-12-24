@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — WIDGETI 8: tri pada iz CI-ja (PR #81)
+
+Lokalno na `feat/izgled-widgeti`. (1) `.mm-row--izvor { flex-wrap: wrap }` na pločici-stupcu gurao je oznaku izvora u drugi
+stupac; na Linuxu 1 px skrola na 320 px, lokalno reproducirano Verdanom. (2) carbon `--color-danger-ink` `#e8836f` → `#f2a193`
+(18 % ploha 4.48 → 5.83, hover 30 % 3.68 → 4.79); `check:contrast` sada mjeri te plohe iz `css/profile.css`.
+(3) `radionica.authed` očekuje i `data-mm-cover`.
+**Neizmjereno do CI-ja:** Linuxov crtač i oba authed speca.
+
 ## 2026-12-24 — WIDGETI 7: slike gradiva bez metapodataka (BUG-062)
 
 Lokalno na `feat/izgled-widgeti`. Priprema slike izdvojena u `js/slika-priprema.js` (naslovnica + urednik), pa zatvara otvoreno
