@@ -17,6 +17,16 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-062 — Slike gradiva nosile su EXIF (i GPS) u javnu kopiju
+- Status: ✅ **riješen lokalno (`feat/izgled-widgeti`), nije na produkciji** · Težina: **visok** (privatnost)
+
+**Simptom:** fotografija ubačena u gradivo nosila je lokaciju snimanja; objavom materijala Edge `objava-slike` kopira bajtove
+u javni `post-images`.
+**Uzrok:** `uploadImage` (`js/block-editor-media.js`) slao je izvornu datoteku.
+**Popravak:** `js/slika-priprema.js`, isti modul kao za naslovnicu; kad se slika ne da pripremiti, ništa se ne šalje.
+GIF ide netaknut. **Već prenesene slike nisu očišćene** (posao poslužitelja).
+**Lekcija:** kad se popravi jedan put prijenosa, popiši sve ostale pozivatelje `storage.upload`.
+
 ### BUG-060 — Obnova zadnje pozicije je pregazila korisnikov izbor (i sakrila pad authed testa)
 - Status: ✅ **riješen, NA PRODUKCIJI 2026-12-12** (PR #26, `f556b46b`) · Težina: **srednji**
 

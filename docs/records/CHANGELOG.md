@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🔒 Slike gradiva bez metapodataka (BUG-062, grana `feat/izgled-widgeti`)** — i urednik gradiva prije prijenosa kodira
+  JPEG, PNG i WebP iznova (osobno do 1600 px, katalog do 2400 px); izvor smije imati do 25 MB, prijenos 5 MB.
+
 - **🔒 Slika materijala bez metapodataka (grana `feat/izgled-widgeti`)** — svaka JPEG, PNG i WebP naslovnica prije prijenosa se
   kodira iznova na uređaju, pa EXIF (uključivo GPS lokaciju) ne odlazi na poslužitelj. GIF ide netaknut.
 

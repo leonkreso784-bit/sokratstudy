@@ -21,6 +21,7 @@ console.log('\n=== block-editor (U8a) ===\n');
 const ROOT = path.join(__dirname, '..', '..');
 const win = {};
 new Function('window', fs.readFileSync(path.join(ROOT, 'js', 'blocks-renderer.js'), 'utf8'))(win);
+new Function('window', fs.readFileSync(path.join(ROOT, 'js', 'slika-priprema.js'), 'utf8'))(win);
 new Function('window', fs.readFileSync(path.join(ROOT, 'js', 'block-editor-media.js'), 'utf8'))(win); // T1 rez: media PRIJE jezgre (window.__beMedia)
 new Function('window', fs.readFileSync(path.join(ROOT, 'js', 'block-editor.js'), 'utf8'))(win);
 const E = win.SokratBlockEditor;
@@ -301,10 +302,10 @@ test('validateImageFile: null/prazno → poruka; SVG i ostali tipovi odbijeni', 
   assert.ok(/Dopušteni formati/.test(E._validateImageFile({ type: 'image/svg+xml', size: 100 })), 'SVG odbijen (skripte)');
   assert.ok(/Dopušteni formati/.test(E._validateImageFile({ type: 'application/pdf', size: 100 })), 'PDF odbijen');
 });
-test('validateImageFile: >5 MB odbijen, ≤5 MB dopuštenog tipa OK (null)', function () {
-  assert.ok(/prevelika/.test(E._validateImageFile({ type: 'image/png', size: 6 * 1024 * 1024 })), 'oversize');
+test('validateImageFile: IZVORNA datoteka do 25 MB (5 MB se mjeri poslije pripreme)', function () {
+  assert.ok(/prevelika \(max 25 MB\)/.test(E._validateImageFile({ type: 'image/png', size: 25 * 1024 * 1024 + 1 })), 'oversize');
   assert.strictEqual(E._validateImageFile({ type: 'image/png', size: 1024 }), null, 'PNG 1KB OK');
-  assert.strictEqual(E._validateImageFile({ type: 'image/jpeg', size: 5 * 1024 * 1024 }), null, 'JPG točno 5MB OK');
+  assert.strictEqual(E._validateImageFile({ type: 'image/jpeg', size: 25 * 1024 * 1024 }), null, 'JPG točno 25 MB OK');
   assert.strictEqual(E._validateImageFile({ type: 'image/webp', size: 10 }), null, 'WEBP OK');
 });
 test('uploadImage: izvezen kao funkcija (async put; pravi upload = authed E2E vs staging)', function () {

@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — WIDGETI 7: slike gradiva bez metapodataka (BUG-062)
+
+Lokalno na `feat/izgled-widgeti`. Priprema slike izdvojena u `js/slika-priprema.js` (naslovnica + urednik), pa zatvara otvoreno
+iz WIDGETA 6. Testovi: `tests/urednik-slike.spec.js` (pravi `editor.html`, podmetnut Supabase), obrnuta provjera crvena.
+**Otvoreno:** slike prenesene prije popravka i dalje nose metapodatke (`node-images`, `lesson-images`, kopije u `post-images`).
+`tests/node-images.authed.spec.js` (isti `uploadImage` na STAGINGU) nije vrćen.
+
 ## 2026-12-24 — WIDGETI 6: privatnost slike materijala
 
 Lokalno na `feat/izgled-widgeti`. Mala slika (≤ 1600 px i ≤ 1 MB) prenosila se netaknuta, s EXIF GPS-om, a objavljena naslovnica je javna.

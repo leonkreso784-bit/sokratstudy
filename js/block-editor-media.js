@@ -72,19 +72,23 @@
     //      • OSOBNO GRADIVO (study-čvor) → `node-images`, PRIVATAN, vlasnički prefiks; u payload ide
     //        oznaka `node-img:<putanja>`, a potpisani URL se traži tek pri prikazu.
     const UPLOAD_BUCKET = 'lesson-images';
-    const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;              // 5 MB (= bucket file_size_limit)
-    const UPLOAD_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
-    function validateImageFile(file) {                     // sinkroni validator → null ako OK, inače ljudska poruka
+    //    Prije prijenosa slika prolazi `js/slika-priprema.js` (granice, vrste i BEZ metapodataka, BUG-062).
+    //    Dulja stranica: osobno 1600 px; katalog 2400 px (admin; sheme i skenovi s tekstom na retini pri
+    //    punoj širini lekcije). PNG ostaje PNG dok stane u granicu — tekst u snimkama zaslona ne smije u JPEG.
+    const STRANICA_OSOBNO = 1600, STRANICA_KATALOG = 2400;
+    function tooLarge() { return t('studio.block.upload.tooLarge', 'Slika je prevelika (max 5 MB).'); }
+    function validateImageFile(file) {                     // sinkroni validator IZVORNE datoteke → null ako OK
+      const S = window.SokratSlika;
       if (!file) return t('studio.block.upload.noFile', 'Nema datoteke.');
-      if (!UPLOAD_EXT[file.type]) return t('studio.block.upload.allowedFormats', 'Dopušteni formati: PNG, JPG, WEBP, GIF.');  // SVG odbijen (može nositi skripte)
-      if (file.size > UPLOAD_MAX_BYTES) return t('studio.block.upload.tooLarge', 'Slika je prevelika (max 5 MB).');
+      if (!S.VRSTE[file.type]) return t('studio.block.upload.allowedFormats', 'Dopušteni formati: PNG, JPG, WEBP, GIF.');  // SVG odbijen (može nositi skripte)
+      if (file.size > S.NAJVISE_IZVORNIH) return t('studio.block.upload.tooLargeSource', 'Datoteka je prevelika (max 25 MB).');
       return null;
     }
     function uploadImage(file) {                            // → Promise<string publicUrl>; baca Error s ljudskom porukom
       return new Promise(function (resolve, reject) {
         const verr = validateImageFile(file);
         if (verr) { reject(new Error(verr)); return; }
-        const ext = UPLOAD_EXT[file.type];
+        const S = window.SokratSlika;
         if (typeof SokratAuth === 'undefined' || !SokratAuth || typeof SokratAuth.getClient !== 'function') {
           reject(new Error(t('studio.block.upload.authNotReady', 'Prijava nije spremna — uloguj se pa pokušaj ponovno.'))); return;
         }
@@ -94,40 +98,45 @@
         }
 
         // F4 · osobno gradivo: privatan bucket, putanja pod vlasnikom, u payload OZNAKA (ne potpis).
+        // ⚠️ Odredište se čita SADA, prije pripreme: korisnik za to vrijeme smije otvoriti drugi materijal.
         const NI = window.SokratNodeImages;
         const nodeCtx = (window.SokratAdmin && SokratAdmin.studioBridge
           && typeof SokratAdmin.studioBridge.nodeCtx === 'function')
           ? SokratAdmin.studioBridge.nodeCtx() : null;
         const me = (typeof SokratAuth.getUser === 'function') ? SokratAuth.getUser() : null;
-        if (nodeCtx && NI && me && me.id) {
-          const npath = NI.newPath(me.id, nodeCtx.nodeId, ext);
-          client.storage.from(NI.BUCKET).upload(npath, file, { contentType: file.type, upsert: false })
-            .then(function (res) {
-              if (res && res.error) throw res.error;
-              return NI.sign(npath);                       // potpiši ODMAH → preview radi bez čekanja
-            })
-            .then(function (signed) {
-              if (!signed) throw new Error(t('studio.block.upload.displayFailed', 'Upload je uspio, ali slika se nije mogla prikazati.'));
-              resolve(NI.marker(npath));                   // u block.src ide `node-img:<putanja>`
-            })
-            .catch(function (err) {
-              reject(new Error((err && err.message) ? err.message : t('studio.block.upload.failed', 'Upload nije uspio.')));
-            });
-          return;
-        }
+        const osobno = !!(nodeCtx && NI && me && me.id);
+        const nodeId = osobno ? nodeCtx.nodeId : null;
 
-        const uuid = (typeof crypto !== 'undefined' && crypto.randomUUID)
-          ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(36).slice(2));
-        const path = uuid + '.' + ext;                     // ravan namespace + UUID = bez kolizije
-        client.storage.from(UPLOAD_BUCKET).upload(path, file, { contentType: file.type, upsert: false })
-          .then(function (res) {
-            if (res && res.error) throw res.error;
-            const pub = client.storage.from(UPLOAD_BUCKET).getPublicUrl(path);
-            const url = pub && pub.data && pub.data.publicUrl;
-            if (!url) throw new Error(t('studio.block.upload.urlMissing', 'Upload uspio, ali URL nije dobiven.'));
-            resolve(url);
+        S.pripremi(file, { stranica: osobno ? STRANICA_OSOBNO : STRANICA_KATALOG, cuvajPng: true, kvaliteta: 0.9 })
+          .then(function (blob) {
+            if (blob.size > S.NAJVISE_BAJTOVA) throw new Error(tooLarge());
+            const ext = S.VRSTE[blob.type];                  // ekstenzija prati STVARNU vrstu poslije pripreme
+            const opcije = { contentType: blob.type, upsert: false };
+            if (osobno) {
+              const npath = NI.newPath(me.id, nodeId, ext);
+              return client.storage.from(NI.BUCKET).upload(npath, blob, opcije)
+                .then(function (res) {
+                  if (res && res.error) throw res.error;
+                  return NI.sign(npath);                     // potpiši ODMAH → preview radi bez čekanja
+                })
+                .then(function (signed) {
+                  if (!signed) throw new Error(t('studio.block.upload.displayFailed', 'Upload je uspio, ali slika se nije mogla prikazati.'));
+                  resolve(NI.marker(npath));                 // u block.src ide `node-img:<putanja>`
+                });
+            }
+            const uuid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+              ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(36).slice(2));
+            const path = uuid + '.' + ext;                   // ravan namespace + UUID = bez kolizije
+            return client.storage.from(UPLOAD_BUCKET).upload(path, blob, opcije).then(function (res) {
+              if (res && res.error) throw res.error;
+              const pub = client.storage.from(UPLOAD_BUCKET).getPublicUrl(path);
+              const url = pub && pub.data && pub.data.publicUrl;
+              if (!url) throw new Error(t('studio.block.upload.urlMissing', 'Upload uspio, ali URL nije dobiven.'));
+              resolve(url);
+            });
           })
           .catch(function (err) {
+            if (err && err.poruka) { reject(new Error(t('studio.block.upload.unreadable', 'Datoteka se ne može pročitati kao slika.'))); return; }
             reject(new Error((err && err.message) ? err.message : t('studio.block.upload.failed', 'Upload nije uspio.')));
           });
       });

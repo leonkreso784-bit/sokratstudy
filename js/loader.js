@@ -100,7 +100,7 @@
         // tko svoj profil nikad ne otvori — a to je većina prijavljenih.
         sync: ['js/cloud-sync.js'],
         // WIDGETI 4: izbor slike materijala — tek na „⋯ › Slika", nikad uz samu policu.
-        naslovnica: ['js/node-images.js', 'js/naslovnica.js'],
+        naslovnica: ['js/node-images.js', 'js/slika-priprema.js', 'js/naslovnica.js'],
         // „Poveži AI" iz heroa naslovnice — samo prozor s uputama, bez cijelih „Mojih materijala".
         connect: ['js/connect-ai.js'],
         // ROKOVI / MOJ STUDIJ / MERLIN: `blocks-renderer.js` je ovdje samo zbog `SokratBlocks.safeUrl` (adrese

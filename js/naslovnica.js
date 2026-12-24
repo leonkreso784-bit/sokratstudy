@@ -2,9 +2,8 @@
 //
 // Prozor iz „⋯ › Slika" na polici. Stiže lijeno (paket `naslovnica`). Ugovor baze: `supabase/w2-naslovnica.sql`
 // — datoteka u PRIVATNOM `node-images` pod `<uid>/<čvor>/<ime>.<ext>`, a `nodes.cover_path` postavlja
-// ISKLJUČIVO RPC `postavi_naslovnicu`. Granica PRIJENOSA i vrste su iste kao kod slika gradiva
-// (`block-editor-media.js`; da se ne raziđu čuva `tests/unit/naslovnica.test.js`), a bucket ih nameće i sam.
-// Granica IZVORNE datoteke je veća jer se fotografija prije prijenosa smanjuje na uređaju (urednik to ne radi).
+// ISKLJUČIVO RPC `postavi_naslovnicu`. Granice, vrste i ponovno kodiranje (privatnost) su u `js/slika-priprema.js`,
+// zajedno s urednikom gradiva.
 //
 // ⚠️ Ime materijala ide ISKLJUČIVO kroz `textContent`. Pregled prije spremanja je `data:` adresa jer CSP
 //    ne dopušta `blob:`.
@@ -12,12 +11,8 @@
 (function () {
   'use strict';
 
-  var NAJVISE_BAJTOVA = 5 * 1024 * 1024;       // prijenos (= bucket file_size_limit)
-  var NAJVISE_IZVORNIH = 25 * 1024 * 1024;     // datoteka s uređaja; veća se ne čita
-  var NAJVECA_STRANICA = 1600;                 // px, dulja stranica poslije smanjivanja
-  var MALI_PNG = 1024 * 1024;                  // PNG do ove veličine (i ≤ 1600 px) ostaje PNG i kad je neproziran
-  var KVALITETA = 0.82;
-  var VRSTE = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+  var S = window.SokratSlika;                  // js/slika-priprema.js (paket ga stavlja prije nas)
+  var NAJVISE_BAJTOVA = S.NAJVISE_BAJTOVA, NAJVISE_IZVORNIH = S.NAJVISE_IZVORNIH, VRSTE = S.VRSTE;
 
   var t = function (k) { return typeof window.t === 'function' ? window.t('materials.cover.' + k) : k; };
   var el = function (tag, cls, tekst) {
@@ -49,94 +44,6 @@
     if (!blob || !Object.prototype.hasOwnProperty.call(VRSTE, blob.type)) return 'errType';
     if (blob.size > NAJVISE_BAJTOVA) return 'errSize';
     return null;
-  }
-
-  function mjere(w, h) {
-    var k = Math.min(1, NAJVECA_STRANICA / Math.max(w, h));
-    return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
-  }
-
-  function uDataUrl(blob) {
-    return new Promise(function (ok, ne) {
-      var citac = new FileReader();
-      citac.onload = function () { ok(String(citac.result)); };
-      citac.onerror = ne;
-      citac.readAsDataURL(blob);
-    });
-  }
-
-  /** `<img>` + `data:` (CSP ne dopušta `blob:`); preglednik EXIF orijentaciju primijeni sam. */
-  function dekodirajImg(file) {
-    return uDataUrl(file).then(function (url) {
-      var img = new Image();
-      img.src = url;
-      return img.decode().then(function () {
-        return { slika: img, w: img.naturalWidth, h: img.naturalHeight };
-      });
-    });
-  }
-
-  function dekodiraj(file) {
-    if (typeof createImageBitmap !== 'function') return dekodirajImg(file);
-    return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (b) {
-      return { slika: b, w: b.width, h: b.height };
-    }, function () { return dekodirajImg(file); });
-  }
-
-  function izPlatna(platno, vrsta) {
-    return new Promise(function (ok) { platno.toBlob(ok, vrsta, KVALITETA); });
-  }
-
-  /** GIF po SADRŽAJU: `file.type` dolazi iz nastavka, pa bi preimenovan JPEG inače prošao netaknut. */
-  function jeGif(file) {
-    return file.slice(0, 4).arrayBuffer().then(function (b) {
-      return String.fromCharCode.apply(null, new Uint8Array(b)) === 'GIF8';
-    });
-  }
-
-  function prozirna(x, w, h) {
-    var p = x.getImageData(0, 0, w, h).data;
-    for (var i = 3; i < p.length; i += 4) if (p[i] < 255) return true;
-    return false;
-  }
-
-  /**
-   * Priprema za prijenos. PRIVATNOST: objavljena naslovnica je javna, pa se svaka slika (bez povećavanja) crta
-   * na canvas i kodira iznova — EXIF s GPS lokacijom i ostali metapodaci nikad ne odu, ni kad je izlaz veći
-   * od izvora. PNG ostaje PNG ako je proziran ili malen i stane u granicu; ostalo ide na bijelu podlogu kao
-   * JPEG, ili WebP kad ga preglednik zna i manji je. Odbija se s ključem poruke.
-   * ⚠️ Jedina iznimka je GIF (canvas bi ubio animaciju): ide netaknut. Nema EXIF GPS u praksi; njegove
-   * aplikacijske (XMP) i komentarske blokove NE čistimo.
-   */
-  function smanji(file) {
-    var poznata = Object.prototype.hasOwnProperty.call(VRSTE, file.type);
-    var pad = function () { throw { poruka: poznata ? 'errRead' : 'errDecode' }; };
-    return jeGif(file).then(function (gif) {
-      if (gif && file.type === 'image/gif') return file;
-      return dekodiraj(file).then(function (d) {
-        if (!d.w || !d.h) throw new Error('prazna');
-        var m = mjere(d.w, d.h), cijela = m.w === d.w && m.h === d.h;
-        var platno = document.createElement('canvas');
-        platno.width = m.w;
-        platno.height = m.h;
-        var x = platno.getContext('2d');
-        x.drawImage(d.slika, 0, 0, m.w, m.h);
-        if (d.slika.close) d.slika.close();
-        var png = file.type === 'image/png' && ((cijela && file.size <= MALI_PNG) || prozirna(x, m.w, m.h));
-        return (png ? izPlatna(platno, 'image/png') : Promise.resolve(null)).then(function (izlazPng) {
-          if (izlazPng && izlazPng.size <= NAJVISE_BAJTOVA) return izlazPng;
-          x.globalCompositeOperation = 'destination-over';   // bijela podloga IZA slike: prozirnost bi u JPEG-u postala crna
-          x.fillStyle = 'white';
-          x.fillRect(0, 0, m.w, m.h);
-          return Promise.all([izPlatna(platno, 'image/jpeg'), izPlatna(platno, 'image/webp')]).then(function (r) {
-            var jpg = r[0], webp = r[1];    // bez WebP kodera `toBlob` vrati PNG
-            var izlaz = webp && webp.type === 'image/webp' && (!jpg || webp.size < jpg.size) ? webp : jpg;
-            if (!izlaz) throw new Error('koder');
-            return izlaz;
-          });
-        });
-      });
-    }).catch(pad);
   }
 
   function obrisi(put) {
@@ -294,10 +201,10 @@
       if (kljuc) { javi(t(kljuc), true); return; }
       zauzmi(true);
       javi(t('prepare'));
-      smanji(file).then(function (blob) {
+      S.pripremi(file).then(function (blob) {
         var k2 = provjeriPrijenos(blob);
         if (k2) throw { poruka: k2 };
-        return uDataUrl(blob).then(function (url) {
+        return S.uDataUrl(blob).then(function (url) {
           zauzmi(false);
           odabrana = blob;
           spremi.hidden = false;
@@ -343,6 +250,5 @@
     m.open();
   }
 
-  window.SokratNaslovnica = { otvori: otvori, _: { provjeri: provjeri, provjeriPrijenos: provjeriPrijenos, mjere: mjere,
-    NAJVISE_BAJTOVA: NAJVISE_BAJTOVA, NAJVISE_IZVORNIH: NAJVISE_IZVORNIH, VRSTE: VRSTE } };
+  window.SokratNaslovnica = { otvori: otvori, _: { provjeri: provjeri, provjeriPrijenos: provjeriPrijenos } };
 })();

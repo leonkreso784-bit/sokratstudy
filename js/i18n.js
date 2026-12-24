@@ -972,6 +972,8 @@
     'studio.block.upload.noFile': { en: 'No file selected.', hr: 'Nema datoteke.' },
     'studio.block.upload.allowedFormats': { en: 'Allowed formats: PNG, JPG, WEBP, GIF.', hr: 'Dopušteni formati: PNG, JPG, WEBP, GIF.' },
     'studio.block.upload.tooLarge': { en: 'Image is too large (max 5 MB).', hr: 'Slika je prevelika (max 5 MB).' },
+    'studio.block.upload.tooLargeSource': { en: 'File is too large (max 25 MB).', hr: 'Datoteka je prevelika (max 25 MB).' },
+    'studio.block.upload.unreadable': { en: 'The file cannot be read as an image.', hr: 'Datoteka se ne može pročitati kao slika.' },
     'studio.block.upload.authNotReady': { en: 'Sign-in is not ready. Please sign in and try again.', hr: 'Prijava nije spremna — uloguj se pa pokušaj ponovno.' },
     'studio.block.upload.authRequired': { en: 'Sign in to upload an image.', hr: 'Prijavi se za upload slike.' },
     'studio.block.upload.displayFailed': { en: 'The image uploaded, but could not be displayed.', hr: 'Upload je uspio, ali slika se nije mogla prikazati.' },
