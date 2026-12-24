@@ -18,7 +18,7 @@ testirano, što slijedi.
 - **Rupa nađena čitanjem:** potvrda uklanjanja obećava da će autor vidjeti obrazloženje, a uklonjene rasprave nije bilo ni na jednom popisu → `moje_rasprave()` (`0457308d`, STAGING) vraća autorove rasprave svih stanja s razlogom. Uklonjen komentar imao je istu rupu čim rasprava ili objava pod kojom stoji nije živa → `moji_uklonjeni_komentari()` (`90f37267`, STAGING): razlog i datumi, bez teksta komentara. **Obje su neizmjerene:** nisu u testu baze ni u inventaru brave, a sučelje dolazi s 4/3.
 - **Poznato:** `stanje` u retku je stanje prijavljenog teksta, ne onoga pod čim komentar stoji, pa „Otvori" kod komentara može voditi na povučenu stranicu.
 
-## 2026-12-24 — MREŽA M3: korisnost i polica (3/1 i 3/2 izmjereni, gumbi 3/3 u izradi)
+## 2026-12-24 — MREŽA M3: korisnost i polica (3/1–3/3 na grani, završna provjera 3/4 u tijeku)
 
 Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razlozi: zaglavlje `m3-korisnost.sql`. Brojke su iz izvještaja sesije M3.
 
@@ -35,7 +35,14 @@ Grana `feat/mreza-m3`, baza samo na STAGINGU, produkcija netaknuta. Model i razl
 - **Obrnute provjere:** 24 okrenute tvrdnje, sve pale. Šest mutacija SQL-a na STAGINGU u dva kruga (rang bez starenja, brojanje povučenih glasova, profil bez brave · izvor bez vlasnika, zabrana kopije preko `source_post_id`, nadimak bez vidljivosti): palo 10, odnosno 9. Drugi krug je prekinut zbog potrošene kvote, pa je jedan od 9 padova njegova posljedica. Funkcije su vraćene (md5 jednak datoteci), pa opet 286/286.
 - `mcp:brava` na `b728f9c0`: 104 provjere, palo 0. M3 nosi devet novih zabrana AI-tokena.
 - Sučelje: `tests/mreza*.spec.js` **340 prošlo, 0 palo, 0 preskočeno** (`25c8a121`, cijeli skup poslije spajanja sa šavom).
-- **Nije izmjereno:** phone-gate za `#/u/<nadimak>` i karticu vidljivosti · put kroz sučelje i pravu bazu (3/4).
+- **3/3 sučelje** (`66ea5999`, spojeno kao `e673eca2`). Korisnik može označiti objavu korisnom, spremiti ju na postojeću ili novu policu i otvoriti kopiju; na kopiji, na polici i u materijalu, piše „Iz zajednice · @nadimak" s poveznicom, a kad objava više nije živa samo „Iz zajednice". Autor vidi samo broj, gost broj i poziv na prijavu.
+  - Sve ide kroz `prosiri`, a klik osvježava samo svoj element, pa tekst koji korisnik piše drugdje na ekranu ostaje (test).
+  - Izmjereno na 4 profila uz podmetnutu bazu: 489 prošlo, 4 pala, 147 preskočeno po dizajnu. Sva 4 pada su isti test šava, čiji popis nije znao za novi element; dopunjen je i `mreza.spec` je 140/140. **Cijeli skup poslije toga nije ponovljen.**
+  - **Telefon:** `tests/mreza-telefon.spec.js` 36/36, nula nalaza (9 površina × 4 veličine), uključujući `#/u/<nadimak>` i karticu vidljivosti.
+  - Pet obrnutih provjera, svaka je oborila test. Preflight izlaz 0, prvi okvir 180,5 od 200 KiB, unit 79/79.
+- **Nije izmjereno:** put kroz sučelje i pravu bazu, za sve tri cigle (3/4).
+- **Ostavljeno za kasnije:** tko ima kopiju starije verzije vidi „Na tvojoj polici" i kroz sučelje ne može spremiti novu, iako baza to dopušta · vrlo dugo ime materijala reže se u gornjoj traci na 320 px (postojeće ponašanje) · oznake izvora nema na pločicama na stranici profila.
+- **Otvoreno, nađeno čitanjem:** polica i na kopiji nudi „Objavi u zajednicu", a baza to odbija s `objava_kopija`, za što sučelje nema poruku, pa korisnik dobije opću grešku.
 - **Poznato:** IT/DE nemaju nove ključeve, pa ondje ide engleski · `53400` i `P0002` izravno iz RPC-a su HTTP 500, kroz Edge 429 i 404 · padne li Edge između kopije slika i upisa, datoteke ostaju u spremačevu privatnom prefiksu · `mreza_slike_pripremi` (M2) napravi javnu kopiju slika i za materijal spremljen iz zajednice prije nego objava padne; ostaje tako jer M2 ne smije ovisiti o stupcu iz M3.
 
 ## 2026-12-24 — MREŽA: šav za usporedne faze (`SokratMreza.prosiri`)

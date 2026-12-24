@@ -90,9 +90,9 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   | cigla | što | stanje |
   |---|---|---|
   | 3/1 | baza + Edge `spremi-objavu` | gotovo na grani; na STAGINGU, test zelen |
-  | 3/2 | sučelje: poredak, pretraga, javni profil, vidljivost | gotovo na grani; phone-gate neizmjeren |
-  | 3/3 | sučelje: gumbi „Korisno" i „Spremi", oznaka izvora na polici | u izradi |
-  | 3/4 | recenzija, pozitivan put na STAGINGU, bump | ⏳ |
+  | 3/2 | sučelje: poredak, pretraga, javni profil, vidljivost | gotovo na grani |
+  | 3/3 | sučelje: gumbi „Korisno" i „Spremi", oznaka izvora na kopiji | gotovo na grani; **kroz pravu bazu neizmjereno** |
+  | 3/4 | recenzija, pozitivan put na STAGINGU, bump | u izradi |
 
 - **M4** (u izradi, grana `feat/mreza-m4`): rasprava vrste `pitanje` · `savjet` · `rok`, komentari uz raspravu i uz objavu u
   najviše 2 razine, prihvaćen odgovor, prikaz „Bez odgovora", prijava teksta. Model i odluke: zaglavlje `m4-rasprava.sql`.
