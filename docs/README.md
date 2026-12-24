@@ -167,7 +167,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | [EDITOR_F7_SPEC.md](./archive/EDITOR_F7_SPEC.md) | Kvadratić-model K1–K6 — ispunjen |
 | [EDITOR_FEEDBACK.md](./archive/EDITOR_FEEDBACK.md) | Leonovih 8 nalaza F1–F8 iz živog pregleda editora |
 | [FOUNDATION_PLAN.md](./archive/FOUNDATION_PLAN.md) | Platformski temelj F0–F6; F1–F4 isporučeni, F5/F6 nadglašeni |
-| [BACKEND_PRVI_PLAN.md](./archive/BACKEND_PRVI_PLAN.md) | Prvi plan backenda (`/api` površina, jednokratna migracija sadržaja) — nadiđen (ADR-011/016/021); izdvojen iz `architecture/BACKEND.md` 2026-12-24 |
+| [BACKEND_PRVI_PLAN.md](./archive/BACKEND_PRVI_PLAN.md) | Prvi plan backenda (Vercel Functions, `/api` površina, jednokratna migracija sadržaja) — nadiđen (ADR-011/016/021); izdvojen iz `architecture/BACKEND.md` 2026-12-24 |
 | [CRUD_PLAN.md](./archive/CRUD_PLAN.md) | Admin CRUD javnog kataloga — ispunjen kroz EDITOR_PLAN |
 | [TEAM.md](./archive/TEAM.md) | Model rada s content-suradnikom (ADR-023) — ⚰️ **suradnja otkazana 2026-09-04**; gradivo koje je proizvela ostaje na produkciji |
 | [RACUN.md](./archive/RACUN.md) | Blok RAČUN — **R1 (dijalog + upitnik + Google) isporučen 2026-09-02**; R2/R3 preseljeni u `RASPORED.md` F2 (danas u arhivi). Referenca za obrazloženje zašto je R1 izveden odjednom |

@@ -136,25 +136,12 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 **PRODUKCIJA, redom:** ① SQL (poslije `g5c-moderacija-nadimka.sql`) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za svaki novi
 predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ bez njega raspored **tiho ne čisti**) → ⑤ klijent.
 
-## Arhitektura
-```
-Frontend (statički, vanilla JS, fetch)
-   │  fetch('/api/...')
-   ▼
-Vercel Functions  (/api/*.js, Node, @supabase/supabase-js)   ← isti repo, isti deploy
-   ▼
-Supabase  (Postgres + Auth + Storage)
-```
-- Vercel automatski servira `api/*.js` kao funkcije — bez framework-a/builda.
-- Tajne (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, kasnije `ANTHROPIC_API_KEY`) u
-  Vercel Project Settings → Environment Variables (nikad u frontend).
+## Put do baze
 
-> Prvotni plan `/api` površine i jednokratne migracije sadržaja (nadiđen): [BACKEND_PRVI_PLAN.md](../archive/BACKEND_PRVI_PLAN.md).
+Klijent ide **izravno na Supabase** (anon ili korisnički JWT uz RLS, bez `/api`; ADR-011), a privilegirano rade **samo Supabase Edge
+Functions** (ADR-016); opis arhitekture je u [ARCHITECTURE.md](./ARCHITECTURE.md).
 
-## Ograničenja (bitno)
-- Funkcije kratkotrajne (Hobby ~10–60s) → CRUD OK; teška AI obrada se chunka ili ide
-  na zaseban worker (npr. Railway) tek u AI fazi.
-- Stateless, bez trajnog diska. Cijena: Vercel Hobby besplatno; Supabase free → Pro ~$25/mj na skali.
+> Prvotni plan (Vercel Functions, `/api`, jednokratna migracija sadržaja), nadiđen: [BACKEND_PRVI_PLAN.md](../archive/BACKEND_PRVI_PLAN.md).
 
 ## Shema baze (sažeto; detalji u ARCHITECTURE.md)
 `institutions → faculties → programs → subjects(year,semester) → lessons → categories
