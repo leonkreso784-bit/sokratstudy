@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🎨 WIDGETI 4 › slika materijala (grana `feat/izgled-widgeti`; `supabase/w2-naslovnica.sql` je samo na STAGINGU i mora na produkciju PRIJE klijenta)** —
+  „⋯ › Slika" na polici: fotografija s kamere ili iz galerije (PNG, JPG, WEBP, GIF do 5 MB), pločica je prikazuje umjesto boje; micanje vraća boju.
+  Objavljeni materijal nosi naslovnicu u popisu predmeta, na otvorenoj objavi, Početnoj i javnom profilu. Objava se uz `objava_slike` sama ponovi jednom.
+
 - **🎨 WIDGETI 2 › kartice, pilule, zajednica i polica (grana `feat/izgled-widgeti`)** — kartice s radijusom 28 px i mekom sjenom, gumbi pilule,
   segmentirani prekidači; zaglavlje zajednice stopljeno s podlogom, objave i komentari kao kartice s avatarom i značkom „Autor", javni profil s
   obojenim pločicama; materijali na polici i na profilu su pločice u boji materijala; landing bez karirane mreže.

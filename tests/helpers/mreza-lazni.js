@@ -24,7 +24,7 @@ async function pripremi(page, o = {}) {
   const st = { pozivi: [], errors: [], komentari: o.komentari || [], tema: tema(o.tema), o };
   page.on('pageerror', (e) => st.errors.push(e.message));
   const zadano = {
-    objava_citaj: () => ({ tijelo: { id: ID, predmet: st.sid, naslov: 'Naslov objave', opis: 'Opis', autor: 'ana', verzija: 1,
+    objava_citaj: () => ({ tijelo: { id: ID, predmet: st.sid, naslov: 'Naslov objave', opis: 'Opis', autor: 'ana', verzija: 1, naslovnica: null,
       objavljeno: '2026-12-01T10:00:00Z', izmijenjeno: '2026-12-01T10:00:00Z', moja: false, brojke: { kartica: 1 }, stanje: 'ziva',
       payload: { tema: { name: 'T', flashcards: [{ question: 'q', answer: 'a' }] } } } }),
     pocetna_popis: () => ({ tijelo: { prikaz: 'za_tebe', od: 0, ukupno: 0, stavke: [] } }),

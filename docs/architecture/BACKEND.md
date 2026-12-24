@@ -119,6 +119,8 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
   Javni `lesson-images` (katalog) ostaje kakav jest. **U payload ide stabilna oznaka `node-img:<putanja>`**, a **potpisani URL
   se traži tek pri prikazu** (`js/node-images.js`, razrješava POZIVATELJ) → `js/blocks-renderer.js` **nedirnut**, objava bez
   obrnute pretvorbe, potpis ne može isteći u bazi. Gate: **`npm run test:storage`**.
+- **§Naslovnica (`supabase/w2-naslovnica.sql`, `nodes.cover_path`):** datoteka u `node-images`, ista putanja; upis samo RPC-om
+  `postavi_naslovnicu`, polica čita potpisanim URL-om, prijenos `js/naslovnica.js`. Objava nosi kopiju u `post-images` (`naslovnica`).
 - **Frontend:** `js/my-materials.js` (`SokratMaterials`, stablo na profilu) · `SokratStudio.openNode()` · node-mod u
   `SokratAdmin.studioBridge` (`setNode`/`nodeCtx`). **Draft-stroj je generičan po ključu** → čvor koristi sintetički
   **`node:<uuid>` / `content`**, pa draft/opovi/autosave/blok-editor rade bez izmjene.

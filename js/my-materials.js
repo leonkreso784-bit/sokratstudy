@@ -94,7 +94,7 @@
       byId[r.id] = {
         id: r.id, parent_id: r.parent_id || null, kind: r.kind, name: r.name,
         position: (typeof r.position === 'number') ? r.position : 0,
-        icon: r.icon || null, color: r.color || null, children: []
+        icon: r.icon || null, color: r.color || null, cover_path: r.cover_path || null, children: []
       };
     });
     const roots = [];
@@ -246,7 +246,7 @@
       const res = await c
         .from('nodes')
         // `node_content(updated_at)` = vrijeme zadnje izmjene gradiva, za redoslijed zida (F2/5a).
-        .select('id,parent_id,kind,name,position,icon,color,created_at,deleted_at,node_content(updated_at)', { count: 'exact' })
+        .select('id,parent_id,kind,name,position,icon,color,cover_path,created_at,deleted_at,node_content(updated_at)', { count: 'exact' })
         .is('deleted_at', null)
         .order('id', { ascending: true })
         .range(from, from + STRANICA_BAZE - 1);
@@ -419,7 +419,9 @@
           menuItem('data-mm-new-in="folder"', 'fa-folder-plus', mt('materials.addFolderIn', 'New folder inside'))
         // F3 K2: study-čvor se otvara POSTOJEĆIM Studio editorom (isti renderer, isti draft-stroj).
         : menuItem('data-mm-learn', 'fa-graduation-cap', mt('materials.learn', 'Study')) +
-          menuItem('data-mm-open', 'fa-pen-to-square', mt('materials.open', 'Edit material'))) +
+          menuItem('data-mm-open', 'fa-pen-to-square', mt('materials.open', 'Edit material')) +
+          menuItem('data-mm-cover', 'fa-image', n.cover_path
+            ? mt('materials.cover.change', 'Change picture') : mt('materials.cover.add', 'Picture'))) +
       menuItem('data-mm-rename', 'fa-pen', mt('materials.rename', 'Rename')) +
       menuItem('data-mm-move', 'fa-folder-tree', mt('materials.move', 'Move to…')) +
       menuItem('data-mm-del', 'fa-trash', mt('materials.delete', 'Delete'), 'mm-menu-item--danger') +
@@ -500,6 +502,74 @@
     return '<ul class="mm-tree" role="tree">' + html.join('') + '</ul>';
   }
 
+  // ── WIDGETI 4: naslovnica na pločici ───────────────────────────────────
+  /**
+   * Fotografija ispod natpisa pločice. Potpisani URL ide ISTIM putem kao slike gradiva
+   * (`SokratNodeImages`); privatni bucket, pa se `cover_path` nikad ne pretvara u javnu adresu.
+   * Pločica ostaje u boji dok se slika ne učita; obrisana datoteka = tiho ostaje boja.
+   */
+  function ucrtajSlike(el) {
+    const NI = window.SokratNodeImages;
+    if (!NI) return;
+    const cekaju = [];
+    el.querySelectorAll('.mm-row--study[data-mm-id]').forEach(function (li) {
+      const id = li.getAttribute('data-mm-id');
+      const row = _rows.find(function (r) { return r.id === id; });
+      if (row && row.cover_path) cekaju.push({ li: li, path: row.cover_path });
+    });
+    if (!cekaju.length) return;
+    NI.prefetch(cekaju.map(function (c) { return { type: 'image', src: NI.marker(c.path) }; }))
+      .then(function () {
+        cekaju.forEach(function (c) {
+          if (!c.li.isConnected) return;
+          NI.sign(c.path).then(function (url) {
+            if (!url || !c.li.isConnected) return;
+            const img = document.createElement('img');
+            img.className = 'mm-foto';
+            img.alt = '';
+            img.decoding = 'async';
+            img.loading = 'lazy';
+            img.draggable = false;
+            img.addEventListener('load', function () { c.li.classList.add('mm-row--foto'); });
+            img.addEventListener('error', function () { c.li.classList.remove('mm-row--foto'); img.remove(); });
+            img.src = url;
+            c.li.insertBefore(img, c.li.firstChild);
+          });
+        });
+      });
+  }
+
+  /** „⋯ › Slika": kod za prijenos (`js/naslovnica.js`) stiže tek sada. */
+  function openCover(id) {
+    if (_busy) return;
+    const row = _rows.find(function (r) { return r.id === id; });
+    if (!row || row.kind !== 'study' || typeof SokratLoad === 'undefined') return;
+    SokratLoad.paket('naslovnica').then(function () {
+      window.SokratNaslovnica.otvori({
+        node: row.id,
+        ime: row.name,
+        boja: colorOf(row),
+        put: row.cover_path || null,
+        greska: humanError,
+        spremljeno: function (put) {
+          const r = _rows.find(function (x) { return x.id === id; });
+          if (!r) return;
+          r.cover_path = put;
+          _tree = buildTree(_rows);
+          draw();
+        },
+        zatvoreno: function () {
+          const host = root();
+          const b = host && host.querySelector('.mm-row[data-mm-id="' + id + '"] [data-mm-more]');
+          if (b) b.focus();
+        }
+      });
+    }).catch(function (e) {
+      console.warn('[loader]', e);
+      toast(mt('materials.errGeneric', 'Something went wrong. Please try again.'));
+    });
+  }
+
   /** Prekrij UI trenutnim stanjem (bez mrežnog poziva). */
   function draw() {
     const el = root();
@@ -513,6 +583,7 @@
     if (window.SokratConnectAi) window.SokratConnectAi.ugradi(el.querySelector('[data-cai-mount]'), { bezKonektora: 'sakrij', odakle: 'polica' });
     if (window.SokratObjave) window.SokratObjave.ukrasi(el);   // MREŽA 2/4: „Objavi u zajednicu" u „⋯"
     if (window.SokratMrezaIzvor) window.SokratMrezaIzvor.ukrasi(el);   // MREŽA M3: „Iz zajednice" na kopiji
+    ucrtajSlike(el);
     if (_edit) {
       const input = el.querySelector('[data-mm-input]');
       if (input) { input.focus(); input.select(); }
@@ -1170,6 +1241,13 @@
     if (open) {
       const row = open.closest('[data-mm-id]');
       if (row) openStudy(row.getAttribute('data-mm-id'));
+      return;
+    }
+
+    const cover = e.target.closest('[data-mm-cover]');
+    if (cover) {
+      const row = cover.closest('[data-mm-id]');
+      if (row) openCover(row.getAttribute('data-mm-id'));
       return;
     }
 

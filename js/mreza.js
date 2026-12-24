@@ -38,6 +38,24 @@
     return c && c.storage ? c.storage.from('post-images').getPublicUrl(m[1]).data.publicUrl : '';
   }
   /**
+   * WIDGETI 4: naslovnica objave (`naslovnica` = `<ključ>/<broj>.<ext>` u `post-images`) → `<img>` ili `null`.
+   * Isti pomoćnik i ista provjera oblika kao za `post-img:`; slika koja se ne učita nestaje bez traga.
+   */
+  function naslovnica(o) {
+    var url = o && typeof o.naslovnica === 'string' ? slikaUrl('post-img:' + o.naslovnica) : '';
+    if (url && window.SokratBlocks) url = window.SokratBlocks.safeUrl(url, { image: true });
+    if (!/^https?:\/\//i.test(url || '')) return null;
+    var img = el('img', 'mreza-naslovnica');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 640;
+    img.height = 360;
+    img.addEventListener('error', function () { img.remove(); });
+    img.src = url;
+    return img;
+  }
+  /**
    * Kopija snimke u kojoj su `quiz[].image` i `learn.image` adrese (ili prazno). Te dvije ne idu kroz
    * blok-renderer, koji sam razrješava blokove. Izvorni odgovor ostaje netaknut.
    * Video blok postaje redak teksta (Leon 24.12.): ovo je jedini ulaz snimke u modove, pa renderer
@@ -141,6 +159,8 @@
     var put = { predmet: predmet, objava: o.id };
     var a = redak(routeFor('zajednica', put), 'fa-file-lines', o.naslov, podnaslovi, function () { navigateTo('zajednica', put); });
     a.querySelector('.lesson-info').appendChild(korisnoRedak(o));
+    var img = naslovnica(o);
+    if (img) { a.classList.add('mreza-s-naslovnicom'); a.appendChild(img); }
     return a;
   }
 
@@ -451,6 +471,8 @@
       return;
     }
     var ima = nacini(o.payload);
+    var slika = naslovnica(o);
+    if (slika) main.appendChild(slika);
     var popis = el('div', 'mreza-popis');
     [['learn', 'nav.learn', 'fa-book-open'], ['flashcards', 'nav.flashcards', 'fa-clone'],
       ['quiz', 'nav.quiz', 'fa-circle-question'], ['fill', 'nav.fill', 'fa-pen']].forEach(function (m) {
@@ -652,7 +674,7 @@
     alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske },
     // zajednički dijelovi za `js/mreza-profil.js` (isti paket, učitava se poslije ove datoteke)
     ui: { el: el, gumb: gumb, avatar: avatar, poruka: poruka, natrag: natrag, glava: glava, ucitavanje: ucitavanje, rpc: rpc,
-      karticaObjave: karticaObjave, potpisOstalo: potpisOstalo, brojkeTekst: brojkeTekst, vrstaGreske: vrstaGreske,
+      karticaObjave: karticaObjave, naslovnica: naslovnica, potpisOstalo: potpisOstalo, brojkeTekst: brojkeTekst, vrstaGreske: vrstaGreske,
       porukaGreske: porukaGreske, NADIMAK: NADIMAK, UUID: UUID },
     fokus: { zapamti: zapamtiFokus, vrati: vratiFokus, cekaj: cekajFokus, otkazi: otkaziFokus },   // za module koji sami docrtavaju
     _: { pripremiSlike: pripremiSlike, brojkeTekst: brojkeTekst, nacini: nacini, vrstaGreske: vrstaGreske, UUID: UUID }

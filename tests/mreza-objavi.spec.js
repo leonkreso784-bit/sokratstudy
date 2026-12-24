@@ -186,6 +186,15 @@ test.describe('objava s police', () => {
       .toEqual({ p_node: NODE, p_subject: st.sid, p_opis: null, p_kljuc: KLJUC, p_slike: slike });
   });
 
+  test('`objava_slike` iz baze: priprema i objava ponove se JEDNOM', async ({ page }) => {
+    let puta = 0;
+    const pad = { status: 400, tijelo: { code: '22023', message: 'objava_slike: promijenjene' } };
+    const st = await pripremi(page, { rpc: () => (++puta === 1 ? pad : { tijelo: { id: POST, verzija: 1, nova: true } }) });
+    await objavi(page, st);
+    await expect.poll(() => imena(st)).toEqual(['pripremi', 'objavi_materijal', 'pripremi', 'objavi_materijal', 'pocisti']);
+    await expect(page).toHaveURL(new RegExp(POST + '$'));
+  });
+
   const RPC = [
     ['objava_nadimak', 'Prvo postavi nadimak'], ['objava_zabrana', 'privremeno onemogućeno'], ['objava_predmet', 'još nema zajednicu'],
     ['objava_uklonjena', 'uklonio je administrator'], ['objava_prazna', 'Materijal je prazan'], ['objava_prevelika', 'prevelik za objavu'],

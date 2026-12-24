@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-24 — WIDGETI 4: slika (naslovnica) materijala
+
+Lokalno na `feat/izgled-widgeti`. Novo: `js/naslovnica.js` (paket `naslovnica`, stiže tek na „⋯ › Slika"), `tests/naslovnica.spec.js`, `tests/unit/naslovnica.test.js`.
+
+- Stara datoteka briše se samo kad se gradivo materijala pročita i ne spominje je; u dvojbi ostaje (siroče u privatnom bucketu).
+- Izostavljeno: „samo boja" iz nacrta (klijent nema put za promjenu boje čvora) i slika na zidu profila.
+- Testovi idu nad lažnim Supabaseom i Storageom; pravi prijenos na STAGING nije isproban.
+- **Redoslijed deploya:** čitanje police traži stupac `nodes.cover_path`, pa bez SQL-a polica javlja grešku.
+
 ## 2026-12-24 — WIDGETI 2: kartice, pilule, zajednica i polica
 
 Lokalno na `feat/izgled-widgeti`. Samo izgled: DOM-id-evi, `data-*`, tekstovi i redoslijed fokusa ostaju.

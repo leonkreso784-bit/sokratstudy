@@ -226,6 +226,8 @@ Brana: `tests/routes.spec.js` (tvrdnje o ishodu za korisnika, ne o obliku rute).
 | `node-images` | **ne** (`public=false`) | vlasnik | **`<auth.uid()>/<node_id>/<uuid>.<ext>`** |
 | `post-images` | **da** | samo Edge (`service_role`) | `<kljuc>/<n>.<ext>` — kopije slika objave (`BACKEND.md` §MREŽA) |
 
+Naslovnica materijala: `BACKEND.md` §Naslovnica.
+
 Sva četiri policyja na `node-images` traže da je **prvi segment putanje === `auth.uid()`**.
 Nijedan ne spominje `is_admin()` i nijedan ne vrijedi za `anon`.
 

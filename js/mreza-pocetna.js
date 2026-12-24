@@ -91,6 +91,8 @@
     var h = el('h2', 'pocetna-stavka__naslov');
     h.appendChild(veza(null, put, o.naslov));
     c.appendChild(h);
+    var img = U.naslovnica(o);
+    if (img) c.appendChild(img);
     var k = o.kartica;
     if (k && k.pitanje) {
       var pr = el('div', 'pocetna-kartica');

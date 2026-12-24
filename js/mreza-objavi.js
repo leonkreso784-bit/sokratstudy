@@ -471,15 +471,24 @@
   }
 
   function posalji(nodeId, predmet, opis) {
-    return funkcija({ akcija: 'pripremi', node: nodeId }).catch(function (e) {
-      // Edge funkcija s `objava_limit` (429) broji PRIPREME SLIKA, ne objave.
-      throw kodGreske(e) === 'objava_limit' ? new Error('objava_limit_priprema') : e;
-    }).then(function (p) {
-      return rpc('objavi_materijal', {
-        p_node: nodeId, p_subject: predmet, p_opis: opis || null,
-        p_kljuc: (p && p.kljuc) || null, p_slike: (p && p.slike) || {}
-      }).finally(function () { ciscenje = pocisti(); });
-    });
+    var zvanaBaza = false;
+    function jednom() {
+      return funkcija({ akcija: 'pripremi', node: nodeId }).catch(function (e) {
+        // Edge funkcija s `objava_limit` (429) broji PRIPREME SLIKA, ne objave.
+        throw kodGreske(e) === 'objava_limit' ? new Error('objava_limit_priprema') : e;
+      }).then(function (p) {
+        zvanaBaza = true;
+        return rpc('objavi_materijal', {
+          p_node: nodeId, p_subject: predmet, p_opis: opis || null,
+          p_kljuc: (p && p.kljuc) || null, p_slike: (p && p.slike) || {}
+        });
+      });
+    }
+    // `objava_slike` = slike su se promijenile između pripreme i objave (i naslovnica) → još JEDNOM.
+    return jednom().catch(function (e) {
+      if (!zvanaBaza || kodGreske(e) !== 'objava_slike') throw e;
+      return jednom();
+    }).finally(function () { if (zvanaBaza) ciscenje = pocisti(); });
   }
 
   /** Postojeći tok nadimka: profil → „Uredi profil" → polje korisničkog imena. */
