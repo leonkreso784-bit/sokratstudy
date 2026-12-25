@@ -260,8 +260,9 @@
   //   'popis-glava' fn(main, pogled)       prije popisa, praznog stanja, greške i učitavanja
   //   'redak'       fn(a, objava, pogled)  složen redak popisa, još NIJE u dokumentu
   //   'objava'      fn(main, objava, pogled)  samo živa objava, iznad „Prijavi" i admin-radnji
+  //   'profil'      fn(main, profil, pogled)  javni profil, ispod glave; `pogled.bezObjava = true` skriva objave
   // ⚠️ `fn` ne smije SINKRONO zvati `osvjezi` (beskonačno crtanje); dohvaćeno se pamti, pa se tek onda zove.
-  var prosirenja = { 'popis-glava': [], redak: [], objava: [] };
+  var prosirenja = { 'popis-glava': [], redak: [], objava: [], profil: [] };
   function prosiri(mjesto, fn) {
     if (!Object.prototype.hasOwnProperty.call(prosirenja, mjesto)) throw new TypeError('prosiri: nepoznato mjesto ' + mjesto);
     if (typeof fn !== 'function') throw new TypeError('prosiri: fn nije funkcija');
@@ -704,6 +705,7 @@
     sadrzaj: sadrzaj,
     slikaUrl: slikaUrl,
     prosiri: prosiri,
+    pozovi: pozovi,   // samo za `js/mreza-profil.js` (mjesto 'profil')
     osvjezi: crtaj,
     naRacun: naRacun,
     rpc: rpc,

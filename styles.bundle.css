@@ -13385,6 +13385,97 @@ a.mreza-izvor {
 .mreza-obrazac textarea {
   border-radius: var(--radius-md);
 }
+.mreza-prati {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mreza-prati:empty {
+  display: none;
+}
+.mreza-prati .cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 20px;
+}
+.mreza-prati .cta-button[aria-pressed="true"]::before {
+  content: "\2713";
+}
+.mreza-prati__blok {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.mreza-prati__blokiran {
+  flex: 1 0 100%;
+  margin: 0;
+  text-align: center;
+  color: var(--color-ink-1);
+}
+.mreza-prati__greska {
+  flex: 1 0 100%;
+  text-align: center;
+}
+#profilePracenje[hidden] {
+  display: none;
+}
+.mreza-pratim {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mreza-pratim__red {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-line);
+}
+.mreza-pratim__tko {
+  flex: 1 1 9rem;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.mreza-pratim__tko .profile-meta {
+  margin: 0;
+}
+a.mreza-pratim__ime {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--color-brand-ink);
+  font-weight: 600;
+}
+.mreza-pratim__red .cta-button {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0 0 0 auto;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+.mreza-pratim__naslov {
+  margin: 16px 0 4px;
+  font-size: 1rem;
+  text-align: left;
+}
 .rokovi-page {
   display: none;
   min-height: calc(100dvh - var(--topbar-h));

@@ -445,6 +445,13 @@
     });
   });
 
+  // Blokiranje: popisi i niti dohvaćeni prije njega se bacaju (vlastiti nedovršen tekst ostaje).
+  document.addEventListener('sokrat:mreza-odnos', function (e) {
+    if (!e.detail || !e.detail.blok) return;
+    Object.keys(teme).forEach(function (k) { var T = teme[k]; T.gen++; T.podaci = null; T.zastarjelo = true; });
+    Object.keys(popisi).forEach(function (k) { var P = popisi[k]; P.gen++; P.stavke = []; P.zastarjelo = true; });
+  });
+
   M.prosiri('popis-glava', function (main, v) { kartice(main, v.predmet, 'materijali'); });
 
   /** Početna („Postavi pitanje"): popis predmeta otvara se s već raširenim obrascem za pitanje. */
