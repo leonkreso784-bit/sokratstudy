@@ -11,7 +11,7 @@
   var M = window.SokratMreza;
   if (!M) return;
   var U = M.ui, el = M.alati.el, gumb = M.alati.gumb;
-  var PRIKAZI = [['za_tebe', 'pocetna.forYou'], ['novo', 'pocetna.new'], ['pitanja', 'pocetna.questions']];
+  var PRIKAZI = [['za_tebe', 'pocetna.forYou'], ['novo', 'pocetna.new'], ['pitanja', 'pocetna.questions'], ['pratim', 'pocetna.following']];
   var VRSTE = { pitanje: 'mreza.rasprava.question', savjet: 'mreza.rasprava.tip', rok: 'mreza.rasprava.deadline' };
   var NAJVISE_CIPOVA = 10, NAJVISE_PREDMETA = 60, STRANICA = 20;
 
@@ -148,6 +148,7 @@
     w.setAttribute('role', 'group');
     w.setAttribute('aria-label', t('pocetna.viewLabel'));
     PRIKAZI.forEach(function (p) {
+      if (p[0] === 'pratim' && !M.alati.prijavljen()) return;   // tok „Pratim" je samo za prijavljene
       var b = dugme('pocetna-prekidac__gumb', t(p[1]), prikaz === p[0], 'prikaz:' + p[0], function () {
         if (prikaz !== p[0]) { prikaz = p[0]; ucitaj(true); }
       });
@@ -248,10 +249,25 @@
     return w;
   }
 
+  /** Prazan tok „Pratim": ne pratiš ništa (put do predmeta) ili pratiš, a nema novoga. */
+  function prazanPratim(main, v) {
+    if (v.pratim === undefined) {
+      v.pratim = null;
+      M.rpc('moje_pracenje').then(function (d) {
+        v.pratim = !!(d && ((d.predmeti || []).length || (d.osobe || []).length));
+      }, function () { v.pratim = true; }).then(function () { if (stanje === v) crtaj(); });
+    }
+    if (v.pratim === null) { main.appendChild(kostur()); return; }
+    main.appendChild(v.pratim ? U.poruka(t('pocetna.followQuiet'), '', [])
+      : U.poruka(t('pocetna.followNone'), t('pocetna.followHint'),
+        [gumb('primary pocetna-predmeti', t('pocetna.followGo'), function () { navigateTo('zajednica'); })]));
+  }
+
   function tok(main) {
     var v = stanje;
     if (v.greska && !v.stavke.length) { main.appendChild(U.porukaGreske(v.greska, function () { ucitaj(true); })); return; }
     if (v.ucitava && !v.stavke.length) { main.appendChild(kostur()); return; }
+    if (!v.stavke.length && prikaz === 'pratim' && !izbor) { prazanPratim(main, v); return; }
     if (!v.stavke.length) {
       var filtrirano = !!izbor || prikaz === 'pitanja';
       main.appendChild(U.poruka(t(filtrirano ? 'pocetna.emptyFilter' : 'pocetna.emptyTitle'),
@@ -348,6 +364,13 @@
     init();
   });
   document.addEventListener('sokrat:lang', function () { if (stanje) crtaj(); });
+  // Blokiranje: već učitan tok se baca; idući ulazak ga ionako čita iznova.
+  document.addEventListener('sokrat:mreza-odnos', function (e) {
+    if (!e.detail || !e.detail.blok || !stanje) return;
+    stanje = null;
+    var root = document.getElementById('pocetnaRoot');
+    if (root) root.textContent = '';
+  });
 
   window.initPocetna = init;
 })();

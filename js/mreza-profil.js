@@ -19,7 +19,10 @@
     var ui = Z();
     var el = ui.el;
     var p = v.profil;
+    var a = document.activeElement;
+    var fokus = a && root.contains(a) ? a.getAttribute('data-fokus') : null;
     root.textContent = '';
+    v.bezObjava = false;   // postavlja proširenje 'profil' (blokiran profil)
     var main = el('main', 'profile-content w-full max-w-[860px] mx-auto');
     var javan = !!p && !p.privatan;
     var glava = ui.glava(javan ? '@' + p.nadimak : t('mreza.profil.title'), javan && p.ime ? p.ime : null);
@@ -33,7 +36,8 @@
       main.appendChild(ui.ucitavanje());
     } else if (p.privatan) {
       main.appendChild(ui.poruka(t('mreza.profil.private'), '', [ui.natrag()]));
-    } else {
+      window.SokratMreza.pozovi('profil', main, p, v);
+    } else if ((window.SokratMreza.pozovi('profil', main, p, v), !v.bezObjava)) {
       if (p.opis) main.appendChild(el('p', 'mreza-tekst mreza-profil-opis', p.opis));
       main.appendChild(el('p', 'mreza-profil-zbroj', t('mreza.profil.totals')
         .replace('{n}', Number(p.ukupno) || 0).replace('{k}', Number(p.korisno) || 0)));
@@ -41,6 +45,8 @@
       crtajObjave(main, v);
     }
     root.appendChild(main);
+    var n = fokus && root.querySelector('[data-fokus="' + fokus + '"]');
+    if (n) n.focus({ preventScroll: true });
   }
 
   function vlasnik(p) {
@@ -57,7 +63,7 @@
   function crtajObjave(main, v) {
     var ui = Z();
     var el = ui.el;
-    if (!v.stavke.length) { main.appendChild(el('p', 'mreza-ucitavanje', t('mreza.profil.empty'))); return; }
+    if (!v.stavke.length) { main.appendChild(v.ucitava ? ui.ucitavanje() : el('p', 'mreza-ucitavanje', t('mreza.profil.empty'))); return; }
     var popis = el('div', 'mreza-popis mreza-plocice');
     v.stavke.forEach(function (o) {
       var sub = SokratCatalog.getSubject(o.predmet);
@@ -109,12 +115,23 @@
     });
   }
 
+  function noviPogled(nadimak, profil, odnos) {
+    var v = { nadimak: nadimak, profil: profil, odnos: odnos, stavke: [], od: 0, ima: false, ucitava: false, greska: null, crtaj: crtaj };
+    // Poslije blokiranja ili odblokiranja: isti profil, objave iznova; odgovor starog pogleda se odbacuje.
+    v.ponovi = function () {
+      if (pogled !== v) return;
+      pogled = noviPogled(nadimak, v.profil, v.odnos);
+      ucitaj(pogled);
+    };
+    return v;
+  }
+
   function initProfil(data) {
     if (typeof AppState !== 'undefined' && AppState.nav.page !== 'korisnik') return;
     var nadimak = String((data && data.nadimak) || '').toLowerCase();
     // `popstate` i `hashchange` za istu adresu → ne pitaj bazu dvaput dok prvi odgovor još stiže
     if (pogled && pogled.ucitava && pogled.nadimak === nadimak) { crtaj(); return; }
-    pogled = { nadimak: nadimak, profil: null, stavke: [], od: 0, ima: false, ucitava: false, greska: null };
+    pogled = noviPogled(nadimak, null, null);
     if (!Z().NADIMAK.test(nadimak)) { pogled.greska = 'nemaProfila'; crtaj(); return; }
     ucitaj(pogled);
   }

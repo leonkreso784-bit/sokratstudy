@@ -40,6 +40,13 @@ async function pripremi(page, o = {}) {
     prijavi_objavu: () => ({ tijelo: { ok: true, nova: true } }),
     rasprava_objavi: () => ({ tijelo: { ok: true, id: TEMA } }),
     moje_rasprave: () => ({ tijelo: [] }),
+    // M5 (praćenje i blokiranje)
+    moje_pracenje: () => ({ tijelo: { predmeti: [], osobe: [], blokirani: [] } }),
+    prati_predmet: (a) => ({ tijelo: { predmet: a.p_subject, pratim: a.p_prati } }),
+    prati_osobu: (a) => ({ tijelo: { nadimak: a.p_handle, pratim: a.p_prati } }),
+    blokiraj: (a) => ({ tijelo: { nadimak: a.p_handle, blokiran: a.p_blokiraj } }),
+    profil_odnos: (a) => ({ tijelo: { nadimak: a.p_handle, moj: false, pratim: false, blokiran: false, moze_pratiti: true } }),
+    profil_javni: (a) => ({ tijelo: { nadimak: a.p_handle, privatan: false, moj: false, vidljivost: 'public', ime: null, opis: null, ukupno: 0, korisno: 0, objave: [] } }),
     moji_uklonjeni_komentari: () => ({ tijelo: [] })
   };
   await page.route(PROJEKT + '/**', async (route) => {

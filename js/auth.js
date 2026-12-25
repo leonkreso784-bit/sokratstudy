@@ -133,6 +133,7 @@ const SokratAuth = (function () {
             client.auth.signInWithIdToken({ provider: 'google', token: _gIdToken, nonce: _gNonce || undefined })
                 .then(function (r) {
                     if (r.error) { openModal(); setStatus(authError(r.error), true); }
+                    else vratiGdjeJeBio();
                     // Uspjeh: SIGNED_IN event vodi dalje (upitnik/toast) — isti put kao dosad.
                 });
         }
@@ -766,6 +767,15 @@ const SokratAuth = (function () {
             prompt: 'select_account'
         });
         window.location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p.toString());
+    }
+
+    /** Gost je krenuo na prijavu s neke stranice (`sokrat-povratak`, MREŽA M5): Google gubi adresu, pa je vrati. */
+    function vratiGdjeJeBio() {
+        try {
+            const z = JSON.parse(sessionStorage.getItem('sokrat-povratak') || 'null');
+            sessionStorage.removeItem('sokrat-povratak');
+            if (z && Date.now() - z.t < 600000 && String(z.h).indexOf('#/') === 0) window.location.hash = z.h;
+        } catch (e) { /* privatni način */ }
     }
 
     async function handleOAuth(provider) {

@@ -523,7 +523,7 @@ test.describe('šav za proširenja', () => {
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page a.lesson-card > .prosirenje-redak')).toHaveCount(2);
     // kartice (M4) su prvo proširenje paketa; ispod njih alati poretka i pretrage (M3), pa popis
-    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'prosirenje-popis-glava', 'mreza-alati', 'mreza-popis']);
+    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'mreza-prati', 'prosirenje-popis-glava', 'mreza-alati', 'mreza-popis']);
     const glave = await pozivi(page, 'popis-glava');
     expect(glave[glave.length - 1]).toEqual({ m: 'popis-glava', main: 'MAIN', uDok: true, tip: 'popis', predmet: st.sid });
     expect(await pozivi(page, 'redak')).toEqual([1, 2].map((i) => ({ m: 'redak', a: 'A', uDok: false, id: stavka(i).id, tip: 'popis' })));
@@ -537,12 +537,12 @@ test.describe('šav za proširenja', () => {
     await prijavi(page);
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page .mreza-poruka h2')).toHaveText('Još nema objavljenih materijala');
-    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'prosirenje-popis-glava', 'mreza-alati', 'profile-card']);
+    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'mreza-prati', 'prosirenje-popis-glava', 'mreza-alati', 'profile-card']);
     puklo = true;
     await idi(page, '#/zajednica');
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page .mreza-poruka h2')).toContainText('Učitavanje nije uspjelo');
-    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'prosirenje-popis-glava', 'mreza-alati', 'profile-card']);
+    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'mreza-prati', 'prosirenje-popis-glava', 'mreza-alati', 'profile-card']);
   });
 
   test('objava: pravi id, iznad „Prijavi"; povučena objava ne zove proširenje', async ({ page }) => {
