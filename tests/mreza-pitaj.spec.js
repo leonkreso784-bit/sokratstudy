@@ -42,18 +42,21 @@ test('kartice: paket mreže stiže tek na dodir; obrazac nosi karticu i lekciju,
   await expect(forma(page).locator('[data-polje="vrsta"]')).toHaveValue('pitanje');
   await naslov(page).fill('Moj uređeni naslov');
   await natragULekciju(page, 'flashcards');
+  // Potrošen povratak: drugi put se isti zapis ne koristi.
+  expect(await page.evaluate(() => SokratPitaj.smijeNatrag({ subject: AppState.nav.subject, lesson: AppState.nav.lesson, section: 'flashcards' }))).toBe(false);
   await expect(page.locator('#cardProgress')).toContainText('3 / ');
   expect(await page.evaluate(() => AppState.cards.deck[AppState.cards.index].question)).toBe(pitanje);
   // Isti dodir ponovno: izmjena ostaje.
   await gumb(page, 'flashcards').click();
   await expect(naslov(page)).toHaveValue('Moj uređeni naslov');
-  // Druga kartica: nov početak.
+  // Druga kartica: ono što je korisnik mijenjao ostaje njegovo.
   await page.goBack();
   await expect(page).toHaveURL(new RegExp('/flashcards$'));
   await page.locator('#btnNext').click();
   const iduce = await page.evaluate(() => AppState.cards.deck[AppState.cards.index].question);
   await gumb(page, 'flashcards').click();
-  await expect(naslov(page)).toHaveValue(await cisto(page, iduce));
+  await expect(naslov(page)).toHaveValue('Moj uređeni naslov');
+  expect(iduce).not.toBe(pitanje);
   expect(args(st, 'rasprava_objavi')).toEqual([]);
   expect(st.errors).toEqual([]);
 });
@@ -133,8 +136,44 @@ test('kratak pojam dobiva uvod (baza traži barem 5 znakova); izmjena istog poč
   await tekst(page).fill('Ovo sam sam napisao');
   await page.evaluate(() => goBack());
   await gumb(page, 'flashcards').click();
-  // Nacrt potječe iz lekcije (isti pojam) → korisnikova izmjena ostaje.
   await expect(tekst(page)).toHaveValue('Ovo sam sam napisao');
+  await expect(naslov(page)).toHaveValue('');
+});
+
+test('netaknut početak druga kartica zamjenjuje; izmijenjen samo tekst ili vrsta ostaju', async ({ page }) => {
+  await lekcija(page, 'flashcards');
+  await gumb(page, 'flashcards').click();
+  const prvi = await naslov(page).inputValue();
+  const druga = async () => {
+    await page.evaluate(() => goBack());
+    await expect(page.locator('#flashcards')).toHaveClass(/active/);
+    await page.locator('#btnNext').click();
+    await gumb(page, 'flashcards').click();
+    await expect(forma(page)).toBeVisible();
+    return cisto(page, await page.evaluate(() => AppState.cards.deck[AppState.cards.index].question));
+  };
+  const q2 = await druga();
+  expect(q2).not.toBe(prvi);
+  await expect(naslov(page)).toHaveValue(q2);
+  await tekst(page).fill('Moj tekst');
+  await forma(page).locator('[data-polje="vrsta"]').selectOption('savjet');
+  await druga();
+  await expect(naslov(page)).toHaveValue(q2);
+  await expect(tekst(page)).toHaveValue('Moj tekst');
+  await expect(forma(page).locator('[data-polje="vrsta"]')).toHaveValue('savjet');
+});
+
+test('neuspjelo učitavanje druge lekcije: na ekranu je stara, gumb ne pita ni o čemu', async ({ page }) => {
+  const st = await lekcija(page, 'flashcards');
+  const B = SOKRAT_CATALOG.subjects.find((x) => x.id !== PREDMET.id && x.lessons.length);
+  await page.evaluate(() => { window.SokratContent.loadLesson = () => Promise.reject(new Error('mreza')); });
+  await idi(page, '#/subject/' + B.id + '/' + B.lessons[0].id + '/flashcards');
+  await page.waitForFunction((id) => AppState.nav.subject === id, B.id);
+  await expect(page.locator('#studyLoading')).toBeHidden();
+  await gumb(page, 'flashcards').click();
+  await page.waitForTimeout(700);
+  await expect(page).toHaveURL(new RegExp('#/subject/' + B.id + '/'));
+  expect(await page.evaluate(() => SokratLoad.imamo('mreza'))).toBe(false);
 });
 
 test('nacrt pisan rukom, bez lekcije, dodir ne gazi', async ({ page }) => {
@@ -149,16 +188,31 @@ test('nacrt pisan rukom, bez lekcije, dodir ne gazi', async ({ page }) => {
   await expect(naslov(page)).toHaveValue('Moje vlastito pitanje');
 });
 
-test('nema gumba u tuđoj snimci ni u osobnom materijalu', async ({ page }) => {
+test('nema gumba u tuđoj snimci (ni u Učenju)', async ({ page }) => {
   const st = await pripremi(page);
-  await idi(page, '#/subject/' + encodeURIComponent('objava:' + ID) + '/content/flashcards');
+  await idi(page, '#/subject/' + encodeURIComponent('objava:' + ID) + '/content/learn');
   await page.waitForFunction(() => window.SokratPitaj && AppState.cards.deck.length > 0);
-  await expect(page.locator('#flashcards')).toHaveClass(/active/);
+  await expect(page.locator('#learn')).toHaveClass(/active/);
+  await expect(page.locator('#learnContent .learn-card').first()).toBeVisible();
+  await expect(page.locator('#learnContent .pitaj-gumb')).toHaveCount(0);
   await expect(page.locator('.pitaj-gumb:visible')).toHaveCount(0);
   await idi(page, adresa('flashcards'));
   await expect(gumb(page, 'flashcards')).toBeVisible();   // i vraća se u katalogu
-  await page.evaluate(() => { subjectDataMap[AppState.nav.subject]._node = true; SokratPitaj.osvjezi(); });
-  await expect(page.locator('#flashcards .pitaj-gumb')).toBeHidden();
+  expect(st.errors).toEqual([]);
+});
+
+test('nema gumba u osobnom materijalu (ni u Učenju), ni poslije lekcije iz kataloga', async ({ page }) => {
+  const st = await lekcija(page, 'learn');
+  await expect(page.locator('#learnContent .pitaj-gumb').first()).toBeVisible();
+  await page.evaluate(() => SokratLoad.paket('materials').then(() => {
+    window.SokratMaterials.loadNodeContent = () => Promise.resolve({ tema: { name: 'Moja tema', flashcards: [{ question: 'P', answer: 'O' }] } });
+    subjectDataMap['node:x'] = { _node: true, _nodeId: 'x', name: 'Moje', lessons: [{ id: 'content', name: 'Moje' }] };
+    lessonCategoryMap['node:x'] = {};
+    navigateTo('study', { subject: 'node:x', lesson: 'content', section: 'learn' });
+  }));
+  await expect(page.locator('#learnContent .learn-card-title')).toContainText('Moja tema');
+  await expect(page.locator('#learnContent .pitaj-gumb')).toHaveCount(0);
+  await expect(page.locator('.pitaj-gumb:visible')).toHaveCount(0);
   expect(st.errors).toEqual([]);
 });
 
@@ -170,10 +224,41 @@ test('gost: dodir otvara prijavu, a poslije nje stoji isti obrazac s istim poče
   await gumb(page, 'flashcards').click();
   await expect(page).toHaveURL(RASPRAVA);
   await expect(page.locator('#authModal')).toBeVisible();
+  const zapis = await page.evaluate(() => JSON.parse(sessionStorage.getItem('sokrat-pitaj')));
+  expect(zapis).toMatchObject({ predmet: PREDMET.id, naslov: await cisto(page, q), ucitanje: await page.evaluate(() => performance.timeOrigin) });
+  expect(zapis.kljuc).toContain(PREDMET.id + '|' + LEKCIJA.id + '|flashcards|');
   await page.evaluate(() => SokratAuth.getClient().auth.signInWithPassword({ email: 'b@primjer.hr', password: 'lozinka123' }));
   await expect(naslov(page)).toHaveValue(await cisto(page, q));
   expect(await page.evaluate(() => sessionStorage.getItem('sokrat-pitaj'))).toBeNull();
   expect(args(st, 'rasprava_objavi')).toEqual([]);
+  expect(st.errors).toEqual([]);
+});
+
+test('gost: zatvoren prozor prijave briše zapis', async ({ page }) => {
+  await lekcija(page, 'flashcards', { gost: true });
+  await gumb(page, 'flashcards').click();
+  await expect(page.locator('#authModal')).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('sokrat-pitaj'))).not.toBeNull();
+  await page.locator('#authModal [data-auth-close]').click();
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('sokrat-pitaj'))).toBeNull();
+});
+
+test('poslije prijave: tko je u međuvremenu otišao drugamo, ne biva vraćen na obrazac', async ({ page }) => {
+  const st = await pripremi(page, { gost: true });
+  await page.route('https://mrezatest.supabase.co/auth/v1/token**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify({ access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, refresh_token: 'r', user: KORISNIK }) }));
+  let pusti = null;
+  await page.route('**/js/mreza-rasprava.js*', (r) => { pusti = () => r.continue(); });
+  await page.evaluate((id) => {
+    sessionStorage.setItem('sokrat-pitaj', JSON.stringify({ predmet: id, naslov: 'Što je ponuda?', tekst: 't', kljuc: 'k', kada: Date.now(), ucitanje: 1 }));
+  }, PREDMET.id);
+  await page.evaluate(() => SokratAuth.getClient().auth.signInWithPassword({ email: 'b@primjer.hr', password: 'lozinka123' }));
+  await expect.poll(() => !!pusti).toBe(true);
+  await page.evaluate(() => navigateTo('about'));
+  await pusti();
+  await page.evaluate(() => SokratLoad.paket('mreza'));
+  await page.waitForTimeout(400);
+  await expect(page).toHaveURL(/#\/about$/);
   expect(st.errors).toEqual([]);
 });
 

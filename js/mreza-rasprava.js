@@ -449,20 +449,22 @@
 
   /**
    * Početna („Postavi pitanje") i „Pitaj o ovome" iz lekcije: popis se otvara s već raširenim obrascem.
-   * `pocetak` {naslov, tekst, kljuc} upisuje se u polja, ali ne gazi ono što je korisnik sam pisao bez
-   * početka ni njegove izmjene ISTOG početka.
+   * `pocetak` {naslov, tekst} upisuje se u polja samo ako su naslov I tekst još točno ono što je ranije
+   * upisano odavde, ili su oba prazna. Sve ostalo je korisnikovo i ostaje, zajedno s vrstom.
    */
   function otvoriObrazac(predmet, pocetak) {
     var P = stanjePopisa(predmet);
     var O = P.o;
-    if (pocetak && !((O.naslov || O.tekst) && (!O.izLekcije || O.izLekcije === pocetak.kljuc))) {
-      O.naslov = pocetak.naslov;
-      O.tekst = pocetak.tekst;
-      O.izLekcije = pocetak.kljuc;
-    }
-    P.o.otvoren = true;
-    P.o.vrsta = 'pitanje';
+    var njegovo = !!(O.naslov || O.tekst)
+      && !(O.upisano && O.naslov === O.upisano.naslov && O.tekst === O.upisano.tekst);
+    O.otvoren = true;
     P.moje = false;
+    if (pocetak && njegovo) return;
+    O.vrsta = 'pitanje';
+    if (!pocetak) return;
+    O.naslov = pocetak.naslov;
+    O.tekst = pocetak.tekst;
+    O.upisano = { naslov: pocetak.naslov, tekst: pocetak.tekst };
   }
 
   window.SokratMrezaRasprava = { crtaj: crtaj, otvoriObrazac: otvoriObrazac };

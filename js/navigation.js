@@ -314,7 +314,9 @@ function initMaterialsEntries() {
                 if (z) sessionStorage.removeItem('sokrat-pitaj');
             } catch (e) { /* private */ }
             if (!z || z.ucitanje === performance.timeOrigin || Date.now() - z.kada > 10 * 60 * 1000) return;
+            const mjesto = brojNavigacija;
             SokratLoad.paket('mreza').then(function () {
+                if (brojNavigacija !== mjesto) return;   // dok je paket stizao, korisnik je otišao drugamo (BUG-064)
                 window.SokratMrezaRasprava.otvoriObrazac(z.predmet, z);
                 navigateTo('zajednica', { predmet: z.predmet, rasprava: true });
             }).catch(pakerPao);

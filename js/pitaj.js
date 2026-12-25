@@ -56,6 +56,8 @@
     return (typeof SokratCatalog !== 'undefined' && SokratCatalog.getSubject(id)) ? { id: id, meta: meta } : null;
   }
   function kljucLekcije() { return AppState.nav.subject + '|' + AppState.nav.lesson; }
+  /** Je li na ekranu baš ta lekcija. Poslije neuspjelog učitavanja `AppState` već kaže novu, a DOM drži staru. */
+  function naEkranu() { return ucitanaLekcija === kljucLekcije(); }
 
   var NACINI = {
     learn: ['nav.learn', function (gumb) {
@@ -95,13 +97,13 @@
   // ── dodir ───────────────────────────────────────────────────────────────────────────────────
   function pitaj(nacin, gumb) {
     var p = predmet();
-    if (!p) return;
+    if (!p || !naEkranu()) return;
     var z = pocetak(nacin, gumb, p);
     var lekcija = kljucLekcije();
     gumb.disabled = true;
     SokratLoad.paket('mreza').then(function () {
       // Paket je stigao kasno, a korisnik je već drugdje → ne otimaj mu ekran.
-      if (AppState.nav.page !== 'study' || kljucLekcije() !== lekcija) return;
+      if (AppState.nav.page !== 'study' || kljucLekcije() !== lekcija || !naEkranu()) return;
       povratak = { kljuc: lekcija, section: AppState.nav.section, y: window.scrollY };
       window.SokratMrezaRasprava.otvoriObrazac(p.id, z);
       navigateTo('zajednica', { predmet: p.id, rasprava: true });
@@ -111,17 +113,34 @@
         sessionStorage.setItem('sokrat-pitaj', JSON.stringify(Object.assign({ kada: Date.now(), ucitanje: performance.timeOrigin }, z)));
       } catch (e) { /* privatni način: ostaje prijava bez ponovnog učitavanja */ }
       SokratAuth.openModal();
+      // Tek POSLIJE openModal: na drugom jeziku on prozor gradi iznova.
+      var prozor = document.getElementById('authModal');
+      if (prozor) prozor.addEventListener('sokrat-modal:close', odustajanje, { once: true });
     }).catch(pakerPao).then(function () { gumb.disabled = false; });
   }
 
+  /** Prozor prijave zatvoren bez prijave = odustao je: početak pitanja ne smije iskočiti kasnije (ni drugom
+   *  korisniku). Uz poslan potvrdni mail prijava tek slijedi — isto pravilo kao u `js/connect-ai.js`. */
+  function odustajanje() {
+    var prozor = document.getElementById('authModal');
+    if (SokratAuth.getUser() || (prozor && prozor.getAttribute('data-ceka-mail'))) return;
+    try { sessionStorage.removeItem('sokrat-pitaj'); } catch (e) { /* privatni način */ }
+  }
+
   // ── povratak na isto mjesto (`js/ruter.js`) ─────────────────────────────────────────────────
-  /** Smije li se lekcija samo ponovno POKAZATI: ista je, nitko je nije u međuvremenu učitao iznova. */
+  /**
+   * Smije li se lekcija samo ponovno POKAZATI. `povratak` nastaje samo dok je ta lekcija na ekranu
+   * (`naEkranu` u `pitaj`), a svako uspjelo učitavanje ga briše (`osvjezi`). Sam `ucitanaLekcija` ovdje
+   * je već `null` — `navigateTo` ga prazni pri odlasku u zajednicu.
+   */
   function smijeNatrag(d) {
     return !!povratak && povratak.kljuc === d.subject + '|' + d.lesson && povratak.kljuc === kljucLekcije()
       && (d.section || 'home') === povratak.section && AppState.nav.section === povratak.section;
   }
   function vratiSkrol() {
     var y = povratak ? povratak.y : 0;
+    // Potrošeno: drugi događaj istog koraka (`hashchange`) zatječe učitanu lekciju i isti mod (`js/ruter.js`).
+    povratak = null;
     var skoci = function () { window.scrollTo({ top: y, behavior: 'instant' }); };
     skoci();
     requestAnimationFrame(skoci);
