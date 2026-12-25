@@ -19,10 +19,10 @@
 }
 
 .progress-card {
-    background: var(--color-surface-1);
+    background: var(--gradient-widget);
     padding: 1.25rem;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-e1);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-widget);
 }
 
 /* ⚠️ `.progress-card.main` više NEMA osnovno pravilo — cijelo je otišlo u markup
@@ -94,9 +94,10 @@
 }
 
 .category-bar {
-    background: var(--color-surface-1);
+    background: var(--gradient-widget);
+    box-shadow: var(--shadow-widget);
     padding: 0.875rem 1rem;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
 }
 
 /* ⚠️ IKONA KATEGORIJE JE ČIP, NE OBOJANI GLIF (C5a/4) — i to je jedina namjerna promjena
@@ -116,7 +117,9 @@
    naslijedila bi `--color-on-brand` — token izračunat za boju MARKE, koji na plohi iz podatka
    nitko nije mjerio. Ta ista pogreška je 2026-08-15 stajala `.subject-item-icon`.
    Bez boje (podatak nije čist `#rrggbb`) ploha je marka, pa je i tinta njezina. */
-.category-bar-icon {
+/* `i.`: Font Awesome stiže kasnije i svojim `.fas { display }` gazi golu klasu (glif u kutu čipa). */
+i.category-bar-icon {
+    box-shadow: var(--shadow-gloss);
     width: 34px;
     height: 34px;
     flex-shrink: 0;
@@ -129,8 +132,8 @@
     color: var(--color-on-brand);
 }
 
-.category-bar-icon[data-ink="light"] { color: var(--color-on-tint-light); }
-.category-bar-icon[data-ink="dark"]  { color: var(--color-on-tint-dark); }
+i.category-bar-icon[data-ink="light"] { color: var(--color-on-tint-light); }
+i.category-bar-icon[data-ink="dark"]  { color: var(--color-on-tint-dark); }
 
 /* ⚠️ OSTAJE u CSS-u zbog DOSEGA, ne zbog upita: `.category-bar-info span` pogađa
    DVA elementa — vanjski redak (naziv + postotak) i unutarnji `<span>NN%</span>`

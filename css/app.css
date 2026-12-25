@@ -130,6 +130,8 @@
 @import "./donja-traka.css";
 /* ŠKOLA › VJEŽBAJ: dječje područje bez računa (js/vjezbaj.js). */
 @import "./skola.css";
+/* WIDGETI 12: obojene sjajne pločice i ulaz ekrana; iza svih modula čije plohe boji. */
+@import "./sjaj.css";
 
 /* F1/7 ② · `?bez=…` prekidači za mjerenje na PRAVOM uređaju (zabrane s namjernim `!important`,
    inertne bez atributa `data-bez`). ZADNJI među našim modulima: mora pobijediti sve iznad. */

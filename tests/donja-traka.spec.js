@@ -81,6 +81,8 @@ test('skrivena na učenju, u školi, dok se tipka i na širokom ekranu', async (
 });
 
 test('320 / 393 / 430: mete ≥ 44 px, ništa je ne prekriva, sadržaj nije ispod nje, bez vodoravnog skrola', async ({ page }) => {
+  // Mjeri se MIRNO stanje: ulaz ekrana (`css/sjaj.css`) kratko drži kartice 34 px niže.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await spreman(page);
   for (const w of [320, 393, 430]) {
     await page.setViewportSize({ width: w, height: 800 });

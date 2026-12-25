@@ -49,6 +49,15 @@
     --color-nacin-fill-b: #00624c;
     --color-nacin-fill-s: #6ff0c0;
     --color-tile-shine: rgba(255, 255, 255, 0.4);
+    --gloss: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.05) 49%, rgb(255 255 255 / 0) 51%) border-box;
+    --gradient-gumb: var(--gloss), linear-gradient(170deg, var(--color-brand-500), var(--color-brand-600)) border-box;
+    --gradient-widget: linear-gradient(180deg, #ffffff, #ffffff 46%, #f6f7fc) border-box;
+    --shadow-gloss: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 -8px 12px -9px rgb(0 0 0 / 0.38);
+    --shadow-gumb: var(--shadow-gloss), 0 10px 18px -10px color-mix(in srgb, #5b4be6 85%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --shadow-gumb: var(--shadow-gloss), 0 10px 18px -10px color-mix(in srgb, var(--color-brand-500) 85%, transparent);
+    }
+    --shadow-widget: inset 0 2px 1px #ffffff, inset 0 -10px 14px -12px rgb(20 24 50 / 0.16), var(--shadow-e2);
     --color-on-tint-dark: #000000;
     --color-on-tint-light: #ffffff;
     --theme-swatch-academic-bg: #e9ecf3;
@@ -169,6 +178,8 @@
   --color-chip: rgba(255, 255, 255, 0.1);
   --color-seg-on: rgba(255, 255, 255, 0.18);
   --color-tile-shine: rgba(255, 255, 255, 0.28);
+  --gradient-widget: linear-gradient(180deg, #2c2f3b, #23252f 46%, #1d1f28) border-box;
+  --shadow-widget: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -10px 14px -12px rgb(0 0 0 / 0.7), var(--shadow-e2);
   --color-ok: #6bcb77;
   --color-ok-strong: #46b36a;
   --color-warn: #e2b53f;

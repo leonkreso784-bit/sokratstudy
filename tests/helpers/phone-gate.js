@@ -294,7 +294,8 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
             body: JSON.stringify({ objava: id, komentari: [{ id: 'k1', roditelj: null, stanje: 'ziva', autor: 'ana_anic', tekst: 'a'.repeat(200), objavljeno: stavka.objavljeno, moja: false },
                 { id: 'k2', roditelj: 'k1', stanje: 'ziva', autor: null, tekst: 'Odgovor', objavljeno: stavka.objavljeno, moja: false }] }) }));
         await page.evaluate(([s, i]) => navigateTo('zajednica', i ? { predmet: s, objava: i } : { predmet: s }), [sid, ime === 'zajednica' ? null : id]);
-        await page.waitForSelector('#zajednicaRoot a.lesson-card', { timeout: 30000 });
+        // Otvoren materijal od WIDGETA 11 nema retke nego pločice načina učenja.
+        await page.waitForSelector(ime === 'zajednica' ? '#zajednicaRoot a.lesson-card' : '#zajednicaRoot a.mat-plocica', { timeout: 30000 });
     } else if (ime === 'igra:ljestvica') {
         await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
         const sid = await page.evaluate(() => (SOKRAT_CATALOG.subjects[0] || {}).id);

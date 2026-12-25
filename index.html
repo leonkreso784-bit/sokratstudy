@@ -602,7 +602,8 @@
                  nije bio viđen; mjerač (`check:i18n`) je samo s pravom tvrdio da se ne da prevesti. -->
             <h1 class="browse-heading mb-1.5 text-xl font-bold leading-[1.25] text-balance" id="browseHeading"></h1>
             <p class="browse-intro mb-6 text-center text-base text-ink-1 empty:hidden" id="browseIntro"></p>
-            <div class="browse-grid grid min-w-0 grid-cols-1 gap-3.5 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-4" id="browseGrid">
+            <!-- Jedan stupac: rešetku kartica crta JS UNUTAR ovoga; s vlastitim stupcima stajala bi u prvoj ćeliji (257 px). -->
+            <div class="grid min-w-0 grid-cols-1 gap-6" id="browseGrid">
                 <!-- Cards rendered from catalog by renderBrowse() in js/browse.js -->
             </div>
         </main>
@@ -661,9 +662,9 @@
              a `max-width: 1200px` na ≥1536 nikad nije mogao vrijediti jer roditelj staje
              na 1000. Ovdje je ta ljestva JEDNA i mobile-first: 1 → md:2 → lg:3. -->
         <main class="lessons-content mx-auto w-full max-w-[800px] p-6 md:p-8 lg:max-w-[1000px]">
-            <h1 id="currentSubjectTitle" class="visually-hidden"></h1>
-            <div class="lessons-intro mb-8 text-center">
-                <p id="subjectDescription" class="text-ink-1"></p>
+            <div class="lessons-intro mb-6">
+                <h1 id="currentSubjectTitle"></h1>
+                <p id="subjectDescription"></p>
                 <!-- P1 (POLICA): kontrolu crta `js/offline-store.js` pri svakom
                      renderu lekcija. Prazna je u markupu jer stanje („skinuto?",
                      „koliko zauzima?") zna tek uređaj, ne poslužitelj. -->

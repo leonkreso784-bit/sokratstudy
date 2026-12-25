@@ -136,10 +136,11 @@
 .check-btn {
     width: 100%;
     padding: 1rem 1.5rem;
-    background: var(--color-brand-600);
+    background: var(--gloss), var(--color-brand-600);
+    box-shadow: var(--shadow-gumb);
     color: var(--color-on-brand);
     border: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-full);
     font-family: inherit;
     font-weight: 600;
     cursor: pointer;
@@ -186,12 +187,13 @@
 /* Ista promjena kao u `flashcards-section.css`: tinta je bila ploha koju nijedan gate
    ne mjeri, pa je na svijetloj temi „Savjet" pao ispod 4.5. Značenje nose obrub i tekst. */
 .control-btn.hint {
-    background: transparent;
+    background: var(--gradient-widget);
+    box-shadow: var(--shadow-widget);
     color: var(--color-warn);
-    border: 2px solid var(--color-warn);
+    border: 0;
 }
 
-.control-btn.hint:hover { background: var(--color-warn); color: var(--color-on-brand); }
+.control-btn.hint:hover { background: var(--color-surface-2); }
 
 /* ── LJESTVA PRAGOVA ────────────────────────────────────────────────────────────
    Preseljeno iz `css/responsive/01/02/06` (C5a/2), redoslijed nepromijenjen.

@@ -163,6 +163,18 @@
   --color-nacin-quiz-a: #d9510d;        --color-nacin-quiz-b: #b32d00;        --color-nacin-quiz-s: #ffc05a;
   --color-nacin-fill-a: #0b8f6a;        --color-nacin-fill-b: #00624c;        --color-nacin-fill-s: #6ff0c0;
   --color-tile-shine: rgba(255, 255, 255, 0.4);
+  /* SJAJ (Leon 25.12.: „isti glossy stil na ostale ekrane"). Recepti su tokeni da svaki ekran sjaji
+     jednako; primjenjuju se kroz `background`/`box-shadow` same komponente, bez dodatnih elemenata.
+       `gloss`  = lakirani odsjaj gornje polovice, ide IZNAD bilo koje ispune (`var(--gloss), <boja>`)
+       `gumb`   = ispuna marke · `widget` = mirna (bijela/tamna) kartica
+     `border-box`: bez njega se gradijent ispod prozirnog ruba PONOVI, pa pločica dobije tanku crtu krive boje.
+     Ispod teksta odsjaj smije biti najviše koliko mjeri `check:contrast` („sjaj na gumbu marke"). */
+  --gloss: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.05) 49%, rgb(255 255 255 / 0) 51%) border-box;
+  --gradient-gumb: var(--gloss), linear-gradient(170deg, var(--color-brand-500), var(--color-brand-600)) border-box;
+  --gradient-widget: linear-gradient(180deg, #ffffff, #ffffff 46%, #f6f7fc) border-box;
+  --shadow-gloss: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 -8px 12px -9px rgb(0 0 0 / 0.38);
+  --shadow-gumb: var(--shadow-gloss), 0 10px 18px -10px color-mix(in srgb, var(--color-brand-500) 85%, transparent);
+  --shadow-widget: inset 0 2px 1px #ffffff, inset 0 -10px 14px -12px rgb(20 24 50 / 0.16), var(--shadow-e2);
 
   /* TINTA NA PLOČICI PREDMETA — namjerno NEOVISNA O TEMI, i to je cijela poanta.
      Pločica predmeta nosi boju iz `data/catalog.js`, koja se s temom NE mijenja (predmet
@@ -392,6 +404,8 @@
   --color-chip: rgba(255, 255, 255, 0.1);
   --color-seg-on: rgba(255, 255, 255, 0.18);
   --color-tile-shine: rgba(255, 255, 255, 0.28);
+  --gradient-widget: linear-gradient(180deg, #2c2f3b, #23252f 46%, #1d1f28) border-box;
+  --shadow-widget: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -10px 14px -12px rgb(0 0 0 / 0.7), var(--shadow-e2);
   --color-ok: #6bcb77;         --color-ok-strong: #46b36a;
   --color-warn: #e2b53f;       --color-warn-ink: #efc762;
   --color-danger: #e2725f;     --color-danger-ink: #f2a193;

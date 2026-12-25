@@ -30,10 +30,10 @@
        (izlazni uvjet §2). Prijašnjih 600px bio je ad-hoc prag te je umro s
        površinom koja ga je koristila. */
     padding: 1.1rem;
-    background: var(--color-surface-1);
+    background: var(--gradient-widget);
     border: 1px solid var(--color-card-edge);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-e2);
+    box-shadow: var(--shadow-widget);
     cursor: pointer;
     transition: var(--transition);
     min-width: 0;
@@ -91,7 +91,8 @@
     color: var(--color-on-brand);
     font-size: 1.4rem;
     flex-shrink: 0;
-    background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-400));
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gloss);
 }
 
 /* ⚠️ Pločica NIJE uvijek marka. Fakultet/smjer/godina nose gradijent marke iznad, pa im
