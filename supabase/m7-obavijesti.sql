@@ -19,7 +19,8 @@
 --     Ista osoba se broji jednom (nova verzija ili druga polica ne diže broj).
 --   • OBAVIJEST NE ČUVA TEKST. Čita ga iz izvora, pa povučeno, uklonjeno i obrisano nestaje i odavde, bez čišćenja.
 --   • BROJ I POPIS ČITAJU ISTU FUNKCIJU (`_mreza_obavijesti`): zvono ne smije pokazivati broj kojeg na popisu nema.
---   • BLOKIRANI (M5): od njega ne nastaje obavijest, a postojeće se ne vide dok blokada traje.
+--   • BLOKIRANI (M5): od njega ne nastaje obavijest, a postojeće se ne vide dok blokada traje
+--     (osim `spremljeno`, koje ne zna tko je spremio).
 --   • JEDAN DOGAĐAJ = JEDNA OBAVIJEST po osobi: odgovor na moj komentar pod mojom objavom je samo `odgovor`.
 --     O vlastitim radnjama nema obavijesti. Poništeno pa ponovno isto prihvaćanje ne javlja drugi put.
 --   • VIDJENO se bilježi pri otvaranju popisa, do vremena NAJNOVIJE dostavljene (`do`): što stigne dok popis stoji, ostaje novo.
@@ -29,7 +30,8 @@
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
 --   • Tablica: RLS uključen BEZ politika, bez grantova. Identitet samo `auth.uid()`; nijedan odgovor ne nosi `user_id`.
 --   • AI-token (`client_id` u JWT-u) ne smije ništa: `_mreza_ai_zabrana()` je prvi redak SVAKOG RPC-a.
---   • Brisanje računa nosi obavijesti koje je dobio i one koje je izazvao (`on delete cascade`).
+--   • Brisanje računa nosi obavijesti koje je dobio i one koje nose njegovo ime (`on delete cascade`). `spremljeno`
+--     ostaje: to je samo broj, bez veze s osobom, i zato se ne smanjuje.
 -- =====================================================
 
 -- ── TABLICA ──────────────────────────────────────────────────────────────────────────────
@@ -113,7 +115,8 @@ as $$ begin
     return new;
   end if;
   insert into public.community_notifications as n (user_id, vrsta, post_id)
-  select p.author_id, 'spremljeno', p.id from public.community_posts p where p.id = new.post_id and p.author_id <> new.user_id
+  select p.author_id, 'spremljeno', p.id from public.community_posts p
+   where p.id = new.post_id and p.author_id <> new.user_id and not public._mreza_skriven(p.author_id, new.user_id)
   on conflict (post_id) where vrsta = 'spremljeno'
   do update set broj = n.broj + 1, vidjeno = false, created_at = now();
   return new;
