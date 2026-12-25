@@ -28,10 +28,14 @@ const natragULekciju = async (page, mod) => {
   await page.waitForTimeout(400);   // `hashchange` istog koraka i glatki skrol navigacije
 };
 
+// Špil je nasumičan, a pojam kraći od 5 znakova dobiva uvod („Pitanje o: …") — uvod ima svoj test.
+const stalnaPitanja = (page) => page.evaluate(() => AppState.cards.deck.forEach((c, i) => { c.question = 'Pojam iz lekcije ' + i; }));
+
 test('kartice: paket mreže stiže tek na dodir; obrazac nosi karticu i lekciju, ništa se ne objavi; Natrag na istu karticu', async ({ page }) => {
   const st = await lekcija(page, 'flashcards');
   await expect(gumb(page, 'flashcards')).toHaveText('Pitaj o ovome');
   expect(await page.evaluate(() => SokratLoad.imamo('mreza'))).toBe(false);
+  await stalnaPitanja(page);
   await page.locator('#btnNext').click();
   await page.locator('#btnNext').click();
   const pitanje = await page.evaluate(() => AppState.cards.deck[2].question);
@@ -142,8 +146,7 @@ test('kratak pojam dobiva uvod (baza traži barem 5 znakova); izmjena istog poč
 
 test('netaknut početak druga kartica zamjenjuje; izmijenjen samo tekst ili vrsta ostaju', async ({ page }) => {
   await lekcija(page, 'flashcards');
-  // špil je nasumičan, a pojam kraći od 5 znakova dobiva uvod: ovdje se mjeri zamjena, ne uvod
-  await page.evaluate(() => AppState.cards.deck.forEach((c, i) => { c.question = 'Pojam iz lekcije ' + i; }));
+  await stalnaPitanja(page);
   await gumb(page, 'flashcards').click();
   const prvi = await naslov(page).inputValue();
   const druga = async () => {
@@ -222,6 +225,7 @@ test('gost: dodir otvara prijavu, a poslije nje stoji isti obrazac s istim poče
   const st = await lekcija(page, 'flashcards', { gost: true });
   await page.route('https://mrezatest.supabase.co/auth/v1/token**', (r) => r.fulfill({ status: 200, contentType: 'application/json',
     body: JSON.stringify({ access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, refresh_token: 'r', user: KORISNIK }) }));
+  await stalnaPitanja(page);
   const q = await page.evaluate(() => AppState.cards.deck[0].question);
   await gumb(page, 'flashcards').click();
   await expect(page).toHaveURL(RASPRAVA);

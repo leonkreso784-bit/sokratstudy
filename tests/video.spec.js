@@ -44,8 +44,8 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
   // Kretanje (zadano `ulazi`): lik dohoda — faza u hodu postoji i nosi pozu `walk`.
   await expect(svp.locator('.svp-lik--ulazi .svp-faza--hod svg[data-pose="walk"]')).toHaveCount(1);
   await expect(svp.locator('.svp-p svg.svl-p--vaga')).toHaveCount(1);
-  const vis = await svp.evaluate((el) => el.getBoundingClientRect().height);
-  expect(vis, 'prizor ima visinu (nije spljošten u fleksu)').toBeGreaterThan(150);
+  // Sekcija pri otvaranju klizi ~400 ms, pa je player dotad ~19 px niži (`velicina` u video-player.js) — čekaj smireno stanje.
+  await expect.poll(() => svp.evaluate((el) => el.getBoundingClientRect().height), { message: 'prizor ima visinu (nije spljošten u fleksu)' }).toBeGreaterThan(150);
 
   // „Dalje" do pitanja (5. scena) — tamo se video NE smije sam pomaknuti dok nema odgovora.
   for (let i = 0; i < 3; i++) await dalje.click();
