@@ -14,7 +14,7 @@
 //   ② CSS (`scripts/hover-css.js`): svaki hover-selektor nosi prefiks `:where(:root:not([data-hover-paused]))`
 //      — i na pravilima koja VEĆ stoje pod hover-medijem; prolaz je idempotentan; selektor koji prefiks
 //      ne bi pogodio (`html:hover`, `:root …`, `&`) ruši build umjesto da tiho ostane ljepljiv.
-//   ③ ŠAV (`js/navigation.js`): `navigateTo` I `browseNaRazinu` zovu `pauzirajHover()`. Browse-prelazi
+//   ③ ŠAV (`js/navigation.js`, `js/browse.js`): `navigateTo` I `browseNaRazinu` zovu `pauzirajHover()`. Browse-prelazi
 //      (fakultet → smjer → godina) NE idu kroz `navigateTo`, a to je Leonov točan scenarij.
 //
 // Bundle čuva `npm run check:hover` (nula golih, nula nenaoružanih), ekran `hover-probe --profil=prelaz`.
@@ -26,6 +26,7 @@ const vm = require('vm');
 const KORIJEN = path.join(__dirname, '..', '..');
 const UTILS = fs.readFileSync(path.join(KORIJEN, 'js', 'utils.js'), 'utf8');
 const NAV = fs.readFileSync(path.join(KORIJEN, 'js', 'navigation.js'), 'utf8');
+const BROWSE = fs.readFileSync(path.join(KORIJEN, 'js', 'browse.js'), 'utf8');
 const { PREFIKS, zamotaj, gola } = require(path.join(KORIJEN, 'scripts', 'hover-css'));
 
 let pao = 0;
@@ -87,15 +88,15 @@ console.log('\n=== hover se naoruža tek prvim pomakom (F1/8 ②) ===\n');
     tvrdi(s.pauzirano() && s.slusaci.length === 1, 'sljedeći prelazak opet pauzira i opet veže jedan slušač');
 }
 
-// ── ③ ŠAV: tko zove pauzu u navigation.js ─────────────────────────────────────
+// ── ③ ŠAV: tko zove pauzu u navigation.js i browse.js ─────────────────────────────────────
 {
-    const bezKomentara = NAV.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    const tijelo = (ime) => {
+    const tijelo = (izvor, ime) => {
+        const bezKomentara = izvor.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
         const m = bezKomentara.match(new RegExp('\\nfunction ' + ime + '\\([^)]*\\) \\{([\\s\\S]*?)\\n\\}'));
         return m ? m[1] : null;
     };
-    const nav = tijelo('navigateTo');
-    const razina = tijelo('browseNaRazinu');
+    const nav = tijelo(NAV, 'navigateTo');
+    const razina = tijelo(BROWSE, 'browseNaRazinu');
     tvrdi(nav !== null && nav.includes('pauzirajHover()'), '`navigateTo` zove `pauzirajHover()` (stranica se mijenja pod mišem)');
     tvrdi(razina !== null && razina.includes('pauzirajHover()'), '`browseNaRazinu` zove `pauzirajHover()` (kartice nove razine dolaze na mjesto starih, NE kroz navigateTo)');
     tvrdi(razina !== null && razina.indexOf('pauzirajHover()') < razina.indexOf('renderBrowse()'), 'u `browseNaRazinu` pauza dolazi PRIJE crtanja nove razine');
