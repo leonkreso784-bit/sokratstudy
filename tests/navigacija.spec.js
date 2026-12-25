@@ -21,6 +21,9 @@ const idevi = (page) => page.$$eval(KARTICE, (e) => e.map((x) => x.dataset.landi
 
 async function otvoriLekciju(page, predmet) {
   await page.evaluate((s) => window.navigateTo('study', { subject: s, lesson: SokratCatalog.getSubject(s).lessons[0].id }), predmet);
+  // ⚠️ `#home.active` NIJE dokaz: klasa stoji već u markupu. Dodir prije kraja učitavanja poništi završni
+  // `switchSection('home')` iz `initStudyPage`, pa bi test pod opterećenjem padao iz utrke.
+  await page.waitForFunction(() => ucitanaLekcija !== null, null, { timeout: 20000 });
 }
 
 test('tražilica kataloga: sužava na pogotke, broji ih, prazan ishod to i kaže', async ({ page }) => {
@@ -73,7 +76,7 @@ test('„About us" u podnožju (data-action) otvara stranicu i upisuje adresu', 
 test('dodir donjeg taba u lekciji: panel, oznaka u obje trake i adresa', async ({ page }) => {
   await naslovnica(page);
   await otvoriLekciju(page, 'geography');
-  await expect(page.locator('#home')).toHaveClass(/active/, { timeout: 20000 });
+  await expect(page.locator('#home')).toHaveClass(/active/);
 
   const tab = (s) => page.locator('.study-mobile-nav .mobile-nav-btn[data-section="' + s + '"]');
   for (const mod of ['learn', 'quiz']) {
@@ -90,7 +93,7 @@ test('dodir donjeg taba u lekciji: panel, oznaka u obje trake i adresa', async (
 test('paket koji ne stigne: poruka korisniku, a sljedeći pokušaj uspije', async ({ page }) => {
   await naslovnica(page);
   await otvoriLekciju(page, 'geography');
-  await expect(page.locator('#home')).toHaveClass(/active/, { timeout: 20000 });
+  await expect(page.locator('#home')).toHaveClass(/active/);
 
   const poruka = page.locator('sokrat-toast', { hasText: 'Could not load this subject' });
   await page.route('**/js/blind-map.js*', (r) => r.abort());
