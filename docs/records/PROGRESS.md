@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — MREŽA 7: obavijesti
+
+- **Tester je našao** da spremanje od blokirane osobe stvara obavijest; **recenzija** da `set search_path` na pomoćnoj SQL funkciji
+  onemogući ugradnju u upit, pa `limit` ne štedi ništa (50 000 redova, 160 ms). Oboje popravljeno na STAGINGU, 244/244.
+- **Recenzija sučelja:** test je pisao snimke na putanju ovog računala (pao bi u CI-ju), „Prikaži još" je gubio fokus tipkovnice, a dvije
+  tvrdnje bile su zelene i uz pokvaren kod. Hladan dolazak se mora bilježiti od prvog kadra, konačno stanje ne otkriva bljesak.
+- **Nije provjereno:** stvarni iPhone, stvarno starenje od 90 dana, istodobno brisanje računa (`BACKLOG.md`).
+
 ## 2026-12-25 — MREŽA 5 (praćenje i blokiranje) i „Pitaj o ovome"
 
 - **Recenzija je našla da se blokada može otkriti:** nestalo praćenje i gumb „Prati" kojeg nema na javnom profilu odali bi je. Sada

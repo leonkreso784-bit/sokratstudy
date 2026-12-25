@@ -130,7 +130,7 @@
       var w = el('div', 'mreza-gumbi');
       var b = gumb('secondary obav-jos', t(v.ucitava ? 'mreza.loading' : 'obav.more'), function () { ucitaj(v); });
       b.setAttribute('data-fokus', 'obav:jos');
-      b.disabled = v.ucitava;
+      if (v.ucitava) b.setAttribute('aria-disabled', 'true');   // ne `disabled`: onemogućen gumb gubi fokus
       w.appendChild(b);
       main.appendChild(w);
     }
@@ -156,20 +156,27 @@
   }
 
   // ── čitanje ─────────────────────────────────────────────────────────────────────────────────
-  /** Prva stranica je na ekranu i ima novih → baza ih bilježi viđenima; retci „novo" zadržavaju do odlaska. */
+  /** Prva stranica je na ekranu i ima novih → baza ih bilježi viđenima; retci „novo" zadržavaju do odlaska.
+   *  Bez novih: zvono možda još drži broj povučenog ili viđenog na drugom uređaju, pa se pita odmah. */
   function vidjeno(v) {
     var u = korisnik();
-    if (!u || !naStranici() || typeof v.do_ !== 'string' || !v.stavke.some(function (o) { return o.novo; })) return;
+    if (!u || !naStranici()) return;
+    if (typeof v.do_ !== 'string' || !v.stavke.some(function (o) { return o.novo; })) {
+      SokratLoad.paket('obavijesti').then(function () { window.SokratObavijesti.uskladi(); }).catch(function () { /* tiho */ });
+      return;
+    }
     M.rpc('obavijesti_vidjene', { p_do: v.do_ }).then(function (d) {
       return SokratLoad.paket('obavijesti').then(function () { if (d) window.SokratObavijesti.postavi(d.novih, u.id); });
     }).catch(function () { /* tiho: ostaju neviđene do idućeg otvaranja */ });
   }
 
   function ucitaj(v) {
+    if (v.ucitava) return;
+    var root = document.getElementById('obavijestiRoot'), od = v.od, prije = v.stavke.length;
+    var tipkovnica = !!root && root.contains(document.activeElement);   // krenulo s gumba koji će nestati
     v.ucitava = true;
     v.greska = null;
     crtaj();
-    var od = v.od;
     M.rpc('obavijesti_popis', { p_offset: od }).then(function (d) {
       if (stanje !== v) return;
       var novi = d && Array.isArray(d.stavke) ? d.stavke : [];
@@ -186,7 +193,13 @@
     }).then(function () {
       v.ucitava = false;
       if (stanje !== v) return;
+      var jos = document.activeElement;
+      tipkovnica = tipkovnica && (jos === document.body || root.contains(jos));   // u međuvremenu nije otišao drugamo
       crtaj();
+      if (tipkovnica) {
+        var cilj = v.greska ? root.querySelector('.mreza-poruka button') : root.querySelectorAll('.obav-red')[prije];
+        if (cilj) cilj.focus({ preventScroll: true });
+      }
       if (od === 0 && !v.greska) vidjeno(v);
     });
   }

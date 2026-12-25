@@ -253,9 +253,51 @@ test('stanja: kostur, greška s ponovnim pokušajem, prazno', async ({ page }) =
 });
 
 test('hladan dolazak na adresu: prijavljeni ne vidi poziv na prijavu', async ({ page }) => {
+  // bilježi se od prvog kadra: i trenutni bljesak poziva je pad, a konačno stanje ga ne bi pokazalo
+  await page.addInitScript(() => {
+    window.__poziv = 0;
+    new MutationObserver(() => { if (document.querySelector('.obav-prijava')) window.__poziv++; }).observe(document, { childList: true, subtree: true });
+  });
   const st = await pripremi(page, { hladno: () => '#/obavijesti', rpc: { obavijesti_popis: popisRpc(() => ({ stavke: [stavka(1)] })) } });
   await expect(page.locator(RETCI)).toHaveCount(1);
-  await expect(page.locator(O + ' .obav-prijava')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__poziv)).toBe(0);
+  expect(st.errors).toEqual([]);
+});
+
+test('hladan dolazak gosta pa prva prijava na istoj stranici: popis stiže bez osvježavanja', async ({ page }) => {
+  const st = await pripremi(page, { gost: true, hladno: () => '#/obavijesti', rpc: { obavijesti_popis: popisRpc(() => ({ stavke: [stavka(1)] })) } });
+  await expect(page.locator(O + ' .obav-prijava')).toBeVisible();
+  await page.route('**/auth/v1/token**', (route) => route.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify({ access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, refresh_token: 'r', user: KORISNIK }) }));
+  await page.evaluate(() => SokratAuth.getClient().auth.signInWithPassword({ email: 'b@primjer.hr', password: 'x' }));
+  await expect(page.locator(RETCI)).toHaveCount(1);
+  expect(st.errors).toEqual([]);
+});
+
+test('tipkovnica: fokus poslije „Prikaži još" ide na prvi novi redak, a poslije greške na ponovni pokušaj', async ({ page }) => {
+  let puklo = true;
+  const st = await pripremi(page, { rpc: { obavijesti_popis: (a, s) => {
+    if (a.p_offset === 0) return popisRpc(() => ({ stavke: Array.from({ length: 20 }, (_, i) => stavka(i + 1)), ima: true }))(a, s);
+    if (puklo) { puklo = false; return { status: 500, tijelo: { message: 'puklo' } }; }
+    return popisRpc(() => ({ stavke: [stavka(21), stavka(22)] }))(a, s);
+  } } });
+  await idi(page, '#/obavijesti');
+  await page.locator(O + ' .obav-jos').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator(O + ' .mreza-poruka .cta-button.primary')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator(RETCI)).toHaveCount(22);
+  await expect(page.locator(RETCI).nth(20)).toBeFocused();
+  expect(st.errors).toEqual([]);
+});
+
+test('zvono ne drži broj kojeg na popisu nema (povučeno ili viđeno drugdje)', async ({ page }) => {
+  let novih = 1;
+  const st = await pripremi(page, { rpc: { obavijesti_broj: () => ({ tijelo: { novih } }) } });
+  await expect(page.locator(BROJ)).toHaveText('1');
+  novih = 0;
+  await idi(page, '#/obavijesti');
+  await expect(page.locator(BROJ)).toBeHidden();
   expect(st.errors).toEqual([]);
 });
 
@@ -297,9 +339,10 @@ test('blokiranje: popis se baca i čita iznova, brojka se pita odmah', async ({ 
   await expect(page.locator(RETCI)).toHaveCount(1);
   await expect(page.locator(BROJ)).toHaveText('2');
   const javi = (blok) => page.evaluate((b) => document.dispatchEvent(new CustomEvent('sokrat:mreza-odnos', { detail: { blok: b } })), blok);
+  await expect.poll(() => pozivi(st, 'obavijesti_broj')).toBe(2);   // prijava + popis bez novih uz zvono s brojem
   await javi(false);
   await page.waitForTimeout(200);
-  expect([pozivi(st, 'obavijesti_broj'), pozivi(st, 'obavijesti_popis')]).toEqual([1, 1]);
+  expect([pozivi(st, 'obavijesti_broj'), pozivi(st, 'obavijesti_popis')]).toEqual([2, 1]);
   blokiran = true;
   await javi(true);
   await expect(page.locator(RETCI)).toHaveCount(0);
@@ -391,7 +434,7 @@ async function stane(page, sirina) {
 }
 
 for (const tema of ['light', 'dark']) {
-  test('320 px i 390×844 (' + tema + '): stane, mete 44 px; snimke', async ({ page }) => {
+  test('320 px i 390×844 (' + tema + '): stane, mete 44 px; snimke', async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: tema });
     let prazno = false;
     const st = await pripremi(page, { rpc: {
@@ -416,20 +459,20 @@ for (const tema of ['light', 'dark']) {
     await page.evaluate(() => { document.getElementById('authNavLabel').textContent = 'maximilijan_horvat_20'; });
     await stane(page, 768);
     await page.setViewportSize({ width: 390, height: 844 });
-    const dir = '/private/tmp/claude-501/s/969227810300/scratchpad/snimke/m7-' + tema;
+    const snimka = (ime) => page.screenshot({ path: testInfo.outputPath('m7-' + tema + '-' + ime + '.png') });
     await page.addStyleTag({ content: '#toast { display: none !important; }' });
     await idi(page, '#/pocetna');
     await page.evaluate((u) => SokratObavijesti.postavi(3, u), uid);
     await expect(page.locator(BROJ)).toHaveText('3');
-    await page.screenshot({ path: dir + '-zvono.png' });
+    await snimka('zvono');
     await idi(page, '#/obavijesti');
     await expect(page.locator(RETCI)).toHaveCount(4);
-    await page.screenshot({ path: dir + '-popis.png' });
+    await snimka('popis');
     prazno = true;
     await idi(page, '#/about');
     await idi(page, '#/obavijesti');
     await expect(page.locator(O + ' .mreza-poruka h2')).toBeVisible();
-    await page.screenshot({ path: dir + '-prazno.png' });
+    await snimka('prazno');
     expect(st.errors).toEqual([]);
   });
 }

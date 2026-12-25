@@ -67,7 +67,10 @@
   document.addEventListener('sokrat:mreza-odnos', function (e) { if (e.detail && e.detail.blok) provjeri(true); });
   document.addEventListener('sokrat:lang', nacrtaj);
 
-  window.SokratObavijesti = { provjeri: provjeri, postavi: postavi };
+  /** Popis nema novih, a zvono ima broj → pitaj odmah. */
+  function uskladi() { if (novih) provjeri(true); }
+
+  window.SokratObavijesti = { provjeri: provjeri, postavi: postavi, uskladi: uskladi };
 
   if (typeof SokratAuth !== 'undefined') {
     SokratAuth.onChange(naKorisnika);
