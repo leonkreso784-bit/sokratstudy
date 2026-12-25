@@ -55,10 +55,12 @@ async function zahtjev(put, opt) {
   try { json = tekst ? JSON.parse(tekst) : null; } catch (e) { /* nije json */ }
   return { status: r.status, tekst, json };
 }
+// Izuzeta su samo dva starija RPC-a koji vlasniku vraćaju NJEGOV vlastiti redak identiteta (i njegov `user_id`).
+const VRACA_SVOJ_REDAK = ['set_profile_handle', 'set_profile_identity'];
 const javni = [];   // sirovi tekstovi SVIH mrežnih odgovora pozvanih anonimno ili korisničkim tokenom
 async function rpc(tok, ime, tijelo) {
   const r = await zahtjev('/rest/v1/rpc/' + ime, { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify(tijelo || {}) });
-  if (tok !== so.SERVICE && ime !== 'set_profile_handle') javni.push({ ime, tekst: r.tekst });
+  if (tok !== so.SERVICE && !VRACA_SVOJ_REDAK.includes(ime)) javni.push({ ime, tekst: r.tekst });
   return r;
 }
 const svc = (put, opt = {}) => zahtjev(put, Object.assign({}, opt, { headers: Object.assign({}, so.svcHeaders(), opt.headers) }));
@@ -717,10 +719,11 @@ async function identitet() {
   const imena = new Set(javni.map((x) => x.ime));
   record('kontrola: pretraženo je ' + javni.length + ' odgovora, među njima svih pet novih RPC-ova',
     ['prati_predmet', 'prati_osobu', 'blokiraj', 'moje_pracenje', 'profil_odnos', 'pocetna_popis'].every((i) => imena.has(i)) && sve.includes(b.X.nadimak));
+  const izvor = (uvjet) => [...new Set(javni.filter((x) => uvjet(x.tekst.toLowerCase())).map((x) => x.ime))].join(',');
   const curi = stanje.korisnici.concat(stanje.mailovi).filter((x) => sve.includes(x.toLowerCase()));
-  record('nijedan id ni mail od ' + stanje.korisnici.length + ' testnih računa ni u jednom odgovoru', curi.length === 0, curi.join(','));
+  record('nijedan id ni mail od ' + stanje.korisnici.length + ' testnih računa ni u jednom odgovoru', curi.length === 0, izvor((t) => curi.some((c) => t.includes(c.toLowerCase()))));
   const kljuc = sve.match(/"(user_id|author_id|follower_id|followed_id|blocker_id|blocked_id|owner_id)"\s*:/);
-  record('nijedan odgovor nema ključ s tuđim id-em', !kljuc, kljuc && kljuc[1]);
+  record('nijedan odgovor nema ključ s tuđim id-em', !kljuc, kljuc && kljuc[1] + ' u ' + izvor((t) => t.includes(kljuc[0])));
 }
 
 // ---- čišćenje -------------------------------------------------------------------------------------
