@@ -85,7 +85,8 @@ const ULOGA = 'mcp_klijent';
 // 117 → 118 (WIDGETI W2): +`postavi_naslovnicu`, s kontrolom.
 // 118 → 123 (MREŽA M5): +`prati_predmet`, `prati_osobu`, `blokiraj`, `moje_pracenje`, `profil_odnos`, sve s kontrolom.
 // 123 → 126 (MREŽA M7): +`obavijesti_broj`, `obavijesti_popis`, `obavijesti_vidjene`, sve s kontrolom.
-const OCEKIVANO_PROVJERA = 126;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 126 → 127 (25.12.): +servisni `mreza_odnosi_pocisti` (M5).
+const OCEKIVANO_PROVJERA = 127;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -326,6 +327,7 @@ const SERVISNI_RPC = {
   mreza_slike_pripremi: [{ p_user: NULA, p_node: NULA, p_kljuc: NULA }, /node_denied/],
   mreza_slike_smece: [{}, /^200 \[/],
   mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
+  mreza_odnosi_pocisti: [{}, /^200 \d/],   // M5: čisti završene odnose; inače ga zove pg_cron
   mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA, p_polica: NULA, p_node: NULA }, /node_denied/],
   // MREŽA 1/2 (`m1-ai-lijevak.sql`): samo brojevi o pristancima iz sheme `auth`; EXECUTE ima SAMO service_role.
   ai_lijevak_pristanci: [{}, /^200 \{/]
@@ -395,6 +397,7 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
   '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
   '_mreza_blokiran_ne_pise',   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)
+  '_mreza_prijave_s_tekstom',   // M4: okidač, prijava nestaje s tekstom
   '_mreza_obavijesti'];   // M7: jedini izvor za broj i popis; revoke od svih
 
 /**
@@ -517,7 +520,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 92;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 93;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

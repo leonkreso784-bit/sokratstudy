@@ -5,8 +5,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
-- **📄 Privatnost: zajednice predmeta (grana `feat/izgled-widgeti`, tekst čeka Leonov pregled)** — `privacy.html` §8a sada opisuje i
-  rasprave, komentare, praćenje, blokiranje i obavijesti: što spremamo, tko to vidi, što ostaje i što se briše.
+- **📄 Pravni tekstovi za zajednice (grana `feat/izgled-widgeti`, čekaju Leonov pregled)** — Privatnost, Uvjeti i Pravila zajednice sada
+  opisuju i rasprave, komentare, praćenje, blokiranje i obavijesti: što spremamo, tko to vidi i što se briše.
+
+- **🧹 Mreža čuva kraće (baza samo na STAGINGU)** — prekinuto praćenje i odblokiranje brišu se u roku od dva dana, a prijava teksta
+  nestaje zajedno s tekstom.
 
 - **🔔 Obavijesti (MREŽA 7, grana `feat/izgled-widgeti`, baza samo na STAGINGU)** — zvono u gornjoj traci javlja da je netko komentirao,
   odgovorio, prihvatio tvoj odgovor ili spremio tvoj materijal. Dodir vodi ravno na taj komentar.

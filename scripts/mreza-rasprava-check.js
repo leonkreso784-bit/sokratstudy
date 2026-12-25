@@ -1012,6 +1012,9 @@ async function brisanje() {
   const p = await rpc(Y.jwt, 'prihvati_odgovor', { p_rasprava: ty, p_komentar: xNaY });
   await rpc(X.jwt, 'prijavi_tekst', { p_vrsta: 'rasprava', p_id: ty, p_razlog: 'spam' });
   await rpc(Y.jwt, 'prijavi_tekst', { p_vrsta: 'rasprava', p_id: tx, p_razlog: 'spam' });
+  const Z = await novi('d3');
+  for (const id of [xNaY, yPodX, yOstaje]) await rpc(Z.jwt, 'prijavi_tekst', { p_vrsta: 'komentar', p_id: id, p_razlog: 'spam' });
+  tvrdi((await redci('/rest/v1/community_text_reports?target_id=in.(' + [tx, xNaY, yPodX, yOstaje].join(',') + ')&select=id')).length === 4, 'priprema: četiri prijave postoje');
   tvrdi(uspjeh(p) && (await citaj(so.ANON, ty)).json.prihvacen === xNaY, 'priprema: X-ov odgovor je prihvaćen', opis(p));
   const del = await zahtjev('/functions/v1/delete-account', { method: 'POST', headers: zaglavlja(X.jwt), body: '{}' });
   tvrdi(del.status === 200 && !!del.json && del.json.ok === true, 'delete-account → ok', opis(del));
@@ -1024,8 +1027,8 @@ async function brisanje() {
   tvrdi(uspjeh(r) && r.json.prihvacen === null && r.json.rijeseno === false && JSON.stringify(idovi(r)) === JSON.stringify([yOstaje]), 'tuđe pitanje ostaje živo, prihvacen null, ostali odgovori ostaju', opis(r));
   tvrdi((await jedan('community_threads?id=eq.' + ty + '&select=prihvacen')).prihvacen === null, 'i stupac prihvacen u bazi je null (FK set null)');
   tvrdi(await br('community_text_reports?reporter_id=eq.' + X.id + '&select=id') === 0, 'njegove prijave su nestale');
-  const siroce = await br('community_text_reports?target_id=eq.' + tx + '&select=id');
-  opazi('tuđa prijava na obrisanu raspravu ostaje u community_text_reports: ' + siroce + ' red(a) (target_id nema FK; admin_prijave_teksta ga skriva)');
+  tvrdi(await br('community_text_reports?target_id=in.(' + tx + ',' + xNaY + ',' + yPodX + ')&select=id') === 0, 'tuđe prijave na njegov tekst, i na odgovor obrisan kaskadno, nestale su s tekstom');
+  tvrdi(await br('community_text_reports?target_id=eq.' + yOstaje + '&select=id') === 1, 'prijava na tuđi tekst koji ostaje je ostala');
 }
 
 // Oba „moje" RPC-a: gost i AI-token stoje, običan token istim pozivom prolazi (inače zabrana ne razlikuje).

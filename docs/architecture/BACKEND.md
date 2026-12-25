@@ -155,7 +155,8 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 
 - Tablice `community_follows_subjects` · `community_follows_people` · `community_blocks` (RLS bez politika). `community_blocks` i provjera
   `_mreza_skriven` stoje u `m2-objave.sql`, jer ih čita svaki popis mreže.
-- RPC (samo prijavljen): `prati_predmet` · `prati_osobu` · `blokiraj` · `moje_pracenje` · `profil_odnos`; `pocetna_popis` dobiva prikaz `pratim`.
+- RPC (samo prijavljen): `prati_predmet` · `prati_osobu` · `blokiraj` · `moje_pracenje` · `profil_odnos`. Završene odnose briše
+  `mreza_odnosi_pocisti` (pg_cron, dnevno).
 
 ## MREŽA M7 — obavijesti (`supabase/m7-obavijesti.sql`, model u zaglavlju; samo STAGING)
 

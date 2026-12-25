@@ -21,7 +21,8 @@
 --     znak je odbijen komentar (`komentar_nedostupan`), i to svjesno: tiho progutan komentar bio bi laž piscu.
 --   • Brojke (odgovori, „riješeno") su GLOBALNE i ne oduzimaju blokirane, iste su svima.
 --   • Izravno otvorena objava blokiranog i dalje se čita: to je izričit klik, a popisi je ne nude.
---   • Prekinuto praćenje i odblokiranje NE brišu red (`aktivan = false`): red je trag za branu učestalosti (kao glas, M3).
+--   • Prekinuto praćenje i odblokiranje NE brišu red odmah (`aktivan = false`): red je trag za branu učestalosti. Brana gleda
+--     24 h, pa stariji završeni red briše `mreza_odnosi_pocisti` (pg_cron, jednom dnevno): ukupno najviše dva dana.
 --
 -- ── BRANE ───────────────────────────────────────────────────────────────────────────────
 --   ljudi: 500 aktivnih, 100 novih u 24 h · blokiranih: 500 aktivnih, 100 novih u 24 h · predmeti: samo iz `community_subjects`
@@ -103,7 +104,8 @@ begin
     raise exception 'objava_predmet: nepoznat predmet' using errcode = '22023';
   end if;
   perform pg_advisory_xact_lock(hashtextextended('mreza_odnos:' || v_uid::text, 0));
-  select * into v_stari from public.community_follows_subjects where user_id = v_uid and subject_id = p_subject;
+  -- `for update`: čišćenje ne smije obrisati red koji upravo oživljavamo (praćenje bi se izgubilo uz potvrdan odgovor)
+  select * into v_stari from public.community_follows_subjects where user_id = v_uid and subject_id = p_subject for update;
   if not found then
     if p_prati then insert into public.community_follows_subjects (user_id, subject_id) values (v_uid, p_subject); end if;
   elsif v_stari.aktivan is distinct from p_prati then
@@ -129,7 +131,7 @@ begin
   if i.user_id = v_uid then raise exception 'odnos_sebe' using errcode = '22023'; end if;
 
   perform pg_advisory_xact_lock(hashtextextended('mreza_odnos:' || v_uid::text, 0));
-  select * into v_stari from public.community_follows_people where follower_id = v_uid and followed_id = i.user_id;
+  select * into v_stari from public.community_follows_people where follower_id = v_uid and followed_id = i.user_id for update;
   v_ima := found;
   if p_prati and not (v_ima and v_stari.aktivan) then
     -- njezinu blokadu ovdje NE spominji: odbijanje bi je otkrilo (zaglavlje)
@@ -167,7 +169,7 @@ begin
   if i.user_id = v_uid then raise exception 'odnos_sebe' using errcode = '22023'; end if;
 
   perform pg_advisory_xact_lock(hashtextextended('mreza_odnos:' || v_uid::text, 0));
-  select * into v_stari from public.community_blocks where blocker_id = v_uid and blocked_id = i.user_id;
+  select * into v_stari from public.community_blocks where blocker_id = v_uid and blocked_id = i.user_id for update;
   v_ima := found;
   if p_blokiraj and not (v_ima and v_stari.aktivan) then
     if (select count(*) from public.community_blocks where blocker_id = v_uid and aktivan) >= 500
@@ -253,6 +255,26 @@ revoke execute on function public._mreza_blokiran_ne_pise() from public, anon, a
 drop trigger if exists community_comments_blokiran on public.community_comments;
 create trigger community_comments_blokiran before insert on public.community_comments
     for each row execute function public._mreza_blokiran_ne_pise();
+
+-- ── ČIŠĆENJE ZAVRŠENIH ODNOSA (pg_cron; `service_role` ga smije zvati da se može izmjeriti) ─
+create or replace function public.mreza_odnosi_pocisti()
+returns integer language plpgsql volatile security definer set search_path = public, pg_temp
+as $$
+declare v_n integer; v_uk integer := 0;
+begin
+  delete from public.community_follows_subjects where not aktivan and updated_at < now() - interval '24 hours';
+  get diagnostics v_n = row_count; v_uk := v_uk + v_n;
+  delete from public.community_follows_people where not aktivan and updated_at < now() - interval '24 hours';
+  get diagnostics v_n = row_count; v_uk := v_uk + v_n;
+  delete from public.community_blocks where not aktivan and updated_at < now() - interval '24 hours';
+  get diagnostics v_n = row_count; v_uk := v_uk + v_n;
+  return v_uk;
+end $$;
+revoke execute on function public.mreza_odnosi_pocisti() from public, anon, authenticated;
+grant  execute on function public.mreza_odnosi_pocisti() to service_role;
+
+select cron.unschedule(jobname) from cron.job where jobname = 'mreza-odnosi-pocisti';
+select cron.schedule('mreza-odnosi-pocisti', '20 3 * * *', 'select public.mreza_odnosi_pocisti()');
 
 -- ── GRANTOVI ─────────────────────────────────────────────────────────────────────────────
 revoke execute on function public.prati_predmet(text, boolean) from public, anon;

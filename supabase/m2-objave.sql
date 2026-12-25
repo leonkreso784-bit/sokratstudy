@@ -136,7 +136,7 @@ alter table public.community_bans enable row level security;
 revoke all on public.community_bans from public, anon, authenticated;
 
 -- 4b) blokiranje (M5; upisuje ga `m5-pracenje.sql`, a ČITA svaki popis mreže — zato tablica i provjera stoje ovdje)
---     Odblokirano ne briše red (`aktivan = false`): red je trag za branu učestalosti, kao kod glasova (M3).
+--     Odblokirano ne briše red odmah (`aktivan = false`): trag je za branu učestalosti; čisti ga `mreza_odnosi_pocisti` (M5).
 create table if not exists public.community_blocks (
     blocker_id uuid not null references auth.users(id) on delete cascade,
     blocked_id uuid not null references auth.users(id) on delete cascade,

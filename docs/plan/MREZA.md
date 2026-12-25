@@ -114,8 +114,8 @@ prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igra�
   novog predmeta administratoru?
 - **Pravni tekst — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` i `privacy.html` opisuju M3 (`1aadff75`). Ostaje: najava **prije**
   stupanja na snagu (`terms.html` §12), datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
-- **Pravni tekst — uvjet za PRODUKCIJU M4, M5 i M7:** `privacy.html` §8a opisuje rasprave, komentare, praćenje, blokiranje i obavijesti
-  (tekst čeka Leonov pregled). `terms.html` i `pravila-zajednice.html` još ne spominju rasprave i komentare.
+- **Pravni tekst — uvjet za PRODUKCIJU M4, M5 i M7:** `privacy.html`, `terms.html` i `pravila-zajednice.html` opisuju rasprave, komentare,
+  praćenje, blokiranje i obavijesti. Čeka Leonov pregled; „Zadnja izmjena“ na dan objave.
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).

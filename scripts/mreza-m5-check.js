@@ -713,6 +713,41 @@ async function brisanje() {
   record('obrisani nestaje iz tuđih popisa', jeIste(await mojiOdnosi(B), [A.nadimak]) && (await moje(E)).blokirani.length === 0);
 }
 
+// ---- 12b čišćenje završenih odnosa ------------------------------------------------------------------
+async function ciscenjeOdnosa() {
+  nova('12b čišćenje završenih odnosa');
+  const A = await novi('ca'), B = await novi('cb'), C = await novi('cc'), D = await novi('cd');
+  await mora(A, 'prati_predmet', { p_subject: S1, p_prati: true });
+  for (const x of [B, C, D]) await mora(A, 'prati_osobu', { p_handle: x.nadimak, p_prati: true });
+  await mora(D, 'blokiraj', { p_handle: A.nadimak, p_blokiraj: true });
+  await mora(D, 'blokiraj', { p_handle: B.nadimak, p_blokiraj: true });
+  await spavaj(RAZMAK);
+  await mora(A, 'prati_predmet', { p_subject: S1, p_prati: false });
+  await mora(A, 'prati_osobu', { p_handle: B.nadimak, p_prati: false });
+  await mora(A, 'prati_osobu', { p_handle: C.nadimak, p_prati: false });
+  await mora(D, 'blokiraj', { p_handle: A.nadimak, p_blokiraj: false });
+  const FP = '/rest/v1/community_follows_people?follower_id=eq.' + A.id, FS = '/rest/v1/community_follows_subjects?user_id=eq.' + A.id;
+  const BL = '/rest/v1/community_blocks?blocker_id=eq.' + D.id;
+  const star = new Date(Date.now() - 25 * 3600000).toISOString();
+  // C je završen, ali svjež; D i blokada B-a su stari, ali aktivni
+  for (const p of [FS, FP + '&followed_id=in.(' + B.id + ',' + D.id + ')', BL]) {
+    const r = await svc(p, { method: 'PATCH', body: JSON.stringify({ created_at: star, updated_at: star }) });
+    if (!uspjeh(r)) throw new Error('starenje → ' + opis(r));
+  }
+  const g = await rpc(A.jwt, 'mreza_odnosi_pocisti');
+  record('korisnik ne smije zvati čišćenje', bezPrava(g), opis(g));
+  const p = await rpc(so.SERVICE, 'mreza_odnosi_pocisti');
+  record('čišćenje prolazi i obrisalo je barem ova tri reda', uspjeh(p) && p.json >= 3, opis(p));
+  record('star završen predmet je obrisan', (await redci(FS + '&select=*')).length === 0);
+  record('obrisan je samo star završen odnos; svjež završen i star aktivan ostaju',
+    jeIste((await redci(FP + '&select=followed_id,aktivan')).map((x) => x.followed_id + x.aktivan).sort(), [C.id + false, D.id + true].sort()));
+  record('obrisana je samo završena blokada, aktivna ostaje', jeIste((await redci(BL + '&select=blocked_id,aktivan')), [{ blocked_id: B.id, aktivan: true }]));
+  await mora(A, 'prati_osobu', { p_handle: B.nadimak, p_prati: true });
+  await mora(A, 'prati_predmet', { p_subject: S1, p_prati: true });
+  const m = await moje(A);
+  record('poslije čišćenja se isto može ponovno zapratiti', jeIste(m.predmeti, [S1]) && jeIste(await mojiOdnosi(A), [B.nadimak, D.nadimak].sort()), JSON.stringify(m));
+}
+
 async function identitet() {
   nova('13 bez tuđeg identiteta');
   const sve = javni.map((x) => x.tekst).join('\n').toLowerCase();
@@ -760,7 +795,7 @@ async function glavno() {
   await umetni('community_subjects', PREDMETI.map((p) => ({ subject_id: p })));
   // svaka grupa za sebe: pad jedne ne smije sakriti ostale (9 i 10 nastavljaju svijet grupe 8)
   for (const g of [ovlasti, tablice, praceenjePredmeta, praceenjeOsobe, nerazlucivo, prikazPratim, stranice,
-    blokiranje, pisanje, odblokiranje, utrke, brisanje, identitet]) {
+    blokiranje, pisanje, odblokiranje, utrke, brisanje, ciscenjeOdnosa, identitet]) {
     try { await g(); } catch (e) { record('grupa prekinuta: ' + e.message, false); }
   }
 }

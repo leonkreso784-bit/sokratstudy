@@ -115,6 +115,25 @@ revoke all on public.community_text_reports from public, anon, authenticated;
 create index if not exists community_text_reports_otvorene_idx on public.community_text_reports (vrsta, target_id) where stanje = 'otvorena';
 create index if not exists community_text_reports_reporter_idx on public.community_text_reports (reporter_id, created_at desc);
 
+-- Prijava nestaje s prijavljenim tekstom (brisanje računa, i kaskadno). `target_id` pokazuje na dvije tablice, pa strani
+-- ključ ne može; zato okidač. Odluka administratora ostaje u `mod_actions`.
+create or replace function public._mreza_prijave_s_tekstom()
+returns trigger language plpgsql security definer set search_path = public, pg_temp
+as $$
+begin
+  delete from public.community_text_reports where vrsta = tg_argv[0] and target_id = old.id;
+  return null;
+end $$;
+revoke execute on function public._mreza_prijave_s_tekstom() from public, anon, authenticated;
+create or replace trigger community_threads_prijave after delete on public.community_threads
+  for each row execute function public._mreza_prijave_s_tekstom('rasprava');
+create or replace trigger community_comments_prijave after delete on public.community_comments
+  for each row execute function public._mreza_prijave_s_tekstom('komentar');
+-- siročad od prije okidača
+delete from public.community_text_reports r
+ where not exists (select 1 from public.community_threads  t where r.vrsta = 'rasprava' and t.id = r.target_id)
+   and not exists (select 1 from public.community_comments c where r.vrsta = 'komentar' and c.id = r.target_id);
+
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'mcp_klijent') then
     revoke all on public.community_threads, public.community_comments, public.community_text_reports from mcp_klijent;
