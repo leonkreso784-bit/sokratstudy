@@ -9,6 +9,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   preglednika, na početnom ekranu telefona i na slici koja se vidi uz podijeljenu poveznicu. Tko je aplikaciju već dodao na početni
   ekran, staru ikonu može vidjeti dok je ne doda ponovno.
 
+- **🚀 2026-12-25 — Videi sakriveni na PRODUKCIJI** (PR #83, `763402fb`; Leonov izričit OK samo za to). Provjereno na živoj stranici,
+  s kontrolom uz upaljen prekidač. Spojeno uz admin-prolaz pravila „1 recenzija", kao i raniji PR-ovi.
+
 - **🎬 Videi privremeno sakriveni (grana `feat/izgled-widgeti`)** — lekcije više nemaju tab „Video", a stara poveznica na video vodi na
   početak lekcije. Snimljeni videi i player ostaju; vraća ih jedan redak u `js/config.js`.
 
