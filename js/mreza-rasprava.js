@@ -447,12 +447,24 @@
 
   M.prosiri('popis-glava', function (main, v) { kartice(main, v.predmet, 'materijali'); });
 
-  /** Početna („Postavi pitanje"): popis predmeta otvara se s već raširenim obrascem za pitanje. */
-  function otvoriObrazac(predmet) {
+  /**
+   * Početna („Postavi pitanje") i „Pitaj o ovome" iz lekcije: popis se otvara s već raširenim obrascem.
+   * `pocetak` {naslov, tekst} upisuje se u polja samo ako su naslov I tekst još točno ono što je ranije
+   * upisano odavde, ili su oba prazna. Sve ostalo je korisnikovo i ostaje, zajedno s vrstom.
+   */
+  function otvoriObrazac(predmet, pocetak) {
     var P = stanjePopisa(predmet);
-    P.o.otvoren = true;
-    P.o.vrsta = 'pitanje';
+    var O = P.o;
+    var njegovo = !!(O.naslov || O.tekst)
+      && !(O.upisano && O.naslov === O.upisano.naslov && O.tekst === O.upisano.tekst);
+    O.otvoren = true;
     P.moje = false;
+    if (pocetak && njegovo) return;
+    O.vrsta = 'pitanje';
+    if (!pocetak) return;
+    O.naslov = pocetak.naslov;
+    O.tekst = pocetak.tekst;
+    O.upisano = { naslov: pocetak.naslov, tekst: pocetak.tekst };
   }
 
   window.SokratMrezaRasprava = { crtaj: crtaj, otvoriObrazac: otvoriObrazac };

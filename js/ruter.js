@@ -394,7 +394,14 @@ async function applyRoute(route) {
     // ostaju netaknuti, pa nedovršeni kviz preživi (nema reinicijalizacije lekcije).
     if (route.page === 'study' && AppState.nav.page === 'study' && ucitanaLekcija &&
         ucitanaLekcija === d.subject + '|' + d.lesson) {
-        switchSection(d.section || 'home');
+        // Isti mod se ne pokreće ponovno: drugi događaj istog koraka (`hashchange`) promiješao bi špil.
+        if ((d.section || 'home') !== AppState.nav.section) switchSection(d.section || 'home');
+        return true;
+    }
+    // „Pitaj o ovome" → Natrag: ista, još učitana lekcija — na isto mjesto (`js/pitaj.js`).
+    if (route.page === 'study' && window.SokratPitaj && window.SokratPitaj.smijeNatrag(d)) {
+        navigateTo('study', Object.assign({ zadrzi: true }, d));
+        window.SokratPitaj.vratiSkrol();
         return true;
     }
     navigateTo(route.page, d);

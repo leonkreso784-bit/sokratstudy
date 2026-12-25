@@ -77,7 +77,9 @@
             'js/quiz.js',
             'js/fill-blanks.js',
             'js/learn.js',
-            'js/progress.js'
+            'js/progress.js',
+            // MREŽA 6/1: samo gumb „Pitaj o ovome"; paket `mreza` stiže tek na dodir.
+            'js/pitaj.js'
         ],
         'blind-map': ['js/blind-map.js'],
         // VIDEO (ADR-045): kratki videi lekcije — tab se vidi samo kad lekcija ima `shorts`.

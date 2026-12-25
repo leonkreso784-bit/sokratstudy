@@ -169,7 +169,9 @@ function navigateTo(page, data = {}) {
                 AppState.nav.lesson = data.lesson;
                 AppState.nav.section = data.section || 'home';   // ne naslijeđuj mod prethodne lekcije
                 if (typeof suggestLangForSubject === 'function') suggestLangForSubject(data.subject);  // prvi put HR program → predloži hrvatski
-                initStudyPage(data.subject, data.lesson, data.section);
+                // „Pitaj o ovome" → Natrag: lekcija je još učitana, ne gradi je iznova.
+                if (data.zadrzi) ucitanaLekcija = data.subject + '|' + data.lesson;
+                else initStudyPage(data.subject, data.lesson, data.section);
             }
             document.getElementById('study-page').classList.add('active');
             break;
@@ -298,6 +300,26 @@ function initMaterialsEntries() {
             SokratLoad.paket('connect').then(function () {
                 if (window.SokratConnectAi) window.SokratConnectAi.nastavi();
             }).catch(function () { /* mreža: korisnik otvara prozor sam */ });
+        });
+    }
+
+    // MREŽA 6/1: gost je dodirnuo „Pitaj o ovome" pa se prijavio uz ponovno učitavanje stranice (Google).
+    // Prijava bez učitavanja ostavlja ga na obrascu, pa se zapis iz istog učitavanja samo briše.
+    if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) {
+        SokratAuth.onChange(function (user) {
+            if (!user) return;
+            let z = null;
+            try {
+                z = JSON.parse(sessionStorage.getItem('sokrat-pitaj'));
+                if (z) sessionStorage.removeItem('sokrat-pitaj');
+            } catch (e) { /* private */ }
+            if (!z || z.ucitanje === performance.timeOrigin || Date.now() - z.kada > 10 * 60 * 1000) return;
+            const mjesto = brojNavigacija;
+            SokratLoad.paket('mreza').then(function () {
+                if (brojNavigacija !== mjesto) return;   // dok je paket stizao, korisnik je otišao drugamo (BUG-064)
+                window.SokratMrezaRasprava.otvoriObrazac(z.predmet, z);
+                navigateTo('zajednica', { predmet: z.predmet, rasprava: true });
+            }).catch(pakerPao);
         });
     }
 
