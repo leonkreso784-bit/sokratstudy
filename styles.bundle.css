@@ -5370,14 +5370,14 @@ i.category-bar-icon[data-ink="dark"] {
   border-color: transparent;
   background: var(--gloss), var(--color-brand-600);
   color: var(--color-on-brand);
-  box-shadow: var(--shadow-gumb);
+  box-shadow: var(--shadow-gloss);
 }
 @media (hover: hover) {
   :where(:root:not([data-hover-paused])) :where(#learn) .filter-btn:hover {
     border-color: transparent;
     background: var(--gloss), var(--color-brand-600);
     color: var(--color-on-brand);
-    box-shadow: var(--shadow-gumb);
+    box-shadow: var(--shadow-gloss);
   }
 }
 :where(#learn) .filter-btn:active {
@@ -13753,7 +13753,7 @@ a.mreza-izvor {
 .pocetna-cip[aria-pressed="true"] {
   border-color: transparent;
   background: var(--gradient-gumb);
-  box-shadow: var(--shadow-gumb);
+  box-shadow: var(--shadow-gloss);
   color: var(--color-on-brand);
 }
 .pocetna-sastav, .pocetna-stavka {

@@ -121,7 +121,7 @@
     border-color: transparent;
     background: var(--gloss), var(--color-brand-600);
     color: var(--color-on-brand);
-    box-shadow: var(--shadow-gumb);
+    box-shadow: var(--shadow-gloss);
 }
 
 :where(#learn) .filter-btn:active {
