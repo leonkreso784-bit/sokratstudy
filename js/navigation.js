@@ -141,7 +141,7 @@ function navigateTo(page, data = {}) {
     if (typeof window.zaustaviSkolu === 'function') window.zaustaviSkolu();  // slušač tipkovnice vježbanja ne smije nadživjeti stranicu
     // Dječje područje (škola): u traci nema ni „Sign in" ni „My materials" — nigdje poziva na prijavu (CSS: `body.on-skola`).
     document.body.classList.toggle('on-skola', page === 'skola');
-    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page, .skola-page, .zajednica-page, .korisnik-page, .pocetna-page').forEach(p => {
+    document.querySelectorAll('.landing-page, .browse-page, .lessons-page, .study-page, .about-page, .materials-page, .profile-page, .admin-page, .studio-page, .igra-page, .rokovi-page, .skola-page, .zajednica-page, .korisnik-page, .pocetna-page, .obavijesti-page').forEach(p => {
         p.classList.remove('active');
     });
 
@@ -215,6 +215,13 @@ function navigateTo(page, data = {}) {
                 .then(function () { if (typeof window.initPocetna === 'function') window.initPocetna(); })
                 .catch(pakerPao);
             break;
+        case 'obavijesti':
+            // MREŽA M7: popis obavijesti; crta `js/mreza-obavijesti.js`.
+            document.getElementById('obavijesti-page').classList.add('active');
+            SokratLoad.paket('mreza')
+                .then(function () { if (typeof window.initObavijesti === 'function') window.initObavijesti(); })
+                .catch(pakerPao);
+            break;
         case 'korisnik':
             // MREŽA M3: javni profil `#/u/<nadimak>`; nadimak provjerava paket.
             document.getElementById('korisnik-page').classList.add('active');
@@ -260,6 +267,7 @@ function navigateTo(page, data = {}) {
     // materijala dolaze iz istog stanja koje `navigateTo` gore tek upisuje.
     renderPathbar();
     oznaciTraku(page);
+    if (window.SokratObavijesti) window.SokratObavijesti.provjeri();   // najviše jednom u 60 s
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }

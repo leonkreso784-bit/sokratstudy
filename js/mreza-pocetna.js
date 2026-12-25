@@ -372,5 +372,6 @@
     if (root) root.textContent = '';
   });
 
+  U.vrijeme = vrijeme;   // isto relativno vrijeme crtaju i obavijesti
   window.initPocetna = init;
 })();

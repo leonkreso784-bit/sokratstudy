@@ -135,7 +135,8 @@ test('povratak vodi odakle si došao, a ruta se briše iz adrese', async ({ page
 // svaki jednom — to vrijedi za DOM na svakoj širini. ADR-053 (WIDGETI 3): na telefonu (< 768 px) prva dva
 // skriva CSS i njihov posao radi donja traka, pa se uz DOM mjeri i VIDLJIVOST: po odredištu jedan vidljiv
 // ulaz. Na učenju donje trake nema (ima svoju `.study-mobile-nav`), pa ondje na telefonu police nema.
-const ODREDISTA = ['topbarMaterials', 'topbarCommunity', 'authNavBtn'];
+// MREŽA M7: ispred njih stoji zvono (u DOM-u uvijek, vidljivo samo prijavljenom).
+const ODREDISTA = ['topbarBell', 'topbarMaterials', 'topbarCommunity', 'authNavBtn'];
 const usko = (page) => page.viewportSize().width < 768;
 const vidljivih = (page, sel) => page.locator(sel).evaluateAll((g) => g.filter((x) => x.getClientRects().length > 0).length);
 const ULAZ_POLICA = '.topbar [data-goto-materials], #donjaTraka [data-traka="materials"]';

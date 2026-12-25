@@ -167,6 +167,7 @@ const SokratAuth = (function () {
             // `typeof` guard: `editor.html` ne učitava loader ni sinkronizaciju.
             if (currentUser && typeof SokratLoad !== 'undefined') {
                 SokratLoad.paket('sync').catch(function (e) { console.warn('[sync]', e); });
+                SokratLoad.paket('obavijesti').catch(function (e) { console.warn('[obavijesti]', e); });
             }
             changeListeners.forEach(function (fn) {
                 try { fn(currentUser, event); } catch (err) { console.warn('[auth] listener:', err); }

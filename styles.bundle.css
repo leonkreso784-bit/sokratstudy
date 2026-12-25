@@ -14107,6 +14107,126 @@ a.pocetna-autor {
 .pocetna-kostur i:last-child {
   height: 64px;
 }
+.topbar-bell {
+  position: relative;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+}
+.topbar-bell[hidden] {
+  display: none;
+}
+.topbar-bell__broj {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-xl);
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  letter-spacing: 0;
+}
+.topbar-bell__broj[hidden] {
+  display: none;
+}
+.obavijesti-page {
+  display: none;
+  min-height: calc(100dvh - var(--chrome-h));
+  color: var(--color-ink-0);
+}
+.obavijesti-page.active {
+  display: block;
+}
+.obavijesti-page .pocetna-naslov h1 {
+  margin-bottom: 0;
+}
+.obav-red {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.obav-red--novo {
+  background: var(--color-surface-2);
+}
+.obav-red__znak {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gradient-gumb);
+  box-shadow: var(--shadow-gloss);
+  color: var(--color-on-brand);
+}
+.obav-red__tijelo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.obav-red__glava {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.obav-red__sto {
+  min-width: 0;
+  font-weight: 800;
+}
+.obav-red__novo {
+  padding: 1px 8px;
+  border-radius: var(--radius-xl);
+  background: var(--gradient-gumb);
+  color: var(--color-on-brand);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.obav-red__naslov {
+  color: var(--color-ink-1);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.obav-red__isjecak {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--color-ink-1);
+  font-size: 0.875rem;
+}
+.obav-red small {
+  color: var(--color-ink-2);
+  font-size: 0.75rem;
+}
+.mreza-kom__stavka.obav-istakni > .mreza-kom__tijelo {
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  box-shadow: 0 0 0 8px var(--color-surface-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mreza-kom__stavka.obav-istakni > .mreza-kom__tijelo {
+    animation: obav-istakni 0.6s ease-out;
+  }
+}
+@keyframes obav-istakni {
+  from {
+    background: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
 .donja-traka {
   display: none;
 }

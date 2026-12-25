@@ -101,6 +101,8 @@
         // čim se pojavi korisnik. Da stoji uz profil, napredak se ne bi sinkronizirao onome
         // tko svoj profil nikad ne otvori — a to je većina prijavljenih.
         sync: ['js/cloud-sync.js'],
+        // MREŽA M7: zvono i broj novih obavijesti — i on stiže s prijavom.
+        obavijesti: ['js/obavijesti-brojac.js'],
         // WIDGETI 4: izbor slike materijala — tek na „⋯ › Slika", nikad uz samu policu.
         naslovnica: ['js/node-images.js', 'js/slika-priprema.js', 'js/naslovnica.js'],
         // „Poveži AI" iz heroa naslovnice — samo prozor s uputama, bez cijelih „Mojih materijala".
@@ -123,7 +125,7 @@
             'js/igra-kartica.js'
         ],
         // MREŽA (plan/MREZA.md): zajednica predmeta + objava.
-        mreza: ['js/mreza.js', 'js/mreza-prijava.js', 'js/mreza-profil.js', 'js/mreza-korisno.js', 'js/mreza-komentari.js', 'js/mreza-rasprava.js', 'js/mreza-pocetna.js', 'js/mreza-pracenje.js'],
+        mreza: ['js/mreza.js', 'js/mreza-prijava.js', 'js/mreza-profil.js', 'js/mreza-korisno.js', 'js/mreza-komentari.js', 'js/mreza-rasprava.js', 'js/mreza-pocetna.js', 'js/mreza-pracenje.js', 'js/mreza-obavijesti.js'],
         // Uklanjanje objave s njezine stranice: `js/mreza.js` ga traži samo za PRIJAVLJENOG koji gleda objavu
         // (gost ga nikad ne preuzima); gumb se crta tek kad `is_admin()` potvrdi.
         'mreza-admin': ['js/admin-reveal.js', 'js/mreza-ukloni.js']
