@@ -447,9 +447,19 @@
 
   M.prosiri('popis-glava', function (main, v) { kartice(main, v.predmet, 'materijali'); });
 
-  /** Početna („Postavi pitanje"): popis predmeta otvara se s već raširenim obrascem za pitanje. */
-  function otvoriObrazac(predmet) {
+  /**
+   * Početna („Postavi pitanje") i „Pitaj o ovome" iz lekcije: popis se otvara s već raširenim obrascem.
+   * `pocetak` {naslov, tekst, kljuc} upisuje se u polja, ali ne gazi ono što je korisnik sam pisao bez
+   * početka ni njegove izmjene ISTOG početka.
+   */
+  function otvoriObrazac(predmet, pocetak) {
     var P = stanjePopisa(predmet);
+    var O = P.o;
+    if (pocetak && !((O.naslov || O.tekst) && (!O.izLekcije || O.izLekcije === pocetak.kljuc))) {
+      O.naslov = pocetak.naslov;
+      O.tekst = pocetak.tekst;
+      O.izLekcije = pocetak.kljuc;
+    }
     P.o.otvoren = true;
     P.o.vrsta = 'pitanje';
     P.moje = false;

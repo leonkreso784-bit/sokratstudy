@@ -150,6 +150,7 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     renderLearnContent();
     renderProgressPage();
     updateHomeStats();
+    if (window.SokratPitaj) window.SokratPitaj.osvjezi();   // „Pitaj o ovome" (samo predmeti kataloga)
 
     // BUG-056: kategorija odabrana na početnoj (i obnovljena iz zadnje pozicije, 24 h) gura
     // se u sva četiri moda TEK SADA — poslije `renderLearnContent`, jer ona prevezuje čipove

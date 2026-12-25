@@ -1,0 +1,36 @@
+/* MREŽA 6/1 — „Pitaj o ovome" u lekciji (`js/pitaj.js`). U toku stranice: ne prekriva kontrole. */
+.pitaj-red {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.pitaj-red[hidden] { display: none; }
+
+.learn-card > .pitaj-red {
+    margin: 0;
+    padding: 0 1rem 1rem;
+}
+
+.pitaj-gumb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-2);
+    color: var(--color-ink-1);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pitaj-gumb:disabled { opacity: 0.6; }
+
+@media (hover: hover) {
+    :where(:root:not([data-hover-paused])) .pitaj-gumb:hover { color: var(--color-brand-500); }
+}
