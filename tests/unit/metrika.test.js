@@ -29,7 +29,7 @@ const vm = require('vm');
 
 const KORIJEN = path.join(__dirname, '..', '..');
 const CONSENT = fs.readFileSync(path.join(KORIJEN, 'js', 'consent.js'), 'utf8');
-const NAVIGACIJA = fs.readFileSync(path.join(KORIJEN, 'js', 'navigation.js'), 'utf8');
+const UCENJE = fs.readFileSync(path.join(KORIJEN, 'js', 'ucenje.js'), 'utf8');
 
 let pao = 0;
 const tvrdi = (uvjet, ime, detalj) => {
@@ -205,10 +205,10 @@ console.log('\n③ Povratak — `dan` raste po RAZLIČITOM danu, ne po učitavan
 
 console.log('\n④ Kuka u switchSection() — jedina točka aktivacije');
 {
-    const i = NAVIGACIJA.indexOf('function switchSection(section)');
-    const kraj = NAVIGACIJA.indexOf('\n}', i);
-    const tijelo = i >= 0 && kraj > i ? NAVIGACIJA.slice(i, kraj) : '';
-    tvrdi(i >= 0, 'switchSection() postoji u js/navigation.js');
+    const i = UCENJE.indexOf('function switchSection(section)');
+    const kraj = UCENJE.indexOf('\n}', i);
+    const tijelo = i >= 0 && kraj > i ? UCENJE.slice(i, kraj) : '';
+    tvrdi(i >= 0, 'switchSection() postoji u js/ucenje.js');
     tvrdi(/SokratMetrika[\s\S]{0,80}dogadaj\(\s*'ucenje'/.test(tijelo),
         'switchSection() zove SokratMetrika.dogadaj(\'ucenje\')');
     tvrdi(/window\.SokratMetrika/.test(tijelo),

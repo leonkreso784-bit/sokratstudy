@@ -87,12 +87,15 @@ test('loader NE nosi zapisan `?v=` token (bump ga u js/** ne doseže)', function
   assert.ok(/document\.currentScript/.test(src), 'token se ne čita iz vlastite adrese');
 });
 
-test('loader je u markupu PRIJE navigation.js (ondje se paket traži)', function () {
+test('loader je u markupu PRIJE svake skripte jezgre koja traži paket', function () {
   const html = rd('index.html');
-  const a = html.indexOf('js/loader.js');
-  const b = html.indexOf('js/navigation.js');
+  const a = html.indexOf('src="js/loader.js');
+  const traze = [...html.matchAll(/<script[^>]*\ssrc="(js\/[^"?]+)/g)].map((m) => m[1])
+    .filter((f) => f !== 'js/loader.js' && rd(f).includes('SokratLoad.paket('));
   assert.ok(a > -1, 'js/loader.js nije u index.html');
-  assert.ok(b > -1 && a < b, 'loader mora stajati prije navigation.js');
+  assert.ok(traze.includes('js/navigation.js') && traze.includes('js/ucenje.js'), 'mjera ne vidi skripte koje traže paket: ' + traze.join(', '));
+  const prije = traze.filter((f) => html.indexOf('src="' + f) < a);
+  assert.deepStrictEqual(prije, [], 'skripta traži paket, a stoji prije loadera');
 });
 
 test('redoslijed unutar paketa je onaj koji kod traži (jezgra vježbi prije vježbi)', function () {
@@ -137,11 +140,11 @@ test('vanjski podresursi u paketu imaju SRI i pinanu verziju', function () {
 // IMENOVANO ovdje, s razlogom — i popis se provjerava u oba smjera, pa zastarjeli unos pada
 // jednako kao nova referenca.
 const DOZVOLJENO = {
-  // Sve niže se zove iz `initStudyPage` / `switchSection` / `initNavigation`, dakle TEK NAKON
+  // Sve niže se zove iz `initStudyPage` / `switchSection`, dakle TEK NAKON
   // `await SokratLoad.paket(...)`. Ovdje `typeof` guard ne bi bio oprez nego skrivanje: ako
   // paket ne stigne, lekcija JEST razlomljena i to se mora vidjeti kao greška, a ne kao
   // stranica na kojoj tiho ne radi pola gumba.
-  'js/navigation.js': [
+  'js/ucenje.js': [
     'initFlashcards', 'resetQuiz', 'initFill', 'renderLearnContent', 'initLearnImageModal',
     'cleanupLearnContentForMobile', 'updateCategoryButtons', 'updateLearnFilters',
     'updateQuizCategories', 'renderProgressPage', 'updateHomeStats', 'initBlindMap'
