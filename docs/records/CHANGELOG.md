@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🟣 Novi logo (grana `feat/izgled-widgeti`)** — sjajni ljubičasti medaljon umjesto ravnog indigo znaka: u aplikaciji, na kartici
+  preglednika, na početnom ekranu telefona i na slici koja se vidi uz podijeljenu poveznicu. Tko je aplikaciju već dodao na početni
+  ekran, staru ikonu može vidjeti dok je ne doda ponovno.
+
 - **🎬 Videi privremeno sakriveni (grana `feat/izgled-widgeti`)** — lekcije više nemaju tab „Video", a stara poveznica na video vodi na
   početak lekcije. Snimljeni videi i player ostaju; vraća ih jedan redak u `js/config.js`.
 
