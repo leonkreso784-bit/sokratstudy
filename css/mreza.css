@@ -82,7 +82,7 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .korisnik-page .mreza-glava .av { margin-bottom: 8px; }
 .mreza-alati .seg { margin: 0; }
 .mreza-trazi .auth-modal__input { border-radius: var(--radius-full); padding-inline: 1rem; }
-.mreza-stavka { gap: 4px; padding: 8px; border: 1px solid var(--color-card-edge); border-radius: var(--radius-xl); background: var(--color-surface-1); box-shadow: var(--shadow-e2); }
+.mreza-stavka { gap: 4px; padding: 8px; border: 1px solid var(--color-card-edge); border-radius: var(--radius-xl); background: var(--gradient-widget); box-shadow: var(--shadow-widget); }
 .mreza-stavka__glava { display: flex; align-items: center; gap: 10px; min-width: 0; padding-inline: 8px; }
 .mreza-stavka__glava .av { width: 40px; height: 40px; font-size: 1rem; }
 .mreza-stavka__glava .mreza-autor { color: var(--color-ink-0); }
@@ -97,7 +97,7 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .mreza-korisnost > .cta-button { width: auto; padding-inline: 1.1rem; }
 .mreza-spremi-napomena { font-size: 0.8rem; }
 .korisnik-page .mreza-profil-zbroj, .korisnik-page .mreza-profil-opis { text-align: center; }
-.korisnik-page .mreza-profil-zbroj { padding: 14px; border: 1px solid var(--color-card-edge); border-radius: var(--radius-xl); background: var(--color-surface-1); box-shadow: var(--shadow-e2); font-weight: 700; color: var(--color-ink-0); }
+.korisnik-page .mreza-profil-zbroj { padding: 14px; border: 1px solid var(--color-card-edge); border-radius: var(--radius-xl); background: var(--gradient-widget); box-shadow: var(--shadow-widget); font-weight: 700; color: var(--color-ink-0); }
 .mreza-profil-moj { margin-bottom: 16px; text-align: center; }
 .mreza-popis.mreza-plocice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .mreza-popis .lesson-card.mreza-plocica { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; min-height: 164px; padding: 14px; border-color: transparent; }

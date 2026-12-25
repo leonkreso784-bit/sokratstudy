@@ -58,12 +58,13 @@
 }
 
 .cta-button.primary {
-    background: var(--color-brand-500);
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gumb);
     color: var(--color-on-brand);
 }
 
 .cta-button.primary:hover {
-    background: var(--color-brand-600);
+    background: var(--gloss), var(--color-brand-600);
 }
 
 .cta-button.secondary {
@@ -119,13 +120,14 @@
     border: 1px solid transparent;
     border-radius: 14px;
     background: transparent;
+    box-shadow: none;
     color: var(--color-ink-1);
 }
 .seg > .cta-button[aria-pressed="true"],
 .seg > .cta-button[aria-current="page"] {
-    background: var(--color-seg-on);
-    color: var(--color-ink-0);
-    box-shadow: var(--shadow-e1);
+    background: var(--gradient-gumb);
+    color: var(--color-on-brand);
+    box-shadow: var(--shadow-gumb);
 }
 
 /* Obojena ploha (materijal, avatar): boja stiže kao `--tile-color`, tinta po luminanciji

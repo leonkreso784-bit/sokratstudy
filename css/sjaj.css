@@ -1,0 +1,134 @@
+/* =====================================================================
+   sjaj.css — OBOJENE SJAJNE PLOČICE I ULAZ EKRANA (WIDGETI 12; Leon, 25.12.: „isti glossy stil
+   prenesi i na ostale ekrane")
+   Isti recept kao `.mat-plocica` (`mreza-materijal.css`), ali iz JEDNE boje podatka. Mirne kartice i
+   gumbi ne stanuju ovdje: oni uzimaju `--gradient-widget`/`--gradient-gumb` u svojoj datoteci.
+   ===================================================================== */
+
+/* ── BOJA IZ PODATKA → DUBOKA PLOČICA S BIJELIM TEKSTOM ──────────────────────────
+   Boja materijala/predmeta/kartice ostaje ISTA NIJANSA, a svjetlina se spušta do granice na kojoj
+   bijelo ima AA i ispod odsjaja (`check:contrast`, „sjaj na boji podatka", kroz sve boje kataloga).
+   Zelena i cijan su na istoj svjetlini vidno svjetliji, pa idu malo niže; žuta se pomiče prema
+   narančastoj, jer je tamna žuta smeđa.
+   Preglednik bez relativnih boja preskače CIJELI blok i zadržava punu ispunu s tintom iz `data-ink`. */
+@supports (color: oklch(from red min(l, 0.5) c calc(h - 24 * max(0, 1 - max(h - 75, 75 - h) / 45)))) {
+    .ploha-boje,
+    .ploha-boje[data-ink],
+    .browse-card,
+    .lessons-intro,
+    .igra-fakultet,
+    .flashcard[data-ink] .flashcard-front,
+    .flashcard[data-ink] .flashcard-back,
+    .flashcard-ghost[data-ink],
+    .question-card[data-ink],
+    .fill-card[data-ink],
+    #learn .learn-card[data-ink] .learn-card-header {
+        --boja: var(--tile-color, var(--item-acc, var(--st-acc, var(--card-accent, var(--color-brand-500)))));
+        --sj-a: oklch(from var(--boja) min(l, 0.55 - 0.06 * max(0, 1 - max(h - 180, 180 - h) / 100)) c calc(h - 24 * max(0, 1 - max(h - 75, 75 - h) / 45)));
+        --sj-b: oklch(from var(--boja) min(l, 0.43) c calc(h - 34 * max(0, 1 - max(h - 75, 75 - h) / 45)));
+        --sj-s: oklch(from var(--boja) 0.82 calc(c * 0.8) h);
+        background:
+            linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.02) 46%, rgb(255 255 255 / 0) 48%) border-box,
+            radial-gradient(75% 60% at 100% 104%, color-mix(in srgb, var(--sj-s) 60%, transparent), transparent 72%) border-box,
+            linear-gradient(158deg, var(--sj-a), var(--sj-b) 82%) border-box;
+        border-color: transparent;
+        color: var(--color-on-tint-light);
+        box-shadow:
+            inset 0 2px 1px color-mix(in srgb, var(--color-white) 52%, transparent),
+            inset 0 0 0 1px color-mix(in srgb, var(--color-white) 16%, transparent),
+            inset 0 -12px 18px -12px color-mix(in srgb, var(--sj-b) 70%, var(--color-black)),
+            0 16px 26px -14px color-mix(in srgb, var(--sj-b) 80%, transparent);
+    }
+    .av.ploha-boje[data-ink] { box-shadow: inset 0 2px 1px color-mix(in srgb, var(--color-white) 52%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-white) 16%, transparent); }
+
+    /* Tekst teme na obojenoj plohi nasljeđuje tintu plohe. */
+    .browse-card :is(.browse-card-sub, .browse-card-desc, .browse-card-meta, .browse-card-meta i, .browse-card-arrow, .browse-progress),
+    .igra-fakultet .igra-fakultet-ime,
+    .flashcard[data-ink] .flashcard-front, .flashcard[data-ink] .flashcard-back,
+    #learn .learn-card[data-ink] .learn-card-header { color: var(--color-on-tint-light); }
+    .flashcard[data-ink] .card-category,
+    #learn .learn-card[data-ink] .learn-card-header span,
+    .question-card[data-ink] .question-category,
+    .fill-card[data-ink] .fill-category {
+        background: color-mix(in srgb, var(--color-black) 34%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-white) 26%, transparent);
+        color: var(--color-on-tint-light);
+    }
+    .browse-card .browse-card-icon { box-shadow: var(--shadow-gloss); }
+    .browse-card:not([style]) .browse-card-icon { background: color-mix(in srgb, var(--color-black) 22%, transparent); color: var(--color-on-tint-light); }
+    /* Na obojenoj plohi gumb marke bi se utopio (ljubičasto na ljubičastom), pa je bijel. */
+    .fill-card[data-ink] .check-btn, .lessons-intro .igra-ulaz { background: var(--gradient-widget); box-shadow: var(--shadow-widget); color: var(--color-ink-0); }
+    .browse-progress-track { background: color-mix(in srgb, var(--color-black) 34%, transparent); }
+}
+
+/* Bez boje u podatku (fakultet, smjer, godina): četiri boje načina učenja redom. */
+.browse-card:not([style]), .igra-fakultet { --card-accent: var(--color-nacin-flashcards-a); }
+.browse-card:not([style]):nth-of-type(4n + 2), .igra-fakultet:nth-of-type(4n + 2) { --card-accent: var(--color-nacin-learn-a); }
+.browse-card:not([style]):nth-of-type(4n + 3), .igra-fakultet:nth-of-type(4n + 3) { --card-accent: var(--color-nacin-fill-a); }
+a.browse-card:not([style]), .browse-card:not([style]):nth-of-type(4n), .igra-fakultet:nth-of-type(4n) { --card-accent: var(--color-nacin-quiz-a); }
+
+/* ── STRANICA PREDMETA: uvod je pločica u boji predmeta (`--tile-color` iz `renderLessonsPage`) ── */
+.lessons-intro { padding: 20px; border-radius: var(--radius-xl); }
+.lessons-intro h1 { font-size: clamp(1.5rem, 7vw, 2.4rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
+@media (max-height: 700px) and (max-width: 600px) {
+    .lessons-intro { padding: 14px 16px; }
+    .lessons-intro p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+}
+.lessons-intro .igra-ulaz { text-align: center; }
+.lessons-intro #offlineControl { margin-top: 14px; }
+.lessons-intro .offline-row { justify-content: flex-start; margin-inline: 0; color: inherit; }
+.lessons-intro .offline-row > :not(button) { color: inherit; }
+.lessons-intro p { margin-top: 8px; font-size: 0.92rem; line-height: 1.45; }
+
+/* ── POČETNI EKRAN UČENJA: brojke i brzi početak u bojama načina učenja ──────────── */
+.stat-card, .quick-actions .action-btn, #learn .learn-container > h1 {
+    --a: var(--color-nacin-learn-a); --b: var(--color-nacin-learn-b); --s: var(--color-nacin-learn-s);
+    border: 0;
+    color: var(--color-white);
+    background:
+        var(--gloss),
+        radial-gradient(75% 60% at 100% 104%, color-mix(in srgb, var(--s) 72%, transparent), transparent 72%),
+        linear-gradient(158deg, var(--a), var(--b) 78%);
+    box-shadow: var(--shadow-gloss), 0 16px 24px -14px color-mix(in srgb, var(--b) 78%, transparent);
+}
+.stat-card:nth-child(2), .quick-actions [data-action="startFlashcards"] { --a: var(--color-nacin-flashcards-a); --b: var(--color-nacin-flashcards-b); --s: var(--color-nacin-flashcards-s); }
+.stat-card:nth-child(3), .quick-actions [data-action="startQuickQuiz"] { --a: var(--color-nacin-quiz-a); --b: var(--color-nacin-quiz-b); --s: var(--color-nacin-quiz-s); }
+.stat-card:nth-child(4) { --a: var(--color-nacin-fill-a); --b: var(--color-nacin-fill-b); --s: var(--color-nacin-fill-s); }
+.stat-card { position: relative; min-height: 112px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 14px 16px; text-align: left; }
+.stat-card i { position: absolute; top: 14px; right: 16px; margin: 0; font-size: 1.35rem; color: inherit; }
+.stat-card .stat-number { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: inherit; }
+.stat-card p { margin-top: 3px; font-size: 0.85rem; font-weight: 600; color: inherit; }
+
+.quick-actions { padding: 0; }
+.quick-actions .action-btn { position: relative; justify-content: flex-start; min-height: 76px; padding: 12px 104px 12px 18px; border-radius: var(--radius-xl); font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em; text-align: left; }
+.quick-actions .action-btn:hover { border: 0; color: var(--color-white); }
+.quick-actions .action-btn > i { display: none; }
+.quick-actions .action-btn::after {
+    content: ""; position: absolute; right: 6px; bottom: 2px; width: 88px; height: 88px; pointer-events: none;
+    background: url("/assets/nacini/learn.webp") center / contain no-repeat;
+    filter: drop-shadow(0 8px 8px color-mix(in srgb, var(--b) 60%, transparent));
+}
+.quick-actions [data-action="startFlashcards"]::after { background-image: url("/assets/nacini/flashcards.webp"); }
+.quick-actions [data-action="startQuickQuiz"]::after { background-image: url("/assets/nacini/quiz.webp"); }
+
+/* Pritisak. */
+.browse-card:active, .lesson-card:active, .cta-button:active, .action-btn:active, .category-btn:active, .door:active,
+.control-btn:active, .start-quiz-btn:active, .check-btn:active, .igra-predmet:active, .profile-tile:active { scale: 0.97; }
+
+/* ── ULAZ EKRANA: odozdo prema gore, jednom, kad se ekran otvori ───────────────────
+   Animira se samo ono što stoji u markupu ili se crta jednom po otvaranju; popisi koji se
+   precrtavaju (tok, polica, komentari) ne ulaze, jer bi pri svakom osvježavanju skakali.
+   Naslovnica: bez prozirnosti, da se prvi veliki prikaz (LCP) ne odgodi. */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes sjaj-gore { from { transform: translateY(34px); } }
+    #browse-page.active .browse-card, #lessons-page.active .lessons-intro, #lessons-page.active .lesson-card,
+    #home.active .stat-card, #home.active .category-btn, #home.active .action-btn, #progress.active .progress-card,
+    #profile-page.active .profile-card, #igra-page.active .igra-predmet {
+        animation: mat-gore 0.62s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    #landing-page.active .door, #landing-page.active .hero-igra { animation: sjaj-gore 0.62s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    :is(.browse-card, .lesson-card, .stat-card, .category-btn, .action-btn, .progress-card, .profile-card, .igra-predmet, .door):nth-child(2) { animation-delay: 60ms; }
+    :is(.browse-card, .lesson-card, .stat-card, .category-btn, .action-btn, .progress-card, .profile-card, .igra-predmet):nth-child(3) { animation-delay: 120ms; }
+    :is(.browse-card, .lesson-card, .stat-card, .category-btn, .progress-card, .profile-card, .igra-predmet):nth-child(4) { animation-delay: 180ms; }
+    :is(.browse-card, .lesson-card, .category-btn, .progress-card, .profile-card, .igra-predmet):nth-child(n + 5) { animation-delay: 240ms; }
+}

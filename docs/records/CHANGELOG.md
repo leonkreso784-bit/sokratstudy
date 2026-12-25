@@ -5,6 +5,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **✨ WIDGETI 12 › sjaj na svim ekranima (grana `feat/izgled-widgeti`)** — isti sjajni stil kao na otvorenom materijalu sada imaju
+  naslovnica, Početna, predmeti, stranica predmeta, polica, profili, zajednica, svi načini učenja, igra, rokovi i Škola, u obje teme.
+  Fakulteti, predmeti i materijali su obojene pločice s bijelim tekstom, „Brzi početak" ima 3D predmete, a ekran uđe odozdo prema gore.
+  Popravljeno usput: na širem ekranu katalog stoji u više stupaca (bio je jedan uski), ikone u napretku su u sredini svog kvadrata.
+
 - **🎨 WIDGETI 11 › otvoren materijal (grana `feat/izgled-widgeti`)** — naslov i autor stoje na slici materijala, a Učenje, Kartice, Kviz i
   Dopuni su sjajne pločice 2×2 s 3D predmetima i brojem stavki. Stranica pri otvaranju mekano uđe odozdo prema gore.
 

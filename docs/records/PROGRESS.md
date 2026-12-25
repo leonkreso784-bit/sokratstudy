@@ -5,6 +5,20 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — WIDGETI 12: sjaj na svim ekranima
+
+Leon: „sad isti glossy stil prenesi i na ostale ekrane" (poslije „Boje" na otvorenom materijalu).
+
+- **Recepti su tokeni** (`css/tokens.css`): `--gloss`, `--gradient-gumb`, `--gradient-widget` i sjene uz njih. Svaka komponenta ih uzima u svojoj
+  datoteci. `border-box` je nužan: bez njega se gradijent ispod prozirnog ruba ponovi i pločica dobije crtu krive boje.
+- **Boja iz podatka** (`css/sjaj.css`) zadržava nijansu, a svjetlina joj se spušta dok bijelo ne prođe AA. Preglednik bez relativnih boja (`oklch(from …)`)
+  zadržava dosadašnju punu ispunu i tintu iz `data-ink`.
+- **Brana:** `check:contrast` čita granice svjetline iz CSS-a i mjeri 70 boja iz podataka te gumbe pod odsjajem (axe na gradijentu ne mjeri ništa).
+- **Pad CI-ja poslije WIDGETA 11:** `phone.spec.js` i `mreza-racun-objava.spec.js` su na otvorenom materijalu čekali `a.lesson-card`, kojeg više nema. Kvar je bio u
+  testovima, ne u aplikaciji, i ispravljen je ovdje. Pouka: poslije promjene markupa pretražiti stari selektor kroz SVE testove i `tests/helpers/`.
+- **Mjereno:** `tests/sjaj.spec.js` (4 tvrdnje) i kontrast, oboje s obrnutom provjerom; mjera telefona 0 nalaza; `check:contrast:live` 0 ispod praga.
+  Authed testovi nisu vrtjeni lokalno; nije gledano na pravom iPhoneu.
+
 ## 2026-12-25 — BUG-062: kraj JPEG-a
 
 Na Leonovu riječ, samo STAGING: Edge `objava-slike` **v4** (`_shared/slika-cisti.ts`). Kopija staje na EOI-ju, i kod progresivnih

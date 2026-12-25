@@ -169,7 +169,7 @@
     min-height: var(--touch-target);
     transition: var(--transition);
 }
-.ex-btn-primary { background: var(--color-brand-500); color: var(--color-on-brand); }
+.ex-btn-primary { background: var(--gradient-gumb); box-shadow: var(--shadow-gumb); color: var(--color-on-brand); }
 .ex-btn-primary:hover { background: var(--color-brand-600); }
 .ex-btn-ghost {
     background: transparent;

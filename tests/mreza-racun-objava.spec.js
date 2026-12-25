@@ -95,7 +95,7 @@ test('(b) živa vlastita objava: drugi korisnik dobije „Prijavi"', async ({ pa
   await idi(page, '#/zajednica/' + st.sid + '/' + ID);
   await ceka(st, 1);
   await odgovori(page, st.red[0], { tijelo: objava(st.sid, { moja: true }) });
-  await expect(page.locator(Z + ' a.lesson-card')).toHaveCount(1);
+  await expect(page.locator(Z + ' a.mat-plocica')).toHaveCount(1);
   await expect(page.locator(Z + ' .mreza-prijavi')).toHaveCount(0);
 
   await prijavaKao(page, st, DRUGI);
@@ -179,7 +179,7 @@ test('(f) izvan zajednice promjena računa ne dohvaća ništa; keš snimke se pr
   await idi(page, '#/zajednica/' + st.sid + '/' + ID);
   await ceka(st, 1);
   await odgovori(page, st.red[0], { tijelo: objava(st.sid, { moja: true }) });
-  await expect(page.locator(Z + ' a.lesson-card')).toHaveCount(1);
+  await expect(page.locator(Z + ' a.mat-plocica')).toHaveCount(1);
   await idi(page, '#/zajednica');
   await idi(page, '#/browse');
   await expect(page.locator(Z)).not.toHaveClass(/active/);
@@ -243,7 +243,7 @@ for (const gost of [false, true]) {
       const st = await hladno(page, { gost, objava: naObjavu });
       expect(st.red.map((z) => z.ime)).toEqual([rpcIme]);
       await odgovori(page, st.red[0], naObjavu ? odgovorObjava(st) : odgovorPopis(st));
-      await expect(page.locator(Z + ' a.lesson-card')).toHaveCount(1);
+      await expect(page.locator(Z + (naObjavu ? ' a.mat-plocica' : ' a.lesson-card'))).toHaveCount(1);
       expect(st.red.length).toBe(1);
       expect(await metrika(page, dogadaj)).toBe(1);
       expect(st.errors).toEqual([]);
@@ -254,7 +254,7 @@ for (const gost of [false, true]) {
 test('hladan gost koji se potom prijavi i dalje dobiva svjež dohvat', async ({ page }) => {
   const st = await hladno(page, { gost: true, objava: true });
   await odgovori(page, st.red[0], odgovorObjava(st));
-  await expect(page.locator(Z + ' a.lesson-card')).toHaveCount(1);
+  await expect(page.locator(Z + ' a.mat-plocica')).toHaveCount(1);
   await prijavaKao(page, st, DRUGI);
   await ceka(st, 2);
 });

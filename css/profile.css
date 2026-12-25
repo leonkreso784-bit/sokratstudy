@@ -40,10 +40,10 @@
 }
 
 .profile-card {
-    background: var(--color-surface-1);
+    background: var(--gradient-widget);
     border: 1px solid var(--color-card-edge);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-e2);
+    box-shadow: var(--shadow-widget);
     padding: 1.4rem 1.3rem;
     min-width: 0;
 }
@@ -77,10 +77,10 @@
 }
 
 .profile-wall {
-    background: var(--color-surface-1);
+    background: var(--gradient-widget);
     border: 1px solid var(--color-card-edge);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-e2);
+    box-shadow: var(--shadow-widget);
     overflow: hidden;
 }
 
@@ -90,9 +90,9 @@
    odabrao. Ploha i izrez moraju imati isti omjer, inače izrez laže. */
 .profile-cover {
     aspect-ratio: 3 / 1;
-    background: linear-gradient(135deg,
-        color-mix(in srgb, var(--color-brand-500) 30%, var(--color-surface-1)) 0%,
-        color-mix(in srgb, var(--color-brand-500) 8%, var(--color-surface-1)) 100%);
+    background: var(--gloss),
+        radial-gradient(60% 90% at 100% 110%, color-mix(in srgb, var(--color-nacin-flashcards-s) 70%, transparent), transparent 72%),
+        linear-gradient(150deg, var(--color-nacin-flashcards-a), var(--color-nacin-flashcards-b) 82%);
 }
 
 /* Slike (F2/2): korisnikova slika PREKRIVA plohu, ploha ostaje ispod kao rezerva dok
@@ -1107,3 +1107,6 @@
 .profile-tile.ploha-boje { border-color: transparent; border-radius: var(--radius-xl); }
 .profile-tile.ploha-boje .profile-tile-icon { justify-content: start; background: transparent; color: inherit; font-size: 1.4rem; }
 .profile-tile.ploha-boje .profile-tile-folder { color: inherit; }
+
+/* WIDGETI 12 — gumb naslovne na punoj boji: ploha teme, inače se ikona utopi (`.cta-button.secondary` je proziran). */
+.cta-button.profile-cover-btn { background: var(--gradient-widget); box-shadow: var(--shadow-widget); }

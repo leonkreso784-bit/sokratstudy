@@ -100,13 +100,13 @@
    Lice nosi gradijent, pa akcent ide kao unutarnji prsten; naličje već ima rub, pa mu
    se samo mijenja boja. */
 .flashcard-front {
-    background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-600));
+    background: var(--gradient-gumb);
     color: var(--color-on-brand);
-    box-shadow: inset 0 0 0 3px var(--item-acc, transparent), var(--shadow-e2);
+    box-shadow: var(--shadow-gloss), var(--shadow-e2);
 }
 
 .flashcard-back {
-    background: var(--color-surface-1);
+    background: var(--gradient-widget);
     transform: rotateY(180deg);
     border: 3px solid var(--item-acc, var(--color-ok-strong));
 }
@@ -243,30 +243,33 @@
    poznaje**: pozadina je sad `--bg-tertiary`, a značenje nose OBRUB i BOJA TEKSTA.
    To je usput i bliže Appleovoj disciplini — vlas-crta umjesto ispune. */
 .control-btn.wrong {
-    background: transparent;
-    color: var(--color-danger-ink);
-    border: 2px solid var(--color-danger);
+    background: var(--gloss), var(--color-danger);
+    box-shadow: var(--shadow-gloss);
+    color: var(--color-on-danger);
 }
 
-.control-btn.wrong:hover { background: var(--color-danger); color: var(--color-on-brand); }
+.control-btn.wrong:hover { background: var(--color-danger); }
 
 /* `transparent`, ne `--bg-tertiary`: na tercijarnoj plohi je zelena davala **4.80** —
    prolazi, ali bez rezerve, pa je svaki idući pomak palete gura ispod praga. Ovako tekst
    sjedi na plohi sekcije, koju `check:contrast` mjeri izravno u svim temama. */
 .control-btn.correct {
-    background: transparent;
-    color: var(--color-ok);
-    border: 2px solid var(--color-ok);
+    background: var(--gloss), var(--color-ok);
+    box-shadow: var(--shadow-gloss);
+    color: var(--color-on-ok);
 }
 
-.control-btn.correct:hover { background: var(--color-ok); color: var(--color-on-brand); }
+.control-btn.correct:hover { background: var(--color-ok); }
 
+.control-btn.skip,
 .control-btn.prev,
 .control-btn.next {
-    background: var(--color-surface-2);
+    background: var(--gradient-widget);
+    box-shadow: var(--shadow-widget);
     color: var(--color-ink-1);
 }
 
+.control-btn.skip:hover,
 .control-btn.prev:hover,
 .control-btn.next:hover {
     background: var(--color-brand-500);
@@ -477,8 +480,8 @@
         z-index: 0;
         border-radius: var(--radius-lg);
         /* isti fallback kao lice kartice bez boje; s bojom `applyAccent` postavi `--item-acc` + `data-ink` */
-        background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-600));
-        box-shadow: var(--shadow-e2);
+        background: var(--gradient-gumb);
+        box-shadow: var(--shadow-gloss), var(--shadow-e2);
         pointer-events: none;
     }
     .flashcard-ghost[data-ink] { background: var(--item-acc); }

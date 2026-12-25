@@ -127,7 +127,8 @@
 }
 
 .study-nav-btn.active {
-    background: var(--color-brand-500);
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gumb);
     color: var(--color-on-brand);
 }
 
@@ -210,29 +211,14 @@
     }
 
     .study-mobile-nav .mobile-nav-btn.active {
-        color: var(--color-brand-500);
+        border-radius: var(--radius-lg);
+        background: var(--gradient-gumb);
+        box-shadow: var(--shadow-gumb);
+        color: var(--color-on-brand);
     }
 
     .study-mobile-nav .mobile-nav-btn.active i {
         transform: scale(1.1);
-    }
-
-    /* Pokazivač odabranog načina — crtica koja se razvuče iz sredine. */
-    .study-mobile-nav .mobile-nav-btn::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 50%;
-        transform: translateX(-50%) scaleX(0);
-        width: 60%;
-        height: 3px;
-        background: var(--color-brand-500);
-        border-radius: 0 0 3px 3px;
-        transition: transform 0.3s ease;
-    }
-
-    .study-mobile-nav .mobile-nav-btn.active::before {
-        transform: translateX(-50%) scaleX(1);
     }
 }
 

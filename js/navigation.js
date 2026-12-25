@@ -1697,6 +1697,8 @@ function renderLessonsPage(subjectId) {
 
     document.getElementById('currentSubjectTitle').textContent = subject.name;
     document.getElementById('subjectDescription').textContent = subject.description;
+    const uvod = document.querySelector('.lessons-intro');
+    if (uvod) uvod.style.setProperty('--tile-color', subject.color || '');
 
     // P1 (POLICA): „skini ovaj predmet na uređaj". Montira se pri SVAKOM renderu jer
     // stanje ovisi o UREĐAJU, ne o predmetu — isti predmet je na jednom telefonu skinut,
