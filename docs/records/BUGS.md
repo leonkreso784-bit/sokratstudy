@@ -17,6 +17,22 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-064 — Dodir taba dok se lekcija još učitava bude poništen
+- Status: 🔴 **otvoren** · Težina: **nizak** (vidi se samo na sporoj mreži)
+
+**Simptom:** korisnik otvori lekciju i prije kraja učitavanja dodirne „Kviz"; kviz se pokaže, a zatim ga stranica vrati na početnu.
+**Uzrok:** `initStudyPage` (`js/ucenje.js`) na kraju zove `switchSection(targetSection || 'home')` i ne gleda je li mod u međuvremenu promijenjen.
+**Reprodukcija:** zadrži `js/progress.js` 1,5 s i dodirni tab. Isto je radilo i prije razbijanja `js/navigation.js`.
+
+### BUG-063 — Jedan dodir donjeg taba prebacivao je mod više puta
+- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **srednji** (krive brojke, suvišan rad)
+
+**Simptom:** nakon prve otvorene lekcije dodir taba na telefonu zvao je `switchSection` 2 puta, nakon treće 4 puta (izmjereno). Uz
+privolu je toliko puta išao i GA događaj `ucenje`, pa su **mobilne brojke aktivacije dosad napuhane**; gornja traka nije bila pogođena.
+**Uzrok:** `js/init.js` veže tabove jednom, a `initNavigation()` ih je vezala ponovno pri svakom otvaranju lekcije.
+**Popravak:** `initNavigation` i `syncMobileNav` su obrisane; oznake obiju traka ionako upisuje `switchSection`. Brana: `tests/navigacija.spec.js`.
+**Lekcija:** što se zove pri svakom otvaranju stranice ne smije vezati slušače na trajne elemente.
+
 ### BUG-062 — Slike gradiva nosile su EXIF (i GPS) u javnu kopiju
 - Status: ✅ **riješen lokalno (`feat/izgled-widgeti`), nije na produkciji** · Težina: **visok** (privatnost)
 

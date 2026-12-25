@@ -105,3 +105,18 @@ test('paket koji ne stigne: poruka korisniku, a sljedeći pokušaj uspije', asyn
   await page.evaluate(() => window.switchSection('blind-map'));
   await page.waitForFunction(() => typeof initBlindMap === 'function', null, { timeout: 10000 });
 });
+
+test('BUG-063: jedan dodir donjeg taba = jedno prebacivanje, i nakon više otvorenih lekcija', async ({ page }) => {
+  await naslovnica(page);
+  for (const predmet of ['geography', 'accounting', 'geography']) {
+    await page.evaluate(() => window.navigateTo('landing'));
+    await otvoriLekciju(page, predmet);
+  }
+  await page.evaluate(() => {
+    window.__ucenje = [];
+    window.SokratMetrika = { dogadaj: (ime, p) => { if (ime === 'ucenje') window.__ucenje.push(p.nacin); } };
+  });
+  await page.locator('.study-mobile-nav .mobile-nav-btn[data-section="learn"]').click();
+  await page.locator('.study-mobile-nav .mobile-nav-btn[data-section="quiz"]').click();
+  expect(await page.evaluate(() => window.__ucenje)).toEqual(['learn', 'quiz']);
+});
