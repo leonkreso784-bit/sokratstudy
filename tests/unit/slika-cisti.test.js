@@ -93,6 +93,25 @@ function webp() {
     for (const or of [0, 9]) assert.ok(!ima(cisti(jpeg(or), 'jpg'), 'Exif'), 'orijentacija ' + or);
   });
 
+  await test('JPEG: sve iza EOI-ja nestaje (motion photo, MPF), slika ostaje bajt u bajt', () => {
+    const rep = B([0xff, 0xd8], exif(1), PIKSELI, 'MP4-LOKACIJA+45.33+014.30/', [0xff, 0xd9]);
+    for (const r of [rep, B([0, 0, 0]), B([0xff])]) assert.deepStrictEqual(cisti(B(jpeg(1), r), 'jpg'), cisti(jpeg(1), 'jpg'));
+  });
+
+  await test('JPEG: kazalo MPF nestaje, profil boja (isti APP2) ostaje', () => {
+    const icc = seg(0xe2, B('ICC_PROFILE\0', [1, 1], 'PROFIL'));
+    const van = cisti(B([0xff, 0xd8], JFIF, icc, seg(0xe2, 'MPF\0MM-KAZALO'), DQT, PIKSELI), 'jpg');
+    assert.deepStrictEqual(van, B([0xff, 0xd8], JFIF, icc, DQT, PIKSELI));
+  });
+
+  await test('JPEG: progresivni (više skenova, RST, ispuna) ostaje cijel; metapodaci između skenova nestaju', () => {
+    const sken = (t) => B([0xff, 0xda, 0x00, 0x08, 1, 2, 3, 4, 5, 6], t);
+    const s1 = sken(B('PRVI', [0xff, 0x00, 0xff, 0xd0], 'x', [0xff, 0xff, 0xd7], 'y')), s2 = sken(B('DRUGI', [0xff, 0x00]));
+    const dht = seg(0xc4, 'TABLICA'), kraj = B([0xff, 0xd9]);
+    const van = cisti(B([0xff, 0xd8], DQT, s1, exif(1), dht, s2, kraj, 'REP-TAJNA'), 'jpg');
+    assert.deepStrictEqual(van, B([0xff, 0xd8], DQT, s1, dht, s2, kraj));
+  });
+
   await test('PNG: tEXt, eXIf, iTXt, tIME i rep iza IEND-a nestaju; IHDR i IDAT ostaju', () => {
     const van = cisti(png(), 'png');
     for (const t of ['TEKST-TAJNA', 'EXIF-TAJNA', 'ITXT-TAJNA', 'tIME', 'REP-IZA-KRAJA']) assert.ok(!ima(van, t), 'ostalo: ' + t);
@@ -124,6 +143,8 @@ function webp() {
     const j = jpeg(1);
     assert.throws(() => cisti(j.subarray(0, 40), 'jpg'), /slika_gradja/);              // odrezan usred bloka
     assert.throws(() => cisti(B([0xff, 0xd8], JFIF, DQT), 'jpg'), /slika_gradja/);       // nema piksela
+    assert.throws(() => cisti(j.subarray(0, j.length - 2), 'jpg'), /slika_gradja/);     // bez EOI-ja
+    assert.throws(() => cisti(B([0xff, 0xd8], JFIF, [0xff, 0xd9]), 'jpg'), /slika_gradja/);   // EOI prije piksela
     const p = png();
     assert.throws(() => cisti(p.subarray(0, 60), 'png'), /slika_gradja/);
     assert.throws(() => cisti(B(PNG, chunk('IHDR', [1]), chunk('IDAT', 'x')), 'png'), /slika_gradja/);   // bez IEND-a

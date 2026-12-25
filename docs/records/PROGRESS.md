@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — BUG-062: kraj JPEG-a
+
+Na Leonovu riječ, samo STAGING: Edge `objava-slike` **v4** (`_shared/slika-cisti.ts`). Kopija staje na EOI-ju, i kod progresivnih
+JPEG-ova; APP2 ostaje samo kao profil boja. JPEG bez EOI-ja je sada odbijen (dotad je prolazio).
+Izmjereno: unit 12/12 (4 padaju na starom kodu) · `test:slike-privatnost` 90/90 (rep je sad tvrdnja, ne opažanje) ·
+`test:naslovnica` 157/157 · `test:mreza-objava` 340/340 (2 preskočena). Šest pravih JPEG-ova iz `assets/` izlazi bajt u bajt isto.
+**Nije mjereno:** prava fotografija s telefona. **Otvoreno:** kopije nastale prije v4; ostali APP blokovi JPEG-a (APP3–12, APP15) se ne čiste.
+
 ## 2026-12-25 — WIDGETI 11: otvoren materijal kao pločice
 
 Leon je izabrao „Boju" među dva HTML uzorka (`design/izgled-html`, `design/izgled/materijal-*.html`). 3D animaciju otvaranja (three.js) je
@@ -28,7 +36,7 @@ Samo testovi; SQL i Edge funkcije nisu dirani.
   Deployana 79/79 · nepromijenjena kopija 79/79 · bez čišćenja 35 palo · po jedan kvar po vrsti (orijentacija, PNG, WebP, GIF, provjera vrste,
   brisanje polovične pripreme) 26 palo · čišćenje samo prve slike 25 palo (tvrdnje o slici u gradivu u grupama 1–4 ostaju zelene).
   Nijedan kvar nije srušio: RIFF veličinu, netaknut privatni izvornik, `naslovnica` = kopija, odbijenu objavu bez kopija.
-- **Otvoreno:** podaci iza kraja JPEG-a (motion photo, MPF) idu u javnu kopiju, i GPS u njima (BUG-062).
+- Nalaz iste provjere (podaci iza kraja JPEG-a u javnoj kopiji) popravljen je isti dan, unos „BUG-062: kraj JPEG-a".
 
 ## 2026-12-25 — Pokazni podaci zajednice na STAGINGU
 

@@ -9,8 +9,7 @@
 // ⚠️ PIŠE u bazu → TVRDO odbija sve osim STAGING-a. Jednokratni korisnici i predmet `zz-test-<hex>`
 //    pometu se u `finally` i na prekid, zajedno s datotekama u `node-images` i `post-images`.
 //
-// GRANICE: kopije nastale PRIJE ove verzije funkcije se ne mjere; podaci iza EOI-ja samo se PRIJAVLJUJU
-// (grupa 8), ne ruše test; HEIC/AVIF bucket ne prima pa ih nema.
+// GRANICE: kopije nastale PRIJE ove verzije funkcije se ne mjere; HEIC/AVIF bucket ne prima pa ih nema.
 
 const fs = require('fs');
 const path = require('path');
@@ -103,14 +102,13 @@ const GIF = B(GIF_BAZA.subarray(0, GIF_BAZA.length - 1), [0x21, 0xfe, 12], 'GIF-
 
 // ---- mjerač ---------------------------------------------------------------------------------------
 let ok = 0, grupa = '?';
-const pali = [], opazanja = [];
+const pali = [];
 const nova = (ime) => { grupa = ime; console.log('\n— ' + ime); };
 const record = (ime, uvjet, detalj) => {
   if (uvjet) { ok++; console.log('  ✅ ' + ime); }
   else { pali.push('[' + grupa + '] ' + ime); console.log('  ❌ ' + ime + (detalj ? '  → ' + String(detalj).slice(0, 400) : '')); }
   return !!uvjet;
 };
-const opazi = (t) => { opazanja.push(t); console.log('  ℹ️  ' + t); };
 
 // ---- pozivi ---------------------------------------------------------------------------------------
 const zaglavlja = (tok, extra) => Object.assign({ apikey: so.ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, extra);
@@ -296,6 +294,7 @@ async function odrezane() {
   const j = prljavJpeg(1);
   await odbijeno('JPEG odrezan usred EXIF-a', j.subarray(0, 60), 'jpg', 'slika u gradivu');
   await odbijeno('JPEG odrezan u tablicama (prije piksela)', j.subarray(0, j.indexOf(IZVORNI_JPEG.subarray(2, 20)) + 60), 'jpg', 'naslovnica');
+  await odbijeno('JPEG bez EOI-ja', j.subarray(0, j.length - 2), 'jpg', 'slika u gradivu');
   await odbijeno('PNG bez IEND-a', PNG_PRLJAV.subarray(0, 80), 'png', 'slika u gradivu');
   await odbijeno('WebP odrezan usred bloka', WEBP_PRLJAV.subarray(0, WEBP_PRLJAV.length - 9), 'webp', 'slika u gradivu');
 }
@@ -303,16 +302,12 @@ async function odrezane() {
 async function izaKraja() {
   nova('8 podaci iza EOI-ja (MPF / motion photo)');
   // Telefoni iza kraja glavne slike dopisuju drugu sliku ili video, s vlastitim metapodacima.
-  const rep = B([0xff, 0xd8], seg(0xe1, B('Exif\0\0', tiffGps(1))), [0xff, 0xd9], 'MP4-LOKACIJA+45.33+014.30/');
-  const k = await novi('rep');
-  const node = await cvor(k, 'M');
-  const put = await slika(k, node, B(prljavJpeg(1), rep), 'jpg');
-  await uGradivo(k, node, [put]);
-  const { mapa } = await objavi(k, node);
-  const { status, b } = await javno(mapa[put]);
-  record('javna kopija postoji i glavni EXIF je maknut', status === 200 && jpegGradja(b).segmenti.every((s) => s.m !== 0xe1), String(status));
-  const curi = [TAJNE[0], 'MP4-LOKACIJA'].filter((t) => b.includes(Buffer.from(t, 'latin1')));
-  opazi(curi.length ? 'NALAZ: sve iza EOI-ja ide u JAVNU kopiju, uključivo ' + curi.join(' i ') : 'podaci iza EOI-ja nisu u javnoj kopiji');
+  const rep = B(prljavJpeg(1), 'MP4-LOKACIJA+45.33+014.30/');
+  const ul = B([0xff, 0xd8], seg(0xe2, 'MPF\0MM-KAZALO'), prljavJpeg(1).subarray(2), rep);
+  for (const { sto, b } of await objaviDvije('rep', ul, ul, 'jpg')) {
+    bezNizova(sto, b, TAJNE.concat('Exif', 'MPF', 'MP4-LOKACIJA'));
+    record(sto + ': bajt u bajt jednaka čistom izvorniku (jedna slika, bez repa)', b.equals(IZVORNI_JPEG), b.length + ' vs ' + IZVORNI_JPEG.length);
+  }
 }
 
 // ---- pometanje ------------------------------------------------------------------------------------
@@ -382,7 +377,6 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
     }
   } catch (e) { pao = e; console.error('❌ prekinuto:', e.message); }
   finally { try { await pometenost(); } catch (e) { pao = pao || e; console.error('❌ pometenost', e.message); } }
-  if (opazanja.length) console.log('\nOpažanja (ne ruše test):\n  • ' + opazanja.join('\n  • '));
   if (pali.length) console.log('\nPalo:\n  • ' + pali.join('\n  • '));
   console.log(`\n${pali.length || pao ? '❌' : '✅'} ${ok}/${ok + pali.length} prošlo · palo ${pali.length} · preskočeno 0${pao ? ' · PREKINUTO' : ''}`);
   process.exit(pali.length || pao ? 1 : 0);
