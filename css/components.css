@@ -47,7 +47,7 @@
     width: 100%;
     padding: 0.875rem 1.5rem;
     border: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-full);
     font-family: inherit;
     font-size: 0.95rem;
     font-weight: 600;
@@ -58,17 +58,18 @@
 }
 
 .cta-button.primary {
-    background: var(--color-brand-500);
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gumb);
     color: var(--color-on-brand);
 }
 
 .cta-button.primary:hover {
-    background: var(--color-brand-600);
+    background: var(--gloss), var(--color-brand-600);
 }
 
 .cta-button.secondary {
-    background: var(--color-surface-2);
-    border: 1px solid var(--color-line);
+    background: var(--color-chip);
+    border: 1px solid transparent;
 }
 
 .cta-button.secondary:hover {
@@ -102,6 +103,63 @@
         font-size: 1rem;
     }
 }
+
+/* ===== WIDGETI 2 — SEGMENTIRANI PREKIDAČ, ČIPOVI, OBOJENA PLOHA, AVATAR ===== */
+.seg {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--color-chip);
+}
+.seg > .cta-button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-ink-1);
+}
+.seg > .cta-button[aria-pressed="true"],
+.seg > .cta-button[aria-current="page"] {
+    background: var(--gradient-gumb);
+    color: var(--color-on-brand);
+    box-shadow: var(--shadow-gumb);
+}
+
+/* Obojena ploha (materijal, avatar): boja stiže kao `--tile-color`, tinta po luminanciji
+   (`data-ink` iz `inkForTint()`). Gradijent se odmiče OD tinte: uz svijetlu tintu samo tamni,
+   uz tamnu samo posvjetljuje, pa kontrast nigdje nije manji od izračunatog nad punom bojom. */
+.ploha-boje {
+    --tile-color: var(--color-brand-500);
+    background: linear-gradient(150deg, var(--tile-color),
+        color-mix(in srgb, var(--tile-color) 70%, var(--color-black)));
+    color: var(--color-on-tint-light);
+    box-shadow: inset 0 1px 0 var(--color-tile-shine), var(--shadow-e1);
+}
+.ploha-boje[data-ink="dark"] {
+    background: linear-gradient(150deg,
+        color-mix(in srgb, var(--tile-color) 62%, var(--color-white)), var(--tile-color));
+    color: var(--color-on-tint-dark);
+}
+
+/* Avatar s inicijalom: slovo je CSS sadržaj (`data-ini`), pa ne ulazi u tekst retka. */
+.av {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.av::before { content: attr(data-ini); }
+.av--xl { width: 96px; height: 96px; font-size: 2.4rem; }
 
 /* ===== GLOBALNI POMAGACI (C7/3, iz responsive/01+03) =====
    `.hidden` toggla JS (fill-blanks, kviz...); Tailwindov istoimeni utility je

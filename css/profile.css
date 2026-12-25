@@ -5,7 +5,6 @@
 .profile-page {
     min-height: 100vh;
     min-height: 100dvh;
-    background: var(--color-surface-0);
 }
 
 .profile-header {
@@ -41,9 +40,10 @@
 }
 
 .profile-card {
-    background: var(--color-surface-1);
-    border: 1px solid var(--color-line);
-    border-radius: 16px;
+    background: var(--gradient-widget);
+    border: 1px solid var(--color-card-edge);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-widget);
     padding: 1.4rem 1.3rem;
     min-width: 0;
 }
@@ -77,9 +77,10 @@
 }
 
 .profile-wall {
-    background: var(--color-surface-1);
-    border: 1px solid var(--color-line);
-    border-radius: 16px;
+    background: var(--gradient-widget);
+    border: 1px solid var(--color-card-edge);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-widget);
     overflow: hidden;
 }
 
@@ -89,9 +90,9 @@
    odabrao. Ploha i izrez moraju imati isti omjer, inače izrez laže. */
 .profile-cover {
     aspect-ratio: 3 / 1;
-    background: linear-gradient(135deg,
-        color-mix(in srgb, var(--color-brand-500) 30%, var(--color-surface-1)) 0%,
-        color-mix(in srgb, var(--color-brand-500) 8%, var(--color-surface-1)) 100%);
+    background: var(--gloss),
+        radial-gradient(60% 90% at 100% 110%, color-mix(in srgb, var(--color-nacin-flashcards-s) 70%, transparent), transparent 72%),
+        linear-gradient(150deg, var(--color-nacin-flashcards-a), var(--color-nacin-flashcards-b) 82%);
 }
 
 /* Slike (F2/2): korisnikova slika PREKRIVA plohu, ploha ostaje ispod kao rezerva dok
@@ -923,8 +924,6 @@
 }
 
 .theme-option-swatch--academic { --ts-bg: var(--theme-swatch-academic-bg); --ts-acc: var(--theme-swatch-academic-acc); }
-.theme-option-swatch--chalk    { --ts-bg: var(--theme-swatch-chalk-bg);    --ts-acc: var(--theme-swatch-chalk-acc); }
-.theme-option-swatch--mint     { --ts-bg: var(--theme-swatch-mint-bg);     --ts-acc: var(--theme-swatch-mint-acc); }
 .theme-option-swatch--carbon   { --ts-bg: var(--theme-swatch-carbon-bg);   --ts-acc: var(--theme-swatch-carbon-acc); }
 
 /* „Automatski" (F1/3): pola svijetle, pola tamne zadane — dvije teme koje uređaj bira,
@@ -1103,3 +1102,11 @@
   border-radius: var(--radius-md); background: var(--color-surface-1); border: 1px solid var(--color-line); }
 .profil-igra-tekst { font-weight: 700; color: var(--color-ink-0); }
 .profil-igra-veza { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--color-brand-500); text-decoration: none; }
+
+/* WIDGETI 2 — pločica na zidu u boji materijala (`.ploha-boje`); tinta po luminanciji. */
+.profile-tile.ploha-boje { border-color: transparent; border-radius: var(--radius-xl); }
+.profile-tile.ploha-boje .profile-tile-icon { justify-content: start; background: transparent; color: inherit; font-size: 1.4rem; }
+.profile-tile.ploha-boje .profile-tile-folder { color: inherit; }
+
+/* WIDGETI 12 — gumb naslovne na punoj boji: ploha teme, inače se ikona utopi (`.cta-button.secondary` je proziran). */
+.cta-button.profile-cover-btn { background: var(--gradient-widget); box-shadow: var(--shadow-widget); }

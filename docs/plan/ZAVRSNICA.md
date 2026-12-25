@@ -87,6 +87,8 @@ radi u zrakoplovnom načinu u instaliranoj aplikaciji.
 
 ### 4 · ZNAK
 
+> **25.12.:** znak je ugrađen na grani `feat/izgled-widgeti` (aplikacija, favikoni, PWA ikone, `og-cover.png`). Ostaje boja u predlošcima maila.
+
 **Obara živo pravilo „znak je nepromjenjiv"** ([ADR-040](../records/DECISIONS.md#adr-040)). Ime Sokrat Study ostaje.
 Dodiri: `assets/logo.svg`, favikoni, PWA ikone (stara ostaje do reinstalacije — nije bug), `og-cover.png`
 (`npm run build:og`), mail predlošci. Usput: znak je danas 45 KB za 32 px (§4 stare stalne trake). **Dizajn donosi Leon (anketa 03.10.: *„imam logo"*)** —

@@ -62,13 +62,10 @@ s **fallbackom na datoteke** (offline-first; datoteke ostaju izvor istine + sigu
 - **Migracija:** `node scripts/migrate-content.js [subjectId] [--dry]` — vm window-shim učita
   `data/<subject>/*.js` (final je već Object.assign-an u istom sandboxu) → upsert preko Supabase REST
   (`Prefer: resolution=merge-duplicates`, `on_conflict=subject_id,var_name`). Treba `SUPABASE_URL` +
-  `SUPABASE_SERVICE_KEY` u `.env` (gitignored). **Migrira SAMO M1/M2/Final — NE vježbe** (BUG-012). Stanje: **51 redova / 17 predmeta**.
+  `SUPABASE_SERVICE_KEY` u `.env` (gitignored). **Migrira SAMO M1/M2/Final — NE vježbe** (BUG-012).
 - **Frontend:** `js/content-loader.js` → `CONTENT_FROM_SUPABASE` flag + `_loadSubjectFromSupabase()`
   (`SokratAuth.getClient().from('subject_content').select(...).eq('subject_id', …)` → `window[var]=payload`).
   **Flag OFF** = 100% staro ponašanje (datoteke). Flag ON + tablica puna = sadržaj iz baze; greška/prazno → datoteke.
-- **AKTIVACIJA (koraci):** (1) pokreni `supabase/schema.sql` u dashboardu; (2) Settings → API → kopiraj
-  **service_role** key u `.env` (`SUPABASE_SERVICE_KEY` + `SUPABASE_URL`); (3) `node scripts/migrate-content.js`;
-  (4) flipni `CONTENT_FROM_SUPABASE = true`, bump cache, test (online iz baze + offline fallback), commit.
 - **Re-sync:** nakon dodavanja/izmjene predmeta → ponovno `node scripts/migrate-content.js <id>` (datoteke su izvor).
 
 **🆕 JSON tier (F2 2A, ✅ LIVE 2026-07-02):** read-path je sada TROSLOJNI — **baza → `data/json/<id>/<var>.json`
@@ -119,6 +116,8 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
   Javni `lesson-images` (katalog) ostaje kakav jest. **U payload ide stabilna oznaka `node-img:<putanja>`**, a **potpisani URL
   se traži tek pri prikazu** (`js/node-images.js`, razrješava POZIVATELJ) → `js/blocks-renderer.js` **nedirnut**, objava bez
   obrnute pretvorbe, potpis ne može isteći u bazi. Gate: **`npm run test:storage`**.
+- **§Naslovnica (`supabase/w2-naslovnica.sql`, `nodes.cover_path`):** datoteka u `node-images`, ista putanja; upis samo RPC-om
+  `postavi_naslovnicu`, polica čita potpisanim URL-om, prijenos `js/naslovnica.js`. Objava nosi kopiju u `post-images` (`naslovnica`).
 - **Frontend:** `js/my-materials.js` (`SokratMaterials`, stablo na profilu) · `SokratStudio.openNode()` · node-mod u
   `SokratAdmin.studioBridge` (`setNode`/`nodeCtx`). **Draft-stroj je generičan po ključu** → čvor koristi sintetički
   **`node:<uuid>` / `content`**, pa draft/opovi/autosave/blok-editor rade bez izmjene.
@@ -152,14 +151,22 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 - Naslov rasprave mora imati slovo ili brojku (`[[:alnum:]]`), a to **ovisi o ctype baze**: STAGING i produkcija su `en_US.UTF-8` i
   prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi prošao samo ASCII, pa bi naslov od samih naših slova bio odbijen.
 
+## MREŽA M5 — praćenje i blokiranje (`supabase/m5-pracenje.sql`, model u zaglavlju; samo STAGING)
+
+- Tablice `community_follows_subjects` · `community_follows_people` · `community_blocks` (RLS bez politika). `community_blocks` i provjera
+  `_mreza_skriven` stoje u `m2-objave.sql`, jer ih čita svaki popis mreže.
+- RPC (samo prijavljen): `prati_predmet` · `prati_osobu` · `blokiraj` · `moje_pracenje` · `profil_odnos`. Završene odnose briše
+  `mreza_odnosi_pocisti` (pg_cron, dnevno).
+
+## MREŽA M7 — obavijesti (`supabase/m7-obavijesti.sql`, model u zaglavlju; samo STAGING)
+
+- Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
+- RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.
+- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → **m7** → w1 → w2, sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
+
 ## Put do baze
 
 Klijent ide **izravno na Supabase** (anon ili korisnički JWT uz RLS, bez `/api`; ADR-011), a privilegirano rade **samo Supabase Edge
 Functions** (ADR-016); opis arhitekture je u [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 > Prvotni plan (Vercel Functions, `/api`, jednokratna migracija sadržaja), nadiđen: [BACKEND_PRVI_PLAN.md](../archive/BACKEND_PRVI_PLAN.md).
-
-## Shema baze (sažeto; detalji u ARCHITECTURE.md)
-`institutions → faculties → programs → subjects(year,semester) → lessons → categories
-→ content_items(type, payload JSONB)`. `payload` čuva postojeći oblik (flashcard/quiz/
-fill/learn) pa migracija ne mijenja UI.

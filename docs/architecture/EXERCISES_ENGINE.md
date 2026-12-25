@@ -58,7 +58,7 @@ POVEZIVANJE (data-driven)
   data/catalog.js: subject.features.exercises = true
                    subject.content.exercises   = '<subject>Exercises'   (ime window varijable)
                    subject.content.scripts     += 'data/<subject>/exercises.js'
-  js/navigation.js: ako subject.features?.exercises → prikaži #exercisesNavBtn/#exercisesMobileBtn;
+  js/ucenje.js: ako subject.features?.exercises → prikaži #exercisesNavBtn/#exercisesMobileBtn;
                     switchSection('exercises') → initExercises()
   index.html: <section id="exercises"> + 2 nav gumba (data-section="exercises", hidden po defaultu)
 ```

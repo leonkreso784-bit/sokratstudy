@@ -81,7 +81,12 @@ const ULOGA = 'mcp_klijent';
 // 101 → 103 (24.12.): +`materijal_izvor` (M3) i +servisni `ai_lijevak_pristanci` (od prije M3, ostao nerazvrstan).
 // M3 ukupno: +9 provjera (sve s kontrolom); `ai_lijevak_pristanci` je +1 izvan M3.
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
-const OCEKIVANO_PROVJERA = 116;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 116 → 117 (WIDGETI W1): +`pocetna_popis`, s kontrolom.
+// 117 → 118 (WIDGETI W2): +`postavi_naslovnicu`, s kontrolom.
+// 118 → 123 (MREŽA M5): +`prati_predmet`, `prati_osobu`, `blokiraj`, `moje_pracenje`, `profil_odnos`, sve s kontrolom.
+// 123 → 126 (MREŽA M7): +`obavijesti_broj`, `obavijesti_popis`, `obavijesti_vidjene`, sve s kontrolom.
+// 126 → 127 (25.12.): +servisni `mreza_odnosi_pocisti` (M5).
+const OCEKIVANO_PROVJERA = 127;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -297,6 +302,20 @@ const ZABRANJENI_RPC = {
   prijavi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_razlog: 'spam' },
   admin_prijave_teksta: {},
   admin_rijesi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_odluka: 'ostavi' },
+  // WIDGETI W1 (`w1-pocetna.sql`): tok objava i rasprava kroz sve predmete — AI-token ne smije ništa.
+  pocetna_popis: { p_prikaz: 'brava-proba' },
+  // WIDGETI W2 (`w2-naslovnica.sql`): sliku postavlja korisnik, ne AI-token.
+  postavi_naslovnicu: { p_node: NULA, p_put: null },
+  // MREŽA M5 (`m5-pracenje.sql`): praćenje i blokiranje — AI-token ne smije ništa.
+  prati_predmet: { p_subject: 'brava-proba', p_prati: true },
+  prati_osobu: { p_handle: 'brava_nema_profila', p_prati: true },
+  blokiraj: { p_handle: 'brava_nema_profila', p_blokiraj: true },
+  moje_pracenje: {},
+  profil_odnos: { p_handle: 'brava_nema_profila' },
+  // MREŽA M7 (`m7-obavijesti.sql`): obavijesti su korisnikove — AI-token ih ni ne čita ni ne gasi.
+  obavijesti_broj: {},
+  obavijesti_popis: { p_offset: 0 },
+  obavijesti_vidjene: { p_do: '2000-01-01T00:00:00Z' },
 };
 
 /**
@@ -308,6 +327,7 @@ const SERVISNI_RPC = {
   mreza_slike_pripremi: [{ p_user: NULA, p_node: NULA, p_kljuc: NULA }, /node_denied/],
   mreza_slike_smece: [{}, /^200 \[/],
   mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
+  mreza_odnosi_pocisti: [{}, /^200 \d/],   // M5: čisti završene odnose; inače ga zove pg_cron
   mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA, p_polica: NULA, p_node: NULA }, /node_denied/],
   // MREŽA 1/2 (`m1-ai-lijevak.sql`): samo brojevi o pristancima iz sheme `auth`; EXECUTE ima SAMO service_role.
   ai_lijevak_pristanci: [{}, /^200 \{/]
@@ -357,7 +377,8 @@ const OKIDACI = ['handle_new_user', 'node_content_validate', 'nodes_validate', '
   'touch_profile_identity', 'touch_subject_content',
   '_cvor_kvota',    // K/6: kvota živih čvorova (`f6-nacrt.sql`)
   '_liga_poslije_izlaska',
-  '_mreza_ne_kopija'];   // MREŽA M3: okidač na community_posts (kopija se ne objavljuje)   // IGRA 4/1: okidač (`returns trigger`)
+  '_mreza_ne_kopija',    // MREŽA M3: okidač na community_posts (kopija se ne objavljuje)
+  '_mreza_obavijesti_komentar', '_mreza_obavijesti_prihvacen', '_mreza_obavijesti_spremljeno'];   // MREŽA M7: okidači obavijesti
 // IGRA: pomoćnici su `revoke … from public, anon, authenticated` (g3–g4s), pa ih NE doseže ni
 // `mcp_klijent`; granice dokazuje `provjeriPrava` iz inventara, a ne zasebni pozivi (neki primaju
 // složeni tip `game_runs`/`game_duels` koji se kroz PostgREST ne da poslati pošteno).
@@ -371,7 +392,13 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_glasova', '_mreza_moj_glas', '_mreza_rang', '_mreza_post_slike', '_mreza_objava_van3', '_mreza_bez_videa',   // M3, revoke od svih
   '_mreza_pocisti_poziv',   // zove ga samo pg_cron (kao vlasnik); nema granta nikome
   // MREŽA 4/1: pomoćnici rasprave i zajednički brojač prijava — revoke od svih
-  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_prijava_danas'];
+  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_prijava_danas',
+  '_mreza_prva_kartica',   // W1: pregled prve kartice, revoke od svih
+  '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
+  '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
+  '_mreza_blokiran_ne_pise',   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)
+  '_mreza_prijave_s_tekstom',   // M4: okidač, prijava nestaje s tekstom
+  '_mreza_obavijesti'];   // M7: jedini izvor za broj i popis; revoke od svih
 
 /**
  * KONTROLA — što ISTI poziv (isti argumenti) mora dati običnoj sesiji istog korisnika. Regex ide
@@ -441,6 +468,16 @@ const KONTROLA_RPC = {
   prijavi_tekst: /prijava_nema/,
   admin_prijave_teksta: /"message":"zabranjeno"/,
   admin_rijesi_tekst: /"message":"zabranjeno"/,
+  pocetna_popis: /neispravno/,
+  postavi_naslovnicu: /node_not_found/,
+  prati_predmet: /objava_predmet/,
+  prati_osobu: /profil_nema/,
+  blokiraj: /profil_nema/,
+  moje_pracenje: OK,
+  profil_odnos: /profil_nema/,
+  obavijesti_broj: OK,
+  obavijesti_popis: OK,
+  obavijesti_vidjene: OK,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -483,7 +520,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 82;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 93;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

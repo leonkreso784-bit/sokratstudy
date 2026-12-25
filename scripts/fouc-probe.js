@@ -42,7 +42,7 @@ const PROFILI = [
    Leonov slučaj doslovno — tamni telefon, prvi ulazak bez ikakvog izbora — i mora dati
    „NIJE MIJENJANA" uz `carbon` na startu; bljesak bijele bi se ovdje vidio kao broj. */
 const SCENARIJI = [
-    { ime: 'chalk',         spremljena: 'chalk',    uredjaj: null,   snimaj: true },  // tamna (kritična)
+    { ime: 'carbon',        spremljena: 'carbon',    uredjaj: null,   snimaj: true },  // tamna (kritična)
     { ime: 'academic',      spremljena: 'academic', uredjaj: null },                  // zadana (kontrola)
     { ime: 'uredjaj-tamni', spremljena: null,       uredjaj: 'dark', snimaj: true },  // F1/3
 ];
@@ -153,8 +153,8 @@ async function mjeri(browser, sc, profil) {
             if (r.mapa) console.log('  kadrova          : ' + r.kadrova + ' → ' + r.mapa);
         }
     }
-    console.log('\nNajsporiji resursi (mobitel/chalk):');
-    (sve.find((x) => x.profil === 'mobitel' && x.tema === 'chalk') || { najsporije: [] }).najsporije
+    console.log('\nNajsporiji resursi (mobitel/carbon):');
+    (sve.find((x) => x.profil === 'mobitel' && x.tema === 'carbon') || { najsporije: [] }).najsporije
         .forEach((x) => console.log('   ' + String(x.ms).padStart(5) + ' ms  ' + String(x.kb).padStart(4) + ' KB  ' + x.url));
     fs.writeFileSync(path.join(OUT, 'mjere.json'), JSON.stringify(sve, null, 1));
     await browser.close();

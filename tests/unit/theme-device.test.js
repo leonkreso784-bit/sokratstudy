@@ -103,8 +103,8 @@ console.log('\n=== tema prati uređaj (boot.js + theme.js u sandboxu) ===\n');
     tvrdi(s.store['sokrat-theme'] === 'academic', '… i zapis preživi DOMContentLoaded', s.store);
 }
 {
-    const s = svijet({ tamno: false, spremljeno: { 'sokrat-theme': 'chalk', 'sokrat-theme-chosen': '1' } });
-    tvrdi(s.tema() === 'chalk' && s.shema() === 'dark', 'izabran chalk + svijetli uređaj → chalk (dark)', [s.tema(), s.shema()]);
+    const s = svijet({ tamno: false, spremljeno: { 'sokrat-theme': 'carbon', 'sokrat-theme-chosen': '1' } });
+    tvrdi(s.tema() === 'carbon' && s.shema() === 'dark', 'izabran carbon + svijetli uređaj → carbon (dark)', [s.tema(), s.shema()]);
 }
 
 // ── 3 · MIGRACIJA starih zapisa (produkcija je pisala bez biljega) ───────────
@@ -116,16 +116,37 @@ console.log('\n=== tema prati uređaj (boot.js + theme.js u sandboxu) ===\n');
     tvrdi(!('sokrat-theme' in s.store), '… DOMContentLoaded počisti stari zapis', s.store);
 }
 {
-    const s = svijet({ tamno: true, spremljeno: { 'sokrat-theme': 'chalk' } });
-    tvrdi(s.tema() === 'chalk', '① stari `chalk` BEZ biljega OSTAJE izbor (samo birana tamna se pisala)', s.tema());
+    const s = svijet({ tamno: true, spremljeno: { 'sokrat-theme': 'carbon' } });
+    tvrdi(s.tema() === 'carbon', '① stari `carbon` BEZ biljega OSTAJE izbor (samo birana tamna se pisala)', s.tema());
     s.dcl();
-    tvrdi(s.store['sokrat-theme'] === 'chalk', '… i ne briše se na DOMContentLoaded', s.store);
+    tvrdi(s.store['sokrat-theme'] === 'carbon', '… i ne briše se na DOMContentLoaded', s.store);
 }
 {
     const s = svijet({ tamno: true, spremljeno: { 'sokrat-theme': 'paper' } });
     tvrdi(s.tema() === 'carbon', 'maknuti `paper` + tamni uređaj → carbon (uređaj, ne academic)', s.tema());
     s.dcl();
     tvrdi(!('sokrat-theme' in s.store), '… i zapis se počisti', s.store);
+}
+
+// ── 3b · UKINUTE TEME (STAKLO 1): `chalk`/`mint` → svijetli IZBOR, prije crtanja ─────
+for (const stara of ['chalk', 'mint']) {
+    for (const biljeg of [true, false]) {
+        const spremljeno = { 'sokrat-theme': stara };
+        if (biljeg) spremljeno['sokrat-theme-chosen'] = '1';
+        const s = svijet({ tamno: true, spremljeno });
+        const ime = stara + (biljeg ? ' s biljegom' : ' bez biljega') + ' + tamni uređaj';
+        // Bez `dcl()`: ovo je stanje poslije samog boot.js, dakle PRIJE prvog crtanja.
+        tvrdi(s.tema() === 'academic' && s.shema() === 'light', ime + ' → academic (light) već u boot.js', [s.tema(), s.shema()]);
+        tvrdi(s.postavljanja() === 0, '… atribut iz markupa se ne mijenja (nema bljeska)', s.postavljanja());
+        tvrdi(s.store['sokrat-theme'] === 'academic' && s.store['sokrat-theme-chosen'] === '1',
+            '… zapis je prepisan u svijetli IZBOR', s.store);
+        s.dcl();
+        tvrdi(s.ctx.getThemeChoice() === 'academic' && s.store['sokrat-theme'] === 'academic',
+            '… i preživi DOMContentLoaded', [s.ctx.getThemeChoice(), s.store]);
+        s.uredjaj(true);
+        tvrdi(s.tema() === 'academic', '… promjena uređaja ga ne gazi', s.tema());
+        tvrdi(s.ctx.setTheme(stara) === false, '… `setTheme(' + stara + ')` više nije valjan');
+    }
 }
 
 // ── 4 · rubovi okruženja ─────────────────────────────────────────────────────
@@ -137,7 +158,7 @@ console.log('\n=== tema prati uređaj (boot.js + theme.js u sandboxu) ===\n');
     const s = svijet({ tamno: true, storageBaca: true });
     tvrdi(s.tema() === 'carbon', 'localStorage baca (privatni način) → uređaj i dalje odlučuje', s.tema());
     let ok = true;
-    try { s.dcl(); s.ctx.setTheme('mint'); } catch (e) { ok = false; }
+    try { s.dcl(); s.ctx.setTheme('carbon'); } catch (e) { ok = false; }
     // Bez zapisa nema ni izbora: izbor se čita iz storagea, pa se bez njega pada na uređaj.
     // (Prva verzija ovog testa tvrdila je „primijeni do reloada" — sandbox ju je oborio.)
     tvrdi(ok && s.tema() === 'carbon', '… setTheme bez zapisa se ne ruši; bez zapisa nema izbora → ostaje uređaj', s.tema());
@@ -146,11 +167,11 @@ console.log('\n=== tema prati uređaj (boot.js + theme.js u sandboxu) ===\n');
 // ── 5 · setTheme / auto / praćenje uređaja uživo ─────────────────────────────
 {
     const s = svijet({ tamno: true });
-    tvrdi(s.ctx.setTheme('mint') === true && s.tema() === 'mint', 'setTheme(mint) → mint', s.tema());
-    tvrdi(s.store['sokrat-theme'] === 'mint' && s.store['sokrat-theme-chosen'] === '1', '… zapis nosi temu I biljeg', s.store);
-    tvrdi(s.ctx.setTheme('paper') === false && s.tema() === 'mint', 'setTheme(paper) → false, ništa se ne mijenja', s.tema());
+    tvrdi(s.ctx.setTheme('carbon') === true && s.tema() === 'carbon', 'setTheme(carbon) → carbon', s.tema());
+    tvrdi(s.store['sokrat-theme'] === 'carbon' && s.store['sokrat-theme-chosen'] === '1', '… zapis nosi temu I biljeg', s.store);
+    tvrdi(s.ctx.setTheme('paper') === false && s.tema() === 'carbon', 'setTheme(paper) → false, ništa se ne mijenja', s.tema());
     s.uredjaj(false);
-    tvrdi(s.tema() === 'mint', 'promjena uređaja dok postoji izbor → izbor se NE gazi', s.tema());
+    tvrdi(s.tema() === 'carbon', 'promjena uređaja dok postoji izbor → izbor se NE gazi', s.tema());
     tvrdi(s.ctx.setTheme('auto') === true && s.tema() === 'academic', 'setTheme(auto) → uređaj (sad svijetli) → academic', s.tema());
     tvrdi(!('sokrat-theme' in s.store) && !('sokrat-theme-chosen' in s.store), '… zapis i biljeg su obrisani', s.store);
     s.uredjaj(true);

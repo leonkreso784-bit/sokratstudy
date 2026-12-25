@@ -87,7 +87,7 @@ test.describe('F2/5b — redak radionice (stolno)', () => {
           + (e.getAttribute('data-mm-new-in') ? '=' + e.getAttribute('data-mm-new-in') : '')));
       // „Objavi u zajednicu" stiže tek kad `moje_objave` odgovori (MREŽA 2/4)
       await expect(redak(page, S).locator('.mm-menu [data-mm-post]')).toHaveCount(1, { timeout: 20000 });
-      expect(await stavke(S)).toEqual(['data-mm-learn', 'data-mm-open', 'data-mm-post', 'data-mm-rename', 'data-mm-move', 'data-mm-del']);
+      expect(await stavke(S)).toEqual(['data-mm-learn', 'data-mm-open', 'data-mm-cover', 'data-mm-post', 'data-mm-rename', 'data-mm-move', 'data-mm-del']);
       expect(await stavke(F)).toEqual(['data-mm-new-in=study', 'data-mm-new-in=folder', 'data-mm-rename', 'data-mm-move', 'data-mm-del']);
 
       // na retku nema više ni jedne ikone-radnje osim „⋯" (i ✓/✕ u unosu, kojeg ovdje nema)

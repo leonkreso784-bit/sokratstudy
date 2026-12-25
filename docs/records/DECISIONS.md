@@ -4,6 +4,28 @@ Svaka značajna odluka: kontekst → odluka → posljedice. Najnovija na vrhu.
 
 ---
 
+## ADR-053 — Na telefonu donja traka s četiri odredišta; gornja nosi marku, jezik i prijavu gosta
+
+**Datum:** 2026-12-24 · **Odlučio:** Leon (izbor izgleda „Widgeti") · **Vezano:** mijenja [ADR-052](#adr-052) t.5 za uski ekran
+
+**Odluka.** Ispod 768 px (isti prag kao `.study-mobile-nav`) pri dnu stoji plutajuća traka: **Početna** (`#/pocetna`, tok objava i
+rasprava kroz sve predmete) · **Predmeti** (`#/subjects`) · **Polica** (Moji materijali) · **Profil** (isto što gumb računa). Gornji
+gumbi „Moji materijali" i „Zajednica" na telefonu se skrivaju CSS-om; marka, jezik i prijava ostaju gore. Od 768 px sve je kao prije
+(tri odredišta u gornjoj traci) i poveznice na Početnu ondje nema. Traka se skriva na učenju, u školi, dok traje igra, uz otvoren
+modal i dok se tipka; editor i pravne stranice je nemaju.
+
+**Posljedice.**
+- ➖ Na telefonu popis zajednica `#/zajednica` više nije u traci: do zajednice predmeta vodi stranica predmeta i stavke na Početnoj.
+- ➖ Na stranici učenja telefon nema izravan put na policu (ima ga preko mrvice na predmet).
+- ➖ Na stranici učenja (i dok je donja traka inače skrivena: igra, tipkanje, nizak telefon s bannerom privole) prijavljeni na
+  telefonu nema ulaz u profil.
+
+**Dopuna 25.12.2026 (Leon).** Prijavljenom se na telefonu gornji avatar (`#authNavBtn`) skriva: „Profil" je već u donjoj traci.
+Gostu gumb prijave gore ostaje. Element ostaje u DOM-u, CSS ga skriva po klasi `is-signed-in`; od 768 px ništa se ne mijenja.
+
+**Dopuna 25.12.2026 (MREŽA M7).** Prijavljeni u gornjoj traci na svim širinama ima i zvono obavijesti. Nije odredište sadržaja, pa
+donja traka ostaje na četiri, a gornja na tri.
+
 ## ADR-052 — MREŽA: zajednice predmeta u kojima se objavljuje gradivo; gradi ga korisnikov AI
 
 **Datum:** 2026-12-23 · **Odlučio:** Leon · **Vezano:** provodi [ADR-047](#adr-047) i mijenja mu redoslijed; odmrzava

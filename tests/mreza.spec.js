@@ -194,10 +194,10 @@ test.describe('objava i učenje iz snimke', () => {
 
   test('naslov, opis i autor su tekst; četiri ulaza; kartice → kviz → dopune → učenje', async ({ page }) => {
     const st = await otvoriObjavu(page);
-    await expect(page.locator('#zajednica-page a.lesson-card')).toHaveCount(4);
+    await expect(page.locator('#zajednica-page a.mat-plocica')).toHaveCount(4);
     await expect(page.locator('#zajednica-page .mreza-opis')).toContainText('Opis <img');
     await expect(page.locator('#zajednica-page header')).toContainText('<img src=x');
-    await expect(page.locator('#zajednica-page img')).toHaveCount(0);
+    await expect(page.locator('#zajednica-page img:not([src^="assets/nacini/"])')).toHaveCount(0);
     await expect(page.locator('#crumbs .crumb-current')).toHaveText('Materijal');
 
     await udi(page, 'flashcards');
@@ -254,7 +254,7 @@ test.describe('objava i učenje iz snimke', () => {
 
   test('prikazuju se samo ulazi za koje snimka ima stavke', async ({ page }) => {
     await otvoriObjavu(page, { dodatno: { payload: { tema: { name: 'T', flashcards: [{ question: 'q', answer: 'a' }] } } } });
-    await expect(page.locator('#zajednica-page a.lesson-card')).toHaveCount(1);
+    await expect(page.locator('#zajednica-page a.mat-plocica')).toHaveCount(1);
     await expect(page.locator('#zajednica-page a[data-mod="flashcards"]')).toBeVisible();
   });
 
@@ -434,6 +434,7 @@ test('KaTeX: `\\gdef` vrijedi samo unutar svog poziva, a veličina je ograničen
 test.describe('ulazi u zajednicu', () => {
   test('odredište u traci → popis predmeta iz kataloga, bez poziva; redak vodi u zajednicu predmeta', async ({ page }) => {
     const st = await pripremi(page, { popis: popisOd([]) });
+    await page.setViewportSize({ width: 1024, height: 800 });   // na telefonu gumb zamjenjuje donja traka (ADR-053)
     await expect(page.locator('.topbar #topbarCommunity')).toHaveCount(1);
     await expect(page.locator('#topbarCommunity')).toHaveAccessibleName('Zajednica');
     await page.locator('#topbarCommunity').click();
@@ -522,7 +523,7 @@ test.describe('šav za proširenja', () => {
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page a.lesson-card > .prosirenje-redak')).toHaveCount(2);
     // kartice (M4) su prvo proširenje paketa; ispod njih alati poretka i pretrage (M3), pa popis
-    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'prosirenje-popis-glava', 'mreza-alati', 'mreza-popis']);
+    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'mreza-prati', 'prosirenje-popis-glava', 'mreza-alati', 'mreza-popis']);
     const glave = await pozivi(page, 'popis-glava');
     expect(glave[glave.length - 1]).toEqual({ m: 'popis-glava', main: 'MAIN', uDok: true, tip: 'popis', predmet: st.sid });
     expect(await pozivi(page, 'redak')).toEqual([1, 2].map((i) => ({ m: 'redak', a: 'A', uDok: false, id: stavka(i).id, tip: 'popis' })));
@@ -536,12 +537,12 @@ test.describe('šav za proširenja', () => {
     await prijavi(page);
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page .mreza-poruka h2')).toHaveText('Još nema objavljenih materijala');
-    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'prosirenje-popis-glava', 'mreza-alati', 'profile-card']);
+    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'mreza-prati', 'prosirenje-popis-glava', 'mreza-alati', 'profile-card']);
     puklo = true;
     await idi(page, '#/zajednica');
     await idi(page, '#/zajednica/' + st.sid);
     await expect(page.locator('#zajednica-page .mreza-poruka h2')).toContainText('Učitavanje nije uspjelo');
-    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'prosirenje-popis-glava', 'mreza-alati', 'profile-card']);
+    expect(await redoslijed(page)).toEqual(['mreza-kartice', 'mreza-prati', 'prosirenje-popis-glava', 'mreza-alati', 'profile-card']);
   });
 
   test('objava: pravi id, iznad „Prijavi"; povučena objava ne zove proširenje', async ({ page }) => {
@@ -551,7 +552,7 @@ test.describe('šav za proširenja', () => {
     await prijavi(page);
     await idi(page, '#/zajednica/' + st.sid + '/' + ID);
     await expect(page.locator('#zajednica-page .prosirenje-objava')).toHaveCount(1);
-    expect(await redoslijed(page)).toEqual(['mreza-popis', 'mreza-tekst', 'mreza-tekst', 'mreza-korisnost', 'mreza-kom', 'prosirenje-objava', 'mreza-gumbi']);
+    expect(await redoslijed(page)).toEqual(['mreza-popis', 'mreza-tekst', 'mreza-korisnost', 'mreza-kom', 'prosirenje-objava', 'mreza-gumbi']);
     await expect(page.locator('#zajednica-page .prosirenje-objava + .mreza-gumbi .mreza-prijavi')).toHaveCount(1);
     expect(await pozivi(page, 'objava')).toEqual([{ m: 'objava', main: 'MAIN', uDok: true, id: ID, isti: true, tip: 'objava' }]);
 

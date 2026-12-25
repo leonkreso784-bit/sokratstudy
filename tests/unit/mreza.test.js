@@ -26,7 +26,7 @@ test('brojke: nule se preskaču, sve nule = prazno', () => {
 
 test('načini učenja samo za postojeće stavke; meta-ključ se ne broji', () => {
   assert.deepStrictEqual(Z.nacini({ schemaVersion: 2, a: { flashcards: [{}], quiz: [] }, b: { learn: { blocks: [{}] } } }),
-    { learn: true, flashcards: true, quiz: false, fill: false });
+    { learn: 1, flashcards: 1, quiz: 0, fill: 0 });
 });
 
 test('vrste grešaka: brana, nema objave, nema predmeta, mreža', () => {

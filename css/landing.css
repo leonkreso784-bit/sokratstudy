@@ -30,45 +30,18 @@
     overflow-x: clip;
 }
 
-/* ── PODLOGA (cigla D) ────────────────────────────────────────────────
-   Tri sloja, redom odozgo: ZRNO · jedan ODSJAJ u boji teme · KARIRANI PAPIR
-   u dvije skale. Materijal na kojem se uči, ne ukras.
-
-   ⚠️ PRVI POKUŠAJ JE ODBAČEN NAKON RENDERIRANJA (spec §7.13): bila je „aurora"
-   od pet boja predmeta i ispala je generička duga preko cijele stranice — točno
-   ono što ima svaki generirani hero. BOJE PREDMETA PRIPADAJU PLOČICAMA, gdje
-   nešto znače; u pozadini samo galame. Zato je odsjaj JEDAN i u boji TEME.
-
-   ⚠️ ZRNO NIJE OPCIONALNO. Bez njega je ploha plastika; s njim je pigment na
-   papiru. Radi se o ~3,5 % neprozirnosti — ako se čini nevidljivim, radi.
-
-   Sve tri boje idu kroz `color-mix` NAD TOKENIMA, pa podloga prati temu sama.
-   Nijedna vrijednost nije zakucana (tvrda zabrana #3: zakucana tamna ploha bi
-   na svijetloj temi dala tamno-na-tamnom). SVG zrna nema nijedan hex.
-
-   Slojevi su na `.landing-page`, ne na `::before` s `z-index: -1`: taj bi
-   pobjegao IZA `body` pozadine i nestao, jer `.landing-page` ne stvara kontekst
-   slaganja. Provjereno, ne pretpostavljeno. */
+/* ── PODLOGA (WIDGETI 2) ──────────────────────────────────────────────
+   Zrno (bez boje) i jedan odsjaj u boji teme preko iste gradijentne podloge kao `body`.
+   Karirani papir je maknut: novi izgled traži čistu podlogu pod widgetima.
+   Boja ide kroz `color-mix` NAD TOKENOM, pa podloga prati temu sama. */
 .landing-page.active {
     background-color: var(--color-surface-0);
     background-image:
-        /* 1 · zrno — fractalNoise, bez ijedne boje u sebi */
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='z'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23z)' opacity='0.035'/%3E%3C/svg%3E"),
-        /* 2 · JEDAN odsjaj, u boji teme, gore-lijevo iza heroja */
         radial-gradient(58rem 38rem at 12% -8%, color-mix(in srgb, var(--color-brand-500) 13%, transparent), transparent 68%),
-        /* 3 · papir, krupna skala (64px) */
-        repeating-linear-gradient(to right, color-mix(in srgb, var(--color-ink-0) 5%, transparent) 0 1px, transparent 1px 64px),
-        repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-0) 5%, transparent) 0 1px, transparent 1px 64px),
-        /* 4 · papir, fina skala (16px) */
-        repeating-linear-gradient(to right, color-mix(in srgb, var(--color-ink-0) 2.5%, transparent) 0 1px, transparent 1px 16px),
-        repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-0) 2.5%, transparent) 0 1px, transparent 1px 16px);
-    /* F1/7 ① — SVE `scroll`, nikad `fixed`. `fixed` je držao zrno i odsjaj prikovane za
-       prozor, a to preglednik plaća PRECRTAVANJEM cijele pozadine na svaki pomak:
-       `scripts/jank-probe.js` (F1/6) izmjerio 240 paintova / 533 Mpx po prolazu (≈ 70 %
-       ekrana svaki kadar) i 28–94 ispuštena kadra na JEDINOJ ruti koja uopće preboji;
-       protučinjenično bez `fixed` = 0 paintova, a bez zamućenja / sjena / prijelaza = isto.
-       `scroll` = kompozitor sloj samo pomiče: odsjaj putuje s herojem, gdje mu i jest
-       mjesto; iOS Safari je `fixed` ionako crtao kao `scroll`, pa iPhone ne mijenja izgled.
+        var(--gradient-page);
+    /* F1/7 ① — SVE `scroll`, nikad `fixed`: `fixed` preglednik plaća PRECRTAVANJEM cijele
+       pozadine na svaki pomak (`scripts/jank-probe.js`).
        Brana: `tests/unit/no-fixed-background.test.js` (bundle + izvor, bez komentara). */
     background-attachment: scroll;
 }
@@ -324,16 +297,17 @@
     font: inherit;
     cursor: pointer;
     padding: 1.25rem 1.35rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-1);
+    border: 1px solid var(--color-card-edge);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-widget);
+    box-shadow: var(--shadow-widget);
     transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
 .door:hover { border-color: var(--color-brand-500); transform: translateY(-2px); }
 
-.door--primary { background: var(--color-brand-500); border-color: var(--color-brand-500); }
-.door--primary:hover { background: var(--color-brand-400); border-color: var(--color-brand-400); }
+.door--primary { background: var(--gradient-gumb); border-color: transparent; box-shadow: var(--shadow-gumb); }
+.door--primary:hover { background: var(--gloss), var(--color-brand-600); border-color: transparent; }
 
 .door-t {
     display: block;
@@ -406,9 +380,10 @@
     gap: 1rem;
     margin-top: 1.25rem;
     padding: 1rem 1.15rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-1);
+    border: 1px solid var(--color-card-edge);
+    border-radius: var(--radius-xl);
+    background: var(--gradient-widget);
+    box-shadow: var(--shadow-widget);
     color: inherit;
     text-decoration: none;
     transition: border-color 0.18s ease, transform 0.18s ease;
@@ -423,8 +398,9 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-brand-500) 12%, transparent);
-    color: var(--color-brand-500);
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gumb);
+    color: var(--color-on-brand);
     font-size: 1.15rem;
 }
 .hero-igra-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
@@ -572,9 +548,10 @@
     font: inherit;
     cursor: pointer;
     padding: 0.85rem 1rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-1);
+    border: 1px solid var(--color-card-edge);
+    border-radius: var(--radius-lg);
+    background: var(--gradient-widget);
+    box-shadow: var(--shadow-widget);
     transition: border-color 0.18s ease, background 0.18s ease;
 }
 
@@ -590,6 +567,7 @@
     height: 2.25rem;
     flex-shrink: 0;
     border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-gloss);
     font-size: 0.9rem;
     /* Tinta se bira po LUMINANCIJI pločice (`inkForTint()`), ne po temi — ploha ispod je
        boja predmeta i s temom se ne mijenja. Prije je ovdje stajao `--color-on-brand`,
@@ -619,7 +597,9 @@
    još jedan predmet. Zato NEMA boju — boja u ovoj mreži znači „postoji gradivo". */
 .landing-subject-card--make {
     border-style: dashed;
+    border-color: var(--color-line-strong);
     background: transparent;
+    box-shadow: none;
 }
 
 .landing-subject-card--make:hover {
@@ -631,6 +611,7 @@
 .landing-subject-icon--make {
     color: var(--color-ink-2);
     background: var(--color-surface-2);
+    box-shadow: none;
     border: 1px dashed var(--color-line);
 }
 
@@ -722,12 +703,13 @@
     color: var(--color-on-brand);
     padding: 0.6rem 1.1rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    background: var(--color-brand-500);
+    border-radius: var(--radius-full);
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gumb);
     transition: background 0.18s ease;
 }
 
-.own-cta:hover { background: var(--color-brand-600); }
+.own-cta:hover { background: var(--gloss), var(--color-brand-600); }
 .own-cta > i { font-size: 0.8rem; }
 
 /* ── Četiri načina (⑤) ────────────────────────────────────────────────

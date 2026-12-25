@@ -93,7 +93,7 @@ async function stvarnoPitanje(page) {
 
 async function otvoriNapredak(page) {
   // HLADAN dolazak (about:blank pa adresa): ugovor „jedan poziv" mjeri se bez prethodne stranice, jer
-  // ručna izmjena hasha na već otvorenoj stranici šalje poziv DVAPUT (`hashchange` u js/navigation.js, otvoreno).
+  // ručna izmjena hasha na već otvorenoj stranici šalje poziv DVAPUT (`hashchange` u js/ruter.js, otvoreno).
   await page.goto('about:blank');
   await page.goto('/#/igra/napredak');
   await page.waitForSelector('#igraRoot .igra-napredak', { timeout: 30000 });

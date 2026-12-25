@@ -5,6 +5,173 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — MREŽA 7: obavijesti
+
+- **Tester je našao** da spremanje od blokirane osobe stvara obavijest; **recenzija** da `set search_path` na pomoćnoj SQL funkciji
+  onemogući ugradnju u upit, pa `limit` ne štedi ništa (50 000 redova, 160 ms). Oboje popravljeno na STAGINGU, 244/244.
+- **Recenzija sučelja:** test je pisao snimke na putanju ovog računala (pao bi u CI-ju), „Prikaži još" je gubio fokus tipkovnice, a dvije
+  tvrdnje bile su zelene i uz pokvaren kod. Hladan dolazak se mora bilježiti od prvog kadra, konačno stanje ne otkriva bljesak.
+- **Nije provjereno:** stvarni iPhone, stvarno starenje od 90 dana, istodobno brisanje računa (`BACKLOG.md`).
+
+## 2026-12-25 — MREŽA 5 (praćenje i blokiranje) i „Pitaj o ovome"
+
+- **Recenzija je našla da se blokada može otkriti:** nestalo praćenje i gumb „Prati" kojeg nema na javnom profilu odali bi je. Sada
+  blokiranom sve radi kao prije; jedini znak je odbijen komentar, svjesno (`supabase/m5-pracenje.sql`).
+- **`profil_javni` blokatoru više ne šalje sadržaj.** Dotad ga je skrivalo samo sučelje, pa se vidio dok drugi odgovor ne stigne.
+- **Lažna baza u testu mora vraćati oblik prave:** podmetač je blokiranom praznio objave, a prava baza nije, pa je test bio zelen uz kvar.
+- **Nije provjereno:** kvote od 500 i 100 u bazi, prava Google prijava, stvarni iPhone.
+
+## 2026-12-25 — `js/navigation.js` razbijen na osam skripti
+
+Leon je datoteku smatrao prevelikom; tražio je prvo plan, pa rad. Uloga svake datoteke stoji u njezinu zaglavlju.
+
+- **Prije reza** je V8 pokrivenost pokazala četiri neizvršena puta; dobili su testove na starom kodu (`tests/navigacija.spec.js`, 5/5 mutacija pada).
+- **Dokaz u svakom koraku:** 113 naredbi najviše razine doslovno isto, isti skup globalnih imena u pregledniku (naslovnica i lekcija), preflight i ciljani specovi.
+- **Cijena:** prvi kadar 184,7 → oko 190 KiB (budžet 200), 23 → 30 skripti. Selidba `ucenje.js` u paket `study` vratila bi oko 5 KiB, ali mijenja
+  redoslijed učitavanja, pa je ostavljena za zaseban PR.
+- **Usput:** BUG-063 i BUG-064 popravljeni, svaki u svom commitu. `offline-study` P4 bio je lažno zelen (klik nad
+  špilom od 0 kartica) i sada traži naučenu karticu.
+- **Nije vrćeno:** authed skup (STAGING).
+
+## 2026-12-25 — Novi logo
+
+Leon je donio znak („koji ćemo koristiti od sada"): `assets/logo.svg` je njegov SVG, bez izmjene. Ikone su dotad rađene ručno; sada ih iz
+znaka crta `npm run build:ikone` (favikoni prozirni i obrezani do ruba, ikone početnog ekrana na tamnoj podlozi zbog `maskable`), a karticu
+`build:og`. Predlošci maila nemaju znak, nose samo staru indigo boju gumba, i nisu dirani.
+
+## 2026-12-25 — Videi sakriveni
+
+Leon: „maknuo bih videe za sada, jer još nismo gotovi s njima". `window.SOKRAT_VIDEO` (`js/config.js`) gasi tab, ulaz preko adrese i
+skidanje playera za offline. Podaci (`shorts`), glas i player nisu dirani; `tests/video.spec.js` ih i dalje mjeri uz upaljen prekidač.
+YouTube blok koji korisnik sam stavi u svoj materijal nije dio ovoga i radi kao prije.
+
+## 2026-12-25 — WIDGETI 12: sjaj na svim ekranima
+
+Leon: „sad isti glossy stil prenesi i na ostale ekrane" (poslije „Boje" na otvorenom materijalu).
+
+- **Recepti su tokeni** (`css/tokens.css`): `--gloss`, `--gradient-gumb`, `--gradient-widget` i sjene uz njih. Svaka komponenta ih uzima u svojoj
+  datoteci. `border-box` je nužan: bez njega se gradijent ispod prozirnog ruba ponovi i pločica dobije crtu krive boje.
+- **Boja iz podatka** (`css/sjaj.css`) zadržava nijansu, a svjetlina joj se spušta dok bijelo ne prođe AA. Preglednik bez relativnih boja (`oklch(from …)`)
+  zadržava dosadašnju punu ispunu i tintu iz `data-ink`.
+- **Brana:** `check:contrast` čita granice svjetline iz CSS-a i mjeri 70 boja iz podataka te gumbe pod odsjajem (axe na gradijentu ne mjeri ništa).
+- **Pad CI-ja poslije WIDGETA 11:** `phone.spec.js` i `mreza-racun-objava.spec.js` su na otvorenom materijalu čekali `a.lesson-card`, kojeg više nema. Kvar je bio u
+  testovima, ne u aplikaciji, i ispravljen je ovdje. Pouka: poslije promjene markupa pretražiti stari selektor kroz SVE testove i `tests/helpers/`.
+- **Mjereno:** `tests/sjaj.spec.js` (4 tvrdnje) i kontrast, oboje s obrnutom provjerom; mjera telefona 0 nalaza; `check:contrast:live` 0 ispod praga.
+  Authed testovi nisu vrtjeni lokalno; nije gledano na pravom iPhoneu.
+
+## 2026-12-25 — BUG-062: kraj JPEG-a
+
+Na Leonovu riječ, samo STAGING: Edge `objava-slike` **v4** (`_shared/slika-cisti.ts`). Kopija staje na EOI-ju, i kod progresivnih
+JPEG-ova; APP2 ostaje samo kao profil boja. JPEG bez EOI-ja je sada odbijen (dotad je prolazio).
+Izmjereno: unit 12/12 (4 padaju na starom kodu) · `test:slike-privatnost` 90/90 (rep je sad tvrdnja, ne opažanje) ·
+`test:naslovnica` 157/157 · `test:mreza-objava` 340/340 (2 preskočena). Šest pravih JPEG-ova iz `assets/` izlazi bajt u bajt isto.
+**Nije mjereno:** prava fotografija s telefona. **Otvoreno:** kopije nastale prije v4; ostali APP blokovi JPEG-a (APP3–12, APP15) se ne čiste.
+
+## 2026-12-25 — WIDGETI 11: otvoren materijal kao pločice
+
+Leon je izabrao „Boju" među dva HTML uzorka (`design/izgled-html`, `design/izgled/materijal-*.html`). 3D animaciju otvaranja (three.js) je
+odbio kao nepotrebnu, pa je three.js ostao samo alat kojim su snimljene sličice predmeta.
+
+- **Glava** (`glavaMaterijala`, `js/mreza.js`): naslov i autor stoje na naslovnici; bez slike, i kad se slika ne učita, ostaje boja s knjigom.
+  Zatamnjenje je vezano uz tekst, ne uz visinu slike: na 320×568 naslov počinje pri vrhu, pa bi na bijeloj fotografiji bio nečitljiv.
+- **Četiri načina učenja** su pločice 2×2 (4×1 od 720 px) s brojem stavki izbrojenim iz sadržaja; redak „Kartice: 84 · …" je otpao. Neparna zadnja ide preko reda.
+- **Ulazak** odozdo prema gore samo CSS-om i samo pri otvaranju; ponovno crtanje (glas, sesija, jezik) ga ne ponavlja. Uz smanjeno kretanje ga nema.
+- **Brana:** `check:contrast` mjeri boje pločica pod odsjajem; odmah je našla dvije granične (2.96 i 3.00) i obje su potamnjene.
+- **Mjereno:** `tests/mreza-materijal.spec.js` (6 tvrdnji, obrnuta provjera izvedena), mjera telefona 0 nalaza, preflight zelen. Nije gledano na pravom iPhoneu.
+
+## 2026-12-25 — WIDGETI 10: brane `test:pocetna` i `test:slike-privatnost`
+
+Samo testovi; SQL i Edge funkcije nisu dirani.
+
+- **`test:pocetna` 106/106 uz pokazne podatke.** UUID koji nije id stavke dopušten je samo u polju `naslovnica`, samo u obliku `<ključ>/<n>.<ext>`
+  i samo ako je ključ izdan (`community_post_keys`). Testni svijet sada ima objavu s naslovnicom, pa tvrdnja ne ovisi o pokaznim podacima.
+  Tri podmetnuta curenja (privatna putanja, neizdan ključ, ključ u drugom polju) mjere se u svakoj vrtnji.
+- **`test:slike-privatnost`: obrnuta provjera izvedena.** Lokalne kopije Edge `objava-slike` (Deno) nad STAGINGOM; deployana funkcija nije dirana.
+  Deployana 79/79 · nepromijenjena kopija 79/79 · bez čišćenja 35 palo · po jedan kvar po vrsti (orijentacija, PNG, WebP, GIF, provjera vrste,
+  brisanje polovične pripreme) 26 palo · čišćenje samo prve slike 25 palo (tvrdnje o slici u gradivu u grupama 1–4 ostaju zelene).
+  Nijedan kvar nije srušio: RIFF veličinu, netaknut privatni izvornik, `naslovnica` = kopija, odbijenu objavu bez kopija.
+- Nalaz iste provjere (podaci iza kraja JPEG-a u javnoj kopiji) popravljen je isti dan, unos „BUG-062: kraj JPEG-a".
+
+## 2026-12-25 — Pokazni podaci zajednice na STAGINGU
+
+- `scripts/demo-zajednica.js` (samo staging): 6 autora, 6 objava (3 s naslovnicom), 6 rasprava, 14 komentara, 12 glasova. `--ocisti` uklanja sve; prepoznaje po e-pošti `demo-zajednica-*`.
+- Autora je 6 jer nov račun smije 1 objavu u 24 sata. Datumi su razmaknuti servisnim ključem.
+- Uz njih je `npm run test:pocetna` padao 99/100 (brana nije poznavala ključ naslovnice); ispravljeno isti dan, WIDGETI 10. Čišćenje prije te brane nije potrebno.
+
+## 2026-12-25 — WIDGETI 9: prijavljenom na telefonu jedan ulaz u profil
+
+Lokalno na `feat/izgled-widgeti`. CSS po postojećoj klasi `is-signed-in` (bez novog JS-a). Prijavljeno stanje testovi podmeću
+lažnim Supabaseom (`tests/helpers/mreza-lazni.js`). Na učenju prijavljeni na telefonu nema ulaz u profil (ADR-053).
+Izmjereno: `donja-traka` + `materials-entry` + `layout-guard` 41 prošlo (27 preskočeno po projektu), `topbar-avatar.authed` na
+STAGINGU 4/4.
+
+## 2026-12-24 — WIDGETI 8: tri pada iz CI-ja (PR #81)
+
+Lokalno na `feat/izgled-widgeti`. (1) `.mm-row--izvor { flex-wrap: wrap }` na pločici-stupcu gurao je oznaku izvora u drugi
+stupac; na Linuxu 1 px skrola na 320 px, lokalno reproducirano Verdanom. (2) carbon `--color-danger-ink` `#e8836f` → `#f2a193`
+(18 % ploha 4.48 → 5.83, hover 30 % 3.68 → 4.79); `check:contrast` sada mjeri te plohe iz `css/profile.css`.
+(3) `radionica.authed` očekuje i `data-mm-cover`.
+**Neizmjereno do CI-ja:** Linuxov crtač i oba authed speca.
+
+## 2026-12-24 — WIDGETI 7: slike gradiva bez metapodataka (BUG-062)
+
+Lokalno na `feat/izgled-widgeti`. Priprema slike izdvojena u `js/slika-priprema.js` (naslovnica + urednik), pa zatvara otvoreno
+iz WIDGETA 6. Testovi: `tests/urednik-slike.spec.js` (pravi `editor.html`, podmetnut Supabase), obrnuta provjera crvena.
+**Otvoreno:** slike prenesene prije popravka i dalje nose metapodatke (`node-images`, `lesson-images`, kopije u `post-images`).
+`tests/node-images.authed.spec.js` (isti `uploadImage` na STAGINGU) nije vrćen.
+
+## 2026-12-24 — WIDGETI 6: privatnost slike materijala
+
+Lokalno na `feat/izgled-widgeti`. Mala slika (≤ 1600 px i ≤ 1 MB) prenosila se netaknuta, s EXIF GPS-om, a objavljena naslovnica je javna.
+Sada se sve osim pravog GIF-a (po sadržaju, ne po nastavku) kodira iznova kroz canvas; proziran ili malen PNG ostaje PNG do 5 MB.
+**Otvoreno:** urednik gradiva (`js/block-editor-media.js`) i dalje prenosi datoteku netaknutu. Ranije prenesene naslovnice se ne čiste.
+
+## 2026-12-24 — WIDGETI 5: javni profil na 320×568 i smanjivanje slike
+
+Lokalno na `feat/izgled-widgeti`.
+
+- **Uzrok pada** (`mreza-telefon` 320×568): avatar 96 px i razmaci stavili su „Promijeni vidljivost" na y≈532–580, a donja traka počinje na 472.
+  Novi blok `max-height: 700px` i `max-width: 600px` u `css/mreza.css` (avatar 48 px, zbijeniji vrh) → gumb na 408–456. Mjera i osnovica netaknute.
+- **Slika:** granica prijenosa ostaje 5 MB (= bucket i urednik), izvorna datoteka do 25 MB (samo naslovnica). Smanjivanje je u `js/naslovnica.js`;
+  urednik gradiva ga nema.
+- **Nije provjereno:** WebKit/pravi iPhone (WebKit nije instaliran), pravi HEIC, pravi prijenos na STAGING. (Zadržani EXIF male slike riješen je niže, „privatnost".)
+
+## 2026-12-24 — WIDGETI 4: slika (naslovnica) materijala
+
+Lokalno na `feat/izgled-widgeti`. Novo: `js/naslovnica.js` (paket `naslovnica`, stiže tek na „⋯ › Slika"), `tests/naslovnica.spec.js`, `tests/unit/naslovnica.test.js`.
+
+- Stara datoteka briše se samo kad se gradivo materijala pročita i ne spominje je; u dvojbi ostaje (siroče u privatnom bucketu).
+- Izostavljeno: „samo boja" iz nacrta (klijent nema put za promjenu boje čvora) i slika na zidu profila.
+- Testovi idu nad lažnim Supabaseom i Storageom; pravi prijenos na STAGING nije isproban.
+- **Redoslijed deploya:** čitanje police traži stupac `nodes.cover_path`, pa bez SQL-a polica javlja grešku.
+
+## 2026-12-24 — WIDGETI 2: kartice, pilule, zajednica i polica
+
+Lokalno na `feat/izgled-widgeti`. Samo izgled: DOM-id-evi, `data-*`, tekstovi i redoslijed fokusa ostaju.
+
+- **Zajedničko:** `.seg`, `.ploha-boje` (boja iz podatka, tinta iz `inkForTint()`, gradijent se odmiče od tinte) i `.av` u `css/components.css`;
+  tokeni `--color-card-edge`, `--color-chip`, `--color-seg-on`, `--color-tile-shine` za obje teme. Novi tekst samo `mreza.komentari.author`.
+- **Polica:** dva stupca samo na dodiru; uz miša jedan, jer povlačenje računa samo okomiti položaj. Materijal koji stoji ispod tuđeg naslova
+  dobiva razdjelnik (`.mm-razdjel`).
+- **Landing:** maknuta karirana mreža; zrno ostaje (brana `no-fixed-background`).
+- **Ostalo nenapravljeno:** ekrani učenja i igra nose stari oblik kartica; prijavljeni specovi (polica, zid, a11y, layout) nisu vrćeni.
+
+## 2026-12-24 — WIDGETI 3: donja traka i Početna s objavama
+
+Lokalno na `feat/widgeti-pocetna`. Novo: `js/mreza-pocetna.js` (paket `mreza`), `css/pocetna.css`, `css/donja-traka.css`, `tests/pocetna.spec.js`, `tests/donja-traka.spec.js`.
+
+- „Korisno" i spremanje u toku su poveznice na otvorenu objavu (stanje glasa živi u `js/mreza-korisno.js`, ne duplicira se).
+- „Moji predmeti" = predmeti s napretkom na uređaju; bez njih čipa nema.
+- Na širokom ekranu do Početne vodi samo adresa `#/pocetna` (gornja traka ostaje s tri odredišta).
+
+## 2026-12-24 — WIDGETI 1: temelj novog izgleda
+
+Lokalno na `feat/izgled-widgeti`. Vrijednosti palete iz STAKLA 1 zamijenjene nacrtom „Widgeti"; mehanizam dviju tema ostaje.
+
+- **Tokeni:** akcent `#5b4be6` (svijetla) i `#a79bff` (tamna, tamna tinta), plohe, radijusi 10/14/22/28 px, sjene, `--gradient-page` bez `fixed`.
+- **Brane:** axe i `check:contrast:live` za mjeru gase gradijent na `body`, inače bi tekst nad njim ostao neizmjeren.
+- **Izmjereno:** preflight izlaz 0 · `check:contrast` 265 provjera · `check:contrast:live` 0 ispod praga, 110 preskočeno (isto kao prije izmjene).
+
 ## 2026-12-24 — MREŽA: tuđa pretraga poslije odjave i fokus poslije spajanja
 
 `8eb42edb` · `52792cf0` (spojena dokumentacija) + bump `11e5deef`, lokalno na `feat/mreza-m2-sve`. Brojke su iz izvještaja orkestratora.

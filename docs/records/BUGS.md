@@ -17,6 +17,48 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-065 — Formula je širila cijelu stranicu na telefonu
+- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **srednji** (HR predmeti s formulama, način Učenje)
+
+**Simptom:** lekcija s formulama dala se pomicati vodoravno, iako formula ima vlastiti okvir s `overflow-x: auto`.
+**Uzrok:** KaTeX-ova skrivena kopija za čitače ekrana (`.katex-mathml`) je apsolutna, a `.katex` nije bio njezin okvir, pa je ispadala van.
+**Popravak:** `position: relative` na `.katex` (`css/math.css`).
+**Zašto ga brana nije vidjela:** `responsive.spec.js` čekao je „neku karticu", a kartice prethodnog predmeta ostaju u DOM-u, pa je mjerio krivi
+predmet; uz to je mjerio usred ulazne animacije, koja višak reže. Sada čeka baš tu lekciju i kraj animacije.
+
+### BUG-064 — Zakašnjelo učitavanje lekcije pregazilo je ono što je korisnik u međuvremenu odabrao
+- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **visok** (krivo gradivo; samo na sporoj mreži)
+
+**Simptomi, svi izmjereni:** ① tab dodirnut tijekom učitavanja vratio se na početnu · ② otvori lekciju A, pa odmah B: kad A stigne, pod
+adresom B stoje sadržaj i naslov lekcije A · ③ tko ode prije kraja učitavanja, svejedno pošalje GA događaj `ucenje`.
+**Uzrok:** `initStudyPage` (`js/ucenje.js`) poslije čekanja nije provjeravao je li korisnik još ondje ni što je odabrao. Starije od razbijanja
+`js/navigation.js`.
+**Popravak:** provjera `brojNavigacija` odmah nakon čekanja, prije ijednog upisa; dodir tijekom učitavanja mijenja prikaz i adresu, a mod se
+napuni i izbroji jednom, na kraju. Brana: četiri testa u `tests/navigacija.spec.js`, svaki pada kad se makne svoj dio popravka.
+**Lekcija:** ista klasa kao BUG-060. Poslije svakog `await` u navigaciji prvo provjeri je li korisnik još na istom mjestu.
+
+### BUG-063 — Jedan dodir donjeg taba prebacivao je mod više puta
+- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **srednji** (krive brojke, suvišan rad)
+
+**Simptom:** nakon prve otvorene lekcije dodir taba na telefonu zvao je `switchSection` 2 puta, nakon treće 4 puta (izmjereno). Uz
+privolu je toliko puta išao i GA događaj `ucenje`, pa su **mobilne brojke aktivacije dosad napuhane**; gornja traka nije bila pogođena.
+**Uzrok:** `js/init.js` veže tabove jednom, a `initNavigation()` ih je vezala ponovno pri svakom otvaranju lekcije.
+**Popravak:** `initNavigation` i `syncMobileNav` su obrisane; oznake obiju traka ionako upisuje `switchSection`. Brana: `tests/navigacija.spec.js`.
+**Lekcija:** što se zove pri svakom otvaranju stranice ne smije vezati slušače na trajne elemente.
+
+### BUG-062 — Slike gradiva nosile su EXIF (i GPS) u javnu kopiju
+- Status: ✅ **riješen lokalno (`feat/izgled-widgeti`), nije na produkciji** · Težina: **visok** (privatnost)
+
+**Simptom:** fotografija ubačena u gradivo nosila je lokaciju snimanja; objavom materijala Edge `objava-slike` kopira bajtove
+u javni `post-images`.
+**Uzrok:** `uploadImage` (`js/block-editor-media.js`) slao je izvornu datoteku.
+**Popravak:** `js/slika-priprema.js`, isti modul kao za naslovnicu; kad se slika ne da pripremiti, ništa se ne šalje.
+GIF ide netaknut. **Već prenesene slike nisu očišćene** (posao poslužitelja).
+**Ostatak, popravljen 25.12.:** `_shared/slika-cisti.ts` kopirao je JPEG od SOS-a do kraja datoteke, pa je sve iza EOI-ja (druga
+slika ili video „motion photo", s vlastitim GPS-om) išlo u javnu kopiju. Sada prolazi kroz piksele i staje na EOI-ju, a kazalo MPF
+ispušta. Edge `objava-slike` v4 na STAGINGU; kopije nastale prije v4 nisu očišćene.
+**Lekcija:** kad se popravi jedan put prijenosa, popiši sve ostale pozivatelje `storage.upload`.
+
 ### BUG-060 — Obnova zadnje pozicije je pregazila korisnikov izbor (i sakrila pad authed testa)
 - Status: ✅ **riješen, NA PRODUKCIJI 2026-12-12** (PR #26, `f556b46b`) · Težina: **srednji**
 

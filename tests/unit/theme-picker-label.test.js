@@ -49,8 +49,6 @@ const RJECNIK = {
   'profile.appearanceDesc': kljuc('profile.appearanceDesc'),
   'profile.themeAuto': kljuc('profile.themeAuto'),
   'profile.themeAcademic': kljuc('profile.themeAcademic'),
-  'profile.themeChalk': kljuc('profile.themeChalk'),
-  'profile.themeMint': kljuc('profile.themeMint'),
   'profile.themeCarbon': kljuc('profile.themeCarbon')
 };
 
@@ -71,7 +69,7 @@ function crtaj(o) {
     documentElement: { getAttribute: () => 'academic' }
   };
   sandbox.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-  sandbox.SOKRAT_THEMES = ['academic', 'chalk', 'mint', 'carbon'];
+  sandbox.SOKRAT_THEMES = ['academic', 'carbon'];
   sandbox.getThemeChoice = () => (o.izbor || 'auto');
   // Znanje o uređaju OSTAJE dostupno (boot.js ga izvozi) — cigla tvrdi da ga birač ne troši.
   if (o.uredjaj) sandbox.__sokratTemaUredjaja = () => o.uredjaj;
@@ -115,8 +113,8 @@ function natpis(html, ime) {
     assert.ok(/theme-option-swatch--auto/.test(html), 'auto je ostao bez swatcha');
   });
 
-  test('birač nudi auto + sve teme iz SOKRAT_THEMES (5 gumba)', () => {
-    assert.strictEqual((html.match(/data-theme-pick="/g) || []).length, 5);
+  test('birač nudi auto + sve teme iz SOKRAT_THEMES (3 gumba)', () => {
+    assert.strictEqual((html.match(/data-theme-pick="/g) || []).length, 3);
   });
 
   test('svaka tema nosi SVOJE ime iz rječnika (sufiks nije pojeo ostale)', () => {

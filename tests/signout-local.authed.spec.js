@@ -64,7 +64,7 @@ test('④ odjava na jednom uređaju ne odjavi drugi, a odjavljeni token je opozv
 
     // Izbor teme upisan lokalno TEK POSLIJE prijave — da ga `SIGNED_IN` ne preuzme u dijeljeni račun.
     await A.page.evaluate(() => {
-      localStorage.setItem('sokrat-theme', 'mint');
+      localStorage.setItem('sokrat-theme', 'carbon');
       localStorage.setItem('sokrat-theme-chosen', '1');
     });
 

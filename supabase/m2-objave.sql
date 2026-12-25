@@ -97,6 +97,13 @@ create table if not exists public.community_posts (
     updated_at    timestamptz not null default now()
 );
 alter table public.community_posts enable row level security;
+-- NASLOVNICA (izgled „Widgeti", w2-naslovnica.sql): korisnikova slika na materijalu. Na čvoru je putanja u
+-- PRIVATNOM `node-images` (`cover_path`), na objavi putanja JAVNE kopije u `post-images` pod ključem objave
+-- (`naslovnica`), pa nestaje istim putem kao i slike iz gradiva. Stupci su i ovdje (ne samo u w2) jer ih
+-- funkcije ove datoteke čitaju: bez njih bi objava pala pri izvođenju.
+alter table public.nodes add column if not exists cover_path text;
+alter table public.community_posts add column if not exists naslovnica text
+    check (naslovnica is null or naslovnica ~ '^[0-9a-f-]{36}/[0-9]{1,2}\.(png|jpg|webp|gif)$');
 revoke all on public.community_posts from public, anon, authenticated;
 -- jedan materijal = najviše jedna ŽIVA objava (ponovna objava je nova verzija iste)
 create unique index if not exists community_posts_node_ziva_uidx on public.community_posts (node_id) where stanje = 'ziva';
@@ -127,6 +134,30 @@ create table if not exists public.community_bans (
 );
 alter table public.community_bans enable row level security;
 revoke all on public.community_bans from public, anon, authenticated;
+
+-- 4b) blokiranje (M5; upisuje ga `m5-pracenje.sql`, a ČITA svaki popis mreže — zato tablica i provjera stoje ovdje)
+--     Odblokirano ne briše red odmah (`aktivan = false`): trag je za branu učestalosti; čisti ga `mreza_odnosi_pocisti` (M5).
+create table if not exists public.community_blocks (
+    blocker_id uuid not null references auth.users(id) on delete cascade,
+    blocked_id uuid not null references auth.users(id) on delete cascade,
+    aktivan    boolean not null default true,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now(),
+    primary key (blocker_id, blocked_id),
+    constraint community_blocks_sebe_chk check (blocker_id <> blocked_id)
+);
+alter table public.community_blocks enable row level security;
+revoke all on public.community_blocks from public, anon, authenticated;
+create index if not exists community_blocks_blocked_idx on public.community_blocks (blocked_id) where aktivan;
+
+-- Je li autor skriven gledatelju. Gost (`p_uid` NULL) ne skriva nikoga.
+create or replace function public._mreza_skriven(p_uid uuid, p_autor uuid)
+returns boolean language sql stable set search_path = public, pg_temp
+as $$
+  select exists (select 1 from public.community_blocks b
+                  where b.blocker_id = p_uid and b.blocked_id = p_autor and b.aktivan)
+$$;
+revoke execute on function public._mreza_skriven(uuid, uuid) from public, anon, authenticated;
 
 -- 5) slike objave: ključ mape u bucketu `post-images`
 --    stanje: pripremljen (funkcija je kopirala, objava još nije potvrdila) → u_objavi → smece (čeka brisanje)
@@ -166,7 +197,7 @@ drop table if exists public.community_post_images;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'mcp_klijent') then
     revoke all on public.community_subjects, public.community_posts, public.community_reports,
-      public.community_bans, public.community_post_keys from mcp_klijent;
+      public.community_bans, public.community_post_keys, public.community_blocks from mcp_klijent;
   end if;
 end $$;
 
@@ -203,6 +234,7 @@ as $$
     'id', p.id, 'predmet', p.subject_id, 'naslov', p.naslov, 'opis', p.opis, 'autor', p_handle,
     'brojke', p.brojke, 'ima_poveznice', p.ima_poveznice, 'verzija', p.verzija,
     'objavljeno', p.created_at, 'izmijenjeno', p.updated_at,
+    'naslovnica', p.naslovnica,
     'moja', (p_uid is not null and p.author_id = p_uid))
 $$;
 revoke execute on function public._mreza_objava_van(public.community_posts, text, uuid) from public, anon, authenticated;
@@ -248,6 +280,18 @@ drop trigger if exists community_posts_obrisana on public.community_posts;
 create trigger community_posts_obrisana before delete on public.community_posts
     for each row execute function public._mreza_objava_obrisana();
 
+-- Naslovnica koju objava smije ponijeti: putanja je vlasnikova i datoteka POSTOJI. Slika koju je korisnik
+-- u međuvremenu obrisao iz spremišta ne smije zaustaviti objavu (materijal se tada objavi bez naslovnice).
+create or replace function public._mreza_naslovnica(n public.nodes)
+returns text language sql stable set search_path = public, pg_temp
+as $$
+  select n.cover_path
+   where n.cover_path is not null
+     and n.cover_path like n.owner_id::text || '/%'
+     and exists (select 1 from storage.objects o where o.bucket_id = 'node-images' and o.name = n.cover_path)
+$$;
+revoke execute on function public._mreza_naslovnica(public.nodes) from public, anon, authenticated;
+
 -- ── ZA EDGE FUNKCIJU `objava-slike` (samo `service_role`) ────────────────────────────────
 -- Izdaj ključ korisniku i vrati putanje slika njegova materijala. Provjere su ovdje, ne u funkciji:
 -- vlasništvo materijala, pravo na objavu (nadimak, zabrana, uklonjena objava), samo autorov prefiks,
@@ -255,7 +299,7 @@ create trigger community_posts_obrisana before delete on public.community_posts
 create or replace function public.mreza_slike_pripremi(p_user uuid, p_node uuid, p_kljuc uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
-declare v_payload jsonb; v_putanje text[]; v_n integer;
+declare v_payload jsonb; v_putanje text[]; v_n integer; v_nasl text;
 begin
   if p_user is null or p_node is null or p_kljuc is null then raise exception 'neispravno' using errcode = '22023'; end if;
   if not exists (select 1 from public.nodes n where n.id = p_node and n.owner_id = p_user and n.kind = 'study' and n.deleted_at is null) then
@@ -274,8 +318,11 @@ begin
   select payload into v_payload from public.node_content where node_id = p_node;
   select coalesce(array_agg(s order by s), '{}') into v_putanje from public._mreza_slike(v_payload) s;
   v_n := coalesce(array_length(v_putanje, 1), 0);
-  if v_n = 0 then return jsonb_build_object('slike', '[]'::jsonb); end if;
   if v_n > 40 then raise exception 'objava_slike: najviše 40 slika po objavi' using errcode = '22023'; end if;
+  -- naslovnica ide istim putem kao slike iz gradiva (i ne broji se u 40)
+  select public._mreza_naslovnica(n) into v_nasl from public.nodes n where n.id = p_node;
+  if v_nasl is not null and not (v_nasl = any (v_putanje)) then v_putanje := v_putanje || v_nasl; end if;
+  if coalesce(array_length(v_putanje, 1), 0) = 0 then return jsonb_build_object('slike', '[]'::jsonb); end if;
   if exists (select 1 from unnest(v_putanje) s where s not like p_user::text || '/%') then
     raise exception 'objava_slike: slika nije iz tvog materijala' using errcode = '42501';
   end if;
@@ -384,6 +431,8 @@ declare
   v_nova    text;
   v_stari   uuid;
   v_put     text;
+  v_nasl    text;
+  v_nasl_j  text;
 begin
   perform public._mreza_ai_zabrana();
   n := public._node_own(p_node);                       -- auth_required · node_denied · node_deleted
@@ -421,6 +470,8 @@ begin
   if coalesce(array_length(v_putanje, 1), 0) > 40 then
     raise exception 'objava_slike: najviše 40 slika po objavi' using errcode = '22023';
   end if;
+  v_nasl := public._mreza_naslovnica(n);               -- ista odluka kao u `mreza_slike_pripremi`
+  if v_nasl is not null and not (v_nasl = any (v_putanje)) then v_putanje := v_putanje || v_nasl; end if;
   if coalesce(array_length(v_putanje, 1), 0) = 0 then
     p_kljuc := null;                                    -- bez slika ključ nema smisla (i ne troši se)
   else
@@ -444,6 +495,7 @@ begin
       v_tekst := replace(v_tekst, '"node-img:' || v_put || '"', '"post-img:' || v_nova || '"');
     end loop;
     v_payload := v_tekst::jsonb;
+    if v_nasl is not null then v_nasl_j := p_slike ->> v_nasl; end if;   -- provjerena u petlji gore
     if exists (select 1 from public._mreza_slike(v_payload)) then
       raise exception 'objava_slike: slika nije pripremljena' using errcode = '22023';
     end if;
@@ -472,7 +524,7 @@ begin
     update public.community_posts
        set payload = v_payload, brojke = v_brojke, ima_poveznice = v_veze, naslov = n.name,
            opis = v_opis, subject_id = p_subject, verzija = verzija + 1, updated_at = now(),
-           slike_kljuc = p_kljuc
+           slike_kljuc = p_kljuc, naslovnica = v_nasl_j
      where id = v_post.id
     returning * into v_post;
     if v_stari is not null then perform public._mreza_kljuc_u_smece(v_stari); end if;
@@ -487,8 +539,8 @@ begin
     raise exception 'objava_limit: najviše % objava u 24 sata', v_granica using errcode = '53400';
   end if;
 
-  insert into public.community_posts (subject_id, author_id, node_id, naslov, opis, payload, brojke, ima_poveznice, slike_kljuc)
-  values (p_subject, v_uid, p_node, n.name, v_opis, v_payload, v_brojke, v_veze, p_kljuc)
+  insert into public.community_posts (subject_id, author_id, node_id, naslov, opis, payload, brojke, ima_poveznice, slike_kljuc, naslovnica)
+  values (p_subject, v_uid, p_node, n.name, v_opis, v_payload, v_brojke, v_veze, p_kljuc, v_nasl_j)
   returning * into v_post;
   if p_kljuc is not null then update public.community_post_keys set stanje = 'u_objavi' where kljuc = p_kljuc; end if;
   return jsonb_build_object('id', v_post.id, 'verzija', 1, 'nova', true);
@@ -508,7 +560,7 @@ begin
   if not found then raise exception 'objava_nema' using errcode = 'P0002'; end if;
   update public.community_posts
      set payload = '{}'::jsonb, brojke = '{}'::jsonb, opis = null, ima_poveznice = false,
-         stanje = 'povucena', slike_kljuc = null, updated_at = now()
+         stanje = 'povucena', slike_kljuc = null, naslovnica = null, updated_at = now()
    where id = p_id;
   if v_kljuc is not null then perform public._mreza_kljuc_u_smece(v_kljuc); end if;
   -- Otvorene prijave OSTAJU otvorene: povlačenje ne smije biti izlaz iz moderacije (povuci → objavi opet
@@ -529,7 +581,8 @@ begin
   end if;
   select jsonb_build_object(
     'predmet', p_subject,
-    'ukupno', (select count(*) from public.community_posts where subject_id = p_subject and stanje = 'ziva'),
+    'ukupno', (select count(*) from public.community_posts where subject_id = p_subject and stanje = 'ziva'
+                  and not public._mreza_skriven(v_uid, author_id)),
     'od', v_od,
     'objave', coalesce((
       select jsonb_agg(public._mreza_objava_van(p, i.handle, v_uid) order by p.created_at desc, p.id)
@@ -537,6 +590,7 @@ begin
         left join public.profile_identity i on i.user_id = p.author_id
        where p.id in (select id from public.community_posts
                        where subject_id = p_subject and stanje = 'ziva'
+                         and not public._mreza_skriven(v_uid, author_id)
                        order by created_at desc, id limit 20 offset v_od)), '[]'::jsonb))
     into r;
   return r;
@@ -670,7 +724,7 @@ begin
     -- I POVUČENA postaje uklonjena: autor koji povuče prijavljenu objavu ne smije time otključati ponovnu
     -- objavu istog materijala, a administrator ne smije dobiti potvrdu uklanjanja koje se nije dogodilo.
     if p.stanje in ('ziva', 'povucena') then
-      update public.community_posts set stanje = 'uklonjena', razlog = v_raz, slike_kljuc = null, updated_at = now() where id = p.id;
+      update public.community_posts set stanje = 'uklonjena', razlog = v_raz, slike_kljuc = null, naslovnica = null, updated_at = now() where id = p.id;
       -- slike uklonjene objave se BRIŠU (dokaz moderacije je tekst snimke; javna slika ne smije ostati)
       if p.slike_kljuc is not null then perform public._mreza_kljuc_u_smece(p.slike_kljuc); end if;
     end if;
@@ -678,7 +732,7 @@ begin
     if p.node_id is not null then
       for q in select * from public.community_posts
                 where node_id = p.node_id and stanje = 'ziva' and id <> p.id for update loop
-        update public.community_posts set stanje = 'uklonjena', razlog = v_raz, slike_kljuc = null, updated_at = now() where id = q.id;
+        update public.community_posts set stanje = 'uklonjena', razlog = v_raz, slike_kljuc = null, naslovnica = null, updated_at = now() where id = q.id;
         if q.slike_kljuc is not null then perform public._mreza_kljuc_u_smece(q.slike_kljuc); end if;
         update public.community_reports set stanje = 'prihvacena' where post_id = q.id and stanje = 'otvorena';
       end loop;

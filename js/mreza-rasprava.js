@@ -33,7 +33,7 @@
 
   /** „Materijali | Rasprava": poveznice, ne gumbi. */
   function kartice(main, predmet, trenutna) {
-    var nav = el('nav', 'mreza-kartice');
+    var nav = el('nav', 'mreza-kartice seg');
     nav.setAttribute('aria-label', t('mreza.title'));
     [['materijali', 'mreza.rasprava.materials', { predmet: predmet }], ['rasprava', 'mreza.rasprava.tab', { predmet: predmet, rasprava: true }]]
       .forEach(function (k) {
@@ -384,7 +384,10 @@
     if (r.prihvacen) vr.appendChild(el('span', 'mreza-oznaka', t('mreza.rasprava.solved')));
     clanak.appendChild(vr);
     clanak.appendChild(el('h2', null, r.naslov));
-    clanak.appendChild(el('p', 'mreza-kom__autor', [autor(r), A.datum(r.objavljeno)].join(' · ')));
+    var potpisRed = el('div', 'mreza-kom__glava');
+    potpisRed.appendChild(M.ui.avatar(autor(r)));
+    potpisRed.appendChild(el('p', 'mreza-kom__autor', [autor(r), A.datum(r.objavljeno)].join(' · ')));
+    clanak.appendChild(potpisRed);
     if (r.tekst) clanak.appendChild(el('p', 'mreza-kom__tekst', r.tekst));
     var radnje = el('div', 'mreza-radnje');
     if (r.moja) {
@@ -410,7 +413,7 @@
     if (T.poruka) clanak.appendChild(status(T.poruka, true));
     main.appendChild(clanak);
     K.nacrtaj(main, {
-      cilj: 'rasprava', id: T.id, pogled: v,
+      cilj: 'rasprava', id: T.id, pogled: v, autor: r.autor,
       komentari: Array.isArray(r.komentari) ? r.komentari : [],
       prihvacen: r.prihvacen || null,
       ucitaj: function () { return ucitajTemu(T); },
@@ -442,7 +445,34 @@
     });
   });
 
+  // Blokiranje: popisi i niti dohvaćeni prije njega se bacaju (vlastiti nedovršen tekst ostaje).
+  document.addEventListener('sokrat:mreza-odnos', function (e) {
+    if (!e.detail || !e.detail.blok) return;
+    Object.keys(teme).forEach(function (k) { var T = teme[k]; T.gen++; T.podaci = null; T.zastarjelo = true; });
+    Object.keys(popisi).forEach(function (k) { var P = popisi[k]; P.gen++; P.stavke = []; P.zastarjelo = true; });
+  });
+
   M.prosiri('popis-glava', function (main, v) { kartice(main, v.predmet, 'materijali'); });
 
-  window.SokratMrezaRasprava = { crtaj: crtaj };
+  /**
+   * Početna („Postavi pitanje") i „Pitaj o ovome" iz lekcije: popis se otvara s već raširenim obrascem.
+   * `pocetak` {naslov, tekst} upisuje se u polja samo ako su naslov I tekst još točno ono što je ranije
+   * upisano odavde, ili su oba prazna. Sve ostalo je korisnikovo i ostaje, zajedno s vrstom.
+   */
+  function otvoriObrazac(predmet, pocetak) {
+    var P = stanjePopisa(predmet);
+    var O = P.o;
+    var njegovo = !!(O.naslov || O.tekst)
+      && !(O.upisano && O.naslov === O.upisano.naslov && O.tekst === O.upisano.tekst);
+    O.otvoren = true;
+    P.moje = false;
+    if (pocetak && njegovo) return;
+    O.vrsta = 'pitanje';
+    if (!pocetak) return;
+    O.naslov = pocetak.naslov;
+    O.tekst = pocetak.tekst;
+    O.upisano = { naslov: pocetak.naslov, tekst: pocetak.tekst };
+  }
+
+  window.SokratMrezaRasprava = { crtaj: crtaj, otvoriObrazac: otvoriObrazac };
 })();

@@ -132,7 +132,8 @@ const SokratAuth = (function () {
             } catch (e) { /* bez nonca GoTrue odbija ako ga token nosi — poruka niže */ }
             client.auth.signInWithIdToken({ provider: 'google', token: _gIdToken, nonce: _gNonce || undefined })
                 .then(function (r) {
-                    if (r.error) { openModal(); setStatus(authError(r.error), true); }
+                    if (r.error) { openModal(); setStatus(authError(r.error), true); try { sessionStorage.removeItem('sokrat-povratak'); } catch (e) { /* privatni način */ } }
+                    else vratiGdjeJeBio();
                     // Uspjeh: SIGNED_IN event vodi dalje (upitnik/toast) — isti put kao dosad.
                 });
         }
@@ -166,6 +167,7 @@ const SokratAuth = (function () {
             // `typeof` guard: `editor.html` ne učitava loader ni sinkronizaciju.
             if (currentUser && typeof SokratLoad !== 'undefined') {
                 SokratLoad.paket('sync').catch(function (e) { console.warn('[sync]', e); });
+                SokratLoad.paket('obavijesti').catch(function (e) { console.warn('[obavijesti]', e); });
             }
             changeListeners.forEach(function (fn) {
                 try { fn(currentUser, event); } catch (err) { console.warn('[auth] listener:', err); }
@@ -766,6 +768,15 @@ const SokratAuth = (function () {
             prompt: 'select_account'
         });
         window.location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p.toString());
+    }
+
+    /** Gost je krenuo na prijavu s neke stranice (`sokrat-povratak`, MREŽA M5): Google gubi adresu, pa je vrati. */
+    function vratiGdjeJeBio() {
+        try {
+            const z = JSON.parse(sessionStorage.getItem('sokrat-povratak') || 'null');
+            sessionStorage.removeItem('sokrat-povratak');
+            if (z && Date.now() - z.t < 600000 && String(z.h).indexOf('#/') === 0) window.location.hash = z.h;
+        } catch (e) { /* privatni način */ }
     }
 
     async function handleOAuth(provider) {

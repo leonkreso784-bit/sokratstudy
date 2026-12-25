@@ -24,9 +24,10 @@ async function pripremi(page, o = {}) {
   const st = { pozivi: [], errors: [], komentari: o.komentari || [], tema: tema(o.tema), o };
   page.on('pageerror', (e) => st.errors.push(e.message));
   const zadano = {
-    objava_citaj: () => ({ tijelo: { id: ID, predmet: st.sid, naslov: 'Naslov objave', opis: 'Opis', autor: 'ana', verzija: 1,
+    objava_citaj: () => ({ tijelo: { id: ID, predmet: st.sid, naslov: 'Naslov objave', opis: 'Opis', autor: 'ana', verzija: 1, naslovnica: null,
       objavljeno: '2026-12-01T10:00:00Z', izmijenjeno: '2026-12-01T10:00:00Z', moja: false, brojke: { kartica: 1 }, stanje: 'ziva',
       payload: { tema: { name: 'T', flashcards: [{ question: 'q', answer: 'a' }] } } } }),
+    pocetna_popis: () => ({ tijelo: { prikaz: 'za_tebe', od: 0, ukupno: 0, stavke: [] } }),
     zajednica_popis: () => ({ tijelo: { predmet: st.sid, ukupno: 0, od: 0, objave: [] } }),
     komentari_citaj: () => ({ tijelo: { objava: ID, komentari: st.komentari } }),
     rasprava_citaj: () => ({ tijelo: Object.assign({}, st.tema, { predmet: st.tema.predmet || st.sid }) }),
@@ -39,7 +40,18 @@ async function pripremi(page, o = {}) {
     prijavi_objavu: () => ({ tijelo: { ok: true, nova: true } }),
     rasprava_objavi: () => ({ tijelo: { ok: true, id: TEMA } }),
     moje_rasprave: () => ({ tijelo: [] }),
-    moji_uklonjeni_komentari: () => ({ tijelo: [] })
+    // M5 (praćenje i blokiranje)
+    moje_pracenje: () => ({ tijelo: { predmeti: [], osobe: [], blokirani: [] } }),
+    prati_predmet: (a) => ({ tijelo: { predmet: a.p_subject, pratim: a.p_prati } }),
+    prati_osobu: (a) => ({ tijelo: { nadimak: a.p_handle, pratim: a.p_prati } }),
+    blokiraj: (a) => ({ tijelo: { nadimak: a.p_handle, blokiran: a.p_blokiraj } }),
+    profil_odnos: (a) => ({ tijelo: { nadimak: a.p_handle, moj: false, pratim: false, blokiran: false, moze_pratiti: true } }),
+    profil_javni: (a) => ({ tijelo: { nadimak: a.p_handle, privatan: false, moj: false, vidljivost: 'public', ime: null, opis: null, ukupno: 0, korisno: 0, objave: [] } }),
+    moji_uklonjeni_komentari: () => ({ tijelo: [] }),
+    // M7 (obavijesti); oblik je onaj iz `supabase/m7-obavijesti.sql`
+    obavijesti_broj: () => ({ tijelo: { novih: 0 } }),
+    obavijesti_popis: (a) => ({ tijelo: { od: a.p_offset || 0, ima: false, do: null, stavke: [] } }),
+    obavijesti_vidjene: () => ({ tijelo: { novih: 0 } })
   };
   await page.route(PROJEKT + '/**', async (route) => {
     const r = route.request();
@@ -77,7 +89,7 @@ const idi = (page, hash) => page.evaluate((h) => { location.hash = h; }, hash);
 const args = (st, ime) => st.pozivi.filter((p) => p.ime === ime).map((p) => p.args);
 const nisuIzvrsili = async (page) => {
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
-  await expect(page.locator('#zajednica-page img, #zajednica-page script')).toHaveCount(0);
+  await expect(page.locator('#zajednica-page img:not([src^="assets/nacini/"]), #zajednica-page script')).toHaveCount(0);
 };
 /** Telefon 320 px: bez vodoravnog pomaka; svaki gumb/polje mreže visok najmanje 44 px. */
 async function stane(page) {

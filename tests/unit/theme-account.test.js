@@ -124,67 +124,77 @@ const IZABRAN = (t) => ({ 'sokrat-theme': t, 'sokrat-theme-chosen': '1' });
     }
     {
         let ok = true;
-        try { svijet({ bezAuth: true }).ctx.setTheme('mint'); } catch (e) { ok = false; }
+        try { svijet({ bezAuth: true }).ctx.setTheme('academic'); } catch (e) { ok = false; }
         tvrdi(ok, 'stranica bez auth.js (nema SokratAuth) → ništa se ne ruši, setTheme radi lokalno');
     }
 
     // ── 1 · ① račun pregazi lokalni izbor ────────────────────────────────────────
     {
-        const s = svijet({ tamno: true, spremljeno: IZABRAN('chalk') });
-        s.dogadaj(osoba({ theme: 'mint' }), 'SIGNED_IN');
-        tvrdi(s.tema() === 'mint', '① prijava: račun (mint) pregazi lokalni izbor (chalk)', s.tema());
-        tvrdi(s.store['sokrat-theme'] === 'mint' && s.store['sokrat-theme-chosen'] === '1',
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('carbon') });
+        s.dogadaj(osoba({ theme: 'academic' }), 'SIGNED_IN');
+        tvrdi(s.tema() === 'academic', '① prijava: račun (academic) pregazi lokalni izbor (carbon)', s.tema());
+        tvrdi(s.store['sokrat-theme'] === 'academic' && s.store['sokrat-theme-chosen'] === '1',
             '… i upiše se lokalno S BILJEGOM (sljedeći prvi kadar je već točan)', s.store);
         tvrdi(s.upisi.length === 0, '… a u račun se NE piše natrag ono što je iz njega došlo', s.upisi);
     }
     {
-        const s = svijet({ tamno: true, spremljeno: IZABRAN('chalk') });
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('carbon') });
         s.dogadaj(osoba({ theme: 'auto' }), 'INITIAL_SESSION');
         tvrdi(s.tema() === 'carbon' && s.izbor() === 'auto',
             '① račun „auto" → lokalni izbor se briše, uređaj (tamni) odlučuje → carbon', [s.tema(), s.izbor()]);
         tvrdi(!('sokrat-theme' in s.store) && !('sokrat-theme-chosen' in s.store), '… zapis i biljeg obrisani', s.store);
     }
     {
-        const s = svijet({ tamno: false, spremljeno: IZABRAN('chalk') });
-        s.dogadaj(osoba({ theme: 'chalk' }), 'SIGNED_IN');
+        const s = svijet({ tamno: false, spremljeno: IZABRAN('carbon') });
+        s.dogadaj(osoba({ theme: 'academic' }), 'SIGNED_IN');
         s.dogadaj(osoba({ theme: 'carbon' }), 'TOKEN_REFRESHED');
         tvrdi(s.tema() === 'carbon', '① osvježenje sesije s temom s DRUGOG uređaja → primijeni se uživo', s.tema());
     }
     {
-        const s = svijet({ tamno: false, spremljeno: IZABRAN('chalk') });
+        const s = svijet({ tamno: false, spremljeno: IZABRAN('carbon') });
         s.dogadaj(osoba({ theme: 'paper' }), 'SIGNED_IN');
-        tvrdi(s.tema() === 'chalk' && s.store['sokrat-theme'] === 'chalk',
+        tvrdi(s.tema() === 'carbon' && s.store['sokrat-theme'] === 'carbon',
             '① nevaljana tema u računu (maknuti `paper`) se NE primjenjuje — lokalni izbor stoji', [s.tema(), s.store]);
+    }
+
+    // ── 1b · UKINUTA tema u računu (STAKLO 1) čita se kao svijetli izbor ────────
+    for (const stara of ['chalk', 'mint']) {
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('carbon') });
+        s.dogadaj(osoba({ theme: stara }), 'SIGNED_IN');
+        await tik();
+        tvrdi(s.tema() === 'academic' && s.store['sokrat-theme'] === 'academic' && s.store['sokrat-theme-chosen'] === '1',
+            'račun `' + stara + '` → academic kao izbor', [s.tema(), s.store]);
+        tvrdi(s.upisi.length === 0, '… a račun se ne prepisuje bez klika', s.upisi);
     }
 
     // ── 2 · ② odjava briše lokalni izbor ─────────────────────────────────────────
     {
-        const s = svijet({ tamno: true, spremljeno: IZABRAN('mint'), korisnik: osoba({ theme: 'mint' }) });
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('academic'), korisnik: osoba({ theme: 'academic' }) });
         s.dogadaj(null, 'SIGNED_OUT');
         tvrdi(s.tema() === 'carbon' && s.izbor() === 'auto', '② odjava → izbor obrisan, uređaj odlučuje (carbon)', [s.tema(), s.izbor()]);
         tvrdi(!('sokrat-theme' in s.store) && !('sokrat-theme-chosen' in s.store), '… zapis i biljeg obrisani', s.store);
     }
     {
-        const s = svijet({ tamno: true, spremljeno: IZABRAN('mint') });
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('academic') });
         s.dogadaj(null, 'INITIAL_SESSION');
-        tvrdi(s.tema() === 'mint' && s.store['sokrat-theme'] === 'mint',
+        tvrdi(s.tema() === 'academic' && s.store['sokrat-theme'] === 'academic',
             '② neprijavljen posjetitelj (INITIAL_SESSION bez sesije) ZADRŽAVA svoj izbor — briše samo odjava', [s.tema(), s.store]);
     }
 
     // ── 3 · ③ izbor prijavljenog ide u račun ─────────────────────────────────────
     {
         const s = svijet({ tamno: true });
-        s.ctx.setTheme('mint');
-        tvrdi(s.tema() === 'mint' && s.upisi.length === 0, '③ neprijavljen: setTheme radi lokalno, račun se ne dira', s.upisi);
+        s.ctx.setTheme('academic');
+        tvrdi(s.tema() === 'academic' && s.upisi.length === 0, '③ neprijavljen: setTheme radi lokalno, račun se ne dira', s.upisi);
     }
     {
-        const s = svijet({ tamno: true, korisnik: osoba({ theme: 'chalk' }) });
-        s.dogadaj(osoba({ theme: 'chalk' }), 'INITIAL_SESSION');
-        s.ctx.setTheme('mint');
+        const s = svijet({ tamno: true, korisnik: osoba({ theme: 'carbon' }) });
+        s.dogadaj(osoba({ theme: 'carbon' }), 'INITIAL_SESSION');
+        s.ctx.setTheme('academic');
         await tik();
-        tvrdi(s.tema() === 'mint', '③ prijavljen: setTheme(mint) primijeni se odmah (ne čeka mrežu)', s.tema());
-        tvrdi(s.upisi.length === 1 && s.upisi[0].data && s.upisi[0].data.theme === 'mint',
-            '… i upiše u račun: updateUser({ data: { theme: "mint" } })', s.upisi);
+        tvrdi(s.tema() === 'academic', '③ prijavljen: setTheme(academic) primijeni se odmah (ne čeka mrežu)', s.tema());
+        tvrdi(s.upisi.length === 1 && s.upisi[0].data && s.upisi[0].data.theme === 'academic',
+            '… i upiše u račun: updateUser({ data: { theme: "academic" } })', s.upisi);
         s.ctx.setTheme('auto');
         await tik();
         tvrdi(s.upisi.length === 2 && s.upisi[1].data.theme === 'auto',
@@ -195,45 +205,45 @@ const IZABRAN = (t) => ({ 'sokrat-theme': t, 'sokrat-theme-chosen': '1' });
     }
     {
         // Upis je na putu, a stigne osvježenje sesije sa STAROM temom → ne smije vratiti klik unatrag.
-        const s = svijet({ tamno: false, korisnik: osoba({ theme: 'chalk' }), upisOdgodi: true });
-        s.dogadaj(osoba({ theme: 'chalk' }), 'INITIAL_SESSION');
-        s.ctx.setTheme('mint');
-        s.dogadaj(osoba({ theme: 'chalk' }), 'TOKEN_REFRESHED');
-        tvrdi(s.tema() === 'mint', '③ dok upis čeka mrežu, staro stanje računa NE vraća klik unatrag', s.tema());
+        const s = svijet({ tamno: false, korisnik: osoba({ theme: 'carbon' }), upisOdgodi: true });
+        s.dogadaj(osoba({ theme: 'carbon' }), 'INITIAL_SESSION');
+        s.ctx.setTheme('academic');
+        s.dogadaj(osoba({ theme: 'carbon' }), 'TOKEN_REFRESHED');
+        tvrdi(s.tema() === 'academic', '③ dok upis čeka mrežu, staro stanje računa NE vraća klik unatrag', s.tema());
         s.pusti();
         await tik();
-        s.dogadaj(osoba({ theme: 'mint' }), 'USER_UPDATED');
-        tvrdi(s.tema() === 'mint' && s.upisi.length === 1, '… a kad upis prođe, račun i uređaj se slažu', [s.tema(), s.upisi.length]);
+        s.dogadaj(osoba({ theme: 'academic' }), 'USER_UPDATED');
+        tvrdi(s.tema() === 'academic' && s.upisi.length === 1, '… a kad upis prođe, račun i uređaj se slažu', [s.tema(), s.upisi.length]);
     }
     {
-        const s = svijet({ tamno: false, korisnik: osoba({ theme: 'chalk' }), upisPada: true });
-        s.dogadaj(osoba({ theme: 'chalk' }), 'INITIAL_SESSION');
+        const s = svijet({ tamno: false, korisnik: osoba({ theme: 'carbon' }), upisPada: true });
+        s.dogadaj(osoba({ theme: 'carbon' }), 'INITIAL_SESSION');
         let ok = true;
-        try { s.ctx.setTheme('mint'); await tik(); await tik(); } catch (e) { ok = false; }
-        tvrdi(ok && s.tema() === 'mint', '③ upis bez mreže: nema rušenja, tema ostaje primijenjena lokalno', s.tema());
+        try { s.ctx.setTheme('academic'); await tik(); await tik(); } catch (e) { ok = false; }
+        tvrdi(ok && s.tema() === 'academic', '③ upis bez mreže: nema rušenja, tema ostaje primijenjena lokalno', s.tema());
         tvrdi(s.upozorenja.length === 1, '… a kvar se ne proguta šutke (jedno upozorenje u konzoli)', s.upozorenja);
     }
 
     // ── 4 · ③ račun bez teme preuzme izbor uređaja — tek nakon svježeg čitanja ───
     {
-        const s = svijet({ tamno: true, spremljeno: IZABRAN('chalk') });
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('carbon') });
         s.dogadaj(osoba({}), 'SIGNED_IN');
         await tik(); await tik();
         tvrdi(s.citanja.length === 1, '④ račun bez teme: prije upisa se čita SVJEŽI korisnik s poslužitelja', s.citanja.length);
-        tvrdi(s.upisi.length === 1 && s.upisi[0].data.theme === 'chalk',
-            '… pa račun preuzme izbor uređaja (chalk)', s.upisi);
-        tvrdi(s.tema() === 'chalk', '… a tema se ne mijenja', s.tema());
+        tvrdi(s.upisi.length === 1 && s.upisi[0].data.theme === 'carbon',
+            '… pa račun preuzme izbor uređaja (carbon)', s.upisi);
+        tvrdi(s.tema() === 'carbon', '… a tema se ne mijenja', s.tema());
         s.dogadaj(osoba({}), 'SIGNED_IN');   // supabase zna ponoviti SIGNED_IN (fokus taba)
         await tik(); await tik();
         tvrdi(s.citanja.length === 1, '… ponovljeni događaj ne pokreće drugo preuzimanje', s.citanja.length);
     }
     {
-        // Keširana sesija je STARIJA od izbora s drugog uređaja: poslužitelj ima mint.
-        const s = svijet({ tamno: true, spremljeno: IZABRAN('chalk'), svjez: osoba({ theme: 'mint' }) });
+        // Keširana sesija je STARIJA od izbora s drugog uređaja: poslužitelj ima academic.
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('carbon'), svjez: osoba({ theme: 'academic' }) });
         s.dogadaj(osoba({}), 'INITIAL_SESSION');
         await tik(); await tik();
         tvrdi(s.upisi.length === 0, '④ svježi korisnik IMA temu (drugi uređaj) → ništa se ne upisuje preko nje', s.upisi);
-        tvrdi(s.tema() === 'mint', '… nego se ona primijeni (mint)', s.tema());
+        tvrdi(s.tema() === 'academic', '… nego se ona primijeni (academic)', s.tema());
     }
     {
         const s = svijet({ tamno: true });
@@ -243,16 +253,16 @@ const IZABRAN = (t) => ({ 'sokrat-theme': t, 'sokrat-theme-chosen': '1' });
             '④ račun bez teme + uređaj bez izbora → ništa za preuzeti (nema teme = prati uređaj)', [s.upisi, s.citanja]);
     }
     {
-        const s = svijet({ tamno: true, spremljeno: IZABRAN('chalk') });
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('carbon') });
         s.dogadaj(osoba({ theme: 'paper' }), 'SIGNED_IN');
         await tik(); await tik();
-        tvrdi(s.upisi.length === 1 && s.upisi[0].data.theme === 'chalk',
+        tvrdi(s.upisi.length === 1 && s.upisi[0].data.theme === 'carbon',
             '④ nevaljana tema u računu = kao da je nema → preuzme se izbor uređaja', s.upisi);
     }
     {
-        const s = svijet({ tamno: true, spremljeno: IZABRAN('chalk'), korisnik: osoba({}) });
+        const s = svijet({ tamno: true, spremljeno: IZABRAN('carbon'), korisnik: osoba({}) });
         await tik(); await tik();
-        tvrdi(s.upisi.length === 1 && s.upisi[0].data.theme === 'chalk',
+        tvrdi(s.upisi.length === 1 && s.upisi[0].data.theme === 'carbon',
             '④ korisnik zatečen PRIJE prijave slušača (sesija već učitana) se svejedno obradi', s.upisi);
     }
     {

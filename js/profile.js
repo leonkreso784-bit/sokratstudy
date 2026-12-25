@@ -23,8 +23,6 @@ function themeCardHtml() {
     const imena = {
         auto: pt('profile.themeAuto', 'Automatic'),
         academic: pt('profile.themeAcademic', 'Academic blue'),
-        chalk: pt('profile.themeChalk', 'Chalkboard'),
-        mint: pt('profile.themeMint', 'Mint'),
         carbon: pt('profile.themeCarbon', 'Carbon')
     };
     // Imena klasa DOSLOVNO, ne sastavljena ('--' + ime): skener siročadi (check:orphan-css)
@@ -32,8 +30,6 @@ function themeCardHtml() {
     const swatch = {
         auto: 'theme-option-swatch--auto',
         academic: 'theme-option-swatch--academic',
-        chalk: 'theme-option-swatch--chalk',
-        mint: 'theme-option-swatch--mint',
         carbon: 'theme-option-swatch--carbon'
     };
     // Popis tema je SAMO u boot.js (jedna istina); bez njega ovdje nema što ponuditi.
@@ -387,7 +383,8 @@ function shelfInner(wall) {
 }
 
 function shelfTileHtml(m) {
-    return '<button type="button" class="profile-tile" data-shelf-learn="' + escapeHtmlProfile(m.id) + '"' +
+    return '<button type="button" class="profile-tile ploha-boje" data-ink="' + inkForTint(m.color) + '"' +
+        ' data-shelf-learn="' + escapeHtmlProfile(m.id) + '"' +
         ' style="--tile-color:' + escapeHtmlProfile(m.color) + '">' +
         '<span class="profile-tile-icon" data-ink="' + inkForTint(m.color) + '">' +
         '<i class="fas ' + safeIcon(m.icon, 'fa-book-open') + '" aria-hidden="true"></i></span>' +
@@ -690,6 +687,8 @@ function renderProfilePage() {
         mailCardHtml(user) +
         // MREŽA M3: vidljivost javnog profila — sadržaj puni `js/mreza-vidljivost.js`.
         '  <div class="profile-card" id="profileVidljivost" hidden></div>' +
+        // MREŽA M5: što pratim i koga blokiram — puni `js/mreza-popis-pracenja.js`.
+        '  <div class="profile-card" id="profilePracenje" hidden></div>' +
         aiCardHtml() +
 
         // Admin (F4) — renderira se skriveno; SokratAdmin.refresh() ga otkrije samo adminu.
@@ -753,6 +752,7 @@ function renderProfilePage() {
     fillIgraNiz();
     fillAiGrants();
     if (window.SokratVidljivost) window.SokratVidljivost.mount(document.getElementById('profileVidljivost'), user.id);
+    if (window.SokratPopisPracenja) window.SokratPopisPracenja.mount(document.getElementById('profilePracenje'), user.id);
     // Zid se crta asinkrono i ponovno pri svakom crtežu profila → JEDAN delegat na `#profileContent`
     // (on sam preživi `innerHTML`). „Svi materijali" i prazna pločica idu kroz globalni
     // `[data-goto-materials]` (navigation.js).
@@ -1208,7 +1208,7 @@ function vezeProfila() {
     const back = document.getElementById('backFromProfile');
     if (back && !back.dataset.bound) {
         back.dataset.bound = '1';
-        // K2a: jedan model vracanja za cijelu aplikaciju (js/navigation.js).
+        // K2a: jedan model vracanja za cijelu aplikaciju (js/ruter.js).
         back.addEventListener('click', function () {
             if (typeof goBack === 'function') goBack();
         });

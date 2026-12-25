@@ -1,5 +1,10 @@
 // ===== SOKRAT STUDY — CONFIG & GLOBAL STATE =====
 
+// ========== VIDEO JE SAKRIVEN (Leon, 25.12.2026: „maknuo bih videe za sada, jer još nismo gotovi s njima") ==========
+// Sadržaj (`shorts`), player i glas ostaju; skriva se samo ulaz. Vraća se tako da ovdje stoji `!== false`.
+// Test ga pali preko `window.SOKRAT_VIDEO = true` prije učitavanja (`tests/video.spec.js`).
+window.SOKRAT_VIDEO = window.SOKRAT_VIDEO === true;
+
 // ========== HELPER FUNCTION TO GET DATA ==========
 // Resolves the data object for a (subject, lesson) using the catalog as the
 // single source of truth (data/catalog.js). Each data-*.js file exposes its
@@ -38,7 +43,7 @@ const subjectDataMap = (function buildSubjectDataMap() {
 
 // Defines which categories belong to each lesson
 // Opcionalni filter kategorija po lekciji: lessonCategoryMap[subjectId][lessonId] = [dozvoljeni ključevi] | null(=sve).
-// Koristi ga navigation.js (loadStudyPage). Trenutno prazno — raniji 'entrepreneurship' unos koristio je STARE
+// Koristi ga ucenje.js (initStudyPage). Trenutno prazno — raniji 'entrepreneurship' unos koristio je STARE
 // ID-eve lekcija (second-exam-prep/final-exam-prep) koji više ne postoje (predmet je na first/second-midterm/final).
 // Mehanizam ostaje dostupan za buduće predmete; nedostajeći subjekt → puni sadržaj lekcije (else grana).
 const lessonCategoryMap = {};

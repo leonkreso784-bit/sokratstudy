@@ -49,6 +49,9 @@ Mogućnost je gotova kad korisnik može učiniti sljedeće **rukom**, bez pomoć
 
 ---
 
+**Slika materijala:** gotovo kad na telefonu materijalu s police mogu dati fotografiju (snimljenu ili iz galerije), vidim je na pločici
+uz čitljiv naslov, mogu je zamijeniti i maknuti, a kad materijal objavim, drugi je vide uz objavu.
+
 ## 3 · Ugovor boja
 
 Boja ima **dvije uloge**, i one žive u različitim prostorima. Miješanje tih uloga je uzrok

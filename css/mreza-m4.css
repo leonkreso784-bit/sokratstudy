@@ -37,3 +37,18 @@
 .mreza-oznaka--stanje { margin: 0; color: var(--color-danger-ink); }
 .mreza-cilj { text-decoration: none; justify-content: center; overflow-wrap: anywhere; }
 .mreza-uklonjeni .mreza-status { margin-top: 4px; }
+
+/* ── WIDGETI 2 — rasprava i komentari kao kartice; filtri su čipovi. */
+.mreza-kartice.seg { margin-bottom: 12px; }
+.mreza-filtri .cta-button[aria-pressed="true"] { background: var(--color-ink-0); color: var(--color-surface-1); border-color: transparent; }
+.mreza-filtri .cta-button { min-height: 44px; font-size: 0.88rem; }
+.mreza-kom__popis { gap: 12px; }
+.mreza-kom__popis > .mreza-kom__stavka { padding: 14px; border: 1px solid var(--color-card-edge); border-radius: var(--radius-lg); background: var(--color-surface-1); box-shadow: var(--shadow-e2); }
+.mreza-kom__popis > .mreza-kom__stavka.is-prihvacen { border: 2px solid var(--color-brand-500); }
+.mreza-kom__popis.mreza-kom__odgovori { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--color-chip); }
+.mreza-kom__popis.mreza-kom__odgovori > .mreza-kom__stavka { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.mreza-kom__glava { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mreza-kom__glava .mreza-kom__autor { min-width: 0; overflow-wrap: anywhere; }
+.mreza-znacka { padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-brand-500); color: var(--color-on-brand); font-size: 0.7rem; font-weight: 700; }
+.mreza-radnje .cta-button { min-height: 44px; font-size: 0.85rem; }
+.mreza-obrazac textarea { border-radius: var(--radius-md); }

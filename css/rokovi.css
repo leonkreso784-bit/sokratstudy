@@ -4,7 +4,7 @@
    Samo tokeni teme (nijedna zakucana boja). Semantika je PUNA ISPUNA (ADR-032): oznaka "da" boji
    podlogu, tinta je `--color-on-ok`. Crveno (`--color-danger-ink`) je samo prvi rok koji istječe danas. */
 
-.rokovi-page { display: none; min-height: calc(100dvh - var(--topbar-h)); background: var(--color-surface-0); }
+.rokovi-page { display: none; min-height: calc(100dvh - var(--topbar-h)); }
 .rokovi-page.active { display: block; }
 
 .rokovi-okvir { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -14,13 +14,13 @@
 .rokovi-tabovi { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: var(--color-surface-2); }
 .rokovi-tab { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; border-radius: 9px;
   color: var(--color-ink-1); font-size: 15px; font-weight: 600; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
-.rokovi-tab[aria-current="page"] { background: var(--color-surface-1); color: var(--color-ink-0); box-shadow: 0 1px 2px var(--color-shadow); }
+.rokovi-tab[aria-current="page"] { background: var(--gradient-gumb); color: var(--color-on-brand); box-shadow: var(--shadow-gumb); }
 
 .rokovi-h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--color-ink-0); }
 .rokovi-skupina { display: flex; flex-direction: column; gap: 10px; }
 .rokovi-popis { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .rokovi-stavka { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px;
-  border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface-1); }
+  border: 1px solid var(--color-card-edge); border-radius: var(--radius-lg); background: var(--gradient-widget); box-shadow: var(--shadow-widget); }
 .rokovi-tijelo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rokovi-naslov { font-size: 15px; font-weight: 700; color: var(--color-ink-0); overflow-wrap: anywhere; }
 .rokovi-meta { font-size: 13px; line-height: 1.45; color: var(--color-ink-1); overflow-wrap: anywhere; }
@@ -28,7 +28,7 @@
 .rokovi-hitno { color: var(--color-danger-ink); font-weight: 700; }
 .rokovi-otvori { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--color-brand-ink); }
 
-.rokovi-kartica { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface-1); color: var(--color-ink-1); }
+.rokovi-kartica { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--color-card-edge); border-radius: var(--radius-xl); background: var(--gradient-widget); box-shadow: var(--shadow-widget); color: var(--color-ink-1); }
 .rokovi-kartica p { margin: 0; font-size: 15px; line-height: 1.5; }
 .rokovi-cinjenice { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; }
 .rokovi-cinjenice dt { color: var(--color-ink-2); }
@@ -53,10 +53,10 @@
 
 .rokovi-gumbi { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .rokovi-gumb { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 0;
-  border-radius: var(--radius-md); background: var(--color-brand-500); color: var(--color-on-brand); font: inherit; font-size: 15px; font-weight: 600;
+  border-radius: var(--radius-full); background: var(--gradient-gumb); box-shadow: var(--shadow-gumb); color: var(--color-on-brand); font: inherit; font-size: 15px; font-weight: 600;
   text-decoration: none; cursor: pointer; }
 .rokovi-gumb:disabled { opacity: .5; cursor: default; }
-.rokovi-gumb--drugi, .rokovi-gumb--tih { border: 1px solid var(--color-line-strong); background: var(--color-surface-1); color: var(--color-ink-0); }
+.rokovi-gumb--drugi, .rokovi-gumb--tih { border: 1px solid var(--color-line-strong); background: var(--gradient-widget); box-shadow: none; color: var(--color-ink-0); }
 .rokovi-gumb:focus-visible, .rokovi-tab:focus-visible, .rokovi-otvori:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 
 .rokovi-veza { display: flex; flex-direction: column; gap: 8px; }

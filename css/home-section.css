@@ -38,10 +38,10 @@
 }
 
 .stat-card {
-    background: var(--color-surface-1);
+    background: var(--gradient-widget);
     padding: 1rem;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-e1);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-widget);
     transition: var(--transition);
 }
 
@@ -72,10 +72,11 @@
 }
 
 .category-btn {
-    background: var(--color-surface-1);
-    border: 2px solid var(--color-line);
+    background: var(--gradient-widget);
+    border: 1px solid var(--color-card-edge);
+    box-shadow: var(--shadow-widget);
     padding: 1rem;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     cursor: pointer;
     transition: var(--transition);
     display: flex;
@@ -94,8 +95,9 @@
 }
 
 .category-btn.active {
-    border-color: var(--color-brand-500);
-    background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-600));
+    border-color: transparent;
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gumb);
     color: var(--color-on-brand);
 }
 
@@ -137,7 +139,8 @@
 }
 
 .action-btn.primary {
-    background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-600));
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gumb);
     color: var(--color-on-brand);
 }
 
@@ -147,9 +150,10 @@
 }
 
 .action-btn.secondary {
-    background: var(--color-surface-1);
+    background: var(--gradient-widget);
+    box-shadow: var(--shadow-widget);
     color: var(--color-ink-0);
-    border: 2px solid var(--color-line);
+    border: 1px solid var(--color-card-edge);
 }
 
 .action-btn.secondary:hover {
@@ -160,7 +164,8 @@
 .action-btn.tertiary {
     /* oba kraja gradijenta iz ok-tokena (bio zakucan #059669), tinta po temi:
        najgori kraj 5.45 (academic), tamne teme 6.03+ (MREŽA C1) */
-    background: linear-gradient(135deg, var(--color-ok), var(--color-ok-strong));
+    background: var(--gloss), linear-gradient(135deg, var(--color-ok), var(--color-ok-strong));
+    box-shadow: var(--shadow-gloss);
     color: var(--color-on-ok);
 }
 

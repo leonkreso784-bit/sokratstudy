@@ -38,9 +38,9 @@ async function konacnaPozadina(page) {
     return page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 }
 
-// `chalk` jer je TAMNA: bljesak sa zadane (svijetle) teme je ondje najveći i najvidljiviji.
-// `academic` bi prošao i s pokvarenim kodom — zato ne bi bio dokaz.
-for (const tema of ['chalk', 'mint']) {
+// `carbon` na svijetlom uređaju: bljesak sa zadane (svijetle) teme je ondje najveći i
+// najvidljiviji. `academic` bi prošao i s pokvarenim kodom — zato ne bi bio dokaz.
+for (const tema of ['carbon']) {
     test('povratak na stranicu: tema „' + tema + '" je na ekranu od prvog kadra', async ({ page }) => {
         // Prvi posjet samo zato da origin postoji i localStorage bude zapisiv.
         await page.goto('/');
@@ -80,7 +80,7 @@ for (const tema of ['chalk', 'mint']) {
         expect(stanje.konacni).toBe(tema);
         // ③ `color-scheme` prati temu — bez toga native scrollbarovi i polja ostanu svijetli.
         expect(stanje.colorScheme).toBe('dark');
-        // ④ Tvrdnja o BOJI, ne samo o atributu: obje su teme tamne, pa svijetla pozadina
+        // ④ Tvrdnja o BOJI, ne samo o atributu: tema je tamna, pa svijetla pozadina
         //    znači da atribut stoji a CSS ga ne sluša (drugi kvar, isti simptom).
         const pozadina = await konacnaPozadina(page);
         const [r, g, b] = pozadina.match(/\d+/g).map(Number);
@@ -98,7 +98,10 @@ const UREDJAJ = [
     { shema: 'dark',  tema: 'carbon',   tamna: true,  spremljeno: null,       opis: 'ništa spremljeno' },
     { shema: 'light', tema: 'academic', tamna: false, spremljeno: null,       opis: 'ništa spremljeno' },
     { shema: 'dark',  tema: 'carbon',   tamna: true,  spremljeno: 'academic', opis: 'stari automatski `academic` bez biljega → nije izbor' },
-    { shema: 'dark',  tema: 'chalk',    tamna: true,  spremljeno: 'chalk',    opis: 'izbor `chalk` pobjeđuje uređaj' },
+    { shema: 'light', tema: 'carbon',   tamna: true,  spremljeno: 'carbon',   opis: 'izbor `carbon` pobjeđuje uređaj' },
+    // STAKLO 1: ukinute teme su svijetli IZBOR — i na tamnom uređaju, od prvog kadra.
+    { shema: 'dark',  tema: 'academic', tamna: false, spremljeno: 'chalk',    opis: 'ukinuti `chalk`' },
+    { shema: 'dark',  tema: 'academic', tamna: false, spremljeno: 'mint',     opis: 'ukinuti `mint`' },
 ];
 for (const u of UREDJAJ) {
     test('uređaj ' + u.shema + ' · ' + u.opis + ' → „' + u.tema + '" od prvog kadra', async ({ page }) => {
@@ -148,7 +151,7 @@ for (const u of UREDJAJ) {
         else expect(r + g + b, 'pozadina nije svijetla: ' + pozadina).toBeGreaterThan(600);
         // Birač vidi IZBOR: „auto" kad ga nema — i stari automatski zapis je počišćen, ne
         // pretvoren u izbor (drugi način da „Automatski" traje jedno učitavanje).
-        if (u.spremljeno === 'chalk') { expect(stanje.izbor).toBe('chalk'); expect(stanje.zapis).toBe('chalk'); }
+        if (u.spremljeno && u.spremljeno !== 'academic') { expect(stanje.izbor).toBe(u.tema); expect(stanje.zapis).toBe(u.tema); }
         else { expect(stanje.izbor).toBe('auto'); expect(stanje.zapis).toBeNull(); }
     });
 }

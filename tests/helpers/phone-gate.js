@@ -82,6 +82,8 @@ const EKRANI = [
 /*  `igra:ljestvica` (faza 3) = ljestvica predmeta; RPC je blokiran, pa se mjeri poruka + kartice + gumbi. */
 const EKRANI_JAVNI = ['landing', 'browse', 'browse:dubina', 'lessons', 'about', 'igra', 'igra:pitanje', 'rokovi',
     'skola', 'skola:predmet', 'skola:pitanje', 'skola:lekcija', 'skola:stupac', 'igra:ljestvica', 'igra:napredak',
+    // WIDGETI 3: Početna s tokom (RPC PODMETNUT).
+    'pocetna',
     // MREŽA M2: popis zajednice i jedna objava (oba RPC-a PODMETNUTA — mjera ne dira bazu).
     'zajednica', 'zajednica:objava',
     // MREŽA 2/6: popis zajednica `#/zajednica` (bez mreže).
@@ -261,6 +263,16 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
                 await page.waitForFunction((p) => browseState.level !== p, prije, { timeout: 5000 });
             } catch (e) { break; }
         }
+    } else if (ime === 'pocetna') {
+        const sid = await page.evaluate(() => (SOKRAT_CATALOG.subjects[0] || {}).id);
+        const stavka = { tip: 'objava', id: '11111111-1111-4111-8111-111111111111', predmet: sid, naslov: 'Vrlo dugačak naslov objavljenog materijala za provjeru prelamanja na telefonu',
+            autor: 'maximilijan_horvat_20', objavljeno: '2026-12-01T10:00:00Z', korisno: 128, moj_glas: false, komentara: 14,
+            kartica: { pitanje: 'a'.repeat(160), odgovor: 'Odgovor '.repeat(30) } };
+        await page.route(/\/rest\/v1\/rpc\/pocetna_popis/, (r) => r.fulfill({ status: 200, contentType: 'application/json',
+            body: JSON.stringify({ prikaz: 'za_tebe', od: 0, ukupno: 21, stavke: [stavka, { tip: 'rasprava', id: '33333333-3333-4333-8333-333333333333',
+                predmet: sid, vrsta: 'pitanje', naslov: 'Kako ovo ide?', autor: null, objavljeno: '2026-12-01T10:00:00Z', odgovora: 3, rijeseno: true, pocetak: 'b'.repeat(160) }] }) }));
+        await page.evaluate(() => navigateTo('pocetna'));
+        await page.waitForSelector('#pocetnaRoot .pocetna-stavka:not(.pocetna-kostur)', { timeout: 30000 });
     } else if (ime === 'zajednica:sve') {
         await page.evaluate(() => navigateTo('zajednica'));
         await page.waitForSelector('#zajednicaRoot a.lesson-card', { timeout: 30000 });
@@ -282,7 +294,8 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
             body: JSON.stringify({ objava: id, komentari: [{ id: 'k1', roditelj: null, stanje: 'ziva', autor: 'ana_anic', tekst: 'a'.repeat(200), objavljeno: stavka.objavljeno, moja: false },
                 { id: 'k2', roditelj: 'k1', stanje: 'ziva', autor: null, tekst: 'Odgovor', objavljeno: stavka.objavljeno, moja: false }] }) }));
         await page.evaluate(([s, i]) => navigateTo('zajednica', i ? { predmet: s, objava: i } : { predmet: s }), [sid, ime === 'zajednica' ? null : id]);
-        await page.waitForSelector('#zajednicaRoot a.lesson-card', { timeout: 30000 });
+        // Otvoren materijal od WIDGETA 11 nema retke nego pločice načina učenja.
+        await page.waitForSelector(ime === 'zajednica' ? '#zajednicaRoot a.lesson-card' : '#zajednicaRoot a.mat-plocica', { timeout: 30000 });
     } else if (ime === 'igra:ljestvica') {
         await page.route(/\/rest\/v1\/rpc\/game_/, (r) => r.abort());
         const sid = await page.evaluate(() => (SOKRAT_CATALOG.subjects[0] || {}).id);
@@ -565,7 +578,7 @@ function mjeri(page, rub, faza) {
             let p = el;
             while (p && p !== document.body) {
                 if (p.classList && (p.classList.contains('topbar') || p.classList.contains('pathbar')
-                    || p.id === 'cookieBanner')) return true;
+                    || p.id === 'donjaTraka' || p.id === 'cookieBanner')) return true;
                 p = p.parentElement;
             }
             return false;

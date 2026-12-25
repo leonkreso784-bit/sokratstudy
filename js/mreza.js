@@ -38,6 +38,24 @@
     return c && c.storage ? c.storage.from('post-images').getPublicUrl(m[1]).data.publicUrl : '';
   }
   /**
+   * WIDGETI 4: naslovnica objave (`naslovnica` = `<ključ>/<broj>.<ext>` u `post-images`) → `<img>` ili `null`.
+   * Isti pomoćnik i ista provjera oblika kao za `post-img:`; slika koja se ne učita nestaje bez traga.
+   */
+  function naslovnica(o) {
+    var url = o && typeof o.naslovnica === 'string' ? slikaUrl('post-img:' + o.naslovnica) : '';
+    if (url && window.SokratBlocks) url = window.SokratBlocks.safeUrl(url, { image: true });
+    if (!/^https?:\/\//i.test(url || '')) return null;
+    var img = el('img', 'mreza-naslovnica');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 640;
+    img.height = 360;
+    img.addEventListener('error', function () { img.remove(); });
+    img.src = url;
+    return img;
+  }
+  /**
    * Kopija snimke u kojoj su `quiz[].image` i `learn.image` adrese (ili prazno). Te dvije ne idu kroz
    * blok-renderer, koji sam razrješava blokove. Izvorni odgovor ostaje netaknut.
    * Video blok postaje redak teksta (Leon 24.12.): ovo je jedini ulaz snimke u modove, pa renderer
@@ -64,16 +82,16 @@
     });
     return out.join(' · ');
   }
-  /** Koji načini učenja imaju barem jednu stavku — broji se SADRŽAJ, ne `brojke`. */
+  /** Koliko čega ima po načinu učenja (0 = načina nema) — broji se SADRŽAJ, ne `brojke`. */
   function nacini(payload) {
-    var ima = { learn: false, flashcards: false, quiz: false, fill: false };
+    var ima = { learn: 0, flashcards: 0, quiz: 0, fill: 0 };
     Object.keys(payload || {}).forEach(function (k) {
       var c = payload[k];
       if (!c || typeof c !== 'object') return;
-      if (c.learn && Array.isArray(c.learn.blocks) && c.learn.blocks.length) ima.learn = true;
-      if (Array.isArray(c.flashcards) && c.flashcards.length) ima.flashcards = true;
-      if (Array.isArray(c.quiz) && c.quiz.length) ima.quiz = true;
-      if (Array.isArray(c.fillBlanks) && c.fillBlanks.length) ima.fill = true;
+      if (c.learn && Array.isArray(c.learn.blocks) && c.learn.blocks.length) ima.learn += 1;
+      if (Array.isArray(c.flashcards)) ima.flashcards += c.flashcards.length;
+      if (Array.isArray(c.quiz)) ima.quiz += c.quiz.length;
+      if (Array.isArray(c.fillBlanks)) ima.fill += c.fillBlanks.length;
     });
     return ima;
   }
@@ -107,10 +125,21 @@
     a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('korisnik', { nadimak: nadimak }); });
     return a;
   }
+  /** Avatar s inicijalom; boja je stalna po imenu. Slovo crta CSS (`data-ini`), tekst retka ostaje isti. */
+  function avatar(ime, velik) {
+    var a = el('span', 'av ploha-boje' + (velik ? ' av--xl' : ''));
+    var boja = bojaMaterijala(ime);
+    a.style.setProperty('--tile-color', boja);
+    a.setAttribute('data-ink', inkForTint(boja));
+    a.setAttribute('data-ini', Array.from(String(ime))[0].toUpperCase());
+    a.setAttribute('aria-hidden', 'true');
+    return a;
+  }
   /** Potpis ispod naslova objave: nadimak je poveznica na profil. */
   function potpisCvor(o) {
-    var p = el('p', 'profile-meta');
-    if (!imaProfil(o)) { p.textContent = potpis(o); return p; }
+    var p = el('p', 'profile-meta mreza-potpis');
+    p.appendChild(avatar(autor(o)));
+    if (!imaProfil(o)) { p.appendChild(el('span', null, potpis(o))); return p; }
     p.appendChild(autorVeza(o.autor));
     p.appendChild(el('span', null, ' · ' + potpisOstalo(o)));
     return p;
@@ -130,6 +159,8 @@
     var put = { predmet: predmet, objava: o.id };
     var a = redak(routeFor('zajednica', put), 'fa-file-lines', o.naslov, podnaslovi, function () { navigateTo('zajednica', put); });
     a.querySelector('.lesson-info').appendChild(korisnoRedak(o));
+    var img = naslovnica(o);
+    if (img) { a.classList.add('mreza-s-naslovnicom'); a.appendChild(img); }
     return a;
   }
 
@@ -229,8 +260,9 @@
   //   'popis-glava' fn(main, pogled)       prije popisa, praznog stanja, greške i učitavanja
   //   'redak'       fn(a, objava, pogled)  složen redak popisa, još NIJE u dokumentu
   //   'objava'      fn(main, objava, pogled)  samo živa objava, iznad „Prijavi" i admin-radnji
+  //   'profil'      fn(main, profil, pogled)  javni profil, ispod glave; `pogled.bezObjava = true` skriva objave
   // ⚠️ `fn` ne smije SINKRONO zvati `osvjezi` (beskonačno crtanje); dohvaćeno se pamti, pa se tek onda zove.
-  var prosirenja = { 'popis-glava': [], redak: [], objava: [] };
+  var prosirenja = { 'popis-glava': [], redak: [], objava: [], profil: [] };
   function prosiri(mjesto, fn) {
     if (!Object.prototype.hasOwnProperty.call(prosirenja, mjesto)) throw new TypeError('prosiri: nepoznato mjesto ' + mjesto);
     if (typeof fn !== 'function') throw new TypeError('prosiri: fn nije funkcija');
@@ -287,6 +319,42 @@
     h.appendChild(d);
     return h;
   }
+  function ukras(cls, datoteka) {   // slika bez značenja: čitač je preskače
+    var i = el('img', cls);
+    i.alt = '';
+    i.decoding = 'async';
+    i.src = 'assets/nacini/' + datoteka + '.webp';
+    return i;
+  }
+  /** Glava žive objave: naslov i autor na naslovnici; bez slike (ili kad se ne učita) ostaje boja s knjigom. */
+  function glavaMaterijala(o, sub) {
+    var h = glava(o.naslov, potpisCvor(o));
+    h.classList.add('mat-glava');
+    if (sub) h.firstChild.insertBefore(el('p', 'mat-predmet', sub.name), h.firstChild.firstChild);
+    h.insertBefore(ukras('mat-znak', 'learn'), h.firstChild);
+    var slika = naslovnica(o);
+    if (slika) h.insertBefore(slika, h.firstChild);
+    return h;
+  }
+  function oblikBroja(n) {
+    if (getUiLang() !== 'hr') return n === 1 ? 'one' : 'other';
+    if (n % 10 === 1 && n % 100 !== 11) return 'one';
+    return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'few' : 'other';
+  }
+  /** Pločica jednog načina učenja: ime, broj stavki i predmet. */
+  function plocicaNacina(mod, ime, broj, href, klik) {
+    var a = el('a', 'mat-plocica');
+    a.href = href;
+    a.setAttribute('data-mod', mod);
+    a.appendChild(el('span', 'mat-plocica__ime', ime));
+    var k = el('span', 'mat-plocica__kol');
+    k.appendChild(el('b', broj > 99 ? 'je-dug' : null, String(broj)));
+    k.appendChild(el('small', null, t('mreza.kol.' + mod + '.' + oblikBroja(broj))));
+    a.appendChild(k);
+    a.appendChild(ukras('mat-plocica__slika', mod));
+    a.addEventListener('click', function (e) { e.preventDefault(); klik(); });
+    return a;
+  }
   function gumb(cls, tekst, klik) {
     var b = el('button', 'cta-button ' + cls, tekst);
     b.type = 'button';
@@ -330,7 +398,7 @@
   /** Poredak (Najnovije/Najbolje) + pretraga unutar zajednice. */
   function alati(v) {
     var w = el('div', 'mreza-alati');
-    var seg = el('div', 'mreza-poredak');
+    var seg = el('div', 'mreza-poredak seg');
     seg.setAttribute('role', 'group');
     seg.setAttribute('aria-label', t('mreza.sort.label'));
     [['novo', 'mreza.sort.new'], ['najbolje', 'mreza.sort.best']].forEach(function (p) {
@@ -407,7 +475,12 @@
     v.stavke.forEach(function (o) {
       var s = el('div', 'mreza-stavka');
       var veza = imaProfil(o);
-      if (veza) s.appendChild(autorVeza(o.autor));
+      if (veza) {
+        var g = el('div', 'mreza-stavka__glava');
+        g.appendChild(avatar(o.autor));
+        g.appendChild(autorVeza(o.autor));
+        s.appendChild(g);
+      }
       var a = karticaObjave(o, v.predmet, [veza ? potpisOstalo(o) : potpis(o), brojkeTekst(o.brojke)]);
       pozovi('redak', a, o, v);
       s.appendChild(a);
@@ -435,23 +508,18 @@
       return;
     }
     var ima = nacini(o.payload);
-    var popis = el('div', 'mreza-popis');
-    [['learn', 'nav.learn', 'fa-book-open'], ['flashcards', 'nav.flashcards', 'fa-clone'],
-      ['quiz', 'nav.quiz', 'fa-circle-question'], ['fill', 'nav.fill', 'fa-pen']].forEach(function (m) {
+    var popis = el('div', 'mreza-popis mat-nacini');
+    [['learn', 'nav.learn'], ['flashcards', 'nav.flashcards'], ['quiz', 'nav.quiz'], ['fill', 'nav.fill']].forEach(function (m) {
       if (!ima[m[0]]) return;
       var put = { subject: 'objava:' + o.id, lesson: LEKCIJA, section: m[0] };
-      var a = redak(routeFor('study', put), m[2], t(m[1]), [], function () {
+      popis.appendChild(plocicaNacina(m[0], t(m[1]), ima[m[0]], routeFor('study', put), function () {
         if (!registriraj(o)) return;
         metrika('mreza_uci', { predmet: o.predmet, mod: m[0] });
         navigateTo('study', put);
-      });
-      a.setAttribute('data-mod', m[0]);
-      popis.appendChild(a);
+      }));
     });
     main.appendChild(popis);
-    // Opis i brojke idu ISPOD ulaza: na 320 px dug naslov inače gurne sve ulaze ispod ruba (phone ④).
-    var brojke = brojkeTekst(o.brojke);
-    if (brojke) main.appendChild(el('p', 'mreza-tekst mreza-brojke', brojke));
+    // Opis ide ISPOD ulaza: na 320 px dug naslov inače gurne sve ulaze ispod ruba (phone ④).
     if (o.opis) main.appendChild(el('p', 'mreza-tekst mreza-opis', o.opis));
     pozovi('objava', main, o, v);
     if (!o.moja) {
@@ -490,7 +558,14 @@
     root.textContent = '';
     var main = el('main', 'profile-content w-full max-w-[860px] mx-auto');
     var o = v.objava;
-    if (v.tip === 'objava' && o) root.appendChild(glava(o.naslov, potpisCvor(o)));
+    if (v.tip === 'objava' && o && o.stanje === 'ziva' && o.payload) {
+      root.appendChild(glavaMaterijala(o, SokratCatalog.getSubject(o.predmet)));
+      // Ulazak odozdo prema gore samo pri otvaranju. Ponovno crtanje (glas, sesija) ga NASTAVLJA, ne ponavlja.
+      v.ulazOd = v.ulazOd || Date.now();
+      var proslo = Date.now() - v.ulazOd;
+      root.classList.toggle('mat-ulaz', proslo < 1200);
+      root.style.setProperty('--mat-proslo', proslo + 'ms');
+    } else if (v.tip === 'objava' && o) root.appendChild(glava(o.naslov, potpisCvor(o)));
     else if (v.sub) root.appendChild(glava(v.sub.name, t('mreza.kicker')));
     else root.appendChild(glava(t('mreza.title'), v.tip === 'sve' ? t('mreza.pick') : null));
     root.appendChild(main);   // prije punjenja: proširenja dobivaju `main` koji je već u dokumentu
@@ -630,13 +705,14 @@
     sadrzaj: sadrzaj,
     slikaUrl: slikaUrl,
     prosiri: prosiri,
+    pozovi: pozovi,   // samo za `js/mreza-profil.js` (mjesto 'profil')
     osvjezi: crtaj,
     naRacun: naRacun,
     rpc: rpc,
     alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske },
     // zajednički dijelovi za `js/mreza-profil.js` (isti paket, učitava se poslije ove datoteke)
-    ui: { el: el, gumb: gumb, poruka: poruka, natrag: natrag, glava: glava, ucitavanje: ucitavanje, rpc: rpc,
-      karticaObjave: karticaObjave, potpisOstalo: potpisOstalo, brojkeTekst: brojkeTekst, vrstaGreske: vrstaGreske,
+    ui: { el: el, gumb: gumb, avatar: avatar, poruka: poruka, natrag: natrag, glava: glava, ucitavanje: ucitavanje, rpc: rpc, oblikBroja: oblikBroja,
+      karticaObjave: karticaObjave, naslovnica: naslovnica, potpisOstalo: potpisOstalo, brojkeTekst: brojkeTekst, vrstaGreske: vrstaGreske,
       porukaGreske: porukaGreske, NADIMAK: NADIMAK, UUID: UUID },
     fokus: { zapamti: zapamtiFokus, vrati: vratiFokus, cekaj: cekajFokus, otkazi: otkaziFokus },   // za module koji sami docrtavaju
     _: { pripremiSlike: pripremiSlike, brojkeTekst: brojkeTekst, nacini: nacini, vrstaGreske: vrstaGreske, UUID: UUID }

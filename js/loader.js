@@ -77,7 +77,9 @@
             'js/quiz.js',
             'js/fill-blanks.js',
             'js/learn.js',
-            'js/progress.js'
+            'js/progress.js',
+            // MREŽA 6/1: samo gumb „Pitaj o ovome"; paket `mreza` stiže tek na dodir.
+            'js/pitaj.js'
         ],
         'blind-map': ['js/blind-map.js'],
         // VIDEO (ADR-045): kratki videi lekcije — tab se vidi samo kad lekcija ima `shorts`.
@@ -94,11 +96,15 @@
         materials: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-objavi.js', 'js/mreza-izvor.js', 'js/my-materials.js'],
         // Profil otkriva admin-karticu i nosi alate radionice („Moji materijali" su zasebna stranica, paket `materials`).
         profile: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-izvor.js', 'js/my-materials.js', 'js/image-crop.js', 'js/profile-images.js',
-            'js/mreza-vidljivost.js', 'js/admin-reveal.js', 'js/mail-admin.js', 'js/profile.js'],
+            'js/mreza-vidljivost.js', 'js/mreza-popis-pracenja.js', 'js/admin-reveal.js', 'js/mail-admin.js', 'js/profile.js'],
         // ⚠️ Sinkronizacija napretka NE visi o stranici nego o PRIJAVI: dovlači ju `auth.js`
         // čim se pojavi korisnik. Da stoji uz profil, napredak se ne bi sinkronizirao onome
         // tko svoj profil nikad ne otvori — a to je većina prijavljenih.
         sync: ['js/cloud-sync.js'],
+        // MREŽA M7: zvono i broj novih obavijesti — i on stiže s prijavom.
+        obavijesti: ['js/obavijesti-brojac.js'],
+        // WIDGETI 4: izbor slike materijala — tek na „⋯ › Slika", nikad uz samu policu.
+        naslovnica: ['js/node-images.js', 'js/slika-priprema.js', 'js/naslovnica.js'],
         // „Poveži AI" iz heroa naslovnice — samo prozor s uputama, bez cijelih „Mojih materijala".
         connect: ['js/connect-ai.js'],
         // ROKOVI / MOJ STUDIJ / MERLIN: `blocks-renderer.js` je ovdje samo zbog `SokratBlocks.safeUrl` (adrese
@@ -119,7 +125,7 @@
             'js/igra-kartica.js'
         ],
         // MREŽA (plan/MREZA.md): zajednica predmeta + objava.
-        mreza: ['js/mreza.js', 'js/mreza-prijava.js', 'js/mreza-profil.js', 'js/mreza-korisno.js', 'js/mreza-komentari.js', 'js/mreza-rasprava.js'],
+        mreza: ['js/mreza.js', 'js/mreza-prijava.js', 'js/mreza-profil.js', 'js/mreza-korisno.js', 'js/mreza-komentari.js', 'js/mreza-rasprava.js', 'js/mreza-pocetna.js', 'js/mreza-pracenje.js', 'js/mreza-obavijesti.js'],
         // Uklanjanje objave s njezine stranice: `js/mreza.js` ga traži samo za PRIJAVLJENOG koji gleda objavu
         // (gost ga nikad ne preuzima); gumb se crta tek kad `is_admin()` potvrdi.
         'mreza-admin': ['js/admin-reveal.js', 'js/mreza-ukloni.js']

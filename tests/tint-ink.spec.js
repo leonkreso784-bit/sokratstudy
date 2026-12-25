@@ -14,7 +14,7 @@
 const { test, expect } = require('@playwright/test');
 
 const UI_MIN = 3.0;  // WCAG 1.4.11 — glif je grafički element, ne tekst
-const TEME = ['academic', 'chalk', 'mint'];
+const TEME = ['academic', 'carbon'];
 
 /** Kontrast iz dva `rgb(...)` stringa koje vraća `getComputedStyle`. */
 function kontrastIzCss(a, b) {
@@ -79,7 +79,7 @@ for (const tema of TEME) {
     // Ovaj gate provjerava JEDNO pravilo: da se tinta glifa bira IZRAČUNOM iz boje
     // predmeta (`inkForTint()` → `data-ink`). ＋ pločica nema boju predmeta — ploha
     // joj je `--color-surface-2`, a glif `--color-ink-2`, oboje TOKENI. Taj par već
-    // mjeri `check:contrast` kroz svih 5 tema (`--color-ink-2` je u `AS_TEXT`,
+    // mjeri `check:contrast` kroz sve teme (`--color-ink-2` je u `AS_TEXT`,
     // `--color-surface-2` u `SURFACES`), pa bi traženje `data-ink` na njoj značilo
     // tražiti izračun ondje gdje nema što računati.
     //

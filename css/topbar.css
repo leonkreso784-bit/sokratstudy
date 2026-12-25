@@ -100,7 +100,7 @@ body.no-pathbar {
     /* Ista ploha koju je landing dobio u C2/§7.13: poluprozirna, sadržaj ispod ostaje
        naslućen — traka čita kao materijal, ne kao ploča. `color-mix` umjesto `rgba()`
        jer bi rgba zakucala boju i tema je ne bi mogla promijeniti. */
-    background: color-mix(in srgb, var(--color-surface-0) 85%, transparent);
+    background: color-mix(in srgb, var(--color-page-top) 85%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--color-line);
@@ -504,7 +504,7 @@ body.no-pathbar .pathbar {
        trećinu. Kvar sam UVEO ovom ciglom i našla ga je sonda, ne oko.
        Zato u retku plohu, zamućenje i rub nosi omotač, a traka ih se odriče. */
     .chrome {
-        background: color-mix(in srgb, var(--color-surface-0) 85%, transparent);
+        background: color-mix(in srgb, var(--color-page-top) 85%, transparent);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         /* ⚠️ SJENA, NE RUB — i to je mjera, ne stil. `.chrome` u retku nema zadanu visinu,

@@ -19,7 +19,7 @@
 //
 // ⚠️⚠️ POPIS TEMA I PRIMJENA VIŠE NISU OVDJE — sele u `js/boot.js` (2026-09-04).
 // Razlog nije urednost nego MJERA: ova je datoteka na DNU stranice i temu je primjenjivala
-// tek na `DOMContentLoaded`, iza 42 skripte koje blokiraju parser. Za `chalk`/`mint` (tamne)
+// tek na `DOMContentLoaded`, iza 42 skripte koje blokiraju parser. Za tamne teme
 // to je značilo 119–232 ms svijetle stranice na svakom ulasku — Leonov nalaz, potvrđen
 // `scripts/fouc-probe.js` i snimkom kadrova. Odluka prije prvog crtanja MORA u `boot.js`,
 // jedinu sinkronu skriptu. Ovdje ostaje samo ono što se događa na KLIK.
@@ -107,6 +107,12 @@ const TEMA_RACUNA = 'theme';
 let _temaNaPutu = null;              // izbor čiji upis u račun još čeka mrežu
 const _preuzetoZa = {};              // user.id → preuzimanje izbora s uređaja je već pokrenuto
 
+/** Tema kako je piše račun. Ukinutu (`chalk`/`mint`) čita kao svijetli izbor; račun se ne
+    prepisuje dok korisnik sam ne klikne. */
+function temaIzRacuna(user) {
+    return window.__sokratZamijeniUkinutuTemu((user.user_metadata || {})[TEMA_RACUNA]);
+}
+
 function valjanaTemaRacuna(v) {
     return v === 'auto' || window.SOKRAT_THEMES.indexOf(v) >= 0;
 }
@@ -157,7 +163,7 @@ function preuzmiIzborUredjaja(user) {
         .then(function (r) {
             const svjez = r && r.data && r.data.user;
             if (!svjez) return;
-            const tema = (svjez.user_metadata || {})[TEMA_RACUNA];
+            const tema = temaIzRacuna(svjez);
             if (valjanaTemaRacuna(tema)) primijeniTemuRacuna(tema);
             else upisiTemuURacun(window.__sokratIzborTeme() || 'auto');
         })
@@ -173,7 +179,7 @@ function naPromjenuRacuna(user, event) {
         return;
     }
     if (_temaNaPutu !== null) return;   // klik čeka mrežu — staro stanje računa ga ne vraća unatrag
-    const tema = (user.user_metadata || {})[TEMA_RACUNA];
+    const tema = temaIzRacuna(user);
     if (valjanaTemaRacuna(tema)) primijeniTemuRacuna(tema);
     // Preuzimanje je MIGRACIJA pri ulasku (prijava / učitana sesija), ne pravilo koje vrijedi
     // stalno: na `USER_UPDATED` bez teme bi prozor odmah ponovno upisao ono što je netko upravo

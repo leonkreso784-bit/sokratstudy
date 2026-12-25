@@ -5,6 +5,84 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **📄 Pravni tekstovi za zajednice (grana `feat/izgled-widgeti`, čekaju Leonov pregled)** — Privatnost, Uvjeti i Pravila zajednice sada
+  opisuju i rasprave, komentare, praćenje, blokiranje i obavijesti: što spremamo, tko to vidi i što se briše.
+
+- **🧹 Mreža čuva kraće (baza samo na STAGINGU)** — prekinuto praćenje i odblokiranje brišu se u roku od dva dana, a prijava teksta
+  nestaje zajedno s tekstom.
+
+- **🔔 Obavijesti (MREŽA 7, grana `feat/izgled-widgeti`, baza samo na STAGINGU)** — zvono u gornjoj traci javlja da je netko komentirao,
+  odgovorio, prihvatio tvoj odgovor ili spremio tvoj materijal. Dodir vodi ravno na taj komentar.
+
+- **👥 Praćenje i blokiranje (MREŽA 5, grana `feat/izgled-widgeti`, baza samo na STAGINGU)** — pratiš predmet ili osobu, a na Početnoj
+  dobivaš karticu „Pratim". Blokirana osoba nestaje iz svih popisa i ne može komentirati tvoj sadržaj. Popis je na tvom profilu.
+
+- **💬 „Pitaj o ovome" (MREŽA 6/1, ista grana)** — iz Učenja, Kartica, Kviza i Dopuna jedan dodir otvara pitanje u zajednici predmeta, s
+  već upisanim pojmom i lekcijom. Povratak vraća na isto mjesto u lekciji.
+
+- **Spora mreža ne gazi korisnikov izbor (BUG-064, grana `feat/navigacija-razbijanje`)** — tab dodirnut dok se lekcija učitava ostaje
+  otvoren, a lekcija koja zakasni više ne upisuje svoje gradivo preko one koja je otvorena poslije nje.
+
+- **`js/navigation.js` razbijen na osam skripti (grana `feat/navigacija-razbijanje`)** — s 2108 na 396 redaka, čistim premještanjem. Uz to
+  popravak: dodir donjeg taba u lekciji više ne prebacuje mod više puta (BUG-063), pa GA `ucenje` na telefonu od sada broji jednom.
+
+- **🟣 Novi logo (grana `feat/izgled-widgeti`)** — sjajni ljubičasti medaljon umjesto ravnog indigo znaka: u aplikaciji, na kartici
+  preglednika, na početnom ekranu telefona i na slici koja se vidi uz podijeljenu poveznicu. Tko je aplikaciju već dodao na početni
+  ekran, staru ikonu može vidjeti dok je ne doda ponovno.
+
+- **🚀 2026-12-25 — Videi sakriveni na PRODUKCIJI** (PR #83, `763402fb`; Leonov izričit OK samo za to). Provjereno na živoj stranici,
+  s kontrolom uz upaljen prekidač. Spojeno uz admin-prolaz pravila „1 recenzija", kao i raniji PR-ovi.
+
+- **🎬 Videi privremeno sakriveni (grana `feat/izgled-widgeti`)** — lekcije više nemaju tab „Video", a stara poveznica na video vodi na
+  početak lekcije. Snimljeni videi i player ostaju; vraća ih jedan redak u `js/config.js`.
+
+- **✨ WIDGETI 12 › sjaj na svim ekranima (grana `feat/izgled-widgeti`)** — isti sjajni stil kao na otvorenom materijalu sada imaju
+  naslovnica, Početna, predmeti, stranica predmeta, polica, profili, zajednica, svi načini učenja, igra, rokovi i Škola, u obje teme.
+  Fakulteti, predmeti i materijali su obojene pločice s bijelim tekstom, „Brzi početak" ima 3D predmete, a ekran uđe odozdo prema gore.
+  Popravljeno usput: na širem ekranu katalog stoji u više stupaca (bio je jedan uski), ikone u napretku su u sredini svog kvadrata.
+
+- **🎨 WIDGETI 11 › otvoren materijal (grana `feat/izgled-widgeti`)** — naslov i autor stoje na slici materijala, a Učenje, Kartice, Kviz i
+  Dopuni su sjajne pločice 2×2 s 3D predmetima i brojem stavki. Stranica pri otvaranju mekano uđe odozdo prema gore.
+
+- **Telefon: jedan ulaz u profil (grana `feat/izgled-widgeti`, ADR-053 dopuna)** — prijavljenom se ispod 768 px gornji
+  avatar skriva jer je „Profil" u donjoj traci; gost zadržava gumb prijave, na širokom ekranu nema promjene.
+
+- **Javna kopija slike bez podataka iza kraja JPEG-a (BUG-062)** — druga slika ili video koje telefon dopiše iza fotografije
+  (motion photo, MPF), s vlastitim GPS-om, više ne idu u objavu. Edge `objava-slike` v4, samo STAGING.
+
+- **Brane na STAGINGU (grana `feat/izgled-widgeti`)** — `test:pocetna` poznaje ključ naslovnice, `test:slike-privatnost` ima
+  izvedenu obrnutu provjeru; nova skripta `scripts/demo-zajednica.js` puni pokazne podatke zajednice (samo STAGING).
+
+- **Popravci po CI-ju (grana `feat/izgled-widgeti`)** — oznaka „Iz zajednice" na polici stoji unutar pločice (dotad je
+  prelazila u susjedni stupac), a opasni gumbi profila u tamnoj temi imaju svjetliju tintu (AA).
+
+- **🔒 Slike gradiva bez metapodataka (BUG-062, grana `feat/izgled-widgeti`)** — i urednik gradiva prije prijenosa kodira
+  JPEG, PNG i WebP iznova (osobno do 1600 px, katalog do 2400 px); izvor smije imati do 25 MB, prijenos 5 MB.
+
+- **🔒 Slika materijala bez metapodataka (grana `feat/izgled-widgeti`)** — svaka JPEG, PNG i WebP naslovnica prije prijenosa se
+  kodira iznova na uređaju, pa EXIF (uključivo GPS lokaciju) ne odlazi na poslužitelj. GIF ide netaknut.
+
+- **🎨 WIDGETI 5 › dva popravka (grana `feat/izgled-widgeti`)** — na niskom telefonu javni profil ima manji avatar i zbijeniji
+  vrh, pa je prva kontrola opet iznad donje trake. Slika materijala se prije prijenosa smanji na uređaju (dulja stranica do
+  1600 px, JPEG ili WebP), pa fotografija s kamere do 25 MB prolazi.
+
+- **🎨 WIDGETI 4 › slika materijala (grana `feat/izgled-widgeti`; `supabase/w2-naslovnica.sql` je samo na STAGINGU i mora na produkciju PRIJE klijenta)** —
+  „⋯ › Slika" na polici: fotografija s kamere ili iz galerije (PNG, JPG, WEBP, GIF do 5 MB), pločica je prikazuje umjesto boje; micanje vraća boju.
+  Objavljeni materijal nosi naslovnicu u popisu predmeta, na otvorenoj objavi, Početnoj i javnom profilu. Objava se uz `objava_slike` sama ponovi jednom.
+
+- **🎨 WIDGETI 2 › kartice, pilule, zajednica i polica (grana `feat/izgled-widgeti`)** — kartice s radijusom 28 px i mekom sjenom, gumbi pilule,
+  segmentirani prekidači; zaglavlje zajednice stopljeno s podlogom, objave i komentari kao kartice s avatarom i značkom „Autor", javni profil s
+  obojenim pločicama; materijali na polici i na profilu su pločice u boji materijala; landing bez karirane mreže.
+- **🎨 WIDGETI 3 › donja traka i Početna (grana `feat/widgeti-pocetna`, [ADR-053](DECISIONS.md); `pocetna_popis` je samo na STAGINGU)** —
+  na telefonu četiri odredišta pri dnu (Početna, Predmeti, Polica, Profil) umjesto gornjih gumba. Nova stranica `#/pocetna` pokazuje
+  objave i rasprave iz svih predmeta (Za tebe · Novo · Pitanja, filtar po predmetu, „Učitaj još"), uz „Objavi materijal" i „Postavi pitanje".
+
+- **🎨 WIDGETI 1 › temelj (grana `feat/izgled-widgeti`)** — nova paleta (ljubičasti akcent), veći radijusi, meke široke sjene i gradijent
+  podloge u obje teme; komponente još nisu preoblikovane.
+
+- **🎨 STAKLO 1 › palete (grana `feat/izgled-staklo`)** — nove boje i pozadina za svijetlu (`academic`) i tamnu (`carbon`) temu;
+  teme `chalk` i `mint` ukinute, tko ih je imao prelazi na svijetlu (uređaj i račun).
+
 - **👥 MREŽA M2 › zajednice predmeta (grana `feat/mreza-m2-sve`, [ADR-052](DECISIONS.md); baza je SAMO na STAGINGU, ništa na produkciji)** —
   vlasnik materijala ga objavi u zajednicu predmeta (snimka, slike kao javna kopija, pregled i potvrda autorstva; s police i iz Studija), objavi novu
   verziju ili povuče. Gost i prijavljeni čitaju i uče iz tuđe snimke u četiri načina; treće odredište u traci i poveznica sa stranice predmeta.

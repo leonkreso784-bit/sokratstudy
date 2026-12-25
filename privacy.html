@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="Privacy Policy — Sokrat Study">
     <meta name="twitter:description" content="Privacy Policy for Sokrat Study — what data we collect, how we use it, and your rights (GDPR).">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261224160850">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261225200557">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261224160850">
-    <link rel="stylesheet" href="css/legal.css?v=20261224160850">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261225200557">
+    <link rel="stylesheet" href="css/legal.css?v=20261225200557">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261224160850">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261224160850">
+    <link rel="stylesheet" href="css/consent.css?v=20261225200557">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261225200557">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261224160850" defer></script>
-    <script src="js/consent.js?v=20261224160850" defer></script>
+    <script src="js/i18n.js?v=20261225200557" defer></script>
+    <script src="js/consent.js?v=20261225200557" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261224160850" defer></script>
+    <script src="js/no-zoom.js?v=20261225200557" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261224160850"></script>
+<script src="js/boot.js?v=20261225200557"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261224160850" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261225200557" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -60,7 +60,7 @@
              Blokovi moraju imati ISTI oblik (naslovi · odlomci · stavke · poveznice) — `npm run check:i18n`. -->
         <div class="jezik" lang="en">
             <h1>Privacy Policy</h1>
-            <p class="legal-updated">Last updated: 24 December 2026 (public profile, useful marks and saved copies in subject communities added)</p>
+            <p class="legal-updated">Last updated: 25 December 2026 (subject communities: public profile, useful marks, saved copies, discussions, comments, following, blocking and notifications added)</p>
 
             <p>Sokrat Study ("we", "us") is a free study platform available at
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, operated by
@@ -116,7 +116,7 @@
                 <li><strong>Images on your profile:</strong> so that they load quickly, your profile photo and cover
                     image are stored so that <strong>anyone who has the image's direct link can open it</strong>.
                     Everything else on your profile is visible only to you, except your username where this policy says so
-                    (the game, section 2a; publications, section 8a) and what a public profile shows if you turn it on
+                    (the game, section 2a; publications, discussions and comments, section 8a) and what a public profile shows if you turn it on
                     (section 8a). Images in your personal materials are private,
                     unless you publish the material.</li>
                 <li>We do <strong>not</strong> sell or share your data with third parties for marketing.</li>
@@ -251,7 +251,7 @@
                     <em>Profile → Privacy &amp; data → Delete account</em>. This is a <strong>permanent
                     deletion</strong> and takes effect immediately: your login, your study progress, your
                     profile (including your profile photo and cover image), your personal materials and any
-                    images you uploaded to them, and your publications (section 8a) are erased and cannot be recovered. Records of edits to our
+                    images you uploaded to them, and your publications, discussions and comments (section 8a) are erased and cannot be recovered. Records of edits to our
                     public catalogue are kept, but your name is removed from them.</li>
                 <li><strong>Any other right</strong> (access, rectification, export): email us at
                     <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a> — we respond within 30 days.</li>
@@ -291,8 +291,9 @@
                     <strong>performance of a contract</strong> (Art. 6(1)(b) GDPR) — the feature you ask for.</li>
             </ul>
 
-            <h2 id="zajednica">8a. Publications in subject communities</h2>
-            <p>If you choose to, you can publish a personal material in the community of a subject. The
+            <h2 id="zajednica">8a. Subject communities</h2>
+            <p>If you choose to, you can take part in the community of a subject: publish a personal material, start a
+            discussion, comment, and follow subjects and people. The
             <a href="pravila-zajednice.html">Community Rules</a> describe how it works.</p>
             <ul>
                 <li><strong>What is public:</strong> your username, the title, your description, the content of the
@@ -307,7 +308,24 @@
                     shelf, we store which publication it was and when. Others see only the total number of useful marks,
                     not who gave them, and the author is not told who saved a copy. The saved copy is part of your
                     private materials.</li>
-                <li><strong>Reports:</strong> when you report a publication we store who reported it, the reason, your
+                <li><strong>Discussions and comments:</strong> a discussion you start, a comment or reply you write and
+                    the answer you accept are public. Anyone, with or without an account, sees the text, your username and
+                    the date, even if your profile is private.</li>
+                <li><strong>Following:</strong> when you follow a subject or a person, we store whom or what you follow and
+                    since when, to build your &ldquo;Following&rdquo; list. Only you see whom you follow. The person is not told
+                    that you follow them, and nobody sees who follows them or how many people do.</li>
+                <li><strong>Blocking:</strong> when you block someone, we store whom you blocked and when, so that we can hide their content from your lists and stop them from commenting on your publications
+                    and discussions and replying to your comments. We do
+                    not tell them, but they may notice when a comment is refused.</li>
+                <li><strong>After you unfollow or unblock:</strong> the record is marked as ended and no longer has any
+                    effect. We keep it to limit abuse of these features and delete it
+                    within two days.</li>
+                <li><strong>Notifications:</strong> we store that someone commented on your publication or discussion, replied to you or
+                    accepted your answer, who it was, when, and whether you have seen it. When someone saves your material, you
+                    see only how many people did, not who. Notifications appear only in the app and only to you; we do not send
+                    them by email. They are shown for 90 days; older ones are deleted when you next open a list that has
+                    something new.</li>
+                <li><strong>Reports:</strong> when you report a publication, discussion or comment we store who reported it, the reason, your
                     note and the time. Administrators see the reason and the note; the author is not told who
                     reported.</li>
                 <li><strong>Moderation record:</strong> we keep a record of each moderation decision (what was done,
@@ -317,14 +335,19 @@
                     publication, its public images are deleted and its text is kept as a record of the decision.
                     Deleting the material from your shelves does not withdraw the publication. Copies that other users
                     saved to their shelves earlier stay with them, without your username.</li>
+                <li><strong>Withdrawing a discussion or comment</strong> deletes its text. A record without the text remains (where it was, dates, status), so that
+                    the replies below a comment keep their place. When an administrator removes a discussion or comment, others no longer
+                    see it and its text is kept as a record of the decision.</li>
                 <li><strong>Deleting your account</strong> erases your publications and their images (including withdrawn
-                    and removed ones), your useful marks and records of saving, the reports you sent, the reports about your
-                    publications and any publishing ban. Copies that other users saved earlier stay with them, without
+                    and removed ones), your discussions and comments, everything others wrote below them and below your publications, whom you follow and
+                    block and the records of others following or blocking you, your notifications and those that name you, your
+                    useful marks and records of saving, the reports you sent, the reports about your
+                    publications, discussions and comments and any publishing ban. Copies that other users saved earlier stay with them, without
                     your username.
                     The moderation record stays, no longer linked to your account; an entry about a publishing ban still
                     contains the username it applied to.</li>
-                <li><strong>Legal basis:</strong> performance of a contract for publishing, the public profile, useful marks and saving copies (Art. 6(1)(b) GDPR); our
-                    legitimate interest in keeping the service lawful and safe for reports and moderation (Art. 6(1)(f)
+                <li><strong>Legal basis:</strong> performance of a contract for publishing, discussions, the public profile, useful marks, saving copies, following, blocking and notifications (Art. 6(1)(b) GDPR); our
+                    legitimate interest in keeping the service lawful and safe for reports, moderation and limiting abuse (Art. 6(1)(f)
                     GDPR).</li>
             </ul>
 
@@ -367,7 +390,7 @@
 
         <div class="jezik" lang="hr">
             <h1>Pravila privatnosti</h1>
-            <p class="legal-updated">Zadnja izmjena: 24. prosinca 2026. (dodani javni profil, oznake „korisno“ i spremljene kopije u zajednicama predmeta)</p>
+            <p class="legal-updated">Zadnja izmjena: 25. prosinca 2026. (zajednice predmeta: dodani javni profil, oznake „korisno“, spremljene kopije, rasprave, komentari, praćenje, blokiranje i obavijesti)</p>
 
             <p>Sokrat Study („mi“) je besplatna platforma za učenje dostupna na
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, kojom upravlja
@@ -420,7 +443,7 @@
                 <li><strong>Slike na profilu:</strong> kako bi se brzo učitavale, profilna fotografija i naslovna slika
                     spremljene su tako da ih <strong>može otvoriti svatko tko ima izravnu poveznicu na sliku</strong>.
                     Sve ostalo na tvom profilu vidiš samo ti, osim nadimka ondje gdje ova pravila to kažu (igra, točka 2a;
-                    objave, točka 8a) i onoga što prikazuje javni profil, ako ga uključiš (točka 8a). Slike u osobnim materijalima su privatne, osim ako materijal objaviš.</li>
+                    objave, rasprave i komentari, točka 8a) i onoga što prikazuje javni profil, ako ga uključiš (točka 8a). Slike u osobnim materijalima su privatne, osim ako materijal objaviš.</li>
                 <li>Tvoje podatke <strong>ne</strong> prodajemo niti ih dijelimo s trećima u marketinške svrhe.</li>
             </ul>
 
@@ -549,7 +572,8 @@
                 <li><strong>Brisanje računa:</strong> izravno u aplikaciji, pod
                     <em>Profil → Privatnost i podaci → Obriši račun</em>. To je <strong>trajno brisanje</strong> koje
                     djeluje odmah: tvoja prijava, napredak u učenju, profil (uključujući profilnu fotografiju i naslovnu
-                    sliku), osobni materijali i sve slike učitane u njih brišu se i ne mogu se vratiti. Zapisi o
+                    sliku), osobni materijali i sve slike učitane u njih te tvoje objave, rasprave i komentari (točka 8a)
+                    brišu se i ne mogu se vratiti. Zapisi o
                     izmjenama našeg javnog kataloga se čuvaju, ali se iz njih uklanja tvoje ime.</li>
                 <li><strong>Svako drugo pravo</strong> (pristup, ispravak, izvoz): piši nam na
                     <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a> — odgovaramo u roku od 30 dana.</li>
@@ -587,8 +611,9 @@
                     ugovora</strong> (čl. 6. st. 1. t. (b) GDPR-a) — mogućnost koju tražiš.</li>
             </ul>
 
-            <h2 id="zajednica-hr">8a. Objave u zajednicama predmeta</h2>
-            <p>Ako to odlučiš, osobni materijal možeš objaviti u zajednici nekog predmeta. Kako to radi opisuju
+            <h2 id="zajednica-hr">8a. Zajednice predmeta</h2>
+            <p>Ako to odlučiš, možeš sudjelovati u zajednici nekog predmeta: objaviti osobni materijal, otvoriti raspravu,
+            komentirati te pratiti predmete i ljude. Kako to radi opisuju
             <a href="pravila-zajednice.html">Pravila zajednice</a>.</p>
             <ul>
                 <li><strong>Što je javno:</strong> tvoj nadimak, naslov, opis, sadržaj objavljene kopije i njezine
@@ -603,7 +628,23 @@
                     policu, spremamo koja je to objava i kada. Drugi vide samo ukupan broj oznaka, a ne i tko ih je dao, a
                     autoru se ne govori tko je spremio kopiju. Spremljena kopija dio je tvojih privatnih
                     materijala.</li>
-                <li><strong>Prijave:</strong> kad prijaviš objavu, spremamo tko ju je prijavio, razlog, napomenu i
+                <li><strong>Rasprave i komentari:</strong> rasprava koju otvoriš, komentar ili odgovor koji napišeš i
+                    odgovor koji prihvatiš su javni. Svatko, s računom ili bez njega, vidi tekst, tvoj nadimak i datum, i kad
+                    ti je profil privatan.</li>
+                <li><strong>Praćenje:</strong> kad pratiš predmet ili osobu, spremamo koga ili što pratiš i otkad, kako
+                    bismo složili tvoj popis „Pratim“. Koga pratiš vidiš samo ti. Osobi ne javljamo da je pratiš i nitko ne
+                    vidi tko je prati ni koliko ih je.</li>
+                <li><strong>Blokiranje:</strong> kad blokiraš neku osobu, spremamo koju i kada, kako bismo njezin sadržaj
+                    sakrili s tvojih popisa i spriječili je da komentira tvoje objave i rasprave i odgovara na tvoje
+                    komentare. To joj ne javljamo, ali može primijetiti kad joj komentar bude odbijen.</li>
+                <li><strong>Kad prestaneš pratiti ili odblokiraš:</strong> zapis označimo završenim i više nema učinka.
+                    Čuvamo ga da ograničimo zloupotrebu tih mogućnosti i brišemo ga u roku od dva dana.</li>
+                <li><strong>Obavijesti:</strong> spremamo da je netko komentirao tvoju objavu ili raspravu, odgovorio ti
+                    ili prihvatio tvoj odgovor, tko je to bio, kada i je li obavijest viđena. Kad netko spremi tvoj
+                    materijal, vidiš samo koliko je ljudi to učinilo, a ne i tko. Obavijesti su samo u aplikaciji i vidiš
+                    ih samo ti; ne šaljemo ih mailom. Prikazuju se 90 dana; starije se brišu kad sljedeći put otvoriš
+                    popis na kojem ima nešto novo.</li>
+                <li><strong>Prijave:</strong> kad prijaviš objavu, raspravu ili komentar, spremamo tko je prijavio, razlog, napomenu i
                     vrijeme. Administratori vide razlog i napomenu; autoru se ne govori tko ga je prijavio.</li>
                 <li><strong>Zapis moderacije:</strong> čuvamo zapis o svakoj moderacijskoj odluci (što je učinjeno, kada,
                     zašto i kome) i o zabrani objavljivanja.</li>
@@ -612,13 +653,18 @@
                     javne slike, a tekst čuvamo kao zapis o odluci. Brisanje materijala s police ne povlači objavu.
                     Kopije koje su drugi korisnici ranije spremili na svoju policu ostaju kod njih, bez tvojeg
                     nadimka.</li>
+                <li><strong>Povlačenje rasprave ili komentara</strong> briše tekst. Ostaje zapis bez teksta (gdje je bio, datumi, stanje), da odgovori
+                    ispod komentara zadrže svoje mjesto. Kad raspravu ili komentar ukloni administrator, drugi ih više ne vide,
+                    a tekst čuvamo kao zapis o odluci.</li>
                 <li><strong>Brisanje računa</strong> briše tvoje objave i njihove slike (i povučene i uklonjene), tvoje
-                    oznake „korisno“ i zapise o spremanju, prijave koje si poslao, prijave na tvoje objave i zabranu
-                    objavljivanja. Kopije koje su drugi korisnici ranije spremili ostaju kod njih, bez tvojeg nadimka. Zapis moderacije ostaje, ali više
+                    rasprave i komentare, sve što su drugi napisali ispod njih i ispod tvojih objava, koga pratiš i blokiraš te zapise o tome tko prati ili
+                    blokira tebe, tvoje obavijesti i one koje nose tvoje ime, tvoje
+                    oznake „korisno“ i zapise o spremanju, prijave koje si poslao, prijave na tvoje objave,
+                    rasprave i komentare i zabranu objavljivanja. Kopije koje su drugi korisnici ranije spremili ostaju kod njih, bez tvojeg nadimka. Zapis moderacije ostaje, ali više
                     nije povezan s tvojim računom; unos o zabrani objavljivanja i dalje sadrži nadimak na koji se
                     odnosio.</li>
-                <li><strong>Pravna osnova:</strong> izvršenje ugovora za objavljivanje, javni profil, oznake „korisno“ i spremanje kopija (čl. 6. st. 1. t. (b) GDPR-a); naš
-                    legitimni interes da usluga bude zakonita i sigurna za prijave i moderaciju (čl. 6. st. 1. t. (f)
+                <li><strong>Pravna osnova:</strong> izvršenje ugovora za objavljivanje, rasprave, javni profil, oznake „korisno“, spremanje kopija, praćenje, blokiranje i obavijesti (čl. 6. st. 1. t. (b) GDPR-a); naš
+                    legitimni interes da usluga bude zakonita i sigurna za prijave, moderaciju i ograničavanje zloupotrebe (čl. 6. st. 1. t. (f)
                     GDPR-a).</li>
             </ul>
 

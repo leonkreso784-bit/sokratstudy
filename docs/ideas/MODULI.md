@@ -98,6 +98,9 @@ Zato ne rastu funkcije nego datoteke.
 
 S modulima je razbijanje `export` / `import` i ništa više.
 
+> **➕ 25.12.2026:** `navigation.js` je ipak razbijen na osam klasičnih skripti, bez modula. Cijena je izmjerena: +7 zahtjeva i oko
+> +6 KiB mrežom u prvom kadru. Redoslijed se nije morao pogađati jer se funkcije zovu tek nakon učitavanja.
+
 ### 5. Testovi rekonstruiraju preglednik umjesto da uvezu kod
 
 **11 od 16** unit testova radi ovo:

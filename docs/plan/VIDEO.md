@@ -8,6 +8,8 @@ računovodstvo"*) · **Zašto:** [ADR-045](../records/DECISIONS.md#adr-045) · *
 > dobiva feed kratkih videa (30–60 s, jedan pojam) koji nastaju iz postojećeg Learn teksta. Video je **podatak**
 > (scenarij), crta ga naš player.
 
+> **25.12.: videi su SAKRIVENI u aplikaciji** (Leon: još nismo gotovi s njima). Prekidač je `window.SOKRAT_VIDEO` u `js/config.js`.
+
 > **Stanje 08.12.:** 168 EN videa (Accounting · Statistics · Math · Micro) s glasom (Kokoro, bucket `video-audio`) i
 > glazbom **na produkciji** (PR #16). **Hrvatski videi čekaju vlastiti glas** (Leon snima, `Desktop/SokratGlas`) — do
 > tada NE idu na produkciju (Leon 08.12.). Scenarij probnog HR videa Bilance je u gitu (commit `a31b3db7`).

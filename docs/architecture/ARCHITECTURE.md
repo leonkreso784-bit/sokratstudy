@@ -181,7 +181,12 @@ Od K1 (2026-08-18) svaka od njih ima adresu, pa je adresa **identitet stranice**
 | `#/zajednica/<predmetId>` | objave predmeta |
 | `#/zajednica/<predmetId>/<objavaId>` | jedna objava |
 | `#/zajednica/<predmetId>/rasprava[/<id>]` | popis rasprava · jedna rasprava (M4, na grani) |
+| `#/pocetna` | Početna (`js/mreza-pocetna.js`) |
 | `#/u/<nadimak>` | javni profil (M3, na grani) |
+
+**Kôd:** `navigation`, `ruter`, `browse`, `ucenje`.
+
+**Telefon (ADR-053):** ispod 768 px donja traka (`css/donja-traka.css`, `js/mrvice.js`).
 
 **MREŽA (paket `mreza`, `js/mreza.js`):** učenje iz tuđe objave koristi isti put kao osobni materijal — snimka se registrira kao
 **sintetički predmet `objava:<uuid>`** (napredak i sinkronizacija pod istim ključem; `node_content` se ne čita), pa je adresa učenja
@@ -222,6 +227,8 @@ Brana: `tests/routes.spec.js` (tvrdnje o ishodu za korisnika, ne o obliku rute).
 | `lesson-images` | **da** (`public read`) | admin (`is_admin()`) | slobodna |
 | `node-images` | **ne** (`public=false`) | vlasnik | **`<auth.uid()>/<node_id>/<uuid>.<ext>`** |
 | `post-images` | **da** | samo Edge (`service_role`) | `<kljuc>/<n>.<ext>` — kopije slika objave (`BACKEND.md` §MREŽA) |
+
+Naslovnica materijala: `BACKEND.md` §Naslovnica.
 
 Sva četiri policyja na `node-images` traže da je **prvi segment putanje === `auth.uid()`**.
 Nijedan ne spominje `is_admin()` i nijedan ne vrijedi za `anon`.

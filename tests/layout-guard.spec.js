@@ -39,7 +39,7 @@ test('traka: odredišta nikad odrezana, nikad preklopljena, i ulaz u katalog uvi
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   await page.goto('/');
-  await page.waitForSelector('.topbar #topbarMaterials');
+  await page.waitForSelector('.topbar #topbarMaterials', { state: 'attached' });
 
   for (const lang of LANGS) {
     await page.evaluate((l) => window.setUiLang(l, true), lang);
@@ -51,23 +51,28 @@ test('traka: odredišta nikad odrezana, nikad preklopljena, i ulaz u katalog uvi
       const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollW, `overflow @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
 
-      // 2) „Moji materijali" su ODREDIŠTE i stoje na SVAKOJ širini. Nemaju prag ispod kojeg
-      //    nestaju — to je bila iznimka CTA-a, koja je otišla s njim. Gumb ne treba JS
-      //    (`data-goto-materials` hvata delegat), pa se smije tražiti bezuvjetno.
-      const mat = await page.$('.topbar #topbarMaterials');
-      expect(mat, `nema #topbarMaterials @ ${w}px / ${lang}`).not.toBeNull();
-      expect(await mat.isVisible(), `#topbarMaterials nevidljiv @ ${w}px / ${lang}`).toBe(true);
+      // 2) „Moji materijali" su ODREDIŠTE i stoje na SVAKOJ širini. ADR-053: ispod 768 px u donjoj
+      //    traci (gumb gore skriven), inače u gornjoj. Točno jedan vidljiv ulaz, bez prijeloma i odreza.
+      const uTraci = w < 768;
+      const sel = uTraci ? '#donjaTraka [data-traka="materials"]' : '.topbar #topbarMaterials';
+      const mat = await page.$(sel);
+      expect(mat, `nema ${sel} @ ${w}px / ${lang}`).not.toBeNull();
+      expect(await mat.isVisible(), `${sel} nevidljiv @ ${w}px / ${lang}`).toBe(true);
+      expect(await page.locator(uTraci ? '#topbarMaterials' : '#donjaTraka').isVisible(),
+        `dva ulaza u policu @ ${w}px / ${lang}`).toBe(false);
       const mb = await mat.boundingBox();
-      expect(mb.width, `#topbarMaterials širina 0 @ ${w}px / ${lang}`).toBeGreaterThan(0);
-      expect(mb.x + mb.width, `#topbarMaterials desni rub izvan viewporta @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
-      expect(mb.x, `#topbarMaterials lijevi rub izvan viewporta @ ${w}px / ${lang}`).toBeGreaterThanOrEqual(-1);
-      const rezano = await mat.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
-      expect(rezano, `#topbarMaterials tekst odrezan @ ${w}px / ${lang}`).toBe(false);
+      expect(mb.width, `${sel} širina 0 @ ${w}px / ${lang}`).toBeGreaterThan(0);
+      expect(mb.x + mb.width, `${sel} desni rub izvan viewporta @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
+      expect(mb.x, `${sel} lijevi rub izvan viewporta @ ${w}px / ${lang}`).toBeGreaterThanOrEqual(-1);
+      const rezano = await mat.evaluate((el) => [el, ...el.querySelectorAll('span')]
+        .some((x) => x.scrollWidth > x.clientWidth + 1 && x.clientWidth > 0));
+      expect(rezano, `${sel} tekst odrezan @ ${w}px / ${lang}`).toBe(false);
 
-      // 2b) ADR-052: treće odredište, isto pravilo — vidljivo i unutar ekrana na svakoj širini.
-      const zb = await page.locator('.topbar #topbarCommunity').boundingBox();
-      expect(zb, `#topbarCommunity nevidljiv @ ${w}px / ${lang}`).not.toBeNull();
-      expect(zb.x + zb.width, `#topbarCommunity izvan viewporta @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
+      // 2b) ADR-052/053: zajednice su u gornjoj traci od 768 px; na telefonu ih zamjenjuje „Početna" dolje.
+      const zSel = uTraci ? '#donjaTraka [data-traka="pocetna"]' : '.topbar #topbarCommunity';
+      const zb = await page.locator(zSel).boundingBox();
+      expect(zb, `${zSel} nevidljiv @ ${w}px / ${lang}`).not.toBeNull();
+      expect(zb.x + zb.width, `${zSel} izvan viewporta @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
 
       // 3) BUG-029: nijedan par vidljivih gumba u traci se ne preklapa.
       //    ⚠️ Profil (`#authNavBtn`) se OTKRIVA iz `js/auth.js` i ovisi o CDN-u supabase-js
@@ -92,18 +97,22 @@ test('traka: odredišta nikad odrezana, nikad preklopljena, i ulaz u katalog uvi
       expect(preklopi, `gumbi u traci se preklapaju @ ${w}px / ${lang}`).toEqual([]);
 
       // 3b) Prijavljen s DUGIM nadimkom (s trećim odredištem to je najgori slučaj trake): ime se reže,
-      //    traka se ne prelijeva. Gumb se otkriva rukom — mjeri se geometrija, ne prijava.
+      //    traka se ne prelijeva. Gumb se otkriva rukom — mjeri se geometrija, ne prijava. ADR-053: ispod
+      //    768 px CSS prijavljenom taj gumb skriva (klasa `is-signed-in`).
       const dugo = await page.evaluate(() => {
         const g = document.getElementById('authNavBtn');
         const n = document.getElementById('authNavLabel');
-        const bilo = [g.hidden, n.textContent];
+        const bilo = [g.hidden, n.textContent, g.classList.contains('is-signed-in')];
         g.hidden = false;
+        g.classList.add('is-signed-in');
         n.textContent = 'maximilijan_horvat_20';
-        const sirina = document.documentElement.scrollWidth;
+        const izmjereno = { sirina: document.documentElement.scrollWidth, vidljiv: g.getClientRects().length > 0 };
         [g.hidden, n.textContent] = bilo;
-        return sirina;
+        g.classList.toggle('is-signed-in', bilo[2]);
+        return izmjereno;
       });
-      expect(dugo, `dug nadimak prelijeva traku @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
+      expect(dugo.sirina, `dug nadimak prelijeva traku @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
+      expect(dugo.vidljiv, `avatar prijavljenog @ ${w}px / ${lang}`).toBe(!uTraci);
 
       // 4) Ulaz u KATALOG više ne stoji u traci nigdje, pa vrata u herou nisu više
       //    zamjena za širine ispod praga — ona su JEDINI stalni ulaz i moraju stajati

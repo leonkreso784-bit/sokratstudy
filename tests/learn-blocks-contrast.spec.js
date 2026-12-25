@@ -24,11 +24,11 @@
 
 const { test, expect } = require('@playwright/test');
 
-const TEME = ['chalk', 'academic', 'mint'];
+const TEME = ['academic', 'carbon'];
 const TONOVI = ['red', 'amber', 'green', 'cyan', 'blue', 'indigo', 'violet', 'pink'];
 const AA = 4.5;
 
-test('tinte autora prolaze AA u sve četiri teme (mjereno na iscrtanom bloku)', async ({ page }) => {
+test('tinte autora prolaze AA u obje teme (mjereno na iscrtanom bloku)', async ({ page }) => {
   const greske = [];
   page.on('pageerror', (e) => greske.push('pageerror: ' + e.message));
 

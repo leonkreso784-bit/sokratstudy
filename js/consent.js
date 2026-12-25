@@ -44,7 +44,7 @@
     function naSkoli() {
         if (skolaRuta !== null) return skolaRuta;
         if (typeof location === 'undefined') return false;
-        // Isto rastavljanje kao parseRoute u navigation.js (dijeli na '/', bez praznih dijelova, decodeURIComponent),
+        // Isto rastavljanje kao parseRoute u ruter.js (dijeli na '/', bez praznih dijelova, decodeURIComponent),
         // da ruter i ova odluka nikad ne vide razlicitu adresu. Svaka adresa ciji je prvi dio "skola" racuna se kao
         // Skola, i kad je ruter odbije (sigurnija strana).
         var h = location.hash || '';
@@ -117,7 +117,7 @@
      *
      * Dvije mjere, obje kroz ISTI gate pristanka kao GA i Sentry:
      *   ① AKTIVACIJA — dogadaj `ucenje`: posjetitelj je otvorio nacin ucenja. Salje ga
-     *      `switchSection()` u `js/navigation.js` — jedino grlo kroz koje se ulazi u SVAKI mod.
+     *      `switchSection()` u `js/ucenje.js` — jedino grlo kroz koje se ulazi u SVAKI mod.
      *   ② POVRATAK — dogadaj `povratak`: koji je ovo po redu RAZLICIT dan otkad je posjetitelj
      *      pristao. `dan: 1` je prvi, sve iznad je povratnik.
      *

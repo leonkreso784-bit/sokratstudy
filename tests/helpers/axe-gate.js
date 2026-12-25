@@ -188,7 +188,12 @@ async function smiri(page) {
 // osnovice, pa se ne smije mijenjati bez migracije upisa u `tests/a11y-baseline.json`.
 async function skeniraj(page, ime) {
   await smiri(page);
+  // ⚠️ Gradijent podloge na `body` (`--gradient-page`): axe za svaki tekst nad gradijentom vraća
+  // „incomplete", ne prekršaj — brana bi tiho prestala mjeriti sve što leži na stranici. Zato se
+  // za mjerenje gasi i ostaje `--color-surface-0` (donji kraj gradijenta); zatim se vraća.
+  await page.evaluate(() => { document.body.style.backgroundImage = 'none'; });
   const results = await new AxeBuilder({ page }).analyze();
+  await page.evaluate(() => { document.body.style.removeProperty('background-image'); });
   mjerenjePoRazini(results, ime);
   for (const o of iskljucenoOdlukom(results)) {
     console.log(`[a11y-odluka] ISKLJUČENO ${ime}::${o.id} (${o.nodes.length} nodeova) — ${ISKLJUCENO_ODLUKOM[o.id]}`);

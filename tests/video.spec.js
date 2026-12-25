@@ -10,7 +10,9 @@ const { test, expect } = require('@playwright/test');
 const PILOT = { id: 'accounting', lesson: 'first-midterm' };
 const BEZ_VIDEA = { id: 'accounting-hr', lesson: 'first-midterm' };
 
-async function otvoriLekciju(page, t) {
+async function otvoriLekciju(page, t, ukljucen = true) {
+  // Video je korisnicima sakriven (`js/config.js`); player se i dalje čuva od kvara, pa ga test pali.
+  if (ukljucen) await page.addInitScript(() => { window.SOKRAT_VIDEO = true; });
   // Natpis o kolačićima na položenom telefonu prekrije kontrole — klik tada čeka, a video za to vrijeme sam odmakne.
   await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) { /* privatni mod */ } });
   await page.route('**/rest/v1/subject_content*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
@@ -42,8 +44,8 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
   // Kretanje (zadano `ulazi`): lik dohoda — faza u hodu postoji i nosi pozu `walk`.
   await expect(svp.locator('.svp-lik--ulazi .svp-faza--hod svg[data-pose="walk"]')).toHaveCount(1);
   await expect(svp.locator('.svp-p svg.svl-p--vaga')).toHaveCount(1);
-  const vis = await svp.evaluate((el) => el.getBoundingClientRect().height);
-  expect(vis, 'prizor ima visinu (nije spljošten u fleksu)').toBeGreaterThan(150);
+  // Sekcija pri otvaranju klizi ~400 ms, pa je player dotad ~19 px niži (`velicina` u video-player.js) — čekaj smireno stanje.
+  await expect.poll(() => svp.evaluate((el) => el.getBoundingClientRect().height), { message: 'prizor ima visinu (nije spljošten u fleksu)' }).toBeGreaterThan(150);
 
   // „Dalje" do pitanja (5. scena) — tamo se video NE smije sam pomaknuti dok nema odgovora.
   for (let i = 0; i < 3; i++) await dalje.click();
@@ -53,6 +55,18 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
   await expect(player.locator('[data-sv-opt="1"]')).toHaveClass(/is-ok/);
   await expect(player.locator('[data-sv-opt="0"]')).toHaveClass(/is-bad/);
   await expect(player.locator('.sv-explain')).toBeVisible();
+});
+
+test('video je sakriven: nema taba, a stara poveznica na /video vodi na početak lekcije', async ({ page }) => {
+  await otvoriLekciju(page, PILOT, false);
+  await expect(page.locator('#home')).toHaveClass(/active/);
+  await expect(page.locator('#videoNavBtn')).toBeHidden();
+  await expect(page.locator('#videoMobileBtn')).toBeHidden();
+  await page.evaluate((x) => { location.hash = '#/subject/' + x.id + '/' + x.lesson + '/video'; }, PILOT);
+  await page.reload();
+  await expect(page.locator('#home')).toHaveClass(/active/);
+  await expect(page.locator('#video')).not.toHaveClass(/active/);
+  await expect(page).not.toHaveURL(/\/video$/);
 });
 
 test('lekcija BEZ kratkih videa nema tab „Video"', async ({ page }) => {

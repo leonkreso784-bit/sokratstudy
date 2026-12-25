@@ -221,6 +221,7 @@ begin
       from public.community_posts p
       left join public.profile_identity i on i.user_id = p.author_id
      where p.subject_id = p_subject and p.stanje = 'ziva'
+       and not public._mreza_skriven(v_uid, p.author_id)      -- blokirani (M5)
        and (v_uzorak is null
             or p.naslov ilike v_uzorak escape '\'
             or coalesce(p.opis, '') ilike v_uzorak escape '\'
@@ -477,6 +478,10 @@ begin
 
   if i.visibility = 'private' and not v_moj then
     return jsonb_build_object('nadimak', i.handle, 'privatan', true, 'moj', false);
+  end if;
+  if public._mreza_skriven(v_uid, i.user_id) then      -- blokirao sam ga (M5): ni opis ni objave
+    return jsonb_build_object('nadimak', i.handle, 'privatan', false, 'moj', false, 'blokiran', true,
+                              'ukupno', 0, 'korisno', 0, 'od', v_od, 'objave', '[]'::jsonb);
   end if;
   return jsonb_build_object(
     'nadimak', i.handle, 'privatan', false, 'moj', v_moj,

@@ -165,7 +165,7 @@ async function napisi(page, t) {
 const gumbKom = (page, t, cls) => stavka(page, t).locator(':scope > .mreza-kom__tijelo > .mreza-radnje > ' + cls);
 const nemaXss = async (page) => {
   expect(await page.evaluate(() => window.__xss), 'window.__xss').toBeUndefined();
-  await expect(page.locator('#zajednicaRoot img, #adminPrijave img[src="x"]')).toHaveCount(0);
+  await expect(page.locator('#zajednicaRoot img:not([src^="assets/nacini/"]), #adminPrijave img[src="x"]')).toHaveCount(0);
 };
 
 async function pometi() {

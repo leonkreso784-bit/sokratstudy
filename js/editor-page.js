@@ -5,7 +5,7 @@
 // stizalo je SVAKOM posjetitelju — i onome bez računa, koji ga nikad neće otvoriti.
 //
 // ⚠️ OVA DATOTEKA POSTOJI ZBOG JEDNE STVARI KOJU JE K1 NAMJERNO IZBJEGAO.
-// Ruter je editoru uskratio rutu, i obrazloženje i danas stoji u `js/navigation.js`:
+// Ruter je editoru uskratio rutu, i obrazloženje i danas stoji u `js/ruter.js`:
 // „deep-link na #/admin pokazao bi prazan admin bilo kome tko zna adresu", jer na hladnom
 // startu auth-sesija još nije razriješena. Vlastita stranica JEST takva adresa, pa se taj
 // problem više ne izbjegava nego RJEŠAVA: dok se identitet ne razriješi, stranica ne

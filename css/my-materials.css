@@ -77,7 +77,7 @@
     border-bottom: 0;
 }
 
-.mm-row:hover {
+.mm-row:not(.mm-row--study):hover {
     background: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
 }
 
@@ -520,3 +520,109 @@ body.mm-dragging {
         animation: none;
     }
 }
+
+/* ── WIDGETI 2 — polica: materijali su obojene pločice (`.ploha-boje`), mape naslovi skupine.
+   Jedan stupac uz miša (povlačenje računa samo okomiti položaj), dva na dodiru. */
+#materials-page .profile-header { background: transparent; border-bottom: 0; width: 100%; max-width: 860px; margin-inline: auto; padding-bottom: 0; }
+#materials-page .profile-header h1 { font-size: clamp(1.75rem, 8vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; }
+#materialsCard { margin-top: 20px; padding: 0 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.mm-add { border-radius: var(--radius-full); border-color: transparent; background: var(--color-chip); min-height: 44px; }
+.mm-tree { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; border: 0; border-radius: 0; overflow: visible; background: transparent; }
+@media not (pointer: fine) { .mm-tree { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mm-tree > .mm-row, .mm-razdjel { grid-column: 1 / -1; }
+.mm-razdjel { height: 2px; margin: 8px 4px 0; border-radius: var(--radius-full); background: var(--color-line); }
+.mm-row--folder { padding-left: calc(var(--mm-depth) * 14px); padding-right: 0; border-bottom: 0; border-radius: var(--radius-md); }
+.mm-row--folder .mm-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+.mm-row--edit { padding-block: 8px; border: 1px solid var(--color-brand-500); border-radius: var(--radius-lg); }
+.mm-tree > .mm-row.mm-row--study { grid-column: auto; position: relative; flex-direction: column; align-items: stretch; min-width: 0; min-height: 132px; padding: 14px; border: 0; border-radius: var(--radius-xl); }
+.mm-row--study .mm-twisty { display: none; }
+.mm-row--study .mm-main { flex: 1 1 auto; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 0; }
+.mm-row--study .mm-icon, .mm-row--study .mm-icon[data-ink="dark"] { justify-content: flex-start; background: transparent; color: inherit; font-size: 1.4rem; }
+.mm-row--study .mm-name { flex: 0 0 auto; width: 100%; color: inherit; font-size: 1rem; font-weight: 700; line-height: 1.22; }
+.mm-row--study .mm-more { position: absolute; top: 6px; right: 6px; color: inherit; }
+.mm-row--study .mm-more:hover, .mm-row--study .mm-more[aria-expanded="true"] { color: inherit; background: color-mix(in srgb, currentColor 18%, transparent); }
+.mm-row--study .mm-main:focus-visible, .mm-row--study .mm-more:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.mm-row--study .mm-grip, .mm-row--study .mm-grip:hover { position: absolute; top: 22px; right: 54px; color: inherit; }
+
+/* ── WIDGETI 4 — naslovnica na pločici. Preljev je iz tokena i dovoljno gust da bijeli natpis drži
+   kontrast ≥ 4.5 i nad posve bijelom fotografijom (najmanje 0.58 crne). Do učitavanja ostaje boja. */
+.mm-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; opacity: 0; pointer-events: none; }
+.mm-row--foto > .mm-foto { opacity: 1; }
+.mm-tree > .mm-row.mm-row--study.mm-row--foto { color: var(--color-on-tint-light); }
+.mm-row--foto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-black) 58%, transparent),
+        color-mix(in srgb, var(--color-black) 76%, transparent));
+}
+.mm-row--foto > :not(.mm-foto, .mm-menu, .mm-more, .mm-grip) { position: relative; z-index: 1; }
+.mm-row--foto > .mm-more, .mm-row--foto > .mm-grip { z-index: 1; }
+
+/* Izbor slike (`js/naslovnica.js`) — kartica u <sokrat-modal>. */
+.naslovnica-modal .naslovnica__card {
+    width: min(94vw, 440px);
+    max-height: min(88vh, 720px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 1.2rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-1);
+    color: var(--color-ink-0);
+    box-shadow: var(--shadow-e2);
+}
+.naslovnica__title { margin: 0; font-size: 1.1rem; }
+.naslovnica__pregled {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 150px;
+    padding: 14px;
+    border-radius: var(--radius-xl);
+}
+.naslovnica__pregled img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.ploha-boje.naslovnica__pregled--foto { color: var(--color-on-tint-light); }
+.naslovnica__pregled--foto::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-black) 58%, transparent),
+        color-mix(in srgb, var(--color-black) 76%, transparent));
+}
+.naslovnica__pregled span, .naslovnica__pregled b { position: relative; z-index: 1; overflow-wrap: anywhere; }
+.naslovnica__pregled span { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+.naslovnica__pregled b { font-size: 1.15rem; line-height: 1.2; }
+.naslovnica__izbor {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--color-chip);
+    color: var(--color-ink-0);
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+}
+.naslovnica__izbor i { width: 22px; color: var(--color-brand-ink); text-align: center; }
+.naslovnica__izbor small { display: block; color: var(--color-ink-2); font-size: 0.82rem; font-weight: 500; }
+.naslovnica__izbor--makni, .naslovnica__izbor--makni i { color: var(--color-danger-ink); }
+.naslovnica__izbor:disabled { cursor: default; opacity: 0.55; }
+.naslovnica__napomena { margin: 0; color: var(--color-ink-2); font-size: 0.82rem; line-height: 1.45; }
+.naslovnica__status { margin: 0; color: var(--color-ink-2); font-size: 0.9rem; }
+.naslovnica__status.is-error { color: var(--color-danger-ink); font-weight: 600; }
+.naslovnica__radnje { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.naslovnica__radnje .cta-button { width: auto; min-height: 44px; padding-inline: 1.1rem; }
+.naslovnica__radnje [hidden], .naslovnica__izbor[hidden], .naslovnica__status[hidden] { display: none; }

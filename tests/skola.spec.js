@@ -29,7 +29,7 @@ test('škola: razred → predmet → runda: točno, krivo, lekcija o grešci, kr
   await expect(page).toHaveURL(/#\/skola$/);
   // Mjeri se DJEČJE PODRUČJE (privacy.html §9a), ne naslovnica: naslovnica svakom posjetitelju čita
   // anonimni agregat dnevnog izazova (`game_landing`, IGRA 3/5). Da poziv ne stigne ni zakašnjeli
-  // u školu, čuva js/navigation.js (`osvjeziIgruNaslovnice`: samo dok je stranica naslovnica).
+  // u školu, čuva js/landing-igra.js (`osvjeziIgruNaslovnice`: samo dok je stranica naslovnica).
   zahtjevi.length = 0;
   await page.locator('[data-razred="4"]').click();
   await expect(page).toHaveURL(/#\/skola\/4$/);

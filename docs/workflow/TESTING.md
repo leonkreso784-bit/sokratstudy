@@ -43,7 +43,7 @@
 - [ ] `npm run test:responsive` → Playwright, default (odjavljena) suita na iPhone profilima.
       ⚠️ **Puni skup lokalno samo prije `main`-a** — po cigli ciljano, v. [Koji testovi kada](#koji-testovi-kada-leon-2026-10-11).
 - [ ] `npm run test:authed` → pozitivan admin-put (v. odjeljak niže).
-- [ ] `npm run check:contrast:live` → kontrast kakav se STVARNO iscrta (4 teme × **19** ruta;
+- [ ] `npm run check:contrast:live` → kontrast kakav se STVARNO iscrta (2 teme × **19** ruta;
       `exercises` i `blind-map` dodani u C5b/0 — `te2` ih nema, pa ih brana dotad nije vidjela).
       ⚠️ Nije isto što i `check:contrast`: onaj čita **parove tokena** i ne zna KORISTI li ih CSS.
       Povod (BUG-035): `color: white` zakucan u modulu davao je **1.13** u zadanoj temi, a
@@ -58,6 +58,9 @@
 - [ ] `npm run test:storage` → bucket `node-images` kroz pravi HTTP Storage API. **WRITE → TVRDO odbija prod.**
 - [ ] `npm run test:mreza-objava` → baza objava, slike i brane kroz PostgREST + Storage + JWT. **WRITE → TVRDO odbija sve osim STAGING-a.** `-- --raspored` je zaseban, spor prolaz koji mjeri `pg_cron` → Edge čišćenje bez ijednog našeg `pocisti`.
 - [ ] `npm run test:mreza-m3` (korisnost, polica, javni profil) i `npm run test:mreza-rasprava` (rasprava, komentari, prijava teksta) → isto za M3 i M4. **WRITE → samo STAGING**, pod bravom (`USPOREDNO.md`).
+- [ ] `npm run test:pocetna` (`pocetna_popis`: tok objava i rasprava kroz sve predmete) → oblik, prikazi, filtar, rang, straničenje, nestajanje povučenog, nijedan tuđi UUID. **WRITE → samo STAGING**, pod bravom.
+- [ ] `npm run test:naslovnica` (naslovnica materijala: `postavi_naslovnicu`, javna kopija uz objavu, nova verzija, povlačenje, uklanjanje, spremljena kopija) → PostgREST + Storage + Edge + JWT. **WRITE → samo STAGING**, pod bravom.
+- [ ] `npm run test:slike-privatnost` → javna kopija slike iz gradiva ne nosi EXIF/GPS/XMP/komentar (BUG-062): JPEG, PNG, WebP, GIF, kriva vrsta i odrezana datoteka, kroz Storage + Edge + javni URL. Uz svaku izmjenu `_shared/slika-cisti.ts` ili `objava-slike`. **WRITE → samo STAGING**, pod bravom.
 - [ ] `tests/mreza*.spec.js` → sučelje mreže nad LAŽNIM Supabase projektom (ništa ne piše). `tests/mreza-staging.authed.spec.js` (objave), `tests/mreza-m3-staging.authed.spec.js` (korisnost, polica) i `tests/mreza-m4-staging.authed.spec.js` (rasprava) → isti put kroz sučelje i pravu STAGING bazu (`--project=authenticated`; traži `STAGING_SUPABASE_SERVICE_KEY`, bez njega se PRESKAČE; admin račun je zajednički).
 - [ ] `tests/igra-lige*.spec.js` → Lige su skrivene prekidačem u `js/igra.js`, pa se njihovi testovi **namjerno preskaču**, a skriveno stanje čuva `tests/igra-lige-skrivene.spec.js`. Oba čitaju isti prekidač (`tests/helpers/lige.js`), pa se kod vraćanja Liga sami uključe.
 - [ ] `npm run test:delete-account` → Edge Function `delete-account`. **HARD-DELETE → TVRDO odbija prod.** T5 stavlja datoteku u **oba** osobna bucketa (`node-images` + `profile-images`) i traži da oba budu prazna — izmjereno 13.09.: bucket izvan popisa u funkciji ne ruši brisanje, nego ostavlja **javno siroče**.
@@ -71,7 +74,7 @@
 | **sadržaj i katalog** | sve sekcije svih predmeta se renderiraju, podaci teku kroz catalog, 0 JS grešaka, lijeno učitavanje stvarno je lijeno | `smoke` · `browse` · `lazy-load` · `dual-read` |
 | **tijekovi učenja** | flashcards/quiz/fill/learn kroz **prave klikove**, napredak, povratak na zadnju poziciju | `app-state` · `quiz-reset` · `restore-position` · `learn-parity` |
 | **geometrija i telefon** | nijedna kontrola nije odrezana, prekrivena ni preklopljena; **telefon kao STRANICA** (osnovica u `tests/phone-baseline.json`, danas prazna) | `phone` (+`.authed`) · `reachability` (+`.authed`) · `layout-guard` · `layout.authed` |
-| **izgled po temama** | kontrast i tinta kroz sve 4 teme, uklj. boje koje dolaze iz **podatka**, ne iz CSS-a | `tint-ink` · `a11y` (+`.authed`) · `learn-blocks-contrast` |
+| **izgled po temama** | kontrast i tinta kroz obje teme, uklj. boje koje dolaze iz **podatka**, ne iz CSS-a | `tint-ink` · `a11y` (+`.authed`) · `learn-blocks-contrast` |
 | **sigurnost prikaza** | svaki tekst iz podataka ide kroz `esc`; `:hover`/`:disabled` se ne tuku s kaskadom | `escaping` · `cascade.authed` |
 | **adrese i vraćanje** | devet stranica ima devet dijeljivih adresa; „natrag" ima **jedan** model; kartica lekcije je prava kontrola | `routes` · `back-model` · `lesson-card` · `materials-entry` |
 | **auth, admin, RLS** | odjavljeni put ne vidi ništa admina; prijavljeni put stvarno piše i stvarno je odbijen gdje treba | `auth` · `admin` · `admin-detect.authed` · `publish-rpc.authed` |
@@ -123,7 +126,7 @@
 
 ## CI/CD — automatski gate (od 2026-06-29, FOUNDATION_PLAN F1)
 > Iste provjere gore vrte se **automatski na svaki push/PR** preko GitHub Actions (`.github/workflows/ci.yml`).
-- **Jobovi (4):** `build` (brze brane bez preglednika, fail-fast) · `playwright` (3 sharda od 15.12.2026, `needs: build`) · `authed` (prijavljeni put) · **`gate` (roll-up)**.
+- **Jobovi (4):** `build` (brze brane bez preglednika, fail-fast) · `playwright` (6 shardova od 24.12.2026 — na 4 je jedan dotaknuo granicu od 25 min; `needs: build`) · `authed` (prijavljeni put) · **`gate` (roll-up)**.
 - **`gate` job (S1, 2026-09-24) = JEDINA provjera koju označavaš kao required.** `needs: [build, playwright, authed]`, `if: always()`, i **sudi** `needs.<job>.result != success` (dakle `cancelled`/`skipped` ne prolaze). Zašto roll-up a ne „označi svaki job": required-popis živi u GitHub postavkama, **izvan repozitorija**, i stari kao svaki ručni popis — a broj jobova raste. Ovako koje jobove pokriva piše u `ci.yml`, i brana traži da `needs` nabraja **sve** ostale.
 - **⚠️ `Gate` se u popis required-provjera pojavljuje SAMO nakon što se barem jednom izvrti** (GitHub nudi provjere koje je nedavno vidio) → redoslijed je **tajne → push → CI → pa onda required**.
 - **`npm run test:authed:mjeri`** (`scripts/authed-mjera.js`) — **ovo vrte CI i pre-push hook**, ne goli `test:authed`. Vrti suite pa **sudi statistiku**: `expected` ≥ **154** · `skipped` ≤ **granica koja se IZVODI iz imenovanih iznimki** (`preskocenihPoIznimkama()`, danas **0**) · `unexpected` = 0 · nečitljiv izvještaj ili Playwright koji se ne pokrene = **pad**. I **ispisuje koliko je dotaknuo**.

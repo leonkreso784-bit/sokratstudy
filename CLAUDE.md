@@ -190,13 +190,11 @@ Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-0
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 
-- **Zadana tema je SVIJETLA — „Akademsko plavo"** (`academic`; ostale `chalk`, `mint`, **`carbon`** = tamna polovica maila, F1/2 — `paper` maknut 2026-09-01). **Bez izbora prati UREĐAJ** (F1/3, `boot.js`, prije crtanja: tamno → `carbon`). ⚠️ Izbor nosi biljeg `sokrat-theme-chosen`; `academic` **bez** biljega = stari automatski upis, NE izbor — `initTheme()` nikad ne upisuje, samo briše.
+- **Zadana tema je SVIJETLA — „Akademsko plavo"** (`academic` = svijetlo staklo; uz nju SAMO **`carbon`** = tamno staklo — `chalk`/`mint` ukinute 24.12., STAKLO 1; tko ih je imao prelazi na `academic`). **Bez izbora prati UREĐAJ** (F1/3, `boot.js`, prije crtanja: tamno → `carbon`). ⚠️ Izbor nosi biljeg `sokrat-theme-chosen`; `academic` **bez** biljega = stari automatski upis, NE izbor — `initTheme()` nikad ne upisuje, samo briše.
   Dvije tamne palete zaredom pale su na živom ekranu. Smjer izgleda je **APPLE** (Leon: *„apple
   smjer, naravno"*): grotesk svugdje (**serif nadglašen**), praznina, tipografija nosi, monokrom
   + jedan akcent. Spec §7.3–7.8.
-- **Traka nosi TOČNO TRI odredišta: vlastito gradivo, zajednice (**ADR-052**) i profil** — u trajnom
-  kromu, na svakoj stranici (osim `#/skola`); **drugi ulaz u istu traku vraća kvar koji je K2b uklonio**
-  (brana `materials-entry.spec`).
+- **Od 768 px gornja traka nosi tri odredišta** (vlastito gradivo, zajednice, profil; ADR-052). **Na telefonu ih zamjenjuje donja s četiri** (Početna, Predmeti, Polica, Profil; ADR-053), a gore ostaju marka, jezik i prijava gosta (prijavljenom je avatar skriven). Po odredištu jedan vidljiv ulaz; na učenju je donja traka skrivena (ondje je `.study-mobile-nav`). Brane: `tests/materials-entry.spec.js`, `tests/donja-traka.spec.js`.
 - **Broj predmeta se NIKAD ne piše rukom.** Jedini ručno pisan je statični fallback u
   `index.html` i njega čuva `npm run verify`; landing je taj razred greške već imao **na
   produkciji** (pisao 17 kad ih je bilo 22).
@@ -297,7 +295,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 - **024** osobni graditelj = zaseban otok (`nodes`, owner-RLS, upis samo RPC-om); dva publish-puta svjesno koegzistiraju.
 - **022** identitet predmeta preko programa (placement ≠ sadržaj) · 023 otkazan 04.09., njegova t.5 ostaje.
 - **018** korisnik uploada PODATKE, nikad KOD (i UGC) · **017** jedan auto-bumpani token (`npm run bump`) · **016** `service_role` samo u Edge Functions · **011** read-path = anon + RLS, bez `/api`, uz file-fallback.
-- Ostali (001–015, 019–021) su povijesno obrazloženje, u `DECISIONS.md`. Logo danas: `assets/logo.svg` (indigo, potrace), favikoni iz SVG-a — mijenja ga faza ZNAK.
+- Ostali (001–015, 019–021) su povijesno obrazloženje, u `DECISIONS.md`. Logo: `assets/logo.svg`; ikone iz njega crta `npm run build:ikone`.
 
 ## Dokumentacija — **ulaz je SAMO `docs/README.md`**
 Od 2026-08-07 je `docs/` složen **po ulozi dokumenta**, ne po temi. Ne traži fajlove napamet — otvori indeks.

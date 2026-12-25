@@ -32,7 +32,7 @@ const { temeIzTokena, bezKomentara, TEMA_BLOK_RE } = require('../../scripts/teme
 
 // ① Modul čita ono što CSS ima — i to je danas ≥ 4 teme, s carbonom, bez papera.
 const teme = temeIzTokena();
-tvrdi(teme.length >= 4, 'tokens.css definira ≥ 4 teme: ' + teme.join(', '), teme);
+tvrdi(teme.length === 2 && teme.indexOf('academic') >= 0, 'tokens.css definira točno dvije teme: ' + teme.join(', '), teme);
 tvrdi(teme.indexOf('carbon') >= 0, '`carbon` je među njima (a11y-brana ga do F1/4 nije skenirala)', teme);
 tvrdi(teme.indexOf('paper') < 0, '`paper` NIJE među njima (maknut 2026-09-01; a11y-brana ga je skenirala)', teme);
 tvrdi(new Set(teme).size === teme.length, 'bez duplikata', teme);

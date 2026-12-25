@@ -7,6 +7,7 @@
 // Svi testovi teku ODJAVLJENI — to je i najstroži slučaj (odjavljen posjetitelj je onaj
 // koji do UGC-a nikad nije dolazio) i jedini koji ne ovisi o test-računu.
 const { test, expect } = require('@playwright/test');
+const { pripremi } = require('./helpers/mreza-lazni');
 
 test('ulaz u vlastiti materijal vidi se na landingu BEZ prijave', async ({ page }) => {
   const errors = [];
@@ -130,14 +131,29 @@ test('povratak vodi odakle si došao, a ruta se briše iz adrese', async ({ page
 // Ono sto ovaj test sada stiti: ulaz je TOCNO JEDAN u traci (dva bi se natjecala i vratila
 // kvar koji je K2b uklonio), stoji na SVAKOJ stranici, a landing ga i dalje ima vise puta —
 // inace bi selidba u traku tiho pojela ulaze koji su ondje Leonovom odlukom.
-// ADR-052 (MREŽA 2/6): odredišta su TOČNO TRI (vlastito gradivo · zajednice · profil), svako jednom.
-// Četvrto ili dvostruko obara branu; jezik (`.topbar-lang`) nije odredište.
-const ODREDISTA = ['topbarMaterials', 'topbarCommunity', 'authNavBtn'];
-const triOdredista = async (page, gdje) => expect(
-  await page.locator('.topbar .topbar-btn:not(.topbar-lang)').evaluateAll((g) => g.map((x) => x.id)), gdje
-).toEqual(ODREDISTA);
+// ADR-052 (MREŽA 2/6): u gornjoj traci su TOČNO TRI gumba (vlastito gradivo · zajednice · profil),
+// svaki jednom — to vrijedi za DOM na svakoj širini. ADR-053 (WIDGETI 3): na telefonu (< 768 px) prva dva
+// skriva CSS i njihov posao radi donja traka, pa se uz DOM mjeri i VIDLJIVOST: po odredištu jedan vidljiv
+// ulaz. Na učenju donje trake nema (ima svoju `.study-mobile-nav`), pa ondje na telefonu police nema.
+// MREŽA M7: ispred njih stoji zvono (u DOM-u uvijek, vidljivo samo prijavljenom).
+const ODREDISTA = ['topbarBell', 'topbarMaterials', 'topbarCommunity', 'authNavBtn'];
+const usko = (page) => page.viewportSize().width < 768;
+const vidljivih = (page, sel) => page.locator(sel).evaluateAll((g) => g.filter((x) => x.getClientRects().length > 0).length);
+const ULAZ_POLICA = '.topbar [data-goto-materials], #donjaTraka [data-traka="materials"]';
 
-test('ulaz u materijale JE u traci, tocno jedan i na svakoj stranici (F2/0; okrece T2)', async ({ page }) => {
+async function provjeriOdredista(page, gdje, imaTraku = true) {
+  expect(await page.locator('.topbar .topbar-btn:not(.topbar-lang)').evaluateAll((g) => g.map((x) => x.id)), gdje)
+    .toEqual(ODREDISTA);
+  expect(await page.locator('.topbar [data-goto-materials]').count(), gdje).toBe(1);
+  const traka = usko(page) && imaTraku;
+  expect(await vidljivih(page, ULAZ_POLICA), gdje + ': vidljivih ulaza u policu').toBe(usko(page) && !imaTraku ? 0 : 1);
+  expect(await vidljivih(page, '#donjaTraka [data-traka="materials"]'), gdje + ': polica u donjoj traci').toBe(traka ? 1 : 0);
+  expect(await vidljivih(page, '#topbarCommunity'), gdje + ': zajednica u gornjoj traci').toBe(usko(page) ? 0 : 1);
+  expect(await vidljivih(page, '#donjaTraka [data-traka="pocetna"]'), gdje + ': Početna').toBe(traka ? 1 : 0);
+}
+const otvoriPolicu = (page) => page.click(usko(page) ? '#donjaTraka [data-traka="materials"]' : '.topbar [data-goto-materials]');
+
+test('ulaz u materijale: tocno jedan vidljiv po sirini (F2/0; ADR-053)', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(
     () => document.querySelectorAll('#landingSubjects .landing-subject-card').length > 0
@@ -147,43 +163,53 @@ test('ulaz u materijale JE u traci, tocno jedan i na svakoj stranici (F2/0; okre
   // odluka, ne propust. Prva verzija ove tvrdnje brojala je sve i pala na 5: mjerila je
   // tocno, a tvrdila krivo.
   expect(await page.locator('[data-goto-materials]').count()).toBeGreaterThan(1);
-  expect(await page.locator('.topbar [data-goto-materials]').count()).toBe(1);
-  await triOdredista(page, 'naslovnica');
+  await provjeriOdredista(page, 'naslovnica');
 
-  // Iz UNUTRASNJOSTI aplikacije traka sad NOSI ulaz — i to je bila cijela svrha F2/0.
-  // Broj je `1`, ne `>= 1`: dva ulaza u istoj traci natjecu se medusobno i vracaju kvar
-  // koji je K2b uklonio (svaka je stranica imala vlastitu kopiju istog trojca kontrola).
+  // Iz UNUTRASNJOSTI aplikacije ulaz je u trajnom kromu. Broj je `1`, ne `>= 1`: dva ulaza
+  // natjecu se medusobno i vracaju kvar koji je K2b uklonio.
   await page.click('#landingSubjects .landing-subject-card[data-landing-subject="te2"]');
   await page.waitForSelector('#lessons-page.active');
-  await triOdredista(page, 'predmet');
-  expect(await page.locator('.topbar [data-goto-materials]').count()).toBe(1);
+  await provjeriOdredista(page, 'predmet');
 
   await page.click('#lessons-page .lessons-grid .lesson-card');
   await page.waitForSelector('#study-page.active', { timeout: 8000 });
-  await triOdredista(page, 'učenje');
-  expect(await page.locator('.topbar [data-goto-materials]').count()).toBe(1);
+  await provjeriOdredista(page, 'učenje', false);
 
   await page.evaluate(() => navigateTo('browse'));
   await page.waitForSelector('#browse-page.active');
-  await triOdredista(page, 'katalog');
-  expect(await page.locator('.topbar [data-goto-materials]').count()).toBe(1);
+  await provjeriOdredista(page, 'katalog');
 
   // ...i taj ulaz STVARNO vodi na policu, iz dubine aplikacije, bez povratka na landing.
-  // (Do F2/0 se ovamo moralo preko landinga — to je bila zapisana cijena §9.6.)
-  await page.click('.topbar [data-goto-materials]');
+  await otvoriPolicu(page);
   await page.waitForSelector('#materials-page.active');
-  await triOdredista(page, 'materijali');
+  await provjeriOdredista(page, 'materijali');
 
-  // ...i na zajednicama, uključujući stranicu do koje vodi treće odredište.
-  await page.click('.topbar #topbarCommunity');
+  // ...i na zajednicama. Na telefonu do njih vodi poveznica s predmeta (odredišta u traci nema).
+  if (usko(page)) await page.evaluate(() => navigateTo('zajednica'));
+  else await page.click('.topbar #topbarCommunity');
   await page.waitForSelector('#zajednica-page.active');
-  await triOdredista(page, 'zajednice');
+  await provjeriOdredista(page, 'zajednice');
 
   // ...a stari put preko landinga NIJE izgubljen selidbom u traku.
   await page.evaluate(() => navigateTo('landing'));
   await page.waitForSelector('#landing-page.active');
   await page.click('.doors [data-goto-materials]');
   await page.waitForSelector('#materials-page.active');
+});
+
+// Leon 25.12. (ADR-053): prijavljenom na telefonu profil više nije iznimka — gornji avatar se skriva i
+// „Profil" u donjoj traci jedini je ulaz. Prijava je podmetnuta (lažni projekt, ništa ne ide na bazu).
+test('prijavljen: točno jedan vidljiv ulaz u profil po širini (ADR-053)', async ({ page }) => {
+  await pripremi(page);
+  const gumb = page.locator('#authNavBtn');
+  await expect(gumb).toHaveClass(/is-signed-in/);
+  expect(await vidljivih(page, '#authNavBtn, #donjaTraka [data-traka="profile"]')).toBe(1);
+  expect(await vidljivih(page, '#authNavBtn')).toBe(usko(page) ? 0 : 1);
+  // skriven gumb ne smije postojati ni za čitač ekrana
+  await expect(page.getByRole('button', { name: 'Moj profil', exact: true })).toHaveCount(usko(page) ? 0 : 1);
+  if (usko(page)) await page.click('#donjaTraka [data-traka="profile"]');
+  else await gumb.click();
+  await expect(page.locator('#profile-page')).toHaveClass(/active/);
 });
 
 // F2/5c (RASPORED §F2/5): zaglavlje „Mojih materijala" nosilo je VLASTITI okrugli gumb računa, a traka

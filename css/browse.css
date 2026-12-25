@@ -5,7 +5,7 @@
    ⚠️ OVDJE JE SAMO KOMPONENTA. Skela stranice (ljuska, sadržaj, naslov razine,
    uvod, mreža, naslov semestra, prazno stanje) prešla je u C4b u **utilityje**,
    i to u `index.html` te u `BROWSE_GRID` / `BROWSE_SECTION_TITLE` u
-   `js/navigation.js`. Rez ide po ELEMENTU, ne po datoteci: **nijedno svojstvo se
+   `js/browse.js`. Rez ide po ELEMENTU, ne po datoteci: **nijedno svojstvo se
    ne odlučuje na dva mjesta.** Kartica je ostala u CSS-u jer nosi `::before` s
    `color-mix` gradijentom, akcent-varijablu iz `data/catalog.js` i varijante po
    `data-ink` — sve troje u utilityjima postaje nečitljivo, a ništa ne dobiva.
@@ -30,9 +30,10 @@
        (izlazni uvjet §2). Prijašnjih 600px bio je ad-hoc prag te je umro s
        površinom koja ga je koristila. */
     padding: 1.1rem;
-    background: var(--color-surface-1);
-    border: 2px solid var(--color-line);
-    border-radius: var(--radius-lg);
+    background: var(--gradient-widget);
+    border: 1px solid var(--color-card-edge);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-widget);
     cursor: pointer;
     transition: var(--transition);
     min-width: 0;
@@ -90,7 +91,8 @@
     color: var(--color-on-brand);
     font-size: 1.4rem;
     flex-shrink: 0;
-    background: linear-gradient(135deg, var(--color-brand-500), var(--color-brand-400));
+    background: var(--gradient-gumb);
+    box-shadow: var(--shadow-gloss);
 }
 
 /* ⚠️ Pločica NIJE uvijek marka. Fakultet/smjer/godina nose gradijent marke iznad, pa im
@@ -203,5 +205,5 @@
 }
 
 /* ⚠️ „COMING SOON" NA BROWSE-KARTICI NE POSTOJI — obrisano u C4a. Stanje živi
-   isključivo na LEKCIJI (`lesson-card--soon`, `js/navigation.js`), a `.is-soon` je
+   isključivo na LEKCIJI (`lesson-card--soon`, `js/browse.js`), a `.is-soon` je
    ostatak imena od prije preimenovanja: nijedan browse-element ga nikad ne dobiva. */

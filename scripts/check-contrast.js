@@ -139,6 +139,15 @@ const AS_TEXT = ['--color-ink-0', '--color-ink-1', '--color-ink-2', '--color-bra
 const AS_UI = ['--color-brand-400', '--color-brand-600', '--color-line-strong',
                '--color-ok-strong', '--color-warn', '--color-danger'];
 
+// Postoci se čitaju iz css/profile.css, da pravilo i brana ne mogu otići svaki na svoju stranu.
+const DANGER_MIX = [...bezKomentara(fs.readFileSync(path.resolve(__dirname, '..', 'css', 'profile.css'), 'utf8'))
+  .matchAll(/\.profile-danger-btn(?:--hard)?(?::hover)?\s*\{[^}]*?background:\s*color-mix\(in srgb, var\(--color-danger\) (\d+)%, transparent\)/g)]
+  .map((m) => +m[1]);
+if (DANGER_MIX.length < 4) {
+  console.log('❌ check:contrast: u css/profile.css očekujem 4 plohe .profile-danger-btn, našao ' + DANGER_MIX.length);
+  process.exit(1);
+}
+
 console.log('\n=== check:contrast — WCAG po temi ===');
 console.log(`    tekst ≥ ${TEXT_MIN} · UI/ispune ≥ ${UI_MIN} · hue „točno" vs marka ≥ ${HUE_MIN}°\n`);
 
@@ -203,6 +212,21 @@ for (const [name, t] of Object.entries(themes)) {
     if (r < TEXT_MIN) problems.push(`--color-on-brand na --color-brand-500: ${r.toFixed(2)} < ${TEXT_MIN}  (tekst na gumbu)`);
   }
 
+  // Opasni gumbi profila: tinta `--color-danger-ink` na plohi kartice zatonjenoj `--color-danger`
+  // (mirovanje i hover). Povod: CI 24.12., „Obriši račun" u carbon temi 4.48 na 18 % — par je
+  // nastajao tek u pregledniku (`color-mix`), pa ga je vidio samo prijavljeni a11y.
+  const inkD = parseHex(t['--color-danger-ink']);
+  const dng = parseHex(t['--color-danger']);
+  const karta = parseHex(t['--color-surface-1']);
+  if (inkD && dng && karta) {
+    for (const pct of DANGER_MIX) {
+      checks++;
+      const bg = dng.map((v, i) => Math.round(v * pct / 100 + karta[i] * (1 - pct / 100)));
+      const r = ratio(inkD, bg);
+      if (r < TEXT_MIN) problems.push(`--color-danger-ink na ${pct} % --color-danger preko --color-surface-1: ${r.toFixed(2)} < ${TEXT_MIN}  (opasni gumb profila)`);
+    }
+  }
+
   // „točno" se ne smije stopiti s markom
   const ok = parseHex(t['--color-ok']);
   if (brand && ok) {
@@ -218,6 +242,83 @@ for (const [name, t] of Object.entries(themes)) {
   } else {
     console.log(`   ${name.padEnd(12)} ✅`);
   }
+}
+
+// ── PLOČICE NAČINA UČENJA (otvoren materijal, `css/mreza-materijal.css`) ─────────────
+// Bijelo ime stoji na gornjoj boji ISPOD odsjaja (20 % bijele), pa se mjeri posvijetljena boja;
+// sitna jedinica („kartice") stoji na donjoj i traži punih 4.5.
+{
+  const bijela = [255, 255, 255];
+  const problems = [];
+  for (const n of ['learn', 'flashcards', 'quiz', 'fill']) {
+    const a = parseHex(base[`--color-nacin-${n}-a`]);
+    const b = parseHex(base[`--color-nacin-${n}-b`]);
+    checks += 2;
+    if (!a || !b) { problems.push(`--color-nacin-${n}-a/-b nedostaje u @theme static`); continue; }
+    const sjaj = a.map((c) => c + (255 - c) * 0.2);
+    if (ratio(sjaj, bijela) < UI_MIN) problems.push(`--color-nacin-${n}-a pod odsjajem daje ${ratio(sjaj, bijela).toFixed(2)} < ${UI_MIN} uz bijelo ime`);
+    if (ratio(b, bijela) < 4.5) problems.push(`--color-nacin-${n}-b daje ${ratio(b, bijela).toFixed(2)} < 4.5 uz bijeli sitan tekst`);
+  }
+  fails += problems.length;
+  console.log(problems.length ? '❌ pločice načina učenja' : '   pločice načina učenja ✅');
+  problems.forEach((p) => console.log(`      ${p}`));
+}
+
+// ── SJAJ (WIDGETI 12) ────────────────────────────────────────────────────────────
+// Dvije stvari koje `axe` ne vidi (na gradijentu vraća `incomplete`):
+//   ① tekst na ispuni marke/statusa pod odsjajem `--gloss` — uz sredinu gumba odsjaj je ≤ 8 % bijele;
+//   ② bijeli tekst na pločici izvedenoj iz boje PODATKA (`css/sjaj.css`). Granice svjetline se ČITAJU
+//      iz CSS-a, pa promjena ondje bez mjerenja ne prolazi. Točka teksta: 18 % puta od gornje prema
+//      donjoj boji (odmak 14 px+), odsjaj 9 %.
+{
+  const problems = [];
+  const bijelo = (c, p) => c.map((x) => x + (255 - x) * p);
+  for (const [ime, vars] of Object.entries(themes)) {
+    for (const [ploha, tinta] of [['--color-brand-500', '--color-on-brand'], ['--color-brand-600', '--color-on-brand'], ['--color-ok', '--color-on-ok'], ['--color-danger', '--color-on-danger']]) {
+      checks++;
+      const r = ratio(bijelo(parseHex(vars[ploha]), 0.08), parseHex(vars[tinta]));
+      if (r < TEXT_MIN) problems.push(`${ime}: ${tinta} na ${ploha} pod odsjajem = ${r.toFixed(2)} < ${TEXT_MIN}`);
+    }
+  }
+  const sjaj = bezKomentara(fs.readFileSync(path.resolve(__dirname, '..', 'css', 'sjaj.css'), 'utf8'));
+  const ma = sjaj.match(/--sj-a: oklch\(from var\(--boja\) min\(l, ([\d.]+) - ([\d.]+) \* max\(0, 1 - max\(h - 180, 180 - h\) \/ 100\)\) c calc\(h - ([\d.]+) \*/);
+  const mb = sjaj.match(/--sj-b: oklch\(from var\(--boja\) min\(l, ([\d.]+)\) c calc\(h - ([\d.]+) \*/);
+  if (!ma || !mb) problems.push('css/sjaj.css: recept --sj-a/--sj-b se ne da pročitati (promijenjen oblik → uskladi ovu provjeru)');
+  else {
+    const uOk = (c) => {
+      const [r, g, b] = c.map(lin);
+      const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+      return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), (Math.atan2(B, A) * 180 / Math.PI + 360) % 360];
+    };
+    const izOk = (L, C, H) => {
+      const A = C * Math.cos(H * Math.PI / 180), B = C * Math.sin(H * Math.PI / 180);
+      const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+      return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]
+        .map((x) => { const v = Math.min(1, Math.max(0, x)); return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055); });
+    };
+    const boje = new Set();
+    const skupi = (p) => {
+      if (fs.statSync(p).isDirectory()) return fs.readdirSync(p).forEach((d) => skupi(path.join(p, d)));
+      if (!/\.(js|json)$/.test(p)) return;
+      for (const m of fs.readFileSync(p, 'utf8').matchAll(/color['"]?\s*:\s*['"](#[0-9a-f]{6})['"]/gi)) boje.add(m[1].toLowerCase());
+    };
+    skupi(path.resolve(__dirname, '..', 'data'));
+    skupi(path.resolve(__dirname, '..', 'js'));
+    if (boje.size < 10) problems.push(`nađeno samo ${boje.size} boja u podacima — skener ne radi`);
+    for (const hex of boje) {
+      checks++;
+      const [l, c, h] = uOk(parseHex(hex));
+      const zuto = Math.max(0, 1 - Math.abs(h - 75) / 45), zeleno = Math.max(0, 1 - Math.abs(h - 180) / 100);
+      const a = izOk(Math.min(l, ma[1] - ma[2] * zeleno), c, h - ma[3] * zuto), b = izOk(Math.min(l, +mb[1]), c, h - mb[2] * zuto);
+      const r = ratio(bijelo(a.map((x, i) => x + (b[i] - x) * 0.18), 0.09), [255, 255, 255]);
+      if (r < TEXT_MIN) problems.push(`${hex}: bijeli tekst na sjajnoj pločici = ${r.toFixed(2)} < ${TEXT_MIN}`);
+    }
+    console.log(`   (sjaj: ${boje.size} boja iz podataka)`);
+  }
+  fails += problems.length;
+  console.log(problems.length ? '❌ sjaj na gumbima i pločicama' : '   sjaj na gumbima i pločicama ✅');
+  problems.forEach((p) => console.log(`      ${p}`));
 }
 
 // ── GLIF NA PLOČICI PREDMETA ────────────────────────────────────────────────────

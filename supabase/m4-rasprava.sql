@@ -115,6 +115,25 @@ revoke all on public.community_text_reports from public, anon, authenticated;
 create index if not exists community_text_reports_otvorene_idx on public.community_text_reports (vrsta, target_id) where stanje = 'otvorena';
 create index if not exists community_text_reports_reporter_idx on public.community_text_reports (reporter_id, created_at desc);
 
+-- Prijava nestaje s prijavljenim tekstom (brisanje računa, i kaskadno). `target_id` pokazuje na dvije tablice, pa strani
+-- ključ ne može; zato okidač. Odluka administratora ostaje u `mod_actions`.
+create or replace function public._mreza_prijave_s_tekstom()
+returns trigger language plpgsql security definer set search_path = public, pg_temp
+as $$
+begin
+  delete from public.community_text_reports where vrsta = tg_argv[0] and target_id = old.id;
+  return null;
+end $$;
+revoke execute on function public._mreza_prijave_s_tekstom() from public, anon, authenticated;
+create or replace trigger community_threads_prijave after delete on public.community_threads
+  for each row execute function public._mreza_prijave_s_tekstom('rasprava');
+create or replace trigger community_comments_prijave after delete on public.community_comments
+  for each row execute function public._mreza_prijave_s_tekstom('komentar');
+-- siročad od prije okidača
+delete from public.community_text_reports r
+ where not exists (select 1 from public.community_threads  t where r.vrsta = 'rasprava' and t.id = r.target_id)
+   and not exists (select 1 from public.community_comments c where r.vrsta = 'komentar' and c.id = r.target_id);
+
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'mcp_klijent') then
     revoke all on public.community_threads, public.community_comments, public.community_text_reports from mcp_klijent;
@@ -166,16 +185,19 @@ end $$;
 revoke execute on function public._mreza_pisac(uuid) from public, anon, authenticated;
 
 -- Komentar prema van. Tekst se vraća SAMO živom; povučen/uklonjen ostaje kao prazno mjesto u niti.
+-- Živ komentar osobe koju je gledatelj blokirao (M5) izlazi kao `skriven`, bez teksta i autora: u niti stoji samo
+-- kad pod njim ima vidljivih odgovora.
 create or replace function public._mreza_komentar_van(c public.community_comments, p_handle text, p_uid uuid)
 returns jsonb language sql stable set search_path = public, pg_temp
 as $$
   select jsonb_build_object(
-    'id', c.id, 'roditelj', c.parent_id, 'stanje', c.stanje,
-    'autor', case when c.stanje = 'ziva' then p_handle else null end,
-    'tekst', case when c.stanje = 'ziva' then c.tekst else null end,
+    'id', c.id, 'roditelj', c.parent_id, 'stanje', case when s.skriven then 'skriven' else c.stanje end,
+    'autor', case when c.stanje = 'ziva' and not s.skriven then p_handle else null end,
+    'tekst', case when c.stanje = 'ziva' and not s.skriven then c.tekst else null end,
     'razlog', case when c.stanje = 'uklonjena' and p_uid is not null and c.author_id = p_uid then c.razlog else null end,
     'objavljeno', c.created_at,
     'moja', (p_uid is not null and c.author_id = p_uid))
+    from (select c.stanje = 'ziva' and public._mreza_skriven(p_uid, c.author_id) as skriven) s
 $$;
 revoke execute on function public._mreza_komentar_van(public.community_comments, text, uuid) from public, anon, authenticated;
 
@@ -191,11 +213,11 @@ as $$
   select coalesce(jsonb_agg(public._mreza_komentar_van(c, i.handle, p_uid) order by c.created_at, c.id), '[]'::jsonb)
     from (select * from public.community_comments x
            where ((p_post is not null and x.post_id = p_post) or (p_thread is not null and x.thread_id = p_thread))
-             and (x.stanje = 'ziva'
+             and ((x.stanje = 'ziva' and not public._mreza_skriven(p_uid, x.author_id))
                   or (p_uid is not null and x.author_id = p_uid and x.stanje = 'uklonjena')
                   or exists (select 1 from public.community_comments d
                               where d.parent_id = x.id
-                                and (d.stanje = 'ziva' or (p_uid is not null and d.author_id = p_uid and d.stanje = 'uklonjena'))))
+                                and ((d.stanje = 'ziva' and not public._mreza_skriven(p_uid, d.author_id)) or (p_uid is not null and d.author_id = p_uid and d.stanje = 'uklonjena'))))
            order by x.created_at, x.id limit 1000) c
     left join public.profile_identity i on i.user_id = c.author_id
 $$;
@@ -267,6 +289,7 @@ begin
   with svi as (
     select t.* from public.community_threads t
      where t.subject_id = p_subject and t.stanje = 'ziva'
+       and not public._mreza_skriven(v_uid, t.author_id)      -- blokirani (M5)
        and (p_vrsta is null or t.vrsta = p_vrsta)
        and (not coalesce(p_bez_odgovora, false)
             or not exists (select 1 from public.community_comments c where c.thread_id = t.id and c.stanje = 'ziva'))

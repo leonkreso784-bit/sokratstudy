@@ -83,6 +83,7 @@
     komentar_roditelj: 'mreza.komentari.errRoditelj',
     komentar_tekst: 'mreza.komentari.errTekst',
     komentar_nema: 'mreza.komentari.errNema',
+    komentar_nedostupan: 'mreza.prati.komentar',
     objava_nadimak: 'mreza.objavi.errNadimak',
     objava_zabrana: 'mreza.objavi.errZabrana',
     objava_nema: 'mreza.noPost',
@@ -196,7 +197,9 @@
     var tijelo = el('div', 'mreza-kom__tijelo');
     li.appendChild(tijelo);
     if (c.stanje !== 'ziva') {
-      tijelo.appendChild(el('p', 'mreza-kom__prazno-mjesto', t(c.stanje === 'povucena' ? 'mreza.komentari.withdrawn' : 'mreza.komentari.removed')));
+      // `skriven` = živ komentar osobe koju sam blokirao (M5): nije uklonjen i to se ne smije tvrditi.
+      tijelo.appendChild(el('p', 'mreza-kom__prazno-mjesto', t(c.stanje === 'povucena' ? 'mreza.komentari.withdrawn'
+        : c.stanje === 'skriven' ? 'mreza.prati.skriven' : 'mreza.komentari.removed')));
       if (c.razlog) tijelo.appendChild(el('p', 'mreza-kom__tekst', t('mreza.reason').replace('{r}', function () { return c.razlog; })));
       return li;
     }
@@ -204,7 +207,12 @@
       li.classList.add('is-prihvacen');
       tijelo.appendChild(el('p', 'mreza-oznaka', t('mreza.komentari.accepted')));
     }
-    tijelo.appendChild(el('p', 'mreza-kom__autor', [c.autor || t('igra.player'), A.datum(c.objavljeno)].join(' · ')));
+    var ime = c.autor || t('igra.player');
+    var glava = el('div', 'mreza-kom__glava');
+    glava.appendChild(window.SokratMreza.ui.avatar(ime));
+    glava.appendChild(el('p', 'mreza-kom__autor', [ime, A.datum(c.objavljeno)].join(' · ')));
+    if (c.autor && c.autor === S.o.autor) glava.appendChild(el('span', 'mreza-znacka', t('mreza.komentari.author')));
+    tijelo.appendChild(glava);
     tijelo.appendChild(el('p', 'mreza-kom__tekst', c.tekst));
     var radnje = el('div', 'mreza-radnje');
     var prvaRazina = !c.roditelj;
@@ -327,8 +335,19 @@
     });
   });
 
+  // Blokiranje: dohvaćene niti se bacaju, da tekst blokiranog ne stoji dok stiže novi odgovor.
+  document.addEventListener('sokrat:mreza-odnos', function (e) {
+    if (!e.detail || !e.detail.blok) return;
+    Object.keys(niti).forEach(function (k) {
+      var S = niti[k];
+      S.gen++;
+      S.komentari = null;
+      S.zastarjelo = true;
+    });
+  });
+
   window.SokratMreza.prosiri('objava', function (main, o, v) {
-    nacrtaj(main, { cilj: 'objava', id: o.id, pogled: v });
+    nacrtaj(main, { cilj: 'objava', id: o.id, pogled: v, autor: o.autor });
   });
 
   window.SokratMrezaKomentari = {
