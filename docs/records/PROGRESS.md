@@ -5,12 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — Pokazni podaci zajednice na STAGINGU
+
+- `scripts/demo-zajednica.js` (samo staging): 6 autora, 6 objava (3 s naslovnicom), 6 rasprava, 14 komentara, 12 glasova. `--ocisti` uklanja sve; prepoznaje po e-pošti `demo-zajednica-*`.
+- Autora je 6 jer nov račun smije 1 objavu u 24 sata. Datumi su razmaknuti servisnim ključem.
+- **Uz pokazne podatke `npm run test:pocetna` daje 99/100:** „svaki UUID u odgovorima je id neke stavke” ne dopušta ključ naslovnice u putanji. Nije curenje; prije te brane pokreni `--ocisti`.
+
 ## 2026-12-25 — WIDGETI 9: prijavljenom na telefonu jedan ulaz u profil
 
 Lokalno na `feat/izgled-widgeti`. CSS po postojećoj klasi `is-signed-in` (bez novog JS-a). Prijavljeno stanje testovi podmeću
 lažnim Supabaseom (`tests/helpers/mreza-lazni.js`). Na učenju prijavljeni na telefonu nema ulaz u profil (ADR-053).
 Izmjereno: `donja-traka` + `materials-entry` + `layout-guard` 41 prošlo (27 preskočeno po projektu), `topbar-avatar.authed` na
-STAGINGU 5/5 (s prijavom).
+STAGINGU 4/4.
 
 ## 2026-12-24 — WIDGETI 8: tri pada iz CI-ja (PR #81)
 
