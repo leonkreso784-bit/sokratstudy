@@ -40,7 +40,7 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | # | faza | gotovo kad korisnik može… | stanje |
 |---|---|---|---|
 | M0 | **ODLUKE** | — odluke iz §1, ADR-052, ovaj plan | ✅ 23.12. |
-| M1 | **SPOJI AI** | …od gumba „Spoji AI" sam doći do prvog materijala na polici, bez naše pomoći; mi vidimo gdje ljudi odustaju | 🟦 1/1–1/4 na grani; 1/5–1/7 otvoreno |
+| M1 | **SPOJI AI** | …od gumba „Spoji AI" sam doći do prvog materijala na polici, bez naše pomoći; mi vidimo gdje ljudi odustaju | 🟦 1/1–1/4 i 1/7 na grani; 1/5 i 1/6 otvoreno |
 | M2 | **OBJAVA I MODERACIJA** | …objaviti materijal u zajednicu predmeta; drugi (i gost) ga otvori i uči u sva četiri načina; svatko prijavljen ga **prijavi**; administrator ga ukloni s obrazloženjem; autor ga povuče | 🟦 gotovo lokalno + STAGING; produkcija čeka Leonov OK |
 | M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | 🟦 spojeno s M4 lokalno + STAGING; otvoreno u §5 |
 | M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | 🟦 spojeno s M3 lokalno + STAGING; otvoreno u §5 |
@@ -54,14 +54,14 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 **Izmjereno 06.12. (ADR-045):** MCP na produkciji koristi samo administrator; svih 7 materijala ostalih korisnika je prazno.
 
 **Gotovo, na produkciji još ne** (opis i mjerenja: [PROGRESS](../records/PROGRESS.md), unosi „MREŽA 1/…"): 1/1 javne upute `ai.html` i
-istina na naslovnici · 1/2 lijevak (`npm run ai:lijevak` + GA4) · 1/3 prijava prije uputa · 1/4 gumb „Dodaj u Claude".
+istina na naslovnici · 1/2 lijevak (`npm run ai:lijevak` + GA4) · 1/3 prijava prije uputa · 1/4 gumb „Dodaj u Claude" ·
+1/7 poslije spajanja poruka za kopiranje, a polica sama najavi materijal (`js/ai-dolazak.js`).
 
 | otvoreno | što |
 |---|---|
 | 1/4 rep | Poveznica „Dodaj u Claude" je iz dokumentacije i **nije isprobana**: treba je kliknuti netko čiji Claude Sokrat još nema |
 | 1/5 | **Izmjeriti na živom računu** (web-provjera i izvori: PROGRESS 23.12.): besplatni Claude (smije **jedan** vlastiti konektor), cijeli cjevovod na produkciji · ChatGPT **ne obećavati** dok se ne isproba (Leon/Simon) · dodavanje s mobitela · Mistral i Grok tek poslije probe (traže svoj host na popisu u `js/odobrenje.js`) |
 | 1/6 | **Imenik konektora:** odgovori za prijavu su u [CLAUDE_IMENIK.md](../workflow/CLAUDE_IMENIK.md); predaje je Leon. Skida ručno dodavanje adrese — najveći pojedinačni korak |
-| 1/7 | **Prvi materijal bez praznog ekrana:** poslije spajanja aplikacija kaže što reći AI-ju (gotova rečenica za kopiranje) i pokaže materijal čim stigne na policu |
 
 Izvan naše kontrole: plan korisnikova AI-ja. **Vlastiti AI** (`BACKLOG.md`, 01.10.) ostaje zasebna odluka; 1/2 daje
 brojku koja je treba.

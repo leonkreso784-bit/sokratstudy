@@ -188,7 +188,8 @@
      * Spajanje AI-ja (js/connect-ai.js, MREZA 1/2; samo kodovi, nikad tekst/mail/id):
      *   ai_upute_otvorene {odakle: hero|naslovnica|polica|studio|ostalo, prijavljen 1|0, ai?: claude|chatgpt} — prozor otvoren;
      *     prijavljen 0 = vidio je samo vrata za prijavu, a poslije prijave stize jos jedan s 1 ·
-     *   ai_adresa_kopirana {ai} · ai_otvoren {ai} (gumb "Otvori Claude/ChatGPT" u prozoru).
+     *   ai_adresa_kopirana {ai} · ai_otvoren {ai} (gumb "Otvori Claude/ChatGPT" u prozoru) ·
+     *   ai_poruka_kopirana {ai} — gotova poruka za AI (1/7) · ai_materijal_stigao {vrsta: nov|izmjena} — polica ga je najavila.
      *   Odobrenje (`odobrenje.html`) NE ucitava GA — ishod spajanja se mjeri iz baze (`npm run ai:lijevak`).
      *
      * Zajednica predmeta (js/mreza.js, MREZA M2; samo kodovi, nikad naslov/opis/nadimak/id objave):
