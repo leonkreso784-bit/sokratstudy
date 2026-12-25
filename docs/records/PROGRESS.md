@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — MREŽA 5 (praćenje i blokiranje) i „Pitaj o ovome"
+
+- **Recenzija je našla da se blokada može otkriti:** nestalo praćenje i gumb „Prati" kojeg nema na javnom profilu odali bi je. Sada
+  blokiranom sve radi kao prije; jedini znak je odbijen komentar, svjesno (`supabase/m5-pracenje.sql`).
+- **`profil_javni` blokatoru više ne šalje sadržaj.** Dotad ga je skrivalo samo sučelje, pa se vidio dok drugi odgovor ne stigne.
+- **Lažna baza u testu mora vraćati oblik prave:** podmetač je blokiranom praznio objave, a prava baza nije, pa je test bio zelen uz kvar.
+- **Nije provjereno:** kvote od 500 i 100 u bazi, prava Google prijava, stvarni iPhone.
+
 ## 2026-12-25 — `js/navigation.js` razbijen na osam skripti
 
 Leon je datoteku smatrao prevelikom; tražio je prvo plan, pa rad. Uloga svake datoteke stoji u njezinu zaglavlju.

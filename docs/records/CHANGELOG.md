@@ -5,6 +5,12 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **👥 Praćenje i blokiranje (MREŽA 5, grana `feat/izgled-widgeti`, baza samo na STAGINGU)** — pratiš predmet ili osobu, a na Početnoj
+  dobivaš karticu „Pratim". Blokirana osoba nestaje iz svih popisa i ne može komentirati tvoj sadržaj. Popis je na tvom profilu.
+
+- **💬 „Pitaj o ovome" (MREŽA 6/1, ista grana)** — iz Učenja, Kartica, Kviza i Dopuna jedan dodir otvara pitanje u zajednici predmeta, s
+  već upisanim pojmom i lekcijom. Povratak vraća na isto mjesto u lekciji.
+
 - **Spora mreža ne gazi korisnikov izbor (BUG-064, grana `feat/navigacija-razbijanje`)** — tab dodirnut dok se lekcija učitava ostaje
   otvoren, a lekcija koja zakasni više ne upisuje svoje gradivo preko one koja je otvorena poslije nje.
 
