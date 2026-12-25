@@ -823,7 +823,7 @@
     'mreza.prati.blok': { en: 'Block', hr: 'Blokiraj' },
     'mreza.prati.odblok': { en: 'Unblock', hr: 'Odblokiraj' },
     'mreza.prati.blokNaslov': { en: 'Block @{n}?', hr: 'Blokirati @{n}?' },
-    'mreza.prati.blokPoruka': { en: 'Posts, discussions and comments from this profile will be hidden from you. Following ends both ways, and it can no longer comment on your content.', hr: 'Objave, rasprave i komentare s tog profila više nećeš vidjeti. Praćenje se prekida u oba smjera, a s tog profila više nema komentara na tvoj sadržaj.' },
+    'mreza.prati.blokPoruka': { en: 'Posts, discussions and comments from this profile will be hidden from you. You stop following it, and it can no longer comment on your content.', hr: 'Objave, rasprave i komentare s tog profila više nećeš vidjeti. Prestaješ pratiti taj profil, a s njega više nema komentara na tvoj sadržaj.' },
     'mreza.prati.blokiran': { en: 'You have blocked this profile.', hr: 'Ovaj profil je na tvom popisu blokiranih.' },
     'mreza.prati.skriven': { en: 'Hidden comment from a blocked profile.', hr: 'Skriven komentar s blokiranog profila.' },
     'mreza.prati.komentar': { en: 'You cannot comment here.', hr: 'Ovdje ne možeš komentirati.' },

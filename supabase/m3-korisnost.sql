@@ -479,6 +479,10 @@ begin
   if i.visibility = 'private' and not v_moj then
     return jsonb_build_object('nadimak', i.handle, 'privatan', true, 'moj', false);
   end if;
+  if public._mreza_skriven(v_uid, i.user_id) then      -- blokirao sam ga (M5): ni opis ni objave
+    return jsonb_build_object('nadimak', i.handle, 'privatan', false, 'moj', false, 'blokiran', true,
+                              'ukupno', 0, 'korisno', 0, 'od', v_od, 'objave', '[]'::jsonb);
+  end if;
   return jsonb_build_object(
     'nadimak', i.handle, 'privatan', false, 'moj', v_moj,
     'vidljivost', case when v_moj then i.visibility end,      -- svoju postavku vidi samo vlasnik

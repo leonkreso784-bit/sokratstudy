@@ -132,7 +132,7 @@ const SokratAuth = (function () {
             } catch (e) { /* bez nonca GoTrue odbija ako ga token nosi — poruka niže */ }
             client.auth.signInWithIdToken({ provider: 'google', token: _gIdToken, nonce: _gNonce || undefined })
                 .then(function (r) {
-                    if (r.error) { openModal(); setStatus(authError(r.error), true); }
+                    if (r.error) { openModal(); setStatus(authError(r.error), true); try { sessionStorage.removeItem('sokrat-povratak'); } catch (e) { /* privatni način */ } }
                     else vratiGdjeJeBio();
                     // Uspjeh: SIGNED_IN event vodi dalje (upitnik/toast) — isti put kao dosad.
                 });

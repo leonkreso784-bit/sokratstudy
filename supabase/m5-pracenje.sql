@@ -16,14 +16,16 @@
 --   • PRAĆENJE JE PRIVATNO: nitko ne vidi tko ga prati ni koliko ih je. Obavijesti o pratitelju nema.
 --   • BLOKIRANJE vrijedi u JEDNOM smjeru za čitanje: blokirani nestaje onome tko ga je blokirao (popisi, tok, niti).
 --     Obrnuto se ne skriva: sadržaj je javan i gostu, pa bi skrivanje bilo prividno. U pisanju blokirani ne smije
---     komentirati objave i rasprave te osobe ni odgovarati na njezine komentare. Blokiranje prekida praćenje u oba smjera.
---   • TKO JE BLOKIRAN, NE GOVORI MU SE: praćenje odbija istom greškom kao privatan profil (`pracenje_nedostupno`).
+--     komentirati objave i rasprave te osobe ni odgovarati na njezine komentare. Blokiranje prekida samo MOJE praćenje.
+--   • BLOKIRANOM SE NE GOVORI: njegovo praćenje, popis, profil i gumbi rade kao prije (sadržaj je ionako javan). Jedini
+--     znak je odbijen komentar (`komentar_nedostupan`), i to svjesno: tiho progutan komentar bio bi laž piscu.
+--   • Brojke (odgovori, „riješeno") su GLOBALNE i ne oduzimaju blokirane, iste su svima.
 --   • Izravno otvorena objava blokiranog i dalje se čita: to je izričit klik, a popisi je ne nude.
 --   • Prekinuto praćenje i odblokiranje NE brišu red (`aktivan = false`): red je trag za branu učestalosti (kao glas, M3).
 --
 -- ── BRANE ───────────────────────────────────────────────────────────────────────────────
 --   ljudi: 500 aktivnih, 100 novih u 24 h · blokiranih: 500 aktivnih, 100 novih u 24 h · predmeti: samo iz `community_subjects`
---   isti odnos mijenja se najviše jednom u 2 s
+--   isti odnos mijenja se najviše jednom u 2 s (`odnos_prebrzo`; `*_limit` je kvota)
 --
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
 --   • Tablice: RLS uključen BEZ politika, bez grantova. Sve kroz SECURITY DEFINER, identitet samo `auth.uid()`.
@@ -106,7 +108,7 @@ begin
     if p_prati then insert into public.community_follows_subjects (user_id, subject_id) values (v_uid, p_subject); end if;
   elsif v_stari.aktivan is distinct from p_prati then
     if v_stari.updated_at > now() - interval '2 seconds' then
-      raise exception 'pracenje_limit: pričekaj trenutak' using errcode = '53400';
+      raise exception 'odnos_prebrzo: pričekaj trenutak' using errcode = '53400';
     end if;
     update public.community_follows_subjects set aktivan = p_prati, updated_at = now()
      where user_id = v_uid and subject_id = p_subject;
@@ -126,16 +128,12 @@ begin
   i := public._mreza_osoba(p_handle);
   if i.user_id = v_uid then raise exception 'odnos_sebe' using errcode = '22023'; end if;
 
-  -- brava nad PAROM (isti redoslijed iz oba smjera): usporedno blokiranje inače ostavi praćenje živo
-  perform pg_advisory_xact_lock(hashtextextended('mreza_par:' || least(v_uid, i.user_id)::text || greatest(v_uid, i.user_id)::text, 0));
   perform pg_advisory_xact_lock(hashtextextended('mreza_odnos:' || v_uid::text, 0));
   select * into v_stari from public.community_follows_people where follower_id = v_uid and followed_id = i.user_id;
   v_ima := found;
   if p_prati and not (v_ima and v_stari.aktivan) then
-    -- privatan profil, moja blokada i njezina blokada: ista greška (zaglavlje)
-    if i.visibility = 'private'
-       or exists (select 1 from public.community_blocks b where b.aktivan
-                   and ((b.blocker_id = i.user_id and b.blocked_id = v_uid) or (b.blocker_id = v_uid and b.blocked_id = i.user_id))) then
+    -- njezinu blokadu ovdje NE spominji: odbijanje bi je otkrilo (zaglavlje)
+    if i.visibility = 'private' or public._mreza_skriven(v_uid, i.user_id) then
       raise exception 'pracenje_nedostupno' using errcode = '42501';
     end if;
     if (select count(*) from public.community_follows_people where follower_id = v_uid and aktivan) >= 500
@@ -148,7 +146,7 @@ begin
     if p_prati then insert into public.community_follows_people (follower_id, followed_id) values (v_uid, i.user_id); end if;
   elsif v_stari.aktivan is distinct from p_prati then
     if v_stari.updated_at > now() - interval '2 seconds' then
-      raise exception 'pracenje_limit: pričekaj trenutak' using errcode = '53400';
+      raise exception 'odnos_prebrzo: pričekaj trenutak' using errcode = '53400';
     end if;
     update public.community_follows_people set aktivan = p_prati, updated_at = now()
      where follower_id = v_uid and followed_id = i.user_id;
@@ -168,7 +166,6 @@ begin
   i := public._mreza_osoba(p_handle);
   if i.user_id = v_uid then raise exception 'odnos_sebe' using errcode = '22023'; end if;
 
-  perform pg_advisory_xact_lock(hashtextextended('mreza_par:' || least(v_uid, i.user_id)::text || greatest(v_uid, i.user_id)::text, 0));
   perform pg_advisory_xact_lock(hashtextextended('mreza_odnos:' || v_uid::text, 0));
   select * into v_stari from public.community_blocks where blocker_id = v_uid and blocked_id = i.user_id;
   v_ima := found;
@@ -184,14 +181,14 @@ begin
   elsif v_stari.aktivan is distinct from p_blokiraj then
     -- razmak čuva samo ODBLOKIRANJE: zaštita se nikad ne odgađa
     if not p_blokiraj and v_stari.updated_at > now() - interval '2 seconds' then
-      raise exception 'blokiranje_limit: pričekaj trenutak' using errcode = '53400';
+      raise exception 'odnos_prebrzo: pričekaj trenutak' using errcode = '53400';
     end if;
     update public.community_blocks set aktivan = p_blokiraj, updated_at = now()
      where blocker_id = v_uid and blocked_id = i.user_id;
   end if;
   if p_blokiraj then
     update public.community_follows_people set aktivan = false, updated_at = now()
-     where aktivan and ((follower_id = v_uid and followed_id = i.user_id) or (follower_id = i.user_id and followed_id = v_uid));
+     where aktivan and follower_id = v_uid and followed_id = i.user_id;   -- njegovo praćenje ostaje: nestanak bi mu odao blokadu
   end if;
   return jsonb_build_object('nadimak', i.handle, 'blokiran', p_blokiraj);
 end $$;
@@ -217,7 +214,7 @@ begin
 end $$;
 
 -- ── MOJ ODNOS PREMA PROFILU (gumbi na `#/u/<nadimak>`) ───────────────────────────────────
--- `moze_pratiti` je false i kad je profil privatan i kad je ta osoba blokirala mene: razlika se ne otkriva.
+-- Ovisi samo o vidljivosti profila i o MOJOJ blokadi; da je ta osoba blokirala mene, odavde se ne vidi.
 create or replace function public.profil_odnos(p_handle text)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
 as $$
@@ -232,8 +229,7 @@ begin
     'pratim', exists (select 1 from public.community_follows_people f
                        where f.follower_id = v_uid and f.followed_id = i.user_id and f.aktivan),
     'blokiran', public._mreza_skriven(v_uid, i.user_id),
-    'moze_pratiti', not v_moj and i.visibility <> 'private'
-                    and not public._mreza_skriven(v_uid, i.user_id) and not public._mreza_skriven(i.user_id, v_uid));
+    'moze_pratiti', not v_moj and i.visibility <> 'private' and not public._mreza_skriven(v_uid, i.user_id));
 end $$;
 
 -- ── BLOKIRANI NE PIŠE POD TUĐIM ──────────────────────────────────────────────────────────

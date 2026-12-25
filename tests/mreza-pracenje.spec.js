@@ -17,12 +17,13 @@ const odjavi = (page) => page.evaluate(() => SokratAuth.getClient().auth.signOut
 
 const objava = (sid) => ({ id: ID, predmet: sid, naslov: 'Anina skripta', autor: 'ana', verzija: 1, moja: false, brojke: {},
   objavljeno: '2026-12-01T10:00:00Z', izmijenjeno: '2026-12-01T10:00:00Z', korisno: 0 });
-/** Baza koja pamti blokadu: profil blokiranog više ne nosi objave (kao `profil_javni`). */
+/** Baza koja pamti blokadu; oblik blokiranog profila je onaj iz `profil_javni` (m3-korisnost.sql). */
 function svijet(dodatno) {
   const b = { blokiran: false, pratim: false };
   const rpc = Object.assign({
-    profil_javni: (a, st) => ({ tijelo: { nadimak: a.p_handle, privatan: false, moj: false, vidljivost: 'public', ime: 'Ana', opis: 'Opis profila',
-      ukupno: b.blokiran ? 0 : 1, korisno: 0, objave: b.blokiran ? [] : [objava(st.sid)] } }),
+    profil_javni: (a, st) => ({ tijelo: b.blokiran
+      ? { nadimak: a.p_handle, privatan: false, moj: false, blokiran: true, ukupno: 0, korisno: 0, od: 0, objave: [] }
+      : { nadimak: a.p_handle, privatan: false, moj: false, vidljivost: null, ime: 'Ana', opis: 'Opis profila', ukupno: 1, korisno: 0, objave: [objava(st.sid)] } }),
     profil_odnos: (a) => ({ tijelo: { nadimak: a.p_handle, moj: false, pratim: b.pratim, blokiran: b.blokiran, moze_pratiti: !b.blokiran } }),
     blokiraj: (a) => { b.blokiran = a.p_blokiraj; if (a.p_blokiraj) b.pratim = false; return { tijelo: { nadimak: a.p_handle, blokiran: a.p_blokiraj } }; }
   }, dodatno);
@@ -36,6 +37,8 @@ test('gost: „Prati predmet" i „Prati" otvaraju prijavu; bez blokiranja, bez 
   await expect(page.locator('#authModal')).toHaveAttribute('aria-hidden', 'false');
   expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('sokrat-povratak')).h)).toBe('#/zajednica/' + st.sid);
   await page.keyboard.press('Escape');
+  // odustao: kasnija Google prijava s druge stranice ne smije skočiti ovamo
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('sokrat-povratak'))).toBeNull();
   await idi(page, '#/u/ana');
   await expect(gumbOsoba(page)).toHaveText('Prati');
   await expect(gumbBlok(page)).toHaveCount(0);
@@ -69,7 +72,7 @@ test('predmet: greška baze ostavlja stanje i kaže zašto; neuspio dohvat nudi 
   let dohvata = 0, poziva = 0;
   const st = await pripremi(page, { rpc: {
     moje_pracenje: (a, s) => (++dohvata === 1 ? { status: 500, tijelo: { message: 'puklo' } } : { tijelo: { predmeti: [s.sid], osobe: [], blokirani: [] } }),
-    prati_predmet: () => (++poziva === 1 ? { status: 500, tijelo: { code: '53400', message: 'pracenje_limit: pričekaj trenutak' } } : { status: 500, tijelo: { message: 'puklo' } })
+    prati_predmet: () => (++poziva === 1 ? { status: 500, tijelo: { code: '53400', message: 'odnos_prebrzo: pričekaj trenutak' } } : { status: 500, tijelo: { message: 'puklo' } })
   } });
   await idi(page, '#/zajednica/' + st.sid);
   await page.locator(Z + ' .mreza-prati__ponovi').click();
@@ -158,7 +161,7 @@ test('blokiranje: potvrda, odustajanje ne šalje; blokiran profil bez objava; od
   await idi(page, '#/u/ana');
   await expect(page.locator(P + ' a.lesson-card')).toHaveCount(1);
   await gumbBlok(page).click();
-  await expect(page.locator('#confirmDialog')).toContainText('Praćenje se prekida u oba smjera');
+  await expect(page.locator('#confirmDialog')).toContainText('Prestaješ pratiti taj profil');
   await page.locator('#confirmDialog').getByRole('button', { name: /Odustani/ }).click();
   expect(args(st, 'blokiraj')).toEqual([]);
   await gumbBlok(page).click();
@@ -172,6 +175,31 @@ test('blokiranje: potvrda, odustajanje ne šalje; blokiran profil bez objava; od
   await expect(page.locator(P + ' a.lesson-card')).toHaveCount(1);
   await expect(gumbOsoba(page)).toHaveText('Prati');
   expect(args(st, 'blokiraj')[1]).toEqual({ p_handle: 'ana', p_blokiraj: false });
+  expect(st.errors).toEqual([]);
+});
+
+test('blokiran profil: dok odnos ne stigne i kad dohvat padne, nema ni praznog zbroja ni „nema objava"', async ({ page }) => {
+  const { rpc, b } = svijet({ profil_odnos: () => ({ status: 500, tijelo: { message: 'puklo' } }) });
+  b.blokiran = true;
+  const st = await pripremi(page, { rpc });
+  await idi(page, '#/u/ana');
+  await expect(page.locator(P + ' .mreza-prati__ponovi')).toBeVisible();
+  await expect(page.locator(P + ' .mreza-profil-zbroj')).toHaveCount(0);
+  await expect(page.locator(P)).not.toContainText('Još nema javnih objava');
+  expect(st.errors).toEqual([]);
+});
+
+test('praćen profil koji je postao privatan i dalje se može prestati pratiti', async ({ page }) => {
+  const st = await pripremi(page, { rpc: {
+    profil_javni: (a) => ({ tijelo: { nadimak: a.p_handle, privatan: true, moj: false } }),
+    profil_odnos: (a) => ({ tijelo: { nadimak: a.p_handle, moj: false, pratim: true, blokiran: false, moze_pratiti: false } }),
+    prati_osobu: (a) => ({ tijelo: { nadimak: a.p_handle, pratim: a.p_prati } })
+  } });
+  await idi(page, '#/u/ana');
+  await expect(gumbOsoba(page)).toHaveText('Pratiš');
+  await gumbOsoba(page).click();
+  await expect(gumbOsoba(page)).toHaveCount(0);
+  expect(args(st, 'prati_osobu')).toEqual([{ p_handle: 'ana', p_prati: false }]);
   expect(st.errors).toEqual([]);
 });
 
@@ -286,7 +314,7 @@ test('vlastiti popis: greška ostavlja red; neuspio dohvat nudi ponovni pokušaj
   let puklo = true;   // profil se zna precrtati dvaput, pa pad traje do klika, ne „prvi poziv"
   const st = await pripremi(page, { rpc: {
     moje_pracenje: (a, s) => (puklo ? { status: 500, tijelo: { message: 'puklo' } } : { tijelo: popis(s.sid) }),
-    blokiraj: () => ({ status: 500, tijelo: { code: '53400', message: 'blokiranje_limit: pričekaj trenutak' } })
+    blokiraj: () => ({ status: 500, tijelo: { code: '53400', message: 'odnos_prebrzo: pričekaj trenutak' } })
   } });
   await page.evaluate(() => navigateTo('profile'));
   const k = page.locator('#profilePracenje');

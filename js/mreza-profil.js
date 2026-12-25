@@ -22,7 +22,7 @@
     var a = document.activeElement;
     var fokus = a && root.contains(a) ? a.getAttribute('data-fokus') : null;
     root.textContent = '';
-    v.bezObjava = false;   // postavlja proširenje 'profil' (blokiran profil)
+    v.bezObjava = !!(p && p.blokiran);   // i proširenje 'profil', odmah po blokiranju, prije novog odgovora
     var main = el('main', 'profile-content w-full max-w-[860px] mx-auto');
     var javan = !!p && !p.privatan;
     var glava = ui.glava(javan ? '@' + p.nadimak : t('mreza.profil.title'), javan && p.ime ? p.ime : null);

@@ -27,13 +27,21 @@
   /** Gost: prijava, a poslije Googleova povratka (koji gubi adresu) `js/auth.js` vraća ovamo. */
   function prijava() {
     try { window.sessionStorage.setItem('sokrat-povratak', JSON.stringify({ h: location.hash, t: Date.now() })); } catch (e) { /* privatni način */ }
-    if (typeof SokratAuth !== 'undefined' && SokratAuth.openModal) SokratAuth.openModal();
+    if (typeof SokratAuth === 'undefined' || !SokratAuth.openModal) return;
+    SokratAuth.openModal();
+    // Zatvoren prozor = odustao ili se prijavio ovdje; u oba slučaja kasnija Google prijava ne smije skočiti ovamo.
+    // Tek POSLIJE openModal: na drugom jeziku on prozor gradi iznova.
+    var prozor = document.getElementById('authModal');
+    if (prozor) prozor.addEventListener('sokrat-modal:close', function () {
+      try { window.sessionStorage.removeItem('sokrat-povratak'); } catch (e) { /* privatni način */ }
+    }, { once: true });
   }
 
   function kljucGreske(e) {
     var poruka = String((e && e.message) || '');
     if (poruka.indexOf('pracenje_nedostupno') === 0) return 'mreza.prati.nedostupno';
-    if (e && e.code === '53400') return poruka.indexOf('pričekaj') !== -1 ? 'mreza.prati.cekaj' : 'mreza.prati.limit';
+    if (poruka.indexOf('odnos_prebrzo') === 0) return 'mreza.prati.cekaj';
+    if (e && e.code === '53400') return 'mreza.prati.limit';
     return e && e.code === '42501' ? 'mreza.objavi.errPrijava' : 'materials.errGeneric';
   }
   function napomena(kljuc) {
@@ -208,7 +216,7 @@
       if (o.zauzet) u.setAttribute('aria-disabled', 'true');
       box.appendChild(u);
     } else {
-      if (d.moze_pratiti) {
+      if (d.moze_pratiti || d.pratim) {   // praćen profil koji je postao privatan: prekid mora ostati moguć
         box.appendChild(prati('mreza.prati.osoba', d.pratim, o.zauzet, 'prati:osoba', function () {
           if (o.zauzet) return;
           radnja(v, o, 'prati_osobu', { p_handle: d.nadimak, p_prati: !d.pratim }, function (r) {
