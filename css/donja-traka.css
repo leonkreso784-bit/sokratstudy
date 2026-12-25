@@ -19,6 +19,13 @@
         display: none;
     }
 
+    /* Prijavljenom je „Profil" već dolje, pa gornji avatar otpada (Leon, 25.12.). Gostu gumb prijave
+       ostaje. `display: none` ga miče i čitaču ekrana; „Profil" dolje ga i dalje klikne programski.
+       Klasu `is-signed-in` stavlja `updateNavButton` u `js/auth.js`. */
+    #authNavBtn.is-signed-in {
+        display: none;
+    }
+
     .donja-traka {
         display: block;
         position: fixed;

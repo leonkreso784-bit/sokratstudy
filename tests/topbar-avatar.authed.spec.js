@@ -5,7 +5,7 @@
 // a baza (`profile_identity`) ostaje istina — između njih stoje DVA upisivača preslika
 // (`SokratProfileImages.upload/remove` i samopopravak u `loadIdentity`) i jedna provjera ulaza
 // (`navAvatarUrl` u auth.js: samo `<moj-id>/avatar/<ime>`). Pješčanik (`profile-images.test.js`)
-// mjeri zrcaljenje; ovo mjeri ono što se VIDI: slika u traci, dodir 44×44 na 320 px, povratak
+// mjeri zrcaljenje; ovo mjeri ono što se VIDI: slika u traci (od 768 px; na telefonu je gumb skriven), povratak
 // ikone, samopopravak i to da tuđa putanja ne postane URL. I jedan kvar koji je ③ mogao
 // pogoršati: `USER_UPDATED` iz „Ukloni" (koji stoji U formi) ne smije obrisati otvorenu formu.
 //
@@ -61,7 +61,7 @@ async function uploadAvatar(page) {
 const metaAvatar = (page) => page.evaluate(() => (SokratAuth.getUser().user_metadata || {}).avatar_path || null);
 
 test.describe('F2/1 ③ — profilna u traci', () => {
-  test('① upload → slika u traci (44×44 na 320 px) → ukloni → ikona', async ({ page }) => {
+  test('① upload → slika u traci od 768 px, na 320 px skrivena → ukloni → ikona', async ({ page }) => {
     await naProfilu(page);
     const s = await zateceno(page);
     let nova = null;
@@ -76,23 +76,26 @@ test.describe('F2/1 ③ — profilna u traci', () => {
       await expect(page.locator('#authNavBtn > i')).toBeHidden();
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0), { message: 'slika se nije učitala' }).toBe(true);
 
-      // Traka na najužem telefonu: dodir ostaje 44×44, slika 28 px, ništa se ne prelijeva.
-      // ⚠️ Prijelazi se gase: `.topbar-btn` animira visinu 40 → 44 px kad prozor prijeđe prag od
-      // 560 px, pa je prva vrtnja izmjerila 42,66 px USRED animacije (lažan „gumb nizak").
-      // Mjeri se konačno stanje, ne put do njega.
+      // Najuža širina s gumbom (768 px): slika 28 px, ništa se ne prelijeva.
+      // ⚠️ Prijelazi se gase: `.topbar-btn` animira dimenzije preko pragova, pa bi mjera uhvatila sredinu.
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
-      await page.setViewportSize({ width: 320, height: 700 });
+      await page.setViewportSize({ width: 768, height: 700 });
       await page.waitForTimeout(80);
       await expect(img, 'u gumbu smije biti TOČNO jedna slika').toHaveCount(1);
       const b = await page.locator('#authNavBtn').boundingBox();
-      expect(b.width, 'gumb uzak').toBeGreaterThanOrEqual(44);
-      expect(b.height, 'gumb nizak').toBeGreaterThanOrEqual(44);
-      expect(b.x + b.width, 'gumb viri desno').toBeLessThanOrEqual(321);
+      expect(b.x + b.width, 'gumb viri desno').toBeLessThanOrEqual(769);
       const ib = await img.boundingBox();
       expect(Math.round(ib.width)).toBe(28);
       expect(Math.round(ib.height)).toBe(28);
+
+      // ADR-053 (25.12.): na telefonu prijavljeni gornji gumb nema, profil je u donjoj traci.
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.waitForTimeout(80);
+      await expect(page.locator('#authNavBtn')).toBeHidden();
+      await expect(page.locator('#donjaTraka [data-traka="profile"]')).toBeVisible();
       const prelijeva = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       expect(prelijeva, 'traka se prelijeva na 320 px').toBe(false);
+      await page.setViewportSize({ width: 768, height: 700 });
 
       await page.evaluate((p) => SokratProfileImages.remove('avatar', p), nova);
       nova = null;   // remove je obrisao i datoteku

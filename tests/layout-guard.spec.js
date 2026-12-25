@@ -97,18 +97,22 @@ test('traka: odredišta nikad odrezana, nikad preklopljena, i ulaz u katalog uvi
       expect(preklopi, `gumbi u traci se preklapaju @ ${w}px / ${lang}`).toEqual([]);
 
       // 3b) Prijavljen s DUGIM nadimkom (s trećim odredištem to je najgori slučaj trake): ime se reže,
-      //    traka se ne prelijeva. Gumb se otkriva rukom — mjeri se geometrija, ne prijava.
+      //    traka se ne prelijeva. Gumb se otkriva rukom — mjeri se geometrija, ne prijava. ADR-053: ispod
+      //    768 px CSS prijavljenom taj gumb skriva (klasa `is-signed-in`).
       const dugo = await page.evaluate(() => {
         const g = document.getElementById('authNavBtn');
         const n = document.getElementById('authNavLabel');
-        const bilo = [g.hidden, n.textContent];
+        const bilo = [g.hidden, n.textContent, g.classList.contains('is-signed-in')];
         g.hidden = false;
+        g.classList.add('is-signed-in');
         n.textContent = 'maximilijan_horvat_20';
-        const sirina = document.documentElement.scrollWidth;
+        const izmjereno = { sirina: document.documentElement.scrollWidth, vidljiv: g.getClientRects().length > 0 };
         [g.hidden, n.textContent] = bilo;
-        return sirina;
+        g.classList.toggle('is-signed-in', bilo[2]);
+        return izmjereno;
       });
-      expect(dugo, `dug nadimak prelijeva traku @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
+      expect(dugo.sirina, `dug nadimak prelijeva traku @ ${w}px / ${lang}`).toBeLessThanOrEqual(w + 1);
+      expect(dugo.vidljiv, `avatar prijavljenog @ ${w}px / ${lang}`).toBe(!uTraci);
 
       // 4) Ulaz u KATALOG više ne stoji u traci nigdje, pa vrata u herou nisu više
       //    zamjena za širine ispod praga — ona su JEDINI stalni ulaz i moraju stajati

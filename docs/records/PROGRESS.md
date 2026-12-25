@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — WIDGETI 9: prijavljenom na telefonu jedan ulaz u profil
+
+Lokalno na `feat/izgled-widgeti`. CSS po postojećoj klasi `is-signed-in` (bez novog JS-a). Prijavljeno stanje testovi podmeću
+lažnim Supabaseom (`tests/helpers/mreza-lazni.js`). Na učenju prijavljeni na telefonu nema ulaz u profil (ADR-053).
+Izmjereno: `donja-traka` + `materials-entry` + `layout-guard` 41 prošlo (27 preskočeno po projektu), `topbar-avatar.authed` na
+STAGINGU 5/5 (s prijavom).
+
 ## 2026-12-24 — WIDGETI 8: tri pada iz CI-ja (PR #81)
 
 Lokalno na `feat/izgled-widgeti`. (1) `.mm-row--izvor { flex-wrap: wrap }` na pločici-stupcu gurao je oznaku izvora u drugi

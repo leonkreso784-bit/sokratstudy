@@ -1,5 +1,6 @@
 // WIDGETI 3 (ADR-053): donja traka s četiri odredišta na telefonu.
 const { test, expect } = require('@playwright/test');
+const { pripremi } = require('./helpers/mreza-lazni');
 
 test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== 'iPhone-SE-375', 'spec sam postavlja širine — vrti se jednom');
@@ -42,9 +43,22 @@ test('gost: „Profil" otvara prijavu kao gumb u traci', async ({ page }) => {
   await spreman(page);
   try { await page.locator('#authNavBtn').waitFor({ state: 'visible', timeout: 15000 }); }
   catch (e) { test.skip(true, 'supabase-js CDN nedostupan — prijava se gasi po dizajnu'); }
+  await expect(page.locator('#authNavBtn')).toBeVisible();   // gostu gornji gumb prijave ostaje i na telefonu
   await traka(page).locator('[data-traka="profile"]').click();
   await expect(page.locator('#authModal')).toBeVisible();
   await expect(traka(page)).toBeHidden();   // modal otvoren → traka se miče
+});
+
+test('prijavljen: gornji avatar je skriven na telefonu, „Profil" dolje vodi na profil; od 768 px je gore', async ({ page }) => {
+  await pripremi(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#authNavBtn')).toHaveClass(/is-signed-in/);
+  await expect(page.locator('#authNavBtn')).toBeHidden();
+  await traka(page).locator('[data-traka="profile"]').click();
+  await expect(page.locator('#profile-page')).toHaveClass(/active/);
+  expect(await trenutno(page)).toEqual(['profile']);
+  await page.setViewportSize({ width: 768, height: 900 });
+  await expect(page.locator('#authNavBtn')).toBeVisible();
 });
 
 test('skrivena na učenju, u školi, dok se tipka i na širokom ekranu', async ({ page }) => {

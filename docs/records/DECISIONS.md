@@ -17,7 +17,11 @@ modal i dok se tipka; editor i pravne stranice je nemaju.
 **Posljedice.**
 - ➖ Na telefonu popis zajednica `#/zajednica` više nije u traci: do zajednice predmeta vodi stranica predmeta i stavke na Početnoj.
 - ➖ Na stranici učenja telefon nema izravan put na policu (ima ga preko mrvice na predmet).
-- ➖ Prijavljenom na telefonu profil ima dva ulaza (avatar gore i „Profil" dolje).
+- ➖ Na stranici učenja (i dok je donja traka inače skrivena: igra, tipkanje, nizak telefon s bannerom privole) prijavljeni na
+  telefonu nema ulaz u profil.
+
+**Dopuna 25.12.2026 (Leon).** Prijavljenom se na telefonu gornji avatar (`#authNavBtn`) skriva: „Profil" je već u donjoj traci.
+Gostu gumb prijave gore ostaje. Element ostaje u DOM-u, CSS ga skriva po klasi `is-signed-in`; od 768 px ništa se ne mijenja.
 
 ## ADR-052 — MREŽA: zajednice predmeta u kojima se objavljuje gradivo; gradi ga korisnikov AI
 

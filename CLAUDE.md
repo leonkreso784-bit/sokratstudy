@@ -194,7 +194,7 @@ Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-0
   Dvije tamne palete zaredom pale su na živom ekranu. Smjer izgleda je **APPLE** (Leon: *„apple
   smjer, naravno"*): grotesk svugdje (**serif nadglašen**), praznina, tipografija nosi, monokrom
   + jedan akcent. Spec §7.3–7.8.
-- **Od 768 px gornja traka nosi tri odredišta** (vlastito gradivo, zajednice, profil; ADR-052). **Na telefonu ih zamjenjuje donja traka s četiri** (Početna, Predmeti, Polica, Profil; ADR-053, Leon 24.12.), a gore ostaju marka, jezik i prijava. Po odredištu jedan vidljiv ulaz (iznimka: profil); na učenju je donja traka skrivena (ondje je `.study-mobile-nav`). Brane: `tests/materials-entry.spec.js`, `tests/donja-traka.spec.js`.
+- **Od 768 px gornja traka nosi tri odredišta** (vlastito gradivo, zajednice, profil; ADR-052). **Na telefonu ih zamjenjuje donja s četiri** (Početna, Predmeti, Polica, Profil; ADR-053), a gore ostaju marka, jezik i prijava gosta (prijavljenom je avatar skriven). Po odredištu jedan vidljiv ulaz; na učenju je donja traka skrivena (ondje je `.study-mobile-nav`). Brane: `tests/materials-entry.spec.js`, `tests/donja-traka.spec.js`.
 - **Broj predmeta se NIKAD ne piše rukom.** Jedini ručno pisan je statični fallback u
   `index.html` i njega čuva `npm run verify`; landing je taj razred greške već imao **na
   produkciji** (pisao 17 kad ih je bilo 22).

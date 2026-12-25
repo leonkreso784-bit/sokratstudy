@@ -13615,6 +13615,9 @@ a.pocetna-autor {
   #topbarMaterials, #topbarCommunity {
     display: none;
   }
+  #authNavBtn.is-signed-in {
+    display: none;
+  }
   .donja-traka {
     display: block;
     position: fixed;

@@ -7,6 +7,7 @@
 // Svi testovi teku ODJAVLJENI — to je i najstroži slučaj (odjavljen posjetitelj je onaj
 // koji do UGC-a nikad nije dolazio) i jedini koji ne ovisi o test-računu.
 const { test, expect } = require('@playwright/test');
+const { pripremi } = require('./helpers/mreza-lazni');
 
 test('ulaz u vlastiti materijal vidi se na landingu BEZ prijave', async ({ page }) => {
   const errors = [];
@@ -193,6 +194,21 @@ test('ulaz u materijale: tocno jedan vidljiv po sirini (F2/0; ADR-053)', async (
   await page.waitForSelector('#landing-page.active');
   await page.click('.doors [data-goto-materials]');
   await page.waitForSelector('#materials-page.active');
+});
+
+// Leon 25.12. (ADR-053): prijavljenom na telefonu profil više nije iznimka — gornji avatar se skriva i
+// „Profil" u donjoj traci jedini je ulaz. Prijava je podmetnuta (lažni projekt, ništa ne ide na bazu).
+test('prijavljen: točno jedan vidljiv ulaz u profil po širini (ADR-053)', async ({ page }) => {
+  await pripremi(page);
+  const gumb = page.locator('#authNavBtn');
+  await expect(gumb).toHaveClass(/is-signed-in/);
+  expect(await vidljivih(page, '#authNavBtn, #donjaTraka [data-traka="profile"]')).toBe(1);
+  expect(await vidljivih(page, '#authNavBtn')).toBe(usko(page) ? 0 : 1);
+  // skriven gumb ne smije postojati ni za čitač ekrana
+  await expect(page.getByRole('button', { name: 'Moj profil', exact: true })).toHaveCount(usko(page) ? 0 : 1);
+  if (usko(page)) await page.click('#donjaTraka [data-traka="profile"]');
+  else await gumb.click();
+  await expect(page.locator('#profile-page')).toHaveClass(/active/);
 });
 
 // F2/5c (RASPORED §F2/5): zaglavlje „Mojih materijala" nosilo je VLASTITI okrugli gumb računa, a traka
