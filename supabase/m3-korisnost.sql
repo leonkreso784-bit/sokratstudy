@@ -221,6 +221,7 @@ begin
       from public.community_posts p
       left join public.profile_identity i on i.user_id = p.author_id
      where p.subject_id = p_subject and p.stanje = 'ziva'
+       and not public._mreza_skriven(v_uid, p.author_id)      -- blokirani (M5)
        and (v_uzorak is null
             or p.naslov ilike v_uzorak escape '\'
             or coalesce(p.opis, '') ilike v_uzorak escape '\'

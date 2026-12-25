@@ -14,10 +14,14 @@
 --     gost ionako vidi kad objavu otvori (`objava_citaj`); ništa novo ne postaje javno.
 --   • `za_tebe` NIJE osobno: rang je isti za sve (glasovi odnosno odgovori kroz starost, `_mreza_rang`).
 --     Osobno je samo ono što klijent pošalje u `p_predmeti`. Baza ne zna čije predmete tko uči.
+--   • `pratim` (M5) JEST osobno i traži prijavu: predmeti koje pratim i objave ljudi koje pratim, najnovije prvo. Autor
+--     koji je poslije zapratnje profil učinio privatnim ispada: privatan profil ne skuplja objave na jedno mjesto (M3).
+--     Vlastite stavke ulaze samo kroz praćen predmet.
+--   • Blokirani autori ne izlaze ni u jednom prikazu (`_mreza_skriven`).
 --   • Rang se računa nad najviše 400 najnovijih živih stavki po vrsti: tok je za svježe, a poredak
 --     kroz cijelu povijest bi rastao s tablicom.
 --   • AI-token je odbijen kao i u ostatku mreže (ADR-038).
--- Idempotentno. Preduvjet: m2-objave.sql, m3-korisnost.sql, m4-rasprava.sql.
+-- Idempotentno. Preduvjet: m2-objave.sql, m3-korisnost.sql, m4-rasprava.sql, m5-pracenje.sql.
 -- ════════════════════════════════════════════════════════════════════════════════════════
 
 create index if not exists community_posts_tok_idx   on public.community_posts   (created_at desc) where stanje = 'ziva';
@@ -52,7 +56,8 @@ declare
   r      jsonb;
 begin
   perform public._mreza_ai_zabrana();
-  if v_od > 2000 or v_pr not in ('za_tebe', 'novo', 'pitanja') then raise exception 'neispravno' using errcode = '22023'; end if;
+  if v_od > 2000 or v_pr not in ('za_tebe', 'novo', 'pitanja', 'pratim') then raise exception 'neispravno' using errcode = '22023'; end if;
+  if v_pr = 'pratim' and v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
   if v_pred is not null then
     if coalesce(array_length(v_pred, 1), 0) = 0 then v_pred := null;
     elsif array_length(v_pred, 1) > 60 or array_ndims(v_pred) <> 1 then raise exception 'neispravno' using errcode = '22023';
@@ -63,6 +68,8 @@ begin
     select 'objava'::text as tip, p.id, p.created_at, public._mreza_glasova(p.id) as teret
       from public.community_posts p
      where v_pr <> 'pitanja' and p.stanje = 'ziva' and (v_pred is null or p.subject_id = any (v_pred))
+       and not public._mreza_skriven(v_uid, p.author_id)
+       and (v_pr <> 'pratim' or public._mreza_pratim(v_uid, p.subject_id, p.author_id))
      order by p.created_at desc, p.id limit 400
   ), ras as (
     select 'rasprava'::text as tip, t.id, t.created_at,
@@ -70,6 +77,8 @@ begin
       from public.community_threads t
      where t.stanje = 'ziva' and (v_pr <> 'pitanja' or t.vrsta = 'pitanje')
        and (v_pred is null or t.subject_id = any (v_pred))
+       and not public._mreza_skriven(v_uid, t.author_id)
+       and (v_pr <> 'pratim' or public._mreza_pratim(v_uid, t.subject_id, t.author_id))
      order by t.created_at desc, t.id limit 400
   ), sve as (
     select * from obj union all select * from ras

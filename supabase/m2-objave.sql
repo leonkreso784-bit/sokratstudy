@@ -135,6 +135,30 @@ create table if not exists public.community_bans (
 alter table public.community_bans enable row level security;
 revoke all on public.community_bans from public, anon, authenticated;
 
+-- 4b) blokiranje (M5; upisuje ga `m5-pracenje.sql`, a ČITA svaki popis mreže — zato tablica i provjera stoje ovdje)
+--     Odblokirano ne briše red (`aktivan = false`): red je trag za branu učestalosti, kao kod glasova (M3).
+create table if not exists public.community_blocks (
+    blocker_id uuid not null references auth.users(id) on delete cascade,
+    blocked_id uuid not null references auth.users(id) on delete cascade,
+    aktivan    boolean not null default true,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now(),
+    primary key (blocker_id, blocked_id),
+    constraint community_blocks_sebe_chk check (blocker_id <> blocked_id)
+);
+alter table public.community_blocks enable row level security;
+revoke all on public.community_blocks from public, anon, authenticated;
+create index if not exists community_blocks_blocked_idx on public.community_blocks (blocked_id) where aktivan;
+
+-- Je li autor skriven gledatelju. Gost (`p_uid` NULL) ne skriva nikoga.
+create or replace function public._mreza_skriven(p_uid uuid, p_autor uuid)
+returns boolean language sql stable set search_path = public, pg_temp
+as $$
+  select exists (select 1 from public.community_blocks b
+                  where b.blocker_id = p_uid and b.blocked_id = p_autor and b.aktivan)
+$$;
+revoke execute on function public._mreza_skriven(uuid, uuid) from public, anon, authenticated;
+
 -- 5) slike objave: ključ mape u bucketu `post-images`
 --    stanje: pripremljen (funkcija je kopirala, objava još nije potvrdila) → u_objavi → smece (čeka brisanje)
 --            → obrisan (datoteka više nema; red ostaje do 24 h od nastanka jer ga brana priprema broji)
@@ -173,7 +197,7 @@ drop table if exists public.community_post_images;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'mcp_klijent') then
     revoke all on public.community_subjects, public.community_posts, public.community_reports,
-      public.community_bans, public.community_post_keys from mcp_klijent;
+      public.community_bans, public.community_post_keys, public.community_blocks from mcp_klijent;
   end if;
 end $$;
 
@@ -557,7 +581,8 @@ begin
   end if;
   select jsonb_build_object(
     'predmet', p_subject,
-    'ukupno', (select count(*) from public.community_posts where subject_id = p_subject and stanje = 'ziva'),
+    'ukupno', (select count(*) from public.community_posts where subject_id = p_subject and stanje = 'ziva'
+                  and not public._mreza_skriven(v_uid, author_id)),
     'od', v_od,
     'objave', coalesce((
       select jsonb_agg(public._mreza_objava_van(p, i.handle, v_uid) order by p.created_at desc, p.id)
@@ -565,6 +590,7 @@ begin
         left join public.profile_identity i on i.user_id = p.author_id
        where p.id in (select id from public.community_posts
                        where subject_id = p_subject and stanje = 'ziva'
+                         and not public._mreza_skriven(v_uid, author_id)
                        order by created_at desc, id limit 20 offset v_od)), '[]'::jsonb))
     into r;
   return r;
