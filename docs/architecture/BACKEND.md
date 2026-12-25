@@ -154,14 +154,16 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 - Naslov rasprave mora imati slovo ili brojku (`[[:alnum:]]`), a to **ovisi o ctype baze**: STAGING i produkcija su `en_US.UTF-8` i
   prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi prošao samo ASCII, pa bi naslov od samih naših slova bio odbijen.
 
+## MREŽA M5 — praćenje i blokiranje (`supabase/m5-pracenje.sql`, model u zaglavlju; samo STAGING)
+
+- Tablice `community_follows_subjects` · `community_follows_people` · `community_blocks` (RLS bez politika). `community_blocks` i provjera
+  `_mreza_skriven` stoje u `m2-objave.sql`, jer ih čita svaki popis mreže.
+- RPC (samo prijavljen): `prati_predmet` · `prati_osobu` · `blokiraj` · `moje_pracenje` · `profil_odnos`; `pocetna_popis` dobiva prikaz `pratim`.
+- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → w1 → w2, sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
+
 ## Put do baze
 
 Klijent ide **izravno na Supabase** (anon ili korisnički JWT uz RLS, bez `/api`; ADR-011), a privilegirano rade **samo Supabase Edge
 Functions** (ADR-016); opis arhitekture je u [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 > Prvotni plan (Vercel Functions, `/api`, jednokratna migracija sadržaja), nadiđen: [BACKEND_PRVI_PLAN.md](../archive/BACKEND_PRVI_PLAN.md).
-
-## Shema baze (sažeto; detalji u ARCHITECTURE.md)
-`institutions → faculties → programs → subjects(year,semester) → lessons → categories
-→ content_items(type, payload JSONB)`. `payload` čuva postojeći oblik (flashcard/quiz/
-fill/learn) pa migracija ne mijenja UI.
