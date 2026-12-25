@@ -244,6 +244,26 @@ for (const [name, t] of Object.entries(themes)) {
   }
 }
 
+// ── PLOČICE NAČINA UČENJA (otvoren materijal, `css/mreza-materijal.css`) ─────────────
+// Bijelo ime stoji na gornjoj boji ISPOD odsjaja (20 % bijele), pa se mjeri posvijetljena boja;
+// sitna jedinica („kartice") stoji na donjoj i traži punih 4.5.
+{
+  const bijela = [255, 255, 255];
+  const problems = [];
+  for (const n of ['learn', 'flashcards', 'quiz', 'fill']) {
+    const a = parseHex(base[`--color-nacin-${n}-a`]);
+    const b = parseHex(base[`--color-nacin-${n}-b`]);
+    checks += 2;
+    if (!a || !b) { problems.push(`--color-nacin-${n}-a/-b nedostaje u @theme static`); continue; }
+    const sjaj = a.map((c) => c + (255 - c) * 0.2);
+    if (ratio(sjaj, bijela) < UI_MIN) problems.push(`--color-nacin-${n}-a pod odsjajem daje ${ratio(sjaj, bijela).toFixed(2)} < ${UI_MIN} uz bijelo ime`);
+    if (ratio(b, bijela) < 4.5) problems.push(`--color-nacin-${n}-b daje ${ratio(b, bijela).toFixed(2)} < 4.5 uz bijeli sitan tekst`);
+  }
+  fails += problems.length;
+  console.log(problems.length ? '❌ pločice načina učenja' : '   pločice načina učenja ✅');
+  problems.forEach((p) => console.log(`      ${p}`));
+}
+
 // ── GLIF NA PLOČICI PREDMETA ────────────────────────────────────────────────────
 //
 // Ovo je JEDINA provjera u datoteci koja NIJE po temama, i to je namjerno: pločica

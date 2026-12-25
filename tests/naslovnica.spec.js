@@ -323,7 +323,7 @@ async function objave(page, naslovnica, o = {}) {
 }
 const EKRANI = [
   ['popis predmeta', (sid) => '#/zajednica/' + sid, '#zajednica-page .mreza-stavka'],
-  ['otvorena objava', (sid) => '#/zajednica/' + sid + '/' + ID, '#zajednica-page .profile-content'],
+  ['otvorena objava', (sid) => '#/zajednica/' + sid + '/' + ID, '#zajednica-page .mat-glava'],
   ['Početna', () => '#/pocetna', '#pocetna-page article.pocetna-stavka'],
   ['javni profil', () => '#/u/ana', '#korisnik-page .mreza-plocica']
 ];

@@ -36,6 +36,18 @@
     --color-card-edge: rgba(255, 255, 255, 0.9);
     --color-chip: rgba(12, 13, 18, 0.06);
     --color-seg-on: #ffffff;
+    --color-nacin-learn-a: #2874ee;
+    --color-nacin-learn-b: #0b3fd0;
+    --color-nacin-learn-s: #7fd0ff;
+    --color-nacin-flashcards-a: #8a50f5;
+    --color-nacin-flashcards-b: #4a24cf;
+    --color-nacin-flashcards-s: #e29bff;
+    --color-nacin-quiz-a: #d9510d;
+    --color-nacin-quiz-b: #b32d00;
+    --color-nacin-quiz-s: #ffc05a;
+    --color-nacin-fill-a: #0b8f6a;
+    --color-nacin-fill-b: #00624c;
+    --color-nacin-fill-s: #6ff0c0;
     --color-tile-shine: rgba(255, 255, 255, 0.4);
     --color-on-tint-dark: #000000;
     --color-on-tint-light: #ffffff;

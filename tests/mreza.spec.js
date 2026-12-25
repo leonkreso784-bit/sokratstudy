@@ -194,10 +194,10 @@ test.describe('objava i učenje iz snimke', () => {
 
   test('naslov, opis i autor su tekst; četiri ulaza; kartice → kviz → dopune → učenje', async ({ page }) => {
     const st = await otvoriObjavu(page);
-    await expect(page.locator('#zajednica-page a.lesson-card')).toHaveCount(4);
+    await expect(page.locator('#zajednica-page a.mat-plocica')).toHaveCount(4);
     await expect(page.locator('#zajednica-page .mreza-opis')).toContainText('Opis <img');
     await expect(page.locator('#zajednica-page header')).toContainText('<img src=x');
-    await expect(page.locator('#zajednica-page img')).toHaveCount(0);
+    await expect(page.locator('#zajednica-page img:not([src^="assets/nacini/"])')).toHaveCount(0);
     await expect(page.locator('#crumbs .crumb-current')).toHaveText('Materijal');
 
     await udi(page, 'flashcards');
@@ -254,7 +254,7 @@ test.describe('objava i učenje iz snimke', () => {
 
   test('prikazuju se samo ulazi za koje snimka ima stavke', async ({ page }) => {
     await otvoriObjavu(page, { dodatno: { payload: { tema: { name: 'T', flashcards: [{ question: 'q', answer: 'a' }] } } } });
-    await expect(page.locator('#zajednica-page a.lesson-card')).toHaveCount(1);
+    await expect(page.locator('#zajednica-page a.mat-plocica')).toHaveCount(1);
     await expect(page.locator('#zajednica-page a[data-mod="flashcards"]')).toBeVisible();
   });
 
@@ -552,7 +552,7 @@ test.describe('šav za proširenja', () => {
     await prijavi(page);
     await idi(page, '#/zajednica/' + st.sid + '/' + ID);
     await expect(page.locator('#zajednica-page .prosirenje-objava')).toHaveCount(1);
-    expect(await redoslijed(page)).toEqual(['mreza-popis', 'mreza-tekst', 'mreza-tekst', 'mreza-korisnost', 'mreza-kom', 'prosirenje-objava', 'mreza-gumbi']);
+    expect(await redoslijed(page)).toEqual(['mreza-popis', 'mreza-tekst', 'mreza-korisnost', 'mreza-kom', 'prosirenje-objava', 'mreza-gumbi']);
     await expect(page.locator('#zajednica-page .prosirenje-objava + .mreza-gumbi .mreza-prijavi')).toHaveCount(1);
     expect(await pozivi(page, 'objava')).toEqual([{ m: 'objava', main: 'MAIN', uDok: true, id: ID, isti: true, tip: 'objava' }]);
 

@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🎨 WIDGETI 11 › otvoren materijal (grana `feat/izgled-widgeti`)** — naslov i autor stoje na slici materijala, a Učenje, Kartice, Kviz i
+  Dopuni su sjajne pločice 2×2 s 3D predmetima i brojem stavki. Stranica pri otvaranju mekano uđe odozdo prema gore.
+
 - **Telefon: jedan ulaz u profil (grana `feat/izgled-widgeti`, ADR-053 dopuna)** — prijavljenom se ispod 768 px gornji
   avatar skriva jer je „Profil" u donjoj traci; gost zadržava gumb prijave, na širokom ekranu nema promjene.
 

@@ -78,7 +78,7 @@ const idi = (page, hash) => page.evaluate((h) => { location.hash = h; }, hash);
 const args = (st, ime) => st.pozivi.filter((p) => p.ime === ime).map((p) => p.args);
 const nisuIzvrsili = async (page) => {
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
-  await expect(page.locator('#zajednica-page img, #zajednica-page script')).toHaveCount(0);
+  await expect(page.locator('#zajednica-page img:not([src^="assets/nacini/"]), #zajednica-page script')).toHaveCount(0);
 };
 /** Telefon 320 px: bez vodoravnog pomaka; svaki gumb/polje mreže visok najmanje 44 px. */
 async function stane(page) {

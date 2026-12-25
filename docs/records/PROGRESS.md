@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — WIDGETI 11: otvoren materijal kao pločice
+
+Leon je izabrao „Boju" među dva HTML uzorka (`design/izgled-html`, `design/izgled/materijal-*.html`). 3D animaciju otvaranja (three.js) je
+odbio kao nepotrebnu, pa je three.js ostao samo alat kojim su snimljene sličice predmeta.
+
+- **Glava** (`glavaMaterijala`, `js/mreza.js`): naslov i autor stoje na naslovnici; bez slike, i kad se slika ne učita, ostaje boja s knjigom.
+  Zatamnjenje je vezano uz tekst, ne uz visinu slike: na 320×568 naslov počinje pri vrhu, pa bi na bijeloj fotografiji bio nečitljiv.
+- **Četiri načina učenja** su pločice 2×2 (4×1 od 720 px) s brojem stavki izbrojenim iz sadržaja; redak „Kartice: 84 · …" je otpao. Neparna zadnja ide preko reda.
+- **Ulazak** odozdo prema gore samo CSS-om i samo pri otvaranju; ponovno crtanje (glas, sesija, jezik) ga ne ponavlja. Uz smanjeno kretanje ga nema.
+- **Brana:** `check:contrast` mjeri boje pločica pod odsjajem; odmah je našla dvije granične (2.96 i 3.00) i obje su potamnjene.
+- **Mjereno:** `tests/mreza-materijal.spec.js` (6 tvrdnji, obrnuta provjera izvedena), mjera telefona 0 nalaza, preflight zelen. Nije gledano na pravom iPhoneu.
+
 ## 2026-12-25 — WIDGETI 10: brane `test:pocetna` i `test:slike-privatnost`
 
 Samo testovi; SQL i Edge funkcije nisu dirani.

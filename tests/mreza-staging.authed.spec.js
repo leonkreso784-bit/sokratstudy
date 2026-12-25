@@ -304,7 +304,8 @@ test.describe.serial('MREŽA M2 na stagingu — objava, gost, verzija, prijava, 
       await k.click();
       await expect(g.page.locator('#zajednicaRoot h1')).toHaveText(autor.naslov);
       await expect(g.page.locator('#zajednicaRoot .mreza-opis')).toHaveText(OPIS);
-      await expect(g.page.locator('#zajednicaRoot .mreza-brojke')).toHaveText('Kartice: 2 · Pitanja: 1');
+      await expect(g.page.locator('#zajednicaRoot [data-mod="flashcards"] b')).toHaveText('2');
+      await expect(g.page.locator('#zajednicaRoot [data-mod="quiz"] b')).toHaveText('1');
       await slikaUcitana(g.page, kljuc1);
       await g.page.goBack();
       await g.page.locator('#zajednicaRoot [data-mod="flashcards"]').click();
