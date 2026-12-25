@@ -13443,6 +13443,16 @@ a.mreza-izvor {
 .mreza-obrazac textarea {
   border-radius: var(--radius-md);
 }
+.mreza-rezultat {
+  font-variant-numeric: tabular-nums;
+}
+.mreza-rezultat-forma {
+  margin: 0;
+}
+.mreza-clanak .mreza-rezultat {
+  margin: 8px 0 0;
+  color: var(--color-ink-0);
+}
 .pitaj-red {
   display: flex;
   justify-content: center;

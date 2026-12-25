@@ -52,3 +52,8 @@
 .mreza-znacka { padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-brand-500); color: var(--color-on-brand); font-size: 0.7rem; font-weight: 700; }
 .mreza-radnje .cta-button { min-height: 44px; font-size: 0.85rem; }
 .mreza-obrazac textarea { border-radius: var(--radius-md); }
+
+/* ── M6 — rezultat igre: obrazac na kraju igre i redak s točnima. */
+.mreza-rezultat { font-variant-numeric: tabular-nums; }
+.mreza-rezultat-forma { margin: 0; }
+.mreza-clanak .mreza-rezultat { margin: 8px 0 0; color: var(--color-ink-0); }

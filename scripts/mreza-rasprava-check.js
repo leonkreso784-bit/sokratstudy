@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 // ===== MREŽA 4/1 — baza rasprave (pitanja · savjeti · rokovi · komentari · prijave teksta), kroz PostgREST + JWT =====
-// Pokreni: `npm run test:mreza-rasprava`   (supabase/m2-objave.sql pa m4-rasprava.sql moraju biti primijenjeni)
+// Pokreni: `npm run test:mreza-rasprava`   (supabase/m2-objave.sql, m4-rasprava.sql pa m6-rezultat.sql moraju biti primijenjeni)
 //
 // Tvrdnje su rečenice iz zaglavlja `supabase/m4-rasprava.sql`. Ovdje se NE potvrđuje SQL nego ugovor:
 // gdje ga SQL ne drži, tvrdnja PADA dok se SQL ne popravi.
@@ -55,7 +55,7 @@ async function zahtjev(put, opt) {
 const javni = [];   // sirovi tekstovi SVIH odgovora mrežnih RPC-ova pozvanih korisničkim tokenom ili anonimno
 const MREZNI = ['rasprava_popis', 'rasprava_citaj', 'komentari_citaj', 'rasprava_objavi', 'komentiraj', 'povuci_raspravu',
   'povuci_komentar', 'prihvati_odgovor', 'prijavi_tekst', 'admin_prijave_teksta', 'admin_rijesi_tekst',
-  'moje_rasprave', 'moji_uklonjeni_komentari'];
+  'moje_rasprave', 'moji_uklonjeni_komentari', 'rezultat_objavi'];
 async function rpc(tok, ime, tijelo) {
   const r = await zahtjev('/rest/v1/rpc/' + ime, { method: 'POST', headers: zaglavlja(tok), body: JSON.stringify(tijelo || {}) });
   if (MREZNI.includes(ime) && tok !== so.SERVICE) javni.push({ ime, tekst: r.tekst });
@@ -987,7 +987,8 @@ async function zatvorenost(admin) {
     _mreza_komentar_van: { c: kRed, p_handle: 'x', p_uid: A.id },
     _mreza_nit: { p_post: null, p_thread: t, p_uid: A.id },
     _mreza_rasprava_van: { r: tRed, p_handle: 'x', p_uid: A.id },
-    _mreza_prijava_danas: { p_uid: A.id }
+    _mreza_prijava_danas: { p_uid: A.id },
+    _mreza_rasprava_granica: { p_uid: A.id, p_nov: true }
   };
   for (const [ime, args] of Object.entries(POMOCNE)) {
     const s = await rpc(so.SERVICE, ime, args);
@@ -1115,6 +1116,73 @@ async function mojiUklonjeni() {
   tvrdi(uspjeh(ra) && JSON.stringify(ra.json) === '[]', 'vlasnik rasprave i objave ne dobiva tuđe uklonjene komentare', opis(ra));
 }
 
+// M6: rezultat igre. Igre se upisuju servisnim ključem (vrijednosti su poznate), objavljuje ih korisnikov token.
+async function rezultatIgre(admin) {
+  nova('18 rezultat_objavi');
+  const A = await novi('ri1'), B = await novi('ri2');
+  const danZg = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zagreb' });
+  const igra = async (k, extra) => (await umetni('game_runs', [Object.assign({ subject_id: PREDMET, dan: danZg(0), user_id: k && k.id,
+    izazov: true, km: 1240, zivoti: 0, broj: 15, tocnih: 12, gotovo: true, kraj: new Date().toISOString() }, extra)]))[0].id;
+  const R = (tok, run, extra) => rpc(tok, 'rezultat_objavi', Object.assign({ p_run: run }, extra));
+  const run = await igra(A);
+
+  tvrdi(bezPrava(await R(so.ANON, run)), 'gost odbijen (42501)');
+  const ai = await R((await so.oauthToken(A.jwt)).token, run);
+  tvrdi(ai.status === 403 && /^(permission denied for function|mreza_zabranjeno)/.test(ai.json.message), 'AI-token odbijen bravom', opis(ai));
+  const N = await novi('ri3', { nadimak: false });
+  odbija(await R(N.jwt, await igra(N)), '42501', 'objava_nadimak', 'bez nadimka');
+  const tuda = await R(B.jwt, run), nema = await R(B.jwt, crypto.randomUUID());
+  tvrdi(greska(tuda, 'P0002', 'rezultat_nema') && tuda.tekst === nema.tekst, 'tuđa i nepostojeća igra: ista greška', opis(tuda) + ' | ' + opis(nema));
+  odbija(await R(B.jwt, await igra(null, { izazov: false })), 'P0002', 'rezultat_nema', 'gostova igra');
+  odbija(await R(B.jwt, await igra(B, { izazov: false })), '22023', 'rezultat_neispravno', 'vježba');
+  odbija(await R(B.jwt, await igra(B, { gotovo: false, kraj: null })), '22023', 'rezultat_neispravno', 'nedovršena');
+  odbija(await R(B.jwt, await igra(B, { dan: danZg(-1), broj: 0, tocnih: 0, km: 0 })), '22023', 'rezultat_neispravno', 'bez ijednog odgovora');
+  odbija(await R(B.jwt, await igra(B, { dan: danZg(-2) })), '22023', 'rezultat_star', 'prekjučerašnja');
+  odbija(await R(A.jwt, run, { p_tekst: 'x'.repeat(501) }), '22023', 'rasprava_tekst', 'komentar 501 znak');
+  odbija(await objaviR(A.jwt, { p_vrsta: 'rezultat', p_naslov: '99999 km · 99/99' }), '22023', 'rasprava_vrsta', 'rezultat se ne može upisati mimo igre');
+
+  const par = await Promise.all([R(A.jwt, run, { p_tekst: 'tko će bolje?' }), R(A.jwt, run, { p_tekst: 'tko će bolje?' })]);
+  tvrdi(par.every(uspjeh) && par[0].json.id === par[1].json.id && par.filter((x) => x.json.nova).length === 1, 'dva istodobna klika = jedna objava', par.map(opis).join(' | '));
+  const id = par[0].json.id;
+  const ponovo = await R(A.jwt, run, { p_tekst: 'drugi tekst' });
+  tvrdi(uspjeh(ponovo) && ponovo.json.id === id && ponovo.json.nova === false && ponovo.json.predmet === PREDMET, 'ponovni klik vraća postojeću', opis(ponovo));
+  const c = await citaj(so.ANON, id);
+  tvrdi(uspjeh(c) && c.json.vrsta === 'rezultat' && c.json.naslov === '1240 km · 12/15' && c.json.tekst === 'tko će bolje?' && c.json.autor === A.nadimak
+    && JSON.stringify(Object.entries(c.json.rezultat).sort()) === JSON.stringify([['dan', danZg(0)], ['km', 1240], ['pitanja', 15], ['tocnih', 12]]),
+    'gost čita brojke iz igre, komentar i nadimak', opis(c));
+  tvrdi(!c.tekst.includes(run), 'id igre ne izlazi');
+
+  const pitanje = await tema(B);
+  const ids = async (extra) => (await popis(so.ANON, extra)).json.rasprave.map((x) => x.id);
+  const samo = await popis(so.ANON, { p_vrsta: 'rezultat' });
+  tvrdi(uspjeh(samo) && samo.json.rasprave.length > 0 && samo.json.rasprave.every((x) => x.vrsta === 'rezultat' && x.rezultat) && samo.json.rasprave.some((x) => x.id === id), 'filtar „rezultat"', opis(samo));
+  const bez = await ids({ p_bez_odgovora: true });
+  tvrdi(bez.includes(pitanje) && !bez.includes(id), '„Bez odgovora": pitanje da, rezultat ne', JSON.stringify(bez));
+  const toci = async (p) => (await rpc(so.ANON, 'pocetna_popis', { p_prikaz: p, p_predmeti: [PREDMET] })).json.stavke.map((x) => x.id);
+  const novo = await toci('novo'), pit = await toci('pitanja');
+  tvrdi(novo.includes(id) && !pit.includes(id) && pit.includes(pitanje), 'Početna: u „Novo" da, u „Pitanja" ne');
+  tvrdi(uspjeh(await komentirajR(B.jwt, 'rasprava', id, 'bravo')), 'drugi komentira rezultat');
+  odbija(await rpc(A.jwt, 'prihvati_odgovor', { p_rasprava: id, p_komentar: (await citaj(A.jwt, id)).json.komentari[0].id }), '22023', 'odgovor_vrsta', 'na rezultatu nema prihvaćenog odgovora');
+
+  tvrdi(uspjeh(await rpc(A.jwt, 'povuci_raspravu', { p_id: id })), 'autor povlači');
+  const red = await jedan('community_threads?id=eq.' + id + '&select=*');
+  tvrdi(red.stanje === 'povucena' && red.rezultat === null && red.naslov === '' && red.tekst === '', 'povlačenje briše i brojke', JSON.stringify(red));
+  const opet = await R(A.jwt, run);
+  tvrdi(uspjeh(opet) && opet.json.nova === true && opet.json.id !== id, 'povučen rezultat smije se objaviti opet', opis(opet));
+  if (admin) {
+    const uk = await rpc(B.jwt, 'prijavi_tekst', { p_vrsta: 'rasprava', p_id: opet.json.id, p_razlog: 'spam' });
+    const rj = await rpc(admin, 'admin_rijesi_tekst', { p_vrsta: 'rasprava', p_id: opet.json.id, p_odluka: 'ukloni', p_razlog: 'probno obrazloženje' });
+    tvrdi(uspjeh(uk) && uspjeh(rj), 'administrator uklanja rezultat', opis(rj));
+    odbija(await R(A.jwt, run), '42501', 'rezultat_uklonjen', 'uklonjen se ne objavljuje opet');
+  } else preskoci('uklanjanje', 'nema admin računa');
+
+  const G = await novi('ri4');
+  for (let i = 0; i < 3; i++) await tema(G);
+  odbija(await R(G.jwt, await igra(G)), '53400', 'rasprava_limit', 'troši istu granicu kao rasprave (nov račun 3)');
+  const izravno = await zahtjev('/rest/v1/community_threads?id=eq.' + opet.json.id, { method: 'PATCH', headers: zaglavlja(A.jwt), body: JSON.stringify({ rezultat: { km: 1 } }) });
+  tvrdi(bezPrava(izravno), 'brojke se ne mogu prepisati izravno', opis(izravno));
+}
+
 function identitet() {
   nova('3 bez user_id i maila');
   const sve = javni.map((j) => j.tekst).join('\n').toLowerCase();
@@ -1136,6 +1204,7 @@ async function pometi() {
   if (stanje.korisnici.length) await d('/rest/v1/community_text_reports?reporter_id=in.(' + stanje.korisnici.join(',') + ')');
   await d('/rest/v1/community_threads?subject_id=' + predmeti);
   await d('/rest/v1/community_posts?subject_id=' + predmeti);
+  await d('/rest/v1/game_runs?subject_id=' + predmeti);   // gostova igra nema korisnika s kojim bi nestala
   await so.pometi().catch(() => {});
   if (stanje.nadimci.length) await d('/rest/v1/reserved_handles?handle=in.(' + stanje.nadimci.join(',') + ')');
   await d('/rest/v1/community_subjects?subject_id=' + predmeti);
@@ -1147,6 +1216,7 @@ async function pometenost() {
   const predmeti = 'in.(' + PREDMET + ',' + PREDMET2 + ')';
   await prazno('nema rasprava testnih predmeta', '/rest/v1/community_threads?subject_id=' + predmeti + '&select=id');
   await prazno('nema objava testnih predmeta', '/rest/v1/community_posts?subject_id=' + predmeti + '&select=id');
+  await prazno('nema igara testnih predmeta', '/rest/v1/game_runs?subject_id=' + predmeti + '&select=id');
   if (stanje.korisnici.length) {
     const k = 'in.(' + stanje.korisnici.join(',') + ')';
     await prazno('nema komentara testnih korisnika', '/rest/v1/community_comments?author_id=' + k + '&select=id');
@@ -1180,7 +1250,8 @@ async function glavno() {
     () => ciljZiv(admin),
     () => aiToken(admin),
     brisanje,
-    mojeRasprave, mojiUklonjeni
+    mojeRasprave, mojiUklonjeni,
+    () => rezultatIgre(admin)
   ];
   for (const g of grupeRedom) {
     try { await g(); } catch (e) { tvrdi(false, 'grupa prekinuta: ' + e.message); }

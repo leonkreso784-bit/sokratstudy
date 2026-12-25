@@ -45,7 +45,7 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | 🟦 spojeno s M4 lokalno + STAGING; otvoreno u §5 |
 | M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | 🟦 spojeno s M3 lokalno + STAGING; otvoreno u §5 |
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | 🟦 na grani, baza na STAGINGU |
-| M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | 🟦 „Pitaj o ovome" na grani |
+| M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | 🟦 „Pitaj o ovome" i rezultat igre na grani; grupa uz ligu otvorena |
 | M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | 🟦 na grani, baza na STAGINGU |
 | M8 | **PILOT I MJERENJE** | — jedna godina jednog fakulteta, 3 tjedna; odluka po brojkama (§6) prije širenja | ⏳ |
 
@@ -96,7 +96,8 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 - **M5:** praćenje predmeta i osobe, blokiranje i prikaz `pratim` na Početnoj. Model i odluke: zaglavlje `supabase/m5-pracenje.sql`.
   Kad mreža naraste: filtar blokade i praćenja se zove po retku, pa ga ondje treba uklopiti u upit (`not exists`).
   Odobrenja praćenja nema: privatan profil se ne može pratiti.
-- **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
+- **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (napravljeno, model: zaglavlje `supabase/m6-rezultat.sql`; bez slike-kartice iz 4/5,
+  jer brojke crta sučelje iz podataka baze); liga dobiva grupu (zatvorena
   zajednica s kodom, mehanika liga); MCP alat „predloži objavu" samo ako M1 pokaže potrebu — AI i dalje ne objavljuje.
 - **M7:** obavijesti u aplikaciji: zvono u gornjoj traci i `#/obavijesti`. Model i odluke: zaglavlje `supabase/m7-obavijesti.sql`.
   Mail-sažetak tek ako mjerenje pokaže potrebu.

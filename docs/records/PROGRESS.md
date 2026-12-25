@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-26 — MREŽA 6/2: rezultat igre kao objava
+
+- **Brojke piše baza.** Klijent šalje samo id igre i komentar, a `rezultat_objavi` km i točne prepisuje iz `game_runs`. Ide samo vlastiti
+  dnevni izazov, od danas ili jučer, i jedna igra daje jednu objavu. Model je u zaglavlju `supabase/m6-rezultat.sql`.
+- **Nadimak se upisuje na kraju igre**, ne na profilu: odlazak na profil zatvorio bi igru, a s njom i priliku za objavu.
+- **„Bez odgovora" preskače rezultate**, inače bi zatrpali pitanja koja stvarno čekaju.
+- **PL/pgSQL:** `if x >= case when … then` se ne prevede, jer `if` stane na `then` iz `case`; izraz mora u zagrade.
+- **Mjereno na STAGINGU:** rasprava 480/480 (grupa 18 je nova), Početna 106/106. U pregledniku `tests/mreza-rezultat.spec.js`
+  (9 testova); deset namjernih kvarova, svaki uhvaćen.
+- **Nije provjereno:** prava odigrana igra do objave na STAGINGU kroz sučelje, stvarni iPhone. Privatnost ima novu točku o rezultatu
+  igre, koja čeka Leonov pregled kao i ostatak tih tekstova.
+
 ## 2026-12-26 — MREŽA 1/7: prvi materijal bez praznog ekrana
 
 - **Poslije spajanja** prozor umjesto koraka pokaže gotovu poruku za AI („Napravi Sokrat materijal od ovih bilješki. …"). Kad se korisnik

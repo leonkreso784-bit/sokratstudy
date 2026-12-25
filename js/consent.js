@@ -183,6 +183,7 @@
      *   igra_dvoboj_otvoren {predmet, uloga: izazivac|protivnik|nesudionik} · igra_dvoboj_prihvacen {predmet} ·
      *   igra_dvoboj_kraj {predmet, ishod: pobjeda|poraz|nerijeseno}.
      *   igra_podijeli {predmet, izazov 1|0} · igra_podijeli_ishod {predmet, nacin: share|odustao|preuzimanje|greska}.
+     *   igra_objavljen_rezultat {predmet} (M6; samo prva objava te igre, NIKAD id objave ni komentar).
      *   Zasto: koliko se igara pokrece/zavrsava, tko ponavlja, tko iz igre ide u gradivo, koliko gostiju klikne prijavu.
      *
      * Spajanje AI-ja (js/connect-ai.js, MREZA 1/2; samo kodovi, nikad tekst/mail/id):
