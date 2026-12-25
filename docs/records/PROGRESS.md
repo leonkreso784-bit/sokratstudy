@@ -13,8 +13,8 @@ Leon je datoteku smatrao prevelikom; tražio je prvo plan, pa rad. Uloga svake d
 - **Dokaz u svakom koraku:** 113 naredbi najviše razine doslovno isto, isti skup globalnih imena u pregledniku (naslovnica i lekcija), preflight i ciljani specovi.
 - **Cijena:** prvi kadar 184,7 → oko 190 KiB (budžet 200), 23 → 30 skripti. Selidba `ucenje.js` u paket `study` vratila bi oko 5 KiB, ali mijenja
   redoslijed učitavanja, pa je ostavljena za zaseban PR.
-- **Usput:** BUG-063 i BUG-064 popravljeni, svaki u svom commitu. `tests/phone.spec.js` pada i na čistoj bazi `f268b047` (WIDGETI 11 je maknuo
-  `a.lesson-card` s otvorenog materijala); s ispravljenim čekanjem nad ovom granom prolazi 13/13.
+- **Usput:** BUG-063 i BUG-064 popravljeni, svaki u svom commitu. `offline-study` P4 bio je lažno zelen (klik nad
+  špilom od 0 kartica) i sada traži naučenu karticu.
 - **Nije vrćeno:** authed skup (STAGING).
 
 ## 2026-12-25 — WIDGETI 12: sjaj na svim ekranima
@@ -30,7 +30,6 @@ Leon: „sad isti glossy stil prenesi i na ostale ekrane" (poslije „Boje" na o
   testovima, ne u aplikaciji, i ispravljen je ovdje. Pouka: poslije promjene markupa pretražiti stari selektor kroz SVE testove i `tests/helpers/`.
 - **Mjereno:** `tests/sjaj.spec.js` (4 tvrdnje) i kontrast, oboje s obrnutom provjerom; mjera telefona 0 nalaza; `check:contrast:live` 0 ispod praga.
   Authed testovi nisu vrtjeni lokalno; nije gledano na pravom iPhoneu.
-
 
 ## 2026-12-25 — BUG-062: kraj JPEG-a
 
