@@ -9,6 +9,8 @@
 // koji nose metapodatke; pikseli ostaju bajt u bajt isti.
 //   JPEG  ispušta APP1 (EXIF, XMP), APP13 (IPTC) i COM. ORIJENTACIJA se čuva: bez nje bi se uspravna
 //         fotografija prikazala polegnuta, pa se umjesto cijelog EXIF-a upisuje najmanji mogući, samo s njom.
+//         Kopija staje na EOI-ju: telefoni iza njega dopisuju drugu sliku ili video (MPF, motion photo) s
+//         vlastitim GPS-om. Zato se prolazi i kroz piksele; JPEG bez EOI-ja je odbijen kao i PNG bez IEND-a.
 //   PNG   ispušta eXIf, tEXt, zTXt, iTXt, tIME.
 //   WebP  ispušta EXIF i XMP i gasi njihove zastavice u VP8X.
 //   GIF   ostaje netaknut (nema EXIF; komentarski i aplikacijski blokovi se ne čiste — svjesno).
@@ -70,29 +72,49 @@ function exifOrijentacije(v: number): Uint8Array {
   ]);
 }
 
+/** Prvi marker iza komprimiranih piksela; `FF 00` (umetnuta nula), RST0–7 i ispuna `FF FF` su dio piksela. */
+function krajSkena(b: Uint8Array, p: number): number {
+  while (true) {
+    p = b.indexOf(0xff, p);
+    if (p < 0 || p + 1 >= b.length) throw new Error('slika_gradja');       // slika nema kraja
+    const x = b[p + 1];
+    if (x !== 0x00 && x !== 0xff && !(x >= 0xd0 && x <= 0xd7)) return p;
+    p++;
+  }
+}
+
 function jpeg(b: Uint8Array): Uint8Array {
   if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) throw new Error('slika_gradja');
   const zadrzi: Uint8Array[] = [];
   let or = 0;
   let p = 2;
+  let piksela = false;
   while (true) {
-    if (p + 4 > b.length || b[p] !== 0xff) throw new Error('slika_gradja');
+    if (p + 2 > b.length || b[p] !== 0xff) throw new Error('slika_gradja');
     let m = b[p + 1];
-    while (m === 0xff) { p++; if (p + 4 > b.length) throw new Error('slika_gradja'); m = b[p + 1]; }   // ispuna
-    if (m === 0xda) break;                                // SOS: odavde su pikseli
-    if (m === 0xd9 || m === 0x00) throw new Error('slika_gradja');
+    while (m === 0xff) { p++; if (p + 2 > b.length) throw new Error('slika_gradja'); m = b[p + 1]; }   // ispuna
+    if (m === 0xd9 && piksela) { zadrzi.push(b.subarray(p, p + 2)); break; }   // EOI: sve iza njega nije ova slika
+    if (m <= 0x01 || (m >= 0xd0 && m <= 0xd9) || p + 4 > b.length) throw new Error('slika_gradja');
     const d = (b[p + 2] << 8) | b[p + 3];
     if (d < 2 || p + 2 + d > b.length) throw new Error('slika_gradja');
     const seg = b.subarray(p, p + 2 + d);
     const exif = m === 0xe1 && ascii(b, p + 4, 6) === 'Exif\0\0';
     if (exif && !or) or = orijentacija(b.subarray(p + 10, p + 2 + d));
+    // APP2 je profil boja (ostaje) ili kazalo slika iza kraja, MPF (te slike ne kopiramo, pa ni kazalo)
+    const kazalo = m === 0xe2 && ascii(b, p + 4, 12) !== 'ICC_PROFILE\0';
     // APP1 = EXIF ili XMP · APP13 = IPTC · COM = slobodan tekst
-    if (m !== 0xe1 && m !== 0xed && m !== 0xfe) zadrzi.push(seg);
+    if (m !== 0xe1 && m !== 0xed && m !== 0xfe && !kazalo) zadrzi.push(seg);
     p += 2 + d;
+    if (m === 0xda) {                                     // SOS; progresivni JPEG ih ima više, s blokovima između
+      const kraj = krajSkena(b, p);
+      zadrzi.push(b.subarray(p, kraj));
+      p = kraj;
+      piksela = true;
+    }
   }
   const glava: Uint8Array[] = [b.subarray(0, 2)];
   if (or > 1) glava.push(exifOrijentacije(or));
-  return spoji([...glava, ...zadrzi, b.subarray(p)]);
+  return spoji([...glava, ...zadrzi]);
 }
 
 const PNG_POTPIS = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
