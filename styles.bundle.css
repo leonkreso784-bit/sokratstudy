@@ -11270,6 +11270,7 @@ a.cai__open, a.cai-entry {
   color: var(--color-warn-ink);
 }
 .katex {
+  position: relative;
   font-size: 1.05em;
 }
 .katex-display {
