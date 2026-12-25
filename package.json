@@ -27,6 +27,7 @@
     "test:mreza-objava": "node scripts/mreza-objava-check.js",
     "test:mreza-m3": "node scripts/mreza-m3-check.js",
     "test:mreza-rasprava": "node scripts/mreza-rasprava-check.js",
+    "test:mreza-m5": "node scripts/mreza-m5-check.js",
     "test:pocetna": "node scripts/pocetna-check.js",
     "test:naslovnica": "node scripts/naslovnica-check.js",
     "test:slike-privatnost": "node scripts/slike-privatnost-check.js",
