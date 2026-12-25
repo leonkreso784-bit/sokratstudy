@@ -1012,11 +1012,11 @@ function lazniKlijent(redovi, greska, maxRedova = 1000) {
     assert.strictEqual(r.review_url, 'http://localhost:5051' + ruta(r.material_id), 'registrirajAlate ne prosljeđuje okolinu alatu');
   });
 
-  await test('②/4.3′ link na materijal = ruta koju APLIKACIJA otvara: pravi parseRoute (js/navigation.js) → study, node:<id>, LESSON_ID iz js/my-materials.js', () => {
+  await test('②/4.3′ link na materijal = ruta koju APLIKACIJA otvara: pravi parseRoute (js/ruter.js) → study, node:<id>, LESSON_ID iz js/my-materials.js', () => {
     const vm = require('vm');
     const ctx = { console, window: {}, document: { addEventListener() {}, querySelectorAll() { return []; } }, history: {}, location: { hash: '' }, localStorage: { getItem() { return null; } } };
     vm.createContext(ctx);
-    vm.runInContext(fs.readFileSync(path.join(KORIJEN, 'js', 'navigation.js'), 'utf8') + ';this.__parseRoute = parseRoute;', ctx);
+    vm.runInContext(fs.readFileSync(path.join(KORIJEN, 'js', 'ruter.js'), 'utf8') + ';this.__parseRoute = parseRoute;', ctx);
     const lekcija = (fs.readFileSync(path.join(KORIJEN, 'js', 'my-materials.js'), 'utf8').match(/const LESSON_ID = '([^']+)'/) || [])[1];
     assert.ok(lekcija, 'LESSON_ID nije nađen u js/my-materials.js');
     assert.strictEqual(A.LEKCIJA_MATERIJALA, lekcija, 'alat i aplikacija se ne slažu oko lekcije materijala');
