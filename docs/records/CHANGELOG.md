@@ -11,6 +11,16 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **`js/navigation.js` razbijen na osam skripti (grana `feat/navigacija-razbijanje`)** — s 2108 na 396 redaka, čistim premještanjem. Uz to
   popravak: dodir donjeg taba u lekciji više ne prebacuje mod više puta (BUG-063), pa GA `ucenje` na telefonu od sada broji jednom.
 
+- **🟣 Novi logo (grana `feat/izgled-widgeti`)** — sjajni ljubičasti medaljon umjesto ravnog indigo znaka: u aplikaciji, na kartici
+  preglednika, na početnom ekranu telefona i na slici koja se vidi uz podijeljenu poveznicu. Tko je aplikaciju već dodao na početni
+  ekran, staru ikonu može vidjeti dok je ne doda ponovno.
+
+- **🚀 2026-12-25 — Videi sakriveni na PRODUKCIJI** (PR #83, `763402fb`; Leonov izričit OK samo za to). Provjereno na živoj stranici,
+  s kontrolom uz upaljen prekidač. Spojeno uz admin-prolaz pravila „1 recenzija", kao i raniji PR-ovi.
+
+- **🎬 Videi privremeno sakriveni (grana `feat/izgled-widgeti`)** — lekcije više nemaju tab „Video", a stara poveznica na video vodi na
+  početak lekcije. Snimljeni videi i player ostaju; vraća ih jedan redak u `js/config.js`.
+
 - **✨ WIDGETI 12 › sjaj na svim ekranima (grana `feat/izgled-widgeti`)** — isti sjajni stil kao na otvorenom materijalu sada imaju
   naslovnica, Početna, predmeti, stranica predmeta, polica, profili, zajednica, svi načini učenja, igra, rokovi i Škola, u obje teme.
   Fakulteti, predmeti i materijali su obojene pločice s bijelim tekstom, „Brzi početak" ima 3D predmete, a ekran uđe odozdo prema gore.

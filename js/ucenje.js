@@ -119,7 +119,7 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
 
     // VIDEO V/3 (ADR-045): tab „Video" postoji samo kad lekcija ima kratke videe — odlučuju PODACI,
     // ne katalog-flag (videi stižu kategoriju po kategoriju, pilot je jedan predmet).
-    const imaVideo = Object.keys(AppState.nav.data || {}).some((k) => {
+    const imaVideo = window.SOKRAT_VIDEO && Object.keys(AppState.nav.data || {}).some((k) => {
         const kat = AppState.nav.data[k];
         return kat && Array.isArray(kat.shorts) && kat.shorts.length > 0;
     });
@@ -175,6 +175,9 @@ function switchSection(section) {
         showSubjectSelector();
         return;
     }
+
+    // Stara poveznica ili zapamćen položaj na `/video` dok je video sakriven → početni ekran lekcije.
+    if (section === 'video' && !window.SOKRAT_VIDEO) section = 'home';
 
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 

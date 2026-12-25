@@ -17,6 +17,15 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-065 — Formula je širila cijelu stranicu na telefonu
+- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **srednji** (HR predmeti s formulama, način Učenje)
+
+**Simptom:** lekcija s formulama dala se pomicati vodoravno, iako formula ima vlastiti okvir s `overflow-x: auto`.
+**Uzrok:** KaTeX-ova skrivena kopija za čitače ekrana (`.katex-mathml`) je apsolutna, a `.katex` nije bio njezin okvir, pa je ispadala van.
+**Popravak:** `position: relative` na `.katex` (`css/math.css`).
+**Zašto ga brana nije vidjela:** `responsive.spec.js` čekao je „neku karticu", a kartice prethodnog predmeta ostaju u DOM-u, pa je mjerio krivi
+predmet; uz to je mjerio usred ulazne animacije, koja višak reže. Sada čeka baš tu lekciju i kraj animacije.
+
 ### BUG-064 — Zakašnjelo učitavanje lekcije pregazilo je ono što je korisnik u međuvremenu odabrao
 - Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **visok** (krivo gradivo; samo na sporoj mreži)
 

@@ -10,7 +10,9 @@ const { test, expect } = require('@playwright/test');
 const PILOT = { id: 'accounting', lesson: 'first-midterm' };
 const BEZ_VIDEA = { id: 'accounting-hr', lesson: 'first-midterm' };
 
-async function otvoriLekciju(page, t) {
+async function otvoriLekciju(page, t, ukljucen = true) {
+  // Video je korisnicima sakriven (`js/config.js`); player se i dalje čuva od kvara, pa ga test pali.
+  if (ukljucen) await page.addInitScript(() => { window.SOKRAT_VIDEO = true; });
   // Natpis o kolačićima na položenom telefonu prekrije kontrole — klik tada čeka, a video za to vrijeme sam odmakne.
   await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); } catch (e) { /* privatni mod */ } });
   await page.route('**/rest/v1/subject_content*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
@@ -53,6 +55,18 @@ test('lekcija s kratkim videom: tab „Video" se vidi i player crta scene', asyn
   await expect(player.locator('[data-sv-opt="1"]')).toHaveClass(/is-ok/);
   await expect(player.locator('[data-sv-opt="0"]')).toHaveClass(/is-bad/);
   await expect(player.locator('.sv-explain')).toBeVisible();
+});
+
+test('video je sakriven: nema taba, a stara poveznica na /video vodi na početak lekcije', async ({ page }) => {
+  await otvoriLekciju(page, PILOT, false);
+  await expect(page.locator('#home')).toHaveClass(/active/);
+  await expect(page.locator('#videoNavBtn')).toBeHidden();
+  await expect(page.locator('#videoMobileBtn')).toBeHidden();
+  await page.evaluate((x) => { location.hash = '#/subject/' + x.id + '/' + x.lesson + '/video'; }, PILOT);
+  await page.reload();
+  await expect(page.locator('#home')).toHaveClass(/active/);
+  await expect(page.locator('#video')).not.toHaveClass(/active/);
+  await expect(page).not.toHaveURL(/\/video$/);
 });
 
 test('lekcija BEZ kratkih videa nema tab „Video"', async ({ page }) => {

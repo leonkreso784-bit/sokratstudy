@@ -295,7 +295,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 - **024** osobni graditelj = zaseban otok (`nodes`, owner-RLS, upis samo RPC-om); dva publish-puta svjesno koegzistiraju.
 - **022** identitet predmeta preko programa (placement ≠ sadržaj) · 023 otkazan 04.09., njegova t.5 ostaje.
 - **018** korisnik uploada PODATKE, nikad KOD (i UGC) · **017** jedan auto-bumpani token (`npm run bump`) · **016** `service_role` samo u Edge Functions · **011** read-path = anon + RLS, bez `/api`, uz file-fallback.
-- Ostali (001–015, 019–021) su povijesno obrazloženje, u `DECISIONS.md`. Logo danas: `assets/logo.svg` (indigo, potrace), favikoni iz SVG-a — mijenja ga faza ZNAK.
+- Ostali (001–015, 019–021) su povijesno obrazloženje, u `DECISIONS.md`. Logo: `assets/logo.svg`; ikone iz njega crta `npm run build:ikone`.
 
 ## Dokumentacija — **ulaz je SAMO `docs/README.md`**
 Od 2026-08-07 je `docs/` složen **po ulozi dokumenta**, ne po temi. Ne traži fajlove napamet — otvori indeks.

@@ -17,6 +17,18 @@ Leon je datoteku smatrao prevelikom; tražio je prvo plan, pa rad. Uloga svake d
   špilom od 0 kartica) i sada traži naučenu karticu.
 - **Nije vrćeno:** authed skup (STAGING).
 
+## 2026-12-25 — Novi logo
+
+Leon je donio znak („koji ćemo koristiti od sada"): `assets/logo.svg` je njegov SVG, bez izmjene. Ikone su dotad rađene ručno; sada ih iz
+znaka crta `npm run build:ikone` (favikoni prozirni i obrezani do ruba, ikone početnog ekrana na tamnoj podlozi zbog `maskable`), a karticu
+`build:og`. Predlošci maila nemaju znak, nose samo staru indigo boju gumba, i nisu dirani.
+
+## 2026-12-25 — Videi sakriveni
+
+Leon: „maknuo bih videe za sada, jer još nismo gotovi s njima". `window.SOKRAT_VIDEO` (`js/config.js`) gasi tab, ulaz preko adrese i
+skidanje playera za offline. Podaci (`shorts`), glas i player nisu dirani; `tests/video.spec.js` ih i dalje mjeri uz upaljen prekidač.
+YouTube blok koji korisnik sam stavi u svoj materijal nije dio ovoga i radi kao prije.
+
 ## 2026-12-25 — WIDGETI 12: sjaj na svim ekranima
 
 Leon: „sad isti glossy stil prenesi i na ostale ekrane" (poslije „Boje" na otvorenom materijalu).
