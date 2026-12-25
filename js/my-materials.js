@@ -304,6 +304,7 @@
   let _loaded = false;       // je li stablo ikad uspješno učitano (→ nema više „skeleton" bljeska)
   let _edit = null;          // {mode:'create',parentId,kind} | {mode:'rename',id,name}
   let _lastDeleted = null;   // id zadnje obrisanog → ponudi „Vrati"
+  let _pokazi = null;        // čvor čije mape treba otvoriti pri sljedećem crtanju (MREŽA 1/7)
   let _greska = null;        // zadnje učitavanje palo → prekidač jezika crta grešku, ne prazno stanje
 
   /**
@@ -335,6 +336,8 @@
 
   function shellHtml(inner) {
     return '' +
+      // MREŽA 1/7: „Tvoj AI je dodao …", iznad svega — puni `js/ai-dolazak.js`.
+      '<div class="mm-stigao" data-mm-stigao role="status" hidden></div>' +
       // F2/5b-3: JEDAN „+ Novo" (dotad dva gumba) → izbornik istog oblika kao „⋯" retka; materijal
       // je prvi jer se češće radi nego polica. Stavke nose stare `data-mm-new` atribute.
       '<div class="mm-bar" data-menu-scope>' +
@@ -583,6 +586,7 @@
     if (window.SokratConnectAi) window.SokratConnectAi.ugradi(el.querySelector('[data-cai-mount]'), { bezKonektora: 'sakrij', odakle: 'polica' });
     if (window.SokratObjave) window.SokratObjave.ukrasi(el);   // MREŽA 2/4: „Objavi u zajednicu" u „⋯"
     if (window.SokratMrezaIzvor) window.SokratMrezaIzvor.ukrasi(el);   // MREŽA M3: „Iz zajednice" na kopiji
+    if (window.SokratAiDolazak) window.SokratAiDolazak.ukrasi(el, _rows);
     ucrtajSlike(el);
     if (_edit) {
       const input = el.querySelector('[data-mm-input]');
@@ -1071,14 +1075,36 @@
       // M2: profil-statistika i cloud-sync iteriraju `subjectDataMap` → materijali moraju biti
       // ondje i kad ih korisnik nije otvorio, inače im napredak ne bi bio ni prikazan ni sinkroniziran.
       registerAllStudySubjects();
+      if (_pokazi) { otvoriPutDo(_pokazi); _pokazi = null; }
       draw();
       if (window.SokratMrezaIzvor) window.SokratMrezaIzvor.ucitaj(_rows);
       if (window.SokratObjave) window.SokratObjave.osvjezi();
+      if (window.SokratAiDolazak) window.SokratAiDolazak.provjeri();
     } catch (err) {
       _rows = []; _tree = [];
       _greska = err;
       drawError();
     }
+  }
+
+  /** Smije li se polica precrtati sama od sebe: korisnik ne upisuje, ne povlači i nema otvoren izbornik ni prozor. */
+  function miruje() {
+    const el = root();
+    return !!el && _loaded && !_busy && !_edit && !_drag &&
+      !el.querySelector('[data-mm-more][aria-expanded="true"]') && !document.querySelector('.sokrat-modal.is-open:not(#caiModal)');
+  }
+
+  /** Pri sljedećem `refresh` otvori mape iznad čvora (materijal koji tek stiže: put do njega se zna tek tada). */
+  function pokazi(id) { _pokazi = id; }
+  function otvoriPutDo(id) {
+    let r = _rows.find(function (x) { return x.id === id; });
+    if (!r) return;
+    while (r && r.parent_id) {
+      const p = r.parent_id;
+      _expanded[p] = true;
+      r = _rows.find(function (x) { return x.id === p; });
+    }
+    saveExpanded();
   }
 
   function drawError() {
@@ -1331,6 +1357,8 @@
     renderPage: renderPage,   // C0: cijela stranica (bira stablo vs poziv na prijavu)
     mount: mount,
     refresh: refresh,
+    miruje: miruje,           // MREŽA 1/7: smije li `ai-dolazak.js` precrtati policu
+    pokazi: pokazi,
     startCreate: startCreate,
     startRename: startRename,
     removeNode: removeNode,

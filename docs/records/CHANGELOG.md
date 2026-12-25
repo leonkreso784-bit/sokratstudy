@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🤖 Prvi materijal od tvog AI-ja (MREŽA 1/7, grana `feat/mreza-m1-prvi-materijal`)** — kad spojiš AI, Sokrat ti da gotovu poruku koju mu
+  pošalješ uz bilješke. Kad AI završi, materijal se sam pojavi na polici, uz gumb „Uči".
+
 - **📄 Pravni tekstovi za zajednice (grana `feat/izgled-widgeti`, čekaju Leonov pregled)** — Privatnost, Uvjeti i Pravila zajednice sada
   opisuju i rasprave, komentare, praćenje, blokiranje i obavijesti: što spremamo, tko to vidi i što se briše.
 

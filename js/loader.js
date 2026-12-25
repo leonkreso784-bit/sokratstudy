@@ -92,8 +92,8 @@
         // ovu datoteku; ovdje je samo njezino sučelje (skini / obriši / popis).
         // `row-menu.js` = izbornik „⋯" (F2/5c): ide PRIJE police i radionice, koje ga obje crtaju.
         polica: ['js/row-menu.js', 'js/offline-store.js'],
-        // `connect-ai.js` = gumb „Spoji svoj AI" (F6 ②/5.1); crta ga `my-materials.js`, pa ide prije.
-        materials: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-objavi.js', 'js/mreza-izvor.js', 'js/my-materials.js'],
+        // `connect-ai.js` = gumb „Spoji svoj AI" (F6 ②/5.1); crta ga `my-materials.js`, pa ide prije. Isto `ai-dolazak.js` (MREŽA 1/7).
+        materials: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-objavi.js', 'js/mreza-izvor.js', 'js/ai-dolazak.js', 'js/my-materials.js'],
         // Profil otkriva admin-karticu i nosi alate radionice („Moji materijali" su zasebna stranica, paket `materials`).
         profile: ['js/row-menu.js', 'js/offline-store.js', 'js/node-images.js', 'js/connect-ai.js', 'js/mreza-izvor.js', 'js/my-materials.js', 'js/image-crop.js', 'js/profile-images.js',
             'js/mreza-vidljivost.js', 'js/mreza-popis-pracenja.js', 'js/admin-reveal.js', 'js/mail-admin.js', 'js/profile.js'],

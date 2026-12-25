@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-26 — MREŽA 1/7: prvi materijal bez praznog ekrana
+
+- **Poslije spajanja** prozor umjesto koraka pokaže gotovu poruku za AI („Napravi Sokrat materijal od ovih bilješki. …"). Kad se korisnik
+  vrati iz AI-ja, veze se čitaju ponovno, jer zapamćeni popis (60 s) još ne zna za novu.
+- **Polica sama najavi materijal** koji AI preda, i otvori mapu u kojoj je. AI-jev upis prepoznaje po `node_content_versions.client_id`, pa
+  se ručni materijal i kopija iz zajednice ne najavljuju. Baza nije mijenjana. Pita samo dok korisnik čeka, svakih 20 s, najviše 2 h.
+- **Mjereno:** `tests/ai-prvi-materijal.spec.js` (8 tvrdnji); sedam namjernih kvarova, svaki je uhvaćen. Upit je provjeren na STAGINGU, samo čitanjem.
+- **Nije provjereno:** pravi Claude od spajanja do najave (to je 1/5), stvarni iPhone.
+
 ## 2026-12-25 — MREŽA 7: obavijesti
 
 - **Tester je našao** da spremanje od blokirane osobe stvara obavijest; **recenzija** da `set search_path` na pomoćnoj SQL funkciji
