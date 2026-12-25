@@ -17,12 +17,16 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
-### BUG-064 — Dodir taba dok se lekcija još učitava bude poništen
-- Status: 🔴 **otvoren** · Težina: **nizak** (vidi se samo na sporoj mreži)
+### BUG-064 — Zakašnjelo učitavanje lekcije pregazilo je ono što je korisnik u međuvremenu odabrao
+- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **visok** (krivo gradivo; samo na sporoj mreži)
 
-**Simptom:** korisnik otvori lekciju i prije kraja učitavanja dodirne „Kviz"; kviz se pokaže, a zatim ga stranica vrati na početnu.
-**Uzrok:** `initStudyPage` (`js/ucenje.js`) na kraju zove `switchSection(targetSection || 'home')` i ne gleda je li mod u međuvremenu promijenjen.
-**Reprodukcija:** zadrži `js/progress.js` 1,5 s i dodirni tab. Isto je radilo i prije razbijanja `js/navigation.js`.
+**Simptomi, svi izmjereni:** ① tab dodirnut tijekom učitavanja vratio se na početnu · ② otvori lekciju A, pa odmah B: kad A stigne, pod
+adresom B stoje sadržaj i naslov lekcije A · ③ tko ode prije kraja učitavanja, svejedno pošalje GA događaj `ucenje`.
+**Uzrok:** `initStudyPage` (`js/ucenje.js`) poslije čekanja nije provjeravao je li korisnik još ondje ni što je odabrao. Starije od razbijanja
+`js/navigation.js`.
+**Popravak:** provjera `brojNavigacija` odmah nakon čekanja, prije ijednog upisa; dodir tijekom učitavanja mijenja prikaz i adresu, a mod se
+napuni i izbroji jednom, na kraju. Brana: četiri testa u `tests/navigacija.spec.js`, svaki pada kad se makne svoj dio popravka.
+**Lekcija:** ista klasa kao BUG-060. Poslije svakog `await` u navigaciji prvo provjeri je li korisnik još na istom mjestu.
 
 ### BUG-063 — Jedan dodir donjeg taba prebacivao je mod više puta
 - Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **srednji** (krive brojke, suvišan rad)

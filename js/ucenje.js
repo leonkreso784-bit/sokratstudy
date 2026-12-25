@@ -37,6 +37,13 @@ function applyFeatureNav(subjectId) {
     setNavButtonVisible('exercisesNavBtn', 'exercisesMobileBtn', !!features.exercises);
 }
 
+/**
+ * Lekcija koja se upravo učitava (`null` = nijedna). `mod` je tab koji je korisnik dodirnuo dok čeka: `switchSection`
+ * ga pokaže odmah i upiše ovdje, a `initStudyPage` ga na kraju otvori s podacima (BUG-064).
+ * @type {{ mod: string|null }|null}
+ */
+let ucitavanjeLekcije = null;
+
 async function initStudyPage(subjectId, lessonId, targetSection) {
     const pocetak = brojNavigacija;
     const subject = subjectDataMap[subjectId];
@@ -49,6 +56,8 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     // učitavanje (catalog zna koje datoteke) + resolve u podatkovni objekt. Repo je šav
     // prema backendu/CRUD-u. FALLBACK na stari dvokorak ako Repo nije prisutan (skripta padne).
     let fullData = {};
+    const ovoUcitavanje = { mod: null };
+    ucitavanjeLekcije = ovoUcitavanje;
     showStudyLoading(true);
     try {
         // Načini učenja stižu TEK SADA (v. `js/loader.js`): posjetitelj koji nikad ne otvori
@@ -77,8 +86,14 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
         console.error(e);
         if (typeof showToast === 'function') showToast(window.t ? t('toast.loadError') : 'Could not load this subject. Please try again.');
         return;
+    } finally {
+        // Odavde do kraja nema čekanja, pa dodir više ne može uletjeti; `finally` da pad ne ostavi tabove zauvijek na čekanju.
+        if (ucitavanjeLekcije === ovoUcitavanje) ucitavanjeLekcije = null;
     }
-    showStudyLoading(false);
+    if (!ucitavanjeLekcije) showStudyLoading(false);   // novija lekcija se možda još učitava
+    // Korisnik je u međuvremenu otišao ili otvorio drugu lekciju: ne upisuj ništa. Bez ovoga bi zakašnjela lekcija pregazila
+    // sadržaj nove (gradivo jednog predmeta pod adresom drugog) i brojila učenje koje se nije dogodilo (BUG-064).
+    if (pocetak !== brojNavigacija) return;
     // MREŽA M3: „Iz zajednice" u zaglavlju vlastite kopije; za sve ostalo oznaka se miče.
     if (window.SokratMrezaIzvor) window.SokratMrezaIzvor.zaglavlje(subject._node ? subject._nodeId : null);
 
@@ -148,8 +163,8 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     // Data-driven optional tabs (blind map, exercises, …) from catalog `features`.
     applyFeatureNav(subjectId);
 
-    if (pocetak === brojNavigacija) ucitanaLekcija = subjectId + '|' + lessonId;
-    switchSection(targetSection || 'home');
+    ucitanaLekcija = subjectId + '|' + lessonId;
+    switchSection(ovoUcitavanje.mod || targetSection || 'home');
 }
 
 // ========== SECTION SWITCHING ==========
@@ -171,10 +186,15 @@ function switchSection(section) {
     const prethodnaSekcija = AppState.nav.section;
     AppState.nav.section = section;
 
+    // Dok se lekcija učitava, dodir mijenja samo prikaz i adresu: podataka i skripti modova još nema, a `initStudyPage`
+    // na kraju ponovno zove ovu funkciju s istim modom — ondje se mod napuni i JEDNOM izbroji (BUG-064).
+    const cekaLekciju = ucitavanjeLekcije;
+    if (cekaLekciju) cekaLekciju.mod = section;
+
     // AKTIVACIJA: ovo je jedino grlo kroz koje se ulazi u SVAKI nacin ucenja, pa je i jedino
     // mjesto gdje se mjeri razlika izmedu „dosao na stranicu" i „poceo uciti". Tiho bez
     // pristanka na kolacice; sto se salje i zasto stoji u `js/consent.js` (SokratMetrika).
-    if (window.SokratMetrika) {
+    if (window.SokratMetrika && !cekaLekciju) {
         SokratMetrika.dogadaj('ucenje', { nacin: section, predmet: AppState.nav.subject });
     }
 
@@ -188,6 +208,7 @@ function switchSection(section) {
     saveCurrentPosition(AppState.nav.page, { subject: AppState.nav.subject, lesson: AppState.nav.lesson });
     syncSectionRoute(prethodnaSekcija);   // K1: mod je dio adrese → dijeljen link vodi točno u taj mod
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (cekaLekciju) return;
 
     if (section === 'flashcards') {
         initFlashcards();

@@ -13,7 +13,7 @@ Leon je datoteku smatrao prevelikom; tražio je prvo plan, pa rad. Uloga svake d
 - **Dokaz u svakom koraku:** 113 naredbi najviše razine doslovno isto, isti skup globalnih imena u pregledniku (naslovnica i lekcija), preflight i ciljani specovi.
 - **Cijena:** prvi kadar 184,7 → oko 190 KiB (budžet 200), 23 → 30 skripti. Selidba `ucenje.js` u paket `study` vratila bi oko 5 KiB, ali mijenja
   redoslijed učitavanja, pa je ostavljena za zaseban PR.
-- **Usput:** BUG-063 popravljen, BUG-064 zapisan. `tests/phone.spec.js` pada i na čistoj bazi `f268b047` (WIDGETI 11 je maknuo
+- **Usput:** BUG-063 i BUG-064 popravljeni, svaki u svom commitu. `tests/phone.spec.js` pada i na čistoj bazi `f268b047` (WIDGETI 11 je maknuo
   `a.lesson-card` s otvorenog materijala); s ispravljenim čekanjem nad ovom granom prolazi 13/13.
 - **Nije vrćeno:** authed skup (STAGING).
 

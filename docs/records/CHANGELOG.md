@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **Spora mreža ne gazi korisnikov izbor (BUG-064, grana `feat/navigacija-razbijanje`)** — tab dodirnut dok se lekcija učitava ostaje
+  otvoren, a lekcija koja zakasni više ne upisuje svoje gradivo preko one koja je otvorena poslije nje.
+
 - **`js/navigation.js` razbijen na osam skripti (grana `feat/navigacija-razbijanje`)** — s 2108 na 396 redaka, čistim premještanjem. Uz to
   popravak: dodir donjeg taba u lekciji više ne prebacuje mod više puta (BUG-063), pa GA `ucenje` na telefonu od sada broji jednom.
 
