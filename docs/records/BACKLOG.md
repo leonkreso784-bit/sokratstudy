@@ -132,6 +132,13 @@ s poljem `email` ostaje **imenovano otvoren** (izmjereno: prolazi autorizaciju).
 **AI promijeni mail → zatraži reset lozinke → preuzme račun.** Brava bi pritom ostala zelena, jer je taj
 redak otvoren **po planu**.
 
+## Mreža: dva zapisa koja žive dulje nego što moraju (25.12.)
+
+Obje stvari `privacy.html` §8a sada pošteno piše; popravak bi skratio i tekst.
+
+- **Prekinuto praćenje i odblokiranje** ostaju kao red `aktivan = false` do brisanja računa, a brani učestalosti trebaju samo 24 h → čistiti starije.
+- **`community_text_reports`** nema strani ključ na raspravu/komentar, pa prijava preživi brisanje prijavljenog teksta i njegova autora.
+
 ## ✅ **ODGOVORENO 2026-09-22 — prekidač je UKLJUČEN na OBA projekta, put je zatvoren.**
 **➕ 2026-11-17:** Auth v2.198.0 odbija SVAKI OAuth-token na `/user` (403 `no_authorization`) — e-mail i metapodaci
 više nisu ni otvoreni; `mcp:brava` sada tvrdi zatvoreno za sva četiri polja.
