@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🔔 Obavijesti (MREŽA 7, grana `feat/izgled-widgeti`, baza samo na STAGINGU)** — zvono u gornjoj traci javlja da je netko komentirao,
+  odgovorio, prihvatio tvoj odgovor ili spremio tvoj materijal. Dodir vodi ravno na taj komentar.
+
 - **👥 Praćenje i blokiranje (MREŽA 5, grana `feat/izgled-widgeti`, baza samo na STAGINGU)** — pratiš predmet ili osobu, a na Početnoj
   dobivaš karticu „Pratim". Blokirana osoba nestaje iz svih popisa i ne može komentirati tvoj sadržaj. Popis je na tvom profilu.
 

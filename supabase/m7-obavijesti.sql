@@ -24,8 +24,9 @@
 --   • JEDAN DOGAĐAJ = JEDNA OBAVIJEST po osobi: odgovor na moj komentar pod mojom objavom je samo `odgovor`.
 --     O vlastitim radnjama nema obavijesti. Poništeno pa ponovno isto prihvaćanje ne javlja drugi put.
 --   • VIDJENO se bilježi pri otvaranju popisa, do vremena NAJNOVIJE dostavljene (`do`): što stigne dok popis stoji, ostaje novo.
+--     S više od 20 novih, iduće stranice stižu već viđene.
 --   • Za glas „korisno" i novog pratitelja obavijesti nema (praćenje je privatno, M5).
---   • STAROST: prikazuje se 90 dana; stariji redovi brišu se kad primatelj otvori popis.
+--   • STAROST: prikazuje se 90 dana; stariji redovi brišu se kad primatelj otvori popis s nečim novim.
 --
 -- ── SIGURNOST ───────────────────────────────────────────────────────────────────────────
 --   • Tablica: RLS uključen BEZ politika, bez grantova. Identitet samo `auth.uid()`; nijedan odgovor ne nosi `user_id`.
@@ -45,7 +46,7 @@ create table if not exists public.community_notifications (
     comment_id uuid references public.community_comments(id) on delete cascade,
     broj       integer not null default 1,
     vidjeno    boolean not null default false,
-    created_at timestamptz not null default now(),
+    created_at timestamptz not null default clock_timestamp(),   -- ne `now()`: spora transakcija bi stigla sa starim vremenom, već „viđena"
     constraint community_notifications_cilj_chk check ((post_id is null) <> (thread_id is null)),
     -- `spremljeno` nema aktera ni komentara: ime se ne može otkriti ni greškom u RPC-u
     constraint community_notifications_vrsta_chk check (
@@ -57,6 +58,8 @@ revoke all on public.community_notifications from public, anon, authenticated;
 create unique index if not exists community_notifications_komentar_uidx on public.community_notifications (comment_id, vrsta, user_id) where comment_id is not null;
 create unique index if not exists community_notifications_spremljeno_uidx on public.community_notifications (post_id) where vrsta = 'spremljeno';
 create index if not exists community_notifications_popis_idx  on public.community_notifications (user_id, created_at desc);
+create index if not exists community_notifications_novo_idx   on public.community_notifications (user_id, created_at desc) where not vidjeno;
+alter table public.community_notifications alter column created_at set default clock_timestamp();
 -- strani ključevi: bez indeksa bi brisanje računa ili objave čitalo cijelu tablicu
 create index if not exists community_notifications_akter_idx  on public.community_notifications (akter_id)  where akter_id is not null;
 create index if not exists community_notifications_post_idx   on public.community_notifications (post_id)   where post_id is not null;
@@ -118,7 +121,8 @@ as $$ begin
   select p.author_id, 'spremljeno', p.id from public.community_posts p
    where p.id = new.post_id and p.author_id <> new.user_id and not public._mreza_skriven(p.author_id, new.user_id)
   on conflict (post_id) where vrsta = 'spremljeno'
-  do update set broj = n.broj + 1, vidjeno = false, created_at = now();
+  do update set broj = case when n.created_at > now() - interval '90 days' then n.broj + 1 else 1 end,
+                vidjeno = false, created_at = clock_timestamp();
   return new;
 end $$;
 revoke execute on function public._mreza_obavijesti_spremljeno() from public, anon, authenticated;
@@ -126,8 +130,10 @@ create or replace trigger community_saves_obavijest after insert or update of no
     for each row execute function public._mreza_obavijesti_spremljeno();
 
 -- ── ŠTO PRIMATELJ SMIJE VIDJETI (jedini izvor za broj i popis) ───────────────────────────
+-- ⚠️ BEZ `set search_path`, svjesno: s njim je Postgres ne ugradi u upit, pa `limit` i indeks ne vrijede i broj čita
+-- sve obavijesti korisnika (izmjereno: 50 000 redova, 160 ms). Imena su puna, a putanju drži RPC koji je zove.
 create or replace function public._mreza_obavijesti(p_uid uuid)
-returns setof public.community_notifications language sql stable set search_path = public, pg_temp
+returns setof public.community_notifications language sql stable
 as $$
   select n.*
     from public.community_notifications n

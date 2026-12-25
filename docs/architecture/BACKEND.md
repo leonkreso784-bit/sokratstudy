@@ -62,13 +62,10 @@ s **fallbackom na datoteke** (offline-first; datoteke ostaju izvor istine + sigu
 - **Migracija:** `node scripts/migrate-content.js [subjectId] [--dry]` — vm window-shim učita
   `data/<subject>/*.js` (final je već Object.assign-an u istom sandboxu) → upsert preko Supabase REST
   (`Prefer: resolution=merge-duplicates`, `on_conflict=subject_id,var_name`). Treba `SUPABASE_URL` +
-  `SUPABASE_SERVICE_KEY` u `.env` (gitignored). **Migrira SAMO M1/M2/Final — NE vježbe** (BUG-012). Stanje: **51 redova / 17 predmeta**.
+  `SUPABASE_SERVICE_KEY` u `.env` (gitignored). **Migrira SAMO M1/M2/Final — NE vježbe** (BUG-012).
 - **Frontend:** `js/content-loader.js` → `CONTENT_FROM_SUPABASE` flag + `_loadSubjectFromSupabase()`
   (`SokratAuth.getClient().from('subject_content').select(...).eq('subject_id', …)` → `window[var]=payload`).
   **Flag OFF** = 100% staro ponašanje (datoteke). Flag ON + tablica puna = sadržaj iz baze; greška/prazno → datoteke.
-- **AKTIVACIJA (koraci):** (1) pokreni `supabase/schema.sql` u dashboardu; (2) Settings → API → kopiraj
-  **service_role** key u `.env` (`SUPABASE_SERVICE_KEY` + `SUPABASE_URL`); (3) `node scripts/migrate-content.js`;
-  (4) flipni `CONTENT_FROM_SUPABASE = true`, bump cache, test (online iz baze + offline fallback), commit.
 - **Re-sync:** nakon dodavanja/izmjene predmeta → ponovno `node scripts/migrate-content.js <id>` (datoteke su izvor).
 
 **🆕 JSON tier (F2 2A, ✅ LIVE 2026-07-02):** read-path je sada TROSLOJNI — **baza → `data/json/<id>/<var>.json`
@@ -159,7 +156,12 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 - Tablice `community_follows_subjects` · `community_follows_people` · `community_blocks` (RLS bez politika). `community_blocks` i provjera
   `_mreza_skriven` stoje u `m2-objave.sql`, jer ih čita svaki popis mreže.
 - RPC (samo prijavljen): `prati_predmet` · `prati_osobu` · `blokiraj` · `moje_pracenje` · `profil_odnos`; `pocetna_popis` dobiva prikaz `pratim`.
-- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → w1 → w2, sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
+
+## MREŽA M7 — obavijesti (`supabase/m7-obavijesti.sql`, model u zaglavlju; samo STAGING)
+
+- Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
+- RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.
+- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → **m7** → w1 → w2, sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
 
 ## Put do baze
 

@@ -23,6 +23,9 @@ modal i dok se tipka; editor i pravne stranice je nemaju.
 **Dopuna 25.12.2026 (Leon).** Prijavljenom se na telefonu gornji avatar (`#authNavBtn`) skriva: „Profil" je već u donjoj traci.
 Gostu gumb prijave gore ostaje. Element ostaje u DOM-u, CSS ga skriva po klasi `is-signed-in`; od 768 px ništa se ne mijenja.
 
+**Dopuna 25.12.2026 (MREŽA M7).** Prijavljeni u gornjoj traci na svim širinama ima i zvono obavijesti. Nije odredište sadržaja, pa
+donja traka ostaje na četiri, a gornja na tri.
+
 ## ADR-052 — MREŽA: zajednice predmeta u kojima se objavljuje gradivo; gradi ga korisnikov AI
 
 **Datum:** 2026-12-23 · **Odlučio:** Leon · **Vezano:** provodi [ADR-047](#adr-047) i mijenja mu redoslijed; odmrzava

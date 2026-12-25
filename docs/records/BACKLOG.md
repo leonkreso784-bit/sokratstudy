@@ -2767,3 +2767,9 @@ nego neobavezna dopuna — a modal se pri prijavi **zatvara**, pa bi joj vozilo 
 
 ⚠️ **Ovisi o Pro planu.** Poslije seobe na self-host provjeri je li zaštita uopće dostupna; ako
 nije, ostaje HIBP u kodu (~30 redaka, k-anonimnost) i **ista poruka treba i tada.**
+
+## MREŽA M7 — brisanje računa smije jednom ponoviti (`delete-account`)
+
+Izmjereno 25.12. u recenziji na lokalnoj bazi: komentar poslan u istom trenutku kad se briše račun autora objave može
+izazvati `40P01` (deadlock). Najčešće padne komentar, ali Postgres smije prekinuti i brisanje, a slike su tada već obrisane.
+Prozor je vrlo uzak i korisnik može ponoviti brisanje. Popravak: jedno ponavljanje brisanja korisnika u Edge funkciji.

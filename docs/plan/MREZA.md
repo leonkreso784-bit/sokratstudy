@@ -46,7 +46,7 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | 🟦 spojeno s M3 lokalno + STAGING; otvoreno u §5 |
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | 🟦 na grani, baza na STAGINGU |
 | M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | 🟦 „Pitaj o ovome" na grani |
-| M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | ⏳ |
+| M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | 🟦 na grani, baza na STAGINGU |
 | M8 | **PILOT I MJERENJE** | — jedna godina jednog fakulteta, 3 tjedna; odluka po brojkama (§6) prije širenja | ⏳ |
 
 ## 3 · M1 — SPOJI AI (prvo, jer bez materijala nema što objaviti)
@@ -98,7 +98,8 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   Odobrenja praćenja nema: privatan profil se ne može pratiti.
 - **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
   zajednica s kodom, mehanika liga); MCP alat „predloži objavu" samo ako M1 pokaže potrebu — AI i dalje ne objavljuje.
-- **M7:** obavijesti u aplikaciji (tablica + brojač u traci); mail-sažetak tek ako mjerenje pokaže potrebu.
+- **M7:** obavijesti u aplikaciji: zvono u gornjoj traci i `#/obavijesti`. Model i odluke: zaglavlje `supabase/m7-obavijesti.sql`.
+  Mail-sažetak tek ako mjerenje pokaže potrebu.
 - **M8:** jedna godina jednog fakulteta; početni sadržaj objavljuju autori gradiva **pod svojim imenom**.
 
 ## 6 · Mjerenje (prijedlog, Leon potvrđuje prije M8)
@@ -113,6 +114,7 @@ prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igra�
   novog predmeta administratoru?
 - **Pravni tekst — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` i `privacy.html` opisuju M3 (`1aadff75`). Ostaje: najava **prije**
   stupanja na snagu (`terms.html` §12), datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
+- **Pravni tekst — uvjet za PRODUKCIJU M5 i M7:** `privacy.html` još ne spominje što čuvamo o praćenju, blokiranju i obavijestima.
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).

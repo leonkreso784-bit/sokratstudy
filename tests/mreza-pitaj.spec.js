@@ -142,6 +142,8 @@ test('kratak pojam dobiva uvod (baza traži barem 5 znakova); izmjena istog poč
 
 test('netaknut početak druga kartica zamjenjuje; izmijenjen samo tekst ili vrsta ostaju', async ({ page }) => {
   await lekcija(page, 'flashcards');
+  // špil je nasumičan, a pojam kraći od 5 znakova dobiva uvod: ovdje se mjeri zamjena, ne uvod
+  await page.evaluate(() => AppState.cards.deck.forEach((c, i) => { c.question = 'Pojam iz lekcije ' + i; }));
   await gumb(page, 'flashcards').click();
   const prvi = await naslov(page).inputValue();
   const druga = async () => {
