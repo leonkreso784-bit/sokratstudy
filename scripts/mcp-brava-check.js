@@ -83,7 +83,8 @@ const ULOGA = 'mcp_klijent';
 // 41 → 45 (②/1, 29.09.): mrtav redak otvorenih funkcija + tri pomoćnika nacrta u ZABRANJENI_RPC.
 // 116 → 117 (WIDGETI W1): +`pocetna_popis`, s kontrolom.
 // 117 → 118 (WIDGETI W2): +`postavi_naslovnicu`, s kontrolom.
-const OCEKIVANO_PROVJERA = 118;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 118 → 123 (MREŽA M5): +`prati_predmet`, `prati_osobu`, `blokiraj`, `moje_pracenje`, `profil_odnos`, sve s kontrolom.
+const OCEKIVANO_PROVJERA = 123;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -303,6 +304,12 @@ const ZABRANJENI_RPC = {
   pocetna_popis: { p_prikaz: 'brava-proba' },
   // WIDGETI W2 (`w2-naslovnica.sql`): sliku postavlja korisnik, ne AI-token.
   postavi_naslovnicu: { p_node: NULA, p_put: null },
+  // MREŽA M5 (`m5-pracenje.sql`): praćenje i blokiranje — AI-token ne smije ništa.
+  prati_predmet: { p_subject: 'brava-proba', p_prati: true },
+  prati_osobu: { p_handle: 'brava_nema_profila', p_prati: true },
+  blokiraj: { p_handle: 'brava_nema_profila', p_blokiraj: true },
+  moje_pracenje: {},
+  profil_odnos: { p_handle: 'brava_nema_profila' },
 };
 
 /**
@@ -379,7 +386,9 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   // MREŽA 4/1: pomoćnici rasprave i zajednički brojač prijava — revoke od svih
   '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_prijava_danas',
   '_mreza_prva_kartica',   // W1: pregled prve kartice, revoke od svih
-  '_mreza_naslovnica'];   // W2: naslovnica koju objava smije ponijeti, revoke od svih
+  '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
+  '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
+  '_mreza_blokiran_ne_pise'];   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)
 
 /**
  * KONTROLA — što ISTI poziv (isti argumenti) mora dati običnoj sesiji istog korisnika. Regex ide
@@ -451,6 +460,11 @@ const KONTROLA_RPC = {
   admin_rijesi_tekst: /"message":"zabranjeno"/,
   pocetna_popis: /neispravno/,
   postavi_naslovnicu: /node_not_found/,
+  prati_predmet: /objava_predmet/,
+  prati_osobu: /profil_nema/,
+  blokiraj: /profil_nema/,
+  moje_pracenje: OK,
+  profil_odnos: /profil_nema/,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -493,7 +507,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 84;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 89;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)
