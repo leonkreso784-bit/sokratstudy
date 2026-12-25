@@ -21,6 +21,9 @@ http.createServer((req, res) => {
   let urlPath = decodeURIComponent(req.url.split('?')[0]);
   if (urlPath === '/') urlPath = '/index.html';
   const filePath = path.join(ROOT, urlPath);
+  // Sluša na SVIM sučeljima (pregled na telefonu), a u radnom stablu stoje `.env`, `.git`, `tests/.auth` i popis imena:
+  // 26.12.2026. je `/.env` s produkcijskim ključem bio čitljiv cijeloj mreži. Ništa što počinje točkom ne izlazi.
+  if (path.relative(ROOT, filePath).split(path.sep).some((d) => d.startsWith('.'))) { res.writeHead(404); return res.end('not found'); }
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); return res.end('forbidden'); }
   fs.readFile(filePath, (err, data) => {
     if (err) { res.writeHead(404); return res.end('not found'); }
