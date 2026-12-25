@@ -8,6 +8,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **Telefon: jedan ulaz u profil (grana `feat/izgled-widgeti`, ADR-053 dopuna)** — prijavljenom se ispod 768 px gornji
   avatar skriva jer je „Profil" u donjoj traci; gost zadržava gumb prijave, na širokom ekranu nema promjene.
 
+- **Brane na STAGINGU (grana `feat/izgled-widgeti`)** — `test:pocetna` poznaje ključ naslovnice, `test:slike-privatnost` ima
+  izvedenu obrnutu provjeru; nova skripta `scripts/demo-zajednica.js` puni pokazne podatke zajednice (samo STAGING).
+
 - **Popravci po CI-ju (grana `feat/izgled-widgeti`)** — oznaka „Iz zajednice" na polici stoji unutar pločice (dotad je
   prelazila u susjedni stupac), a opasni gumbi profila u tamnoj temi imaju svjetliju tintu (AA).
 

@@ -97,7 +97,7 @@ const R = ime();      // rang `za_tebe`
 const K = ime();      // rubovi kartice
 const C = ime();      // granica 400 najnovijih
 const PREDMETI = [G, D, S, R, K, C];
-const stanje = { korisnici: [], mailovi: [], nadimci: [] };
+const stanje = { korisnici: [], mailovi: [], nadimci: [], kljucevi: [] };
 
 async function prijava(email, password) {
   for (let i = 0; ; i++) {
@@ -178,6 +178,14 @@ async function priprema() {
   w.T3 = await tema(w.R1, G, 'rok', { p_rok: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10) });
   w.T4 = await tema(w.R2, D, 'pitanje', { p_tekst: 'drugi predmet' });
 
+  // O2 nosi naslovnicu: ključ javne kopije je JEDINI UUID koji uz id stavke smije van (grupa 11). Datoteka
+  // se ne prenosi (put slike mjeri `test:naslovnica`), ali ključ je izdan kao i pravi.
+  w.kljuc = crypto.randomUUID();
+  stanje.kljucevi.push(w.kljuc);
+  await umetni('community_post_keys', [{ kljuc: w.kljuc, user_id: w.A2.id, stanje: 'u_objavi' }]);
+  w.naslovnica = w.kljuc + '/0.png';
+  await zakrpaj('community_posts?id=eq.' + w.O2, { slike_kljuc: w.kljuc, naslovnica: w.naslovnica });
+
   // vremena: razmaknuta, da je `novo` jednoznačan
   for (const [t, id, h] of [['community_posts', w.O1, 6], ['community_posts', w.O2, 5], ['community_threads', w.T1, 4],
     ['community_threads', w.T2, 3], ['community_threads', w.T3, 2], ['community_posts', w.O3, 1], ['community_threads', w.T4, 0.5]]) {
@@ -220,6 +228,7 @@ async function oblik() {
 
   const o1 = po(r, w.O1) || {}, t1 = po(r, w.T1) || {}, o2 = po(r, w.O2) || {}, t2 = po(r, w.T2) || {};
   record('objava: komentara = stvaran broj ŽIVIH (2 od 4, povučen i uklonjen se ne broje)', o1.komentara === 2, o1.komentara);
+  record('objava s naslovnicom: putanja javne kopije; bez nje null', o2.naslovnica === w.naslovnica && o1.naslovnica === null, JSON.stringify([o1.naslovnica, o2.naslovnica]));
   record('objava bez komentara: komentara = 0', o2.komentara === 0, o2.komentara);
   record('objava: korisno = stvaran broj aktivnih glasova (1; povučen glas se ne broji)', o1.korisno === 1, o1.korisno);
   record('objava bez glasa: korisno = 0', o2.korisno === 0, o2.korisno);
@@ -452,7 +461,22 @@ async function bezFiltra() {
   record('bez filtra: 20 po stranici, created_at silazno', stavke(r).length === 20 && stavke(r).every((x, i, a) => !i || Date.parse(a[i - 1].objavljeno) >= Date.parse(x.objavljeno)), stavke(r).length);
 }
 
-function identitet() {
+const NASLOVNICA = /^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/[0-9]{1,2}\.(?:png|jpg|webp|gif)$/;
+const stavkeIz = (tekst) => { try { return JSON.parse(tekst).stavke || []; } catch (e) { return []; /* greška, ne popis */ } };
+const naslovnice = (tekst) => stavkeIz(tekst).map((x) => x.naslovnica).filter((n) => typeof n === 'string');
+/** UUID-i koji nisu id stavke; ključ se oprašta samo u `naslovnica`, samo u točnom obliku i samo ako je izdan. */
+function visakUuida(odgovori, izdani) {
+  const idovi = new Set(), svi = new Set();
+  for (const t of odgovori) {
+    const popis_ = stavkeIz(t);
+    for (const x of popis_) idovi.add(x.id);
+    const ostatak = popis_.length ? JSON.stringify(JSON.parse(t), (k, v) => (k === 'naslovnica' && izdani.has((NASLOVNICA.exec(v) || [])[1]) ? null : v)) : t;
+    for (const u of ostatak.toLowerCase().match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g) || []) svi.add(u);
+  }
+  return { idova: idovi.size, visak: [...svi].filter((u) => !idovi.has(u)) };
+}
+
+async function identitet() {
   nova('11 bez tuđeg identiteta');
   const sve = javni.join('\n').toLowerCase();
   record('kontrola: pretraga vidi poznate nadimke i id-eve stavki (' + javni.length + ' odgovora)',
@@ -460,11 +484,21 @@ function identitet() {
   const curi = stanje.korisnici.concat(stanje.mailovi).filter((x) => sve.includes(x.toLowerCase()));
   record('nijedan id ni mail od ' + stanje.korisnici.length + ' testnih računa u ijednom odgovoru', curi.length === 0, curi.join(','));
   record('nijedan odgovor nema ključ user_id/author_id/node_id/payload', !/"(user_id|author_id|reporter_id|owner_id|node_id|payload)"\s*:/.test(sve), (sve.match(/"(user_id|author_id|reporter_id|owner_id|node_id|payload)"/) || [])[0]);
-  // svaki UUID u odgovorima mora biti id neke stavke — bilo koji drugi je curenje (čvor, ključ slika, autor)
-  const idStavki = new Set();
-  for (const t of javni) { try { for (const x of (JSON.parse(t).stavke || [])) idStavki.add(x.id); } catch (e) { /* greška, ne popis */ } }
-  const visak = [...new Set(sve.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g) || [])].filter((u) => !idStavki.has(u));
-  record('svaki UUID u odgovorima je id neke stavke', idStavki.size > 0 && visak.length === 0, visak.slice(0, 5).join(','));
+
+  // Van smiju samo id stavke i ključ javne kopije u `naslovnica`; svaki drugi UUID je curenje (čvor, autor).
+  const putevi = [...new Set(javni.flatMap((t) => naslovnice(t)))];
+  const trazeni = [...new Set(putevi.map((p) => (NASLOVNICA.exec(p) || [])[1]).filter(Boolean))];
+  const izdani = new Set(trazeni.length ? (await redci('/rest/v1/community_post_keys?kljuc=' + inUpit(trazeni) + '&select=kljuc')).map((x) => x.kljuc) : []);
+  const { idova, visak } = visakUuida(javni, izdani);
+  record('svaki UUID u odgovorima je id neke stavke ili izdan ključ u putanji naslovnice (' + putevi.length + ' naslovnica)',
+    idova > 0 && izdani.has(w.kljuc) && visak.length === 0, visak.slice(0, 5).join(','));
+  // obrnuto: ista mjera nad podmetnutim odgovorom mora naći curenje
+  const cvor = crypto.randomUUID(), lazni = (x) => [JSON.stringify({ stavke: [Object.assign({ tip: 'objava', id: w.O2, naslovnica: w.naslovnica }, x)] })];
+  const nade = (x, u) => visakUuida(lazni(x), izdani).visak.includes(u);
+  record('kontrola: ispravna naslovnica prolazi', visakUuida(lazni({}), izdani).visak.length === 0);
+  record('kontrola: privatna putanja (vlasnik/čvor) u naslovnici je curenje', nade({ naslovnica: w.A2.id + '/' + cvor + '/a.png' }, cvor));
+  record('kontrola: neizdan ključ u naslovnici je curenje', nade({ naslovnica: cvor + '/0.png' }, cvor));
+  record('kontrola: izdan ključ izvan naslovnice je curenje', nade({ slike_kljuc: w.kljuc }, w.kljuc));
 }
 
 // ---- čišćenje -------------------------------------------------------------------------------------
@@ -473,6 +507,7 @@ async function pometi() {
   const d = (p) => svc(p, { method: 'DELETE' }).catch(() => {});
   await d('/rest/v1/community_threads?subject_id=' + inUpit(PREDMETI));
   await d('/rest/v1/community_posts?subject_id=' + inUpit(PREDMETI));
+  for (const k of stanje.kljucevi) await d('/rest/v1/community_post_keys?kljuc=eq.' + k);
   await so.pometi().catch(() => {});
   if (stanje.nadimci.length) await d('/rest/v1/reserved_handles?handle=' + inUpit(stanje.nadimci));
   await d('/rest/v1/community_subjects?subject_id=' + inUpit(PREDMETI));
@@ -483,6 +518,7 @@ async function pometenost() {
   const prazno = async (n, put) => { const r = await svc(put); record(n, Array.isArray(r.json) && r.json.length === 0, opis(r)); };
   await prazno('nema testnih objava', '/rest/v1/community_posts?subject_id=' + inUpit(PREDMETI) + '&select=id');
   await prazno('nema testnih rasprava', '/rest/v1/community_threads?subject_id=' + inUpit(PREDMETI) + '&select=id');
+  await prazno('testni ključ naslovnice obrisan', '/rest/v1/community_post_keys?kljuc=' + inUpit(stanje.kljucevi) + '&select=kljuc');
   await prazno('testni predmeti obrisani', '/rest/v1/community_subjects?subject_id=' + inUpit(PREDMETI) + '&select=subject_id');
   if (stanje.korisnici.length) {
     await prazno('nema komentara testnih korisnika', '/rest/v1/community_comments?author_id=' + inUpit(stanje.korisnici) + '&select=id');
@@ -503,7 +539,7 @@ async function glavno() {
   for (const g of [oblik, osobno, prikazi, rang, stranice, granica400, kartice, ovlasti, () => nestajanje(admin), bezFiltra]) {
     try { await g(); } catch (e) { record('grupa prekinuta: ' + e.message, false); }
   }
-  identitet();
+  try { await identitet(); } catch (e) { record('grupa prekinuta: ' + e.message, false); }
 }
 
 let prekinut = false;

@@ -5,11 +5,24 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — WIDGETI 10: brane `test:pocetna` i `test:slike-privatnost`
+
+Samo testovi; SQL i Edge funkcije nisu dirani.
+
+- **`test:pocetna` 106/106 uz pokazne podatke.** UUID koji nije id stavke dopušten je samo u polju `naslovnica`, samo u obliku `<ključ>/<n>.<ext>`
+  i samo ako je ključ izdan (`community_post_keys`). Testni svijet sada ima objavu s naslovnicom, pa tvrdnja ne ovisi o pokaznim podacima.
+  Tri podmetnuta curenja (privatna putanja, neizdan ključ, ključ u drugom polju) mjere se u svakoj vrtnji.
+- **`test:slike-privatnost`: obrnuta provjera izvedena.** Lokalne kopije Edge `objava-slike` (Deno) nad STAGINGOM; deployana funkcija nije dirana.
+  Deployana 79/79 · nepromijenjena kopija 79/79 · bez čišćenja 35 palo · po jedan kvar po vrsti (orijentacija, PNG, WebP, GIF, provjera vrste,
+  brisanje polovične pripreme) 26 palo · čišćenje samo prve slike 25 palo (tvrdnje o slici u gradivu u grupama 1–4 ostaju zelene).
+  Nijedan kvar nije srušio: RIFF veličinu, netaknut privatni izvornik, `naslovnica` = kopija, odbijenu objavu bez kopija.
+- **Otvoreno:** podaci iza kraja JPEG-a (motion photo, MPF) idu u javnu kopiju, i GPS u njima (BUG-062).
+
 ## 2026-12-25 — Pokazni podaci zajednice na STAGINGU
 
 - `scripts/demo-zajednica.js` (samo staging): 6 autora, 6 objava (3 s naslovnicom), 6 rasprava, 14 komentara, 12 glasova. `--ocisti` uklanja sve; prepoznaje po e-pošti `demo-zajednica-*`.
 - Autora je 6 jer nov račun smije 1 objavu u 24 sata. Datumi su razmaknuti servisnim ključem.
-- **Uz pokazne podatke `npm run test:pocetna` daje 99/100:** „svaki UUID u odgovorima je id neke stavke” ne dopušta ključ naslovnice u putanji. Nije curenje; prije te brane pokreni `--ocisti`.
+- Uz njih je `npm run test:pocetna` padao 99/100 (brana nije poznavala ključ naslovnice); ispravljeno isti dan, WIDGETI 10. Čišćenje prije te brane nije potrebno.
 
 ## 2026-12-25 — WIDGETI 9: prijavljenom na telefonu jedan ulaz u profil
 

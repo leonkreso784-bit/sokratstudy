@@ -25,6 +25,8 @@ u javni `post-images`.
 **Uzrok:** `uploadImage` (`js/block-editor-media.js`) slao je izvornu datoteku.
 **Popravak:** `js/slika-priprema.js`, isti modul kao za naslovnicu; kad se slika ne da pripremiti, ništa se ne šalje.
 GIF ide netaknut. **Već prenesene slike nisu očišćene** (posao poslužitelja).
+**Ostatak (izmjeren 25.12.):** `_shared/slika-cisti.ts` kopira JPEG od SOS-a do kraja datoteke, pa sve iza EOI-ja (druga slika ili
+video „motion photo", s vlastitim GPS-om) ide u javnu kopiju. Pogađa slike koje nisu prošle klijentsku pripremu.
 **Lekcija:** kad se popravi jedan put prijenosa, popiši sve ostale pozivatelje `storage.upload`.
 
 ### BUG-060 — Obnova zadnje pozicije je pregazila korisnikov izbor (i sakrila pad authed testa)
