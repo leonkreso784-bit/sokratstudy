@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — Videi sakriveni
+
+Leon: „maknuo bih videe za sada, jer još nismo gotovi s njima". `window.SOKRAT_VIDEO` (`js/config.js`) gasi tab, ulaz preko adrese i
+skidanje playera za offline. Podaci (`shorts`), glas i player nisu dirani; `tests/video.spec.js` ih i dalje mjeri uz upaljen prekidač.
+YouTube blok koji korisnik sam stavi u svoj materijal nije dio ovoga i radi kao prije.
+
 ## 2026-12-25 — WIDGETI 12: sjaj na svim ekranima
 
 Leon: „sad isti glossy stil prenesi i na ostale ekrane" (poslije „Boje" na otvorenom materijalu).

@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🎬 Videi privremeno sakriveni (grana `feat/izgled-widgeti`)** — lekcije više nemaju tab „Video", a stara poveznica na video vodi na
+  početak lekcije. Snimljeni videi i player ostaju; vraća ih jedan redak u `js/config.js`.
+
 - **✨ WIDGETI 12 › sjaj na svim ekranima (grana `feat/izgled-widgeti`)** — isti sjajni stil kao na otvorenom materijalu sada imaju
   naslovnica, Početna, predmeti, stranica predmeta, polica, profili, zajednica, svi načini učenja, igra, rokovi i Škola, u obje teme.
   Fakulteti, predmeti i materijali su obojene pločice s bijelim tekstom, „Brzi početak" ima 3D predmete, a ekran uđe odozdo prema gore.
