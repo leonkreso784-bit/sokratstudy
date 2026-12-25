@@ -84,7 +84,8 @@ const ULOGA = 'mcp_klijent';
 // 116 → 117 (WIDGETI W1): +`pocetna_popis`, s kontrolom.
 // 117 → 118 (WIDGETI W2): +`postavi_naslovnicu`, s kontrolom.
 // 118 → 123 (MREŽA M5): +`prati_predmet`, `prati_osobu`, `blokiraj`, `moje_pracenje`, `profil_odnos`, sve s kontrolom.
-const OCEKIVANO_PROVJERA = 123;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 123 → 126 (MREŽA M7): +`obavijesti_broj`, `obavijesti_popis`, `obavijesti_vidjene`, sve s kontrolom.
+const OCEKIVANO_PROVJERA = 126;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -310,6 +311,10 @@ const ZABRANJENI_RPC = {
   blokiraj: { p_handle: 'brava_nema_profila', p_blokiraj: true },
   moje_pracenje: {},
   profil_odnos: { p_handle: 'brava_nema_profila' },
+  // MREŽA M7 (`m7-obavijesti.sql`): obavijesti su korisnikove — AI-token ih ni ne čita ni ne gasi.
+  obavijesti_broj: {},
+  obavijesti_popis: { p_offset: 0 },
+  obavijesti_vidjene: { p_do: '2000-01-01T00:00:00Z' },
 };
 
 /**
@@ -370,7 +375,8 @@ const OKIDACI = ['handle_new_user', 'node_content_validate', 'nodes_validate', '
   'touch_profile_identity', 'touch_subject_content',
   '_cvor_kvota',    // K/6: kvota živih čvorova (`f6-nacrt.sql`)
   '_liga_poslije_izlaska',
-  '_mreza_ne_kopija'];   // MREŽA M3: okidač na community_posts (kopija se ne objavljuje)   // IGRA 4/1: okidač (`returns trigger`)
+  '_mreza_ne_kopija',    // MREŽA M3: okidač na community_posts (kopija se ne objavljuje)
+  '_mreza_obavijesti_komentar', '_mreza_obavijesti_prihvacen', '_mreza_obavijesti_spremljeno'];   // MREŽA M7: okidači obavijesti
 // IGRA: pomoćnici su `revoke … from public, anon, authenticated` (g3–g4s), pa ih NE doseže ni
 // `mcp_klijent`; granice dokazuje `provjeriPrava` iz inventara, a ne zasebni pozivi (neki primaju
 // složeni tip `game_runs`/`game_duels` koji se kroz PostgREST ne da poslati pošteno).
@@ -388,7 +394,8 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_prva_kartica',   // W1: pregled prve kartice, revoke od svih
   '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
   '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
-  '_mreza_blokiran_ne_pise'];   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)
+  '_mreza_blokiran_ne_pise',   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)
+  '_mreza_obavijesti'];   // M7: jedini izvor za broj i popis; revoke od svih
 
 /**
  * KONTROLA — što ISTI poziv (isti argumenti) mora dati običnoj sesiji istog korisnika. Regex ide
@@ -465,6 +472,9 @@ const KONTROLA_RPC = {
   blokiraj: /profil_nema/,
   moje_pracenje: OK,
   profil_odnos: /profil_nema/,
+  obavijesti_broj: OK,
+  obavijesti_popis: OK,
+  obavijesti_vidjene: OK,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -507,7 +517,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 89;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 92;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)
