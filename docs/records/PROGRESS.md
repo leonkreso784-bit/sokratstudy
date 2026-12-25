@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — Videi sakriveni
+
+Leon: „maknuo bih videe za sada, jer još nismo gotovi s njima", zatim „makni videe odmah i s produkcije". `window.SOKRAT_VIDEO` (`js/config.js`)
+gasi tab, ulaz preko adrese i skidanje playera za offline. Podaci (`shorts`), glas i player nisu dirani; `tests/video.spec.js` ih i dalje mjeri
+uz upaljen prekidač. YouTube blok koji korisnik sam stavi u svoj materijal radi kao prije.
+
 ## 2026-12-23 — MREŽA postaje tekući plan (ADR-052); IGRA pauzirana do pilota
 
 - Leon: *„idemo prema socijalnoj mreži kao reddit, treba nam plan cijeli za sve"*; glavno su **objavljeni materijali** (editor ili MCP), a najbitnije da se korisnik **sam spoji na MCP**.

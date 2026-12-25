@@ -1,5 +1,10 @@
 // ===== SOKRAT STUDY — CONFIG & GLOBAL STATE =====
 
+// ========== VIDEO JE SAKRIVEN (Leon, 25.12.2026: „maknuo bih videe za sada, jer još nismo gotovi s njima") ==========
+// Sadržaj (`shorts`), player i glas ostaju; skriva se samo ulaz. Vraća se tako da ovdje stoji `!== false`.
+// Test ga pali preko `window.SOKRAT_VIDEO = true` prije učitavanja (`tests/video.spec.js`).
+window.SOKRAT_VIDEO = window.SOKRAT_VIDEO === true;
+
 // ========== HELPER FUNCTION TO GET DATA ==========
 // Resolves the data object for a (subject, lesson) using the catalog as the
 // single source of truth (data/catalog.js). Each data-*.js file exposes its
