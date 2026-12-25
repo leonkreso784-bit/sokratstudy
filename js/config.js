@@ -38,7 +38,7 @@ const subjectDataMap = (function buildSubjectDataMap() {
 
 // Defines which categories belong to each lesson
 // Opcionalni filter kategorija po lekciji: lessonCategoryMap[subjectId][lessonId] = [dozvoljeni ključevi] | null(=sve).
-// Koristi ga navigation.js (loadStudyPage). Trenutno prazno — raniji 'entrepreneurship' unos koristio je STARE
+// Koristi ga ucenje.js (initStudyPage). Trenutno prazno — raniji 'entrepreneurship' unos koristio je STARE
 // ID-eve lekcija (second-exam-prep/final-exam-prep) koji više ne postoje (predmet je na first/second-midterm/final).
 // Mehanizam ostaje dostupan za buduće predmete; nedostajeći subjekt → puni sadržaj lekcije (else grana).
 const lessonCategoryMap = {};

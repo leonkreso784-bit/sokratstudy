@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **`js/navigation.js` razbijen na osam skripti (grana `feat/navigacija-razbijanje`)** — s 2108 na 396 redaka, čistim premještanjem. Uz to
+  popravak: dodir donjeg taba u lekciji više ne prebacuje mod više puta (BUG-063), pa GA `ucenje` na telefonu od sada broji jednom.
+
 - **🎨 WIDGETI 11 › otvoren materijal (grana `feat/izgled-widgeti`)** — naslov i autor stoje na slici materijala, a Učenje, Kartice, Kviz i
   Dopuni su sjajne pločice 2×2 s 3D predmetima i brojem stavki. Stranica pri otvaranju mekano uđe odozdo prema gore.
 

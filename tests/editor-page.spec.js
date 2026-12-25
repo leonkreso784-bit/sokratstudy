@@ -1,7 +1,7 @@
 // T6 — STRANICA EDITORA PRED NEPRIJAVLJENIM POSJETITELJEM (spec §9.13).
 //
 // Editor je od T6 dobio VLASTITU ADRESU, a K1 mu je rutu bio namjerno uskratio, i to s
-// obrazloženjem koje i danas stoji u `js/navigation.js`: „deep-link na #/admin pokazao bi
+// obrazloženjem koje i danas stoji u `js/ruter.js`: „deep-link na #/admin pokazao bi
 // prazan admin bilo kome tko zna adresu", jer na hladnom startu sesija još nije razriješena.
 // Ova tvrdnja postoji da to obrazloženje ostane ISTINITO i sad kad je adresa prava.
 //

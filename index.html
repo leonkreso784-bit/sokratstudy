@@ -255,7 +255,7 @@
     </header>
 
     <!-- Drugi red — POLOŽAJ (natrag + mrvica). Mrvicu crta `renderPathbar()` u
-         js/navigation.js iz ISTE funkcije `roditeljOd()` koja pogoni „natrag" (K2a).
+         js/mrvice.js iz ISTE funkcije `roditeljOd()` koja pogoni „natrag" (K2a).
          Namjerno: da mrvica i gumb natrag ne mogu tvrditi različitu hijerarhiju. -->
     <div class="pathbar" id="pathbar">
         <button type="button" class="pathbar-back" id="pathbarBack" aria-label="Go back" data-i18n-aria="topbar.back">
@@ -591,7 +591,7 @@
              Rez ne ide po datoteci nego po ELEMENTU: nijedno svojstvo se ne odlučuje na
              dva mjesta. Kartica ima `::before` s `color-mix` gradijentom, akcent-varijablu
              i varijante po `data-ink` — to u utilityjima postaje nečitljivo, a ništa ne
-             dobiva. Semantička imena OSTAJU: gađa ih delegacija u `navigation.js` i 23
+             dobiva. Semantička imena OSTAJU: gađa ih delegacija u `browse.js` i 23
              tvrdnje u `tests/browse.spec.js`.
              ⚠️ `min-height` je NAMJERNO otišao bez zamjene — v. komentar uz `.browse-page`. -->
         <main class="browse-content mx-auto w-full min-w-0 max-w-[60rem] px-4 pt-5 pb-[calc(1.25rem+var(--safe-bottom))] sm:px-6 sm:pt-6 sm:pb-[calc(2rem+var(--safe-bottom))]">
@@ -603,7 +603,7 @@
             <h1 class="browse-heading mb-1.5 text-xl font-bold leading-[1.25] text-balance" id="browseHeading"></h1>
             <p class="browse-intro mb-6 text-center text-base text-ink-1 empty:hidden" id="browseIntro"></p>
             <div class="browse-grid grid min-w-0 grid-cols-1 gap-3.5 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))] sm:gap-4" id="browseGrid">
-                <!-- Cards rendered from catalog by renderBrowse() in js/navigation.js -->
+                <!-- Cards rendered from catalog by renderBrowse() in js/browse.js -->
             </div>
         </main>
     </section>
@@ -650,7 +650,7 @@
              pisao točno ono što piše zadnja mrvica („Tourism Economics"), a stajao je
              **119 px**. Naslov ostaje kao `visually-hidden` h1: stranica mora imati
              naslov za čitač ekrana, ali ga ne mora imati DVAPUT na ekranu. Id se čuva
-             jer ga pišu `navigation.js` i četiri testa. -->
+             jer ga pišu `browse.js` i četiri testa. -->
         <!-- C4b: skela u utilityjima, KARTICA u `css/lessons.css` (isti rez kao browse:
              nijedno svojstvo se ne odlučuje na dva mjesta).
              ⚠️ Raspored lekcija je do C4b odlučivalo DVOJE ljestava pragova odjednom
@@ -695,7 +695,7 @@
     <section id="study-page" class="study-page bg-surface-0">
         <!-- T2: `header.study-header` je OBRISAN — isti čisti duplikat kao na lekcijama
              („First Midterm" i u zaglavlju i u mrvici), **115 px**. Naslov ostaje
-             `visually-hidden`; id čuva `navigation.js` i `material-authoring.authed`. -->
+             `visually-hidden`; id čuva `ucenje.js` i `material-authoring.authed`. -->
         <h1 id="currentLessonTitle" class="visually-hidden"></h1>
 
         <!-- Navigation Tabs -->
@@ -1367,7 +1367,7 @@
     <!-- ==================== PROFILE PAGE (signed-in account) ==================== -->
     <section id="profile-page" class="profile-page">
         <!-- F2/3a: unutarnji naslov „Moj profil" je OBRISAN, i to ga je izmjerila brana, nije
-             ukus. Isti tekst je već crtala traka razine (`js/navigation.js` → `profile.title`),
+             ukus. Isti tekst je već crtala traka razine (`js/mrvice.js` → `profile.title`),
              pa je stranica na 320×568 nosila TRI zaglavlja jedno na drugom — zid je time pao
              ispod pregiba i tvrdnja ② iz `phone.authed.spec.js` („bar jedna kontrola dohvatljiva
              bez skrola") se srušila. Zid SAM po sebi je zaglavlje: naslovna, portret i ime kažu
@@ -1443,7 +1443,7 @@
     <sokrat-confirm id="confirmDialog"></sokrat-confirm>
 
     <!-- DONJA TRAKA (WIDGETI 3): četiri odredišta na telefonu; izgled i skrivanje u `css/donja-traka.css`,
-         klik i `aria-current` u `js/navigation.js`. Profil radi isto što `#authNavBtn`. -->
+         klik i `aria-current` u `js/mrvice.js`. Profil radi isto što `#authNavBtn`. -->
     <nav class="donja-traka" id="donjaTraka" aria-label="Main navigation" data-i18n-aria="traka.label">
         <div class="donja-traka__kapsula">
             <a href="#/pocetna" data-traka="pocetna"><i class="fas fa-house" aria-hidden="true"></i><span data-i18n="traka.home">Home</span></a>

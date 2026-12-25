@@ -525,7 +525,7 @@
     // `footer.made.*` obrisani u C2 — „Made with ❤️ for students" je ukras koji ne nosi
     // značenje (izlazni uvjet §7.6.5), a i suzio je publiku na studente.
 
-    // ===== Browse drill-down (dinamički renderirano u navigation.js) =====
+    // ===== Browse drill-down (dinamički renderirano u browse.js) =====
     'browse.trail.faculty': { en: 'Faculty', hr: 'Fakultet' },
     'browse.trail.program': { en: 'Program', hr: 'Smjer' },
     'browse.h.faculty': { en: 'Choose your faculty', hr: 'Odaberi svoj fakultet' },
@@ -1109,7 +1109,7 @@
     'profile.tip.fill': { en: 'Fill-in exercises solved', hr: 'Riješene dopune' },
     'profile.avg': { en: 'avg', hr: 'prosj.' },
 
-    // Lessons / Study chrome (dinamički iz navigation.js)
+    // Lessons / Study chrome (dinamički iz browse.js i ucenje.js)
     'breadcrumb.lessons': { en: 'Lessons', hr: 'Lekcije' },
     'lesson.fallback': { en: 'Lesson', hr: 'Lekcija' },
     'toast.comingSoon': { en: 'Second Midterm is coming soon.', hr: 'Drugi kolokvij uskoro.' },

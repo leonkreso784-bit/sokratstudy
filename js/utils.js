@@ -9,7 +9,7 @@
 // ni `data-ink` nije dinamički sastavljen (ADR-028).
 //
 // ⚠️ ZAŠTO U `utils.js`, a ne više u `js/blocks-renderer.js`: tintu traže TRI različita
-// svijeta — vitrina i pretraživanje na LANDINGU (`navigation.js`), study-kartice, i editorov
+// svijeta — vitrina i pretraživanje na LANDINGU (`landing.js`), study-kartice, i editorov
 // pretpregled. Otkad se renderer učitava tek s lekcijom (paket `study`), landing bi zbog
 // jedne čiste funkcije morao vući cijeli renderer prije prvog kadra. `utils.js` je jedina
 // datoteka koju učitavaju i `index.html` i `editor.html`, pa je jedino mjesto gdje ova

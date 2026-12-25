@@ -5,13 +5,13 @@
 //   1) SokratCatalog.getSubject(id)        — metapodaci (data/catalog.js)
 //   2) loadSubjectContent(id)              — async učita window-varove (js/content-loader.js)
 //   3) getSubjectData(id, lessonId)        — pročita window-var u podatkovni objekt (js/config.js)
-// Potrošači (npr. navigation.js) ručno slažu (await load → resolve). Ovaj Repo to objedini.
+// Potrošači (npr. ucenje.js) ručno slažu (await load → resolve). Ovaj Repo to objedini.
 //
 // ⚠ FAZA 2 / ADR-013: ovo je ŠAV na koji se kasnije vežu Service Worker (F3), Admin CRUD (F4)
 //   i AI tutor. Svi pozivi sadržaja idu kroz Repo → izvor (datoteke/baza) postaje detalj implementacije.
 //
 // 2B.1 (ova cigla): TANKI omotač oko POSTOJEĆIH funkcija. NULA promjena ponašanja —
-//   `loadLesson()` interno radi točno isto što navigation.js radi danas. Izvorni file↔DB
+//   `loadLesson()` interno radi točno isto što ucenje.js radi danas. Izvorni file↔DB
 //   fallback već živi UNUTAR loadSubjectContent() (BLOK B), pa je "FileRepo + SupabaseRepo iza
 //   istog sučelja" (2B.2) već zadovoljeno — Repo ga samo izlaže na jednom mjestu.
 

@@ -1205,7 +1205,7 @@ function vezeProfila() {
     const back = document.getElementById('backFromProfile');
     if (back && !back.dataset.bound) {
         back.dataset.bound = '1';
-        // K2a: jedan model vracanja za cijelu aplikaciju (js/navigation.js).
+        // K2a: jedan model vracanja za cijelu aplikaciju (js/ruter.js).
         back.addEventListener('click', function () {
             if (typeof goBack === 'function') goBack();
         });

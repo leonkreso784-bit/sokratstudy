@@ -54,7 +54,7 @@
 
 /* Bočni popis predmeta. */
 
-/* Browse — od C4b samo KARTICA; skela je u utilityjima (`index.html`, `navigation.js`). */
+/* Browse — od C4b samo KARTICA; skela je u utilityjima (`index.html`, `browse.js`). */
 @import "./browse.css";
 
 /* Lekcije — od C4b vlastiti modul; stoji na mjestu gdje je ta sekcija bila unutar
@@ -173,7 +173,7 @@
    `{,!}` na početku hvata i oblik s `!` modifikatorom. Nije kozmetika: `.\!container` je
    nastao iz JavaScripta — `if (!container || …)`. Skener ne zna da je to negacija, vidi tekst. */
 /* C4b: `grid` je OTIŠAO s popisa — prvi put ga je netko stvarno napisao kao klasu
-   (`BROWSE_GRID` u `js/navigation.js`, mreža kataloga). To je i predviđeni put:
+   (`BROWSE_GRID` u `js/browse.js`, mreža kataloga). To je i predviđeni put:
    „ime odlazi s ovog popisa tek kad ga netko stvarno napiše na migriranoj površini".
    ⚠️ Dok je stajalo ovdje, isključenje je bilo TIHO — Tailwind pravilo ne bi generirao,
    a mreža bi se raspala tek u pregledniku. Zato se popis mijenja u ISTOM koraku u kojem

@@ -838,7 +838,7 @@
     clearTimeout(igra.tajmer);
     var s = igra.stanje;
     var km = Math.round(s.km);
-    // naslovnica mora pitati ponovno: događaj je jedini ugovor za poništenje keša (navigation.js)
+    // naslovnica mora pitati ponovno: događaj je jedini ugovor za poništenje keša (landing-igra.js)
     document.dispatchEvent(new CustomEvent('sokrat:igra-kraj'));
     var poh = citaj();
     var stari = poh.rekord[igra.sid] || 0;

@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-25 — `js/navigation.js` razbijen na osam skripti
+
+Leon je datoteku smatrao prevelikom; tražio je prvo plan, pa rad. Uloga svake datoteke stoji u njezinu zaglavlju.
+
+- **Prije reza** je V8 pokrivenost pokazala četiri neizvršena puta; dobili su testove na starom kodu (`tests/navigacija.spec.js`, 5/5 mutacija pada).
+- **Dokaz u svakom koraku:** 113 naredbi najviše razine doslovno isto, isti skup globalnih imena u pregledniku (naslovnica i lekcija), preflight i ciljani specovi.
+- **Cijena:** prvi kadar 184,7 → oko 190 KiB (budžet 200), 23 → 30 skripti. Selidba `ucenje.js` u paket `study` vratila bi oko 5 KiB, ali mijenja
+  redoslijed učitavanja, pa je ostavljena za zaseban PR.
+- **Usput:** BUG-063 popravljen, BUG-064 zapisan. `tests/phone.spec.js` pada i na čistoj bazi `f268b047` (WIDGETI 11 je maknuo
+  `a.lesson-card` s otvorenog materijala); s ispravljenim čekanjem nad ovom granom prolazi 13/13.
+- **Nije vrćeno:** authed skup (STAGING).
+
 ## 2026-12-25 — WIDGETI 11: otvoren materijal kao pločice
 
 Leon je izabrao „Boju" među dva HTML uzorka (`design/izgled-html`, `design/izgled/materijal-*.html`). 3D animaciju otvaranja (three.js) je

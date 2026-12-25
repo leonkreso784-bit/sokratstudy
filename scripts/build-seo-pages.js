@@ -13,7 +13,7 @@
  * ovdje se dodaje i `Course`."* Ovo je te adrese.
  *
  * ── ZAŠTO GENERATOR, A NE SEOBA ROUTERA ──────────────────────────────────────────
- * Prave adrese kroz `history.pushState` tražile bi prepisivanje `navigation.js`,
+ * Prave adrese kroz `history.pushState` tražile bi prepisivanje `ruter.js`,
  * `sw.js` i svakog testa rute — a ADR-040 kaže da Sokrat ide u održavanje. Ovo je
  * isti obrazac koji projekt već ima triput: **generator koji commita artefakt**
  * (`build:css` → `styles.bundle.css`, `build:og` → `og-cover.png`, `check-seo

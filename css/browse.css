@@ -5,7 +5,7 @@
    ⚠️ OVDJE JE SAMO KOMPONENTA. Skela stranice (ljuska, sadržaj, naslov razine,
    uvod, mreža, naslov semestra, prazno stanje) prešla je u C4b u **utilityje**,
    i to u `index.html` te u `BROWSE_GRID` / `BROWSE_SECTION_TITLE` u
-   `js/navigation.js`. Rez ide po ELEMENTU, ne po datoteci: **nijedno svojstvo se
+   `js/browse.js`. Rez ide po ELEMENTU, ne po datoteci: **nijedno svojstvo se
    ne odlučuje na dva mjesta.** Kartica je ostala u CSS-u jer nosi `::before` s
    `color-mix` gradijentom, akcent-varijablu iz `data/catalog.js` i varijante po
    `data-ink` — sve troje u utilityjima postaje nečitljivo, a ništa ne dobiva.
@@ -204,5 +204,5 @@
 }
 
 /* ⚠️ „COMING SOON" NA BROWSE-KARTICI NE POSTOJI — obrisano u C4a. Stanje živi
-   isključivo na LEKCIJI (`lesson-card--soon`, `js/navigation.js`), a `.is-soon` je
+   isključivo na LEKCIJI (`lesson-card--soon`, `js/browse.js`), a `.is-soon` je
    ostatak imena od prije preimenovanja: nijedan browse-element ga nikad ne dobiva. */
