@@ -202,7 +202,7 @@
             <span class="logo-text">Sokrat Study</span>
         </a>
 
-        <!-- ⚠️ TRAKA IMA TOČNO TRI ODREDIŠTA: vlastito gradivo, zajednice i profil (treće je donio
+        <!-- ⚠️ TRAKA IMA TOČNO TRI ODREDIŠTA (od M7 uz njih zvono obavijesti, samo prijavljenom): vlastito gradivo, zajednice i profil (treće je donio
              ADR-052). Vlastito gradivo i profil su OKRENUTA
              odluka, ne previd — T2 je „Moje materijale" odavde maknuo Leonovim riječima
              (*„taj gumb je na landingu i na profilu i to je DOVOLJNO"*), a 2026-09-08 ih je
@@ -226,6 +226,12 @@
             <button type="button" class="topbar-btn topbar-lang" data-action="toggleUiLang" aria-label="Language / Jezik" title="Language / Jezik" data-i18n-aria="topbar.lang" data-i18n-title="topbar.lang">
                 <i class="fas fa-globe" aria-hidden="true"></i>
                 <span class="lang-toggle-label" data-i18n="topbar.langCode">EN</span>
+            </button>
+            <!-- MREŽA M7: zvono. Skriveno gostu; otkriva ga, broji i imenuje `js/obavijesti-brojac.js`. -->
+            <button type="button" class="topbar-btn topbar-bell" id="topbarBell" hidden
+                    aria-label="Notifications" data-i18n-aria="obav.title">
+                <i class="fas fa-bell" aria-hidden="true"></i>
+                <span class="topbar-bell__broj" aria-hidden="true" hidden></span>
             </button>
             <!-- Vlastito gradivo je ODREDISTE u traci, na SVAKOJ stranici. Bez JS-a:
                  `data-goto-materials` hvata globalni delegat u js/navigation.js.
@@ -632,6 +638,12 @@
     <!-- Sadržaj crta `js/mreza-pocetna.js` (paket `mreza`); ovdje je samo korijen. -->
     <section id="pocetna-page" class="pocetna-page">
         <div id="pocetnaRoot"></div>
+    </section>
+
+    <!-- ==================== MREŽA M7: OBAVIJESTI `#/obavijesti` ==================== -->
+    <!-- Sadržaj crta `js/mreza-obavijesti.js` (paket `mreza`); ovdje je samo korijen. -->
+    <section id="obavijesti-page" class="obavijesti-page">
+        <div id="obavijestiRoot"></div>
     </section>
 
     <!-- ==================== ŠKOLA › VJEŽBAJ (osnovna škola, bez računa) ==================== -->

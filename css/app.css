@@ -129,6 +129,7 @@
 /* WIDGETI 3: Početna s tokom objava i donja traka na telefonu (poslije `topbar.css`, jer na telefonu
    skriva dva njegova gumba). */
 @import "./pocetna.css";
+@import "./mreza-obavijesti.css";
 @import "./donja-traka.css";
 /* ŠKOLA › VJEŽBAJ: dječje područje bez računa (js/vjezbaj.js). */
 @import "./skola.css";

@@ -49,6 +49,7 @@ function nazivStranice(page, nav) {
         case 'skola':     return _pt('skola.title', 'School');
         case 'zajednica': return _pt('mreza.title', 'Community');
         case 'korisnik':  return _pt('mreza.profil.title', 'Profile');
+        case 'obavijesti': return _pt('obav.title', 'Notifications');
         case 'lessons':   return _nazivPredmeta(nav && nav.subject) || _pt('topbar.subject', 'Subject');
         case 'study':     return _nazivLekcije(nav && nav.subject, nav && nav.lesson)
                               || _nazivPredmeta(nav && nav.subject)
@@ -248,6 +249,9 @@ function initTopbar() {
     const zajednica = document.getElementById('topbarCommunity');
     if (zajednica) zajednica.addEventListener('click', () => { navigateTo('zajednica', {}); });
 
+    const zvono = document.getElementById('topbarBell');
+    if (zvono) zvono.addEventListener('click', () => { navigateTo('obavijesti', {}); });
+
     const natrag = document.getElementById('pathbarBack');
     if (natrag) natrag.addEventListener('click', () => { goBack(); });
 
@@ -270,6 +274,11 @@ const TRAKA_ODREDISTE = {
     materials: 'materials', profile: 'profile'
 };
 function oznaciTraku(page) {
+    const zvono = document.getElementById('topbarBell');
+    if (zvono) {
+        if (page === 'obavijesti') zvono.setAttribute('aria-current', 'page');
+        else zvono.removeAttribute('aria-current');
+    }
     document.querySelectorAll('#donjaTraka [data-traka]').forEach((a) => {
         if (a.getAttribute('data-traka') === TRAKA_ODREDISTE[page]) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');

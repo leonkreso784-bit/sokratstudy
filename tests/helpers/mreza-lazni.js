@@ -47,7 +47,11 @@ async function pripremi(page, o = {}) {
     blokiraj: (a) => ({ tijelo: { nadimak: a.p_handle, blokiran: a.p_blokiraj } }),
     profil_odnos: (a) => ({ tijelo: { nadimak: a.p_handle, moj: false, pratim: false, blokiran: false, moze_pratiti: true } }),
     profil_javni: (a) => ({ tijelo: { nadimak: a.p_handle, privatan: false, moj: false, vidljivost: 'public', ime: null, opis: null, ukupno: 0, korisno: 0, objave: [] } }),
-    moji_uklonjeni_komentari: () => ({ tijelo: [] })
+    moji_uklonjeni_komentari: () => ({ tijelo: [] }),
+    // M7 (obavijesti); oblik je onaj iz `supabase/m7-obavijesti.sql`
+    obavijesti_broj: () => ({ tijelo: { novih: 0 } }),
+    obavijesti_popis: (a) => ({ tijelo: { od: a.p_offset || 0, ima: false, do: null, stavke: [] } }),
+    obavijesti_vidjene: () => ({ tijelo: { novih: 0 } })
   };
   await page.route(PROJEKT + '/**', async (route) => {
     const r = route.request();

@@ -80,6 +80,7 @@ function routeFor(page, data) {
         case 'browse':    return '#/subjects';
         case 'about':     return '#/about';
         case 'pocetna':   return '#/pocetna';
+        case 'obavijesti': return '#/obavijesti';
         case 'materials': return MATERIALS_ROUTE;
         case 'rokovi':    return d.tab && d.tab !== 'rokovi' ? '#/rokovi/' + enc(d.tab) : '#/rokovi';
         case 'igra':      if (d.napredak) return '#/igra/napredak';
@@ -116,6 +117,7 @@ function parseRoute(hash) {
     if (parts[0] === 'subjects' && parts.length === 1) return { page: 'browse', data: {} };
     if (parts[0] === 'about' && parts.length === 1) return { page: 'about', data: {} };
     if (parts[0] === 'pocetna' && parts.length === 1) return { page: 'pocetna', data: {} };
+    if (parts[0] === 'obavijesti' && parts.length === 1) return { page: 'obavijesti', data: {} };
     if (parts[0] === 'materials' && parts.length === 1) return { page: 'materials', data: {} };
     if (parts[0] === 'rokovi' && parts.length <= 2 && (!parts[1] || parts[1] === 'studij' || parts[1] === 'merlin')) {
         return { page: 'rokovi', data: parts[1] ? { tab: parts[1] } : {} };
@@ -197,6 +199,7 @@ function syncTitle(page, data) {
         naslov = [_pt('mreza.title', 'Community'), pred && pred.name].filter(Boolean).join(' · ') + ' — ' + MARKA;
     }
     if (page === 'pocetna') naslov = _pt('pocetna.title', 'Home') + ' — ' + MARKA;
+    if (page === 'obavijesti') naslov = _pt('obav.title', 'Notifications') + ' — ' + MARKA;
     // Nadimak u naslov upisuje `initProfil`, i to samo za profil koji nije privatan.
     if (page === 'korisnik') naslov = _pt('mreza.profil.title', 'Profile') + ' — ' + MARKA;
     if (page === 'skola') {
