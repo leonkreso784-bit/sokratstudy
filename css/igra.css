@@ -21,18 +21,26 @@ body:has(.igra-page.active) .footer { display: none; }
 .igra-uvod { margin: 0; font-size: 15px; line-height: 1.45; color: var(--color-ink-1); }
 .igra-godine { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: var(--color-surface-2); }
 .igra-godina { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--color-ink-1);
-  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.igra-godina:hover { background: var(--color-surface-1); color: var(--color-ink-0); }
+.igra-godina:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 .igra-godina[aria-selected="true"] { background: var(--color-surface-1); color: var(--color-ink-0); box-shadow: 0 1px 2px var(--color-shadow); }
 .igra-predmeti { display: flex; flex-direction: column; gap: 8px; }
 .igra-predmet { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--color-line);
-  border-radius: 14px; background: var(--color-surface-1); color: var(--color-ink-0); text-decoration: none; }
+  border-radius: 14px; background: var(--color-surface-1); color: var(--color-ink-0); text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease; }
+.igra-predmet:hover { border-color: var(--color-line-strong); background: var(--color-surface-2); }
+.igra-predmet:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 .igra-predmet-ime { flex: 1; font-size: 15px; font-weight: 600; }
 .igra-predmet-rekord { font-size: 13px; color: var(--color-ink-1); }
 .igra-korak-naslov:focus { outline: none; }
 .igra-korak-naslov { margin: 0; font-size: 18px; font-weight: 700; color: var(--color-ink-0); }
 .igra-put { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .igra-put-natrag { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--color-line-strong); border-radius: 12px;
-  background: var(--color-surface-1); color: var(--color-ink-0); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  background: var(--color-surface-1); color: var(--color-ink-0); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease; }
+.igra-put-natrag:hover { border-color: var(--color-brand-500); background: var(--color-surface-2); }
+.igra-put-natrag:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
 .igra-put-tekst { min-width: 0; font-size: 14px; font-weight: 600; color: var(--color-ink-1); overflow-wrap: anywhere; }
 button.igra-predmet { width: 100%; font: inherit; text-align: left; cursor: pointer; }
 .igra-fakultet { flex-direction: column; align-items: flex-start; gap: 2px; }
