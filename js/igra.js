@@ -281,17 +281,38 @@
     var tabovi = el('div', 'igra-godine');
     tabovi.setAttribute('role', 'tablist');
     tabovi.setAttribute('aria-label', t('igra.year'));
-    godine.forEach(function (g) {
+    var panelId = 'igra-predmeti-panel';
+    godine.forEach(function (g, idx) {
+      var aktivna = g === izbor.godina;
       var b = el('button', 'igra-godina', fmt('igra.yearN', { n: g }));
       b.type = 'button';
+      b.id = 'igra-godina-tab-' + g;
       b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(g === izbor.godina));
+      b.setAttribute('aria-selected', String(aktivna));
+      b.setAttribute('tabindex', aktivna ? '0' : '-1');
+      b.setAttribute('aria-controls', panelId);
       b.addEventListener('click', function () { izbor.godina = g; crtajIzbor('godina'); });
+      b.addEventListener('keydown', function (e) {
+        var novi = -1;
+        if (e.key === 'ArrowRight') novi = (idx + 1) % godine.length;
+        else if (e.key === 'ArrowLeft') novi = (idx - 1 + godine.length) % godine.length;
+        else if (e.key === 'Home') novi = 0;
+        else if (e.key === 'End') novi = godine.length - 1;
+        if (novi < 0) return;
+        e.preventDefault();
+        izbor.godina = godine[novi];
+        crtajIzbor('godina');
+      });
       tabovi.appendChild(b);
     });
     if (godine.length) w.appendChild(tabovi);
 
     var popis = el('div', 'igra-predmeti');
+    if (godine.length) {
+      popis.id = panelId;
+      popis.setAttribute('role', 'tabpanel');
+      popis.setAttribute('aria-labelledby', 'igra-godina-tab-' + izbor.godina);
+    }
     var pohrana = citaj();
     SokratCatalog.subjectsOf(izbor.program, izbor.godina).forEach(function (s) {
       var a = el('a', 'igra-predmet');
