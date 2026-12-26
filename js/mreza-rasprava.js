@@ -24,11 +24,17 @@
   var VRSTE = [
     ['pitanje', 'mreza.rasprava.question', 'mreza.rasprava.questions', 'fa-circle-question'],
     ['savjet', 'mreza.rasprava.tip', 'mreza.rasprava.tips', 'fa-lightbulb'],
-    ['rok', 'mreza.rasprava.deadline', 'mreza.rasprava.deadlines', 'fa-calendar-day']
+    ['rok', 'mreza.rasprava.deadline', 'mreza.rasprava.deadlines', 'fa-calendar-day'],
+    ['rezultat', 'mreza.rezultat.vrsta', 'mreza.rezultat.vise', 'fa-route']   // samo s kraja igre (`mreza-rezultat.js`), ne iz obrasca
   ];
   function vrsta(v) { return VRSTE.filter(function (x) { return x[0] === v; })[0] || VRSTE[0]; }
   /** Datum bez sata: podne, da ga zapadne zone ne pomaknu na dan prije. */
   function dan(d) { return A.datum(d + 'T12:00:00'); }
+  /** „Točnih: 12 od 15 · dnevni izazov 25. pro 2026." — brojke je upisala baza. */
+  function rezultat(z) {
+    var v = { n: Number(z.tocnih) || 0, m: Number(z.pitanja) || 0, d: dan(z.dan) };
+    return t('mreza.rezultat.tocnih').replace(/\{([nmd])\}/g, function (_, k) { return String(v[k]); });
+  }
   function autor(o) { return o.autor || t('igra.player'); }
 
   /** „Materijali | Rasprava": poveznice, ne gumbi. */
@@ -169,6 +175,7 @@
     if (r.rijeseno) prvi.appendChild(el('span', 'mreza-oznaka', t('mreza.rasprava.solved')));
     info.appendChild(prvi);
     info.appendChild(el('p', null, [autor(r), A.datum(r.objavljeno), t('mreza.rasprava.replies').replace('{n}', Number(r.odgovora) || 0)].join(' · ')));
+    if (r.rezultat) info.appendChild(el('p', 'mreza-rezultat', rezultat(r.rezultat)));
     if (r.pocetak) info.appendChild(el('p', 'mreza-pocetak', r.pocetak));
     a.appendChild(info);
     a.appendChild(A.ikona('fas fa-chevron-right lesson-arrow'));
@@ -290,6 +297,7 @@
     forma.noValidate = true;
     var izbor = el('select');
     VRSTE.forEach(function (x) {
+      if (x[0] === 'rezultat') return;
       var op = el('option', null, t(x[1]));
       op.value = x[0];
       izbor.appendChild(op);
@@ -334,6 +342,13 @@
       });
     });
     return forma;
+  }
+
+  function igraj(predmet) {
+    var a = el('a', 'cta-button primary mreza-igraj mreza-cilj', t('mreza.rezultat.igraj'));
+    a.href = routeFor('igra', { subject: predmet });
+    a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('igra', { subject: predmet }); });
+    return a;
   }
 
   // ── jedna rasprava ──────────────────────────────────────────────────────────────────────────
@@ -388,8 +403,10 @@
     potpisRed.appendChild(M.ui.avatar(autor(r)));
     potpisRed.appendChild(el('p', 'mreza-kom__autor', [autor(r), A.datum(r.objavljeno)].join(' · ')));
     clanak.appendChild(potpisRed);
+    if (r.rezultat) clanak.appendChild(el('p', 'mreza-rezultat', rezultat(r.rezultat)));
     if (r.tekst) clanak.appendChild(el('p', 'mreza-kom__tekst', r.tekst));
     var radnje = el('div', 'mreza-radnje');
+    if (r.rezultat) radnje.appendChild(igraj(r.predmet));
     if (r.moja) {
       var pov = gumb('secondary mreza-povuci-raspravu', t('mreza.rasprava.withdraw'), function () {
         window.askConfirm({ title: t('mreza.rasprava.withdrawTitle'), message: t('mreza.rasprava.withdrawMsg'), confirmText: t('mreza.moje.povuci'), danger: true })
@@ -474,5 +491,5 @@
     O.upisano = { naslov: pocetak.naslov, tekst: pocetak.tekst };
   }
 
-  window.SokratMrezaRasprava = { crtaj: crtaj, otvoriObrazac: otvoriObrazac };
+  window.SokratMrezaRasprava = { crtaj: crtaj, otvoriObrazac: otvoriObrazac, rezultat: rezultat };
 })();

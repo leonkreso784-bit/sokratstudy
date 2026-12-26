@@ -17,6 +17,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2.117.0';
 import { provjeriToken } from '../_shared/mail-core.ts';
+import { tajniKljuc } from '../_shared/kljucevi.ts';
 
 const CORS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -41,7 +42,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = Deno.env.get('SUPABASE_URL');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const serviceKey = tajniKljuc();
   const tajna = Deno.env.get('MAIL_UNSUB_SECRET') ?? '';
   if (!url || !serviceKey || tajna.length < 32) return json(500, { error: 'mail_not_configured' });
 

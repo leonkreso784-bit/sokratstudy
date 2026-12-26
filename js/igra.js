@@ -886,6 +886,7 @@
     // dvoboj: km se ne pokazuju dok oba ne završe (4/4) — kartica bi ih odala protivniku prije njegove igre
     var dijeli = igra.dvoboj ? null : crtajPodijeli(cilj, o, km);
     if (dijeli) pl.appendChild(dijeli);
+    if (igra.server && !igra.dvoboj && !igra.server.gost && igra.server.izazov && s.broj) pl.appendChild(crtajObjavu(igra.server.run, igra.sid));
     var uGradivo = crtajUGradivo(lekcijaKraja());
     if (uGradivo) pl.appendChild(uGradivo);
     if (igra.server && !igra.server.gost) pl.appendChild(napredakVeza());
@@ -924,6 +925,31 @@
     function unaprijed() { if (w.isConnected) K.nacrtaj(podaci).catch(function () { /* greška se pokaže tek na klik */ }); }
     if (typeof requestIdleCallback === 'function') requestIdleCallback(unaprijed, { timeout: 2500 });
     else setTimeout(unaprijed, 1300);
+    return w;
+  }
+
+  /** Kraj izazova (prijavljen): objava u zajednici predmeta. Obrazac i upis su u `js/mreza-rezultat.js`. */
+  function crtajObjavu(run, sid) {
+    var w = el('div', 'igra-podijeli igra-objavi');
+    var b = el('button', 'igra-gumb igra-gumb--drugi igra-objavi-rezultat', t('mreza.rezultat.objavi'));
+    b.type = 'button';
+    var poruka = el('p', 'igra-mjesto-dana-opis');
+    poruka.setAttribute('role', 'status');
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      b.disabled = true;
+      poruka.textContent = '';
+      SokratLoad.paket('mreza').then(function () {
+        if (!w.isConnected) return;
+        window.SokratMrezaRezultat.otvori(w, run, function (nova) { if (nova) metrika('igra_objavljen_rezultat', { predmet: sid }); });
+      }).catch(function (e) {
+        console.warn('[igra] objava rezultata', e);
+        b.disabled = false;
+        poruka.textContent = t('mreza.objavi.errMreza');
+      });
+    });
+    w.appendChild(b);
+    w.appendChild(poruka);
     return w;
   }
 

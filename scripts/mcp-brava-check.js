@@ -86,7 +86,8 @@ const ULOGA = 'mcp_klijent';
 // 118 → 123 (MREŽA M5): +`prati_predmet`, `prati_osobu`, `blokiraj`, `moje_pracenje`, `profil_odnos`, sve s kontrolom.
 // 123 → 126 (MREŽA M7): +`obavijesti_broj`, `obavijesti_popis`, `obavijesti_vidjene`, sve s kontrolom.
 // 126 → 127 (25.12.): +servisni `mreza_odnosi_pocisti` (M5).
-const OCEKIVANO_PROVJERA = 127;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 127 → 128 (MREŽA M6): +`rezultat_objavi`, s kontrolom.
+const OCEKIVANO_PROVJERA = 128;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -296,6 +297,7 @@ const ZABRANJENI_RPC = {
   komentari_citaj: { p_objava: NULA },
   rasprava_objavi: { p_subject: 'brava-proba', p_vrsta: 'pitanje', p_naslov: 'brava-proba' },
   komentiraj: { p_cilj: 'rasprava', p_id: NULA, p_tekst: 'brava' },
+  rezultat_objavi: { p_run: NULA },   // M6 (`m6-rezultat.sql`)
   povuci_raspravu: { p_id: NULA },
   povuci_komentar: { p_id: NULA },
   prihvati_odgovor: { p_rasprava: NULA },
@@ -392,7 +394,7 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_glasova', '_mreza_moj_glas', '_mreza_rang', '_mreza_post_slike', '_mreza_objava_van3', '_mreza_bez_videa',   // M3, revoke od svih
   '_mreza_pocisti_poziv',   // zove ga samo pg_cron (kao vlasnik); nema granta nikome
   // MREŽA 4/1: pomoćnici rasprave i zajednički brojač prijava — revoke od svih
-  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_prijava_danas',
+  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_rasprava_granica', '_mreza_prijava_danas',
   '_mreza_prva_kartica',   // W1: pregled prve kartice, revoke od svih
   '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
   '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
@@ -462,6 +464,7 @@ const KONTROLA_RPC = {
   komentari_citaj: /objava_nema/,
   rasprava_objavi: /objava_predmet/,
   komentiraj: /rasprava_nema/,
+  rezultat_objavi: /rezultat_nema/,
   povuci_raspravu: /rasprava_nema/,
   povuci_komentar: /komentar_nema/,
   prihvati_odgovor: /rasprava_nema/,
@@ -520,7 +523,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 93;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 94;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`) + 1 (`rezultat_objavi`, M6), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

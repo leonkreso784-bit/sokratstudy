@@ -23,6 +23,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2.117.0';
 import { primatelji, provjeriPoruku, sastaviMail, tokenOdjave, SEGMENTI } from '../_shared/mail-core.ts';
 import { biljegTokena } from '../_shared/token-guard.ts';
+import { javniKljuc, tajniKljuc } from '../_shared/kljucevi.ts';
 
 const BATCH = 100;          // Resend `/emails/batch` prima najviše 100 mailova po pozivu
 const PER_PAGE = 1000;      // `auth.admin.listUsers` stranica
@@ -42,8 +43,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = Deno.env.get('SUPABASE_URL');
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const anonKey = javniKljuc();
+  const serviceKey = tajniKljuc();
   if (!url || !anonKey || !serviceKey) return json(500, { error: 'missing_env' });
 
   // ── 1) TKO ZOVE — iz tokena, pravo kroz `is_admin()` ──

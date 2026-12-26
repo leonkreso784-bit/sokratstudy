@@ -138,15 +138,12 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 ## MREŽA M3 — korisnost i polica (`supabase/m3-korisnost.sql`, model u zaglavlju; samo STAGING)
 
 - Tablice `community_votes` · `community_saves` (RLS bez politika); izvor kopije je na čvoru (`nodes.source_post_id`, `source_saved_at`).
-- RPC: gost `zajednica_popis` (novi potpis, 4 argumenta) · `objava_korisnost` · `profil_javni`; prijavljen `oznaci_korisno` · `spremi_objavu` ·
-  `materijal_izvor` · `set_profile_visibility`; servisna uloga `mreza_spremi_pripremi`. Slike kopira Edge `spremi-objavu`.
+- Popis RPC-ova i prava: `grant` naredbe na kraju datoteke. Slike kopira Edge `spremi-objavu`.
 
 ## MREŽA M4 — rasprava (`supabase/m4-rasprava.sql`, model u zaglavlju; samo STAGING)
 
 - Tablice `community_threads` · `community_comments` · `community_text_reports` (RLS bez politika), kao M2 samo kroz RPC.
-- RPC: gost `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`; prijavljen `rasprava_objavi` · `komentiraj` · `povuci_raspravu` ·
-  `povuci_komentar` · `prihvati_odgovor` · `prijavi_tekst` · `moje_rasprave` ·
-  `moji_uklonjeni_komentari`; administrator `admin_prijave_teksta` · `admin_rijesi_tekst`.
+- Popis RPC-ova i tko ih smije zvati: zaglavlje datoteke.
 - Primjenjuje se **poslije** `m2-objave.sql` s iste grane: ondje je zajednički brojač prijava `_mreza_prijava_danas`.
 - Naslov rasprave mora imati slovo ili brojku (`[[:alnum:]]`), a to **ovisi o ctype baze**: STAGING i produkcija su `en_US.UTF-8` i
   prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi prošao samo ASCII, pa bi naslov od samih naših slova bio odbijen.
@@ -158,11 +155,16 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 - RPC (samo prijavljen): `prati_predmet` · `prati_osobu` · `blokiraj` · `moje_pracenje` · `profil_odnos`. Završene odnose briše
   `mreza_odnosi_pocisti` (pg_cron, dnevno).
 
+## MREŽA M6 — rezultat igre kao objava (`supabase/m6-rezultat.sql`, model u zaglavlju; samo STAGING)
+
+- Rezultat je rasprava vrste `rezultat`: stupci `community_threads.rezultat` (brojke) i `run_id` (igra). Nove tablice nema.
+- RPC (samo prijavljen): `rezultat_objavi(p_run, p_tekst)`. Brojke čita iz `game_runs`; klijent ih ne šalje.
+
 ## MREŽA M7 — obavijesti (`supabase/m7-obavijesti.sql`, model u zaglavlju; samo STAGING)
 
 - Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
 - RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.
-- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → **m7** → w1 → w2, sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
+- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → **m6** → **m7** → w1 → w2 (m6 traži i `g3-igra-izazov.sql`), sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
 
 ## Put do baze
 

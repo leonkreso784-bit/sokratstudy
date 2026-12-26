@@ -40,6 +40,7 @@ async function pripremi(page, o = {}) {
     prijavi_objavu: () => ({ tijelo: { ok: true, nova: true } }),
     rasprava_objavi: () => ({ tijelo: { ok: true, id: TEMA } }),
     moje_rasprave: () => ({ tijelo: [] }),
+    rezultat_objavi: () => ({ tijelo: { ok: true, id: TEMA, predmet: st.sid, nova: true } }),
     // M5 (praćenje i blokiranje)
     moje_pracenje: () => ({ tijelo: { predmeti: [], osobe: [], blokirani: [] } }),
     prati_predmet: (a) => ({ tijelo: { predmet: a.p_subject, pratim: a.p_prati } }),
@@ -58,7 +59,7 @@ async function pripremi(page, o = {}) {
     const u = new URL(r.url());
     const json = (status, tijelo) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(tijelo) });
     const ime = u.pathname.startsWith('/rest/v1/rpc/') ? u.pathname.split('/').pop() : null;
-    if (ime && zadano[ime]) {
+    if (ime && (zadano[ime] || (o.rpc && o.rpc[ime]))) {
       const args = r.postDataJSON() || {};
       st.pozivi.push({ ime, args });
       const fn = (o.rpc && o.rpc[ime]) || zadano[ime];
