@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🔑 Edge funkcije na novim Supabase ključevima (grana `fix/edge-novi-kljucevi`, 26.12.)** — `delete-account`, `send-notification` i `mail-unsubscribe`
+  čitaju `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` kroz `_shared/kljucevi.ts`, bez rezerve na legacy `service_role`/`anon`. Preduvjet za gašenje
+  legacy ključeva. Brana: `tests/unit/edge-kljucevi.test.js`. Izmjereno na STAGINGU: `test:mail` i `test:delete-account` bez padova.
+
 - **🟣 Novi logo** — sjajni ljubičasti medaljon umjesto ravnog indigo znaka: u aplikaciji, na kartici preglednika, na početnom ekranu
   telefona i na slici koja se vidi uz podijeljenu poveznicu. Tko je aplikaciju već dodao na početni ekran, staru ikonu može vidjeti
   dok je ne doda ponovno.

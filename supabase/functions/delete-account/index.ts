@@ -41,6 +41,7 @@
 
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2.117.0';
 import { biljegTokena } from '../_shared/token-guard.ts';
+import { javniKljuc, tajniKljuc } from '../_shared/kljucevi.ts';
 
 const PERSONAL_BUCKETS = ['node-images', 'profile-images'];
 const LIST_PAGE = 100;   // Storage `list` stranica
@@ -93,8 +94,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = Deno.env.get('SUPABASE_URL');
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const anonKey = javniKljuc();
+  const serviceKey = tajniKljuc();
   if (!url || !anonKey || !serviceKey) return json(500, { error: 'missing_env' });
 
   // ── 1) TKO ZOVE — isključivo iz tokena ──
