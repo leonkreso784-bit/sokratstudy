@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-26 — Edge funkcije na novim ključevima
+
+Tri funkcije više ne čitaju legacy `service_role`/`anon` nego rječnike novih ključeva. Rezerve na stari ključ nema: funkcija bi tiho radila na njemu do
+gašenja i pala tek na produkciji. Slijed: spajanje u `main`, objava funkcija na produkciju, provjera, pa gašenje legacy ključeva.
+
 ## 2026-12-25 — Novi logo
 
 Leon je donio znak („koji ćemo koristiti od sada") i odobrio ga za produkciju prije novog izgleda. `assets/logo.svg` je njegov SVG, bez izmjene.

@@ -133,6 +133,7 @@ Vercel Functions  (/api/*.js, Node, @supabase/supabase-js)   ← isti repo, isti
 Supabase  (Postgres + Auth + Storage)
 ```
 - Vercel automatski servira `api/*.js` kao funkcije — bez framework-a/builda.
+- **Ključevi u Edge funkcijama** čita samo `_shared/kljucevi.ts` (`SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS`), nikad legacy `SUPABASE_SERVICE_ROLE_KEY`.
 - Tajne (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, kasnije `ANTHROPIC_API_KEY`) u
   Vercel Project Settings → Environment Variables (nikad u frontend).
 
