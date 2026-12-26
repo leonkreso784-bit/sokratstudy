@@ -8,6 +8,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **🏁 Rezultat igre u zajednici (MREŽA 6/2, grana `feat/mreza-m6-rezultat`, baza samo na STAGINGU)** — na kraju dnevnog izazova rezultat
   objaviš u zajednici predmeta, uz komentar ako želiš. Drugi ga komentiraju i jednim dodirom igraju isti predmet.
 
+- **🔑 Edge funkcije na novim Supabase ključevima (grana `fix/edge-novi-kljucevi`, 26.12.)** — `delete-account`, `send-notification` i `mail-unsubscribe`
+  čitaju `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` kroz `_shared/kljucevi.ts`, bez rezerve na legacy `service_role`/`anon`. Preduvjet za gašenje
+  legacy ključeva. Brana: `tests/unit/edge-kljucevi.test.js`. Izmjereno na STAGINGU: `test:mail` i `test:delete-account` bez padova.
+
 - **🤖 Prvi materijal od tvog AI-ja (MREŽA 1/7, grana `feat/mreza-m1-prvi-materijal`)** — kad spojiš AI, Sokrat ti da gotovu poruku koju mu
   pošalješ uz bilješke. Kad AI završi, materijal se sam pojavi na polici, uz gumb „Uči".
 

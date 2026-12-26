@@ -169,6 +169,6 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 ## Put do baze
 
 Klijent ide **izravno na Supabase** (anon ili korisnički JWT uz RLS, bez `/api`; ADR-011), a privilegirano rade **samo Supabase Edge
-Functions** (ADR-016); opis arhitekture je u [ARCHITECTURE.md](./ARCHITECTURE.md).
+Functions** (ADR-016; ključevi samo iz `_shared/kljucevi.ts`); opis arhitekture je u [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 > Prvotni plan (Vercel Functions, `/api`, jednokratna migracija sadržaja), nadiđen: [BACKEND_PRVI_PLAN.md](../archive/BACKEND_PRVI_PLAN.md).
