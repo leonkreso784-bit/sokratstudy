@@ -464,3 +464,66 @@ test('telefon 320 px: kraj igre s vezama u gradivo bez vodoravnog prelijevanja',
   expect(m.desno, 'veze stanu u širinu ekrana').toBeLessThanOrEqual(m.iw);
   await ctx.close();
 });
+
+test('igra: tabovi godina rade tipkovnicom (strelice, Home/End, tabpanel)', async ({ page }) => {
+  await bezBazeIgre(page);
+  await page.addInitScript(() => { try { localStorage.setItem('sokrat-cookie-consent', 'denied'); localStorage.removeItem('sokrat-igra'); } catch (e) {} });
+  await page.goto('/#/igra');
+  const fak = page.locator('.igra-fakultet');
+  await expect(fak.first()).toBeVisible({ timeout: 20000 });
+
+  const par = await page.evaluate(() => {
+    for (const f of SokratCatalog.faculties()) {
+      for (const p of SokratCatalog.programsOf(f.id)) {
+        const g = SokratCatalog.yearsOf(p.id);
+        if (g.length >= 2) return { fid: f.id, pid: p.id, vise: SokratCatalog.programsOf(f.id).length > 1, godine: g };
+      }
+    }
+    return null;
+  });
+  test.skip(!par, 'nema programa s barem dvije godine');
+
+  await page.locator('.igra-fakultet[data-fakultet="' + par.fid + '"]').click();
+  if (par.vise) await page.locator('.igra-program[data-program="' + par.pid + '"]').click();
+
+  const tabovi = page.locator('.igra-godina');
+  await expect(tabovi).toHaveCount(par.godine.length);
+
+  const panel = page.locator('[role="tabpanel"]');
+  await expect(panel).toBeVisible();
+  const panelId = await panel.getAttribute('id');
+  expect(panelId).toBeTruthy();
+
+  // samo prvi (odabrani) tab ima tabindex="0"
+  for (let i = 0; i < par.godine.length; i++) {
+    await expect(tabovi.nth(i)).toHaveAttribute('aria-controls', panelId);
+    await expect(tabovi.nth(i)).toHaveAttribute('tabindex', i === 0 ? '0' : '-1');
+    await expect(tabovi.nth(i)).toHaveAttribute('aria-selected', i === 0 ? 'true' : 'false');
+  }
+  await expect(panel).toHaveAttribute('aria-labelledby', await tabovi.nth(0).getAttribute('id'));
+
+  await tabovi.nth(0).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabovi.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabovi.nth(1)).toHaveAttribute('tabindex', '0');
+  await expect(tabovi.nth(0)).toHaveAttribute('tabindex', '-1');
+  await expect(tabovi.nth(1)).toBeFocused();
+  await expect(panel).toHaveAttribute('aria-labelledby', await tabovi.nth(1).getAttribute('id'));
+
+  await page.keyboard.press('End');
+  const zadnji = par.godine.length - 1;
+  await expect(tabovi.nth(zadnji)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabovi.nth(zadnji)).toBeFocused();
+
+  await page.keyboard.press('ArrowRight');
+  await expect(tabovi.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabovi.nth(0)).toBeFocused();
+
+  await page.keyboard.press('ArrowLeft');
+  await expect(tabovi.nth(zadnji)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabovi.nth(zadnji)).toBeFocused();
+
+  await page.keyboard.press('Home');
+  await expect(tabovi.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabovi.nth(0)).toBeFocused();
+});
