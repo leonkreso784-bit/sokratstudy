@@ -144,10 +144,11 @@
   function renderVideo(b) {
     const id = youtubeId(b.videoId != null ? b.videoId : b.url);
     if (!id) return '';                                // nevaljan ID → izostavi
+    const playLabel = typeof window.t === 'function' ? window.t('a11y.videoPlay') : 'Load and play YouTube video';
     // Facade: NULA poziva prema YouTubeu prije klika (consent-safe). Klik → iframe (nocookie).
     return '<div class="lb-video relative my-[1.4em] aspect-video overflow-hidden">' +
       '<button type="button" class="lb-video__play absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-2" data-lb-yt="' + esc(id) +
-      '" aria-label="Load and play YouTube video">' +
+      '" aria-label="' + esc(playLabel) + '">' +
       '<span class="lb-video__icon" aria-hidden="true">&#9658;</span>' +
       '<span class="lb-video__label">YouTube</span></button></div>';
   }
@@ -393,7 +394,7 @@
       if (!wrap) return;
       const iframe = document.createElement('iframe');
       iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
-      iframe.title = 'YouTube video';
+      iframe.title = typeof window.t === 'function' ? window.t('a11y.video') : 'YouTube video';
       iframe.className = 'lb-video__frame h-full w-full border-0';
       iframe.setAttribute('frameborder', '0');
       iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
