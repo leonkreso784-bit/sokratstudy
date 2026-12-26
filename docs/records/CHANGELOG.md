@@ -5,9 +5,15 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🚀 2026-12-27 — Izbor u igri i Edge funkcije na PRODUKCIJI** (PR #91, `9c7a2666`, token `20261227000723`, i prije njega PR #90; Leonov
+  izričit OK za svaki). Na živoj stranici provjereni miš, strelice i Alt+strelica, bez grešaka.
+
 - **⌨️ Izbor u igri: tipkovnica i miš (PR-ovi #85, #86, #87, autor Shubham-Mohite7)** — godine se mijenjaju strelicama, Home i End, a fakulteti,
   smjerovi, predmeti, godine i „Natrag" reagiraju na miš i imaju vidljiv fokus. Natpis YouTube videa u gradivu preveden je na hrvatski. Naš dodatak:
   Alt/Ctrl/Cmd + strelica ostaje pregledniku.
+
+- **⌨️ Spremanje iz zajednice tipkovnicom (grana `feat/mreza-doradi`)** — fokus ide s „Spremi na policu" u izbor police, a poslije
+  spremanja na „Otvori". Prije je padao na vrh stranice.
 
 - **🏁 Rezultat igre u zajednici (MREŽA 6/2, grana `feat/mreza-m6-rezultat`, baza samo na STAGINGU)** — na kraju dnevnog izazova rezultat
   objaviš u zajednici predmeta, uz komentar ako želiš. Drugi ga komentiraju i jednim dodirom igraju isti predmet.
