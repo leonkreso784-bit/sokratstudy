@@ -510,6 +510,17 @@ test('igra: tabovi godina rade tipkovnicom (strelice, Home/End, tabpanel)', asyn
   await expect(tabovi.nth(1)).toBeFocused();
   await expect(panel).toHaveAttribute('aria-labelledby', await tabovi.nth(1).getAttribute('id'));
 
+  // prečaci preglednika (Alt/Ctrl/Cmd + strelica) nisu naši: godina ostaje, a događaj nije zaustavljen
+  for (const tipka of ['altKey', 'ctrlKey', 'metaKey']) {
+    const zaustavljen = await tabovi.nth(1).evaluate((b, k) => {
+      const d = new KeyboardEvent('keydown', { key: 'ArrowLeft', [k]: true, bubbles: true, cancelable: true });
+      b.dispatchEvent(d);
+      return d.defaultPrevented;
+    }, tipka);
+    expect(zaustavljen, tipka + ' + strelica ostaje pregledniku').toBe(false);
+    await expect(tabovi.nth(1)).toHaveAttribute('aria-selected', 'true');
+  }
+
   await page.keyboard.press('End');
   const zadnji = par.godine.length - 1;
   await expect(tabovi.nth(zadnji)).toHaveAttribute('aria-selected', 'true');

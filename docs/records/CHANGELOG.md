@@ -5,6 +5,10 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **⌨️ Izbor u igri: tipkovnica i miš (PR-ovi #85, #86, #87, autor Shubham-Mohite7)** — godine se mijenjaju strelicama, Home i End, a fakulteti,
+  smjerovi, predmeti, godine i „Natrag" reagiraju na miš i imaju vidljiv fokus. Natpis YouTube videa u gradivu preveden je na hrvatski. Naš dodatak:
+  Alt/Ctrl/Cmd + strelica ostaje pregledniku.
+
 - **🔑 Edge funkcije na novim Supabase ključevima (grana `fix/edge-novi-kljucevi`, 26.12.)** — `delete-account`, `send-notification` i `mail-unsubscribe`
   čitaju `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` kroz `_shared/kljucevi.ts`, bez rezerve na legacy `service_role`/`anon`. Preduvjet za gašenje
   legacy ključeva. Brana: `tests/unit/edge-kljucevi.test.js`. Izmjereno na STAGINGU: `test:mail` i `test:delete-account` bez padova.

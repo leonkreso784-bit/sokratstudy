@@ -293,6 +293,7 @@
       b.setAttribute('aria-controls', panelId);
       b.addEventListener('click', function () { izbor.godina = g; crtajIzbor('godina'); });
       b.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey) return; // prečaci preglednika (Alt/Cmd + strelica = natrag)
         var novi = -1;
         if (e.key === 'ArrowRight') novi = (idx + 1) % godine.length;
         else if (e.key === 'ArrowLeft') novi = (idx - 1 + godine.length) % godine.length;
