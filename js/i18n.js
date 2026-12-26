@@ -76,6 +76,8 @@
     // a11y imena skrolabilnih regija (MREŽA B3c) — čita ih čitač ekrana, ne ekran
     'a11y.formula': { en: 'Mathematical formula', hr: 'Matematička formula' },
     'a11y.table': { en: 'Table', hr: 'Tablica' },
+    'a11y.videoPlay': { en: 'Load and play YouTube video', hr: 'Učitaj i pokreni YouTube video' },
+    'a11y.video': { en: 'YouTube video', hr: 'YouTube video' },
 
     // Admin (F4 CRUD) — vidljivo samo adminu
     'admin.title': { en: 'Admin', hr: 'Admin' },
