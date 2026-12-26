@@ -25,6 +25,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2.117.0';
 import { biljegTokena } from '../_shared/token-guard.ts';
 import { BUCKET_OBJAVA } from '../_shared/slike-objava.ts';
+import { javniKljuc, tajniKljuc } from '../_shared/kljucevi.ts';
 
 const ODREDISTE = 'node-images';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -56,8 +57,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = Deno.env.get('SUPABASE_URL');
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const anonKey = javniKljuc();
+  const serviceKey = tajniKljuc();
   if (!url || !anonKey || !serviceKey) return json(500, { error: 'missing_env' });
 
   const authHeader = req.headers.get('Authorization') ?? '';
