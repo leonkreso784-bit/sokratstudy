@@ -104,6 +104,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
 Lijevak M1: udio prijavljenih koji spoje AI i udio spojenih koji dobiju materijal · objavljenih materijala po
 aktivnom korisniku · udio posjeta zajednici koji završe učenjem iz objave ≥ 20 % · povrat sljedeći tjedan ≥ 30 % ·
 prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igrača i administratora) + GA4 uz pristanak.
+Dio iz baze ispisuju `npm run mreza:mjera` i `npm run ai:lijevak` (samo čitanje; što ne vide, piše im u zaglavlju).
 
 ## 7 · Otvoreno (ne blokira M1 ni početak M2)
 

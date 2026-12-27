@@ -14,6 +14,14 @@ testirano, što slijedi.
   do kraja, nadimak na licu mjesta, objava koju vidi i gost. Jednokratni račun se obriše, i to se tvrdi.
 - **Rana prijava gosta** (prije nego se sesija učita) već je bila riješena (`00e7bf82`), plan je zaostao. `tests/mreza-gost-prijava.spec.js` prolazi.
 
+## 2026-12-27 — MREŽA: brojke za pilot i popis funkcija u preflightu
+
+- **`npm run mreza:mjera`**: sudionici i povrat, objave, odgovorena pitanja i čekanje, prijave na 100 objavljenog. Samo GET, samo brojevi.
+  „Povrat" vidi samo one koji nešto naprave, pa je donja granica. Pokrenuto na STAGINGU, na produkciji nije.
+- **`npm run check:mcp-popis`** u preflightu i CI-ju: nova SQL ili Edge funkcija koju nitko nije razvrstao za AI-token ruši provjeru, bez
+  mreže i bez upisa. Punu bravu i dalje vrti čovjek (`mcp:brava`).
+- Mjereno: 4 testa brojanja uz 4 namjerna kvara, i nerazvrstana probna funkcija; sve uhvaćeno.
+
 ## 2026-12-26 — MREŽA 6/2: rezultat igre kao objava
 
 - **Brojke piše baza.** Klijent šalje samo id igre i komentar, a `rezultat_objavi` km i točne prepisuje iz `game_runs`. Ide samo vlastiti
