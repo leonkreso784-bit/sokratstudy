@@ -154,6 +154,23 @@ test.describe('spremi na policu', () => {
     expect(st.errors).toEqual([]);
   });
 
+  test('„Otvori" ne vraća korisnika koji je otišao dok je kopija stizala', async ({ page }) => {
+    let pusti;
+    const ceka = new Promise((ok) => { pusti = ok; });
+    const st = await naObjavu(page, { korisnost: () => ({ korisno: 4, moj_glas: false, spremljeno: KOPIJA }), nodes: [{ id: KOPIJA, parent_id: null, kind: 'study', name: 'Kopija', position: 0 }] });
+    let trazeno = 0;
+    await page.route('**/rest/v1/nodes?**', async (route) => { trazeno++; await ceka; return route.fallback(); });
+    await page.locator('a.mreza-otvori').click();
+    await expect.poll(() => trazeno).toBeGreaterThan(0);
+    await idi(page, '#/pocetna');
+    await expect(page.locator('#pocetna-page')).toHaveClass(/active/);
+    pusti();
+    await page.waitForFunction(() => Object.keys(subjectDataMap).some((k) => k.indexOf('node:') === 0));
+    await page.waitForTimeout(400);
+    await expect(page.locator('#pocetna-page')).toHaveClass(/active/);
+    expect(st.errors).toEqual([]);
+  });
+
   test('nova polica: create_node pa Edge s njezinim id-om; poslije pada nema druge istoimene', async ({ page }) => {
     const st = await naObjavu(page, { nodes: [], edge: (n) => (n === 1
       ? { status: 500, tijelo: { error: 'spremanje_palo' } } : { tijelo: { node: KOPIJA, nova: true, verzija: 1 } }) });

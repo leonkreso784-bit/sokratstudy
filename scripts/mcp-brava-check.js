@@ -396,6 +396,7 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   // MREŽA 4/1: pomoćnici rasprave i zajednički brojač prijava — revoke od svih
   '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_rasprava_granica', '_mreza_prijava_danas',
   '_mreza_prva_kartica',   // W1: pregled prve kartice, revoke od svih
+  '_mreza_objava_sadrzaj', '_mreza_objava_granice', '_mreza_vidljivo',   // brane objave (m2), revoke od svih
   '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
   '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
   '_mreza_blokiran_ne_pise',   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)

@@ -189,8 +189,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // sljedeći poziv `objava-slike {akcija:'pocisti'}`; ali se vidi u odgovoru i u logu.
   let postImages = 'ok';
   try {
-    const r = await pocistiSmece(admin);
-    if (r.palo) postImages = 'djelomicno';
+    // baza daje najviše 50 ključeva po pozivu; stariji zaostatak ne smije istisnuti slike OVOG korisnika
+    for (let krug = 0; krug < 10; krug++) {
+      const r = await pocistiSmece(admin);
+      if (r.palo) { postImages = 'djelomicno'; break; }
+      if (r.kljuceva < 50) break;
+    }
   } catch (e) {
     postImages = 'palo';
     console.warn('delete-account: čišćenje post-images palo:', String((e as Error)?.message ?? e));

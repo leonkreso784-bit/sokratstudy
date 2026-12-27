@@ -120,7 +120,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
     p_id: objava, p_polica: polica, p_node: node, p_verzija: prip?.verzija ?? null,
     p_slike: izvori.length ? slike : null
   });
-  if (error) { await pocisti(); return izBaze(error); }
+  if (error) {
+    // Izgubljen ODGOVOR nije isto što i neuspjeh: baza je možda spremila, a brisanje bi kopiju ostavilo bez slika
+    // zauvijek (ponovni pokušaj vidi da kopija postoji). Briši samo kad se sigurno zna da čvora nema.
+    const { data: cvor, error: e3 } = await admin.from('nodes').select('id').eq('id', node).maybeSingle();
+    if (cvor) return json(200, { node, nova: true, verzija: prip?.verzija });
+    if (!e3) await pocisti();
+    return izBaze(error);
+  }
   if (!data?.nova) await pocisti();                      // istodobno spremanje je pobijedilo: kopija već postoji
   return json(200, data);
 });

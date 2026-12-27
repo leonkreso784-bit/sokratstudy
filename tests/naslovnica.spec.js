@@ -24,6 +24,7 @@ async function polica(page, o = {}) {
     const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' };
     const json = (status, tijelo, h) => route.fulfill({ status, contentType: 'application/json', headers: Object.assign({}, cors, h), body: JSON.stringify(tijelo) });
     if (r.method() === 'OPTIONS') return route.fallback();
+    if (put === '/rest/v1/nodes' && o.bezStupca && /cover_path/.test(u.searchParams.get('select') || '')) return json(400, { code: '42703', message: 'column nodes.cover_path does not exist' });
     if (put === '/rest/v1/nodes') return json(200, s.nodes, { 'content-range': '0-' + (s.nodes.length - 1) + '/' + s.nodes.length });
     if (put === '/rest/v1/node_content') return o.sadrzajPada ? json(500, { message: 'x' }) : json(200, { payload: s.sadrzaj });
     if (put === '/rest/v1/rpc/postavi_naslovnicu') {
@@ -63,6 +64,12 @@ async function otvoriIzbor(page) {
   await expect(modal(page)).toHaveClass(/is-open/);
 }
 const datoteka = (page, ime, mimeType, buffer) => modal(page).locator('[data-naslovnica-datoteka="galerija"]').setInputFiles({ name: ime, mimeType, buffer });
+
+test('baza bez stupca `cover_path` (klijent stigao prije SQL-a): polica radi, samo bez slika', async ({ page }) => {
+  await polica(page, { bezStupca: true });               // sama tvrdi da je pločica vidljiva
+  await expect(plocica(page)).toContainText('Destinacijski menadžment');
+  await expect(plocica(page).locator('img.mm-foto')).toHaveCount(0);
+});
 
 test('pločica s cover_path crta sliku; natpis preko bijele fotografije drži 4.5', async ({ page }) => {
   const s = await polica(page, { cover: STARA });

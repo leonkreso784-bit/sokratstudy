@@ -236,7 +236,7 @@ test.describe('objava s police', () => {
   const EDGE = [
     [403, 'node_denied', 'vlastiti materijal'], [403, 'objava_nadimak', 'Prvo postavi nadimak'], [403, 'objava_zabrana', 'privremeno'],
     [403, 'objava_uklonjena', 'administrator'], [403, 'objava_slike', 'Slike se nisu mogle'], [403, 'ai_token_forbidden', 'ne preko AI veze'],
-    [429, 'objava_limit', 'granica priprema slika: 10 u 24 sata'], [400, 'neispravno', 'Nešto je pošlo po zlu'], [401, 'unauthorized', 'Prijavi se ponovno'],
+    [429, 'objava_limit_priprema', 'granica priprema slika: 10 u 24 sata'], [429, 'objava_limit', 'ograničenje objavljivanja'], [400, 'neispravno', 'Nešto je pošlo po zlu'], [401, 'unauthorized', 'Prijavi se ponovno'],
     [500, 'priprema_pala', 'Nešto je pošlo po zlu']
   ];
   test('greške Edge funkcije: svaka svoja poruka, RPC se ne zove', async ({ page }) => {

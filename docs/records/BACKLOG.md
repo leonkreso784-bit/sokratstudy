@@ -120,6 +120,14 @@ s poljem `email` ostaje **imenovano otvoren** (izmjereno: prolazi autorizaciju).
 **AI promijeni mail → zatraži reset lozinke → preuzme račun.** Brava bi pritom ostala zelena, jer je taj
 redak otvoren **po planu**.
 
+
+## 🌐 MREŽA — ostalo iz pregleda 27.12.2026.
+
+- [ ] Objaviti na STAGING pa izmjeriti `objava-slike`, `spremi-objavu`, `delete-account` (traži `supabase login`; ide uz zamjenu STAGING ključeva).
+- [ ] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju, nije mjeren (CPU granica).
+- [ ] Javni profil: ime i opis se ne mogu prijaviti; administrator može samo ukloniti nadimak. Odluka je Leonova.
+- [ ] Vlastiti komentar ispod objave koje više nema autor ne može sam povući (pravila kažu: javi nam se). Rješenje: popis „Moji komentari".
+
 ## Mreža: povučena oznaka „korisno“ ostaje kao red (25.12.)
 
 `community_votes` drži `aktivan = false` do brisanja računa, a brana treba 24 h. Isto rješenje kao `mreza_odnosi_pocisti` (M5), kad Leon potvrdi.

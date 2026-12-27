@@ -61,7 +61,7 @@
         window['ga-disable-' + GA_MEASUREMENT_ID] = !dopusti;
         if (typeof window.gtag === 'function' && (uSkoli || pristanak)) {
             var v = dopusti ? 'granted' : 'denied';
-            window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+            window.gtag('consent', 'update', { analytics_storage: v });
         }
         if (window.SokratMonitor) {
             if (dopusti) window.SokratMonitor.enable();
@@ -87,9 +87,8 @@
 
     function applyConsent(granted) {
         window.gtag('consent', 'update', {
-            ad_storage: granted ? 'granted' : 'denied',
-            ad_user_data: granted ? 'granted' : 'denied',
-            ad_personalization: granted ? 'granted' : 'denied',
+            // Samo mjerenje. Oglasne privole (`ad_*`) ostaju odbijene kao u `default`: privacy.html kaže da oglasnih
+            // kolačića nema, a „Prihvaćam" je pristanak na analitiku, ne na oglase.
             analytics_storage: granted ? 'granted' : 'denied'
         });
         pristanak = !!granted;
