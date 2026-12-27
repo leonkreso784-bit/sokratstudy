@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **Spajanje AI-ja radi i kad jsDelivr zakaže (grana `fix/odobrenje-rezerva`)** — stranica odobrenja ima istu rezervu za `supabase-js` kao prijava
+  (PR #105). Preneseno iz mreže (PR #102), samo rezerva.
+
 - **🚀 404 za `.js` i `.css` više se ne pamti (BUG-067, PR #106, na produkciji 27.12., `main` = `a10e5ae1`)** — godinu dana pamte se samo datoteke koje postoje. Zaglavlja su u
   `vercel.json` prešla iz `headers` u `routes`; na postojećim adresama ostaju ista.
 
