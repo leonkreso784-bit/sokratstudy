@@ -134,6 +134,17 @@ async function objavi(page, st) {
 }
 const potvrdi = (page) => dijalog(page).locator('input[type="checkbox"]').check();
 
+test('odjava dok je prozor „Objavi" otvoren: zatvara se i ništa se ne šalje', async ({ page }) => {
+  const st = await pripremi(page);
+  await izbornik(page, '[data-mm-post]');
+  await dijalog(page).locator('select').selectOption(st.sid);
+  await page.evaluate(() => SokratAuth.getClient().auth.signOut({ scope: 'local' }));
+  await page.waitForFunction(() => !SokratAuth.getUser());
+  await expect(dijalog(page)).toHaveCount(0);
+  expect(imena(st)).toEqual([]);
+  expect(st.errors).toEqual([]);
+});
+
 test.describe('objava s police', () => {
   test('sretan put bez slika: izbor predmeta s pretragom, opis s brojačem, pravila, pa na stranicu objave', async ({ page }) => {
     const st = await pripremi(page, { cvorovi: [cvor(NODE, 'study', 'Materijal ' + XSS)] });

@@ -21,6 +21,15 @@ declare global {
       }
     | undefined;
 
+  // Prijava (js/auth.js) — leksički globalni `const`, NIJE na window; učitava se poslije Web Componenti.
+  const SokratAuth:
+    | {
+        getUser(): { id: string; [k: string]: unknown } | null;
+        onChange(fn: (user: { id: string } | null, event?: string) => void): void;
+        [k: string]: unknown;
+      }
+    | undefined;
+
   interface Window {
     // Autogeneriran landing stat (data/landing-stats.js → npm run stats)
     SOKRAT_STATS?: { questionCount: number; questionCountExact: number; subjectsCounted: number };

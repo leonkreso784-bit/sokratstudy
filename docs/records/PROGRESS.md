@@ -14,6 +14,13 @@ testirano, što slijedi.
   do kraja, nadimak na licu mjesta, objava koju vidi i gost. Jednokratni račun se obriše, i to se tvrdi.
 - **Rana prijava gosta** (prije nego se sesija učita) već je bila riješena (`00e7bf82`), plan je zaostao. `tests/mreza-gost-prijava.spec.js` prolazi.
 
+## 2026-12-27 — MREŽA: otvoren prozor se veže na račun
+
+- **`<sokrat-confirm>` pamti račun pod kojim je pitanje postavljeno** i otkazuje ga kad se račun promijeni. Vrijedi za cijelu aplikaciju, ne
+  samo mrežu. Gost koji se prijavi ne gubi otvoreno pitanje. Zatvara stavku „otvoreno" od 24.12. o `js/mreza-ukloni.js`.
+- Prozori „Objavi" i „Prijavi" se zatvaraju na isti znak, pa napisana napomena ne prelazi na sljedeću osobu.
+- Mjereno: šest novih testova, četiri namjerna kvara, svaki uhvaćen. Prava baza za ovo nije mjerena.
+
 ## 2026-12-27 — MREŽA: brojke za pilot i popis funkcija u preflightu
 
 - **`npm run mreza:mjera`**: sudionici i povrat, objave, odgovorena pitanja i čekanje, prijave na 100 objavljenog. Samo GET, samo brojevi.
