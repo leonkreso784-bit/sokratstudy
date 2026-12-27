@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **404 za `.js` i `.css` više se ne pamti (BUG-067, grana `feat/kes-404`)** — godinu dana pamte se samo datoteke koje postoje. Zaglavlja su u
+  `vercel.json` prešla iz `headers` u `routes`; na postojećim adresama ostaju ista.
+
 - **🚀 Prijava radi i kad jsDelivr zakaže (PR #105, na produkciji 27.12., token `20261227215116`)** — ako vanjski `supabase-js` ne stigne ili kasni 4 s, učita se ista datoteka
   s naše adrese (`vendor/`, isti SRI). Preneseno iz mreže (PR #100), bez jezika gradiva.
 

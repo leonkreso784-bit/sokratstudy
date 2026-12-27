@@ -17,6 +17,15 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-067 — Odgovor „ne postoji" za .js i .css preglednik je pamtio godinu dana
+- Status: ✅ **riješen lokalno (`feat/kes-404`), nije na produkciji** · Težina: **nizak** (samo tko otvori stranicu u sekundama objave)
+
+**Simptom:** 27.12. je tijekom objave PR-a #105 nova datoteka nakratko vratila 404 s `max-age=31536000, immutable`. Tko tada otvori stranicu, ostaje bez
+te datoteke do novog tokena ili čišćenja keša.
+**Uzrok:** `headers` u `vercel.json` vrijedi za putanju, bez obzira na to postoji li datoteka.
+**Popravak:** zaglavlja su u `routes`; godina dana je iza faze `hit`, koja se izvodi samo za postojeću datoteku. Brana: `tests/unit/vercel-zaglavlja.test.js`.
+**Lekcija:** prvi pokus (samo `hit`, uz stari `headers`) skinuo je CSP sa svih 404. Vidjelo se tek usporedbom svih zaglavlja s kontrolnom objavom.
+
 ### BUG-066 — Spora baza držala je lekciju iako isto gradivo postoji u datotekama
 - Status: ✅ **riješen, na produkciji 27.12.2026. (PR #103)** · Težina: **srednji** (samo kad baza kasni ili ne odgovara)
 
