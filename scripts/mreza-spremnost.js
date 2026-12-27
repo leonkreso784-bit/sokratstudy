@@ -78,6 +78,11 @@ async function zajednice(p) {
   if (bez.length) nedostaje++;
   console.log('\nZajednice (predmeti):   ' + (ima ? ima.length : 0) + ' od ' + katalog.length + (bez.length ? '   → npm run mreza:zajednice -- --produkcija' : ' ✅'));
 
+  // Najavljeno na produkciji (`izmjene-uvjeta.html`, PR #98): novi uvjeti ne vrijede prije ovog dana, pa ni mreža ne ide prije.
+  const NAJAVA = '2027-01-18', danas = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zagreb' });
+  if (danas < NAJAVA) nedostaje++;
+  console.log('Najavljeni dan uvjeta:  ' + NAJAVA + (danas < NAJAVA ? '   ⬜ mreža ne smije na produkciju prije tog dana' : ' ✅'));
+
   const razlike = [];
   for (const [ime, a] of Object.entries(uzor.rpc)) if (cilj.rpc[ime] && cilj.rpc[ime].join() !== a.join()) razlike.push(`RPC ${ime}: staging (${a.join(', ')}) · produkcija (${cilj.rpc[ime].join(', ')})`);
   for (const [ime, a] of Object.entries(uzor.tablice)) {
@@ -92,6 +97,7 @@ async function zajednice(p) {
 Ručno (odavde se ne vidi):
   • Vault: mreza_edge_url i mreza_edge_key — bez njih raspored tiho ne čisti slike
   • pg_cron: mreza-slike-pocisti, mreza-odnosi-pocisti · bucket post-images je javan
+  • „Zadnja izmjena" u terms.html, privacy.html i pravila-zajednice.html = dan objave
   • klijent ide ZADNJI (tek kad je gore sve ✅), a poslije: npm run check:functions`);
   console.log(nedostaje ? `\n⬜ Nedostaje stavki: ${nedostaje}\n` : '\n✅ Ništa vidljivo ne nedostaje.\n');
   process.exit(nedostaje ? 1 : 0);

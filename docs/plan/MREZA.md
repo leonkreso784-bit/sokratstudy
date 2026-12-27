@@ -111,10 +111,10 @@ Dio iz baze ispisuju `npm run mreza:mjera` i `npm run ai:lijevak` (samo čitanje
 
 - **Materijal izvan kataloga** (drugi fakultet, škola): zajednica fakulteta/smjera, „slobodne teme", ili prijedlog
   novog predmeta administratoru?
-- **Pravni tekst — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` i `privacy.html` opisuju M3 (`1aadff75`). Ostaje: najava **prije**
-  stupanja na snagu (`terms.html` §12), datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
+- **Pravni tekst — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` i `privacy.html` opisuju M3 (`1aadff75`). Najava je na produkciji (PR #98): **mreža ne ide
+  prije 18. siječnja 2027.** (`npm run mreza:spremnost` to provjerava). Ostaje: datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
 - **Pravni tekst — uvjet za PRODUKCIJU M4, M5 i M7:** `privacy.html`, `terms.html` i `pravila-zajednice.html` opisuju rasprave, komentare,
-  praćenje, blokiranje i obavijesti. Leon ih je pregledao 27.12.; najava (`feat/najava-uvjeta`) ide na produkciju prije mreže; „Zadnja izmjena“ na dan objave.
+  praćenje, blokiranje i obavijesti. Leon ih je pregledao 27.12.; najava je na produkciji; „Zadnja izmjena“ na dan objave.
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).

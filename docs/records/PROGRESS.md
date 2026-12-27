@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Najava izmjena uvjeta NA PRODUKCIJI (PR #98)
+
+- Nova stranica `izmjene-uvjeta.html` (HR/EN) i redak s poveznicom na početnoj, u uvjetima i u privatnosti. Dan: **18. siječnja 2027.** (Leon).
+- Uvjeti (točka 12) obećavaju najavu prije nego izmjene počnu vrijediti, pa mreža ne smije na produkciju prije tog dana.
+- U grani mreže redak je maknut s početne; u uvjetima i privatnosti ostaje, jer vodi na popis promjena.
+
 ## 2026-12-27 — Brisanje računa jednom ponavlja
 
 - Padne li brisanje korisnika zbog sudara u bazi ili veze, `delete-account` ga ponovi jednom; slike su tada već obrisane, pa bi inače
