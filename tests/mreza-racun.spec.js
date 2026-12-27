@@ -108,20 +108,23 @@ for (const [naziv, promijeni] of [['drugi račun', drugiRacun], ['odjava', odjav
     });
 
     test('„Moje rasprave" i uklonjeni komentari nestaju prije novog odgovora; nacrt nove rasprave se briše', async ({ page }) => {
-      const b = brana(['moje_rasprave', 'moji_uklonjeni_komentari', 'rasprava_popis']);
+      const b = brana(['moje_rasprave', 'moji_komentari', 'moji_uklonjeni_komentari', 'rasprava_popis']);
       const st = await pripremi(page, { rpc: b.rpc, odgovori: {} });
       const red = () => ({ stanje: 'uklonjena', razlog: 'TAJNI_RAZLOG', predmet: st.sid, naslov: 'TAJNA_RASPRAVA' });
       st.o.odgovori.moje_rasprave = () => ({ tijelo: [tema(red())] });
       st.o.odgovori.moji_uklonjeni_komentari = () => ({ tijelo: [{ id: 'k', razlog: 'TAJNI_KOMENTAR', uklonjeno: '2026-12-02T10:00:00Z', predmet: st.sid }] });
+      st.o.odgovori.moji_komentari = () => ({ tijelo: { od: 0, ukupno: 1, komentari: [{ id: 'm', tekst: 'TAJNI_MOJ_KOMENTAR', objavljeno: '2026-12-02T10:00:00Z', predmet: st.sid }] } });
       await idi(page, '#/zajednica/' + st.sid + '/rasprava');
       await stranica(page).locator('.mreza-nova').click();
       await stranica(page).locator('[data-polje="naslov"]').fill('TAJNI_NACRT');
       await stranica(page).locator('[data-filtar="moje"]').click();
       await expect(stranica(page)).toContainText('TAJNA_RASPRAVA');
       await expect(stranica(page)).toContainText('TAJNI_KOMENTAR');
+      await expect(stranica(page)).toContainText('TAJNI_MOJ_KOMENTAR');
 
       b.zatvori();
       st.o.odgovori.moje_rasprave = st.o.odgovori.moji_uklonjeni_komentari = () => ({ tijelo: [] });
+      st.o.odgovori.moji_komentari = () => ({ tijelo: { od: 0, ukupno: 0, komentari: [] } });
       await promijeni(page);
       await expect(ucitava(page)).toBeVisible();
       await expect(stranica(page)).not.toContainText('TAJN');
