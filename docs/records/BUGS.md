@@ -18,7 +18,7 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 ## Aktivni
 
 ### BUG-066 — Spora baza držala je lekciju iako isto gradivo postoji u datotekama
-- Status: ✅ **riješen lokalno (`fix/spora-baza`), nije na produkciji** · Težina: **srednji** (samo kad baza kasni ili ne odgovara)
+- Status: ✅ **riješen, na produkciji 27.12.2026. (PR #103)** · Težina: **srednji** (samo kad baza kasni ili ne odgovara)
 
 **Simptom:** uz odgovor baze odgođen 20 s lekcija se otvorila tek nakon 21 s; kad baza vraća 503, nakon 7 s.
 **Uzrok:** `_loadSubjectFromSupabase` (`js/content-loader.js`) nije imao rok. Rezerva na datoteke kretala je tek na grešku, a spora baza nije greška;

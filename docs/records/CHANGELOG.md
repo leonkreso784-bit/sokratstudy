@@ -5,7 +5,7 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
-- **Spora baza više ne drži lekciju (BUG-066, grana `fix/spora-baza`)** — ako baza ne počne odgovarati za 3 s, lekcija se otvori iz datoteka. Preuzimanje
+- **🚀 Spora baza više ne drži lekciju (BUG-066, PR #103, na produkciji 27.12., `main` = `237f62a0`, token `20261227204543`)** — ako baza ne počne odgovarati za 3 s, lekcija se otvori iz datoteka. Preuzimanje
   koje je krenulo ne prekida se, pa se na slaboj vezi ništa ne skida dvaput.
 
 - **⌨️ Izbor u igri: tipkovnica i miš (PR-ovi #85, #86, #87, autor Shubham-Mohite7)** — godine se mijenjaju strelicama, Home i End, a fakulteti,
