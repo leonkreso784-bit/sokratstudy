@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Najava izmjena uvjeta (čeka Leonov OK za produkciju)
+
+- Nova stranica `izmjene-uvjeta.html` (HR/EN) i redak s poveznicom na početnoj, u uvjetima i u privatnosti. Predloženi dan: 18. siječnja 2027.
+- Uvjeti (točka 12) obećavaju najavu prije nego izmjene počnu vrijediti, pa ovo ide na produkciju prije mreže. Redak se miče s mrežom.
+
 ## 2026-12-26 — Edge funkcije na novim ključevima
 
 Tri funkcije više ne čitaju legacy `service_role`/`anon` nego rječnike novih ključeva. Rezerve na stari ključ nema: funkcija bi tiho radila na njemu do

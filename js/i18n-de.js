@@ -535,6 +535,8 @@
     'legal.title.faq': 'FAQ - Sokrat Study',
     'legal.title.privacy': 'Datenschutzerklärung - Sokrat Study',
     'legal.title.terms': 'Nutzungsbedingungen - Sokrat Study',
+    'legal.title.najava': 'Änderungen der Bedingungen - Sokrat Study',
+    'najava.uvjeti': 'Ab 18. Januar 2027 gelten neue Bedingungen. Das ändert sich',
     'profile.editNamePh': 'Dein Name',
     'profile.editBioPh': 'Eine kurze Beschreibung. Was du studierst, was du entwickelst.',
     'profile.handleLabel': 'Benutzername',
