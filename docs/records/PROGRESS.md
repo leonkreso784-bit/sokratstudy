@@ -5,6 +5,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — SQL mreže isproban redom na bazi kakva je produkcija
+
+- **`npm run mreza:proba`**: privremena lokalna baza, 28 datoteka koje produkcija ima, pa mreža redom, pa još jednom. Sve prolazi;
+  uz zamijenjen redoslijed (m3 prije m2) pada. Žive baze ne dira.
+- Polazna baza jednaka je produkciji (funkcije, prava, stupci, indeksi, ograničenja, pravila, okidači, raspored), a krajnja STAGINGU.
+  Iznimke na STAGINGU, obje s nespojene grane `feat/igra-faza-5`: `game_answer` i `game_pilot_izvjestaj`.
+- Mreža mijenja tri postojeće funkcije (`admin_clear_handle`, `set_profile_handle`, `set_profile_identity`), potpisi ostaju isti.
+- Nije isprobano: ponašanje na stvarnim podacima, Edge, Vault i bucket. Popis koraka u `BACKEND.md` §M2 je ispravljen.
+- Svi testovi uz nedostupan jsDelivr (jedan profil, preskočeni izuzeti): 797 prolazi, 2 pala na skraćenom roku od 30 s, s uobičajenim prolaze.
+
 ## 2026-12-27 — Zajednice odvojene po jeziku, s poveznicom na drugu verziju
 
 - **Odluka (Leon):** hrvatska i engleska verzija predmeta imaju svaka svoju zajednicu; ispod naslova stoji poveznica na drugu.
@@ -16,6 +26,7 @@ testirano, što slijedi.
 - Padne li ili zakasni (4 s) vanjski `supabase-js`, `js/auth.js` učita istu datoteku iz `vendor/` (isti SRI). Dotad bez nje nije bilo prijave.
 - Povod: u CI-ju PR-a #99 palo je 20 testova, svi s prijavom. Ponovljeno lokalno: uz nedostupan jsDelivr
   padaju isti testovi kao u CI-ju, a s rezervom prolaze svi (42/42). Zapis preglednika iz CI-ja nemamo.
+- Istu rezervu ima i odobrenje AI-ja (`js/odobrenje.js`, testovi ⑬); prije je pad jsDelivra zaustavio spajanje.
 - Test `tests/prijava-rezerva.spec.js`, a jednakost datoteka drži `tests/unit/sdk-rezerva.test.js`. Na produkciji nije.
 
 ## 2026-12-27 — Oznaka jezika gradiva

@@ -23,6 +23,9 @@
   const PROD_KEY = 'sb_publishable_KatBQDLB8GRohKEyb3eDSQ_ToXJuL7L';
   const SDK_SRC = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.8/dist/umd/supabase.js';
   const SDK_SRI = 'sha384-M65KxMm/JqBppck6onbmAgPVMBHrmPCf1L17Q+71EcvI9/VVI8j5cqoxQf6lj6h2';
+  // Ista datoteka na našoj adresi: ide kad jsDelivr padne ili kasni, kao u `auth.js`.
+  const SDK_REZERVA = '/vendor/supabase-js/2.110.8/supabase.js';
+  const SDK_REZERVA_MS = 4000;
 
   // Poznati AI-jevi (točan host, bez poddomena). Novi AI = novi unos + test.
   const DOPUSTENI_HOSTOVI = ['claude.ai', 'chatgpt.com'];
@@ -111,14 +114,30 @@
   function ucitajSdk() {
     return new Promise(function (resolve, reject) {
       if (window.supabase && typeof window.supabase.createClient === 'function') { resolve(); return; }
-      const s = doc.createElement('script');
-      s.src = SDK_SRC;
-      s.integrity = SDK_SRI;
-      s.crossOrigin = 'anonymous';
-      s.async = true;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { reject(new Error('sdk')); };
-      doc.head.appendChild(s);
+      let ceka = 0, rezerva = false, sat = 0;
+      const dodaj = function (src) {
+        ceka++;
+        const s = doc.createElement('script');
+        s.src = src;
+        s.integrity = SDK_SRI;
+        s.crossOrigin = 'anonymous';
+        s.async = true;
+        s.onload = function () { window.clearTimeout(sat); resolve(); };
+        s.onerror = function () {
+          ceka--;
+          pokreniRezervu();
+          if (ceka === 0) reject(new Error('sdk'));
+        };
+        doc.head.appendChild(s);
+      };
+      const pokreniRezervu = function () {
+        if (rezerva || window.supabase) return;
+        rezerva = true;
+        window.clearTimeout(sat);
+        dodaj(SDK_REZERVA);
+      };
+      dodaj(SDK_SRC);
+      sat = window.setTimeout(pokreniRezervu, SDK_REZERVA_MS);
     });
   }
 

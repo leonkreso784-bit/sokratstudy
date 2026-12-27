@@ -28,7 +28,7 @@ function sesija() {
   };
 }
 
-async function otvori(page, { upit = '', prijavljen = false, jezik = 'hr' } = {}) {
+async function otvori(page, { upit = '', prijavljen = false, jezik = 'hr', ceka = 'load' } = {}) {
   await page.addInitScript(([p, s, j]) => {
     try {
       localStorage.setItem('sokrat-ui-lang', j);
@@ -36,7 +36,7 @@ async function otvori(page, { upit = '', prijavljen = false, jezik = 'hr' } = {}
       if (s) localStorage.setItem('sb-odobrenjetest-auth-token', JSON.stringify(s));
     } catch (e) { /* private */ }
   }, [PROJEKT, prijavljen ? sesija() : null, jezik]);
-  await page.goto('/odobrenje.html' + upit);
+  await page.goto('/odobrenje.html' + upit, { waitUntil: ceka });
   await page.waitForFunction(() => typeof window.t === 'function');
 }
 
@@ -268,4 +268,27 @@ test('⑫ zahtjev istekne između prikaza i „Dopusti" → ista poruka, gumbi n
   await page.click('#oauthAllow');
   await expect(page.locator('#oauthStatus')).toContainText('Zahtjev je istekao');
   await expect(page.locator('#oauthActions')).toBeHidden();
+});
+
+// Rezerva za supabase-js: bez nje pad jsDelivra znači da se AI ne može spojiti (isto kao prijava, `prijava-rezerva.spec.js`).
+for (const [naziv, cdn] of [['padne', (r) => r.abort()], ['visi', () => { /* nikad ne odgovori */ }]]) {
+  test(`⑬ jsDelivr ${naziv}: zahtjev se svejedno prikaže i odobri`, async ({ page }) => {
+    const pozivi = await podmetniAuth(page);
+    await page.route('https://cdn.jsdelivr.net/**', cdn);
+    await otvori(page, { upit: '?authorization_id=' + AUTH_ID, prijavljen: true, ceka: 'commit' });   // `load` uz zadržanu skriptu ne stigne
+    await expect(page.locator('#oauthActions')).toBeVisible({ timeout: 15000 });
+    expect(pozivi.filter((p) => p.metoda === 'POST')).toEqual([]);          // otvaranje i dalje ne odobrava
+    await Promise.all([page.waitForURL('https://claude.ai/**'), page.click('#oauthAllow')]);
+    expect(pozivi.filter((p) => p.metoda === 'POST').map((p) => JSON.parse(p.tijelo).action)).toEqual(['approve']);
+  });
+}
+
+test('⑬ padnu li obje datoteke, piše greška i nema gumba', async ({ page }) => {
+  const pozivi = await podmetniAuth(page);
+  await page.route(/cdn\.jsdelivr\.net|\/vendor\/supabase-js\//, (r) => r.abort());
+  await otvori(page, { upit: '?authorization_id=' + AUTH_ID, prijavljen: true });
+  await expect(page.locator('#oauthStatus')).toHaveAttribute('data-state', 'error');
+  await expect(page.locator('#oauthStatus')).toContainText('Nije uspjelo. Osvježi stranicu');
+  await expect(page.locator('#oauthActions')).toBeHidden();
+  expect(pozivi).toEqual([]);
 });
