@@ -66,6 +66,7 @@ const DOKUMENTI = {
     'odobrenje.html': { gdje: 'ova suita — oba stanja (①/3b)', ekrani: ['odobrenje:prijavi-se', 'odobrenje:dopusti-odbij'] },
     'privacy.html': { gdje: 'ova suita (①/3c)', ekrani: ['privacy'] },
     'terms.html': { gdje: 'ova suita (①/3c)', ekrani: ['terms'] },
+    'izmjene-uvjeta.html': { gdje: 'ova suita (najava izmjena uvjeta)', ekrani: ['izmjene-uvjeta'] },
     'faq.html': { gdje: 'ova suita (①/3c)', ekrani: ['faq'] },
     'contact.html': { gdje: 'ova suita (①/3c)', ekrani: ['contact'] },
     'odjava.html': { gdje: 'ova suita (①/3c), bez tokena', ekrani: ['odjava'] },

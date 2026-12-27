@@ -753,6 +753,8 @@
     'legal.title.faq': { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' },
     'legal.title.privacy': { en: 'Privacy Policy — Sokrat Study', hr: 'Pravila privatnosti — Sokrat Study' },
     'legal.title.terms': { en: 'Terms of Use — Sokrat Study', hr: 'Uvjeti korištenja — Sokrat Study' },
+    'legal.title.najava': { en: 'Changes to our terms — Sokrat Study', hr: 'Izmjene uvjeta — Sokrat Study' },
+    'najava.uvjeti': { en: 'New terms apply from 18 January 2027. See what changes', hr: 'Od 18. siječnja 2027. vrijede novi uvjeti. Pogledaj što se mijenja' },
     'profile.editNamePh': { en: 'Your name', hr: 'Tvoje ime' },
     'profile.editBioPh': { en: 'A short description — what you study, what you are building.', hr: 'Kratak opis — što učiš i što gradiš.' },
     // Temelj mreže (A1) — korisničko ime (`set_profile_handle`, supabase/f2-temelj-mreze.sql)
