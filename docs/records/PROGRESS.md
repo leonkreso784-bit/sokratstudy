@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — 404 se više ne pamti (BUG-067)
+
+- Vercelova dokumentacija ne opisuje zaglavlje ovisno o statusu odgovora. Faza `hit` radi (izmjereno na preview objavi), a redoslijed je potvrđen u
+  izvoru `@vercel/routing-utils` 6.6.6.
+- Granica: `handle` je u dokumentaciji `vercel.json` označen kao zastario. Ako ga Vercel ukine, treba nov način za istu stvar.
+
 ## 2026-12-27 — Rezerva za prijavu prenesena na `main`
 
 - Povod: na `main`-u je poslije PR-a #103 palo 14 testova na jednom CI računalu. U logu piše da je `supabase-js` s jsDelivra odbijen (odgovor bez CORS
