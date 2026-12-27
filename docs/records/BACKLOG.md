@@ -12,7 +12,8 @@
 > ### 🟦 2026-12-04 — OZNAKA JEZIKA GRADIVA na karticama programa i predmeta — **OBEĆANO KORISNIKU**
 > **27.12.: oznaka je napravljena** (početna, program, predmet, zajednica predmeta; `jezikGradiva` u `js/i18n.js`, `tests/jezik-gradiva.spec.js`),
 > na produkciji još nije. Par je polje kataloga `verzijaOd`; zajednice su odvojene i vode
-> jedna na drugu (Leon, 27.12.). Otvoreno: obrnuti nagovještaj, i poveznica na drugu verziju izvan zajednice (stranica predmeta).
+> jedna na drugu (Leon, 27.12.). Na drugu verziju vodi i stranica predmeta (28.12.), pa zaseban
+> obrnuti nagovještaj više nije potreban: na engleskom predmetu piše „Na hrvatskom: …".
 > **Povod:** studentica FMTU-a javila se preko kontakt-obrasca: otvorila je „Hospitality Management" i dobila gradivo
 > na engleskom, a njezin se program predaje na hrvatskom. **Nije bug ni njezina greška:** isti stvarni program postoji
 > u katalogu dvaput — EN (19 predmeta) i HR „Menadžment u hotelijerstvu" (17), 17 parova — i **ništa ne kaže na kojem

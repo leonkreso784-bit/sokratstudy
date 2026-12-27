@@ -257,6 +257,32 @@ function initBrowse() {
     });
 }
 
+// Poveznice na isti predmet na DRUGOM jeziku gradiva (`verzijaOd` u katalogu): stranica predmeta i zajednica.
+// Smjer se ispisuje samo kad ih je više (dvije hrvatske verzije zovu se jednako).
+function dodajVerzije(kamo, sub, stranica, polje) {
+    const druge = SokratCatalog.verzijeNaDrugomJeziku(sub);
+    druge.forEach((d) => {
+        const smjer = druge.length > 1 ? (SokratCatalog.getProgram(SokratCatalog.placementsOf(d)[0].program) || {}).name : '';
+        const put = { [polje]: d.id };
+        const a = document.createElement('a');
+        a.className = 'mreza-verzija';
+        a.textContent = jezikGradiva(SokratCatalog.uiLangOf(d)) + ': ' + d.name + (smjer ? ' (' + smjer + ')' : '');
+        a.href = routeFor(stranica, put);
+        a.addEventListener('click', (e) => { e.preventDefault(); navigateTo(stranica, put); });
+        kamo.appendChild(a);
+    });
+}
+
+function crtajVerzijePredmeta(subjectId) {
+    const kamo = document.getElementById('predmetVerzije');
+    if (!kamo) return;
+    kamo.textContent = '';
+    if (typeof SokratCatalog !== 'undefined') dodajVerzije(kamo, SokratCatalog.getSubject(subjectId), 'lessons', 'subject');
+}
+document.addEventListener('sokrat:lang', () => {
+    if (AppState.nav.page === 'lessons') crtajVerzijePredmeta(AppState.nav.subject);
+});
+
 // ========== LESSONS PAGE ==========
 function renderLessonsPage(subjectId) {
     const subject = subjectDataMap[subjectId];
@@ -264,6 +290,7 @@ function renderLessonsPage(subjectId) {
 
     document.getElementById('currentSubjectTitle').textContent = subject.name;
     document.getElementById('subjectDescription').textContent = subject.description;
+    crtajVerzijePredmeta(subjectId);
     const uvod = document.querySelector('.lessons-intro');
     if (uvod) uvod.style.setProperty('--tile-color', subject.color || '');
 
