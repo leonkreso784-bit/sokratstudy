@@ -148,6 +148,15 @@ test('admin: već riješena prijava nestaje uz poruku; HTML u imenu je tekst; ba
   await expect(page.locator('.mreza-prijt-prazno')).toHaveText('Nema prijavljenog teksta.');
 });
 
+test('admin: prazan popis profila se ne crta i ne zauzima visinu', async ({ page }) => {
+  await pripremi(page, { rpc: { is_admin: () => ({ tijelo: true }), admin_prijave: () => ({ tijelo: [] }), admin_prijave_teksta: () => ({ tijelo: [] }), admin_prijave_profila: () => ({ tijelo: [] }) } });
+  const stigao = page.waitForResponse((r) => r.url().includes('/rpc/admin_prijave_profila'));
+  await page.goto('/editor.html?view=admin');
+  await stigao;
+  await expect(page.locator('.mreza-prijt-prazno')).toBeVisible();
+  expect(await page.locator('#adminPrijave .mreza-prijp').evaluate((e) => [e.childNodes.length, e.offsetHeight, getComputedStyle(e).marginTop])).toEqual([0, 0, '0px']);
+});
+
 // ── vlasnik ──────────────────────────────────────────────────────────────────────────────────
 /** `red` = redak iz baze; `stara` = baza bez m7b (42703 na nova dva stupca). */
 async function vlastiti(page, redak, o = {}) {

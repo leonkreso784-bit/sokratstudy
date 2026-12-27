@@ -12623,7 +12623,7 @@ a.mreza-izvor {
 .mreza-zabrana-nadimak {
   margin-top: 24px;
 }
-.mreza-prijt, .mreza-prijp {
+.mreza-prijt, .mreza-prijp:not(:empty) {
   margin-top: 24px;
 }
 .mreza-prijt-tekst {

@@ -1407,7 +1407,6 @@
     'mreza.vis.noHandle': { en: 'To get a profile address, first choose a username in “Edit profile”.', hr: 'Za adresu profila prvo odaberi nadimak u „Uredi profil".' },
     'mreza.vis.error': { en: 'The setting was not saved. Try again.', hr: 'Postavka nije spremljena. Pokušaj ponovno.' },
     'mreza.admin.profil.title': { en: 'Reported names and descriptions', hr: 'Prijavljena imena i opisi' },
-    'mreza.admin.profil.empty': { en: 'No reported profiles.', hr: 'Nema prijavljenih profila.' },
     'mreza.admin.profil.loadFail': { en: 'Could not load the reported profiles.', hr: 'Prijavljeni profili se nisu učitali.' },
     'mreza.admin.profil.meta': { en: 'reports: {n} · first: {d}', hr: 'prijava: {n} · prva: {d}' },
     'mreza.admin.profil.reported': { en: 'Reported', hr: 'Prijavljeno' },

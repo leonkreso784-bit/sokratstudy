@@ -432,7 +432,7 @@
       okvir.textContent = '';
       if (o.naslov) okvir.appendChild(el('h3', 'admin-card-q', t(o.naslov)));
     }
-    if (!okvir.querySelector('.profile-meta, ul')) {
+    if (!o.tih && !okvir.querySelector('.profile-meta, ul')) {
       isprazni();
       okvir.appendChild(el('p', 'profile-meta', t('mreza.admin.loading')));
     }
@@ -440,6 +440,7 @@
       if (moj !== stanje.zahtjev) return;
       isprazni();
       if (!Array.isArray(popis) || !popis.length) {
+        if (o.tih) { okvir.textContent = ''; return; }
         okvir.appendChild(el('p', 'profile-meta ' + o.prazno, t(o.praznoTekst)));
         return;
       }
@@ -470,10 +471,11 @@
     });
   }
 
+  /** `tih`: prazan popis se ne crta; inače gura prvu kontrolu ispod ruba na 320 px (phone.authed ④). */
   function ucitajProfile() {
     ucitajPopis(PROFILI, {
       naslov: 'mreza.admin.profil.title', rpc: 'admin_prijave_profila', redak: redakProfila,
-      prazno: 'mreza-prijp-prazno', praznoTekst: 'mreza.admin.profil.empty',
+      tih: true,
       greska: 'mreza-prijp-greska', padTekst: 'mreza.admin.profil.loadFail', ponovi: 'mreza-prijp-ponovi'
     });
   }

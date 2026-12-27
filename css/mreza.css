@@ -48,7 +48,7 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .mreza-dijalog .cta-button:disabled { opacity: 0.5; cursor: not-allowed; }
 .mreza-zabrana-nadimak { margin-top: 24px; }
 /* M4/4: drugi popis (prijavljeni tekst). Prijelom redaka teksta daje `.admin-card-a` (pre-wrap). */
-.mreza-prijt, .mreza-prijp { margin-top: 24px; }
+.mreza-prijt, .mreza-prijp:not(:empty) { margin-top: 24px; }
 .mreza-prijt-tekst { margin: 6px 0; color: var(--color-ink-0); }
 /* `.cta-button` i kartica imaju vlastiti `display`, koji bi pregazio `[hidden]`. */
 .mreza-dijalog .mreza-nadimak[hidden], .mreza-moje[hidden] { display: none; }
