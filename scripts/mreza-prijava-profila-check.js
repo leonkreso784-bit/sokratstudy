@@ -131,6 +131,7 @@ async function glavno() {
   tvrdi('ostavi zatvara obje prijave, a tekst ostaje', o1.status === 200 && o1.json.prijava === 2 && (await identitet(A)).display_name === 'Izmijenjeno Ime', opis(o1));
   tvrdi('riješena prijava se ne rješava dvaput', greska(await rijesi(q.id, 'ukloni', 'Dovoljno dug razlog'), 'P0002', 'prijava_nema'));
   tvrdi('nakon toga nestaje iz reda', !(await uRedu(A)));
+  await spremi(A, 'Još jedno Ime', 'Uvredljiv opis');
   tvrdi('izmijenjen tekst se smije prijaviti ponovno', (await prijavi(B, A)).json.nova === true);
   await rijesi((await uRedu(A)).id, 'ostavi');
   tvrdi('isti, već pregledan tekst ne otvara novu prijavu', (await prijavi(B, A)).json.nova === false && !(await uRedu(A)));
