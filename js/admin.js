@@ -592,6 +592,7 @@ async function _publishDraft() {
       if (btn) btn.disabled = false;
       return;
     }
+    if (!_draftMode) return; // račun se u međuvremenu promijenio (`napusti`) → ne objavljuj pod drugim
     for (const row of (sel.data || [])) {
       const r = SokratDraft.applyOpsTo(row.payload, ops);
       if (!r.applied) continue; // red ne dijeli ove kategorije (npr. examPractice-only)
@@ -863,6 +864,13 @@ window.SokratAdmin.studioBridge = {
     if (!window.SokratDraft || typeof SokratDraft.peek !== 'function') return false;
     const c = _nodeDraftCtx(nodeId, data);
     return !!SokratDraft.peek(c.subjectId, c.lessonId, data || {});
+  },
+  // Promjena računa (`js/editor-page.js`): bez ovoga bi `beforeunload` pitao smije li se stranica napustiti, a
+  // objava koja još skuplja redove otišla bi pod drugim računom. Autosave se NE dira.
+  napusti: function () {
+    _draftMode = false;
+    _nodeCtx = null;
+    _adminCtx = { subjectId: '', lessonId: '', varName: '', data: null };
   },
   draft: function () { return _adminDraft(); },
   publish: function () { return _publishDraft(); },  // U4 publish_document RPC (atomično + base_version)

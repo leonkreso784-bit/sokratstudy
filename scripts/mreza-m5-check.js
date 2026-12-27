@@ -734,14 +734,27 @@ async function ciscenjeOdnosa() {
     const r = await svc(p, { method: 'PATCH', body: JSON.stringify({ created_at: star, updated_at: star }) });
     if (!uspjeh(r)) throw new Error('starenje → ' + opis(r));
   }
+  // „korisno": star povučen se briše; svjež povučen i star aktivan ostaju
+  const glasovi = [];
+  for (const n of ['star povučen', 'svjež povučen', 'star aktivan']) glasovi.push(await objava(B, S2, 'glas ' + n));
+  for (const o of glasovi) await mora(A, 'oznaci_korisno', { p_id: o, p_korisno: true });
+  await spavaj(RAZMAK);
+  for (const o of glasovi.slice(0, 2)) await mora(A, 'oznaci_korisno', { p_id: o, p_korisno: false });
+  const GL = '/rest/v1/community_votes?user_id=eq.' + A.id;
+  const sg = await svc(GL + '&post_id=in.(' + glasovi[0] + ',' + glasovi[2] + ')', { method: 'PATCH', body: JSON.stringify({ created_at: star, updated_at: star }) });
+  if (!uspjeh(sg)) throw new Error('starenje glasova → ' + opis(sg));
   const g = await rpc(A.jwt, 'mreza_odnosi_pocisti');
   record('korisnik ne smije zvati čišćenje', bezPrava(g), opis(g));
   const p = await rpc(so.SERVICE, 'mreza_odnosi_pocisti');
-  record('čišćenje prolazi i obrisalo je barem ova tri reda', uspjeh(p) && p.json >= 3, opis(p));
+  record('čišćenje prolazi i obrisalo je barem ova četiri reda', uspjeh(p) && p.json >= 4, opis(p));
   record('star završen predmet je obrisan', (await redci(FS + '&select=*')).length === 0);
   record('obrisan je samo star završen odnos; svjež završen i star aktivan ostaju',
     jeIste((await redci(FP + '&select=followed_id,aktivan')).map((x) => x.followed_id + x.aktivan).sort(), [C.id + false, D.id + true].sort()));
   record('obrisana je samo završena blokada, aktivna ostaje', jeIste((await redci(BL + '&select=blocked_id,aktivan')), [{ blocked_id: B.id, aktivan: true }]));
+  record('od oznaka „korisno" obrisana je samo stara povučena',
+    jeIste((await redci(GL + '&select=post_id,aktivan')).map((x) => x.post_id + x.aktivan).sort(), [glasovi[1] + false, glasovi[2] + true].sort()));
+  await mora(A, 'oznaci_korisno', { p_id: glasovi[0], p_korisno: true });
+  record('poslije čišćenja se ista objava može ponovno označiti', (await redci(GL + '&post_id=eq.' + glasovi[0] + '&aktivan=eq.true&select=post_id')).length === 1);
   await mora(A, 'prati_osobu', { p_handle: B.nadimak, p_prati: true });
   await mora(A, 'prati_predmet', { p_subject: S1, p_prati: true });
   const m = await moje(A);

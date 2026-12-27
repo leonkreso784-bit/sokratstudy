@@ -308,7 +308,7 @@ const ZABRANJENI_RPC = {
   admin_prijave_teksta: {},
   prijavi_profil: { p_handle: 'brava_nema_profila', p_razlog: 'spam' },   // `m7b-prijava-profila.sql`
   admin_prijave_profila: {},
-  admin_rijesi_profil: { p_prijava: 0, p_odluka: 'ostavi' },
+  admin_rijesi_profil: { p_prijava: 0, p_odluka: 'ostavi', p_vidio: {} },
   admin_rijesi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_odluka: 'ostavi' },
   // WIDGETI W1 (`w1-pocetna.sql`): tok objava i rasprava kroz sve predmete — AI-token ne smije ništa.
   pocetna_popis: { p_prikaz: 'brava-proba' },

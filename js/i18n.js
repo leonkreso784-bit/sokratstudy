@@ -1419,6 +1419,7 @@
     'mreza.admin.profil.confirmRemove': { en: 'Remove the name and description of {a}? They cannot enter new ones for 30 days and will see your explanation.', hr: 'Ukloniti ime i opis korisnika {a}? Nove ne može upisati 30 dana i vidjet će tvoje obrazloženje.' },
     'mreza.admin.profil.confirmKeep': { en: 'Keep the name and description of {a} and close the reports?', hr: 'Ostaviti ime i opis korisnika {a} i zatvoriti prijave?' },
     'mreza.admin.profil.errGone': { en: 'This report is no longer open.', hr: 'Ova prijava više nije otvorena.' },
+    'mreza.admin.profil.errChanged': { en: 'The name or bio has changed in the meantime. Check it again.', hr: 'Ime ili opis su se u međuvremenu promijenili. Pregledaj ponovno.' },
     'mreza.admin.tekst.title': { en: 'Reported text', hr: 'Prijavljeni tekst' },
     'mreza.admin.tekst.empty': { en: 'No reported text.', hr: 'Nema prijavljenog teksta.' },
     'mreza.admin.tekst.loadFail': { en: 'Could not load the reported text.', hr: 'Prijavljeni tekst se nije učitao.' },

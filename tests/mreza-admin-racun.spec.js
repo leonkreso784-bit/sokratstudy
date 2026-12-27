@@ -68,7 +68,7 @@ const pusti = async (page, st, ime) => {
 };
 const objave = (page) => page.locator('#adminPrijave .mreza-prijave-objava');
 const tekstovi = (page) => page.locator('#adminPrijave .mreza-prijt');
-const tekstReda = (page) => page.locator('#adminPrijave').textContent();
+const tekstReda = (page) => page.locator('body').textContent();   // stranica se isprazni pa ponovno učita
 const bezTajni = async (page) => { const s = await tekstReda(page); SVE_TAJNE.forEach((t) => expect(s).not.toContain(t)); };
 const broj = (st, ime) => st.pozivi.filter((p) => p === ime).length;
 const otvorenaPotvrda = (page) => page.locator('#confirmDialog sokrat-modal.is-open');
@@ -115,27 +115,19 @@ test('drugi ADMINISTRATOR: oba popisa se prazne pa ponovno pune', async ({ conte
   expect(st.errors).toEqual([]);
 });
 
-// Poslije promjene računa stari je okvir izvan dokumenta, pa se „ne crta se" mjeri NA NJEMU: odgovor koji
-// brojač nije odbacio upisao bi tajne u taj čvor.
-for (const [naziv, okvir] of [['objava', '.mreza-prijave-objava'], ['teksta', '.mreza-prijt'], ['profila', '.mreza-prijp']]) {
-  test('zakašnjeli popis ' + naziv + ' starog računa ne crta se', async ({ context, page }) => {
-    const st = await otvori(context, page);
-    st.drzi = true;
-    await page.evaluate(() => window.SokratMrezaAdmin.nacrtaj(document.getElementById('adminPrijave')));
-    await expect.poll(() => st.red.map((z) => z.ime).sort()).toEqual(['admin_prijave', 'admin_prijave_profila', 'admin_prijave_teksta']);
-    const stari = await page.locator('#adminPrijave ' + okvir).elementHandle();
-    await prijavaKao(page, st, DRUGI);
-    await pusti(page, st, 'is_admin');
-    await expect(page.locator('#adminPrijave > *')).toHaveCount(0);
-    await pusti(page, st, 'admin_prijave');
-    await pusti(page, st, 'admin_prijave_teksta');
-    await pusti(page, st, 'admin_prijave_profila');
-    await expect(page.locator('#adminPrijave > *')).toHaveCount(0);
-    const upisano = await stari.evaluate((e) => e.textContent);
-    SVE_TAJNE.forEach((t) => expect(upisano).not.toContain(t));
-    expect(st.errors).toEqual([]);
-  });
-}
+test('zakašnjeli popisi starog računa ne crtaju se', async ({ context, page }) => {
+  const st = await otvori(context, page);
+  st.drzi = true;
+  await page.evaluate(() => window.SokratMrezaAdmin.nacrtaj(document.getElementById('adminPrijave')));
+  const POPISI = ['admin_prijave', 'admin_prijave_profila', 'admin_prijave_teksta'];
+  await expect.poll(() => st.red.map((z) => z.ime).sort()).toEqual(POPISI);
+  await prijavaKao(page, st, DRUGI);
+  await pusti(page, st, 'is_admin');
+  await expect(page.locator('#edGuardBack')).toBeVisible();
+  for (const ime of POPISI) await pusti(page, st, ime);
+  await bezTajni(page);
+  expect(st.errors).toEqual([]);
+});
 
 for (const [naziv, popis, rpcIme] of [['objave', objave, 'admin_rijesi_prijave'], ['teksta', tekstovi, 'admin_rijesi_tekst']]) {
   test('otvorena potvrda uklanjanja ' + naziv + ': promjena računa je zatvara i RPC ne ide', async ({ context, page }) => {

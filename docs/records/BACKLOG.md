@@ -3,7 +3,7 @@
 > Ovdje skupljamo ideje da se ne izgube. Nije obaveza — kad ideja sazri, seli se u
 > [ROADMAP.md](../plan/ROADMAP.md) kao milestone/korak. Prioritet: 🔥 visok · ➖ srednji · 💤 nekad.
 
-> ### ➖ 2026-12-24 — administratorska stranica ne prati promjenu računa — **ČEKA LEONOVU ODLUKU**
+> ### ✅ 2026-12-24 — administratorska stranica ne prati promjenu računa — **RIJEŠENO 2026-12-27** (`js/editor-page.js`, i Studio)
 > Kod na produkciji, stariji od mreže. **Izmjereno:** odjavi li se administrator u drugoj kartici, na stranici ostaju naslov,
 > uvodna napomena i izbornici predmeta i lekcija, a provjera pristupa se ne ponovi. **Iz čitanja, nemjereno:** ostaju i učitane
 > kartice lekcije, traka uređivanja i skica u memoriji. Studio nije provjeren. Upis i dalje brani baza. Red prijava iz mreže
@@ -128,9 +128,9 @@ redak otvoren **po planu**.
 - [x] Javni profil: ime i opis se mogu prijaviti, a administrator ih može ukloniti (Leon, 27.12.; `supabase/m7b-prijava-profila.sql`).
 - [x] Vlastiti komentar ispod objave koje više nema autor sada povlači sam: „Moje" → „Moji komentari" (`moji_komentari`, 27.12.).
 
-## Mreža: povučena oznaka „korisno“ ostaje kao red (25.12.)
+## ✅ Mreža: povučena oznaka „korisno“ ostaje kao red (25.12., riješeno 27.12.)
 
-`community_votes` drži `aktivan = false` do brisanja računa, a brana treba 24 h. Isto rješenje kao `mreza_odnosi_pocisti` (M5), kad Leon potvrdi.
+Čisti je `mreza_odnosi_pocisti` (M5), najviše dva dana poslije povlačenja.
 
 ## ✅ **ODGOVORENO 2026-09-22 — prekidač je UKLJUČEN na OBA projekta, put je zatvoren.**
 **➕ 2026-11-17:** Auth v2.198.0 odbija SVAKI OAuth-token na `/user` (403 `no_authorization`) — e-mail i metapodaci

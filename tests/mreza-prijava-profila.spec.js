@@ -131,7 +131,8 @@ test('admin: vidi prijavljeno i sadašnje, otvara profil, uklanja uz razlog', as
   await potvrdi(page);
   await expect(redovi(page)).toHaveCount(1);
   expect(args(st, 'admin_rijesi_profil')).toEqual([
-    { p_prijava: 7, p_odluka: 'ukloni', p_razlog: 'Lažno se predstavlja' }, { p_prijava: 8, p_odluka: 'ostavi', p_razlog: null }]);
+    { p_prijava: 7, p_odluka: 'ukloni', p_razlog: 'Lažno se predstavlja', p_vidio: { ime: 'Ana', opis: 'Prvi\nDrugi' } },
+    { p_prijava: 8, p_odluka: 'ostavi', p_razlog: null, p_vidio: { ime: null, opis: 'Novi opis' } }]);
   expect(st.errors).toEqual([]);
 });
 
@@ -146,6 +147,14 @@ test('admin: već riješena prijava nestaje uz poruku; HTML u imenu je tekst; ba
   await expect(page.locator('#toastMessage')).toHaveText('Ova prijava više nije otvorena.');
   await expect(page.locator('.mreza-prijp-greska')).toHaveText('Prijavljeni profili se nisu učitali.');
   await expect(page.locator('.mreza-prijt-prazno')).toHaveText('Nema prijavljenog teksta.');
+});
+
+test('admin: tekst promijenjen u međuvremenu → poruka i svjež popis, ništa nije riješeno', async ({ page }) => {
+  await admin(page, [red()], (a, b) => { b.popis = [red({ ime: 'Ispravljeno' })]; return { status: 400, tijelo: { code: '55000', message: 'profil_promijenjen: ime ili opis su se u međuvremenu promijenili' } }; });
+  await redovi(page).locator('.mreza-ostavi').click();
+  await potvrdi(page);
+  await expect(page.locator('#toastMessage')).toHaveText('Ime ili opis su se u međuvremenu promijenili. Pregledaj ponovno.');
+  await expect(redovi(page).locator('.mreza-prijp-sada')).toContainText('Ime: Ispravljeno');
 });
 
 test('admin: prazan popis profila se ne crta i ne zauzima visinu', async ({ page }) => {
