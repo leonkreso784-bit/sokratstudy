@@ -97,6 +97,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   zajednica s kodom, mehanika liga); MCP alat „predloži objavu" samo ako M1 pokaže potrebu — AI i dalje ne objavljuje.
 - **M7:** obavijesti u aplikaciji: zvono u gornjoj traci i `#/obavijesti`. Model i odluke: zaglavlje `supabase/m7-obavijesti.sql`.
   Mail-sažetak tek ako mjerenje pokaže potrebu.
+- **Prijava imena i opisa na profilu** (Leon, 27.12.): model u zaglavlju `supabase/m7b-prijava-profila.sql`.
 - **M8:** jedna godina jednog fakulteta; početni sadržaj objavljuju autori gradiva **pod svojim imenom**.
 
 ## 6 · Mjerenje (ciljeve potvrdio Leon 27.12.2026.)

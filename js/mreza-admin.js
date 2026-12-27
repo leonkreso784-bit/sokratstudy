@@ -1,5 +1,6 @@
 // ===== SOKRAT STUDY — MREŽA M2 2/5: red prijava za administratora (plan/MREZA.md §4) =====
 // M4 4/4: ispod objava drugi, neovisan popis — prijavljene rasprave i komentari (plan/MREZA.md §5).
+// Treći popis: prijavljena imena i opisi na javnim profilima (supabase/m7b-prijava-profila.sql).
 //
 // Živi SAMO na `editor.html?view=admin` (poziva ga `renderAdminPage` iz `js/admin.js`); posjetitelj
 // ga ne preuzima. Prava provjera je u bazi (`is_admin()` unutar svakog `admin_*` RPC-a).
@@ -14,7 +15,8 @@
     netocno: 'mreza.prijava.razlog.netocno',
     spam: 'mreza.prijava.razlog.spam',
     uvredljivo: 'mreza.prijava.razlog.uvredljivo',
-    ostalo: 'mreza.prijava.razlog.ostalo'
+    ostalo: 'mreza.prijava.razlog.ostalo',
+    lazno: 'mreza.prijava.razlog.lazno'
   };
   var GRESKE = {
     zabranjeno: 'mreza.admin.errZabranjeno',
@@ -24,10 +26,11 @@
     korisnik_nema: 'mreza.admin.errKorisnik'
   };
   var host = null;
-  // Dva neovisna popisa: svaki ima svoj okvir i svoj brojač (zakašnjeli odgovor ne smije pregaziti noviji),
-  // pa pad jednog RPC-a ne dira drugi.
+  // Tri neovisna popisa: svaki ima svoj okvir i svoj brojač (zakašnjeli odgovor ne smije pregaziti noviji),
+  // pa pad jednog RPC-a ne dira ostale.
   var OBJAVE = { okvir: null, zahtjev: 0 };
   var TEKST = { okvir: null, zahtjev: 0 };
+  var PROFILI = { okvir: null, zahtjev: 0 };
   var racun = null;  // pod čijim je računom red nacrtan
   var epoha = 0;     // raste s promjenom računa: potvrda i odgovor starog računa otpadaju
   var upit = false;  // je li otvorena potvrda OVOG reda
@@ -175,6 +178,23 @@
     return li;
   }
 
+  /** Pad rješavanja teksta ili profila: nestao cilj miče redak, a tuđi kod dobiva razumljivu poruku. */
+  function nestalo(li, poruka, osvjezi) {
+    return function (e) {
+      var poznata = GRESKE.hasOwnProperty(String((e && e.message) || '').split(':')[0].trim());
+      if (e && e.code === 'P0002') {
+        li.remove();
+        javi(t(poruka));
+        osvjezi();
+      } else if (!poznata && e && e.code === '42501') {
+        javi(t('mreza.admin.errZabranjeno'));
+      } else if (!poznata && e && e.code === '22023') {
+        javi(t('mreza.admin.errRazlog'));
+      } else return false;
+      return true;
+    };
+  }
+
   /** Redak prijavljene rasprave ili komentara (`admin_prijave_teksta`, supabase/m4-rasprava.sql). */
   function redakTeksta(p) {
     var li = el('li', 'admin-card');
@@ -228,19 +248,7 @@
     function rijesi(odluka, razlog, opts, poruka) {
       radnja(li, opts, 'admin_rijesi_tekst', { p_vrsta: p.vrsta, p_id: p.id, p_odluka: odluka, p_razlog: razlog }, function (d) {
         javi(uvrsti(poruka, { n: (d && d.prijava) || 0 }));
-      }, ucitajTekst, function (e) {
-        var poznata = GRESKE.hasOwnProperty(String((e && e.message) || '').split(':')[0].trim());
-        if (e && e.code === 'P0002') {
-          li.remove();
-          javi(t('mreza.admin.tekst.errGone'));
-          ucitajTekst();
-        } else if (!poznata && e && e.code === '42501') {
-          javi(t('mreza.admin.errZabranjeno'));
-        } else if (!poznata && e && e.code === '22023') {
-          javi(t('mreza.admin.errRazlog'));
-        } else return false;
-        return true;
-      });
+      }, ucitajTekst, nestalo(li, 'mreza.admin.tekst.errGone', ucitajTekst));
     }
     radnje.appendChild(gumb('primary mreza-ukloni', t('mreza.admin.remove'), function () {
       var r = obraz.value.trim();
@@ -257,6 +265,73 @@
     tijelo.appendChild(radnje);
 
     if (p.autor) zabrana(li, tijelo, radnje, p.autor, ucitajTekst);
+    return li;
+  }
+
+  /** Ime i opis, svaki u svom retku; prazno se kaže riječima. */
+  function imeOpis(cls, natpis, x) {
+    x = x || {};
+    var d = el('div', 'admin-card-a ' + cls);
+    d.appendChild(el('strong', null, t(natpis)));
+    [['mreza.admin.profil.name', x.ime], ['mreza.admin.profil.bio', x.opis]].forEach(function (r) {
+      d.appendChild(el('div', 'mreza-prijt-tekst', uvrsti(r[0], { x: r[1] || t('mreza.admin.profil.none') })));
+    });
+    return d;
+  }
+
+  /** Redak prijavljenog imena i opisa (`admin_prijave_profila`, supabase/m7b-prijava-profila.sql). */
+  function redakProfila(p) {
+    var li = el('li', 'admin-card');
+    var tijelo = el('div', 'admin-card-body');
+    li.appendChild(tijelo);
+    var tko = p.autor ? '@' + p.autor : t('mreza.admin.noName');
+    tijelo.appendChild(el('div', 'admin-card-q', tko));
+    tijelo.appendChild(el('div', 'admin-card-a mreza-prijp-meta', uvrsti('mreza.admin.profil.meta', { n: Number(p.prijava) || 0, d: datum(p.prva) })));
+    tijelo.appendChild(el('div', 'admin-card-a', uvrsti('mreza.admin.reasons', {
+      r: (Array.isArray(p.razlozi) ? p.razlozi : []).map(function (r) { return RAZLOG.hasOwnProperty(r) ? t(RAZLOG[r]) : r; }).join(', ')
+    })));
+    (Array.isArray(p.napomene) ? p.napomene : []).forEach(function (n) {
+      tijelo.appendChild(el('div', 'admin-card-a mreza-napomena', '– ' + n));
+    });
+    // „Ukloni" briše ono što piše SADA, pa se to vidi čim se razlikuje od prijavljenog.
+    var bilo = p.prijavljeno || {};
+    tijelo.appendChild(imeOpis('mreza-prijp-bilo', 'mreza.admin.profil.reported', bilo));
+    if ((bilo.ime || null) !== (p.ime || null) || (bilo.opis || null) !== (p.opis || null)) {
+      tijelo.appendChild(imeOpis('mreza-prijp-sada', 'mreza.admin.profil.now', p));
+    }
+
+    var obraz = el('textarea');
+    obraz.rows = 2;
+    obraz.maxLength = 500;
+    var obrazPolje = el('div', 'admin-pickers');
+    obrazPolje.appendChild(polje(t('mreza.admin.reason'), obraz));
+    tijelo.appendChild(obrazPolje);
+
+    var radnje = el('div', 'admin-pickers');
+    if (p.autor && p.javan) {
+      var otvori = el('a', 'cta-button secondary mreza-otvori', t('mreza.admin.profil.open'));
+      otvori.href = '/#/u/' + encodeURIComponent(p.autor);
+      otvori.target = '_blank';
+      otvori.rel = 'noopener';
+      radnje.appendChild(otvori);
+    } else {
+      tijelo.appendChild(el('div', 'admin-card-a mreza-nije-javna', t('mreza.admin.profil.gone')));
+    }
+    function rijesi(odluka, razlog, opts, poruka) {
+      radnja(li, opts, 'admin_rijesi_profil', { p_prijava: p.id, p_odluka: odluka, p_razlog: razlog }, function (d) {
+        javi(uvrsti(poruka, { n: (d && d.prijava) || 0 }));
+      }, ucitajProfile, nestalo(li, 'mreza.admin.profil.errGone', ucitajProfile));
+    }
+    radnje.appendChild(gumb('primary mreza-ukloni', t('mreza.admin.remove'), function () {
+      var r = obraz.value.trim();
+      if (r.length < 10 || r.length > 500) { javi(t('mreza.admin.errRazlog')); obraz.focus(); return; }
+      rijesi('ukloni', r, { message: uvrsti('mreza.admin.profil.confirmRemove', { a: tko }), confirmText: t('mreza.admin.remove'), danger: true }, 'mreza.admin.removed');
+    }));
+    radnje.appendChild(gumb('secondary mreza-ostavi', t('mreza.admin.keep'), function () {
+      rijesi('ostavi', obraz.value.trim() || null, { message: uvrsti('mreza.admin.profil.confirmKeep', { a: tko }), confirmText: t('mreza.admin.keep') }, 'mreza.admin.kept');
+    }));
+    tijelo.appendChild(radnje);
+    if (p.autor) zabrana(li, tijelo, radnje, p.autor, ucitajProfile);
     return li;
   }
 
@@ -318,6 +393,7 @@
         salji.disabled = false;
         ucitajObjave();
         ucitajTekst();
+        ucitajProfile();
       });
     });
     return okvir;
@@ -356,7 +432,7 @@
       okvir.textContent = '';
       if (o.naslov) okvir.appendChild(el('h3', 'admin-card-q', t(o.naslov)));
     }
-    if (!okvir.querySelector('.profile-meta, ul')) {
+    if (!o.tih && !okvir.querySelector('.profile-meta, ul')) {
       isprazni();
       okvir.appendChild(el('p', 'profile-meta', t('mreza.admin.loading')));
     }
@@ -364,6 +440,7 @@
       if (moj !== stanje.zahtjev) return;
       isprazni();
       if (!Array.isArray(popis) || !popis.length) {
+        if (o.tih) { okvir.textContent = ''; return; }
         okvir.appendChild(el('p', 'profile-meta ' + o.prazno, t(o.praznoTekst)));
         return;
       }
@@ -394,6 +471,15 @@
     });
   }
 
+  /** `tih`: prazan popis se ne crta; inače gura prvu kontrolu ispod ruba na 320 px (phone.authed ④). */
+  function ucitajProfile() {
+    ucitajPopis(PROFILI, {
+      naslov: 'mreza.admin.profil.title', rpc: 'admin_prijave_profila', redak: redakProfila,
+      tih: true,
+      greska: 'mreza-prijp-greska', padTekst: 'mreza.admin.profil.loadFail', ponovi: 'mreza-prijp-ponovi'
+    });
+  }
+
   function nacrtaj(element) {
     if (!element) return;
     host = element;
@@ -402,13 +488,16 @@
     k.appendChild(el('h2', 'profile-card-title', t('mreza.admin.title')));
     OBJAVE.okvir = el('div', 'mreza-prijave-objava');
     TEKST.okvir = el('div', 'mreza-prijt');
+    PROFILI.okvir = el('div', 'mreza-prijp');
     k.appendChild(OBJAVE.okvir);
     k.appendChild(TEKST.okvir);
+    k.appendChild(PROFILI.okvir);
     k.appendChild(zabranaPoNadimku());
     host.appendChild(k);
     racun = trenutniRacun();
     ucitajObjave();
     ucitajTekst();
+    ucitajProfile();
   }
 
   // ── promjena računa (odjava i u drugoj kartici): prijave i napomene ne smiju ostati na ekranu ──
@@ -420,8 +509,9 @@
     if (!host || novi === racun) return;         // osvježenje tokena, ponovljeni SIGNED_IN
     racun = novi;
     epoha += 1;
-    OBJAVE.zahtjev += 1;                         // zakašnjeli odgovor starog računa otpada (oba popisa)
+    OBJAVE.zahtjev += 1;                         // zakašnjeli odgovor starog računa otpada (sva tri popisa)
     TEKST.zahtjev += 1;
+    PROFILI.zahtjev += 1;
     host.textContent = '';
     var otkazi = upit && document.querySelector('#confirmDialog .sokrat-confirm__cancel');
     if (otkazi) otkazi.click();                  // potvrda nosi naslov ili nadimak

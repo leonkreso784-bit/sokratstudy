@@ -138,15 +138,15 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 ## MREŽA M3 — korisnost i polica (`supabase/m3-korisnost.sql`, model u zaglavlju; samo STAGING)
 
 - Tablice `community_votes` · `community_saves` (RLS bez politika); izvor kopije je na čvoru (`nodes.source_post_id`, `source_saved_at`).
-- Popis RPC-ova i prava: `grant` naredbe na kraju datoteke. Slike kopira Edge `spremi-objavu`.
+- RPC-ovi i prava: kraj datoteke. Slike kopira Edge `spremi-objavu`.
 
 ## MREŽA M4 — rasprava (`supabase/m4-rasprava.sql`, model u zaglavlju; samo STAGING)
 
 - Tablice `community_threads` · `community_comments` · `community_text_reports` (RLS bez politika), kao M2 samo kroz RPC.
-- Popis RPC-ova i tko ih smije zvati: zaglavlje datoteke.
-- Primjenjuje se **poslije** `m2-objave.sql` s iste grane: ondje je zajednički brojač prijava `_mreza_prijava_danas`.
+- RPC-ovi i prava: zaglavlje datoteke.
+- Zajednički brojač prijava `_mreza_prijava_danas` je u `m2-objave.sql`.
 - Naslov rasprave mora imati slovo ili brojku (`[[:alnum:]]`), a to **ovisi o ctype baze**: STAGING i produkcija su `en_US.UTF-8` i
-  prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi prošao samo ASCII, pa bi naslov od samih naših slova bio odbijen.
+  prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi naslov od samih naših slova bio odbijen.
 
 ## MREŽA M5 — praćenje i blokiranje (`supabase/m5-pracenje.sql`, model u zaglavlju; samo STAGING)
 
@@ -164,7 +164,8 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 
 - Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
 - RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.
-- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → **m6** → **m7** → w1 → w2 (m6 traži i `g3-igra-izazov.sql`), sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
+- **M7b:** prijava imena i opisa na profilu, `supabase/m7b-prijava-profila.sql`.
+- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → **m6** → **m7** → m7b → w1 → w2 (m6 traži i `g3-igra-izazov.sql`, m7b `g5c`), sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
 
 ## Put do baze
 

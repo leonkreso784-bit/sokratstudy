@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — MREŽA: prijava imena i opisa na profilu
+
+- Na tuđem javnom profilu stoji „Prijavi ime ili opis". Administrator dobiva treći popis: što je prijavljeno i što piše sada.
+- „Ukloni" briše ime i opis, traži obrazloženje i 30 dana ne prima nove; vlasnik na profilu vidi razlog i dan. Nadimak ostaje.
+- Prijave ulaze u zajedničku granicu od 20 u 24 sata. Isti, već pregledan tekst ne otvara novu prijavu; izmijenjen otvara.
+- Baza: `supabase/m7b-prijava-profila.sql`, primijenjena samo na STAGING. Test: `npm run test:mreza-prijava-profila` (42 tvrdnje).
+- Ime iz registracije se poslije uklanjanja više ne prikazuje vlasniku; inače bi mislio da ime još stoji.
+- **CI ima 8 dijelova umjesto 6:** na grani mreže je jedan prešao 25 minuta (551 od 621 testova prošao, nijedan pao).
+
 ## 2026-12-27 — MREŽA: neovisan pregled cijele mreže prije produkcije
 
 Četiri usporedna pregleda (baza, sučelje, Edge i slike, pravne stranice prema kodu). Ništa kritično; popravljeno:

@@ -125,7 +125,7 @@ redak otvoren **po planu**.
 
 - [ ] Objaviti na STAGING pa izmjeriti `objava-slike`, `spremi-objavu`, `delete-account` (traži `supabase login`; ide uz zamjenu STAGING ključeva).
 - [ ] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju, nije mjeren (CPU granica).
-- [ ] Javni profil: ime i opis se ne mogu prijaviti; administrator može samo ukloniti nadimak. Odluka je Leonova.
+- [x] Javni profil: ime i opis se mogu prijaviti, a administrator ih može ukloniti (Leon, 27.12.; `supabase/m7b-prijava-profila.sql`).
 - [ ] Vlastiti komentar ispod objave koje više nema autor ne može sam povući (pravila kažu: javi nam se). Rješenje: popis „Moji komentari".
 
 ## Mreža: povučena oznaka „korisno“ ostaje kao red (25.12.)
