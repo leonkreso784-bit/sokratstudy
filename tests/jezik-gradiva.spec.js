@@ -33,7 +33,7 @@ for (const sucelje of ['hr', 'en']) {
       await jeste(page.locator(`.browse-card[data-browse="subject"][data-id="${s.id}"]`));
       await page.evaluate((id) => { location.hash = '#/zajednica/' + id; }, s.id);
       await expect(page.locator('#zajednicaRoot .mreza-glava h1')).toHaveText(s.name);
-      await jeste(page.locator('#zajednicaRoot .mreza-glava'));
+      await jeste(page.locator('#zajednicaRoot .mreza-glava .profile-meta'));   // ispod stoji i poveznica na drugi jezik
     }
     expect(greske).toEqual([]);
   });

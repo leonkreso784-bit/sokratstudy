@@ -319,6 +319,18 @@
     h.appendChild(d);
     return h;
   }
+  /** Poveznica na zajednicu istog predmeta na drugom jeziku. Više njih istog imena razlikuje smjer. */
+  function verzije(kamo, sub) {
+    var druge = SokratCatalog.verzijeNaDrugomJeziku(sub);
+    druge.forEach(function (d) {
+      var smjer = druge.length > 1 ? (SokratCatalog.getProgram(SokratCatalog.placementsOf(d)[0].program) || {}).name : '';
+      var put = { predmet: d.id };
+      var a = el('a', 'mreza-verzija', jezikGradiva(SokratCatalog.uiLangOf(d)) + ': ' + d.name + (smjer ? ' (' + smjer + ')' : ''));
+      a.href = routeFor('zajednica', put);
+      a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('zajednica', put); });
+      kamo.appendChild(a);
+    });
+  }
   function ukras(cls, datoteka) {   // slika bez značenja: čitač je preskače
     var i = el('img', cls);
     i.alt = '';
@@ -566,7 +578,11 @@
       root.classList.toggle('mat-ulaz', proslo < 1200);
       root.style.setProperty('--mat-proslo', proslo + 'ms');
     } else if (v.tip === 'objava' && o) root.appendChild(glava(o.naslov, potpisCvor(o)));
-    else if (v.sub) root.appendChild(glava(v.sub.name, [t('mreza.kicker'), jezikGradiva(SokratCatalog.uiLangOf(v.sub))].filter(Boolean).join(' · ')));
+    else if (v.sub) {
+      var gl = glava(v.sub.name, [t('mreza.kicker'), jezikGradiva(SokratCatalog.uiLangOf(v.sub))].filter(Boolean).join(' · '));
+      verzije(gl.firstChild, v.sub);
+      root.appendChild(gl);
+    }
     else root.appendChild(glava(t('mreza.title'), v.tip === 'sve' ? t('mreza.pick') : null));
     root.appendChild(main);   // prije punjenja: proširenja dobivaju `main` koji je već u dokumentu
     if (v.tip === 'popis') crtajPopis(main, v);

@@ -115,6 +115,7 @@ Dio iz baze ispisuju `npm run mreza:mjera` i `npm run ai:lijevak` (samo čitanje
   prije 18. siječnja 2027.** (`npm run mreza:spremnost` to provjerava). Ostaje: datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
 - **Pravni tekst — uvjet za PRODUKCIJU M4, M5 i M7:** `privacy.html`, `terms.html` i `pravila-zajednice.html` opisuju rasprave, komentare,
   praćenje, blokiranje i obavijesti. Leon ih je pregledao 27.12.; najava je na produkciji; „Zadnja izmjena“ na dan objave.
+- **Dva jezika, dvije zajednice** (Leon, 27.12.): hrvatska i engleska verzija predmeta ostaju odvojene i vode jedna na drugu (`verzijaOd`).
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).
