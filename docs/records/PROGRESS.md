@@ -5,6 +5,19 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Prijava ne ovisi samo o jsDelivru
+
+- Padne li ili zakasni (4 s) vanjski `supabase-js`, `js/auth.js` učita istu datoteku iz `vendor/` (isti SRI). Dotad bez nje nije bilo prijave.
+- Povod: u CI-ju PR-a #99 palo je 20 testova, svi s prijavom. Ponovljeno lokalno: uz nedostupan jsDelivr
+  padaju isti testovi kao u CI-ju, a s rezervom prolaze svi (42/42). Zapis preglednika iz CI-ja nemamo.
+- Test `tests/prijava-rezerva.spec.js`, a jednakost datoteka drži `tests/unit/sdk-rezerva.test.js`. Na produkciji nije.
+
+## 2026-12-27 — Oznaka jezika gradiva
+
+- Na početnoj, kartici programa i predmeta te u zajednici predmeta piše „Na hrvatskom" ili „Na engleskom" (obećano korisnici 4.12.).
+- Jezik dolazi iz `lang` programa u katalogu; polje je sada obavezno (`npm run verify`), jer ga engleski program nije imao.
+- Test `tests/jezik-gradiva.spec.js`; četiri namjerna kvara, svaki uhvaćen. Na produkciji nije.
+
 ## 2026-12-27 — Najava izmjena uvjeta NA PRODUKCIJI (PR #98)
 
 - Nova stranica `izmjene-uvjeta.html` (HR/EN) i redak s poveznicom na početnoj, u uvjetima i u privatnosti. Dan: **18. siječnja 2027.** (Leon).

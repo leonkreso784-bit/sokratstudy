@@ -25,10 +25,11 @@ const SOKRAT_CATALOG = {
       // kartica fakulteta i dalje pokazuje pravo ime.
       shortName: 'FMTU',
       programs: [
-        { id: 'hospitality-management', name: 'Hospitality Management' },
+        { id: 'hospitality-management', name: 'Hospitality Management', lang: 'en' },
         // HRVATSKI paralelni program (klon, Opcija A — vidi docs/archive/HRV_PLAN.md). Isti predmeti,
         // hrvatski sadržaj (data/<subj>-hr/*.js), vlastiti storageKey. Dostupan kroz Browse.
-        // `lang` = jezik SUČELJA koji se predlaže kad korisnik otvori predmet tog programa (js/i18n.js).
+        // `lang` = jezik GRADIVA programa, OBAVEZAN: piše na karticama i u zajednici (`jezikGradiva`, js/i18n.js), a `hr` uz to
+        // predlaže hrvatsko sučelje. `npm run verify` pada bez njega.
         { id: 'hospitality-management-hr', name: 'Menadžment u Hotelijerstvu', lang: 'hr' },
         // MOR (Leon, 2026-11-14): 1. god dijeli 8 kolegija s MUH-om (kopije `-mor`), 2. god ima vlastite.
         { id: 'sustainable-development-management-hr', name: 'Menadžment održivog razvoja', lang: 'hr' }
@@ -2156,7 +2157,7 @@ const SokratCatalog = {
     return null;
   },
 
-  // Jezik sučelja koji predmet predlaže: `lang` prvog programa u kojem stoji, inače null.
+  // Jezik gradiva predmeta: `lang` prvog programa u kojem stoji, inače null.
   uiLangOf(s) {
     for (const pl of this.placementsOf(s)) {
       const p = this.getProgram(pl.program);

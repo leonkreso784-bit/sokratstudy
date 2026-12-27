@@ -50,6 +50,7 @@ declare global {
     setUiLang?: (lang: string, persist?: boolean) => boolean;
     toggleUiLang?: () => void;
     suggestLangForSubject?: (subjectId?: string) => void;
+    jezikGradiva: (lang?: string | null) => string;
     setUiLangForSubject?: (subjectId?: string) => void;
     getUiLang?: () => string;
     getUiLangs?: () => string[];

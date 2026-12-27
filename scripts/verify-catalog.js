@@ -259,6 +259,8 @@ if (process.env.CATALOG_PATH) {
     const vidljivi = new Set();
     for (const f of (SOKRAT_CATALOG.faculties || [])) {
       for (const p of (f.programs || [])) {
+        // Jezik gradiva piše na karticama i u zajednici; bez njega bi oznaka tiho izostala.
+        if (p.lang !== 'hr' && p.lang !== 'en') fail(`program "${p.id}": lang mora biti 'hr' ili 'en' (jezik gradiva)`);
         for (const s of SOKRAT_CATALOG.subjects) {
           if (!s || !s.id) continue;
           const uProgramu = Array.isArray(s.placement)

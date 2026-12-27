@@ -9,7 +9,9 @@
 > kartice lekcije, traka uređivanja i skica u memoriji. Studio nije provjeren. Upis i dalje brani baza. Red prijava iz mreže
 > ispravljen je zasebno (`c05cccaa`), isti pristup vrijedio bi i ovdje.
 
-> ### 🔥 2026-12-04 — OZNAKA JEZIKA GRADIVA na karticama programa i predmeta — **OBEĆANO KORISNIKU**
+> ### 🟦 2026-12-04 — OZNAKA JEZIKA GRADIVA na karticama programa i predmeta — **OBEĆANO KORISNIKU**
+> **27.12.: oznaka je napravljena** (početna, program, predmet, zajednica predmeta; `jezikGradiva` u `js/i18n.js`, `tests/jezik-gradiva.spec.js`),
+> na produkciji još nije. Otvoreno: obrnuti nagovještaj i veza između blizanaca (par kao polje kataloga), pa i pitanje imaju li dvije zajednice.
 > **Povod:** studentica FMTU-a javila se preko kontakt-obrasca: otvorila je „Hospitality Management" i dobila gradivo
 > na engleskom, a njezin se program predaje na hrvatskom. **Nije bug ni njezina greška:** isti stvarni program postoji
 > u katalogu dvaput — EN (19 predmeta) i HR „Menadžment u hotelijerstvu" (17), 17 parova — i **ništa ne kaže na kojem
@@ -124,6 +126,7 @@ redak otvoren **po planu**.
 ## 🌐 MREŽA — ostalo iz pregleda 27.12.2026.
 
 - [ ] Objaviti na STAGING pa izmjeriti `objava-slike`, `spremi-objavu`, `delete-account` (traži `supabase login`; ide uz zamjenu STAGING ključeva).
+- [ ] `js/odobrenje.js` (odobrenje AI-ja) i dalje uzima `supabase-js` samo s jsDelivra; rezerva iz `js/auth.js` ondje ne vrijedi.
 - [ ] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju, nije mjeren (CPU granica).
 - [x] Javni profil: ime i opis se mogu prijaviti, a administrator ih može ukloniti (Leon, 27.12.; `supabase/m7b-prijava-profila.sql`).
 - [x] Vlastiti komentar ispod objave koje više nema autor sada povlači sam: „Moje" → „Moji komentari" (`moji_komentari`, 27.12.).

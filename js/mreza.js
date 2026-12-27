@@ -566,7 +566,7 @@
       root.classList.toggle('mat-ulaz', proslo < 1200);
       root.style.setProperty('--mat-proslo', proslo + 'ms');
     } else if (v.tip === 'objava' && o) root.appendChild(glava(o.naslov, potpisCvor(o)));
-    else if (v.sub) root.appendChild(glava(v.sub.name, t('mreza.kicker')));
+    else if (v.sub) root.appendChild(glava(v.sub.name, [t('mreza.kicker'), jezikGradiva(SokratCatalog.uiLangOf(v.sub))].filter(Boolean).join(' · ')));
     else root.appendChild(glava(t('mreza.title'), v.tip === 'sve' ? t('mreza.pick') : null));
     root.appendChild(main);   // prije punjenja: proširenja dobivaju `main` koji je već u dokumentu
     if (v.tip === 'popis') crtajPopis(main, v);

@@ -128,6 +128,7 @@ function renderProgramCards(facultyId) {
                 <div class="browse-card-meta">
                     <span><i class="fas fa-calendar-days"></i> ${_unit(years, 'year')}</span>
                     <span><i class="fas fa-book"></i> ${_unit(subs, 'subject')}</span>
+                    <span><i class="fas fa-language"></i> ${browseEsc(jezikGradiva(p.lang))}</span>
                 </div>
                 <i class="fas fa-chevron-right browse-card-arrow"></i>
             </button>`;
@@ -173,7 +174,7 @@ function subjectBrowseCard(s) {
                     </div>
                     <div class="browse-card-headings">
                         <div class="browse-card-title">${browseEsc(s.name)}</div>
-                        <div class="browse-card-sub">${_unit(lessonCount, 'lesson')}</div>
+                        <div class="browse-card-sub">${_unit(lessonCount, 'lesson')} &middot; ${browseEsc(jezikGradiva(SokratCatalog.uiLangOf(s)))}</div>
                     </div>
                 </div>
                 <div class="browse-card-desc">${browseEsc(s.description)}</div>
