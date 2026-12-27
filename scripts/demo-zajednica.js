@@ -2,6 +2,7 @@
 // ===== POKAZNI PODACI ZAJEDNICE (STAGING) — da se novi izgled ima na čemu pogledati =====
 //   node scripts/demo-zajednica.js             stvori pokazne podatke i OSTAVI ih (drugi put ne duplira)
 //   node scripts/demo-zajednica.js --ocisti    ukloni SVE što je skripta stvorila
+//   … --jos                                    DRUGI skup, još 10 ljudi (`lib/demo-jos.js`); i čisti se zasebno, `--jos --ocisti`
 //   … --proba                                  mali zaseban skup (vlastiti prefiks); služi za provjeru čišćenja
 //
 // ⚠️ PIŠE u bazu → TVRDO odbija sve osim STAGING-a.
@@ -32,7 +33,8 @@ if (!so.BASE || !so.ANON || !so.SERVICE || so.jeProdukcija() || so.ref() !== STA
 
 const PROBA = process.argv.includes('--proba');
 const OCISTI = process.argv.includes('--ocisti');
-const PREFIKS = PROBA ? 'demo-proba-' : 'demo-zajednica-';
+const JOS = !PROBA && process.argv.includes('--jos');
+const PREFIKS = PROBA ? 'demo-proba-' : JOS ? 'demo-jos-' : 'demo-zajednica-';
 const MAIL = new RegExp('^' + PREFIKS + '[a-z0-9_]+@sokrat-test\\.invalid$');
 
 // ---- pozivi ---------------------------------------------------------------------------------------
@@ -244,7 +246,7 @@ const PROBNI = {
   rasprave: [{ kljuc: 't1', autor: 'proba_glas', predmet: 'marketing-hr', vrsta: 'pitanje', sati: 2, naslov: 'Proba čišćenja rasprave', tekst: 'proba' }],
   komentari: [['c1', 'rasprava', 't1', 'proba_autor', 'proba odgovora', null, true], ['c2', 'objava', 'mix', 'proba_glas', 'proba komentara']]
 };
-const SKUP = PROBA ? PROBNI : { materijali: MATERIJALI, glasovi: GLASOVI, rasprave: RASPRAVE, komentari: KOMENTARI };
+const SKUP = PROBA ? PROBNI : JOS ? require('./lib/demo-jos') : { materijali: MATERIJALI, glasovi: GLASOVI, rasprave: RASPRAVE, komentari: KOMENTARI };
 const NADIMCI = [...new Set(SKUP.materijali.map((m) => m.autor).concat(Object.values(SKUP.glasovi).flat(), SKUP.rasprave.map((r) => r.autor)))];
 
 // ---- stvaranje ------------------------------------------------------------------------------------
@@ -386,5 +388,5 @@ async function provjeriTok() {
   console.log('\nStanje: ' + JSON.stringify(await stanje()));
   console.log('Autori: ' + NADIMCI.join(', '));
   await provjeriTok();
-  console.log('\nČišćenje: node scripts/demo-zajednica.js --ocisti' + (PROBA ? ' --proba' : ''));
+  console.log('\nČišćenje: node scripts/demo-zajednica.js --ocisti' + (PROBA ? ' --proba' : JOS ? ' --jos' : ''));
 })().catch((e) => { console.error('❌ ' + e.message); process.exit(1); });
