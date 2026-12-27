@@ -132,8 +132,10 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 - Ključ slika: `pripremljen` → `u_objavi` → `smece` → `obrisan` (red ostaje 24 h radi dnevne granice priprema).
 - Čišćenje: `pg_cron` → `pg_net` → Edge; adresa i javni ključ iz **Vaulta** (`mreza_edge_url`, `mreza_edge_key`).
 
-**PRODUKCIJA, redom** (stanje: `npm run mreza:spremnost`): ① SQL (poslije `g5c`) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za svaki novi
-predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ bez njega **ništa ne čisti**) → ⑤ klijent.
+**PRODUKCIJA, redom** (od 18.1.2027.; stanje: `npm run mreza:spremnost`, proba SQL-a: `npm run mreza:proba`):
+① SQL redom iz `REDOM` u `scripts/mreza-spremnost.js` → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za
+svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-account` → ④ Vault (bez njega nema čišćenja) → ⑤ datum
+„Zadnja izmjena" u `terms.html`, `privacy.html`, `pravila-zajednice.html` → ⑥ klijent.
 
 ## MREŽA M3 — korisnost i polica (`supabase/m3-korisnost.sql`, model u zaglavlju; samo STAGING)
 
@@ -165,7 +167,6 @@ predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ 
 - Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
 - RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.
 - **M7b:** prijava imena i opisa na profilu, `supabase/m7b-prijava-profila.sql`.
-- **Redoslijed na produkciji:** m2 → m3 → m4 → **m5** → **m6** → **m7** → m7b → w1 → w2 (m6 traži i `g3-igra-izazov.sql`, m7b `g5c`), sve prije klijenta (`w1-pocetna.sql` zove `_mreza_pratim`).
 
 ## Put do baze
 

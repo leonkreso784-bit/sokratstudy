@@ -23,7 +23,8 @@ const { idZajednica } = require('./lib/mreza-zajednice');
 try { require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true }); } catch (e) { /* dotenv optional */ }
 
 const KORIJEN = path.join(__dirname, '..');
-// Redoslijed primjene; obrazloženje je u zaglavljima datoteka i docs/architecture/BACKEND.md §M7.
+// Redoslijed primjene; obrazloženje je u zaglavljima datoteka, a mjeri ga `npm run mreza:proba`.
+// w1 zove `_mreza_pratim` iz m5, a m7b traži g5c.
 // Prva dva su PREDUVJETI izvan mreže: m6 čita dnevni izazov (g3), a nadimak bez g5c nema moderaciju.
 const REDOM = ['g3-igra-izazov', 'g5c-moderacija-nadimka', 'm1-ai-lijevak', 'm2-objave', 'm3-korisnost', 'm4-rasprava', 'm5-pracenje', 'm6-rezultat', 'm7-obavijesti', 'm7b-prijava-profila', 'w1-pocetna', 'w2-naslovnica'];
 const EDGE = ['objava-slike', 'spremi-objavu', 'delete-account'];

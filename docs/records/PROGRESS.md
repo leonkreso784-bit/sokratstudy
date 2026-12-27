@@ -5,6 +5,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — SQL mreže isproban redom na bazi kakva je produkcija
+
+- **`npm run mreza:proba`**: privremena lokalna baza, 28 datoteka koje produkcija ima, pa mreža redom, pa još jednom. Sve prolazi;
+  uz zamijenjen redoslijed (m3 prije m2) pada. Žive baze ne dira.
+- Polazna baza jednaka je produkciji (funkcije, prava, stupci, indeksi, ograničenja, pravila, okidači, raspored), a krajnja STAGINGU.
+  Iznimke na STAGINGU, obje s nespojene grane `feat/igra-faza-5`: `game_answer` i `game_pilot_izvjestaj`.
+- Mreža mijenja tri postojeće funkcije (`admin_clear_handle`, `set_profile_handle`, `set_profile_identity`), potpisi ostaju isti.
+- Nije isprobano: ponašanje na stvarnim podacima, Edge, Vault i bucket. Popis koraka u `BACKEND.md` §M2 je ispravljen.
+- Svi testovi uz nedostupan jsDelivr (jedan profil, preskočeni izuzeti): 797 prolazi, 2 pala na skraćenom roku od 30 s, s uobičajenim prolaze.
+
 ## 2026-12-27 — Zajednice odvojene po jeziku, s poveznicom na drugu verziju
 
 - **Odluka (Leon):** hrvatska i engleska verzija predmeta imaju svaka svoju zajednicu; ispod naslova stoji poveznica na drugu.

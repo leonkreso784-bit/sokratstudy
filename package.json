@@ -26,6 +26,7 @@
     "mreza:mjera": "node scripts/mreza-mjera.js",
     "mreza:spremnost": "node scripts/mreza-spremnost.js",
     "mreza:zajednice": "node scripts/mreza-zajednice.js",
+    "mreza:proba": "bash scripts/sql-proba/proba.sh",
     "test:mreza-objava": "node scripts/mreza-objava-check.js",
     "test:mreza-m3": "node scripts/mreza-m3-check.js",
     "test:mreza-rasprava": "node scripts/mreza-rasprava-check.js",
