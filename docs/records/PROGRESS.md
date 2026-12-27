@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Prijava ne ovisi samo o jsDelivru
+
+- Padne li ili zakasni (4 s) vanjski `supabase-js`, `js/auth.js` učita istu datoteku iz `vendor/` (isti SRI). Dotad bez nje nije bilo prijave.
+- Povod: u CI-ju PR-a #99 palo je 20 testova, svi s prijavom. **Da je jsDelivr zakazao, zaključeno je po tome; zapis preglednika nemamo.**
+- Test `tests/prijava-rezerva.spec.js`, a jednakost datoteka drži `tests/unit/sdk-rezerva.test.js`. Na produkciji nije.
+
 ## 2026-12-27 — Oznaka jezika gradiva
 
 - Na početnoj, kartici programa i predmeta te u zajednici predmeta piše „Na hrvatskom" ili „Na engleskom" (obećano korisnici 4.12.).

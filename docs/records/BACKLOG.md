@@ -126,6 +126,7 @@ redak otvoren **po planu**.
 ## 🌐 MREŽA — ostalo iz pregleda 27.12.2026.
 
 - [ ] Objaviti na STAGING pa izmjeriti `objava-slike`, `spremi-objavu`, `delete-account` (traži `supabase login`; ide uz zamjenu STAGING ključeva).
+- [ ] `js/odobrenje.js` (odobrenje AI-ja) i dalje uzima `supabase-js` samo s jsDelivra; rezerva iz `js/auth.js` ondje ne vrijedi.
 - [ ] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju, nije mjeren (CPU granica).
 - [x] Javni profil: ime i opis se mogu prijaviti, a administrator ih može ukloniti (Leon, 27.12.; `supabase/m7b-prijava-profila.sql`).
 - [x] Vlastiti komentar ispod objave koje više nema autor sada povlači sam: „Moje" → „Moji komentari" (`moji_komentari`, 27.12.).
