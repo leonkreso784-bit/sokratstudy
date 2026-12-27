@@ -88,7 +88,8 @@ const ULOGA = 'mcp_klijent';
 // 126 → 127 (25.12.): +servisni `mreza_odnosi_pocisti` (M5).
 // 127 → 128 (MREŽA M6): +`rezultat_objavi`, s kontrolom.
 // 128 → 131 (27.12., prijava profila): +`prijavi_profil`, `admin_prijave_profila`, `admin_rijesi_profil`, sve s kontrolom.
-const OCEKIVANO_PROVJERA = 131;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 131 → 132 (27.12.): +`moji_komentari` (M4), s kontrolom.
+const OCEKIVANO_PROVJERA = 132;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -293,6 +294,7 @@ const ZABRANJENI_RPC = {
   // MREŽA 4/1 (`m4-rasprava.sql`): rasprava, komentari i prijave teksta — AI-token ne smije ništa.
   rasprava_popis: { p_subject: 'brava-proba' },
   moje_rasprave: {},
+  moji_komentari: { p_offset: 0 },
   moji_uklonjeni_komentari: {},
   rasprava_citaj: { p_id: NULA },
   komentari_citaj: { p_objava: NULA },
@@ -465,6 +467,7 @@ const KONTROLA_RPC = {
   materijal_izvor: /^200 \[\]/,
   rasprava_popis: /objava_predmet/,
   moje_rasprave: OK,
+  moji_komentari: OK,
   moji_uklonjeni_komentari: OK,
   rasprava_citaj: /rasprava_nema/,
   komentari_citaj: /objava_nema/,
@@ -532,7 +535,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 97;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`) + 1 (`rezultat_objavi`, M6) + 3 (prijava profila, m7b), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 98;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`) + 1 (`rezultat_objavi`, M6) + 3 (prijava profila, m7b) + 1 (`moji_komentari`), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

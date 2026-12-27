@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — MREŽA: „Moji komentari"
+
+- U raspravi bilo kojeg predmeta, pod „Moje" (dosad „Moje rasprave"), stoje i svi vlastiti živi komentari, s gumbom za povlačenje.
+- Tu su i komentari ispod objave ili rasprave koje više nema; dosad ih autor nije mogao ni naći ni povući.
+- Baza: `moji_komentari` u `supabase/m4-rasprava.sql`, po 20. `pravila-zajednice.html` više ne upućuje na mail.
+
 ## 2026-12-27 — MREŽA: prijava imena i opisa na profilu
 
 - Na tuđem javnom profilu stoji „Prijavi ime ili opis". Administrator dobiva treći popis: što je prijavljeno i što piše sada.
