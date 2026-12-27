@@ -5,6 +5,11 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Brisanje računa jednom ponavlja
+
+- Padne li brisanje korisnika zbog sudara u bazi ili veze, `delete-account` ga ponovi jednom; slike su tada već obrisane, pa bi inače
+  ostao poluobrisan račun. Jedinični test: `tests/unit/edge-brisi-korisnika.test.js`. **Funkcija nije objavljena ni na STAGINGU ni na produkciji.**
+
 ## 2026-12-27 — Povučena oznaka „korisno", promjena računa na stranici editora i nalazi pregleda
 
 - **Povučena oznaka „korisno"** briše se najviše dva dana poslije povlačenja (`mreza_odnosi_pocisti`, `supabase/m5-pracenje.sql`).
