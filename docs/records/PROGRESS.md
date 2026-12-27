@@ -16,6 +16,7 @@ testirano, što slijedi.
 - Padne li ili zakasni (4 s) vanjski `supabase-js`, `js/auth.js` učita istu datoteku iz `vendor/` (isti SRI). Dotad bez nje nije bilo prijave.
 - Povod: u CI-ju PR-a #99 palo je 20 testova, svi s prijavom. Ponovljeno lokalno: uz nedostupan jsDelivr
   padaju isti testovi kao u CI-ju, a s rezervom prolaze svi (42/42). Zapis preglednika iz CI-ja nemamo.
+- Istu rezervu ima i odobrenje AI-ja (`js/odobrenje.js`, testovi ⑬); prije je pad jsDelivra zaustavio spajanje.
 - Test `tests/prijava-rezerva.spec.js`, a jednakost datoteka drži `tests/unit/sdk-rezerva.test.js`. Na produkciji nije.
 
 ## 2026-12-27 — Oznaka jezika gradiva
