@@ -96,12 +96,11 @@ Supabase (subject_content)  →  data/json/<id>/*.json  →  data/<id>/*.js
 ```
 Lijeno po predmetu. Šav prema ostatku aplikacije je **`window.SokratContent`**
 (`js/content-repo.js`): `listSubjects` / `getSubject` / `loadLesson`.
-Datoteke su i dalje izvor istine; baza je zrcalo (re-sync `scripts/migrate-content.js`).
+Datoteke su izvor istine, baza zrcalo (re-sync `scripts/migrate-content.js`).
+Na njih se prelazi kad baza javi grešku ili 3 s ne odgovori (BUG-066).
 
-Na datoteke se prelazi na grešku ili ako baza ne počne odgovarati za 3 s (BUG-066).
-
-**Osobno gradivo — izravan `SELECT` uz RLS.** Nema fallbacka i ne treba ga: gradivo postoji samo u
-bazi. Ako baza spava ili korisnik nije prijavljen, područje se pošteno prikaže kao nedostupno.
+**Osobno gradivo — izravan `SELECT` uz RLS.** Nema fallbacka: gradivo postoji samo u bazi.
+Bez baze ili prijave piše da je nedostupno.
 
 **Vježbe se NIKAD ne čitaju iz baze.** Vidi §6.
 
