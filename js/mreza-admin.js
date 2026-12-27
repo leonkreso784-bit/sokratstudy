@@ -5,6 +5,8 @@
 // Živi SAMO na `editor.html?view=admin` (poziva ga `renderAdminPage` iz `js/admin.js`); posjetitelj
 // ga ne preuzima. Prava provjera je u bazi (`is_admin()` unutar svakog `admin_*` RPC-a).
 //
+// Promjena računa se ovdje NE prati: `js/editor-page.js` isprazni cijelu stranicu i ponovno je učita.
+//
 // ⚠️ Naslov, tekst, nadimak i napomene piše nepoznat korisnik → SVE ide kroz `textContent`.
 
 (function () {
@@ -31,9 +33,6 @@
   var OBJAVE = { okvir: null, zahtjev: 0 };
   var TEKST = { okvir: null, zahtjev: 0 };
   var PROFILI = { okvir: null, zahtjev: 0 };
-  var racun = null;  // pod čijim je računom red nacrtan
-  var epoha = 0;     // raste s promjenom računa: potvrda i odgovor starog računa otpadaju
-  var upit = false;  // je li otvorena potvrda OVOG reda
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
   var el = function (tag, cls, tekst) {
@@ -99,18 +98,12 @@
     var gumbi = red.querySelectorAll('button');
     var zakljucaj = function (da) { Array.prototype.forEach.call(gumbi, function (b) { b.disabled = da; }); };
     zakljucaj(true);
-    var moja = epoha;
-    upit = true;
     return window.askConfirm(opts).then(function (ok) {
-      upit = false;
-      if (moja !== epoha) return;
       if (!ok) { zakljucaj(false); return; }
       return rpc(ime, args).then(function (d) {
-        if (moja !== epoha) return;
         uspjeh(d);
         osvjezi();
       }, function (e) {
-        if (moja !== epoha) return;
         zakljucaj(false);
         if (greska && greska(e)) return;
         javi(t(kljucGreske(e)));
@@ -318,10 +311,16 @@
       tijelo.appendChild(el('div', 'admin-card-a mreza-nije-javna', t('mreza.admin.profil.gone')));
     }
     function rijesi(odluka, razlog, opts, poruka) {
-      radnja(li, opts, 'admin_rijesi_profil', { p_prijava: p.id, p_odluka: odluka, p_razlog: razlog }, function (d) {
+      radnja(li, opts, 'admin_rijesi_profil', { p_prijava: p.id, p_odluka: odluka, p_razlog: razlog, p_vidio: { ime: p.ime || null, opis: p.opis || null } }, function (d) {
         javi(uvrsti(poruka, { n: (d && d.prijava) || 0 }));
-      }, ucitajProfile, nestalo(li, 'mreza.admin.profil.errGone', ucitajProfile));
+      }, ucitajProfile, function (e) {
+        if (String((e && e.message) || '').indexOf('profil_promijenjen') !== 0) return nestaloProfil(e);
+        javi(t('mreza.admin.profil.errChanged'));
+        ucitajProfile();                         // odluka vrijedi samo za tekst koji je bio na ekranu
+        return true;
+      });
     }
+    var nestaloProfil = nestalo(li, 'mreza.admin.profil.errGone', ucitajProfile);
     radnje.appendChild(gumb('primary mreza-ukloni', t('mreza.admin.remove'), function () {
       var r = obraz.value.trim();
       if (r.length < 10 || r.length > 500) { javi(t('mreza.admin.errRazlog')); obraz.focus(); return; }
@@ -494,33 +493,10 @@
     k.appendChild(PROFILI.okvir);
     k.appendChild(zabranaPoNadimku());
     host.appendChild(k);
-    racun = trenutniRacun();
     ucitajObjave();
     ucitajTekst();
     ucitajProfile();
   }
-
-  // ── promjena računa (odjava i u drugoj kartici): prijave i napomene ne smiju ostati na ekranu ──
-  function trenutniRacun() {
-    return (typeof SokratAuth !== 'undefined' && SokratAuth.getUser && (SokratAuth.getUser() || {}).id) || null;
-  }
-  function naPromjenuRacuna(user) {
-    var novi = (user && user.id) || null;
-    if (!host || novi === racun) return;         // osvježenje tokena, ponovljeni SIGNED_IN
-    racun = novi;
-    epoha += 1;
-    OBJAVE.zahtjev += 1;                         // zakašnjeli odgovor starog računa otpada (sva tri popisa)
-    TEKST.zahtjev += 1;
-    PROFILI.zahtjev += 1;
-    host.textContent = '';
-    var otkazi = upit && document.querySelector('#confirmDialog .sokrat-confirm__cancel');
-    if (otkazi) otkazi.click();                  // potvrda nosi naslov ili nadimak
-    var admin = window.SokratAdmin;              // ista provjera kojom se pogled i otvara (`editor-page.js`)
-    if (!novi || !admin) return;
-    var moja = epoha;
-    admin.refresh().then(function (jest) { if (jest && moja === epoha) nacrtaj(host); });
-  }
-  if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) SokratAuth.onChange(naPromjenuRacuna);
 
   window.SokratMrezaAdmin = { nacrtaj: nacrtaj };
 })();

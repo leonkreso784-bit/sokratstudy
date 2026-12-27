@@ -11,8 +11,11 @@
 --     24 h ista za sve prijave (`_mreza_prijava_danas`). `prijavi_tekst` tu vrstu i dalje odbija.
 --   • Prijavljuje se NADIMKOM, a administrator rješava BROJEM PRIJAVE: `user_id` ne izlazi nikome, ni njemu.
 --   • `snimka` = ime i opis u trenutku prijave. Bez nje bi autor izmijenio tekst i administrator ne bi imao što
---     vidjeti. Živi koliko i prijava: nestaje s računom prijavitelja ili prijavljenog.
---   • Riješena prijava se smije ponoviti tek kad se tekst promijenio (isto pravilo kao nova verzija objave u M2).
+--     vidjeti. „Ukloni" je briše (tekst ne ostaje nigdje), „ostavi" je zamijeni PREGLEDANIM tekstom. Nestaje i s
+--     računom prijavitelja ili prijavljenog.
+--   • Ostavljena prijava se smije ponoviti tek kad se tekst promijenio (isto pravilo kao nova verzija objave u M2);
+--     uklonjena uvijek, i kad isti tekst vrati poslije 30 dana.
+--   • Odluka vrijedi za tekst koji je administrator VIDIO (`p_vidio`): promijeni li se u međuvremenu, odbija se.
 --   • `ukloni` briše i ime i opis, bilježi razlog koji vidi samo vlasnik (`identity_razlog`, politika „owner read") i 30
 --     dana ne prima nov tekst (kao nadimak, g5c). Brisanje i prazno spremanje prolaze i tada.
 --   • Prijavljuje se samo ono što se VIDI: javan profil koji ima ime ili opis.
@@ -90,7 +93,8 @@ begin
     raise exception 'prijava_razlog' using errcode = '22023';
   end if;
   if v_nap is not null and char_length(v_nap) > 300 then raise exception 'prijava_napomena: najviše 300 znakova' using errcode = '22023'; end if;
-  select * into i from public.profile_identity where handle = lower(btrim(coalesce(p_handle, '')));
+  -- brava: prijava u utrci s uklanjanjem ili brisanjem računa ne smije spremiti tekst kojeg više nema
+  select * into i from public.profile_identity where handle = lower(btrim(coalesce(p_handle, ''))) for share;
   if found and i.user_id = v_uid then raise exception 'prijava_vlastita: svoje ime i opis promijeni na profilu' using errcode = '22023'; end if;
   -- privatan, prazan i nepostojeći profil daju ISTI odgovor: prijava nije način da se sazna što je skriveno
   if not found or i.visibility = 'private' or (i.display_name is null and i.bio is null) then
@@ -138,27 +142,38 @@ begin
       join public.profile_identity i on i.user_id = r.target_id), '[]'::jsonb);
 end $$;
 
-create or replace function public.admin_rijesi_profil(p_prijava bigint, p_odluka text, p_razlog text default null)
+drop function if exists public.admin_rijesi_profil(bigint, text, text);
+create or replace function public.admin_rijesi_profil(p_prijava bigint, p_odluka text, p_vidio jsonb, p_razlog text default null)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
-declare v_raz text := nullif(btrim(coalesce(p_razlog, '')), ''); v_cilj uuid; v_n integer;
+declare v_raz text := nullif(btrim(coalesce(p_razlog, '')), ''); v_cilj uuid; v_n integer; i public.profile_identity;
 begin
   perform public._mreza_ai_zabrana();
   if not public.is_admin() then raise exception 'zabranjeno' using errcode = '42501'; end if;
-  if p_odluka is null or p_odluka not in ('ukloni', 'ostavi') then raise exception 'neispravno' using errcode = '22023'; end if;
+  if p_odluka is null or p_odluka not in ('ukloni', 'ostavi') or p_vidio is null then raise exception 'neispravno' using errcode = '22023'; end if;
   if (p_odluka = 'ukloni' and (v_raz is null or char_length(v_raz) < 10)) or char_length(coalesce(v_raz, '')) > 500 then
     raise exception 'razlog_obavezan: obrazloženje od 10 do 500 znakova' using errcode = '22023';
   end if;
   -- samo OTVORENA: popis otvoren u drugoj kartici ne smije ukloniti tekst koji je već pregledan i ostavljen
   select target_id into v_cilj from public.community_text_reports where id = p_prijava and vrsta = 'profil' and stanje = 'otvorena';
   if not found then raise exception 'prijava_nema' using errcode = 'P0002'; end if;
+  select * into i from public.profile_identity where user_id = v_cilj for update;
+  -- ponovno poslije brave: drugi administrator ju je u međuvremenu mogao riješiti
+  if not found or not exists (select 1 from public.community_text_reports where id = p_prijava and stanje = 'otvorena') then
+    raise exception 'prijava_nema' using errcode = 'P0002';
+  end if;
+  if (p_vidio ->> 'ime') is distinct from i.display_name or (p_vidio ->> 'opis') is distinct from i.bio then
+    raise exception 'profil_promijenjen: ime ili opis su se u međuvremenu promijenili' using errcode = '55000';
+  end if;
 
   if p_odluka = 'ukloni' then
     update public.profile_identity
        set display_name = null, bio = null, identity_blocked_until = now() + interval '30 days', identity_razlog = v_raz
      where user_id = v_cilj;
   end if;
-  update public.community_text_reports set stanje = case when p_odluka = 'ukloni' then 'prihvacena' else 'odbacena' end
+  update public.community_text_reports
+     set stanje = case when p_odluka = 'ukloni' then 'prihvacena' else 'odbacena' end,
+         snimka = case when p_odluka = 'ukloni' then null else jsonb_build_object('ime', i.display_name, 'opis', i.bio) end
    where vrsta = 'profil' and target_id = v_cilj and stanje = 'otvorena';
   get diagnostics v_n = row_count;
   -- u zapis NE ide uklonjeni tekst: `mod_actions` nadživi račun, a ime je osobni podatak
@@ -170,14 +185,14 @@ end $$;
 
 revoke execute on function public.prijavi_profil(text, text, text) from public, anon;
 revoke execute on function public.admin_prijave_profila() from public, anon;
-revoke execute on function public.admin_rijesi_profil(bigint, text, text) from public, anon;
+revoke execute on function public.admin_rijesi_profil(bigint, text, jsonb, text) from public, anon;
 grant  execute on function public.prijavi_profil(text, text, text) to authenticated;
 grant  execute on function public.admin_prijave_profila() to authenticated;
-grant  execute on function public.admin_rijesi_profil(bigint, text, text) to authenticated;
+grant  execute on function public.admin_rijesi_profil(bigint, text, jsonb, text) to authenticated;
 
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'mcp_klijent') then
     revoke execute on function public.prijavi_profil(text, text, text), public.admin_prijave_profila(),
-      public.admin_rijesi_profil(bigint, text, text) from mcp_klijent;
+      public.admin_rijesi_profil(bigint, text, jsonb, text) from mcp_klijent;
   end if;
 end $$;

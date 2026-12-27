@@ -80,7 +80,11 @@ const identitet = async (k) => (await redci('profile_identity?user_id=eq.' + k.i
 async function glavno() {
   const admin = await prijava(em, pw);
   const uRedu = async (k) => (await rpc(admin, 'admin_prijave_profila')).json.find((x) => x.autor === k.nadimak);
-  const rijesi = (id, odluka, razlog, tok = admin) => rpc(tok, 'admin_rijesi_profil', { p_prijava: id, p_odluka: odluka, p_razlog: razlog });
+  /** `vidio` = tekst na ekranu administratora; bez njega ono što u bazi piše sada. */
+  const rijesi = async (id, odluka, razlog, tok = admin, vidio) => {
+    if (!vidio) { const s = await identitet(A); vidio = { ime: s.display_name, opis: s.bio }; }
+    return rpc(tok, 'admin_rijesi_profil', { p_prijava: id, p_odluka: odluka, p_razlog: razlog, p_vidio: vidio });
+  };
   const spremi = (k, ime, bio) => rpc(k.jwt, 'set_profile_identity', { p_display_name: ime, p_bio: bio });
 
   const A = await novi('a', 'Lažno Ime', 'Uvredljiv opis');
@@ -88,7 +92,7 @@ async function glavno() {
   const C = await novi('c', 'Skriveno', 'Skriveno', false);
 
   console.log('\n— 1 ovlasti');
-  for (const [f, a] of [['prijavi_profil', { p_handle: A.nadimak, p_razlog: 'spam' }], ['admin_prijave_profila', {}], ['admin_rijesi_profil', { p_prijava: 1, p_odluka: 'ostavi' }]]) {
+  for (const [f, a] of [['prijavi_profil', { p_handle: A.nadimak, p_razlog: 'spam' }], ['admin_prijave_profila', {}], ['admin_rijesi_profil', { p_prijava: 1, p_odluka: 'ostavi', p_vidio: {} }]]) {
     const g = await rpc(so.ANON, f, a);
     tvrdi('gost ne smije ' + f, [401, 403].includes(g.status), opis(g));
   }
@@ -127,18 +131,32 @@ async function glavno() {
   tvrdi('ostavi zatvara obje prijave, a tekst ostaje', o1.status === 200 && o1.json.prijava === 2 && (await identitet(A)).display_name === 'Izmijenjeno Ime', opis(o1));
   tvrdi('riješena prijava se ne rješava dvaput', greska(await rijesi(q.id, 'ukloni', 'Dovoljno dug razlog'), 'P0002', 'prijava_nema'));
   tvrdi('nakon toga nestaje iz reda', !(await uRedu(A)));
+  await spremi(A, 'Još jedno Ime', 'Uvredljiv opis');
   tvrdi('izmijenjen tekst se smije prijaviti ponovno', (await prijavi(B, A)).json.nova === true);
   await rijesi((await uRedu(A)).id, 'ostavi');
   tvrdi('isti, već pregledan tekst ne otvara novu prijavu', (await prijavi(B, A)).json.nova === false && !(await uRedu(A)));
+  await spremi(A, 'Prijavljeno Ime', null);
+  await prijavi(B, A);
+  await spremi(A, 'Pregledano Ime', null);
+  await rijesi((await uRedu(A)).id, 'ostavi');
+  tvrdi('pregledan je tekst koji je administrator vidio, ne onaj iz prijave', (await prijavi(B, A)).json.nova === false && !(await uRedu(A)));
 
   console.log('\n— 5 uklanjanje i zabrana');
   await spremi(A, 'Treće Ime', 'Treći opis');
   await prijavi(B, A);
   q = await uRedu(A);
+  for (const [sto, vidio] of [['ime', { ime: 'Pregledano Ime', opis: 'Treći opis' }], ['opis', { ime: 'Treće Ime', opis: null }]]) {
+    for (const odluka of ['ukloni', 'ostavi']) {
+      tvrdi(odluka + ' se odbija kad administrator nije vidio sadašnji ' + sto, greska(await rijesi(q.id, odluka, 'Dovoljno dug razlog', admin, vidio), '55000', 'profil_promijenjen'));
+    }
+  }
+  tvrdi('odbijena odluka ne mijenja ništa', (await identitet(A)).display_name === 'Treće Ime' && (await uRedu(A)).id === q.id);
   const u = await rijesi(q.id, 'ukloni', 'Lažno predstavljanje');
   let i = await identitet(A);
   const dana = (Date.parse(i.identity_blocked_until) - Date.now()) / 86400000;
   tvrdi('ukloni briše ime i opis i zabranjuje na 30 dana', u.status === 200 && i.display_name === null && i.bio === null && dana > 29.9 && dana <= 30.01, opis(u) + ' ' + dana);
+  r = await prijave(A);
+  tvrdi('uklonjeni tekst ne ostaje ni u prijavi', r.filter((x) => x.stanje === 'prihvacena').length === 1 && !/Treć/.test(JSON.stringify(r)), JSON.stringify(r));
   tvrdi('nadimak ostaje', i.handle === A.nadimak);
   const jav = await rpc(so.ANON, 'profil_javni', { p_handle: A.nadimak, p_offset: 0 });
   tvrdi('javni profil više nema ime ni opis, ni razlog uklanjanja', jav.status === 200 && !jav.json.ime && !jav.json.opis && !/Lažno predstavljanje|identity_/.test(jav.tekst), opis(jav));
@@ -154,17 +172,33 @@ async function glavno() {
   tvrdi('prazno spremanje prolazi i tada', pr.status === 200, opis(pr));
   tvrdi('prazan profil se više ne može prijaviti', greska(await prijavi(C, A), 'P0002', 'prijava_nema'));
   const mod = await redci('mod_actions?target_user=eq.' + A.id + '&select=action,reason,target_kind,detail&order=id');
-  tvrdi('zapis moderacije: dva ostavljanja i uklanjanje, bez uklonjenog teksta', mod.map((x) => x.action).join() === 'reports_dismissed,reports_dismissed,profile_text_removed' && !/Treć/.test(JSON.stringify(mod)), JSON.stringify(mod));
+  tvrdi('zapis moderacije: tri ostavljanja i uklanjanje, bez uklonjenog teksta', mod.map((x) => x.action).join() === 'reports_dismissed,reports_dismissed,reports_dismissed,profile_text_removed' && !/Treć/.test(JSON.stringify(mod)), JSON.stringify(mod));
   await pisi('profile_identity?user_id=eq.' + A.id, 'PATCH', { identity_blocked_until: new Date(Date.now() - 60000).toISOString() });
   const n = await spremi(A, 'Pravo Ime', null);
+  await spremi(A, 'Treće Ime', 'Treći opis');
+  tvrdi('uklonjen pa vraćen isti tekst smije se ponovno prijaviti', (await prijavi(B, A)).json.nova === true);
+  await rijesi((await uRedu(A)).id, 'ostavi');
+  await spremi(A, 'Pravo Ime', null);
   tvrdi('istekla zabrana pušta nov unos', n.status === 200 && (await identitet(A)).display_name === 'Pravo Ime', opis(n));
 
   console.log('\n— 6 utrka i zajednička granica');
   await prijavi(B, A);
   const id = (await uRedu(A)).id;
-  await Promise.all([rijesi(id, 'ukloni', 'Uklonjeno u utrci'), ...[1, 2, 3, 4, 5].map((x) => spremi(A, 'Utrka ' + x, null))]);
+  const [ut] = await Promise.all([rijesi(id, 'ukloni', 'Uklonjeno u utrci', admin, { ime: 'Pravo Ime', opis: null }), ...[1, 2, 3, 4, 5].map((x) => spremi(A, 'Utrka ' + x, null))]);
   i = await identitet(A);
-  tvrdi('spremanje u isto vrijeme ne preživi uklanjanje', i.display_name === null && !!i.identity_blocked_until, JSON.stringify(i.display_name));
+  tvrdi('spremanje u isto vrijeme: ili je uklonjeno i ništa nije preživjelo, ili je odluka odbijena i nema zabrane',
+    ut.status === 200 ? i.display_name === null && Date.parse(i.identity_blocked_until) > Date.now()
+      : greska(ut, '55000', 'profil_promijenjen') && /^Utrka/.test(i.display_name) && Date.parse(i.identity_blocked_until) < Date.now(), opis(ut) + ' ' + JSON.stringify(i.display_name));
+  const F = await novi('f', 'Ime F', null);
+  let dvostruko = 0;
+  for (let k = 0; k < 5; k++) {
+    await spremi(F, 'Ime F ' + k, null);
+    await prijavi(B, F);
+    const f = await uRedu(F), v = { ime: f.ime, opis: f.opis };
+    const [x, y] = await Promise.all([rijesi(f.id, 'ostavi', null, admin, v), rijesi(f.id, 'ostavi', null, admin, v)]);
+    if ([x, y].filter((z) => z.status === 200).length !== 1 || ![x, y].some((z) => greska(z, 'P0002', 'prijava_nema'))) dvostruko++;
+  }
+  tvrdi('dvije istodobne odluke o istoj prijavi: prolazi samo jedna (5 krugova)', dvostruko === 0, dvostruko);
   await pisi('community_text_reports', 'POST', Array.from({ length: 19 - (await redci('community_text_reports?reporter_id=eq.' + C.id + '&select=id')).length },
     () => ({ vrsta: 'komentar', target_id: crypto.randomUUID(), reporter_id: C.id, razlog: 'spam' })));
   await spremi(B, 'Ime B', null);

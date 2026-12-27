@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Povučena oznaka „korisno", promjena računa na stranici editora i nalazi pregleda
+
+- **Povučena oznaka „korisno"** briše se najviše dva dana poslije povlačenja (`mreza_odnosi_pocisti`, `supabase/m5-pracenje.sql`).
+- **`editor.html` prati račun:** odjava ili drugi račun, i u drugoj kartici, isprazni administratorsku stranicu i Studio pa stranicu ponovno
+  učita. Skica ostaje na uređaju. Prijavi li se netko poslije, stranica se otvori sama. Red prijava više nema vlastito praćenje računa.
+- **Prijava profila, poslije neovisnog pregleda** (`supabase/m7b-prijava-profila.sql`): isti tekst vraćen poslije uklanjanja smije se ponovno
+  prijaviti; uklonjeni tekst ne ostaje ni u prijavi; odluka vrijedi samo za tekst koji je administrator vidio; prijava ne može preživjeti
+  brisanje računa u istom trenutku; od dviju istodobnih odluka prolazi jedna.
+- **CI je pao zbog testova, ne stranice:** promjena računa ponovno učita stranicu, a testovi su pitali staru ili onu bez skripti. Sad čekaju
+  novu (`novaStranica`). Uz namjerno usporen `auth.js` stari padaju istom greškom, novi prolaze.
+- Baza je samo na STAGINGU.
+
 ## 2026-12-27 — MREŽA: „Moji komentari"
 
 - U raspravi bilo kojeg predmeta, pod „Moje" (dosad „Moje rasprave"), stoje i svi vlastiti živi komentari, s gumbom za povlačenje.

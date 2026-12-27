@@ -179,16 +179,39 @@
     }
 
     var razrijeseno = false;
+    var racun = null;   // pod čijim je računom stranica otvorena
 
     async function razrijesi(user) {
         if (razrijeseno) return;
         razrijeseno = true;
+        racun = (user && user.id) || null;
         var client = (typeof SokratAuth !== 'undefined' && typeof SokratAuth.getClient === 'function')
             ? SokratAuth.getClient() : null;
         if (!user || !client) { odbij('editor.signInFirst', 'Za uređivanje se treba prijaviti.'); return; }
         var id = nodeIdIzAdrese();
         if (id) await otvoriOsobni(client, id);
         else await otvoriKatalog(pogled() === 'admin');
+    }
+
+    // ---------- PROMJENA RAČUNA (odjava ili drugi račun, i u drugoj kartici) ----------
+    // ⚠️ PRAZNI PA UČITAJ PONOVNO, ne „počisti u mjestu": skica u memoriji, otvoreni uređivači i odgovori koji
+    // su još na putu pripadaju starom računu, a novi dokument ih sve odbaci odjednom. Skica NA UREĐAJU ostaje
+    // (autosave), pa je isti račun poslije prijave zatekne. Osvježenje tokena istog računa ne dira ništa.
+    function naPromjenuRacuna(user) {
+        var novi = (user && user.id) || null;
+        if (!razrijeseno) { razrijesi(user); return; }
+        if (novi === racun) return;
+        if (!racun) { razrijeseno = false; razrijesi(user); return; }   // stajao je samo čuvar: nema se što prazniti
+        racun = novi;
+        var u = document.activeElement;
+        if (u && typeof u.blur === 'function') u.blur();   // naslov ili blok u pisanju upiše se u skicu
+        var most = window.SokratAdmin && SokratAdmin.studioBridge;
+        if (most && typeof most.napusti === 'function') most.napusti();
+        document.querySelectorAll('sokrat-modal, .be-menu, .be-toolbar').forEach(function (m) { m.remove(); });
+        ['adminContent', 'editor-page', 'crumbs'].forEach(function (id) { var e = byId(id); if (e) e.textContent = ''; });
+        ['admin-page', 'editor-page'].forEach(function (id) { var e = byId(id); if (e) e.classList.remove('active'); });
+        poruka(prevedi('editor.checking', 'Provjeravam pristup…'), false);
+        location.reload();
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -208,7 +231,7 @@
         }
         // ⚠️ `onChange` okine i kad sesije NEMA (supabase javlja `INITIAL_SESSION` s `null`),
         // pa se odbijanje ne oslanja na istek strpljenja — istek je mreža ispod mreže.
-        SokratAuth.onChange(function (user) { razrijesi(user); });
+        SokratAuth.onChange(naPromjenuRacuna);
         setTimeout(function () {
             if (!razrijeseno) { razrijeseno = true; odbij('editor.noAuth', 'Prijava trenutno nije dostupna.'); }
         }, STRPLJENJE_MS);
