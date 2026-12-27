@@ -5,6 +5,8 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🚀 2026-12-27 — Najava izmjena uvjeta na PRODUKCIJI** (PR #98, `5af4bdd9`, token `20261227172843`; Leonov izričit OK). Novi uvjeti vrijede od
+  18. siječnja 2027. Provjereno na živoj stranici na oba jezika: početna, uvjeti, privatnost i `izmjene-uvjeta.html`, bez grešaka.
 - **🚀 2026-12-27 — Izbor u igri i Edge funkcije na PRODUKCIJI** (PR #91, `9c7a2666`, token `20261227000723`, i prije njega PR #90; Leonov
   izričit OK za svaki). Na živoj stranici provjereni miš, strelice i Alt+strelica, bez grešaka.
 

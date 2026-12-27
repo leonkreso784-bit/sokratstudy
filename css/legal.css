@@ -245,3 +245,20 @@ html[data-ui-lang="de"] .legal-lang .jezik[lang="en"] { display: none; }
     .legal-nav-actions { gap: 0.5rem; margin-left: auto; }
     .legal h1 { font-size: 1.45rem; }
 }
+
+/* Najava izmjena uvjeta: jedan redak s poveznicom, miče se kad novi uvjeti stupe na snagu. */
+.legal-najava { margin: 0 0 1.25rem; }
+.legal-najava a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface-1);
+    color: var(--color-ink-1);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

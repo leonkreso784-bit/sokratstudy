@@ -43,6 +43,7 @@ import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2.1
 import { biljegTokena } from '../_shared/token-guard.ts';
 import { pocistiSmece } from '../_shared/slike-objava.ts';
 import { javniKljuc, tajniKljuc } from '../_shared/kljucevi.ts';
+import { obrisiKorisnika } from '../_shared/brisi-korisnika.ts';
 
 const PERSONAL_BUCKETS = ['node-images', 'profile-images'];
 const LIST_PAGE = 100;   // Storage `list` stranica
@@ -175,7 +176,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   // ── 4) KORISNIK ── kaskada odnese progress, nodes, node_content(+versions), profiles
-  const { error: delErr } = await admin.auth.admin.deleteUser(uid);
+  const delErr = await obrisiKorisnika(() => admin.auth.admin.deleteUser(uid));
   if (delErr) {
     // Najvjerojatniji uzrok: korisnik je vlasnik objekata IZVAN osobnih bucketa (admin i
     // `lesson-images`) — ili je dodan novi bucket koji nije u `PERSONAL_BUCKETS`.
