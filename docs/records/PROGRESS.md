@@ -5,6 +5,32 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Rezerva za spajanje AI-ja prenesena na `main`
+
+- Iz PR-a #102 uzet je samo commit `9d8a309a`. Nove poruke za istekao zahtjev i opis pristupa (MREŽA 1/1 i 1/3) ostaju u mreži, pa test ⑬ na `main`-u
+  traži samo početak poruke „Nije uspjelo". Pri spajanju mreže u `tests/odobrenje.spec.js` uzeti njezinu inačicu.
+- Time nijedna skripta za prijavu ni spajanje na `main`-u više ne ovisi samo o jsDelivru.
+
+## 2026-12-27 — 404 se više ne pamti (BUG-067)
+
+- Vercelova dokumentacija ne opisuje zaglavlje ovisno o statusu odgovora. Faza `hit` radi (izmjereno na preview objavi), a redoslijed je potvrđen u
+  izvoru `@vercel/routing-utils` 6.6.6.
+- Granica: `handle` je u dokumentaciji `vercel.json` označen kao zastario. Ako ga Vercel ukine, treba nov način za istu stvar.
+
+## 2026-12-27 — Rezerva za prijavu prenesena na `main`
+
+- Povod: na `main`-u je poslije PR-a #103 palo 14 testova na jednom CI računalu. U logu piše da je `supabase-js` s jsDelivra odbijen (odgovor bez CORS
+  zaglavlja). Isto bi korisniku ugasilo prijavu do osvježavanja stranice.
+- Iz PR-a #100 uzet je samo commit `02d59c1d`, a iz #102 iznimka u `smoke.spec.js` za poruku o jsDelivru, jer sada postoji rezerva.
+- `js/odobrenje.js` (spajanje AI-ja) još nema rezervu na `main`-u; donosi je PR #102.
+
+## 2026-12-27 — Rok za bazu pri otvaranju lekcije (BUG-066)
+
+- Izmjereno na 64 predmeta: baza počne odgovarati za 0,16 s (medijan), najviše 0,5 s; najveći predmet ima 1,2 MB. Zato rok od 3 s vrijedi do prvog
+  odgovora, a ne za cijeli dohvat.
+- `tests/spora-baza.spec.js`: četiri slučaja; tri padaju na starom kodu, četvrti čuva da rok ne prekine sporo, ali uredno preuzimanje.
+- Granica: ako odgovor krene pa stane na pola, i dalje se čeka. Ako baza dulje ne radi, svaki novi predmet čeka svoje 3 s.
+
 ## 2026-12-27 — SQL mreže isproban redom na bazi kakva je produkcija
 
 - **`npm run mreza:proba`**: privremena lokalna baza, 28 datoteka koje produkcija ima, pa mreža redom, pa još jednom. Sve prolazi;
@@ -27,7 +53,7 @@ testirano, što slijedi.
 - Povod: u CI-ju PR-a #99 palo je 20 testova, svi s prijavom. Ponovljeno lokalno: uz nedostupan jsDelivr
   padaju isti testovi kao u CI-ju, a s rezervom prolaze svi (42/42). Zapis preglednika iz CI-ja nemamo.
 - Istu rezervu ima i odobrenje AI-ja (`js/odobrenje.js`, testovi ⑬); prije je pad jsDelivra zaustavio spajanje.
-- Test `tests/prijava-rezerva.spec.js`, a jednakost datoteka drži `tests/unit/sdk-rezerva.test.js`. Na produkciji nije.
+- Test `tests/prijava-rezerva.spec.js`, a jednakost datoteka drži `tests/unit/sdk-rezerva.test.js`. Na produkciji od 27.12. (PR #105, #108).
 
 ## 2026-12-27 — Oznaka jezika gradiva
 
