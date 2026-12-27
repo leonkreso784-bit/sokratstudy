@@ -158,7 +158,7 @@
     //    iza ovog adaptera · SAMO editor · spike-dokazan). Motor za VIZUALNO slaganje formule → izlaz LaTeX
     //    → isti `block.tex` → student render (KaTeX) NEPROMIJENJEN. Student NIKAD ne učita MathLive
     //    (lijeno, tek kad admin otvori formula-editor) = nula utjecaja na perf/bundle. Tvornička virtualna
-    //    tipkovnica UGAŠENA (U8.9b = naša čista paleta). CDN padne → graceful fallback na sirovi <input>. ──
+    //    tipkovnica UGAŠENA (U8.9b = naša čista paleta). CDN i rezerva padnu → graceful fallback na sirovi <input>. ──
     // ⚠️ 2026-08-14: ovo je do danas bilo `npm/mathlive` — BEZ VERZIJE, dakle „uvijek najnovija".
     // Komentar gore je tvrdio da je biblioteka „vendorana/CDN kao KaTeX", a KaTeX JEST pinan i
     // MathLive nije bio: kod je kršio vlastiti zapisani uvjet dok je komentar tvrdio suprotno.
@@ -168,6 +168,10 @@
     // ostaje nepromijenjeno. Nadogradnja = svjesna: nova verzija + novi hash + `test:authed`.
     var MATHLIVE_SRC = 'https://cdn.jsdelivr.net/npm/mathlive@0.110.0/mathlive.min.js';
     var MATHLIVE_SRI = 'sha384-5IN6K0kiaz8MufrTGBvPCP3oDeMjmwe+DDTvuyQLNv6gc634FpKbQfllonjHJPmy';
+    // Rezerva s naše adrese (28.12.): ista datoteka (isti SRI) kad jsDelivr padne ili kasni. Mijenja se zajedno s
+    // MATHLIVE_SRC; jednakost drži `tests/unit/sdk-rezerva.test.js`.
+    var MATHLIVE_REZERVA = '/vendor/mathlive/0.110.0/mathlive.min.js';
+    var MATHLIVE_REZERVA_MS = 4000;
     var _mlState = 'idle';                                   // idle | loading | ready | failed
     var _mlPromise = null;
     function ensureMathLive() {
@@ -176,24 +180,39 @@
         if (typeof document === 'undefined' || typeof window === 'undefined') { _mlState = 'failed'; reject(); return; }
         if (window.customElements && customElements.get && customElements.get('math-field')) { _mlState = 'ready'; resolve(); return; }
         _mlState = 'loading';
-        var s = document.createElement('script');
-        s.src = MATHLIVE_SRC; s.async = true;
-        // SRI enforce traži i `crossOrigin` na cross-origin skripti (jsDelivr šalje ACAO:*).
-        // Promijenjen bajt → onerror → `_mlState='failed'` → graceful fallback na sirovi <input>.
-        s.integrity = MATHLIVE_SRI; s.crossOrigin = 'anonymous';
-        var to = setTimeout(function () { _mlState = 'failed'; reject(new Error('mathlive timeout')); }, 9000);
-        s.onload = function () {
-          clearTimeout(to);
-          if (window.customElements && customElements.whenDefined) {
-            customElements.whenDefined('math-field').then(function () { _mlState = 'ready'; resolve(); }, function () { _mlState = 'ready'; resolve(); });
-          } else { _mlState = 'ready'; resolve(); }
-        };
-        s.onerror = function () { clearTimeout(to); _mlState = 'failed'; reject(new Error('mathlive load error')); };
-        document.head.appendChild(s);
+        var ceka = 0, rezerva = false, gotovo = false, sat = 0;
+        function zavrsi(greska) {
+          if (gotovo) return;
+          gotovo = true; clearTimeout(sat);
+          _mlState = greska ? 'failed' : 'ready';
+          if (greska) reject(greska); else resolve();
+        }
+        function pokreniRezervu() {                            // jednom; rok od 9 s kreće iznova, za našu datoteku
+          if (rezerva || gotovo) return;
+          rezerva = true; clearTimeout(sat);
+          sat = setTimeout(function () { zavrsi(new Error('mathlive timeout')); }, 9000);
+          dodaj(MATHLIVE_REZERVA);
+        }
+        function dodaj(src) {
+          var s = document.createElement('script');
+          s.src = src; s.async = true; ceka++;
+          // SRI enforce traži i `crossOrigin` na cross-origin skripti (jsDelivr šalje ACAO:*).
+          // Promijenjen bajt → onerror → rezerva → tek ako padne i ona, graceful fallback na sirovi <input>.
+          s.integrity = MATHLIVE_SRI; s.crossOrigin = 'anonymous';
+          s.onload = function () {
+            if (window.customElements && customElements.whenDefined) {
+              customElements.whenDefined('math-field').then(function () { zavrsi(); }, function () { zavrsi(); });
+            } else zavrsi();
+          };
+          s.onerror = function () { ceka--; pokreniRezervu(); if (!ceka) zavrsi(new Error('mathlive load error')); };
+          document.head.appendChild(s);
+        }
+        sat = setTimeout(pokreniRezervu, MATHLIVE_REZERVA_MS);
+        dodaj(MATHLIVE_SRC);
       });
       return _mlPromise;
     }
-    // CDN padne → zamijeni inertni <math-field> sirovim <input> (hvata ga postojeći media change-handler).
+    // CDN i rezerva padnu → zamijeni inertni <math-field> sirovim <input> (hvata ga postojeći media change-handler).
     function mathFieldsToInputs(container) {
       var fs = container.querySelectorAll ? container.querySelectorAll('[data-be-mathfield]') : [];
       for (var i = 0; i < fs.length; i++) {
@@ -231,7 +250,7 @@
       mf.addEventListener('input', livePreview);
       mf.addEventListener('change', function () { commit(); livePreview(); });
     }
-    // Nadogradi sve math-fieldove u containeru (lijeno učita MathLive; fallback na <input> ako CDN padne).
+    // Nadogradi sve math-fieldove u containeru (lijeno učita MathLive; fallback na <input> ako padnu CDN i rezerva).
     function enhanceMathFields(container) {
       if (typeof document === 'undefined' || !container || !container.querySelectorAll) return;
       var fs = container.querySelectorAll('[data-be-mathfield]');
