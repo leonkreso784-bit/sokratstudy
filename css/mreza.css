@@ -77,6 +77,8 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .mreza-glava > div { display: flex; flex-direction: column; gap: 4px; }
 .zajednica-page .mreza-glava p.profile-meta:not(.mreza-potpis) { order: -1; color: var(--color-brand-ink); font-size: 0.82rem; font-weight: 700; }
 .mreza-potpis { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+/* Zajednica istog predmeta na drugom jeziku. */
+.mreza-verzija { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; max-width: 100%; color: var(--color-brand-ink); font-size: 0.9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .korisnik-page .mreza-glava { justify-content: center; text-align: center; }
 .korisnik-page .mreza-glava > div { align-items: center; }
 .korisnik-page .mreza-glava .av { margin-bottom: 8px; }

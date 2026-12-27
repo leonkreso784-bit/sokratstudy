@@ -187,6 +187,21 @@ for (const s of SOKRAT_CATALOG.subjects) {
   }
 }
 
+// 8b) `verzijaOd`: isti predmet na drugom jeziku (poveznica između dviju zajednica). Pokazuje na englesku verziju; kopija
+//     imenovana `-hr`/`-mor` bez tog polja tiho bi ostala bez poveznice.
+{
+  const { SokratCatalog: K } = require(CATALOG_PATH);
+  const po = new Map(SOKRAT_CATALOG.subjects.map((s) => [s.id, s]));
+  for (const s of SOKRAT_CATALOG.subjects) {
+    const osnova = String(s.id).replace(/-(hr|mor)$/, '');
+    if (!s.verzijaOd) { if (osnova !== s.id && po.has(osnova)) fail(`"${s.id}": nema verzijaOd, a "${osnova}" postoji`); continue; }
+    const cilj = po.get(s.verzijaOd);
+    if (!cilj) fail(`"${s.id}": verzijaOd "${s.verzijaOd}" ne postoji`);
+    else if (cilj.verzijaOd) fail(`"${s.id}": verzijaOd pokazuje na "${cilj.id}", koji je i sam verzija`);
+    else if (K && K.uiLangOf && K.uiLangOf(cilj) === K.uiLangOf(s)) fail(`"${s.id}": verzijaOd "${cilj.id}" je na istom jeziku`);
+  }
+}
+
 // 9b) ŠKOLE (`SOKRAT_CATALOG.schools`, vježbanje bez računa).
 //
 //    Škola je zaseban ključ da je ne bi pogazili potrošači koji hodaju `faculties`/`subjects` i

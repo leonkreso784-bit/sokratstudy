@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Zajednice odvojene po jeziku, s poveznicom na drugu verziju
+
+- **Odluka (Leon):** hrvatska i engleska verzija predmeta imaju svaka svoju zajednicu; ispod naslova stoji poveznica na drugu.
+- Par je polje `verzijaOd` u katalogu (27 predmeta), `npm run verify` pada ako nedostaje. Dvije hrvatske verzije razlikuje ime smjera.
+- Test `tests/mreza-verzije.spec.js`; četiri namjerna kvara, svaki uhvaćen. Baza nije mijenjana. Na produkciji nije.
+
 ## 2026-12-27 — Prijava ne ovisi samo o jsDelivru
 
 - Padne li ili zakasni (4 s) vanjski `supabase-js`, `js/auth.js` učita istu datoteku iz `vendor/` (isti SRI). Dotad bez nje nije bilo prijave.
