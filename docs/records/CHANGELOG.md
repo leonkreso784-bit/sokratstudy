@@ -5,7 +5,7 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
-- **Prijava radi i kad jsDelivr zakaže (grana `fix/prijava-rezerva`)** — ako vanjski `supabase-js` ne stigne ili kasni 4 s, učita se ista datoteka
+- **🚀 Prijava radi i kad jsDelivr zakaže (PR #105, na produkciji 27.12., token `20261227215116`)** — ako vanjski `supabase-js` ne stigne ili kasni 4 s, učita se ista datoteka
   s naše adrese (`vendor/`, isti SRI). Preneseno iz mreže (PR #100), bez jezika gradiva.
 
 - **🚀 Spora baza više ne drži lekciju (BUG-066, PR #103, na produkciji 27.12., `main` = `237f62a0`, token `20261227204543`)** — ako baza ne počne odgovarati za 3 s, lekcija se otvori iz datoteka. Preuzimanje
