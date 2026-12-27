@@ -18,7 +18,7 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 ## Aktivni
 
 ### BUG-067 — Odgovor „ne postoji" za .js i .css preglednik je pamtio godinu dana
-- Status: ✅ **riješen lokalno (`feat/kes-404`), nije na produkciji** · Težina: **nizak** (samo tko otvori stranicu u sekundama objave)
+- Status: ✅ **riješen, na produkciji 27.12.2026. (PR #106)** · Težina: **nizak** (samo tko otvori stranicu u sekundama objave)
 
 **Simptom:** 27.12. je tijekom objave PR-a #105 nova datoteka nakratko vratila 404 s `max-age=31536000, immutable`. Tko tada otvori stranicu, ostaje bez
 te datoteke do novog tokena ili čišćenja keša.
