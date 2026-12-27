@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Rezerva za spajanje AI-ja prenesena na `main`
+
+- Iz PR-a #102 uzet je samo commit `9d8a309a`. Nove poruke za istekao zahtjev i opis pristupa (MREŽA 1/1 i 1/3) ostaju u mreži, pa test ⑬ na `main`-u
+  traži samo početak poruke „Nije uspjelo". Pri spajanju mreže u `tests/odobrenje.spec.js` uzeti njezinu inačicu.
+- Time nijedna skripta za prijavu ni spajanje na `main`-u više ne ovisi samo o jsDelivru.
+
 ## 2026-12-27 — 404 se više ne pamti (BUG-067)
 
 - Vercelova dokumentacija ne opisuje zaglavlje ovisno o statusu odgovora. Faza `hit` radi (izmjereno na preview objavi), a redoslijed je potvrđen u
