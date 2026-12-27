@@ -56,7 +56,7 @@ async function pripremi(page, o = {}) {
     }
     if (u.pathname === '/functions/v1/spremi-objavu') {
       st.edge.push({ tijelo: r.postDataJSON(), auth: r.headers()['authorization'] });
-      const d = o.edge ? o.edge(st.edge.length) : { tijelo: { node: KOPIJA, nova: true, verzija: 1 } };
+      const d = o.edge ? await o.edge(st.edge.length) : { tijelo: { node: KOPIJA, nova: true, verzija: 1 } };
       return json(route, d.tijelo, d.status || 200);
     }
     if (u.pathname === '/rest/v1/nodes') {

@@ -1631,7 +1631,7 @@ body:has(.landing-page.active) .footer, body:has(.browse-page.active) .footer {
     }
   }
 }
-.cta-button:disabled, .cta-button[disabled] {
+.cta-button:disabled, .cta-button[disabled], .cta-button[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -11419,6 +11419,17 @@ body:has(.igra-page.active) .footer {
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+@media (hover: hover) {
+  :where(:root:not([data-hover-paused])) .igra-godina:hover {
+    background: var(--color-surface-1);
+    color: var(--color-ink-0);
+  }
+}
+.igra-godina:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }
 .igra-godina[aria-selected="true"] {
   background: var(--gradient-gumb);
@@ -11442,6 +11453,17 @@ body:has(.igra-page.active) .footer {
   box-shadow: var(--shadow-widget);
   color: var(--color-ink-0);
   text-decoration: none;
+  transition: border-color .15s ease;
+}
+@media (hover: hover) {
+  :where(:root:not([data-hover-paused])) .igra-predmet:hover {
+    border-color: var(--color-line-strong);
+    background: var(--color-surface-2);
+  }
+}
+.igra-predmet:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }
 .igra-predmet-ime {
   flex: 1;
@@ -11479,6 +11501,17 @@ body:has(.igra-page.active) .footer {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+@media (hover: hover) {
+  :where(:root:not([data-hover-paused])) .igra-put-natrag:hover {
+    border-color: var(--color-brand-500);
+    background: var(--color-surface-2);
+  }
+}
+.igra-put-natrag:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
 }
 .igra-put-tekst {
   min-width: 0;

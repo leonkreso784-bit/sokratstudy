@@ -89,10 +89,6 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   24.12. na `feat/mreza-m2-sve`**, lokalno, s bazom na STAGINGU. Model i odluke: zaglavlja `supabase/m3-korisnost.sql` i `supabase/m4-rasprava.sql`;
   cigle, mjere i što nije pokriveno: `PROGRESS.md`, 24.12. Izlaze zajedno, u jednom PR-u.
 
-  **Otvoreno prije nego se faza zatvori:**
-  - Poznato i nepopravljeno: fokus tipkovnice kod spremanja (`BACKLOG.md`).
-  - Gost koji se prijavi prije nego se sesija učita ostaje na ekranu za gosta: riješiti ako stane u malu izmjenu, inače Leonu kao poznato.
-
 - **M5:** praćenje predmeta i osobe, blokiranje i prikaz `pratim` na Početnoj. Model i odluke: zaglavlje `supabase/m5-pracenje.sql`.
   Kad mreža naraste: filtar blokade i praćenja se zove po retku, pa ga ondje treba uklopiti u upit (`not exists`).
   Odobrenja praćenja nema: privatan profil se ne može pratiti.

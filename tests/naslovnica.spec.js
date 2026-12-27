@@ -75,7 +75,8 @@ test('pločica s cover_path crta sliku; natpis preko bijele fotografije drži 4.
     expect(tinta).toBe('rgb(255, 255, 255)');
     // Toast i donja traka leže preko dna ekrana → makni ih i dovedi pločicu u sredinu, inače se mjeri traka.
     await page.addStyleTag({ content: '.mm-name, .mm-icon, .mm-more i { visibility: hidden !important; } sokrat-toast, .donja-traka, #donjaTraka { display: none !important; }' });
-    await plocica(page).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    // `instant`: stranica inače klizi glatko, pa se slika snimi pokraj pločice koja se još miče.
+    await plocica(page).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     for (const sel of ['.mm-name', '.mm-icon i', '.mm-more i']) {   // znak, ne gumb: kut pločice je zaobljen
       const box = await plocica(page).locator(sel).boundingBox();
       const b64 = (await page.screenshot({ clip: box })).toString('base64');

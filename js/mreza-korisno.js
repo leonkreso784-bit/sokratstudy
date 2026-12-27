@@ -15,6 +15,14 @@
   var NOVA = 'nova';                       // vrijednost izbora „Nova polica…"
   var NAJVISE_POLICA = 2000, STRANICA = 1000;
   var stanja = Object.create(null);        // id objave → stanje
+  // Gumb koji nestane s crtanjem predaje fokus nasljedniku, inače tipkovnica i čitač ekrana kreću od vrha stranice.
+  var NASLJEDNIK = {
+    mrezaSpremi: ['mrezaPolica'],
+    mrezaPolica: ['mrezaOtvori'],
+    mrezaPolicaIme: ['mrezaOtvori'],
+    mrezaSpremiPotvrdi: ['mrezaOtvori'],
+    mrezaKorisnostPonovi: ['mrezaKorisno']
+  };
 
   // kod greške Edgea (dio poruke prije dvotočke) → ključ rječnika
   var GRESKE_SPREMI = {
@@ -36,7 +44,7 @@
 
   function novoStanje(o, v) {
     return { o: o, v: v, uid: uid(), dohvat: 'ceka', broj: null, glas: false, spremljeno: null, upravo: null,
-      glasZauzet: false, glasPoruka: null, panel: false, police: null, izbor: '', ime: '', zauzet: false, greska: null, el: null };
+      glasZauzet: false, glasPoruka: null, panel: false, police: null, izbor: '', ime: '', zauzet: false, greska: null, fokusCeka: '', el: null };
   }
 
   function dohvati(s) {
@@ -118,6 +126,8 @@
   }
   function veza(node, kljuc, cls) {
     var a = el('a', cls, t(kljuc));
+    a.id = 'mrezaOtvori';
+    a.setAttribute('data-fokus', a.id);
     a.href = routeFor('study', { subject: 'node:' + node, lesson: 'content' });
     a.addEventListener('click', function (e) { e.preventDefault(); otvori(node); });
     return a;
@@ -234,7 +244,7 @@
     ok.type = 'submit';
     ok.id = 'mrezaSpremiPotvrdi';
     ok.setAttribute('data-fokus', ok.id);
-    ok.disabled = s.zauzet;
+    if (s.zauzet) ok.setAttribute('aria-disabled', 'true');   // ne `disabled`: ugašen gumb gubi fokus (dvostruki upis brani `spremi`)
     f.appendChild(izbor);
     f.appendChild(ime);
     f.appendChild(ok);
@@ -279,11 +289,17 @@
     if (!box || stanja[s.o.id] !== s) return;
     var ziv = box.contains(document.activeElement) ? document.activeElement : null;
     var fokus = ziv ? ziv.id : '';
+    // između dva crtanja (učitavanje) nasljednika još nema: fokus čeka, osim ako ga je korisnik odnio drugamo
+    if (!fokus && s.fokusCeka && (!document.activeElement || document.activeElement === document.body)) fokus = s.fokusCeka;
+    s.fokusCeka = '';
     var izbor = ziv && typeof ziv.selectionStart === 'number' ? [ziv.selectionStart, ziv.selectionEnd] : null;
     box.textContent = '';
     if (s.dohvat === 'palo') {
       box.appendChild(napomena('mreza.errLoad', 'mreza-korisnost-greska'));
-      box.appendChild(gumb('secondary mreza-korisnost-ponovi', t('mreza.retry'), function () { dohvati(s); nacrtaj(s); }));
+      var opet = gumb('secondary mreza-korisnost-ponovi', t('mreza.retry'), function () { dohvati(s); nacrtaj(s); });
+      opet.id = 'mrezaKorisnostPonovi';
+      opet.setAttribute('data-fokus', opet.id);
+      box.appendChild(opet);
     } else if (s.dohvat === 'ok') {
       box.appendChild(glasRedak(s));
       if (s.uid === null) {
@@ -293,10 +309,12 @@
         box.appendChild(p);
       } else if (!s.o.moja) box.appendChild(spremiDio(s));
     }
-    var n = fokus && box.querySelector('#' + fokus);
+    var n = null;
+    if (fokus) [fokus].concat(NASLJEDNIK[fokus] || []).some(function (id) { n = box.querySelector('#' + id); return !!n; });
+    if (fokus && !n && NASLJEDNIK[fokus]) s.fokusCeka = fokus;
     if (n) {
       n.focus({ preventScroll: true });
-      if (izbor && n.setSelectionRange) try { n.setSelectionRange(izbor[0], izbor[1]); } catch (e) { /* polje bez kursora */ }
+      if (izbor && n.id === fokus && n.setSelectionRange) try { n.setSelectionRange(izbor[0], izbor[1]); } catch (e) { /* polje bez kursora */ }
     }
     // vanjsko precrtavanje (`SokratMreza.osvjezi`, promjena jezika) je okvir odspojilo prije ovog crtanja:
     // fokus tada čeka u zajedničkom mehanizmu, a ovo je „zakašnjelo crtanje" koje ga smije vratiti

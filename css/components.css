@@ -78,7 +78,8 @@
 }
 
 .cta-button:disabled,
-.cta-button[disabled] {
+.cta-button[disabled],
+.cta-button[aria-disabled="true"] {
     opacity: 0.5;
     cursor: not-allowed;
 }

@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — MREŽA: fokus tipkovnice i cijeli put od igre do objave
+
+- **Fokus kod spremanja** (`js/mreza-korisno.js`): gumb koji nestane s crtanjem predaje fokus nasljedniku iz popisa `NASLJEDNIK`, i
+  preko učitavanja. Ne otima ga ako je korisnik u međuvremenu otišao drugamo. „Spremam" je zato `aria-disabled`, ne `disabled`.
+  Tri testa u `tests/mreza-korisno.spec.js`; tri namjerna kvara, svaki uhvaćen.
+- **Odigrana igra do objave** na STAGINGU, kroz sučelje i na širini telefona: `tests/mreza-rezultat-staging.authed.spec.js`. Izazov
+  do kraja, nadimak na licu mjesta, objava koju vidi i gost. Jednokratni račun se obriše, i to se tvrdi.
+- **Rana prijava gosta** (prije nego se sesija učita) već je bila riješena (`00e7bf82`), plan je zaostao. `tests/mreza-gost-prijava.spec.js` prolazi.
+
 ## 2026-12-26 — MREŽA 6/2: rezultat igre kao objava
 
 - **Brojke piše baza.** Klijent šalje samo id igre i komentar, a `rezultat_objavi` km i točne prepisuje iz `game_runs`. Ide samo vlastiti
@@ -14,7 +23,7 @@ testirano, što slijedi.
 - **PL/pgSQL:** `if x >= case when … then` se ne prevede, jer `if` stane na `then` iz `case`; izraz mora u zagrade.
 - **Mjereno na STAGINGU:** rasprava 480/480 (grupa 18 je nova), Početna 106/106. U pregledniku `tests/mreza-rezultat.spec.js`
   (9 testova); deset namjernih kvarova, svaki uhvaćen.
-- **Nije provjereno:** prava odigrana igra do objave na STAGINGU kroz sučelje, stvarni iPhone. Privatnost ima novu točku o rezultatu
+- **Nije provjereno:** stvarni iPhone. Privatnost ima novu točku o rezultatu
   igre, koja čeka Leonov pregled kao i ostatak tih tekstova.
 
 ## 2026-12-26 — MREŽA 1/7: prvi materijal bez praznog ekrana

@@ -209,6 +209,48 @@ test.describe('spremi na policu', () => {
     await expect(page.locator('.mreza-spremi-greska')).toContainText('Dosegnuta je granica');
   });
 
+  test('tipkovnica: fokus ide gumb → izbor police → „Otvori", nikad na vrh stranice', async ({ page }) => {
+    let pusti;
+    const ceka = new Promise((ok) => { pusti = ok; });   // odgovor stoji dok se ne izmjeri fokus za vrijeme spremanja
+    const st = await naObjavu(page, { edge: () => ceka.then(() => ({ tijelo: { node: KOPIJA, nova: true, verzija: 1 } })) });
+    const fokus = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+    await page.locator('#mrezaSpremi').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#mrezaPolica')).toBeFocused();
+    await page.locator('#mrezaSpremiPotvrdi').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#mrezaSpremiPotvrdi')).toHaveAttribute('aria-disabled', 'true');
+    expect(await fokus(), 'dok sprema, fokus ostaje na gumbu').toBe('mrezaSpremiPotvrdi');
+    pusti();
+    await expect(page.locator('#mrezaOtvori')).toBeFocused();
+    expect(st.errors).toEqual([]);
+  });
+
+  test('tipkovnica: korisnik koji ode drugamo dok se police učitavaju zadržava svoj fokus', async ({ page }) => {
+    await naObjavu(page);
+    await page.locator('#mrezaSpremi').focus();
+    await page.evaluate(() => {
+      const t = document.createElement('textarea');
+      t.id = 'mojTekst';
+      document.querySelector('#zajednicaRoot main').appendChild(t);
+      document.querySelector('#mrezaSpremi').click();
+      t.focus();
+    });
+    await expect(page.locator('#mrezaPolica')).toBeVisible();
+    await expect(page.locator('#mojTekst')).toBeFocused();
+  });
+
+  test('tipkovnica: „Pokušaj ponovno" predaje fokus gumbu „Korisno"', async ({ page }) => {
+    let palo = true;
+    await naObjavu(page, { korisnost: () => { return palo ? { status: 500, tijelo: { message: 'palo' } } : { korisno: 4, moj_glas: false, spremljeno: null }; } });
+    await page.locator('#mrezaKorisnostPonovi').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#mrezaKorisnostPonovi')).toBeFocused();   // opet palo: isti gumb
+    palo = false;
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#mrezaKorisno')).toBeFocused();
+  });
+
   test('320 px: glas i panel ne šire stranicu', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await naObjavu(page, { nodes: [{ id: P1, parent_id: null, kind: 'folder', name: 'Polica'.repeat(20) }] });
