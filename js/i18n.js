@@ -548,6 +548,8 @@
     'unit.subject.n': { en: 'subjects', hr: 'predmeta' },
     'unit.lesson.1': { en: 'lesson', hr: 'lekcija' },
     'unit.lesson.n': { en: 'lessons', hr: 'lekcije' },
+    'gradivo.hr': { en: 'In Croatian', hr: 'Na hrvatskom' },
+    'gradivo.en': { en: 'In English', hr: 'Na engleskom' },
 
     // ===== Poruke (toast/confirm/status — dinamički iz JS-a) =====
     // Progress / analytics (analytics.js)
@@ -2188,6 +2190,13 @@
     }
   }
 
+  // Jezik GRADIVA kao tekst („Na hrvatskom"). Isti program postoji na dva jezika, a prekidač mijenja samo sučelje.
+  // Nepoznat jezik = prazno, nikad pogađanje.
+  /** @param {string|null|undefined} lang */
+  function jezikGradiva(lang) {
+    return lang === 'hr' ? t('gradivo.hr') : lang === 'en' ? t('gradivo.en') : '';
+  }
+
   // Primijeni spremljeni jezik na prvo bojanje (da persistirani HR odmah uhvati sve [data-i18n]).
   //
   // ⚠️ IDE KROZ `setUiLang`, NE KROZ GOLI `applyTranslations` (2026-08-24). Do danas je
@@ -2231,6 +2240,7 @@
   window.setUiLang = setUiLang;
   window.toggleUiLang = toggleUiLang;
   window.suggestLangForSubject = suggestLangForSubject;
+  window.jezikGradiva = jezikGradiva;
   // natrag-kompatibilnost: stari poziv setUiLangForSubject sad samo „predloži"
   window.setUiLangForSubject = suggestLangForSubject;
   window.getUiLang = function () { return uiLang; };

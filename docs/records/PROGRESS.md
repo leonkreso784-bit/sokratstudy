@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Oznaka jezika gradiva
+
+- Na početnoj, kartici programa i predmeta te u zajednici predmeta piše „Na hrvatskom" ili „Na engleskom" (obećano korisnici 4.12.).
+- Jezik dolazi iz `lang` programa u katalogu; polje je sada obavezno (`npm run verify`), jer ga engleski program nije imao.
+- Test `tests/jezik-gradiva.spec.js`; četiri namjerna kvara, svaki uhvaćen. Na produkciji nije.
+
 ## 2026-12-27 — Najava izmjena uvjeta NA PRODUKCIJI (PR #98)
 
 - Nova stranica `izmjene-uvjeta.html` (HR/EN) i redak s poveznicom na početnoj, u uvjetima i u privatnosti. Dan: **18. siječnja 2027.** (Leon).

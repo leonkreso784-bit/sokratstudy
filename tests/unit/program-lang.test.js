@@ -4,7 +4,7 @@
 //
 // Zašto: `js/i18n.js` je do 2026-11-14 hrvatsko sučelje predlagao SAMO za `hospitality-management-hr`,
 // pa bi svaki novi HR program (MOR) tiho dobio engleski. Sad jezik nosi `lang` programa u katalogu,
-// a ovaj test drži obje strane: (1) svaki predmet HR programa vraća 'hr', svaki EN predmet null —
+// a ovaj test drži obje strane: (1) svaki predmet HR programa vraća 'hr', svaki ostali 'en' —
 // nabrojano IZ kataloga, ne rukom; (2) i18n više ne sadrži zakucano ime programa.
 
 const assert = require('assert');
@@ -29,13 +29,13 @@ test('postoje bar dva HR programa (MUH i MOR)', () => {
   assert.ok(hrPrograms.includes('sustainable-development-management-hr'), 'MOR bez lang: hr');
 });
 
-test('svaki predmet HR programa predlaže hr, svaki ostali null', () => {
+test('svaki predmet HR programa vraća hr, svaki ostali en', () => {
   let hr = 0, other = 0;
   for (const s of SOKRAT_CATALOG.subjects) {
     const inHr = SokratCatalog.placementsOf(s).some((pl) => hrPrograms.includes(pl.program));
     const got = SokratCatalog.uiLangOf(s);
     if (inHr) { hr++; assert.strictEqual(got, 'hr', `${s.id} je u HR programu, a uiLangOf = ${got}`); }
-    else { other++; assert.strictEqual(got, null, `${s.id} nije u HR programu, a uiLangOf = ${got}`); }
+    else { other++; assert.strictEqual(got, 'en', `${s.id} nije u HR programu, a uiLangOf = ${got}`); }
   }
   // Mjerač ispisuje koliko je dotaknuo — na nuli bi tiho prošao.
   assert.ok(hr > 0 && other > 0, `dotaknuto hr=${hr}, ostalih=${other}`);

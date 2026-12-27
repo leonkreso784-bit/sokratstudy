@@ -356,6 +356,8 @@
     'unit.subject.n': 'Fächer',
     'unit.lesson.1': 'Lektion',
     'unit.lesson.n': 'Lektionen',
+    'gradivo.hr': 'Auf Kroatisch',
+    'gradivo.en': 'Auf Englisch',
     'msg.confirmResetProgress': 'Bist du sicher, dass du alle Fortschritte zurücksetzen möchtest?',
     'msg.progressReset': 'Fortschritt zurückgesetzt!',
     'msg.confirmResetAnalytics': 'Bist du sicher, dass du alle Statistiken zurücksetzen möchtest?',

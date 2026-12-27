@@ -16324,6 +16324,9 @@ a.browse-card:not([style]), .browse-card:not([style]):nth-of-type(4n), .igra-fak
 .text-balance {
   text-wrap: balance;
 }
+.whitespace-nowrap {
+  white-space: nowrap;
+}
 .text-ink-0 {
   color: var(--color-ink-0);
 }

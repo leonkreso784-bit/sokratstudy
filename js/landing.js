@@ -114,7 +114,7 @@ function landingSubjectCard(s) {
             </div>
             <div class="landing-subject-info">
                 <h3>${browseEsc(s.name)}</h3>
-                <p>${browseEsc(_yearFmt('year.name', s.year))} &middot; ${_unit(lessonCount, 'lesson')}</p>
+                <p>${browseEsc(_yearFmt('year.name', s.year))} &middot; ${_unit(lessonCount, 'lesson')} &middot; <span class="whitespace-nowrap">${browseEsc(jezikGradiva(SokratCatalog.uiLangOf(s)))}</span></p>
             </div>
             <i class="fas fa-arrow-right landing-subject-arrow" aria-hidden="true"></i>
         </button>`;

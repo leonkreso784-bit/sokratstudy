@@ -356,6 +356,8 @@
     'unit.subject.n': 'materie',
     'unit.lesson.1': 'lezione',
     'unit.lesson.n': 'lezioni',
+    'gradivo.hr': 'In croato',
+    'gradivo.en': 'In inglese',
     'msg.confirmResetProgress': 'Vuoi davvero azzerare tutti i progressi?',
     'msg.progressReset': 'Progressi azzerati!',
     'msg.confirmResetAnalytics': 'Vuoi davvero azzerare tutte le statistiche?',
