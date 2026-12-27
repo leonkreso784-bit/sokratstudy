@@ -210,14 +210,18 @@ test.describe('spremi na policu', () => {
   });
 
   test('tipkovnica: fokus ide gumb → izbor police → „Otvori", nikad na vrh stranice', async ({ page }) => {
-    const st = await naObjavu(page);
+    let pusti;
+    const ceka = new Promise((ok) => { pusti = ok; });   // odgovor stoji dok se ne izmjeri fokus za vrijeme spremanja
+    const st = await naObjavu(page, { edge: () => ceka.then(() => ({ tijelo: { node: KOPIJA, nova: true, verzija: 1 } })) });
     const fokus = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
     await page.locator('#mrezaSpremi').focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#mrezaPolica')).toBeFocused();
     await page.locator('#mrezaSpremiPotvrdi').focus();
     await page.keyboard.press('Enter');
+    await expect(page.locator('#mrezaSpremiPotvrdi')).toHaveAttribute('aria-disabled', 'true');
     expect(await fokus(), 'dok sprema, fokus ostaje na gumbu').toBe('mrezaSpremiPotvrdi');
+    pusti();
     await expect(page.locator('#mrezaOtvori')).toBeFocused();
     expect(st.errors).toEqual([]);
   });
