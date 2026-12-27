@@ -99,7 +99,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   Mail-sažetak tek ako mjerenje pokaže potrebu.
 - **M8:** jedna godina jednog fakulteta; početni sadržaj objavljuju autori gradiva **pod svojim imenom**.
 
-## 6 · Mjerenje (prijedlog, Leon potvrđuje prije M8)
+## 6 · Mjerenje (ciljeve potvrdio Leon 27.12.2026.)
 
 Lijevak M1: udio prijavljenih koji spoje AI i udio spojenih koji dobiju materijal · objavljenih materijala po
 aktivnom korisniku · udio posjeta zajednici koji završe učenjem iz objave ≥ 20 % · povrat sljedeći tjedan ≥ 30 % ·

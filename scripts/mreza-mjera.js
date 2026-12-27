@@ -66,7 +66,7 @@ async function ispitni() {
   console.log(`Pročitano: objava ${objave.length} · rasprava ${rasprave.length} · komentara ${komentari.length} · glasova ${glasovi.length} · spremanja ${spremanja.length}`);
   console.log(`Izuzeto računa: ${van.size}${S_POKAZNIMA ? ' (pokazni i ispitni su UKLJUČENI)' : ''}\n`);
   console.log(`Sudionika                    ${r.sudionika}   (prethodni prozor ${r.ranije})`);
-  console.log(`Vratilo se iz prethodnog     ${r.vratiloSe}   = ${posto(r.povrat)}   [prijedlog cilja: ≥ 30 % tjedno]`);
+  console.log(`Vratilo se iz prethodnog     ${r.vratiloSe}   = ${posto(r.povrat)}   [cilj: ≥ 30 % tjedno]`);
   console.log(`Objavljenih materijala       ${r.materijala}   od ${r.autora} autora, po sudioniku ${r.materijalaPoSudioniku === null ? '—' : r.materijalaPoSudioniku}; živih ukupno ${r.zivihMaterijala}`);
   console.log(`Spremanja na policu          ${r.spremanja}   · glasova „korisno" ${r.glasova}`);
   console.log(`Rasprava                     ${r.rasprava}   (${Object.entries(r.poVrsti).map(([k, n]) => k + ' ' + n).join(' · ') || '—'}) · komentara ${r.komentara}`);

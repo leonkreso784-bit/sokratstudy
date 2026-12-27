@@ -12,6 +12,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   smjerovi, predmeti, godine i „Natrag" reagiraju na miš i imaju vidljiv fokus. Natpis YouTube videa u gradivu preveden je na hrvatski. Naš dodatak:
   Alt/Ctrl/Cmd + strelica ostaje pregledniku.
 
+- **📊 Analitika bez id-eva (grana `feat/mreza-doradi-2`)** — kad učiš iz vlastitog materijala ili iz objave, analitika uz tvoj pristanak
+  dobije samo vrstu, ne i oznaku materijala. Broji se i otvaranje rasprave.
+
 - **⌨️ Spremanje iz zajednice tipkovnicom (grana `feat/mreza-doradi`)** — fokus ide s „Spremi na policu" u izbor police, a poslije
   spremanja na „Otvori". Prije je padao na vrh stranice.
 

@@ -195,7 +195,10 @@
      *
      * Zajednica predmeta (js/mreza.js, MREZA M2; samo kodovi, nikad naslov/opis/nadimak/id objave):
      *   mreza_zajednica {predmet, prijavljen 1|0} — popis objava otvoren · mreza_objava {predmet, prijavljen} — objava otvorena ·
-     *   mreza_uci {predmet, mod: learn|flashcards|quiz|fill} — ulaz u ucenje iz snimke.
+     *   mreza_uci {predmet, mod: learn|flashcards|quiz|fill} — ulaz u ucenje iz snimke ·
+     *   mreza_rasprava {predmet, sto: popis|jedna, prijavljen} — rasprava otvorena.
+     *   Cilj „posjet zavrsi ucenjem" (plan/MREZA.md §6) = sesije s `ucenje` {predmet: 'objava'} kroz sesije s ijednim od
+     *   mreza_zajednica · mreza_objava · mreza_rasprava.
      *
      * Jedini nas put do GA4 dogadaja. Bez pristanka je TIH — ne salje, ne zapisuje, ne javlja
      * gresku; pozivatelj ne mora znati je li posjetitelj pristao. Vraca je li dogadaj otisao,

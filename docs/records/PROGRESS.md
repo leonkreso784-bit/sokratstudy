@@ -21,6 +21,9 @@ testirano, što slijedi.
 - **`npm run check:mcp-popis`** u preflightu i CI-ju: nova SQL ili Edge funkcija koju nitko nije razvrstao za AI-token ruši provjeru, bez
   mreže i bez upisa. Punu bravu i dalje vrti čovjek (`mcp:brava`).
 - Mjereno: 4 testa brojanja uz 4 namjerna kvara, i nerazvrstana probna funkcija; sve uhvaćeno.
+- **Ciljevi iz §6 potvrđeni** (Leon). Udio posjeta koji završe učenjem čita se iz GA4, a posjet raspravi se dotad nije brojao, pa bi udio
+  ispao previsok: dodan `mreza_rasprava`, jednom po otvaranju. Račun udjela je u `js/consent.js` uz popis događaja.
+- **`ucenje` više ne šalje id** objave ni vlastitog materijala, samo `objava` ili `node`. Id materijala slao se i na produkciji.
 
 ## 2026-12-26 — MREŽA 6/2: rezultat igre kao objava
 

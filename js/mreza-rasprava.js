@@ -21,6 +21,13 @@
   /** Stoji li korisnik još na ovoj adresi (zakašnjeli upis ne smije preotimati stranicu). */
   function naAdresi(predmet, rasprava) { return location.hash === routeFor('zajednica', { predmet: predmet, rasprava: rasprava }); }
 
+  /** Jednom po otvaranju stranice, i samo ako je korisnik još na njoj; filtri i „Učitaj još" ne broje ponovno. */
+  function brojiPosjet(v, sto) {
+    if (v.brojano || !naAdresi(v.predmet, v.id || true)) return;
+    v.brojano = true;
+    A.metrika('mreza_rasprava', { predmet: v.predmet, sto: sto, prijavljen: A.prijavljen() });
+  }
+
   var VRSTE = [
     ['pitanje', 'mreza.rasprava.question', 'mreza.rasprava.questions', 'fa-circle-question'],
     ['savjet', 'mreza.rasprava.tip', 'mreza.rasprava.tips', 'fa-lightbulb'],
@@ -88,6 +95,7 @@
         if (r && !P.stavke.some(function (x) { return x.id === r.id; })) P.stavke.push(r);
       });
       P.ima = novi.length > 0 && P.od < (Number(d && d.ukupno) || 0);
+      brojiPosjet(v, 'popis');
     }, function (e) {
       if (g === P.gen) P.greska = K.greska(e);
     }).then(function () {
@@ -360,7 +368,7 @@
     return M.rpc('rasprava_citaj', { p_id: T.id }).then(function (d) {
       if (g !== T.gen) return;
       if (!d || !d.id || d.predmet !== T.predmet) { T.podaci = null; T.greska = 'mreza.rasprava.errNema'; }
-      else T.podaci = d;
+      else { T.podaci = d; brojiPosjet(v, 'jedna'); }
     }, function (e) {
       if (g !== T.gen) return;
       T.podaci = null;
