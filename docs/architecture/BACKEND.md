@@ -132,7 +132,7 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 - Ključ slika: `pripremljen` → `u_objavi` → `smece` → `obrisan` (red ostaje 24 h radi dnevne granice priprema).
 - Čišćenje: `pg_cron` → `pg_net` → Edge; adresa i javni ključ iz **Vaulta** (`mreza_edge_url`, `mreza_edge_key`).
 
-**PRODUKCIJA, redom:** ① SQL (poslije `g5c-moderacija-nadimka.sql`) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za svaki novi
+**PRODUKCIJA, redom** (stanje: `npm run mreza:spremnost`): ① SQL (poslije `g5c`) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za svaki novi
 predmet**) → ③ Edge `objava-slike` i `delete-account` → ④ Vault (⚠️ bez njega raspored **tiho ne čisti**) → ⑤ klijent.
 
 ## MREŽA M3 — korisnost i polica (`supabase/m3-korisnost.sql`, model u zaglavlju; samo STAGING)

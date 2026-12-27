@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — MREŽA: što produkciji još nedostaje
+
+- **`npm run mreza:spremnost`** uspoređuje produkciju sa stagingom i ispiše što fali i kojim redom. Ništa ne primjenjuje. Ne vidi okidače,
+  raspored, Vault, prava ni tijelo funkcije; to ispiše kao popis za ručnu provjeru.
+- Prvo mjerenje: od mreže na produkciji nema ničega (očekivano), a **nedostaje i preduvjet `g5c-moderacija-nadimka.sql`**.
+
 ## 2026-12-27 — MREŽA: fokus tipkovnice i cijeli put od igre do objave
 
 - **Fokus kod spremanja** (`js/mreza-korisno.js`): gumb koji nestane s crtanjem predaje fokus nasljedniku iz popisa `NASLJEDNIK`, i

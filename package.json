@@ -24,6 +24,7 @@
     "igra:pocetni": "node scripts/igra-pocetni-igraci.js",
     "ai:lijevak": "node scripts/ai-lijevak.js",
     "mreza:mjera": "node scripts/mreza-mjera.js",
+    "mreza:spremnost": "node scripts/mreza-spremnost.js",
     "mreza:zajednice": "node scripts/mreza-zajednice.js",
     "test:mreza-objava": "node scripts/mreza-objava-check.js",
     "test:mreza-m3": "node scripts/mreza-m3-check.js",
