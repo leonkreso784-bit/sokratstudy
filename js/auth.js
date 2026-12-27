@@ -36,7 +36,11 @@ const SOKRAT_AUTH_CONFIG = {
     // prijava umre bez poruke i bez ijednog crvenog gatea. Sad pokazujemo na objavljenu datoteku
     // čiji sha256 je provjeren protiv jsDelivrovog file-listinga → hash se mijenja SAMO s verzijom.
     cdnSrc: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.8/dist/umd/supabase.js',
-    cdnIntegrity: 'sha384-M65KxMm/JqBppck6onbmAgPVMBHrmPCf1L17Q+71EcvI9/VVI8j5cqoxQf6lj6h2'
+    cdnIntegrity: 'sha384-M65KxMm/JqBppck6onbmAgPVMBHrmPCf1L17Q+71EcvI9/VVI8j5cqoxQf6lj6h2',
+    // Ista datoteka na našoj adresi (isti SRI): ide samo ako jsDelivr padne ili kasni. Bez nje prijave nema do osvježavanja
+    // (27.12.: 20 CI testova odjednom). Mijenja se zajedno s `cdnSrc`; jednakost drži `tests/unit/sdk-rezerva.test.js`.
+    rezervaSrc: '/vendor/supabase-js/2.110.8/supabase.js',
+    rezervaNakonMs: 4000
 };
 
 // TEST-ONLY seam (U1): dopusti automatiziranim testovima (Playwright) da preusmjere Supabase
@@ -73,19 +77,37 @@ const SokratAuth = (function () {
     function loadSdk() {
         return new Promise(function (resolve, reject) {
             if (typeof window.supabase !== 'undefined') { resolve(); return; }
-            const s = document.createElement('script');
-            s.src = SOKRAT_AUTH_CONFIG.cdnSrc;
-            // SRI (#5): integrity + crossOrigin='anonymous' obavezni za enforce na cross-origin
-            // skripti. jsDelivr šalje CORS (ACAO:*) → radi. Kriv/promijenjen bajt → onerror → auth
-            // se tiho ugasi (isti graceful put kao CDN-nedostupan), app nastavlja bez computa.
-            if (SOKRAT_AUTH_CONFIG.cdnIntegrity) {
-                s.integrity = SOKRAT_AUTH_CONFIG.cdnIntegrity;
-                s.crossOrigin = 'anonymous';
-            }
-            s.async = true;
-            s.onload = resolve;
-            s.onerror = function () { reject(new Error('supabase-js CDN load failed')); };
-            document.head.appendChild(s);
+            let ceka = 1, rezerva = false, sat = 0;
+            const gotovo = function () { clearTimeout(sat); resolve(); };
+            const pad = function () {
+                ceka--;
+                pokreniRezervu();
+                if (ceka === 0) reject(new Error('supabase-js load failed'));
+            };
+            const pokreniRezervu = function () {
+                if (rezerva || typeof window.supabase !== 'undefined') return;
+                rezerva = true;
+                ceka++;
+                clearTimeout(sat);
+                dodaj(SOKRAT_AUTH_CONFIG.rezervaSrc);
+            };
+            const dodaj = function (src) {
+                const s = document.createElement('script');
+                s.src = src;
+                // SRI (#5): integrity + crossOrigin='anonymous' obavezni za enforce na cross-origin
+                // skripti. jsDelivr šalje CORS (ACAO:*) → radi. Kriv/promijenjen bajt → onerror → rezerva;
+                // padne li i ona, auth se tiho ugasi i app nastavlja bez computa.
+                if (SOKRAT_AUTH_CONFIG.cdnIntegrity) {
+                    s.integrity = SOKRAT_AUTH_CONFIG.cdnIntegrity;
+                    s.crossOrigin = 'anonymous';
+                }
+                s.async = true;
+                s.onload = gotovo;
+                s.onerror = pad;
+                document.head.appendChild(s);
+            };
+            dodaj(SOKRAT_AUTH_CONFIG.cdnSrc);
+            sat = setTimeout(pokreniRezervu, SOKRAT_AUTH_CONFIG.rezervaNakonMs);
         });
     }
 
