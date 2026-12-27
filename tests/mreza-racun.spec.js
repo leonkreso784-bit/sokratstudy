@@ -82,6 +82,31 @@ for (const [naziv, promijeni] of [['drugi račun', drugiRacun], ['odjava', odjav
       });
     }
 
+    test('otvorena potvrda povlačenja se zatvara i „Potvrdi" više ne šalje ništa', async ({ page }) => {
+      const st = await pripremi(page, { tema: { moja: true } });
+      await idi(page, '#/zajednica/' + st.sid + '/rasprava/' + TEMA);
+      await stranica(page).locator('.mreza-povuci-raspravu').click();
+      const potvrda = page.locator('#confirmDialog sokrat-modal');
+      await expect(potvrda).toHaveClass(/is-open/);
+      await promijeni(page);
+      await expect(potvrda).not.toHaveClass(/is-open/);
+      await page.evaluate(() => document.querySelector('#confirmDialog .sokrat-confirm__ok').click());
+      await page.waitForTimeout(300);
+      expect(st.pozivi.filter((p) => p.ime === 'povuci_raspravu')).toEqual([]);
+      expect(st.errors).toEqual([]);
+    });
+
+    test('prozor „Prijavi" se zatvara, a napisana napomena nestaje', async ({ page }) => {
+      const st = await pripremi(page, { tema: { moja: false } });
+      await idi(page, '#/zajednica/' + st.sid + '/rasprava/' + TEMA);
+      await stranica(page).locator('.mreza-prijavi-raspravu').click();
+      await page.locator('#prijavaNapomena').fill('TAJNA_NAPOMENA');
+      await promijeni(page);
+      await expect(page.locator('#prijavaModal')).not.toHaveClass(/is-open/);
+      await expect(page.locator('#prijavaNapomena')).toHaveCount(0);
+      expect(st.errors).toEqual([]);
+    });
+
     test('„Moje rasprave" i uklonjeni komentari nestaju prije novog odgovora; nacrt nove rasprave se briše', async ({ page }) => {
       const b = brana(['moje_rasprave', 'moji_uklonjeni_komentari', 'rasprava_popis']);
       const st = await pripremi(page, { rpc: b.rpc, odgovori: {} });
@@ -114,6 +139,16 @@ for (const [naziv, promijeni] of [['drugi račun', drugiRacun], ['odjava', odjav
     });
   });
 }
+
+test('potvrda otvorena kao gost preživi prijavu', async ({ page }) => {
+  await pripremi(page);
+  await odjava(page);
+  await page.evaluate(() => { window.askConfirm({ message: 'Pitanje?' }).then((v) => { window.__odgovor = v; }); });
+  await drugiRacun(page);
+  await expect(page.locator('#confirmDialog sokrat-modal')).toHaveClass(/is-open/);
+  await page.locator('#confirmDialog .sokrat-confirm__ok').click();
+  await expect.poll(() => page.evaluate(() => window.__odgovor)).toBe(true);
+});
 
 // ── hladan dolazak (M4/9): obnova spremljene sesije NIJE promjena računa ────────────────────────
 /** Broji trenutke u kojima je već nacrtan sadržaj nestao (zamijenilo ga „Učitavanje" ili prazna nit). */

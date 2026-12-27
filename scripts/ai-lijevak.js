@@ -20,32 +20,14 @@
 
 const path = require('path');
 const { broji } = require('./lib/ai-lijevak');
+const { projekt, sve: citaj } = require('./lib/rest-citaj');
 try { require('dotenv').config({ path: path.join(__dirname, '..', '.env') }); } catch (e) { /* dotenv optional */ }
 
-const PROD_REF = 'naxjubnedhrbhsuasayu';
 const PROD = process.argv.includes('--produkcija');
-const BASE = String((PROD ? process.env.SUPABASE_URL : process.env.STAGING_SUPABASE_URL) || '').replace(/\/+$/, '');
-const KLJUC = PROD ? process.env.SUPABASE_SERVICE_KEY : process.env.STAGING_SUPABASE_SERVICE_KEY;
-const STRANICA = 1000;
-
-async function sve(tablica, stupci, red, stranica = STRANICA) {
-  const redci = [];
-  for (let od = 0; ;) {
-    const r = await fetch(`${BASE}/rest/v1/${tablica}?select=${stupci}&order=${red}`, {
-      method: 'GET',
-      headers: { apikey: KLJUC, Authorization: 'Bearer ' + KLJUC, 'Range-Unit': 'items', Range: `${od}-${od + stranica - 1}`, Prefer: 'count=exact' },
-      signal: AbortSignal.timeout(60000)
-    });
-    if (r.status === 416) return redci;
-    if (!r.ok) throw new Error(`${tablica}: HTTP ${r.status}`);
-    const dio = await r.json();
-    redci.push(...dio);
-    const ukupno = Number((r.headers.get('content-range') || '').split('/')[1]);
-    if (!Number.isFinite(ukupno)) throw new Error(`${tablica}: nema ukupnog broja`);
-    if (!dio.length || redci.length >= ukupno) return redci;
-    od += dio.length;
-  }
-}
+const p0 = projekt(PROD);
+const BASE = p0.baza;
+const KLJUC = p0.kljuc;
+const sve = (...a) => citaj(p0, ...a);
 
 /** GET na `stable` funkciju. `null` = funkcije nema na projektu (SQL nije primijenjen). */
 async function pristanci(kljuc) {
@@ -57,14 +39,7 @@ async function pristanci(kljuc) {
 }
 
 (async () => {
-  if (!BASE || !KLJUC) {
-    console.error(PROD ? 'Treba SUPABASE_URL i SUPABASE_SERVICE_KEY u .env.' : 'Treba STAGING_SUPABASE_URL i STAGING_SUPABASE_SERVICE_KEY u .env.');
-    process.exit(2);
-  }
-  if (BASE.includes(PROD_REF) !== PROD) {
-    console.error(PROD ? 'ODBIJENO: --produkcija, a SUPABASE_URL nije produkcija.' : 'ODBIJENO: staging-varijable gađaju produkciju.');
-    process.exit(2);
-  }
+  if (p0.greska) { console.error(p0.greska); process.exit(2); }
   const t = {
     profiles: await sve('profiles', 'user_id,role', 'user_id'),
     seed: await sve('game_seed_users', 'user_id', 'user_id'),

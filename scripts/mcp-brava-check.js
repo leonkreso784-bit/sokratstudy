@@ -766,6 +766,16 @@ async function provjeriCitanjeTablica(inv, token, obicniToken) {
       || imena.filter((i) => !TABLICE_OBICAN_CITA.includes(i)).join(', '));
 }
 
+// `--samo-popis` (= `npm run check:mcp-popis`, u preflightu): samo razvrstanost funkcija s diska. Bez mreže, bez .env,
+// bez upisa. Puna brava piše u STAGING pa je vrti čovjek — a nerazvrstana funkcija je već jednom prošla (BACKLOG 24.12.).
+if (process.argv.includes('--samo-popis')) {
+  provjeriInventar();
+  provjeriEdgeStraze();
+  console.log(failed ? '\n❌ nerazvrstano: dodaj u popis u scripts/mcp-brava-check.js pa vrti `npm run mcp:brava`'
+    : '\n✅ popis je potpun (' + touched + ' provjere); samu bravu mjeri `npm run mcp:brava`');
+  process.exit(failed ? 1 : 0);
+}
+
 (async () => {
   if (!BASE || !ANON) skip('nema STAGING_SUPABASE_URL / STAGING_SUPABASE_ANON u .env');
   if (!SERVICE) skip('nema STAGING_SUPABASE_SERVICE_KEY (test stvara i briše jednokratnog korisnika)');

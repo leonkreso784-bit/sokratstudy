@@ -269,6 +269,15 @@
     document.body.appendChild(m);
     return { m: m, k: k };
   }
+  // Prozor nosi materijal prethodnog računa: druga prijava ili odjava ga zatvara (`izborBrisanja` = odustani).
+  var racunProzora = null;
+  function idRacuna() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getUser && (SokratAuth.getUser() || {}).id) || null; }
+  if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) SokratAuth.onChange(function () {
+    var prije = racunProzora;
+    racunProzora = idRacuna();
+    if (prije && prije !== racunProzora) document.querySelectorAll('sokrat-modal.mreza-dijalog').forEach(function (m) { m.close(); m.remove(); });
+  });
+  racunProzora = idRacuna();
   function polje(natpis, kontrola) {
     var l = el('label', 'admin-edit__field');
     l.appendChild(el('span', null, natpis));

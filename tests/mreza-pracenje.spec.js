@@ -222,7 +222,8 @@ test('blokiranje: promjena računa dok stoji potvrda ne šalje ništa', async ({
   await gumbBlok(page).click();
   await expect(potvrdi(page)).toBeVisible();
   await odjavi(page);
-  await potvrdi(page).click();
+  await expect(potvrdi(page)).toBeHidden();          // potvrda nosi nadimak: nestaje s računom
+  await page.evaluate(() => document.querySelector('#confirmDialog .sokrat-confirm__ok').click());   // i zakašnjeli dodir ne šalje ništa
   await page.waitForTimeout(300);
   expect(args(st, 'blokiraj')).toEqual([]);
   await expect(gumbBlok(page)).toHaveCount(0);

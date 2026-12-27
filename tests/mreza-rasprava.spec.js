@@ -24,6 +24,35 @@ async function jedna(page, o) {
   return st;
 }
 
+test('mjerenje: popis i rasprava broje se jednom po otvaranju; filtar ne broji, a ni tko ode prije odgovora', async ({ page }) => {
+  let pusti = null;
+  const st = await pripremi(page, { rpc: { rasprava_popis: async (a, s) => {
+    if (pusti) await pusti.ceka;
+    return popisOd([redakTeme(1)])(a, s);
+  } } });
+  await page.evaluate(() => { window.__ev = []; window.SokratMetrika.dogadaj = (i, p) => { window.__ev.push([i, p]); return true; }; });
+  const posjeti = () => page.evaluate(() => window.__ev.filter((e) => e[0] === 'mreza_rasprava').map((e) => e[1]));
+  const popisPosjet = { predmet: st.sid, sto: 'popis', prijavljen: await page.evaluate(() => (SokratAuth.getUser() ? 1 : 0)) };
+  await idi(page, '#/zajednica/' + st.sid + '/rasprava');
+  await expect(retci(page)).toHaveCount(1);
+  await stranica(page).locator('[data-filtar="pitanje"]').click();
+  await expect(retci(page)).toHaveCount(1);
+  expect(await posjeti()).toEqual([popisPosjet]);
+  await idi(page, '#/zajednica/' + st.sid + '/rasprava/' + TEMA);
+  await expect(clanak(page)).toBeVisible();
+  expect(await posjeti()).toEqual([popisPosjet, Object.assign({}, popisPosjet, { sto: 'jedna' })]);
+  // popis zapne, korisnik ode na materijale: zakašnjeli odgovor nije posjet
+  let ok;
+  pusti = { ceka: new Promise((r) => { ok = r; }) };
+  await idi(page, '#/zajednica/' + st.sid + '/rasprava');
+  await idi(page, '#/zajednica/' + st.sid);
+  const stigao = page.waitForResponse((r) => r.url().includes('/rpc/rasprava_popis'));
+  ok();
+  await stigao;
+  await page.waitForTimeout(200);
+  expect(await posjeti()).toHaveLength(2);
+});
+
 test.describe('popis rasprava', () => {
   test('kartice „Materijali | Rasprava" na oba popisa; prazno stanje', async ({ page }) => {
     const st = await pripremi(page);

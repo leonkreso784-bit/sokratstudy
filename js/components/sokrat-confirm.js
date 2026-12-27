@@ -19,12 +19,22 @@
     /** @param {string} key @param {string} fb @returns {string} */
     function tt(key, fb) { return (window.t && window.t(key) !== key) ? window.t(key) : fb; }
 
+    // ⚠️ `SokratAuth` je leksički globalni `const` i učitava se poslije ove datoteke → golo ime, tek pri pozivu.
+    /** @returns {string|null} */
+    function idRacuna() {
+        const u = (typeof SokratAuth !== 'undefined' && SokratAuth.getUser) ? SokratAuth.getUser() : null;
+        return (u && u.id) || null;
+    }
+
     class SokratConfirm extends HTMLElement {
         constructor() {
             super();
             /** @type {((v: boolean) => void)|null} */
             this._resolve = null;
             this._built = false;
+            /** @type {string|null} račun pod kojim je pitanje postavljeno */
+            this._racun = null;
+            this._pratiRacun = false;
             /** @type {any} */ this._modal = null;
             /** @type {HTMLElement|null} */ this._titleEl = null;
             /** @type {HTMLElement|null} */ this._msgEl = null;
@@ -73,6 +83,7 @@
             if (!this._built) this.connectedCallback();
             // Ako je prethodni upit još otvoren, razriješi ga kao cancel prije novog.
             this._settle(false);
+            this._veziRacun();
             // Ako struktura nije izgrađena (ne bi se smjelo dogoditi) → tihi „cancel".
             if (!this._titleEl || !this._msgEl || !this._okBtn || !this._cancelBtn) return Promise.resolve(false);
 
@@ -93,6 +104,21 @@
         }
 
         // ── interno ─────────────────────────────────────────────────────────
+        /**
+         * Potvrda vrijedi samo za račun pod kojim je postavljena: odjava ili drugi račun (druga kartica) je
+         * otkazuju, inače bi „Obriši" jednog korisnika otišlo pod drugim. Gost koji se prijavi ne otkazuje ništa.
+         */
+        _veziRacun() {
+            this._racun = idRacuna();
+            if (this._pratiRacun || typeof SokratAuth === 'undefined' || !SokratAuth.onChange) return;
+            this._pratiRacun = true;
+            SokratAuth.onChange(() => {
+                if (!this._resolve || !this._racun || idRacuna() === this._racun) return;
+                if (this._msgEl) this._msgEl.textContent = '';   // poruka zna nositi naslov ili nadimak
+                this._settle(false);
+                this._close();
+            });
+        }
         /** @param {boolean} value */
         _settle(value) {
             if (this._resolve) { const r = this._resolve; this._resolve = null; r(value); }

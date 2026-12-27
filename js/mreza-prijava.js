@@ -72,6 +72,12 @@
     return m;
   }
 
+  // Napisana napomena i odabran razlog ne prelaze na sljedeći račun na istom uređaju.
+  if (window.SokratMreza && window.SokratMreza.naRacun) window.SokratMreza.naRacun(function (novi, bio) {
+    var m = bio && document.getElementById('prijavaModal');
+    if (m) { m.close(); m.textContent = ''; }
+  });
+
   /** Obrazac se gradi pri SVAKOM otvaranju (druga objava, drugi jezik). */
   function crtaj(m, id, vrsta) {
     m.textContent = '';

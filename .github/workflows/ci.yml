@@ -90,6 +90,10 @@ jobs:
       - name: Practice engine vendored file in sync with source (no drift)
         run: npm run check:practice
 
+      # Svaka funkcija iz `supabase/*.sql` mora biti razvrstana za AI-token (samo čita disk; samu bravu mjeri `mcp:brava`).
+      - name: MCP inventory (every SQL/Edge function classified)
+        run: npm run check:mcp-popis
+
       - name: Unit tests (exercises-core / acc-kernel / stat-parse / stat-lib)
         run: npm run test:unit
 
