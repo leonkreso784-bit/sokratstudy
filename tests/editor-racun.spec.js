@@ -61,11 +61,13 @@ async function odjaviDrugdje(context) {
   const druga = await context.newPage();
   await druga.goto('/editor.html');
   await druga.waitForFunction(() => typeof SokratAuth !== 'undefined' && !!SokratAuth.getUser());
-  await druga.evaluate(() => SokratAuth.signOut());
+  await druga.evaluate(() => { window.__stara = true; SokratAuth.signOut(); });
+  await druga.waitForFunction(() => !window.__stara && typeof SokratAuth !== 'undefined' && !!SokratAuth.getClient());   // i ona se ponovno učita
   return druga;
 }
 const prijaviSe = async (page, st, id) => {
   st.tko = id;
+  await page.waitForFunction(() => typeof SokratAuth !== 'undefined' && !!SokratAuth.getClient());
   await page.evaluate(() => { SokratAuth.getClient().auth.signInWithPassword({ email: 'a@primjer.hr', password: 'lozinka123' }); });
 };
 async function ocekujPrazno(page, st, poruka) {
