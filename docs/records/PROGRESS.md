@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Rezerva za prijavu prenesena na `main`
+
+- Povod: na `main`-u je poslije PR-a #103 palo 14 testova na jednom CI računalu. U logu piše da je `supabase-js` s jsDelivra odbijen (odgovor bez CORS
+  zaglavlja). Isto bi korisniku ugasilo prijavu do osvježavanja stranice.
+- Iz PR-a #100 uzet je samo commit `02d59c1d`, a iz #102 iznimka u `smoke.spec.js` za poruku o jsDelivru, jer sada postoji rezerva.
+- `js/odobrenje.js` (spajanje AI-ja) još nema rezervu na `main`-u; donosi je PR #102.
+
 ## 2026-12-27 — Rok za bazu pri otvaranju lekcije (BUG-066)
 
 - Izmjereno na 64 predmeta: baza počne odgovarati za 0,16 s (medijan), najviše 0,5 s; najveći predmet ima 1,2 MB. Zato rok od 3 s vrijedi do prvog
