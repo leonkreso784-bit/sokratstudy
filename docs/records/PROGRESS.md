@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — Rok za bazu pri otvaranju lekcije (BUG-066)
+
+- Izmjereno na 64 predmeta: baza počne odgovarati za 0,16 s (medijan), najviše 0,5 s; najveći predmet ima 1,2 MB. Zato rok od 3 s vrijedi do prvog
+  odgovora, a ne za cijeli dohvat.
+- `tests/spora-baza.spec.js`: četiri slučaja; tri padaju na starom kodu, četvrti čuva da rok ne prekine sporo, ali uredno preuzimanje.
+- Granica: ako odgovor krene pa stane na pola, i dalje se čeka. Ako baza dulje ne radi, svaki novi predmet čeka svoje 3 s.
+
 ## 2026-12-27 — Najava izmjena uvjeta (čeka Leonov OK za produkciju)
 
 - Nova stranica `izmjene-uvjeta.html` (HR/EN) i redak s poveznicom na početnoj, u uvjetima i u privatnosti. Predloženi dan: 18. siječnja 2027.

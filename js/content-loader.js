@@ -10,7 +10,7 @@
 // ⚠ CACHE: data/* su pod immutable cacheom (vercel.json). Pri izmjeni BILO KOJEG
 // data/* sadržaja bumpaj CONTENT_VERSION — inače preglednik servira stari cache.
 
-const CONTENT_VERSION = '20261227172843';
+const CONTENT_VERSION = '20261227204543';
 
 // subjectId -> true (sadržaj učitan) ; subjectId -> Promise (učitavanje u tijeku)
 const _contentLoaded = {};
@@ -35,19 +35,38 @@ function _supabaseClientWhenReady(timeoutMs) {
     });
 }
 
+// Koliko lekcija čeka da baza POČNE odgovarati prije nego uzme datoteke (BUG-066). Izmjereno 27.12.: inače 0,2 s, najviše 0,5 s.
+const ROK_BAZE_MS = 3000;
+
 // Pokušaj učitati sadržaj predmeta iz baze → postavi window[var_name] = payload.
 // Vrati true ako je uspjelo (red(ovi) nađeni), inače false (→ pozivatelj pada na datoteke).
+// ⚠️ Rok vrijedi do prvog USPJEŠNOG odgovora, ne do kraja preuzimanja: predmet zna imati preko 1 MB, pa bi rok na cijeli
+// dohvat na slaboj vezi prekinuo preuzimanje koje uredno teče i počeo ispočetka.
 function _loadSubjectFromSupabase(subjectId) {
     if (!CONTENT_FROM_SUPABASE) return Promise.resolve(false);
-    return _supabaseClientWhenReady(2500).then((client) => {
-        if (!client) return false;
-        return client.from('subject_content').select('var_name,payload').eq('subject_id', subjectId)
-            .then(({ data, error }) => {
-                if (error || !Array.isArray(data) || !data.length) return false;
-                data.forEach((row) => { if (row && row.var_name) window[row.var_name] = row.payload; });
-                return true;
-            });
+    const prekid = new AbortController();
+    let istekao = false;
+    let sat;
+    const rok = new Promise((resolve) => {
+        sat = setTimeout(() => { istekao = true; prekid.abort(); resolve(false); }, ROK_BAZE_MS);
+    });
+    const baza = _supabaseClientWhenReady(2500).then((client) => {
+        if (!client || istekao) return false;
+        const upit = client.from('subject_content').select('var_name,payload').eq('subject_id', subjectId)
+            .abortSignal(prekid.signal);
+        // supabase-js javlja tek GOTOV odgovor, a rok mora stati čim odgovor krene. Ako `fetch` jednom nestane s upita,
+        // rok samo postane stroži (vrijedi za cijeli dohvat) — to hvata treći test u `tests/spora-baza.spec.js`.
+        const posalji = upit.fetch;
+        if (typeof posalji === 'function') {
+            upit.fetch = (...args) => posalji(...args).then((res) => { if (res.ok) clearTimeout(sat); return res; });
+        }
+        return upit.then(({ data, error }) => {
+            if (istekao || error || !Array.isArray(data) || !data.length) return false;   // zakašnjeli odgovor ne gazi otvoreno gradivo
+            data.forEach((row) => { if (row && row.var_name) window[row.var_name] = row.payload; });
+            return true;
+        });
     }).catch(() => false); // bilo kakva greška → fallback na datoteke
+    return Promise.race([baza, rok]).finally(() => clearTimeout(sat));
 }
 
 // ── F2 2A.3 (dual-read): učitaj study sadržaj iz LOKALNIH data/json/<id>/<var>.json. ──

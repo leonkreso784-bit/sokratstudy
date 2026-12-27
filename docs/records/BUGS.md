@@ -17,6 +17,16 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-066 — Spora baza držala je lekciju iako isto gradivo postoji u datotekama
+- Status: ✅ **riješen lokalno (`fix/spora-baza`), nije na produkciji** · Težina: **srednji** (samo kad baza kasni ili ne odgovara)
+
+**Simptom:** uz odgovor baze odgođen 20 s lekcija se otvorila tek nakon 21 s; kad baza vraća 503, nakon 7 s.
+**Uzrok:** `_loadSubjectFromSupabase` (`js/content-loader.js`) nije imao rok. Rezerva na datoteke kretala je tek na grešku, a spora baza nije greška;
+uz to supabase-js pri 5xx i prekidu veze sam ponavlja upit.
+**Popravak:** 3 s do prvog uspješnog odgovora, zatim prekid upita i datoteke. Kad odgovor krene, preuzimanje smije trajati koliko treba (predmet zna
+imati preko 1 MB). Zakašnjeli odgovor ne upisuje ništa. Brana: `tests/spora-baza.spec.js`.
+**Lekcija:** rezerva koja čeka grešku ne pomaže protiv sporosti. Svaki mrežni dohvat koji ima rezervu mora imati i rok.
+
 ### BUG-060 — Obnova zadnje pozicije je pregazila korisnikov izbor (i sakrila pad authed testa)
 - Status: ✅ **riješen, NA PRODUKCIJI 2026-12-12** (PR #26, `f556b46b`) · Težina: **srednji**
 
