@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="Privacy Policy — Sokrat Study">
     <meta name="twitter:description" content="Privacy Policy for Sokrat Study — what data we collect, how we use it, and your rights (GDPR).">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261227015300">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261227031636">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261227015300">
-    <link rel="stylesheet" href="css/legal.css?v=20261227015300">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261227031636">
+    <link rel="stylesheet" href="css/legal.css?v=20261227031636">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261227015300">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261227015300">
+    <link rel="stylesheet" href="css/consent.css?v=20261227031636">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261227031636">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261227015300" defer></script>
-    <script src="js/consent.js?v=20261227015300" defer></script>
+    <script src="js/i18n.js?v=20261227031636" defer></script>
+    <script src="js/consent.js?v=20261227031636" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261227015300" defer></script>
+    <script src="js/no-zoom.js?v=20261227031636" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261227015300"></script>
+<script src="js/boot.js?v=20261227031636"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261227015300" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261227031636" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -60,7 +60,7 @@
              Blokovi moraju imati ISTI oblik (naslovi · odlomci · stavke · poveznice) — `npm run check:i18n`. -->
         <div class="jezik" lang="en">
             <h1>Privacy Policy</h1>
-            <p class="legal-updated">Last updated: 25 December 2026 (subject communities: public profile, useful marks, saved copies, discussions, comments, following, blocking and notifications added)</p>
+            <p class="legal-updated">Last updated: 27 December 2026 (subject communities: public profile, useful marks, saved copies, discussions, comments, following, blocking and notifications added)</p>
 
             <p>Sokrat Study ("we", "us") is a free study platform available at
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, operated by
@@ -213,7 +213,9 @@
             (if signed in) your session token. This stays on your device and requires no consent.</p>
             <p><strong>Analytics cookies (optional, consent-based):</strong> with your consent we use
             <strong>Google Analytics (GA4)</strong> to understand how visitors use the site (for example,
-            which pages are viewed and roughly where visitors come from) so we can improve it. These
+            which pages are viewed, roughly where visitors come from, and which features are used: studying, the game,
+            connecting an AI, the community, for which subject and whether you are signed in) so we can improve it. For this we
+            also keep in your browser the first and last day you visited and the number of days. These
             cookies are loaded <strong>only after you click "Accept"</strong> in the cookie banner; if you
             click "Reject" (or do nothing), no analytics cookies are set. We use Google
             <em>Consent Mode</em> and IP-anonymisation, and we do not use this data to identify you
@@ -347,8 +349,8 @@
                     useful marks and records of saving, the reports you sent, the reports about your
                     publications, discussions and comments and any publishing ban. Copies that other users saved earlier stay with them, without
                     your username.
-                    The moderation record stays, no longer linked to your account; an entry about a publishing ban still
-                    contains the username it applied to.</li>
+                    The moderation record stays, no longer linked to your account; an entry about a publishing ban or a removed username still
+                    contains the username it applied to, and a removed username stays on the list of names nobody can take.</li>
                 <li><strong>Legal basis:</strong> performance of a contract for publishing, discussions, the public profile, useful marks, saving copies, following, blocking and notifications (Art. 6(1)(b) GDPR); our
                     legitimate interest in keeping the service lawful and safe for reports, moderation and limiting abuse (Art. 6(1)(f)
                     GDPR).</li>
@@ -393,7 +395,7 @@
 
         <div class="jezik" lang="hr">
             <h1>Pravila privatnosti</h1>
-            <p class="legal-updated">Zadnja izmjena: 25. prosinca 2026. (zajednice predmeta: dodani javni profil, oznake „korisno“, spremljene kopije, rasprave, komentari, praćenje, blokiranje i obavijesti)</p>
+            <p class="legal-updated">Zadnja izmjena: 27. prosinca 2026. (zajednice predmeta: dodani javni profil, oznake „korisno“, spremljene kopije, rasprave, komentari, praćenje, blokiranje i obavijesti)</p>
 
             <p>Sokrat Study („mi“) je besplatna platforma za učenje dostupna na
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, kojom upravlja
@@ -468,7 +470,7 @@
                     svakome, prijavljenom ili ne), među prva 3 na naslovnici, u ligama kojima pripadaš i u dvobojima. Bez
                     nadimka pojavljuješ se kao &bdquo;Igrač&ldquo;, bez imena. U igri se nadimak prikazuje i kad tvoj profil
                     nije javan; ništa drugo s tvog profila ni oznaka računa ne prikazuje se.</li>
-                <li><strong>Lige:</strong> možeš osnovati ligu za predmet ili ući u nju šesteroznamenkastim kodom. Članovi
+                <li><strong>Lige:</strong> možeš osnovati ligu za predmet ili ući u nju kodom od šest znakova. Članovi
                     lige vide međusobno nadimke, km i mjesta u toj ligi. Tko je osnovao ligu može izbaciti člana, koji se
                     tada ne može vratiti istim kodom. Liga nema imena ni drugog slobodnog teksta. Ako vlasnik izađe ili
                     obriše račun, liga prelazi na člana koji je u njoj najdulje; kad izađe zadnji član, liga nestaje. Gosti
@@ -538,7 +540,9 @@
             na tvom uređaju i ne traži privolu.</p>
             <p><strong>Analitički kolačići (neobavezni, uz privolu):</strong> uz tvoju privolu koristimo
             <strong>Google Analytics (GA4)</strong> kako bismo razumjeli kako posjetitelji koriste stranicu (na primjer,
-            koje se stranice gledaju i otprilike odakle posjetitelji dolaze) i tako je poboljšali. Ti se kolačići
+            koje se stranice gledaju, otprilike odakle posjetitelji dolaze i koje se mogućnosti koriste: učenje, igra,
+            spajanje AI-ja, zajednica, za koji predmet i je li korisnik prijavljen) i tako je poboljšali. Zato u tvojem pregledniku
+            čuvamo i prvi i zadnji dan posjeta te broj dana. Ti se kolačići
             učitavaju <strong>tek kad klikneš „Prihvaćam“</strong> na traci s kolačićima; ako klikneš „Odbijam“ (ili ne
             učiniš ništa), analitički kolačići se ne postavljaju. Koristimo Googleov <em>Consent Mode</em> i
             anonimizaciju IP adrese, a te podatke ne koristimo da bismo te osobno identificirali. Pravna osnova je tvoja
@@ -667,8 +671,8 @@
                     blokira tebe, tvoje obavijesti i one koje nose tvoje ime, tvoje
                     oznake „korisno“ i zapise o spremanju, prijave koje si poslao, prijave na tvoje objave,
                     rasprave i komentare i zabranu objavljivanja. Kopije koje su drugi korisnici ranije spremili ostaju kod njih, bez tvojeg nadimka. Zapis moderacije ostaje, ali više
-                    nije povezan s tvojim računom; unos o zabrani objavljivanja i dalje sadrži nadimak na koji se
-                    odnosio.</li>
+                    nije povezan s tvojim računom; unos o zabrani objavljivanja ili o uklonjenom nadimku i dalje sadrži nadimak na koji se
+                    odnosio, a uklonjeni nadimak ostaje na popisu imena koja nitko ne može uzeti.</li>
                 <li><strong>Pravna osnova:</strong> izvršenje ugovora za objavljivanje, rasprave, javni profil, oznake „korisno“, spremanje kopija, praćenje, blokiranje i obavijesti (čl. 6. st. 1. t. (b) GDPR-a); naš
                     legitimni interes da usluga bude zakonita i sigurna za prijave, moderaciju i ograničavanje zloupotrebe (čl. 6. st. 1. t. (f)
                     GDPR-a).</li>

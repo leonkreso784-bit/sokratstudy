@@ -5,14 +5,13 @@
 // Preglednik sliku čisti prije prijenosa (js/slika-priprema.js), ali to je klijent: stare slike i svaki
 // drugi klijent ga zaobilaze. Zato javnu kopiju čisti ONAJ TKO JE PRAVI — Edge funkcija.
 //
-// KAKO: bez dekodiranja slike (Edge nema canvas). Spremnik se čita blok po blok i ispuštaju se blokovi
-// koji nose metapodatke; pikseli ostaju bajt u bajt isti.
-//   JPEG  ispušta APP1 (EXIF, XMP), APP13 (IPTC) i COM. ORIJENTACIJA se čuva: bez nje bi se uspravna
+// KAKO: bez dekodiranja slike (Edge nema canvas). Spremnik se čita blok po blok i ostaju SAMO blokovi s popisa
+// (ono što mijenja prikaz); sve ostalo, i nepoznato, otpada. Pikseli ostaju bajt u bajt isti.
+//   JPEG  od APPn ostaju JFIF, profil boja i Adobe; COM otpada. ORIJENTACIJA se čuva: bez nje bi se uspravna
 //         fotografija prikazala polegnuta, pa se umjesto cijelog EXIF-a upisuje najmanji mogući, samo s njom.
 //         Kopija staje na EOI-ju: telefoni iza njega dopisuju drugu sliku ili video (MPF, motion photo) s
 //         vlastitim GPS-om. Zato se prolazi i kroz piksele; JPEG bez EOI-ja je odbijen kao i PNG bez IEND-a.
-//   PNG   ispušta eXIf, tEXt, zTXt, iTXt, tIME.
-//   WebP  ispušta EXIF i XMP i gasi njihove zastavice u VP8X.
+//   PNG   popis `PNG_OSTAJE`. WebP: popis `WEBP_OSTAJE`, a zastavice EXIF i XMP u VP8X se gase.
 //   GIF   ostaje netaknut (nema EXIF; komentarski i aplikacijski blokovi se ne čiste — svjesno).
 //
 // PADA ZATVORENO: datoteka čija se građa ne da pročitati baca grešku i NE kopira se. Slika koju ne znamo
@@ -100,10 +99,13 @@ function jpeg(b: Uint8Array): Uint8Array {
     const seg = b.subarray(p, p + 2 + d);
     const exif = m === 0xe1 && ascii(b, p + 4, 6) === 'Exif\0\0';
     if (exif && !or) or = orijentacija(b.subarray(p + 10, p + 2 + d));
-    // APP2 je profil boja (ostaje) ili kazalo slika iza kraja, MPF (te slike ne kopiramo, pa ni kazalo)
-    const kazalo = m === 0xe2 && ascii(b, p + 4, 12) !== 'ICC_PROFILE\0';
-    // APP1 = EXIF ili XMP · APP13 = IPTC · COM = slobodan tekst
-    if (m !== 0xe1 && m !== 0xed && m !== 0xfe && !kazalo) zadrzi.push(seg);
+    // POPIS DOPUŠTENOG, ne zabranjenog: proizvođači pišu mjesto, sličicu i povijest i u APP3–APP15 (C2PA je APP11),
+    // a JFXX (APP0) nosi sličicu neizrezanog izvornika. Od APPn ostaje samo ono što mijenja prikaz; COM i JPGn otpadaju.
+    const app = m >= 0xe0 && m <= 0xef;
+    const treba = app
+      ? (m === 0xe0 && ascii(b, p + 4, 5) === 'JFIF\0') || (m === 0xe2 && ascii(b, p + 4, 12) === 'ICC_PROFILE\0') || (m === 0xee && ascii(b, p + 4, 5) === 'Adobe')
+      : m < 0xf0;
+    if (treba) zadrzi.push(seg);
     p += 2 + d;
     if (m === 0xda) {                                     // SOS; progresivni JPEG ih ima više, s blokovima između
       const kraj = krajSkena(b, p);
@@ -118,7 +120,8 @@ function jpeg(b: Uint8Array): Uint8Array {
 }
 
 const PNG_POTPIS = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const PNG_ISPUSTI = new Set(['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME']);
+// Samo ono što mijenja prikaz (i animacija); sve ostalo, i nepoznato, otpada (npr. `caBX` = C2PA, `tEXt`, `eXIf`).
+const PNG_OSTAJE = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'sBIT', 'bKGD', 'pHYs', 'cICP', 'mDCV', 'cLLI', 'acTL', 'fcTL', 'fdAT']);
 
 function png(b: Uint8Array): Uint8Array {
   for (let i = 0; i < 8; i++) if (b[i] !== PNG_POTPIS[i]) throw new Error('slika_gradja');
@@ -131,13 +134,15 @@ function png(b: Uint8Array): Uint8Array {
     const tip = ascii(b, p + 4, 4);
     const dalje = p + 12 + d;
     if (dalje > b.length) throw new Error('slika_gradja');
-    if (!PNG_ISPUSTI.has(tip)) van.push(b.subarray(p, dalje));
+    if (PNG_OSTAJE.has(tip)) van.push(b.subarray(p, dalje));
     p = dalje;
     if (tip === 'IEND') { kraj = true; break; }           // sve iza IEND-a nije slika: ne kopira se
   }
   if (!kraj) throw new Error('slika_gradja');
   return spoji(van);
 }
+
+const WEBP_OSTAJE = new Set(['VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF', 'ICCP']);
 
 function webp(b: Uint8Array): Uint8Array {
   if (b.length < 12 || ascii(b, 0, 4) !== 'RIFF' || ascii(b, 8, 4) !== 'WEBP') throw new Error('slika_gradja');
@@ -149,7 +154,7 @@ function webp(b: Uint8Array): Uint8Array {
     const d = (b[p + 4] | (b[p + 5] << 8) | (b[p + 6] << 16) | (b[p + 7] << 24)) >>> 0;
     const dalje = p + 8 + d + (d & 1);                    // blokovi su poravnati na paran broj bajtova
     if (p + 8 + d > b.length) throw new Error('slika_gradja');
-    if (tip !== 'EXIF' && tip !== 'XMP ') {
+    if (WEBP_OSTAJE.has(tip)) {
       const blok = b.slice(p, Math.min(dalje, b.length));
       if (tip === 'VP8X' && d >= 1) blok[8] &= ~0x0c;     // ugasi zastavice EXIF (0x08) i XMP (0x04)
       van.push(blok);

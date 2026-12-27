@@ -52,7 +52,7 @@ function json(status: number, body: unknown): Response {
 /** Poslovna greška iz baze → kod za klijenta (dio poruke prije dvotočke) i HTTP status po SQLSTATE-u. */
 function izBaze(e: { code?: string; message?: string }): Response {
   const kod = String(e.message ?? 'greska').split(':')[0].trim().slice(0, 40);
-  const status = e.code === '42501' ? 403 : e.code === '53400' ? 429 : e.code === '22023' ? 400 : 500;
+  const status = e.code === '42501' ? 403 : e.code === '53400' ? 429 : e.code === '22023' || e.code === '54000' ? 400 : 500;
   return json(status, { error: status === 500 ? 'priprema_pala' : kod });
 }
 

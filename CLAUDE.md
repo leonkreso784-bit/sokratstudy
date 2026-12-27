@@ -142,12 +142,12 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 `npm run export:json [id] [--check]` — ⚠️ **nakon izmjene `data/*.js` migriranog predmeta
 OBAVEZNO re-export**, inače CI drift-gate pada; vježbe se **ne** exportaju ·
 `npm run scaffold -- <id> "<Naziv>" <god> <sem>` · `node scripts/pdf-text.js "<pdf>"` ·
-`node scripts/seed-staging.js [id]` (STAGING-only guard) ·
-`mreza:zajednice` · `test:mreza-objava` ·
+`node scripts/seed-staging.js [id]` (samo STAGING) ·
+`mreza:zajednice` · `mreza:spremnost` · `test:mreza-objava` ·
 generator predmeta: `docs/workflow/CONTENT_GENERATOR.md`.
 
 
-**Naše lokalne komande (gitignored):** `/next` (raspoređivač) · `/brick` (jedna cigla end-to-end) ·
+**Lokalne komande (gitignored):** `/next` (raspoređivač) · `/brick` (jedna cigla end-to-end) ·
 `/deploy` (siguran deploy). Agenti: `content-review` / `exercise-review` · `agent-builder`
 (tvornica). [[sokrat-agent-engine]]
 

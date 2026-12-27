@@ -116,9 +116,11 @@
   // ── kopija na polici ──────────────────────────────────────────────────────────────────────
   /** Otvori kopiju istim putem kojim polica otvara materijal (učenje). */
   function otvori(node) {
+    var mjesto = brojNavigacija;                          // tko je u međuvremenu otišao, ne vraća se
     SokratLoad.paket('materials').then(function () {
       var M = window.SokratMaterials;
       return M.ensureRegistered().then(function (ok) {
+        if (brojNavigacija !== mjesto) return;
         if (ok && subjectDataMap['node:' + node]) M.learnNode(node);
         else if (typeof window.showToast === 'function') window.showToast(t('materials.errMissing'));
       });

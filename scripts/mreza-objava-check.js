@@ -74,6 +74,9 @@ const odbija = (r, kod, ime, sto) => tvrdi(greska(r, kod, ime), sto + ' → ' + 
 // ---- korisnici i gradivo --------------------------------------------------------------------------
 const hex = (n) => crypto.randomBytes(n).toString('hex');
 const PREDMET = 'zz-test-' + hex(5);
+// `--dio=osnova|slike|recenzija`: tri neovisna dijela (vlastiti predmet i računi) smiju ići USPOREDNO; bez toga ide sve redom.
+const DIO = (process.argv.find((a) => a.startsWith('--dio=')) || '').slice(6);
+if (DIO && !['osnova', 'slike', 'recenzija'].includes(DIO)) { console.error('Nepoznat --dio=' + DIO); process.exit(2); }
 const stanje = { korisnici: [], nadimci: [], objave: [], kljucevi: [] };
 const BUCKET = 'node-images';
 
@@ -239,11 +242,11 @@ const stariji = (kljuc, sati) => svc('/rest/v1/community_post_keys?kljuc=eq.' + 
 });
 const redovaKljuceva = async (uid) => (await redci('/rest/v1/community_post_keys?user_id=eq.' + uid + '&select=kljuc')).length;
 /** Priprema odbijena PRIJE kopiranja: 403 + imenovana greška, bez ključa i bez ijednog novog retka (dakle i mape). */
-async function odbijenaPriprema(sto, k, node, ime) {
+async function odbijenaPriprema(sto, k, node, ime, status = 403) {
   const prije = await redovaKljuceva(k.id);
   const r = await pripremi(k, node);
-  tvrdi(r.status === 403 && r.json.error === ime && !r.json.kljuc && !r.json.slike && await redovaKljuceva(k.id) === prije,
-    sto + ' → pripremi 403 ' + ime + ', nema ključa ni javne kopije', opis(r));
+  tvrdi(r.status === status && r.json.error === ime && !r.json.kljuc && !r.json.slike && await redovaKljuceva(k.id) === prije,
+    sto + ' → pripremi ' + status + ' ' + ime + ', nema ključa ni javne kopije', opis(r));
 }
 /** Kontrola uz svaku zabranu: isti korisnik u dopuštenom stanju dobiva i ključ i javnu kopiju. */
 async function dopustenaPriprema(sto, k, node, put) {
@@ -330,6 +333,7 @@ async function slike(B, admin) {
     const r = await edge(S.k.jwt, { akcija: 'pripremi', node: lose });
     tvrdi(r.status === 400 && r.json.error === 'neispravno', 'node=' + JSON.stringify(lose) + ' → 400 neispravno', opis(r));
   }
+  await pomakni(post, 'created_at', 25 * 3600000);             // dnevna brana vrijedi i za pripremu
   const bezSlika = await edge(S.k.jwt, { akcija: 'pripremi', node: await materijal(S.k, 'Bez slika', gradivo('bs')) });
   tvrdi(uspjeh(bezSlika) && bezSlika.json.kljuc === null && isDeepStrictEqual(bezSlika.json.slike, {}), 'materijal bez slika → {kljuc:null, slike:{}}', opis(bezSlika));
 
@@ -363,11 +367,12 @@ async function slike(B, admin) {
   // ---- tuđa node-img: putanja
   const T = await novi('t');
   const tuda = await materijal(T, 'Tuđa slika', slikaBlokovi([put]));
-  const brojKljuceva = async () => (await svcList(OBJ, '')).length;
-  const prije = await brojKljuceva();
+  // mapa bez retka u bazi = kopija koju nitko ne bi počistio (ukupan broj mapa mijenjaju i usporedni prolazi)
+  const siroce = async () => { const m = (await svcList(OBJ, '')).map((x) => x.name), r = m.length ? (await redci('/rest/v1/community_post_keys?kljuc=' + inUpit(m) + '&select=kljuc')).map((q) => q.kljuc) : []; return m.filter((x) => !r.includes(x)); };
+  const prije = await siroce();
   const tp = await pripremi(T, tuda);
   tvrdi(tp.status === 403 && tp.json.error === 'objava_slike', 'pripremi s tuđom node-img: → 403 objava_slike', opis(tp));
-  tvrdi(await brojKljuceva() === prije && (await redci('/rest/v1/community_post_keys?user_id=eq.' + T.id + '&select=kljuc')).length === 0, 'ništa nije kopirano (nema novog ključa ni mape)');
+  tvrdi((await siroce()).every((x) => prije.includes(x)) && (await redci('/rest/v1/community_post_keys?user_id=eq.' + T.id + '&select=kljuc')).length === 0, 'ništa nije kopirano (nema novog ključa ni mape)');
   odbija(await objavi(T, tuda), '42501', 'objava_slike', 'izravna objava s tuđom node-img:');
   odbija(await objavi(T, tuda, { p_kljuc: kljuc, p_slike: { [put]: meta } }), '42501', 'objava_slike', 'izravna objava s tuđom node-img: i tuđim ključem');
   const nema = await materijal(T, 'Nema slike');
@@ -430,6 +435,7 @@ async function slike(B, admin) {
     await nestala('uklanjanje', U.kljuc, U.nova);
     // uklonjena objava: ni nova priprema za TAJ materijal ne daje javnu kopiju
     await odbijenaPriprema('materijal s uklonjenom objavom', U.k, U.node, 'objava_uklonjena');
+    await pomakni(U.post, 'created_at', 25 * 3600000);        // inače bi drugi materijal stao na dnevnoj brani
     const U2 = await saSlikama('u2', 1, U.k);
     await dopustenaPriprema('isti autor, drugi materijal', U2.k, U2.node, U2.putevi[0]);
 
@@ -452,6 +458,33 @@ async function slike(B, admin) {
   tvrdi(uspjeh(sn), 'priprema: N postavlja nadimak', opis(sn));
   stanje.nadimci.push(N.nadimak);
   await dopustenaPriprema('isti korisnik s nadimkom', N, NM.node, NM.putevi[0]);
+
+  // ---- priprema odbija SVE što bi i objava odbila (inače su slike javne bez objave; nalaz 27.12.)
+  const L = await objavaSaSlikom('l');
+  await odbijenaPriprema('nova verzija unutar minute', L.k, L.node, 'objava_limit', 429);
+  const L2 = await saSlikama('l2', 1, L.k);
+  await odbijenaPriprema('preko dnevne granice objava', L.k, L2.node, 'objava_limit', 429);
+  await pomakni(L.post, 'created_at', 25 * 3600000);
+  await dopustenaPriprema('isti materijal izvan granice', L.k, L2.node, L2.putevi[0]);
+  const L3 = await saSlikama('l3');
+  const sObje = slikaBlokovi(L3.putevi);                      // ista slika + vanjska poveznica
+  sObje[Object.keys(sObje).find((q) => sObje[q] && sObje[q].learn)].learn.blocks.push(Object.assign({}, sPoveznicom('https://primjer.invalid/').prva.learn.blocks[0], { id: 'veza1' }));
+  await upisi(L3.k, L3.node, sObje);
+  await odbijenaPriprema('poveznica na novom računu', L3.k, L3.node, 'objava_poveznice');
+  const L4 = await saSlikama('l4');
+  const kop = await svc('/rest/v1/nodes?id=eq.' + L4.node, { method: 'PATCH', body: JSON.stringify({ source_saved_at: new Date().toISOString() }) });
+  tvrdi(uspjeh(kop), 'priprema: čvor je kopija iz zajednice', opis(kop));
+  await odbijenaPriprema('kopija iz zajednice', L4.k, L4.node, 'objava_kopija');
+  await svc('/rest/v1/nodes?id=eq.' + L4.node, { method: 'PATCH', body: JSON.stringify({ source_saved_at: null }) });
+  await dopustenaPriprema('isti čvor kad nije kopija', L4.k, L4.node, L4.putevi[0]);
+  await odbijenaPriprema('prazan materijal', L4.k, await materijal(L4.k, 'Prazan'), 'objava_prazna', 400);
+
+  // ---- naslov i opis: nevidljivi znakovi ne izlaze u javni popis, vidljivi ostaju
+  const Vi = await novi('vi');
+  const vm = await materijal(Vi, 'Bilje\u200Bške \u202Eić\u00AD č', gradivo('v'));
+  const vo = await objavi(Vi, vm, { p_opis: ' Opis\u202E \u{1F468}\u200D\u{1F393}\tšđ\u2066 ' });
+  const viRed = uspjeh(vo) ? (await redci('/rest/v1/community_posts?id=eq.' + vo.json.id + '&select=naslov,opis'))[0] : {};
+  tvrdi(viRed.naslov === 'Bilješke ić č' && viRed.opis === 'Opis \u{1F468}\u200D\u{1F393} šđ', 'naslov i opis bez nevidljivih znakova; dijakritika i složeni emoji ostaju', opis(vo) + ' ' + JSON.stringify(viRed));
 
   // ---- prekinuta priprema
   const R = await saSlikama('r'), Q = await saSlikama('q');
@@ -490,13 +523,13 @@ async function slike(B, admin) {
   for (let i = 0; i < 10; i++) kpr.push(await pripremi(K.k, K.node));
   tvrdi(kpr.every((r) => uspjeh(r) && r.json.kljuc), '10 pravih priprema prolazi', kpr.map((r) => r.status).join(','));
   const k11 = await pripremi(K.k, K.node);
-  tvrdi(k11.status === 429 && k11.json.error === 'objava_limit', '11. priprema → 429 objava_limit', opis(k11));
+  tvrdi(k11.status === 429 && k11.json.error === 'objava_limit_priprema', '11. priprema → 429 objava_limit_priprema', opis(k11));
   if (kpr[0].json && kpr[0].json.kljuc) {
     const ko = await objavi(K.k, K.node, { p_kljuc: kpr[0].json.kljuc, p_slike: kpr[0].json.slike });
-    if (uspjeh(ko)) await rpc(K.k.jwt, 'povuci_objavu', { p_id: ko.json.id });
+    if (uspjeh(ko)) { await rpc(K.k.jwt, 'povuci_objavu', { p_id: ko.json.id }); await pomakni(ko.json.id, 'created_at', 25 * 3600000); }
     await pocisti();
     const k12 = await pripremi(K.k, K.node);
-    tvrdi(uspjeh(ko) && k12.status === 429, 'brana 10/24 h drži i poslije objave + povlačenja + pocisti (potrošen ključ se i dalje broji)', opis(k12));
+    tvrdi(uspjeh(ko) && k12.status === 429 && k12.json.error === 'objava_limit_priprema', 'brana 10/24 h drži i poslije objave + povlačenja + pocisti (potrošen ključ se i dalje broji)', opis(k12));
   }
   // svih 10 kroz čišćenje: datoteke nestaju, redovi ostaju i brana drži
   const kk = kpr.map((r) => r.json.kljuc);
@@ -505,7 +538,7 @@ async function slike(B, admin) {
   const stanja = await redci('/rest/v1/community_post_keys?user_id=eq.' + K.k.id + '&select=kljuc,stanje');
   tvrdi(stanja.length === 10 && stanja.every((q) => q.stanje === 'obrisan'), 'poslije čišćenja: 10 redova, svi obrisan', JSON.stringify(stanja.map((q) => q.stanje)));
   const k13 = await pripremi(K.k, K.node);
-  tvrdi(k13.status === 429 && k13.json.error === 'objava_limit', 'ni 10 počišćenih ključeva ne otvara branu', opis(k13));
+  tvrdi(k13.status === 429 && k13.json.error === 'objava_limit_priprema', 'ni 10 počišćenih ključeva ne otvara branu', opis(k13));
 
   // ---- `obrisan` stariji od 24 h
   tvrdi(uspjeh(await stariji(kk[0], 25)), 'priprema: jedan obrisan red pomaknut 25 h');
@@ -525,6 +558,7 @@ async function slike(B, admin) {
 
   // ---- brisanje računa: kontrola — bez Edge čišćenja (admin API) slike NE nestaju same
   const G = await objavaSaSlikom('gg');
+  await pomakni(G.post, 'updated_at', 5 * 60000);
   const gVisak = await pripremiMora(G.k, G.node);
   const gd = await svc('/auth/v1/admin/users/' + G.k.id, { method: 'DELETE' });
   if (gd.status >= 400) {
@@ -544,6 +578,7 @@ async function slike(B, admin) {
 
   // ---- brisanje računa kroz delete-account: BEZ ijednog izričitog pocisti
   const V = await objavaSaSlikom('v');
+  await pomakni(V.post, 'updated_at', 5 * 60000);
   const visak = await pripremiMora(V.k, V.node);           // nepotvrđena priprema istog računa
   const visakPut = visak.slike[V.putevi[0]];
   tvrdi((await javno(V.nova)).ista && (await javno(visakPut)).ista, 'priprema: slika objave i nepotvrđena priprema su dostupne');
@@ -623,6 +658,8 @@ async function glavno() {
     if (ja.json !== true) throw new Error('STAGING_TEST_ADMIN nije is_admin(): ' + opis(ja));
   }
 
+  if (DIO === 'slike') return slike(await novi('b'), admin);
+  if (DIO === 'recenzija') return recenzija(admin);
   const A = await novi('a'), B = await novi('b'), C = await novi('c', { nadimak: false });
   const matA = await materijal(A, 'Materijal A', gradivo('v1'));
 
@@ -850,7 +887,7 @@ async function glavno() {
   }
 
   // ================= 16–19 nalazi recenzije =================
-  await recenzija(admin);
+  if (!DIO) await recenzija(admin);
 
   // ================= 9b brana prijava =================
   nova('9b brana prijava (20 u 24 h)');
@@ -869,7 +906,7 @@ async function glavno() {
   }
 
   // ================= 14 SLIKE =================
-  await slike(B, admin);
+  if (!DIO) await slike(B, admin);
 
   // ================= 1 ZATVORENOST =================
   nova('1 zatvorenost');
@@ -1053,22 +1090,25 @@ async function recenzija(admin) {
   const veliko = (o) => { const g = gradivo(o); for (let i = 0; i < 900; i++) g.prva.learn.blocks.push(odlomak('v' + i, 'x'.repeat(400))); return g; };
   const ishodi = {};
   const zaostale = [];
-  for (const kasni of [0, 20, 40, 60, 90, 130, 180, 250]) {
+  // Povučena objava nema živi red na kojem bi `objavi_materijal` čekao, pa je to zasebna utrka (nalaz 27.12.).
+  // ⚠️ Taj uski trenutak REST ne pogađa: ovaj krug prolazi i bez brave `mreza_cvor`. Rupu je dokazala otvorena transakcija (PROGRESS 27.12.).
+  for (const [kasni, povucena] of [0, 20, 40, 60, 90, 130, 180, 250].flatMap((x) => [[x, false], [x, true]])) {
     const U = await novi('ru');
     const mat = await materijal(U, 'Materijal U', veliko('u1'));
     const id = (await objaviMora(U, mat)).id;
     await prijavi(prijavitelj, id);
     await pomakni(id, 'updated_at', 5 * 60000);
     await pomakni(id, 'created_at', 25 * 3600000);   // bez ovoga bi NOVU objavu zaustavila dnevna brana i sakrila rupu
+    if (povucena) await povuci(U, id);
     const [v, a] = await Promise.all([objavi(U, mat), new Promise((ok) => setTimeout(ok, kasni)).then(() => ukloni(admin, id))]);
-    const ishod = uspjeh(v) ? 'verzija ' + v.json.verzija + (v.json.nova ? ' NOVA' : '') : String(v.json && v.json.message).split(':')[0];
+    const ishod = (povucena ? 'povučena: ' : '') + (uspjeh(v) ? 'verzija ' + v.json.verzija + (v.json.nova ? ' NOVA' : '') : String(v.json && v.json.message).split(':')[0]);
     ishodi[ishod] = (ishodi[ishod] || 0) + 1;
     const svi = await redci('/rest/v1/community_posts?author_id=eq.' + U.id + '&select=id,stanje,verzija');
     svi.forEach((q) => { if (!stanje.objave.includes(q.id)) stanje.objave.push(q.id); });
-    if (!uspjeh(a) || svi.length !== 1 || svi[0].stanje !== 'uklonjena') zaostale.push({ kasni, admin: opis(a), svi });
+    if (!uspjeh(a) || (!povucena && svi.length !== 1) || svi.some((q) => q.stanje !== 'uklonjena')) zaostale.push({ kasni, povucena, admin: opis(a), svi });
   }
   console.log('     ishodi objave: ' + JSON.stringify(ishodi));
-  tvrdi(zaostale.length === 0, '8 utrka: poslije svake postoji samo uklonjena objava (nijedna živa)', JSON.stringify(zaostale));
+  tvrdi(zaostale.length === 0, '16 utrka: poslije svake postoji samo uklonjena objava (nijedna živa)', JSON.stringify(zaostale));
 }
 
 async function pometi() {

@@ -182,6 +182,32 @@
 
     var paketi = Object.create(null);    // ime → Promise
 
+    /* TEMELJI: datoteke koje sljedeće u paketu traže VEĆ PRI UČITAVANJU (`var M = window.SokratMreza`). Bez ovoga
+       bi se, kad temelj ne stigne, ostale svejedno izvršile u prazno i više se nikad ne bi prijavile: ponovni pokušaj
+       skida samo palu datoteku, pa bi Početna i obavijesti ostale prazne do osvježavanja stranice. Zato ono iza
+       temelja čeka da on uspije; dotle se samo dohvaća (`preload`), pa se put ne produžuje. */
+    var TEMELJI = ['js/mreza.js', 'js/mreza-komentari.js', 'js/slika-priprema.js'];
+
+    function dohvatiUnaprijed(stavka) {
+        if (typeof stavka !== 'string' || uTijeku[adresa(stavka)]) return;
+        var el = document.createElement('link');
+        el.rel = 'preload';
+        el.as = 'script';
+        el.href = adresa(stavka);
+        (document.head || document.documentElement).appendChild(el);
+    }
+
+    function ubaciRedom(popis, unaprijed) {
+        for (var i = 0; i < popis.length - 1; i++) {
+            if (TEMELJI.indexOf(popis[i]) === -1) continue;
+            var ostatak = popis.slice(i + 1);
+            var prvi = Promise.all(popis.slice(0, i + 1).map(ubaci));
+            if (!unaprijed) ostatak.forEach(dohvatiUnaprijed);
+            return prvi.then(function () { return ubaciRedom(ostatak, true); });
+        }
+        return Promise.all(popis.map(ubaci));
+    }
+
     /**
      * Učitaj paket (idempotentno). @param {string} ime @returns {Promise<void>}
      * Nepoznato ime je GREŠKA, ne tiho ništa: tipfeler bi inače prošao kao „učitano".
@@ -195,7 +221,7 @@
         // grešku bez zahtjeva prema mreži, i nakon što se mreža vratila. Idempotencija
         // vrijedi za USPJEH; pad smije samo javiti pozivatelju i pustiti idući pokušaj.
         // Brana: `tests/unit/loader-retry.test.js`.
-        var p = Promise.all(popis.map(ubaci)).then(function () { });
+        var p = ubaciRedom(popis, false).then(function () { });
         p.catch(function () { if (paketi[ime] === p) delete paketi[ime]; });
         paketi[ime] = p;
         return p;

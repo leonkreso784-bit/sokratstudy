@@ -236,6 +236,8 @@
   // red je `id` (jedinstven — `position` se ponavlja među policama); prikaz slaže `buildTree`.
   // Isto čita MCP alat (`supabase/functions/mcp/alati.ts`).
   const STRANICA_BAZE = 1000;
+  // Naslovnica je ukras: baza koja još nema `cover_path` (42703, klijent stigao prije SQL-a) ne smije srušiti policu.
+  let imaNaslovnicu = true;
   async function loadTree() {
     const c = client();
     if (!c) throw new Error('auth_required');
@@ -246,10 +248,11 @@
       const res = await c
         .from('nodes')
         // `node_content(updated_at)` = vrijeme zadnje izmjene gradiva, za redoslijed zida (F2/5a).
-        .select('id,parent_id,kind,name,position,icon,color,cover_path,created_at,deleted_at,node_content(updated_at)', { count: 'exact' })
+        .select('id,parent_id,kind,name,position,icon,color,' + (imaNaslovnicu ? 'cover_path,' : '') + 'created_at,deleted_at,node_content(updated_at)', { count: 'exact' })
         .is('deleted_at', null)
         .order('id', { ascending: true })
         .range(from, from + STRANICA_BAZE - 1);
+      if (res.error && res.error.code === '42703' && imaNaslovnicu) { imaNaslovnicu = false; continue; }
       if (res.error) throw res.error;
       if (typeof res.count !== 'number') throw new Error('read_failed: no count');
       const page = res.data || [];

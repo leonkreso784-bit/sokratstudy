@@ -5,6 +5,31 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-27 — MREŽA: neovisan pregled cijele mreže prije produkcije
+
+Četiri usporedna pregleda (baza, sučelje, Edge i slike, pravne stranice prema kodu). Ništa kritično; popravljeno:
+
+- **Uklonjen materijal mogao je izaći kao nova objava**, ako autor povuče prijavljenu objavu pa je objavi točno dok je administrator uklanja.
+  Dokazano otvorenom transakcijom na STAGINGU: bez brave `mreza_cvor` nova objava ostane živa, s njom pričeka i bude odbijena.
+  Krug utrke u `test:mreza-objava` taj trenutak ne pogađa.
+- **Priprema slika ima iste brane kao objava** (`_mreza_objava_sadrzaj`, `_mreza_objava_granice`, kopija). Prije su slike odbijene objave bile
+  javne oko 70 minuta. Granica priprema sada ima svoj kod, `objava_limit_priprema`.
+- Naslov i opis objave gube nevidljive znakove. Slike obrisanog računa čiste se prve.
+- **Čistač slika drži popis dopuštenih blokova**; prije su prolazili C2PA, JFXX sličica i blokovi proizvođača.
+- **Datoteka mreže koja ne stigne** više ne ostavlja Početnu i obavijesti praznima do osvježavanja (`TEMELJI` u `js/loader.js`).
+- Polica radi i na bazi bez `nodes.cover_path`. „Otvori" ne vraća korisnika koji je otišao.
+- **„Prihvaćam" više ne daje Googleu oglasne privole**; privacy.html je to već obećavao.
+- Ispravljene netočne tvrdnje u `faq.html`, `privacy.html` i `pravila-zajednice.html`, na oba jezika.
+- Mjereno: baza 196 + 137 + 37, M3 318, M4 480, M5 272 tvrdnji. Četiri namjerna kvara u sučelju, svaki uhvaćen.
+- **Edge funkcije (`objava-slike`, `spremi-objavu`, `delete-account`) promijenjene su samo u repozitoriju**; na STAGINGU su još stare
+  (Supabase CLI nije prijavljen). Popravak u `spremi-objavu` i `delete-account` zato nije mjeren na živoj funkciji.
+
+## 2026-12-27 — MREŽA: što produkciji još nedostaje
+
+- **`npm run mreza:spremnost`** uspoređuje produkciju sa stagingom i ispiše što fali i kojim redom. Ništa ne primjenjuje. Ne vidi okidače,
+  raspored, Vault, prava ni tijelo funkcije; to ispiše kao popis za ručnu provjeru.
+- Prvo mjerenje: od mreže na produkciji nema ničega (očekivano), a **nedostaje i preduvjet `g5c-moderacija-nadimka.sql`**.
+
 ## 2026-12-27 — MREŽA: fokus tipkovnice i cijeli put od igre do objave
 
 - **Fokus kod spremanja** (`js/mreza-korisno.js`): gumb koji nestane s crtanjem predaje fokus nasljedniku iz popisa `NASLJEDNIK`, i
