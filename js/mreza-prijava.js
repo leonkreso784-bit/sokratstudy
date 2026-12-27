@@ -16,6 +16,23 @@
     ['uvredljivo', 'mreza.prijava.razlog.uvredljivo'],
     ['ostalo', 'mreza.prijava.razlog.ostalo']
   ];
+  // Ime i opis na javnom profilu (`prijavi_profil`, supabase/m7b-prijava-profila.sql): cilj je NADIMAK, ne id.
+  var RAZLOZI_PROFILA = [
+    ['uvredljivo', 'mreza.prijava.razlog.uvredljivo'],
+    ['lazno', 'mreza.prijava.razlog.lazno'],
+    ['spam', 'mreza.prijava.razlog.spam'],
+    ['ostalo', 'mreza.prijava.razlog.ostalo']
+  ];
+  var PROFIL = {
+    prijava_vlastita: 'mreza.prijava.profil.errVlastita',
+    prijava_nema: 'mreza.prijava.profil.errNema',
+    auth_required: 'mreza.komentari.errPrijava'
+  };
+  var NASLOV = {
+    profil: 'mreza.prijava.profil.title',
+    komentar: 'mreza.komentari.reportComment',
+    rasprava: 'mreza.komentari.reportThread'
+  };
   // M4: isti dijalog prima i tekst (`rasprava` | `komentar`) → `prijavi_tekst`; razlozi bez autorskih prava.
   var TEKST = {
     prijava_vlastita: 'mreza.komentari.errVlastita',
@@ -42,7 +59,8 @@
 
   function kljucGreske(e, vrsta) {
     var kod = String((e && e.message) || '').split(':')[0].trim();
-    if (vrsta && TEKST.hasOwnProperty(kod)) return TEKST[kod];
+    var svoje = vrsta === 'profil' ? PROFIL : TEKST;
+    if (vrsta && svoje.hasOwnProperty(kod)) return svoje[kod];
     return GRESKE.hasOwnProperty(kod) ? GRESKE[kod] : 'mreza.prijava.errOpce';
   }
 
@@ -87,8 +105,7 @@
     x.setAttribute('aria-label', t('mreza.prijava.close'));
     x.addEventListener('click', function () { m.close(); });
     kartica.appendChild(x);
-    var h = el('h3', 'auth-modal__title', t(!vrsta ? 'mreza.prijava.title'
-      : vrsta === 'komentar' ? 'mreza.komentari.reportComment' : 'mreza.komentari.reportThread'));
+    var h = el('h3', 'auth-modal__title', t(NASLOV[vrsta] || 'mreza.prijava.title'));
     h.id = 'prijavaNaslov';
     kartica.appendChild(h);
 
@@ -100,7 +117,7 @@
     var prazno = el('option', null, t('mreza.prijava.choose'));
     prazno.value = '';
     izbor.appendChild(prazno);
-    RAZLOZI.forEach(function (r) {
+    (vrsta === 'profil' ? RAZLOZI_PROFILA : RAZLOZI).forEach(function (r) {
       if (vrsta && r[0] === 'autorska_prava') return;
       var o = el('option', null, t(r[1]));
       o.value = r[0];
@@ -135,9 +152,10 @@
       if (!izbor.value) { javi('mreza.prijava.errRazlog', true); return; }
       salji.disabled = true;
       stanje.hidden = true;
-      var args = { p_id: id, p_razlog: izbor.value, p_napomena: napomena.value.trim() || null };
-      if (vrsta) args.p_vrsta = vrsta;
-      posalji(vrsta ? 'prijavi_tekst' : 'prijavi_objavu', args).then(function (d) {
+      var args = { p_razlog: izbor.value, p_napomena: napomena.value.trim() || null };
+      if (vrsta === 'profil') args.p_handle = id;
+      else { args.p_id = id; if (vrsta) args.p_vrsta = vrsta; }
+      posalji(vrsta === 'profil' ? 'prijavi_profil' : vrsta ? 'prijavi_tekst' : 'prijavi_objavu', args).then(function (d) {
         forma.hidden = true;
         if (!(d && d.nova === false)) {
           try { if (window.SokratMetrika) window.SokratMetrika.dogadaj('mreza_prijava', { razlog: izbor.value }); } catch (e2) { /* mjerenje nikad ne smeta */ }
@@ -152,7 +170,7 @@
     m.appendChild(kartica);
   }
 
-  /** `vrsta` izostavljena = objava materijala. */
+  /** `vrsta` izostavljena = objava materijala; uz `profil` je `id` nadimak. */
   function otvori(id, vrsta) {
     if (!prijavljen()) {
       if (typeof SokratAuth !== 'undefined' && SokratAuth.openModal) SokratAuth.openModal();

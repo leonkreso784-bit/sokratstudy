@@ -87,7 +87,8 @@ const ULOGA = 'mcp_klijent';
 // 123 → 126 (MREŽA M7): +`obavijesti_broj`, `obavijesti_popis`, `obavijesti_vidjene`, sve s kontrolom.
 // 126 → 127 (25.12.): +servisni `mreza_odnosi_pocisti` (M5).
 // 127 → 128 (MREŽA M6): +`rezultat_objavi`, s kontrolom.
-const OCEKIVANO_PROVJERA = 128;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 128 → 131 (27.12., prijava profila): +`prijavi_profil`, `admin_prijave_profila`, `admin_rijesi_profil`, sve s kontrolom.
+const OCEKIVANO_PROVJERA = 131;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -303,6 +304,9 @@ const ZABRANJENI_RPC = {
   prihvati_odgovor: { p_rasprava: NULA },
   prijavi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_razlog: 'spam' },
   admin_prijave_teksta: {},
+  prijavi_profil: { p_handle: 'brava_nema_profila', p_razlog: 'spam' },   // `m7b-prijava-profila.sql`
+  admin_prijave_profila: {},
+  admin_rijesi_profil: { p_prijava: 0, p_odluka: 'ostavi' },
   admin_rijesi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_odluka: 'ostavi' },
   // WIDGETI W1 (`w1-pocetna.sql`): tok objava i rasprava kroz sve predmete — AI-token ne smije ništa.
   pocetna_popis: { p_prikaz: 'brava-proba' },
@@ -400,6 +404,7 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
   '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
   '_mreza_blokiran_ne_pise',   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)
+  '_mreza_prijave_s_profilom',   // m7b: okidač, prijava nestaje s profilom
   '_mreza_prijave_s_tekstom',   // M4: okidač, prijava nestaje s tekstom
   '_mreza_obavijesti'];   // M7: jedini izvor za broj i popis; revoke od svih
 
@@ -471,6 +476,9 @@ const KONTROLA_RPC = {
   prihvati_odgovor: /rasprava_nema/,
   prijavi_tekst: /prijava_nema/,
   admin_prijave_teksta: /"message":"zabranjeno"/,
+  prijavi_profil: /prijava_nema/,
+  admin_prijave_profila: /"message":"zabranjeno"/,
+  admin_rijesi_profil: /"message":"zabranjeno"/,
   admin_rijesi_tekst: /"message":"zabranjeno"/,
   pocetna_popis: /neispravno/,
   postavi_naslovnicu: /node_not_found/,
@@ -524,7 +532,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 94;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`) + 1 (`rezultat_objavi`, M6), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 97;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`) + 1 (`rezultat_objavi`, M6) + 3 (prijava profila, m7b), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

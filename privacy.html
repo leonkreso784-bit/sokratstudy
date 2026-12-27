@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="Privacy Policy — Sokrat Study">
     <meta name="twitter:description" content="Privacy Policy for Sokrat Study — what data we collect, how we use it, and your rights (GDPR).">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261227031636">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261227044253">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261227031636">
-    <link rel="stylesheet" href="css/legal.css?v=20261227031636">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261227044253">
+    <link rel="stylesheet" href="css/legal.css?v=20261227044253">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261227031636">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261227031636">
+    <link rel="stylesheet" href="css/consent.css?v=20261227044253">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261227044253">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261227031636" defer></script>
-    <script src="js/consent.js?v=20261227031636" defer></script>
+    <script src="js/i18n.js?v=20261227044253" defer></script>
+    <script src="js/consent.js?v=20261227044253" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261227031636" defer></script>
+    <script src="js/no-zoom.js?v=20261227044253" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261227031636"></script>
+<script src="js/boot.js?v=20261227044253"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261227031636" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261227044253" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -330,9 +330,10 @@
                     see only how many people did, not who. Notifications appear only in the app and only to you; we do not send
                     them by email. They are shown for 90 days; older ones are deleted when you next open a list that has
                     something new.</li>
-                <li><strong>Reports:</strong> when you report a publication, discussion or comment we store who reported it, the reason, your
-                    note and the time. Administrators see the reason and the note; the author is not told who
-                    reported.</li>
+                <li><strong>Reports:</strong> when you report a publication, discussion, comment or the name and description on a profile, we store who reported it, the reason, your
+                    note and the time; for a profile also the name and description as they were at that moment. Administrators see the reason and the note; the author is not told who
+                    reported. When an administrator removes a name and description, both are deleted from the profile, and we store the reason, which only the
+                    profile owner sees, and the date from which new ones can be entered (30 days).</li>
                 <li><strong>Moderation record:</strong> we keep a record of each moderation decision (what was done,
                     when, why and to whom) and of any publishing ban.</li>
                 <li><strong>Withdrawal and removal:</strong> withdrawing a publication deletes its content and public
@@ -347,7 +348,7 @@
                     and removed ones), your discussions and comments, everything others wrote below them and below your publications, whom you follow and
                     block and the records of others following or blocking you, your notifications and those that name you, your
                     useful marks and records of saving, the reports you sent, the reports about your
-                    publications, discussions and comments and any publishing ban. Copies that other users saved earlier stay with them, without
+                    publications, discussions, comments and profile, and any publishing ban. Copies that other users saved earlier stay with them, without
                     your username.
                     The moderation record stays, no longer linked to your account; an entry about a publishing ban or a removed username still
                     contains the username it applied to, and a removed username stays on the list of names nobody can take.</li>
@@ -654,8 +655,9 @@
                     materijal, vidiš samo koliko je ljudi to učinilo, a ne i tko. Obavijesti su samo u aplikaciji i vidiš
                     ih samo ti; ne šaljemo ih mailom. Prikazuju se 90 dana; starije se brišu kad sljedeći put otvoriš
                     popis na kojem ima nešto novo.</li>
-                <li><strong>Prijave:</strong> kad prijaviš objavu, raspravu ili komentar, spremamo tko je prijavio, razlog, napomenu i
-                    vrijeme. Administratori vide razlog i napomenu; autoru se ne govori tko ga je prijavio.</li>
+                <li><strong>Prijave:</strong> kad prijaviš objavu, raspravu, komentar ili ime i opis na profilu, spremamo tko je prijavio, razlog, napomenu i
+                    vrijeme, a kod profila i ime i opis kakvi su tada bili. Administratori vide razlog i napomenu; autoru se ne govori tko ga je prijavio. Kad administrator ukloni ime i
+                    opis, oboje se briše s profila, a spremamo razlog, koji vidi samo vlasnik profila, i dan od kojeg se mogu upisati novi (30 dana).</li>
                 <li><strong>Zapis moderacije:</strong> čuvamo zapis o svakoj moderacijskoj odluci (što je učinjeno, kada,
                     zašto i kome) i o zabrani objavljivanja.</li>
                 <li><strong>Povlačenje i uklanjanje:</strong> povlačenjem objave brišu se njezin sadržaj i javne slike;
@@ -670,7 +672,7 @@
                     rasprave i komentare, sve što su drugi napisali ispod njih i ispod tvojih objava, koga pratiš i blokiraš te zapise o tome tko prati ili
                     blokira tebe, tvoje obavijesti i one koje nose tvoje ime, tvoje
                     oznake „korisno“ i zapise o spremanju, prijave koje si poslao, prijave na tvoje objave,
-                    rasprave i komentare i zabranu objavljivanja. Kopije koje su drugi korisnici ranije spremili ostaju kod njih, bez tvojeg nadimka. Zapis moderacije ostaje, ali više
+                    rasprave, komentare i profil i zabranu objavljivanja. Kopije koje su drugi korisnici ranije spremili ostaju kod njih, bez tvojeg nadimka. Zapis moderacije ostaje, ali više
                     nije povezan s tvojim računom; unos o zabrani objavljivanja ili o uklonjenom nadimku i dalje sadrži nadimak na koji se
                     odnosio, a uklonjeni nadimak ostaje na popisu imena koja nitko ne može uzeti.</li>
                 <li><strong>Pravna osnova:</strong> izvršenje ugovora za objavljivanje, rasprave, javni profil, oznake „korisno“, spremanje kopija, praćenje, blokiranje i obavijesti (čl. 6. st. 1. t. (b) GDPR-a); naš

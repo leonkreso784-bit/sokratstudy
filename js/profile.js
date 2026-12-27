@@ -91,16 +91,40 @@ let _identityFor = null;     // za kojeg korisnika keš vrijedi
 function identityOf(user) {
     const meta = user.user_metadata || {};
     const red = (_identityFor === user.id && _identity) ? _identity : null;
+    // Ime i opis koje je uklonio administrator ne smiju se vratiti iz JWT-a: vlasnik bi mislio da još stoje, a
+    // svako spremanje (i samog nadimka) slalo bi ih natrag i palo na zabrani.
+    const uklonjeno = !!(red && red.identity_blocked_until);
     // OAuth (R1) ne piše `display_name` nego `full_name`/`name` — isti redoslijed kao auth.js.
     return {
-        name: String((red && red.display_name) || meta.display_name || meta.full_name || meta.name || '').trim(),
-        bio: String((red && red.bio) || meta.bio || '').trim(),
+        name: String((red && red.display_name) || (!uklonjeno && (meta.display_name || meta.full_name || meta.name)) || '').trim(),
+        bio: String((red && red.bio) || (!uklonjeno && meta.bio) || '').trim(),
         // Slike (F2/2) žive SAMO u tablici — JWT ih nema, pa prvi kadar crta ikonu, a red ih donese.
         avatar: String((red && red.avatar_path) || ''),
         cover: String((red && red.cover_path) || ''),
         // Temelj mreže (A1): korisničko ime živi SAMO u tablici i nije obavezno — prazno = nema ga.
-        handle: String((red && red.handle) || '')
+        handle: String((red && red.handle) || ''),
+        // Zabrana novog unosa (supabase/m7b-prijava-profila.sql); prazno = nema je ili je istekla.
+        blokada: uklonjeno && new Date(red.identity_blocked_until) > new Date() ? String(red.identity_blocked_until) : '',
+        razlog: String((red && red.identity_razlog) || '')
     };
+}
+
+/** Datum iz baze → čitljiv dan na jeziku sučelja. */
+function danTekst(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+        return new Intl.DateTimeFormat(typeof window.getUiLang === 'function' ? window.getUiLang() : 'en',
+            { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    } catch (e) { return d.toISOString().slice(0, 10); }
+}
+
+/** Obavijest vlasniku da je administrator uklonio ime i opis: razlog i dan od kojeg može upisati nove. */
+function identityNoticeHtml(id) {
+    if (!id.blokada) return '';
+    return '<p class="profile-meta profile-identity-removed" role="note">' +
+        escapeHtmlProfile(pt('profile.identityRemoved', 'An administrator removed your name and description. You can enter new ones from {d}.').split('{d}').join(danTekst(id.blokada))) +
+        (id.razlog ? '<br>' + escapeHtmlProfile(pt('profile.identityReason', 'Reason:') + ' ' + id.razlog) : '') + '</p>';
 }
 
 /**
@@ -247,7 +271,11 @@ async function loadIdentity(user) {
     let red = null;
     const citaj = (stupci) => client.from('profile_identity').select(stupci).eq('user_id', user.id).maybeSingle();
     try {
-        let { data, error } = await citaj('display_name, bio, avatar_path, cover_path, handle');
+        let { data, error } = await citaj('display_name, bio, avatar_path, cover_path, handle, identity_blocked_until, identity_razlog');
+        // Baza bez prijave profila (m7b) nema zadnja dva stupca; ostatak reda mora stići.
+        if (error && (error.code === '42703' || /identity_/.test(error.message || ''))) {
+            ({ data, error } = await citaj('display_name, bio, avatar_path, cover_path, handle'));
+        }
         // ⚠️ Baza bez migracije „Temelj mreže" (PROD dok ju Leon ne pusti) nema stupac `handle` →
         // 42703. Bez ovog drugog pokušaja cijeli bi red pao na rezervni put i zid bi IZGUBIO
         // slike samo zato što je klijent stigao prije SQL-a.
@@ -273,7 +301,7 @@ async function loadIdentity(user) {
     const poslije = identityOf(user);
     if (poslije.name === prije.name && poslije.bio === prije.bio
         && poslije.avatar === prije.avatar && poslije.cover === prije.cover
-        && poslije.handle === prije.handle) return;
+        && poslije.handle === prije.handle && poslije.blokada === prije.blokada) return;
 
     // ⚠️ I onda — nikad preko čovjeka koji upravo piše. `renderProfilePage` prepisuje
     // `#profileContent`, a s njim i otvorenu formu i tekst u njoj. Izmjerila brana:
@@ -308,6 +336,7 @@ function wallHtml(user, displayName, memberSince) {
         '      <p class="profile-meta">' + pt('profile.memberSince', 'Member since ') + memberSince + '</p>' +
         '      <p class="profile-bio' + (opis ? '' : ' profile-bio--empty') + '">' +
         escapeHtmlProfile(opis || pt('profile.bioEmpty', 'No description yet.')) + '</p>' +
+        identityNoticeHtml(id) +
         '    </div>' +
         '    <div class="profile-identity-actions">' +
         '      <button type="button" class="cta-button secondary" id="profileEditBtn"><i class="fas fa-pen"></i><span>' + pt('profile.edit', 'Edit profile') + '</span></button>' +
@@ -870,6 +899,14 @@ function handleErrorText(err) {
     return m;
 }
 
+/** `identity_blocked` (supabase/m7b-prijava-profila.sql) → tekst za korisnika; ostalo kako je stiglo. */
+function identityErrorText(err) {
+    const m = String((err && err.message) || '');
+    if (!/^identity_blocked/.test(m)) return m;
+    const dan = /(\d{4}-\d{2}-\d{2})/.exec(m);
+    return pt('profile.identityRemoved', 'An administrator removed your name and description. You can enter new ones from {d}.').split('{d}').join(dan ? danTekst(dan[1]) : '…');
+}
+
 // F2/3b: izvor istine je `profile_identity`, upis ide kroz `set_profile_identity` RPC.
 // RPC strukturno NE MOŽE dirati `role` — ta kolona stoji u drugoj tablici koju ne spominje.
 async function saveProfileIdentity(e) {
@@ -923,7 +960,7 @@ async function saveProfileIdentity(e) {
         || /find the function|does not exist/i.test(rpcErr.message || ''));
     if (rpcErr && !rpcNedostaje) {
         status.classList.add('is-error');
-        status.textContent = rpcErr.message;
+        status.textContent = identityErrorText(rpcErr);
         return;
     }
 

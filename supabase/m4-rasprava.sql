@@ -141,7 +141,8 @@ create or replace trigger community_comments_prijave after delete on public.comm
   for each row execute function public._mreza_prijave_s_tekstom('komentar');
 -- siročad od prije okidača
 delete from public.community_text_reports r
- where not exists (select 1 from public.community_threads  t where r.vrsta = 'rasprava' and t.id = r.target_id)
+ where r.vrsta in ('rasprava', 'komentar')   -- `profil` (m7b) ima svoj okidač
+   and not exists (select 1 from public.community_threads  t where r.vrsta = 'rasprava' and t.id = r.target_id)
    and not exists (select 1 from public.community_comments c where r.vrsta = 'komentar' and c.id = r.target_id);
 
 do $$ begin

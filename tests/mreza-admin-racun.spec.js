@@ -11,7 +11,9 @@ const DRUGI = '00000000-0000-4000-8000-00000000dcba';
 const TAJNA = 'TAJNA_NAPOMENA_42';
 // Drugi popis („Prijavljeni tekst") ima VLASTITE tajne: inače tvrdnje o njemu ne mjere ništa.
 const TAJNE_TEKSTA = ['TAJNI_TEKST_43', 'TAJNA_NAPOMENA_44', 'TAJNI_NADIMAK_45'];
-const SVE_TAJNE = [TAJNA].concat(TAJNE_TEKSTA);
+const TAJNE_PROFILA = ['TAJNO_IME_46', 'TAJNI_OPIS_47', 'TAJNA_NAPOMENA_48'];
+const SVE_TAJNE = [TAJNA].concat(TAJNE_TEKSTA, TAJNE_PROFILA);
+const PROFILI = [{ id: 7, autor: 'ana', ime: TAJNE_PROFILA[0], opis: TAJNE_PROFILA[1], javan: true, prijavljeno: { ime: 'x', opis: 'y' }, prijava: 1, razlozi: ['spam'], napomene: [TAJNE_PROFILA[2]], prva: '2026-12-01T10:00:00Z' }];
 
 const korisnik = (id) => ({ id, aud: 'authenticated', role: 'authenticated', email: id.slice(-4) + '@primjer.hr', app_metadata: { provider: 'email' }, user_metadata: {} });
 const sesija = (id) => ({ access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r-' + id, user: korisnik(id) });
@@ -30,7 +32,7 @@ async function otvori(context, page) {
     const ime = u.pathname.replace('/rest/v1/rpc/', '');
     if (ime !== 'is_admin' && !ime.startsWith('admin_')) return json([]);
     st.pozivi.push(ime);
-    const odg = () => json(ime === 'is_admin' ? st.admini.includes(st.tko) : ime === 'admin_prijave' ? PRIJAVE : ime === 'admin_prijave_teksta' ? TEKST : { ok: true, prijava: 1 });
+    const odg = () => json(ime === 'is_admin' ? st.admini.includes(st.tko) : ime === 'admin_prijave' ? PRIJAVE : ime === 'admin_prijave_teksta' ? TEKST : ime === 'admin_prijave_profila' ? PROFILI : { ok: true, prijava: 1 });
     if (st.drzi) { st.red.push({ ime, odg }); return; }
     return odg();
   });
@@ -48,6 +50,7 @@ async function otvori(context, page) {
   await page.goto('/editor.html?view=admin');
   await expect(objave(page).locator('.mreza-napomena')).toContainText(TAJNA, { timeout: 30000 });
   for (const s of TAJNE_TEKSTA) await expect(tekstovi(page)).toContainText(s);
+  for (const s of TAJNE_PROFILA) await expect(page.locator('#adminPrijave .mreza-prijp')).toContainText(s);
   return st;
 }
 
@@ -74,7 +77,7 @@ test('odjava u DRUGOJ kartici isprazni red', async ({ context, page }) => {
   const st = await otvori(context, page);
   const druga = await context.newPage();
   await druga.goto('/editor.html?view=admin');
-  await expect(druga.locator('#adminPrijave .admin-card')).toHaveCount(2, { timeout: 30000 });
+  await expect(druga.locator('#adminPrijave .admin-card')).toHaveCount(3, { timeout: 30000 });   // po jedna u svakom popisu
   await druga.evaluate(() => SokratAuth.signOut());
   await page.waitForFunction(() => !SokratAuth.getUser());          // prva kartica je doznala za odjavu
   await expect(page.locator('#adminPrijave > *')).toHaveCount(0);
@@ -114,18 +117,19 @@ test('drugi ADMINISTRATOR: oba popisa se prazne pa ponovno pune', async ({ conte
 
 // Poslije promjene računa stari je okvir izvan dokumenta, pa se „ne crta se" mjeri NA NJEMU: odgovor koji
 // brojač nije odbacio upisao bi tajne u taj čvor.
-for (const [naziv, okvir] of [['objava', '.mreza-prijave-objava'], ['teksta', '.mreza-prijt']]) {
+for (const [naziv, okvir] of [['objava', '.mreza-prijave-objava'], ['teksta', '.mreza-prijt'], ['profila', '.mreza-prijp']]) {
   test('zakašnjeli popis ' + naziv + ' starog računa ne crta se', async ({ context, page }) => {
     const st = await otvori(context, page);
     st.drzi = true;
     await page.evaluate(() => window.SokratMrezaAdmin.nacrtaj(document.getElementById('adminPrijave')));
-    await expect.poll(() => st.red.map((z) => z.ime).sort()).toEqual(['admin_prijave', 'admin_prijave_teksta']);
+    await expect.poll(() => st.red.map((z) => z.ime).sort()).toEqual(['admin_prijave', 'admin_prijave_profila', 'admin_prijave_teksta']);
     const stari = await page.locator('#adminPrijave ' + okvir).elementHandle();
     await prijavaKao(page, st, DRUGI);
     await pusti(page, st, 'is_admin');
     await expect(page.locator('#adminPrijave > *')).toHaveCount(0);
     await pusti(page, st, 'admin_prijave');
     await pusti(page, st, 'admin_prijave_teksta');
+    await pusti(page, st, 'admin_prijave_profila');
     await expect(page.locator('#adminPrijave > *')).toHaveCount(0);
     const upisano = await stari.evaluate((e) => e.textContent);
     SVE_TAJNE.forEach((t) => expect(upisano).not.toContain(t));

@@ -25,7 +25,7 @@ try { require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet
 const KORIJEN = path.join(__dirname, '..');
 // Redoslijed primjene; obrazloženje je u zaglavljima datoteka i docs/architecture/BACKEND.md §M7.
 // Prva dva su PREDUVJETI izvan mreže: m6 čita dnevni izazov (g3), a nadimak bez g5c nema moderaciju.
-const REDOM = ['g3-igra-izazov', 'g5c-moderacija-nadimka', 'm1-ai-lijevak', 'm2-objave', 'm3-korisnost', 'm4-rasprava', 'm5-pracenje', 'm6-rezultat', 'm7-obavijesti', 'w1-pocetna', 'w2-naslovnica'];
+const REDOM = ['g3-igra-izazov', 'g5c-moderacija-nadimka', 'm1-ai-lijevak', 'm2-objave', 'm3-korisnost', 'm4-rasprava', 'm5-pracenje', 'm6-rezultat', 'm7-obavijesti', 'm7b-prijava-profila', 'w1-pocetna', 'w2-naslovnica'];
 const EDGE = ['objava-slike', 'spremi-objavu', 'delete-account'];
 
 async function opisBaze(p) {

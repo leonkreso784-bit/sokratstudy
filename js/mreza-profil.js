@@ -43,10 +43,23 @@
         .replace('{n}', Number(p.ukupno) || 0).replace('{k}', Number(p.korisno) || 0)));
       if (p.moj) main.appendChild(vlasnik(p));
       crtajObjave(main, v);
+      if (!p.moj && (p.ime || p.opis)) main.appendChild(prijavi(p));
     }
     root.appendChild(main);
     var n = fokus && root.querySelector('[data-fokus="' + fokus + '"]');
     if (n) n.focus({ preventScroll: true });
+  }
+
+  /** Prijavljuje se ono što se vidi: bez imena i opisa nema ni gumba (isto drži i `prijavi_profil`). */
+  function prijavi(p) {
+    var ui = Z();
+    var w = ui.el('div', 'mreza-gumbi');
+    var b = ui.gumb('secondary mreza-prijavi-profil', t('mreza.prijava.profil.button'), function () {
+      if (window.SokratMrezaPrijava) window.SokratMrezaPrijava.otvori(p.nadimak, 'profil');
+    });
+    b.setAttribute('data-fokus', 'prijavi-profil');
+    w.appendChild(b);
+    return w;
   }
 
   function vlasnik(p) {
