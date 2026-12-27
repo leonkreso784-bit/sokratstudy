@@ -18,6 +18,8 @@ testirano, što slijedi.
 - **Prijava profila, poslije neovisnog pregleda** (`supabase/m7b-prijava-profila.sql`): isti tekst vraćen poslije uklanjanja smije se ponovno
   prijaviti; uklonjeni tekst ne ostaje ni u prijavi; odluka vrijedi samo za tekst koji je administrator vidio; prijava ne može preživjeti
   brisanje računa u istom trenutku; od dviju istodobnih odluka prolazi jedna.
+- **CI je pao zbog testova, ne stranice:** promjena računa ponovno učita stranicu, a testovi su pitali staru ili onu bez skripti. Sad čekaju
+  novu (`novaStranica`). Uz namjerno usporen `auth.js` stari padaju istom greškom, novi prolaze.
 - Baza je samo na STAGINGU.
 
 ## 2026-12-27 — MREŽA: „Moji komentari"

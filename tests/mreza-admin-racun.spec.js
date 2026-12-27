@@ -20,9 +20,9 @@ const sesija = (id) => ({ access_token: 'e30.e30.e30', token_type: 'bearer', exp
 const PRIJAVE = [{ objava: ID, naslov: 'Prijavljena objava', predmet: 'x', autor: 'ana', prijava: 1, razlozi: ['spam'], napomene: [TAJNA], prva: '2026-12-01T10:00:00Z' }];
 const TEKST = [{ vrsta: 'rasprava', id: '55555555-5555-4555-8555-555555555555', rasprava: '55555555-5555-4555-8555-555555555555', objava: null, naslov: 'Prijavljena rasprava', predmet: 'x', autor: TAJNE_TEKSTA[2], prijava: 1, razlozi: ['spam'], napomene: [TAJNE_TEKSTA[1]], tekst: TAJNE_TEKSTA[0], stanje: 'ziva', cilj_ziv: true, prva: '2026-12-01T10:00:00Z' }];
 
-/** `st.drzi` = `is_admin` i svi `admin_*` stoje u redu dok ih test ne pusti. */
+/** `st.drzi` = `is_admin` i svi `admin_*` stoje u redu dok ih test ne pusti (`pusti` otvara to ime i za kasnije upite). */
 async function otvori(context, page) {
-  const st = { tko: ADMIN, admini: [ADMIN], drzi: false, red: [], pozivi: [], errors: [] };
+  const st = { tko: ADMIN, admini: [ADMIN], drzi: false, pusteno: new Set(), red: [], pozivi: [], errors: [] };
   page.on('pageerror', (e) => st.errors.push(e.message));
   await context.route(PROJEKT + '/**', async (route) => {
     const u = new URL(route.request().url());
@@ -33,7 +33,7 @@ async function otvori(context, page) {
     if (ime !== 'is_admin' && !ime.startsWith('admin_')) return json([]);
     st.pozivi.push(ime);
     const odg = () => json(ime === 'is_admin' ? st.admini.includes(st.tko) : ime === 'admin_prijave' ? PRIJAVE : ime === 'admin_prijave_teksta' ? TEKST : ime === 'admin_prijave_profila' ? PROFILI : { ok: true, prijava: 1 });
-    if (st.drzi) { st.red.push({ ime, odg }); return; }
+    if (st.drzi && !st.pusteno.has(ime)) { st.red.push({ ime, odg }); return; }
     return odg();
   });
   await context.addInitScript(([p, s]) => {
@@ -55,12 +55,17 @@ async function otvori(context, page) {
 }
 
 const prijavaKao = async (page, st, id) => {
+  const drugi = st.tko !== id;
   st.tko = id;
-  await page.evaluate(() => SokratAuth.getClient().auth.signInWithPassword({ email: 'a@primjer.hr', password: 'lozinka123' }));
-  await page.waitForFunction((u) => SokratAuth.getUser() && SokratAuth.getUser().id === u, id);
+  await page.evaluate(() => { window.__stara = true; SokratAuth.getClient().auth.signInWithPassword({ email: 'a@primjer.hr', password: 'lozinka123' }); });
+  await novaStranica(page, drugi, id);
 };
+/** ⚠️ Promjena računa PONOVNO UČITA stranicu: dok nova ne stigne, upit gađa staru ili stranicu bez skripti (CI, #97). */
+const novaStranica = (page, nova, id) => page.waitForFunction(([n, u]) => (!n || !window.__stara) && typeof SokratAuth !== 'undefined'
+  && ((SokratAuth.getUser() || {}).id || null) === u, [nova, id]);
 const pusti = async (page, st, ime) => {
   await expect.poll(() => st.red.some((z) => z.ime === ime)).toBe(true);
+  st.pusteno.add(ime);
   const ovi = st.red.filter((z) => z.ime === ime);
   st.red = st.red.filter((z) => z.ime !== ime);
   for (const z of ovi) await z.odg();
@@ -78,8 +83,10 @@ test('odjava u DRUGOJ kartici isprazni red', async ({ context, page }) => {
   const druga = await context.newPage();
   await druga.goto('/editor.html?view=admin');
   await expect(druga.locator('#adminPrijave .admin-card')).toHaveCount(3, { timeout: 30000 });   // po jedna u svakom popisu
-  await druga.evaluate(() => SokratAuth.signOut());
-  await page.waitForFunction(() => !SokratAuth.getUser());          // prva kartica je doznala za odjavu
+  await page.evaluate(() => { window.__stara = true; });
+  await druga.evaluate(() => { SokratAuth.signOut(); });
+  await novaStranica(page, true, null);                             // prva kartica je doznala za odjavu
+  await expect(page.locator('#edGuardBack')).toBeVisible();
   await expect(page.locator('#adminPrijave > *')).toHaveCount(0);
   await bezTajni(page);
   expect(st.errors).toEqual([]);
