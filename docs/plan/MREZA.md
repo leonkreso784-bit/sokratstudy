@@ -108,7 +108,7 @@ prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igra�
 Dio iz baze ispisuju `npm run mreza:mjera` i `npm run ai:lijevak` (samo čitanje; što ne vide, piše im u zaglavlju).
 
 **Polazište, produkcija 28.12.** (bez administratora i 20 početnih igrača): 32 računa (10 u studenom, 11 u prosincu) · aktivno u zadnjih
-14 dana: 10 · tjedno iz gradiva uči 2–8 prijavljenih · materijala sa sadržajem: 0 · AI-jem gradili: 0 · odigranih izazova prijavljenih: 0.
+14 dana: 10 · tjedno iz gradiva uči do 8 prijavljenih (donja granica) · materijala sa sadržajem: 0 · AI-jem gradili: 0 · odigranih izazova prijavljenih: 0.
 Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 
 ## 7 · Otvoreno (ne blokira M1 ni početak M2)
