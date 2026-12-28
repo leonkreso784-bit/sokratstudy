@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-28 — Uređivač formula ne ovisi samo o jsDelivru
+
+- Padne li ili zakasni (4 s) vanjski MathLive, `js/block-editor-media.js` učita istu datoteku iz `vendor/` (isti SRI). Obično polje
+  za LaTeX ostaje tek ako padnu obje.
+- Povod: CI grane mreže 27.12., dva testa Studija; snimka pokazuje obično polje, dakle MathLive nije stigao.
+- Test `tests/formule-rezerva.spec.js` (7): stari kod pada na 5, novi prolazi. Na produkciji nije.
+- Uz obje datoteke u `vendor/` dodan je i tekst licence MIT, koji MIT traži uz kopiju.
+
 ## 2026-12-27 — Rezerva za spajanje AI-ja prenesena na `main`
 
 - Iz PR-a #102 uzet je samo commit `9d8a309a`. Nove poruke za istekao zahtjev i opis pristupa (MREŽA 1/1 i 1/3) ostaju u mreži, pa test ⑬ na `main`-u
