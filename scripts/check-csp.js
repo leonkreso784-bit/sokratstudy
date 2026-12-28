@@ -82,7 +82,8 @@ for (const ime of htmlDatoteke) {
 
 // ── 3: vercel.json šalje enforce CSP bez 'unsafe-inline' u script-src ──────────
 const vercel = JSON.parse(fs.readFileSync(path.join(KORIJEN, 'vercel.json'), 'utf8'));
-const sviHeaderi = (vercel.headers || []).flatMap((h) => h.headers || []);
+// Zaglavlja su u `routes`, ne u `headers` (zašto: `tests/unit/vercel-zaglavlja.test.js`).
+const sviHeaderi = (vercel.routes || []).flatMap((r) => Object.entries(r.headers || {}).map(([key, value]) => ({ key, value })));
 const csp = sviHeaderi.find((h) => h.key === 'Content-Security-Policy');
 if (!csp) {
     padova++;
