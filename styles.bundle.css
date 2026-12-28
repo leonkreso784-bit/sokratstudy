@@ -15824,6 +15824,13 @@ a.browse-card:not([style]), .browse-card:not([style]):nth-of-type(4n), .igra-fak
 .lessons-intro .igra-ulaz {
   text-align: center;
 }
+.lessons-intro #predmetVerzije {
+  display: flex;
+  flex-direction: column;
+}
+.lessons-intro .mreza-verzija {
+  color: inherit;
+}
 .lessons-intro #offlineControl {
   margin-top: 14px;
 }

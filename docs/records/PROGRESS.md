@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-28 — Predmet vodi na isti predmet na drugom jeziku
+
+- Na stranici predmeta, ispod opisa, stoji poveznica kao u zajednici („Na hrvatskom: …"). Zajednički dio je `dodajVerzije` u `js/browse.js`.
+- Test `tests/predmet-verzije.spec.js`; četiri namjerna kvara, svaki uhvaćen. Baza nije mijenjana. Na produkciji nije.
+- SQL mreže na postojećim tablicama samo dodaje prazne stupce na `nodes`, pa postojeći podaci ne mogu srušiti njegovu primjenu.
+
 ## 2026-12-28 — Uređivač formula ne ovisi samo o jsDelivru
 
 - Padne li ili zakasni (4 s) vanjski MathLive, `js/block-editor-media.js` učita istu datoteku iz `vendor/` (isti SRI). Obično polje
