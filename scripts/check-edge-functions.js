@@ -62,6 +62,10 @@ const JOS_NE_NA_PRODUKCIJI = {
     why: 'MREŽA M3: kopira snimku objave (sa slikama) na spremačevu policu; na produkciju tek s `m3-korisnost.sql` i klijentom, uz Leonov OK',
     gdje: 'mjeri se: CHECK_FUNCTIONS_URL=https://czljmvigkgiajzjxtndq.supabase.co npm run check:functions',
   },
+  'prijava-mail': {
+    why: 'MREŽA M7c: mail administratoru o prijavi; na produkciju tek s `m7c-prijava-mail.sql`, uz Leonov OK',
+    gdje: 'mjeri se: CHECK_FUNCTIONS_URL=https://czljmvigkgiajzjxtndq.supabase.co npm run check:functions',
+  },
 };
 
 /**

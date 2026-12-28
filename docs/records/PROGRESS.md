@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-29 — Mail administratoru o prijavljenom sadržaju (MREZA.md §8, red 1)
+
+- `supabase/m7c-prijava-mail.sql` (raspored svakih 5 min, najviše jedan mail na sat) i Edge `prijava-mail`; oboje samo na STAGINGU.
+- U mail idu samo brojevi i razlozi. Odgovor funkcije je uvijek isti, da se ne može provjeravati postoji li prijava.
+- PR #112 i #110 spojeni u granu mreže. Pilot je 1. godina FMTU-a na hrvatskom (Leon).
+
 ## 2026-12-28 — Usklađivanje zapisa sa stvarnim stanjem i pregled spremnosti mreže
 
 - Pet neovisnih pregleda (samo čitanje) usporedilo je zapise s kodom, PR-ovima #72–#111 i planovima; brojke iz produkcije očitane su upitom.

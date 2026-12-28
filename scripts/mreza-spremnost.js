@@ -26,8 +26,8 @@ const KORIJEN = path.join(__dirname, '..');
 // Redoslijed primjene; obrazloženje je u zaglavljima datoteka, a mjeri ga `npm run mreza:proba`.
 // w1 zove `_mreza_pratim` iz m5, a m7b traži g5c.
 // Prva dva su PREDUVJETI izvan mreže: m6 čita dnevni izazov (g3), a nadimak bez g5c nema moderaciju.
-const REDOM = ['g3-igra-izazov', 'g5c-moderacija-nadimka', 'm1-ai-lijevak', 'm2-objave', 'm3-korisnost', 'm4-rasprava', 'm5-pracenje', 'm6-rezultat', 'm7-obavijesti', 'm7b-prijava-profila', 'w1-pocetna', 'w2-naslovnica'];
-const EDGE = ['objava-slike', 'spremi-objavu', 'delete-account'];
+const REDOM = ['g3-igra-izazov', 'g5c-moderacija-nadimka', 'm1-ai-lijevak', 'm2-objave', 'm3-korisnost', 'm4-rasprava', 'm5-pracenje', 'm6-rezultat', 'm7-obavijesti', 'm7b-prijava-profila', 'm7c-prijava-mail', 'w1-pocetna', 'w2-naslovnica'];
+const EDGE = ['objava-slike', 'spremi-objavu', 'delete-account', 'prijava-mail'];
 
 async function opisBaze(p) {
   const r = await fetch(p.baza + '/rest/v1/', { headers: { apikey: p.kljuc, Authorization: 'Bearer ' + p.kljuc, Accept: 'application/openapi+json' }, signal: AbortSignal.timeout(60000) });
@@ -96,8 +96,8 @@ async function zajednice(p) {
   razlike.forEach((x) => console.log('  • ' + x));
   console.log(`
 Ručno (odavde se ne vidi):
-  • Vault: mreza_edge_url i mreza_edge_key — bez njih raspored tiho ne čisti slike
-  • pg_cron: mreza-slike-pocisti, mreza-odnosi-pocisti · bucket post-images je javan
+  • Vault: mreza_edge_url i mreza_edge_key — bez njih raspored tiho ne čisti slike i ne javlja prijave
+  • pg_cron: mreza-slike-pocisti, mreza-odnosi-pocisti, mreza-prijave-mail · bucket post-images je javan
   • „Zadnja izmjena" u terms.html, privacy.html i pravila-zajednice.html = dan objave
   • klijent ide ZADNJI (tek kad je gore sve ✅), a poslije: npm run check:functions`);
   console.log(nedostaje ? `\n⬜ Nedostaje stavki: ${nedostaje}\n` : '\n✅ Ništa vidljivo ne nedostaje.\n');

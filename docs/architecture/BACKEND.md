@@ -134,7 +134,7 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 
 **PRODUKCIJA, redom** (od 18.1.2027.; stanje: `npm run mreza:spremnost`, proba SQL-a: `npm run mreza:proba`):
 ① SQL redom iz `REDOM` u `scripts/mreza-spremnost.js` → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za
-svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-account` → ④ Vault (bez njega nema čišćenja) → ⑤ datum
+svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-account`, `prijava-mail` → ④ Vault → ⑤ datum
 „Zadnja izmjena" u `terms.html`, `privacy.html`, `pravila-zajednice.html` → ⑥ klijent.
 
 ## MREŽA M3 — korisnost i polica (`supabase/m3-korisnost.sql`, model u zaglavlju; samo STAGING)
@@ -166,7 +166,8 @@ svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-acco
 
 - Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
 - RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.
-- **M7b:** prijava imena i opisa na profilu, `supabase/m7b-prijava-profila.sql`.
+- **M7b:** prijava imena i opisa na profilu, `m7b-prijava-profila.sql`.
+- **M7c:** mail o prijavi: `m7c-prijava-mail.sql` → Edge `prijava-mail`.
 
 ## Put do baze
 

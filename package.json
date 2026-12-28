@@ -32,6 +32,7 @@
     "test:mreza-rasprava": "node scripts/mreza-rasprava-check.js",
     "test:mreza-m5": "node scripts/mreza-m5-check.js",
     "test:mreza-m7": "node scripts/mreza-m7-check.js",
+    "test:mreza-prijava-mail": "node scripts/mreza-prijava-mail-check.js",
     "test:mreza-prijava-profila": "node scripts/mreza-prijava-profila-check.js",
     "test:pocetna": "node scripts/pocetna-check.js",
     "test:naslovnica": "node scripts/naslovnica-check.js",
