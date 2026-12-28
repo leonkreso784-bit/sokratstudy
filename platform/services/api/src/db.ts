@@ -52,8 +52,21 @@ export function pgDb(connectionString: string): ClosableDb {
   };
 }
 
-/** For scripts: Neon by its host name, anything else over TCP. */
-export const dbFromUrl = (url: string): ClosableDb => (new URL(url).hostname.endsWith('.neon.tech') ? neonDb(url) : pgDb(url));
+/**
+ * For scripts: Neon by its host name, anything else over TCP. `pg` sends everything in the clear unless the URL asks
+ * for TLS, so a remote address must say sslmode=verify-full (Supabase: also sslrootcert=<path to its CA file>).
+ * The Worker does not come through here: Hyperdrive makes its own TLS connection to the database.
+ */
+export function dbFromUrl(url: string): ClosableDb {
+  const u = new URL(url);
+  if (u.hostname.endsWith('.neon.tech')) return neonDb(url);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) && !u.searchParams.has('host');
+  const modes = u.searchParams.getAll('sslmode');
+  if (!local && (modes.length !== 1 || modes[0] !== 'verify-full' || u.searchParams.has('ssl'))) {
+    throw new Error('A remote database needs sslmode=verify-full in DATABASE_URL (Supabase: also sslrootcert=<CA file>)');
+  }
+  return pgDb(url);
+}
 
 /** Postgres 23503: here only the link to a Sokrat Study user (Supabase) that no longer exists. */
 export const isForeignKeyError = (e: unknown): boolean => (e as { code?: unknown } | null)?.code === '23503';
