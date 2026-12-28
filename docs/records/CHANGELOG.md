@@ -26,6 +26,20 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   smjerovi, predmeti, godine i „Natrag" reagiraju na miš i imaju vidljiv fokus. Natpis YouTube videa u gradivu preveden je na hrvatski. Naš dodatak:
   Alt/Ctrl/Cmd + strelica ostaje pregledniku.
 
+- **🌍 Jezik gradiva (PR-ovi #100, #101, #111, na grani mreže)** — na karticama piše na kojem je jeziku gradivo, a predmet i njegova zajednica
+  vode na isti predmet na drugom jeziku.
+
+- **🧮 Uređivač formula radi i kad jsDelivr zakaže (PR #109, na grani mreže)** — ista rezerva iz `vendor/` kao za prijavu.
+
+- **💬 „Moji komentari" i prijava profila (PR-ovi #95, #96, na grani mreže, baza samo na STAGINGU)** — svoje komentare vidiš na jednom mjestu i
+  možeš ih povući; neprimjereno ime ili opis profila možeš prijaviti.
+
+- **🧹 Brisanje računa se jednom ponovi, a editor prati promjenu računa (PR-ovi #97, #99, na grani mreže)** — ako brisanje slika zapne, pokuša se
+  još jednom; povučena oznaka „korisno" briše se.
+
+- **🧰 Alati za objavu mreže (PR-ovi #93, #102, na grani mreže)** — `npm run mreza:mjera` (brojke pilota), `npm run mreza:proba` (SQL mreže redom
+  na privremenoj lokalnoj bazi), popis funkcija dostupnih AI-ju u preflightu.
+
 - **🔒 Otvoren prozor ne prelazi na drugi račun (grana `feat/mreza-doradi-2`)** — odjaviš li se ili prijaviš drugim računom u drugoj
   kartici, otvorena potvrda (brisanje, povlačenje, blokiranje) i prozori „Objavi" i „Prijavi" se zatvore.
 
@@ -38,14 +52,14 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **🏁 Rezultat igre u zajednici (MREŽA 6/2, grana `feat/mreza-m6-rezultat`, baza samo na STAGINGU)** — na kraju dnevnog izazova rezultat
   objaviš u zajednici predmeta, uz komentar ako želiš. Drugi ga komentiraju i jednim dodirom igraju isti predmet.
 
-- **🔑 Edge funkcije na novim Supabase ključevima (grana `fix/edge-novi-kljucevi`, 26.12.)** — `delete-account`, `send-notification` i `mail-unsubscribe`
+- **🔑 Edge funkcije na novim Supabase ključevima (PR #90, na produkciji 26.12.)** — `delete-account`, `send-notification` i `mail-unsubscribe`
   čitaju `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` kroz `_shared/kljucevi.ts`, bez rezerve na legacy `service_role`/`anon`. Preduvjet za gašenje
   legacy ključeva. Brana: `tests/unit/edge-kljucevi.test.js`. Izmjereno na STAGINGU: `test:mail` i `test:delete-account` bez padova.
 
 - **🤖 Prvi materijal od tvog AI-ja (MREŽA 1/7, grana `feat/mreza-m1-prvi-materijal`)** — kad spojiš AI, Sokrat ti da gotovu poruku koju mu
   pošalješ uz bilješke. Kad AI završi, materijal se sam pojavi na polici, uz gumb „Uči".
 
-- **📄 Pravni tekstovi za zajednice (grana `feat/izgled-widgeti`, čekaju Leonov pregled)** — Privatnost, Uvjeti i Pravila zajednice sada
+- **📄 Pravni tekstovi za zajednice (na grani mreže, Leon pregledao 27.12.)** — Privatnost, Uvjeti i Pravila zajednice sada
   opisuju i rasprave, komentare, praćenje, blokiranje i obavijesti: što spremamo, tko to vidi i što se briše.
 
 - **🧹 Mreža čuva kraće (baza samo na STAGINGU)** — prekinuto praćenje i odblokiranje brišu se u roku od dva dana, a prijava teksta
@@ -66,7 +80,7 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **`js/navigation.js` razbijen na osam skripti (grana `feat/navigacija-razbijanje`)** — s 2108 na 396 redaka, čistim premještanjem. Uz to
   popravak: dodir donjeg taba u lekciji više ne prebacuje mod više puta (BUG-063), pa GA `ucenje` na telefonu od sada broji jednom.
 
-- **🟣 Novi logo (grana `feat/izgled-widgeti`)** — sjajni ljubičasti medaljon umjesto ravnog indigo znaka: u aplikaciji, na kartici
+- **🚀 🟣 Novi logo (PR #84, na produkciji 25.12.)** — sjajni ljubičasti medaljon umjesto ravnog indigo znaka: u aplikaciji, na kartici
   preglednika, na početnom ekranu telefona i na slici koja se vidi uz podijeljenu poveznicu. Tko je aplikaciju već dodao na početni
   ekran, staru ikonu može vidjeti dok je ne doda ponovno.
 

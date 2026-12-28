@@ -5,6 +5,16 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-28 — Usklađivanje zapisa sa stvarnim stanjem i pregled spremnosti mreže
+
+- Pet neovisnih pregleda (samo čitanje) usporedilo je zapise s kodom, PR-ovima #72–#111 i planovima; brojke iz produkcije očitane su upitom.
+- Ispravljeno: smjer u PRD, VISION, ROADMAP i ADR-040 (mreža, ne „održavanje"), zamrznuta zarada u MONETIZATION, IGRA faze 1–4 na produkciji,
+  MCP na produkciji (`MCP.md` je tvrdio 404), rute i putovi pisanja u arhitekturi, svih 64 predmeta u bazi, riješene stavke u BACKLOG-u.
+- **Novo u planu:** polazište u brojkama (`MREZA.md` §6) i što nedostaje prije produkcije (§8): obavijest o prijavi, kopija podataka, prekidač,
+  početni sadržaj.
+- **Izmjereno:** pravilo na `main`-u ne traži zelen CI (samo PR i jedno odobrenje), suprotno onome što je pisalo u CLAUDE.md.
+- Spojeno: PR #111 u granu mreže; sadržaj PR-a #110 (`main` u mreži) uključen je u ovu granu. Svi sukobi bili su samo oznake verzija.
+
 ## 2026-12-28 — Predmet vodi na isti predmet na drugom jeziku
 
 - Na stranici predmeta, ispod opisa, stoji poveznica kao u zajednici („Na hrvatskom: …"). Zajednički dio je `dodajVerzije` u `js/browse.js`.

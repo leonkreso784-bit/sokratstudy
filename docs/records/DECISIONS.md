@@ -379,6 +379,9 @@ Usput se pokazalo da `js/i18n.js` hrvatsko sučelje predlaže samo za zakucan id
 [ADR-025](#adr-025) (dijeljenje), [ADR-031](#adr-031) (brane), [ADR-036](#adr-036) (o simulaciji) · zamrzava [ADR-035](#adr-035),
 [ADR-036](#adr-036) · obara živo pravilo „znak je nepromjenjiv" · **Plan:** [plan/ZAVRSNICA.md](../plan/ZAVRSNICA.md)
 
+> ⚠️ **Djelomično nadglašeno:** „održavanje" iz t.2 ukinuo je [ADR-045](#adr-045), a smjer je od 23.12. mreža ([ADR-052](#adr-052)).
+> Vrijedi: HotelixSim je zaseban repozitorij, ADR-035 i ADR-036 su zamrznuti.
+
 **Kontekst.** Leon (03.10.): *„mijenjamo cijeli smjer razvoja"*. Profesor s FMTU-a je zainteresiran za simulaciju
 vođenja hotela, ali prvo želi vidjeti demo; Leon želi nešto pokazati već idući tjedan i prezentaciju unutar mjesec
 dana. Sokrat je na produkciji i radi, a MCP je na stagingu blizu kraja.
