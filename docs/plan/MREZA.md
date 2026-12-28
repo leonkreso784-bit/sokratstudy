@@ -51,7 +51,7 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 
 ## 3 · M1 — SPOJI AI (prvo, jer bez materijala nema što objaviti)
 
-**Izmjereno 06.12. (ADR-045):** MCP na produkciji koristi samo administrator; svih 7 materijala ostalih korisnika je prazno.
+**Izmjereno 06.12. (ADR-045), ponovljeno 28.12. (§6):** MCP na produkciji nije koristio nitko osim administratora, a nijedan materijal ostalih korisnika nema sadržaja.
 
 **Gotovo, na produkciji još ne** (opis i mjerenja: [PROGRESS](../records/PROGRESS.md), unosi „MREŽA 1/…"): 1/1 javne upute `ai.html` i
 istina na naslovnici · 1/2 lijevak (`npm run ai:lijevak` + GA4) · 1/3 prijava prije uputa · 1/4 gumb „Dodaj u Claude" ·
@@ -107,6 +107,10 @@ aktivnom korisniku · udio posjeta zajednici koji završe učenjem iz objave ≥
 prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igrača i administratora) + GA4 uz pristanak.
 Dio iz baze ispisuju `npm run mreza:mjera` i `npm run ai:lijevak` (samo čitanje; što ne vide, piše im u zaglavlju).
 
+**Polazište, produkcija 28.12.** (bez administratora i 20 početnih igrača): 32 računa (10 u studenom, 11 u prosincu) · aktivno u zadnjih
+14 dana: 10 · tjedno iz gradiva uči do 8 prijavljenih (donja granica) · materijala sa sadržajem: 0 · AI-jem gradili: 0 · odigranih izazova prijavljenih: 0.
+Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
+
 ## 7 · Otvoreno (ne blokira M1 ni početak M2)
 
 - **Materijal izvan kataloga** (drugi fakultet, škola): zajednica fakulteta/smjera, „slobodne teme", ili prijedlog
@@ -119,3 +123,16 @@ Dio iz baze ispisuju `npm run mreza:mjera` i `npm run ai:lijevak` (samo čitanje
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).
+
+## 8 · Prije produkcije (neovisan pregled koda, 28.12.)
+
+| # | što nedostaje | najmanji popravak |
+|---|---|---|
+| 1 | **Za prijavu sadržaja nitko ne sazna:** red se vidi samo na `editor.html?view=admin` | mail administratoru, najviše jedan na sat |
+| 2 | **Kopija ne pokriva mrežu:** `scripts/backup-db.js` snima 4 tablice, bez polica, objava i slika, i to ručno; dnevna kopija Supabase Pro ne nosi slike | tablice i bucketi, dnevno; jednom probati obnovu |
+| 3 | **Nema prekidača:** gašenje mreže traži vraćanje koda | postavka u bazi koju čitaju upisni RPC-ovi i klijent |
+| 4 | **Prazne zajednice prvog dana:** alat za početni sadržaj radi samo na STAGINGU; granica objava vrijedi i za administratora | 10–20 pravih materijala za pilot-godinu, objavljenih prije poziva |
+| 5 | **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (prije pilota) |
+| 6 | **Povratak poslije prijave** pamti se samo kod praćenja, ne kod komentara, oznake i spremanja | isto spremanje rute za sve radnje (prije pilota) |
+
+Uz to: koraci iz [BACKEND.md](../architecture/BACKEND.md) §M2, Edge funkcije prvo na STAGING, pravnik (preporuka).

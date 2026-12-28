@@ -25,15 +25,15 @@ kvizovima i (opcijski) plaćaju AI tutora.
 >
 > ⚠️ **`F3` opisuje DRUGI proizvod od onog koji je izgrađen.** Ovdje piše *„upload PDF → AI izradi
 > gradivo"*; isporučeno je nešto drugo — **ručni osobni graditelj** u kojem korisnik sam slaže stablo
-> i piše gradivo. AI-put nije napravljen i nije isto. Usklađivanje ide u definiciju proizvoda.
+> i piše gradivo. AI-put je od 17.11.2026. na produkciji kao MCP (korisnikov vlastiti AI), ne kao upload PDF-a.
 
 | # | Funkcija | Faza | Status |
 |---|----------|------|--------|
 | F1 | **AI tutor po predmetu** — pita/objašnjava; pristup plaćanjem (~5 € / 100–200 „jedinica") | 1/4 | ⬜ ideja |
 | F2 | **Računi/profili** — prijava, vlastiti profil | 1 | ✅ LIVE (email+lozinka + cloud-sync + Profile) |
-| F3 | **UGC:** upload PDF/Word → AI izradi gradivo na stranici | 1 | ⬜ ideja |
-| F4 | **Dijeljenje** — objavi svoj „rad", drugi rješavaju njegove kvizove | 2 | ⬜ ideja |
-| F5 | **Natjecanje/društveno** — ljestvice, tko je koliko uspješan, statistika | 3 | ⬜ ideja |
+| F3 | **UGC:** AI izradi gradivo | 1 | ✅ kroz korisnikov AI (MCP), na produkciji od 17.11.; upload PDF-a na stranicu nije plan |
+| F4 | **Dijeljenje** — objavi svoj „rad", drugi rješavaju njegove kvizove | 2 | 🟦 zajednice predmeta, na grani ([MREZA.md](../plan/MREZA.md)) |
+| F5 | **Natjecanje/društveno** — ljestvice, tko je koliko uspješan, statistika | 3 | ✅ igra s dnevnim izazovom na produkciji od 23.12.; mreža na grani |
 | F6 | **„Donesi svoj API ključ"** — vlastiti ključ → vlastiti AI tutor (trošak na korisniku) | 1/4 | ⬜ ideja |
 
 Sve je u skladu s postojećim **Fazama 1–4** iz [PRD.md](./PRD.md) i idejama u [BACKLOG.md](../records/BACKLOG.md).
@@ -50,7 +50,7 @@ Sve je u skladu s postojećim **Fazama 1–4** iz [PRD.md](./PRD.md) i idejama u
    └── F5 Natjecanje/ljestvice      (scores u DB, anti-cheat na serveru)
 ```
 **Zaključak:** temelj (Backend + Auth) je ✅ **postavljen** (auth+sync LIVE; read-path sadržaja iz baze, ADR-011).
-Sljedeći „pravi" koraci prema viziji: **F6 „tvoj ključ" AI tutor** + **F3 UGC** (traže admin/ingest + Storage).
+Sljedeći korak: [MREZA.md](../plan/MREZA.md).
 
 ## 4. Gating-odluke (OVO je teški dio, ne funkcije)
 Svaka je otvorena; rješavamo ih jednu po jednu i tad upisujemo ADR.

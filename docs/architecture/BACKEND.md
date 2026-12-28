@@ -1,7 +1,7 @@
-# Backend — plan (Vercel Functions + Supabase)
+# Backend — Supabase (baza, prijava, Edge funkcije)
 
 > Odluka: ADR-001 (Supabase) + ADR-008 (hosting na Vercelu). Frontend ostaje statički
-> na Vercelu; backend = Vercel serverless funkcije (`/api`) + Supabase (DB/Auth/Storage).
+> na Vercelu; `/api` ne postoji: klijent ide izravno na Supabase, privilegirano kroz Edge funkcije.
 
 ## ✅ Staza B (MVP) — Auth + cloud sync napretka (implementirano 2026-06-12)
 **Što živi u bazi:** SAMO napredak korisnika (tablica `public.progress`, 1 red = 1 localStorage
@@ -12,7 +12,7 @@ ključ, `jsonb`). Sadržaj predmeta i dalje u `data/*` fajlovima (staza A, kasni
   Service key NIJE potreban i NE koristi se; `/api` funkcije dolaze tek kad zatrebaju
   (AI tutor, admin, content-staza A).
 - **Shema:** `supabase/schema.sql` — pokrenuti u Supabase SQL editoru (idempotentno).
-- **Auth (od 2026-06-13): email + LOZINKA** (`js/auth.js`; magic-link uklonjen na korisnikov zahtjev).
+- **Auth: Google i email + LOZINKA** (`js/auth.js`; magic-link uklonjen na korisnikov zahtjev).
   Modal s tabovima **Sign in** (`signInWithPassword`) / **Create account** (ime →
   `user_metadata.display_name` + email + lozinka min 8; `signUp` s `emailRedirectTo` →
   **email potvrda obavezna**) + **Forgot password** (`resetPasswordForEmail` →
@@ -50,7 +50,7 @@ ključ, `jsonb`). Sadržaj predmeta i dalje u `data/*` fajlovima (staza A, kasni
 > **⚠️ BUG-012 PRAVILO: VJEŽBE NIKAD U BAZU** (sadrže `generate()` funkcije koje JSON briše) — read-path nosi SAMO M1/M2/Final;
 > vježbe+lib se učitaju iz datoteke preko `content.codeScripts` (vidi `docs/records/BUGS.md` §BUG-012 + `docs/archive/EXERCISES_DB_FIX_PLAN.md`).
 > ⚠️ Free tier: projekt se uspava nakon ~7 dana neaktivnosti → restore je BESPLATAN; dok je uspavan sadržaj radi iz datoteka (fallback), login/sync ne. Re-sync nakon izmjene predmeta: `node scripts/migrate-content.js <id>`.
-> **✅ ODLUKA (2026-07-05): Supabase Pro (€25/mj) PRIJE prvih korisnika** (backup + bez uspavljivanja) — gasi rizik gubitka napretka i login/sync padova. Do tada free tier + fallback ostaje.
+> **✅ ODLUKA (2026-07-05): Supabase Pro (€25/mj) PRIJE prvih korisnika** (backup + bez uspavljivanja) — gasi rizik gubitka napretka i login/sync padova. Org je danas Pro.
 > **🏗️ STAGING (U1, 2026-07-10):** 2. free projekt **`sokrat-staging`** (ref `czljmvigkgiajzjxtndq`, ista org) = zrcalo sheme (3 repo SQL fajla) za write-testove → PROD (`naxjubnedhrbhsuasayu`) ostaje čist. Testovi ga gađaju preko `STAGING_*` u `.env` (vidi TESTING.md). Prod = izvor istine; staging je potrošan.
 
 **Cilj:** `loadSubjectContent()` čita sadržaj predmeta iz Supabasea umjesto iz `data/*.js`,
@@ -84,7 +84,7 @@ uređivanje sadržaja kroz sučelje, **direktno preglednik→Supabase pod admin-
 - **Slike profila (F2/2 cigla 1, 2026-09-13, `supabase/f2-profile-images.sql`):** bucket **`profile-images` `public=true`** (Leon 09.09.: avatar postoji da bi ga se vidjelo; potpisani URL ne bi išao na CDN) — putanja `<auth.uid()>/<avatar|cover>/<uuid>.<ext>`, 5 MB, png/jpeg/webp (bez gif/svg). **Javno je samo čitanje po točnom URL-u**; 4 politike `to authenticated` s vlasničkim prefiksom (InitPlan oblik) → upload, listanje i brisanje samo svoje, `anon` ništa. Putanja u `profile_identity` ulazi **samo kroz `set_profile_image(p_kind, p_path)`** (SECURITY DEFINER): odbija tuđi prefiks i mapu druge vrste (`image_not_owned`), nepostojeći objekt (`image_not_found`), nepoznatu vrstu; dira SAMO traženi stupac. Stari objekt briše klijent kroz Storage API (SQL-brisanje ostavlja S3-siroče). **`delete-account` čisti OBA osobna bucketa** (`PERSONAL_BUCKETS`) — izmjereno 13.09.: bez toga `deleteUser` NE pada, nego avatar obrisanog korisnika ostane **javno dostupno siroče** (GDPR-rupa). Brane: `tests/profile-images.authed.spec.js` (3 testa, crveno→zeleno) · `npm run test:delete-account` T5 (oba bucketa prazna). **na PROD-u od 13.09.** (SQL Leon u SQL Editoru, funkcija kroz MCP, klijent `61c39dd`).
 - **Moderacija nadimka (`supabase/g5c-moderacija-nadimka.sql`, STAGING; PROD čeka OK):** `mod_actions` = zapis moderacijskih radnji (samo dodavanje; RLS bez politika, bez grantova, FK `on delete set null`) · `profile_identity.handle_blocked_until` — `admin_clear_handle` ga postavi na 30 dana, `set_profile_handle` odbija s `handle_cooldown`. ⚠️ g5c PREPISUJE obje funkcije: poslije ponavljanja `f2-temelj-mreze.sql` ili `g4h` ponovi i g5c.
 - **Temelj mreže (BACKLOG §🌐 A1–A3, 2026-09-14, `supabase/f2-temelj-mreze.sql`)** — na PRODUKCIJI od 24.09. (`PROGRESS.md`, 22.12.). `profile_identity` + **`handle`** (`^[a-z0-9_]{3,20}$`, unique; obični `text` jer pravilo drži mala
-  slova) · `handle_changed_at` · **`visibility`** (`private|link|public`, zadano `private`; **nijedna politika ga još ne čita** —
+  slova) · `handle_changed_at` · **`visibility`** (`private|link|public`, zadano `private`; **čitaju ga RPC-ovi mreže, ne politike** —
   F7 dodaje JEDNU javnu SELECT-politiku filtriranu njime, nikad nad `profiles`). **`reserved_handles`** (RLS bez politika,
   bez grantova — čita ga samo RPC). Upis imena SAMO kroz **`set_profile_handle(p_handle)`** (SECURITY DEFINER; normalizira;
   kodovi `handle_invalid|reserved|taken|cooldown`; 30 dana između promjena, prvo slobodno; `for update`). **Kvota:** INSERT-
@@ -102,7 +102,7 @@ uređivanje sadržaja kroz sučelje, **direktno preglednik→Supabase pod admin-
 
 **🆕 OSOBNI UGC-GRADITELJ = ZASEBAN OTOK (ADR-024; `CREATE_BACKEND_SPEC.md`) — na STAGINGU, PROD tek u F5:**
 Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gradivo **istim editorom i istim rendererom**.
-**Javni katalog (danas 24 predmeta), studentski vrući put i `publish_document` = NEDIRNUTI.**
+**Javni katalog, studentski vrući put i `publish_document` = NEDIRNUTI.**
 - **`public.nodes`** — self-referencijalno stablo (`folder` | `study`), `owner_id → auth.users`, `position`, soft-delete.
   Integritet-trigger: roditelj postoji · isti vlasnik · mora biti folder · **anti-ciklus** (rekurzivni CTE).
 - **`public.node_content`** — payload study-čvora (**isti oblik koji editor već uređuje**) + `version` (optimistic concurrency), touch-trigger.

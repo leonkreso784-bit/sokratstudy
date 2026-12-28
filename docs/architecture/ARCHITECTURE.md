@@ -39,12 +39,12 @@ Sve ostalo slijedi iz ovoga. Sustav nosi **dva odvojena sadržajna svijeta** koj
 gradivo, nema veze na original, nema zajedničkih redaka. Jedina dodirna točka je **kôd** — isti
 prikazivač, isti editor, isti draft-stroj.
 
-> **Zašto to nije slučajnost nego zaštita:** javni katalog koristi **sve predmete iz `data/catalog.js`** (danas 24) i studentski „vrući put".
+> **Zašto to nije slučajnost nego zaštita:** javni katalog koristi **sve predmete iz `data/catalog.js`** i studentski „vrući put".
 > Da su svjetovi spojeni, svaka greška u osobnom graditelju mogla bi srušiti učenje svima.
 
 ---
 
-## 3 · Model podataka — **stvaran** (produkcija, 7 tablica)
+## 3 · Model podataka — **stvaran** (jezgra; igra: `supabase/g*.sql`, mreža: `m*.sql`)
 
 Sve tablice imaju uključen RLS.
 
@@ -96,16 +96,17 @@ Supabase (subject_content)  →  data/json/<id>/*.json  →  data/<id>/*.js
 ```
 Lijeno po predmetu. Šav prema ostatku aplikacije je **`window.SokratContent`**
 (`js/content-repo.js`): `listSubjects` / `getSubject` / `loadLesson`.
-Datoteke su i dalje izvor istine; baza je zrcalo (re-sync `scripts/migrate-content.js`).
+Datoteke su izvor istine, baza zrcalo (re-sync `scripts/migrate-content.js`).
+Na njih se prelazi kad baza javi grešku ili 3 s ne odgovori (BUG-066).
 
-**Osobno gradivo — izravan `SELECT` uz RLS.** Nema fallbacka i ne treba ga: gradivo postoji samo u
-bazi. Ako baza spava ili korisnik nije prijavljen, područje se pošteno prikaže kao nedostupno.
+**Osobno gradivo — izravan `SELECT` uz RLS.** Nema fallbacka: gradivo postoji samo u bazi.
+Bez baze ili prijave piše da je nedostupno.
 
 **Vježbe se NIKAD ne čitaju iz baze.** Vidi §6.
 
 ---
 
-## 5 · Putovi PISANJA — samo dva, oba kroz RPC
+## 5 · Putovi PISANJA gradiva — samo dva, oba kroz RPC
 
 Klijent **nikad ne piše izravno u sadržajne tablice.** Grantovi su namjerno oduzeti; svaki upis ide
 kroz `SECURITY DEFINER` funkciju koja sama provjerava tko smije.
@@ -166,7 +167,7 @@ UI-primitivci = light-DOM Web Components (`<sokrat-toast>`, `<sokrat-modal>`, `<
 
 ## 7b · Rute — javan ugovor, ne detalj implementacije
 
-Aplikacija je **jedan `index.html` s devet `-page` sekcija**; vidljiva je uvijek točno jedna.
+Aplikacija je **jedan `index.html` s 14 `-page` sekcija**; vidljiva je uvijek točno jedna.
 Od K1 (2026-08-18) svaka od njih ima adresu, pa je adresa **identitet stranice**:
 
 | adresa | stranica |
@@ -180,9 +181,10 @@ Od K1 (2026-08-18) svaka od njih ima adresu, pa je adresa **identitet stranice**
 | `#/zajednica` | popis zajednica (predmeti kataloga, bez mreže) |
 | `#/zajednica/<predmetId>` | objave predmeta |
 | `#/zajednica/<predmetId>/<objavaId>` | jedna objava |
-| `#/zajednica/<predmetId>/rasprava[/<id>]` | popis rasprava · jedna rasprava (M4, na grani) |
+| `#/zajednica/<predmetId>/rasprava[/<id>]` | popis rasprava · jedna rasprava |
 | `#/pocetna` | Početna (`js/mreza-pocetna.js`) |
-| `#/u/<nadimak>` | javni profil (M3, na grani) |
+| `#/u/<nadimak>` | javni profil |
+| `#/obavijesti` · `#/igra/…` · `#/skola/…` · `#/rokovi/…` · `#/about` | `js/ruter.js` |
 
 **Kôd:** `navigation`, `ruter`, `browse`, `ucenje`.
 
@@ -242,13 +244,12 @@ Odluka (Leon 2026-08-07): **boja se nasljeđuje od sekcije i smije se pregaziti.
 ```
 sekcija.color (#rrggbb)        ← postoji danas, izvor
      ↓ nasljeđuje
-blok.color?                    ← NE POSTOJI — treba dodati
-kartica/pitanje.color?         ← NE POSTOJI — treba dodati
+blok.color?                    ← postoji u shemi
+kartica/pitanje.color?         ← postoji u shemi
      ↓
 tekst (run.color)              ← postoji: 8 kuriranih tokena
 ```
-Odsutna vrijednost znači **naslijedi**, ne „bez boje". Danas su to tri nepovezana mehanizma s dvije
-rupe; ujednačavanje traži proširenje sheme, prikazivača i editora.
+Odsutna vrijednost znači **naslijedi**, ne „bez boje". Sve su izborne.
 
 ---
 
@@ -257,9 +258,9 @@ rupe; ujednačavanje traži proširenje sheme, prikazivača i editora.
 | stavka | narav | status |
 |---|---|---|
 | **Vježbe u osobnom gradivu** | vježba je kôd; UGC ne može autorirati kôd | **Odgođeno** (Leon 2026-08-07): *„morat ćemo osmislit potpuno poseban način"*. Traži **vlastiti spec**, nije proširenje sadašnjeg engine-a. Ništa se ne obećava u sučelju. |
-| **Dijeljenje osobnog gradiva** | model je spreman (jedan predikat + RPC-only upis) | **⚠️ jedina stavka koja NIJE besplatna: slike.** Policy veže čitanje na vlasnički prefiks putanje → primatelj podijeljenog gradiva **ne bi vidio slike**. Rješenje traži potpisivanje kroz funkciju ili promjenu policyja. |
+| **Dijeljenje osobnog gradiva** | objava u zajednicu predmeta ([MREZA.md](../plan/MREZA.md)) | Na grani, baza na STAGINGU. Slike se kopiraju u javni `post-images`. Dijeljenje tajnom poveznicom nije izgrađeno. |
 | **Siročad u Storageu** | upload se dogodi odmah, payload tek na „Objavi" | svaki prekid ostavlja neupotrijebljen objekt. Nije sigurnosni problem (privatan bucket), ali kvota nije beskonačna. |
-| **Kvote** | nema ih | Leonova odluka: **granicu zapisati sad, provesti kasnije**. Danas postoji samo 5 MB po datoteci. |
+| **Kvote** | djelomične | 2 000 živih čvorova po korisniku, 20 slika profila, 5 MB po datoteci. Ukupne granice prostora nema. |
 | **Opseg stabla** | nepoznat | projektirati da izdrži rast: pretraga i lijeno učitavanje grana **planirati, ne graditi**; ograničenja mjeriti. |
 | **Zatečena prava** | `handle_new_user`, `is_admin`, `snapshot_content_version`, `set_updated_at`, `touch_subject_content` su izvršive **anonu** | naslijeđeno iz starije sheme. Nove `*_node` funkcije su zatvorene ispravno; stare treba stegnuti istim obrascem. |
 | **`ARCHITECTURE` je bio fikcija 6 tjedana** | proces, ne kôd | dokument se pisao kao namjera i nikad prepisao nakon isporuke → uveden gate `npm run check:docs` i pravilo da `product/` nosi kriterije prihvaćanja |

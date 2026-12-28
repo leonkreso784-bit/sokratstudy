@@ -3,7 +3,7 @@
 > Ovdje skupljamo ideje da se ne izgube. Nije obaveza — kad ideja sazri, seli se u
 > [ROADMAP.md](../plan/ROADMAP.md) kao milestone/korak. Prioritet: 🔥 visok · ➖ srednji · 💤 nekad.
 
-> ### ✅ 2026-12-24 — administratorska stranica ne prati promjenu računa — **RIJEŠENO 2026-12-27** (`js/editor-page.js`, i Studio)
+> ### ✅ 2026-12-24 — administratorska stranica ne prati promjenu računa — **RIJEŠENO 2026-12-27 na grani mreže** (`js/editor-page.js`, i Studio; na produkciji još nije)
 > Kod na produkciji, stariji od mreže. **Izmjereno:** odjavi li se administrator u drugoj kartici, na stranici ostaju naslov,
 > uvodna napomena i izbornici predmeta i lekcija, a provjera pristupa se ne ponovi. **Iz čitanja, nemjereno:** ostaju i učitane
 > kartice lekcije, traka uređivanja i skica u memoriji. Studio nije provjeren. Upis i dalje brani baza. Red prijava iz mreže
@@ -38,12 +38,28 @@
 > Njihovi zapisi ostaju **ovdje i nedirnuti** jer nose obrazloženje i mjerenja; spec nosi **redoslijed
 > i dokaz**. Kad cigla padne, ovdje se stavlja ✅ s brojkom — ne briše se.
 
+### 📌 2026-12-28 — nađeno pri usklađivanju zapisa
+
+- **Edge funkcije na STAGINGU su starije od koda** (`objava-slike`, `spremi-objavu`, `delete-account`; usporedba 28.12., bez tuđih izmjena).
+  Postaviti ih iz repozitorija kroz Supabase konektor (CLI ne treba), pa `test:slike-privatnost`, `test:mreza-objava`, `test:mreza-m3`,
+  `test:delete-account`. Zatim izmjeriti 40 slika × 5 MB (klijent čeka 90 s).
+- **`wipe-history` pada povremeno:** poslije brisanja u bazi ostanu 2 retka (kandidat BUG-061, viđeno na `main`-u poslije #25). Neistraženo.
+- **BUG-062 do BUG-065 popravljeni su samo na grani mreže.** Na produkciji slika u osobnom materijalu i dalje nosi izvorne EXIF podatke;
+  bucket je privatan, pa ih danas vidi samo vlasnik.
+- **`feat/igra-faza-5`** (popravak ponoći i izvještaj pilota) nije spojena, a njezin SQL je na STAGINGU.
+- **Rad koji postoji samo na Leonovu disku:** grana `design/izgled-html` (nacrti izgleda) i `design/logo-sjaj/`. Commiti u stablima
+  `sokrat-m1-lijevak`, `-m2e`, `-m2k`, `-m2p`, `-m2t` i `-staklo` u mreži već postoje pod istim naslovom ili su samo oznake verzija;
+  nacrt ideje mreže u `sokrat-mreza` (`docs/ideja-mreza`) zamijenio je `plan/MREZA.md`;
+  u `sokrat-staklo` su i 102 neupisane datoteke od 24.12. koje nitko nije usporedio s mrežom.
+- **Rečenica o AI-ju na produkciji obećava previše** (`mcp.sub`: AI vidi kako ti ide; ChatGPT). Na grani mreže je ispravljena.
+
 ### ⏳ ČEKA LEONA — izvan repozitorija (preneseno iz checkpointa 2026-10-11)
 
 > Do 11.10. su ove stavke živjele samo u memoriji (`current-checkpoint`), koju nijedna brana ne doseže.
 > Svaka je provjerena na dan prijenosa; status koji ne znam piše „provjeriti", ne „gotovo".
 
-- **Required check `Gate (sve brane zelene)` na `main`-u** (Settings → Branches) — **provjeriti** je li uključen
+- **Required check `Gate (sve brane zelene)` na `main`-u** (Settings → Rules) — **NIJE uključen** (izmjereno 28.12. kroz API: pravilo traži
+  PR i jedno odobrenje, a zelen CI ne), pa GitHub dopušta spajanje i uz crvene testove. Uključivanje čeka Leona. Prije mjerenja
   (Leon 11.10.: ne zna; API zaštite grane traži admin pa ga ne mogu pročitati). Izbor je bio da se uključi, uz
   svjesnu cijenu: **`main` postaje PR-only** — required check odbija i izravan push, pa lokalni `git merge` + `git push`
   prestaje raditi. 29.09. je `main` pushan izravno, što s uključenom provjerom ne bi prošlo.
@@ -59,7 +75,7 @@
 - **Mape izvan repozitorija koje se smiju obrisati** (`Documents\`): `sokratstudy.f6-k5-mutacije`,
   `sokratstudy.f6-k6-mutacije`, `sokratstudy.hr1-mkt-tmp`, prazna `sokratstudy.h1` (zaključana jer je Leonov cmd
   bio unutra; grana `fix/h1-brisanje-racuna` živi na GitHubu).
-- **CI: `ubuntu-latest` prelazi na Ubuntu 26 između 19.10. i 19.11.2026.** (anotacija na svakom jobu runa `d6e3362`;
+- **✅ Riješeno (`ci.yml` pinan na `ubuntu-24.04`) — CI: `ubuntu-latest` prelazi na Ubuntu 26 između 19.10. i 19.11.2026.** (anotacija na svakom jobu runa `d6e3362`;
   [runner-images#14748](https://github.com/actions/runner-images/issues/14748)). Druge metrike fontova → Playwright mjere
   koje ovise o crtanju (širine, prelamanje, `phone.spec`) mogu pocrvenjeti **bez ijedne izmjene u kodu**. Ako se to dogodi,
   prvo usporediti sliku runnera u logu joba; privremeni izlaz = `runs-on: ubuntu-24.04`.
@@ -68,7 +84,7 @@
   uz pun gate (pravilo #9: verzija se pina točno).
   **✅ 2026-12-23** (grana `chore/ci-actions-node24`): `checkout` v4 → v7 (danas v7.0.1), `setup-node` v4 → v7 (v7.2.0),
   `upload-artifact` v4 → v7 (v7.0.2); sve tri deklariraju `node24` u `action.yml`. Stil pinanja ostao major tag.
-  Potvrda na pravom CI runu tek poslije pusha.
+  Na `main`-u od 23.12. (PR #77), CI zelen.
 
 ### 🔥 NAŠ AI + API KREDITI — popis i plan NAKON MCP-a (Leon, 2026-10-01)
 
@@ -2309,7 +2325,7 @@ puta najjeftinije baš tada. Uz to **budžet kao gate**, da brojka nikad više n
 
 ---
 
-## 🔥 CSP je odgođen „do UGC-a" — a UGC je na produkciji — 2026-08-14
+## ✅ CSP (riješeno: enforce zaglavlje u `vercel.json`, brana `check:csp`) — zapis 2026-08-14
 Zapis u ovom dokumentu (sekcija „Hardening v1") glasi: *„CSP + DOMPurify — tek uz UGC (Faza 6),
 ne prije (**sadržaj autorski/trustiran**)."* DOMPurify je isporučen, ali **CSP nije**, a uvjet pod
 kojim je odgoda dana **više ne vrijedi**: osobni graditelj („Moji materijali") je na produkciji,
@@ -2333,7 +2349,7 @@ posve drugog hosta i dalje prolazi.
 
 ---
 
-## 🔥 M5 — duljina kartice: vođenje u editoru + strop 500 — 2026-08-07
+## ✅ M5 — duljina kartice: vođenje u editoru + strop 500 (isporučeno, `js/card-limits.js`) — 2026-08-07
 **Nalaz (Leon, živi pregled):** *„trebat ćemo poradit na ograničenju koliko jedna kartica ima teksta."*
 Nije bio kriterij faze „Materijal od nule do učenja" pa je preživio njeno zatvaranje — **odluka je već pala,
 samo izvedba čeka.**
@@ -2500,7 +2516,7 @@ Pravo rješenje je vjerojatno treće: brojati pitanja **po programu** i prikaziv
 jeziku sučelja. To traži da `compute-stats.js` emitira mapu po programu umjesto jednog broja — nije
 veliko, ali nije ni jednoredno. **Veže se na frontend redizajn**, gdje se ionako presuđuje što hero piše.
 
-## ➖ Akcent kartice = CIJELA kartica u boji, ne samo rub — 2026-08-07
+## ✅ Akcent kartice = CIJELA kartica u boji, ne samo rub (isporučeno kao C2) — 2026-08-07
 **Nalaz (Leon, živi pregled M3b):** *„mislio sam da cijela kartica bude crvena a ne samo rubovi ali nema veze."*
 Odgodio je izričito („nema veze"), ali je **očekivanje jasno i vrijedi ga zapisati dok je svježe**:
 boja stavke bi trebala **obojati plohu**, ne samo je obrubiti.
@@ -2725,7 +2741,7 @@ gotov; služi kao materijal za prijedlog dekanu i kandidat za diplomski.
   (Consent Mode v2, učita se tek na pristanak); vidi `js/consent.js`. Time je i **priprema za Google Ads** korak dalje.
 - 💤 i18n (hrvatski/engleski prebacivanje).
 
-## 🔑 Auth — sirova poruka o lozinci (nalaz 2026-08-28, poslije uključivanja zaštite)
+## ✅ Auth — sirova poruka o lozinci (riješeno, `weak_password` u `js/auth.js`; nalaz 2026-08-28)
 
 **Gotovo kad:** korisnik koji upiše procurjelu lozinku dobije objašnjenje **na svom jeziku**, i
 zna što učiniti — a ne englesku rečenicu iz Supabaseova SDK-a.

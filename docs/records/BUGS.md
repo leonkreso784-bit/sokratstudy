@@ -17,6 +17,25 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-067 — Odgovor „ne postoji" za .js i .css preglednik je pamtio godinu dana
+- Status: ✅ **riješen, na produkciji 27.12.2026. (PR #106)** · Težina: **nizak** (samo tko otvori stranicu u sekundama objave)
+
+**Simptom:** 27.12. je tijekom objave PR-a #105 nova datoteka nakratko vratila 404 s `max-age=31536000, immutable`. Tko tada otvori stranicu, ostaje bez
+te datoteke do novog tokena ili čišćenja keša.
+**Uzrok:** `headers` u `vercel.json` vrijedi za putanju, bez obzira na to postoji li datoteka.
+**Popravak:** zaglavlja su u `routes`; godina dana je iza faze `hit`, koja se izvodi samo za postojeću datoteku. Brana: `tests/unit/vercel-zaglavlja.test.js`.
+**Lekcija:** prvi pokus (samo `hit`, uz stari `headers`) skinuo je CSP sa svih 404. Vidjelo se tek usporedbom svih zaglavlja s kontrolnom objavom.
+
+### BUG-066 — Spora baza držala je lekciju iako isto gradivo postoji u datotekama
+- Status: ✅ **riješen, na produkciji 27.12.2026. (PR #103)** · Težina: **srednji** (samo kad baza kasni ili ne odgovara)
+
+**Simptom:** uz odgovor baze odgođen 20 s lekcija se otvorila tek nakon 21 s; kad baza vraća 503, nakon 7 s.
+**Uzrok:** `_loadSubjectFromSupabase` (`js/content-loader.js`) nije imao rok. Rezerva na datoteke kretala je tek na grešku, a spora baza nije greška;
+uz to supabase-js pri 5xx i prekidu veze sam ponavlja upit.
+**Popravak:** 3 s do prvog uspješnog odgovora, zatim prekid upita i datoteke. Kad odgovor krene, preuzimanje smije trajati koliko treba (predmet zna
+imati preko 1 MB). Zakašnjeli odgovor ne upisuje ništa. Brana: `tests/spora-baza.spec.js`.
+**Lekcija:** rezerva koja čeka grešku ne pomaže protiv sporosti. Svaki mrežni dohvat koji ima rezervu mora imati i rok.
+
 ### BUG-065 — Formula je širila cijelu stranicu na telefonu
 - Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **srednji** (HR predmeti s formulama, način Učenje)
 

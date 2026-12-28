@@ -1,7 +1,7 @@
 # Sokrat Study
 
 **A free, interactive study platform for university students.** Flashcards, quizzes, fill-in-the-blank, worked
-exercises, short videos and your own study materials, all in one place, all free, and no sign-up needed to start.
+exercises, a map game and your own study materials, all in one place, all free, and no sign-up needed to start.
 
 [![Live](https://img.shields.io/badge/live-www.sokratstudy.com-4f46e5?style=flat-square)](https://www.sokratstudy.com)
 [![CI](https://img.shields.io/github/actions/workflow/status/leonkreso784-bit/sokratstudy/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/leonkreso784-bit/sokratstudy/actions/workflows/ci.yml)
@@ -36,12 +36,12 @@ platform where **any student can build and share study material for any course**
 | 🎴 **Flashcards** | active recall with progress tracking |
 | ❓ **Quiz** and ✏️ **Fill-in-the-blank** | instant feedback, checked so the answer can't be guessed from the wording |
 | 🧮 **Exercises** | 7 auto-graded exercise types for quantitative subjects (numeric, journal entries, ratios…) |
-| 🎬 **Short videos** | 30–60 s videos with narration, music and animated characters, generated **from data**, not filmed |
+| 🎬 **Short videos** *(hidden for now)* | 30–60 s videos with narration, music and animated characters, generated **from data**, not filmed |
 | 🗂️ **My materials** | build your own study sets, by hand or through your own AI assistant (MCP connector) |
 | 🗺️ **Blind maps** | visual geography practice |
 | ☁️ **Sync** | optional account, so progress follows you across devices. Works offline as a PWA |
 
-Interface in **English and Croatian**. Light and dark themes. Built phone-first.
+Interface in **English and Croatian** (Italian and German in beta). Light and dark themes. Built phone-first.
 
 ## How it's built
 
@@ -121,7 +121,7 @@ Think of a feed like X or TikTok, except everything in it helps you learn.
 - **Learn together**: streaks, challenges and friendly competition.
 
 What exists today: the study modes, 64 subjects, your own materials (also through your AI assistant), and
-168 short videos generated from data. The feed and the social layer are what's next.
+168 short videos generated from data (currently hidden on the site). Subject communities are what's next.
 
 ## Bring your own ideas
 

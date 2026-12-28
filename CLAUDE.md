@@ -16,7 +16,7 @@ Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-pla
 - Frontend: **statički, vanilla JS, BEZ build-koraka/frameworka** (biblioteke preko CDN-a/vendorane su OK). Hosting: **Vercel** (git push na `main` = produkcijski deploy; grane = preview).
 - Backend: **Supabase** (Postgres/Auth; projekt `naxjubnedhrbhsuasayu`) — čitanje/pisanje **direktno anon/user JWT + RLS, BEZ `/api`** (ADR-011).
   Privilegirano (`service_role`) → **SAMO Supabase Edge Functions** (ADR-016); `service_role` key SAMO u `.env` (gitignored). Publishable key u `js/auth.js` = javan po dizajnu.
-  **Edge Functions (`supabase/functions/`):** `delete-account` (GDPR brisanje; identitet ISKLJUČIVO iz JWT-a preko `getUser()` — `user_id` iz body-ja je eskalacija privilegija). Slike se brišu PRIJE korisnika iz **OBA** osobna bucketa (`PERSONAL_BUCKETS`; bucket izvan popisa = **javno siroče**, 13.09.); `lesson-images` se NIKAD ne dira; `post-images` se čisti POSLIJE korisnika. · `objava-slike` · `mcp` · `send-notification` · `mail-unsubscribe`.
+  **Edge Functions (`supabase/functions/`):** `delete-account` (GDPR brisanje; identitet ISKLJUČIVO iz JWT-a preko `getUser()` — `user_id` iz body-ja je eskalacija privilegija). Slike se brišu PRIJE korisnika iz **OBA** osobna bucketa (`PERSONAL_BUCKETS`; bucket izvan popisa = **javno siroče**, 13.09.); `lesson-images` se NIKAD ne dira; `post-images` se čisti POSLIJE korisnika. · `objava-slike` · `spremi-objavu` · `mcp` · `send-notification` · `mail-unsubscribe`.
 
 ## Arhitektura (najvažnije)
 - **`data/catalog.js` = JEDINSTVENI IZVOR ISTINE** za predmete: `faculties → programs → (year, semester) → subjects → lessons`;
@@ -26,7 +26,7 @@ Počelo na **FMTU Opatija** (smjer Hospitality Management), ali **cilj = UGC-pla
 - **Vježbe NIKAD u bazu/JSON** (BUG-012): `generate()` funkcije ne prežive serializaciju → uvijek iz `.js` preko `codeScripts`. Engine (7 tipova) se **NE mijenja za sadržaj** (sveto pravilo). [[exercises-code-vs-data]]
 - **`final` lekcija = `Object.assign(M1, M2, {examPractice})`** — spljoštena KOPIJA; u bazi zaseban red → svaki write mora propagirati na final (admin CRUD to radi; kompozicija umjesto kopije = planirano u UGC smjeru).
 - **Stanje:** `window.AppState` (svi mutable globali). **UI-primitivi:** `<sokrat-toast>`/`<sokrat-modal>`/`<sokrat-confirm>` (light-DOM WC) + `window.askConfirm`.
-- **Auth:** email+lozinka (`js/auth.js`, CDN supabase-js, tihi fallback) + **cloud-sync napretka** (`js/cloud-sync.js`, offline-first merge unija/max). Profil + GDPR na `#profile-page`.
+- **Auth:** email+lozinka i Google (`js/auth.js`; CDN supabase-js, rezerva u `vendor/`) + **cloud-sync napretka** (`js/cloud-sync.js`, offline-first merge unija/max). Profil + GDPR na `#profile-page`.
 - **Editor/Admin CRUD (FUNKC. GOTOV):** `window.SokratAdmin` (`js/admin.js` jezgra + `js/admin-editors.js` modal-editori) + **Studio** (`#editor-page`, `js/studio.js`+`js/block-editor.js`+`js/block-editor-media.js`) + **jedan renderer** `js/blocks-renderer.js` (sigurnosna granica). Draft-mod: `window.SokratDraft` (`js/draft-store.js`) → editori pišu OPOVE (id-adresirano) → **jedini write-put = `publish_document` RPC** (SECURITY DEFINER, is_admin, base_version, atomično, `content_versions` audit). `is_admin()` RPC + `.admin-only` reveal.
 - **⚠️ GOTCHA:** `SokratAuth`/`SokratCatalog` su top-level `const` (leksički globali) → referenciraj **GOLO** (`typeof X !== 'undefined'`), NE `window.X`; `SokratContent`/`SokratAdmin`/`AppState` JESU na window. [[live-login-verifies-crud]]
 - **Učitavanje po ruti:** `window.SokratLoad` (`js/loader.js`) — **imenovani paketi** (`study` · `materials` · `mreza` …) stižu na SVOJ događaj. ⚠️ **Novi mod = novi unos u paketu, ne novi `<script>` u `index.html`.** Token se čita iz `src` loadera (`bump` ne dira `js/**`); redoslijed u paketu je zajamčen (`async=false`) — KaTeX auto-render bez toga stiže prije `katex` i tiho pada. Brana: `tests/unit/loader-packages.test.js` (i **gole reference preko paketa**).
@@ -123,9 +123,9 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 - **`npm run test:responsive`** — Playwright, default suite (iPhone profili).
   ⚠️ Prijava zna pasti **iz utrke**, i to nije naš kod — dva lica su opisana u `tests/auth.setup.js`
   (drugo, `is_admin() = false` uz prazan `rpcError`, obori **cijeli** `authenticated` projekt).
-- **`npm run test:authed`** — admin-put, **154 tvrdnje, ~15 min**, **STAGING** kad su `STAGING_*` u
+- **`npm run test:authed`** — admin-put, **najmanje 154 tvrdnje**, **STAGING** kad su `STAGING_*` u
   `.env`. **Od S1 i u CI-ju i u pre-push hooku na `main`.**
-  ⚠️ `gate` job = jedina required-provjera → `main` je **PR-only**.
+  ⚠️ `main` traži PR i jedno odobrenje, ali **zelen CI GitHub NE traži** (izmjereno 28.12.) → `gate` pročitaj sam.
 - **`tests/phone.spec.js` + `phone.authed.spec.js`** (mjera: `tests/helpers/phone-gate.js`) —
   **telefon kao STRANICA**: 9 tvrdnji na 320/393/430 px i 852×393, + **sedam** načina učenja
   (`progress` · `exercises`/`blind-map` uvjetni — predmet iz kataloga po značajci). ⚠️ **568×320 svjesno NIJE u brani** (`BACKLOG.md`).
@@ -147,17 +147,13 @@ OBAVEZNO re-export**, inače CI drift-gate pada; vježbe se **ne** exportaju ·
 generator predmeta: `docs/workflow/CONTENT_GENERATOR.md`.
 
 
-**Lokalne komande (gitignored):** `/next` (raspoređivač) · `/brick` (jedna cigla end-to-end) ·
-`/deploy` (siguran deploy). Agenti: `content-review` / `exercise-review` · `agent-builder`
-(tvornica). [[sokrat-agent-engine]]
+**Agenti:** `istrazivac` · `graditelj` · `tester` · `recenzent` i `/cigla` žive na nespojenoj grani `chore/agenti-temelj`.
 
 > **„F4", „U8", „K6" u starim zapisima = ZATVORENE oznake faza** (temelj F1–F6 · graditelj F0–F5 · editor U/F7/K). Sve tri serije su ispunjene i žive samo kao povijest u `docs/archive/` i `docs/plan/ROADMAP.md`. **Nova faza dobiva ime, ne slovo.**
 
 ## Stanje — TRENUTNO
 
-> **Ovdje stoji samo ono što vrijedi SAD** (ADR-027). **Povijest cigli je IZAŠLA odavde**
-> (2026-08-25): mjere, pouke i obrnute provjere žive u specu i zapisima — ova je sekcija do
-> tada nosila **41 604 znaka o GOTOVIM ciglama**, drugu kopiju onoga što spec ima.
+> **Ovdje stoji samo ono što vrijedi SAD** (ADR-027); mjere, pouke i povijest cigli žive u specu i zapisima.
 >
 > | pitanje | tko zna odgovor |
 > |---|---|
@@ -188,6 +184,8 @@ Oba speca u `docs/archive/`; isporučeno zna CHANGELOG. **Next.js odbijen (ADR-0
 (Leon, 01.09.) → `BACKLOG.md` §SELF-HOST = arhiv, ne plan.
 
 > **🌐 SMJER (ADR-052):** **`docs/plan/MREZA.md`**. IGRA, VIDEO, ZAVRSNICA ⏸️. Zamrznuto: 035/036.
+> Mreža i novi izgled su u grani **`feat/mreza-m6-rezultat`**, baza samo na STAGINGU; na produkciju **ne prije 18.1.2027.**
+> Što još mora prije toga: `MREZA.md` §8.
 
 **Živa pravila IZGLEDA** (nadžive fazu; obrazloženja u spec-arhivi):
 
@@ -229,7 +227,7 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 
 - **Semantika je UVIJEK PUNA ISPUNA — obrub NIJE zamjena za nju** (ADR-032, Leon: *„ne smije biti
   obruba uopće"*). Prilagođava se **tinta, ne ispuna**: `--color-on-ok`/`--color-on-danger` po
-  temi, izmjereno: bijelo pada u `chalk`/`mint`, tamno prolazi (brojke u spec-arhivi). Isto vrijedi za KARTICE, gdje boja dolazi izvana → `inkForTint()` (već postoji, C5a/4).
+  temi, izmjereno (brojke u spec-arhivi). Isto vrijedi za KARTICE, gdje boja dolazi izvana → `inkForTint()` (već postoji, C5a/4).
 - **OAuth:** Google isporučen u R1; Facebook otpao 2026-09-06 (anketa, §6). „Sign in with ChatGPT" se NE obećava.
 - **„Povijest učenja" OSTAJE, ali plitko.** Smisao dobiva tek s objavom materijala i mnogo
   sadržaja. **Ne razvijati sad, ne brisati** — `.history-item*` su namjerno mrtva, ne siročad.
@@ -251,9 +249,9 @@ Odbačeno (ruši ADR-018): evaluator izraza i sandbox za korisnički JS. Izvan M
 - **⏳ Grane izvan `main`-a:** zna ih `git branch --no-merged main`, ne ova datoteka. ⚠️ Grana zna
   izgledati kao platformski zahvat a nositi samo `?v=` tokene → *uzmi `main`, pa `npm run bump`*.
 - **⚰️ Gradivo otkazanog content-suradnika ostaje živo** (vidi zaglavlje); S4+S5 izgradili smo mi
-  27.–29.09. (`docs/subjects/README.md`); `content-review` agent vrijedi za svaki content-zahvat. [[content-model-standard]]
-- **HR-ekspanzija:** HR 1. god × 3 smjera FMTU dijele vezne predmete (ADR-022). Kad HR program
-  bude potpun → **HR u Supabase** (`migrate-content.js`). [[hrv-program]]
+  27.–29.09. (`docs/subjects/README.md`). [[content-model-standard]]
+- **HR-ekspanzija:** HR 1. god × 3 smjera FMTU dijele vezne predmete (ADR-022). U bazi su svi predmeti
+  kataloga (28.12.). [[hrv-program]]
 - **PAUZIRANO za nas:** 3. godina · novi EN sadržaj (ADR-018: student uploada PODATKE, nikad KOD).
 - **Min. lozinka 8 (server-side) + leaked-password** vrijede dok je Pro (odluka 2026-09-01:
   ostaje); klijentski dvojnik (D4, `js/auth.js`) svejedno stoji.
