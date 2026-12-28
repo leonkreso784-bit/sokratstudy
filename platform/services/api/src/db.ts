@@ -1,11 +1,59 @@
 import { neon } from '@neondatabase/serverless';
+import { Client } from 'pg';
 
 /** The only database surface the routes use: one parameterised statement per call. Tests back it with PGlite. */
 export interface Db {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<T[]>;
 }
 
-export function neonDb(url: string): Db {
-  const sql = neon(url);
-  return { query: async <T>(q: string, p: unknown[] = []) => (await sql.query(q, p)) as T[] };
+/** A Db that holds a connection: close it when the request, cron run or script is done. */
+export interface ClosableDb extends Db {
+  close(): Promise<void>;
 }
+
+/** Neon over HTTP: every query is its own fetch, so there is nothing to close. */
+export function neonDb(url: string): ClosableDb {
+  const sql = neon(url);
+  return { query: async <T>(q: string, p: unknown[] = []) => (await sql.query(q, p)) as T[], close: async () => {} };
+}
+
+/**
+ * Postgres over TCP: Supabase through Hyperdrive in the Worker, or directly from a script. One lazy connection per
+ * instance. A Worker must not share a connection between requests, so create one instance per request.
+ * Queries run one after another: `pg` deprecates overlapping queries on one client, and routes use Promise.all.
+ */
+export function pgDb(connectionString: string): ClosableDb {
+  let client: Client | undefined;
+  let tail: Promise<unknown> = Promise.resolve();
+  const connect = async (): Promise<Client> => {
+    const c = new Client({ connectionString, connectionTimeoutMillis: 10_000 });
+    // Without a listener a dropped connection is an uncaught error. The next query opens a new one.
+    c.on('error', () => { if (client === c) client = undefined; });
+    try {
+      await c.connect();
+    } catch (e) {
+      void c.end().catch(() => {});
+      throw e;
+    }
+    return c;
+  };
+  return {
+    query<T>(q: string, p: unknown[] = []): Promise<T[]> {
+      const r = tail.then(async () => (await (client ??= await connect()).query(q, p)).rows as T[]);
+      tail = r.catch(() => {});
+      return r;
+    },
+    async close() {
+      await tail;
+      const c = client;
+      client = undefined;
+      await c?.end().catch(() => {});
+    },
+  };
+}
+
+/** For scripts: Neon by its host name, anything else over TCP. */
+export const dbFromUrl = (url: string): ClosableDb => (new URL(url).hostname.endsWith('.neon.tech') ? neonDb(url) : pgDb(url));
+
+/** Postgres 23503: here only the link to a Sokrat Study user (Supabase) that no longer exists. */
+export const isForeignKeyError = (e: unknown): boolean => (e as { code?: unknown } | null)?.code === '23503';
