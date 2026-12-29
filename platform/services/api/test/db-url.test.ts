@@ -14,7 +14,7 @@ describe('dbFromUrl', () => {
       expect(() => dbFromUrl(u)).not.toThrow();
     }
   });
-  it.each(['postgres://u:tajna@host:port/x', 'tajna', 'postgres://ep-tajna.eu.neon.tech'])('a bad address never shows up in the error: %s', (u) => {
+  it.each(['postgres://u:tajna@host:port/x', 'tajna', 'postgres://u:tajna@ep-x.eu.neon.tech:port/x'])('a bad address never shows up in the error: %s', (u) => {
     let e: unknown;
     try { dbFromUrl(u); } catch (x) { e = x; }
     expect(e).toBeInstanceOf(Error);

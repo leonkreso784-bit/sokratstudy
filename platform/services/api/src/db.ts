@@ -58,7 +58,7 @@ export function pgDb(connectionString: string): ClosableDb {
  * The Worker does not come through here: Hyperdrive makes its own TLS connection to the database.
  */
 export function dbFromUrl(url: string): ClosableDb {
-  // Both parsers put the whole address, password included, into their error. Never let that one out.
+  // Node puts the whole address, password included, into its error. Never let that one out.
   let u: URL;
   try {
     u = new URL(url);
