@@ -262,7 +262,7 @@ GDPR-brisanje čisti sve osobne buckete · i18n na oba jezika · telefon i a11y 
 5. **Siročad u Storageu**: upload prođe, RPC padne (mreža) → datoteka bez reda. Klijent čisti „najbolji pokušaj";
    treba i **mjerač** (`npm run check:orphans`, read-only: objekti bez putanje u `profile_identity`) pa tek onda
    metla (Edge Function na rasporedu; SQL-brisanje ostavlja S3-siroče, v. `f2-profile-images.sql`).
-6. **Backup Storagea**: `npm run backup` snima SAMO bazu (`scripts/backup-db.js`) — slike korisnika nemaju kopiju.
+6. ✅ **Backup Storagea** (29.12.): `npm run backup` snima i slike; ostaje dnevno pokretanje (`MREZA.md` §8/2).
 7. **Rate-limit uploada i prijave** (Supabase Auth rate-limit već u §4 RASPORED-a; Storage nema — kvota iz A3 je prvi zid).
 8. **Minijature**: Supabase image transformations (Pro) — `getPublicUrl(path, {transform:{width:96}})` za traku i
    popise; bez toga svaka lista vuče 512 px avatar.

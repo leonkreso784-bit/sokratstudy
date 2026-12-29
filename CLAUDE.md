@@ -115,7 +115,7 @@ emitira i `css/tokens.static.css` za stranice bez bundlea; `-- --check` = drift-
 | `npm run diff:db [id]` | usporedi bazu s datotekama **prije re-synca** — `migrate-content.js` piše PREKO baze, a `content_versions` je audit, ne undo | mrežno |
 | `npm run check:functions` | Edge Functions na PRODUKCIJI: sve deployano, JWT (401) osim imenovanih javnih, stranci 404 | mrežno, bez ključa |
 | `npm run mcp:brava` | brava nad AI-tokenom (F6 ①/2): pravi OAuth token bez preglednika; zabranjeno pada, MCP alat radi. **TVRDO odbija prod** | mrežno + staging tajne |
-| `npm run backup` / `backup:verify` | DB snapshot → gzip-JSON + sha256 manifest u `backups/` (gitignored, KORISNIČKI podaci) | mrežno; restore je guarded (`--restore` dry-run · `--confirm` · `--force-prod`) |
+| `npm run backup` / `backup:verify` / `backup:proba` | sve tablice, računi i slike, šifrirano u `~/.sokrat-kopije`, rok 8 tjedana; `proba` ih obnovi u privremenu lokalnu bazu. ⚠️ Bez `BACKUP_KEY` kopija se ne da otvoriti | mrežno; `--vrati` piše samo uz `--confirm` (prod i `--force-prod`) |
 | `npm run load-probe [N] [R]` | simulira razred: N paralelnih anon readova × rundi | mrežno |
 
 ### Testovi

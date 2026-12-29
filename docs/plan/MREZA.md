@@ -129,7 +129,7 @@ Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 | # | što nedostaje | najmanji popravak |
 |---|---|---|
 | 1 | ✅ **Za prijavu sadržaja nitko ne sazna** | mail administratoru, najviše jedan na sat (M7c, na STAGINGU) |
-| 2 | **Kopija ne pokriva mrežu:** `scripts/backup-db.js` snima 4 tablice, bez polica, objava i slika, i to ručno; dnevna kopija Supabase Pro ne nosi slike | tablice i bucketi, dnevno; jednom probati obnovu |
+| 2 | 🟡 **Kopija pokriva sve i obnova je isprobana** (29.12.), ali se pokreće ručno | dnevno pokretanje (Leonova odluka) |
 | 3 | **Nema prekidača:** gašenje mreže traži vraćanje koda | postavka u bazi koju čitaju upisni RPC-ovi i klijent |
 | 4 | **Prazne zajednice prvog dana:** alat za početni sadržaj radi samo na STAGINGU; granica objava vrijedi i za administratora | 10–20 pravih materijala za pilot-godinu, objavljenih prije poziva |
 | 5 | **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (prije pilota) |
