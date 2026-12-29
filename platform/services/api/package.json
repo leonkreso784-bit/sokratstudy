@@ -9,6 +9,7 @@
     "catalogue": "tsx scripts/build-catalogue.ts",
     "invites": "tsx scripts/invites.ts",
     "supabase-sql": "tsx scripts/supabase-sql.ts",
+    "copy-data": "tsx scripts/copy-data.ts",
     "dev": "wrangler dev",
     "deploy": "pnpm catalogue && wrangler deploy"
   },

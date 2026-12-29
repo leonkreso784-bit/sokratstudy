@@ -40,5 +40,6 @@ REVOKE ALL ON ALL TABLES IN SCHEMA sokrat_api FROM PUBLIC, anon, authenticated, 
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA sokrat_api FROM PUBLIC, anon, authenticated, service_role;
 GRANT USAGE ON SCHEMA sokrat_api TO sokrat_api;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA sokrat_api TO sokrat_api;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA sokrat_api TO sokrat_api;
+-- UPDATE lets the copy script continue the counters where Neon stopped.
+GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA sokrat_api TO sokrat_api;
 COMMIT;`);
