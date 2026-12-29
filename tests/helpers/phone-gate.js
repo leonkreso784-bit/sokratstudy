@@ -406,6 +406,9 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
     } else {
         await page.evaluate((p) => navigateTo(p), ime);
         await page.waitForFunction((p) => AppState.nav.page === p, ime);
+        // Polica dok čeka bazu pokazuje znak učitavanja, a on MIRUJE, pa ga `smiriPrikaz` uzme za gotov prikaz: skrolalo se
+        // prazno, a pločice su stigle poslije i ⑥ ih je našao „ispod ruba" (CI 52406705860). Vrijedi i za prikaz greške.
+        if (ime === 'materials') await page.waitForFunction(() => !document.querySelector('#materials-page .mm-spin'), null, { timeout: 30000 });
     }
     // ⚠️ Smirivanje vrijedi za SVAKI ekran, ne samo za one gdje je treperenje prvo viđeno.
     // Prva verzija je čekala smirivanje samo u načinima učenja — i `admin` je zatim jednom

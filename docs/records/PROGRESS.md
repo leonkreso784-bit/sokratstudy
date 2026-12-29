@@ -10,6 +10,8 @@ testirano, što slijedi.
 - `supabase/m7c-prijava-mail.sql` (raspored svakih 5 min, najviše jedan mail na sat) i Edge `prijava-mail`; oboje samo na STAGINGU.
 - U mail idu samo brojevi i razlozi. Odgovor funkcije je uvijek isti, da se ne može provjeravati postoji li prijava.
 - PR #112 i #110 spojeni u granu mreže. Pilot je 1. godina FMTU-a na hrvatskom (Leon).
+- Dva pada u CI-ju bila su kvar mjere, ne stranice: mjerač telefona skrolao je policu dok je još čekala popis (ponovljeno držanjem odgovora baze:
+  stari mjerač 4 nalaza, novi 0), a visina 43,99998 px uspoređivala se s točno 44.
 
 ## 2026-12-28 — Usklađivanje zapisa sa stvarnim stanjem i pregled spremnosti mreže
 

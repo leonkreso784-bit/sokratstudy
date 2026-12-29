@@ -24,7 +24,7 @@ test('s hrvatskog predmeta na engleski i natrag', async ({ page }) => {
   const en = hrv.druge[0];
   const greske = await otvori(page, hrv.s.id);
   await expect(veze(page)).toHaveText([`Na engleskom: ${en.name}`]);
-  expect((await veze(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await veze(page).boundingBox()).height).toBeGreaterThan(43.9);   // 44 px; `boundingBox` zna vratiti 43.99998
   const adresa = await veze(page).getAttribute('href');
   await veze(page).click();
   await expect(page.locator('#currentSubjectTitle')).toHaveText(en.name);
