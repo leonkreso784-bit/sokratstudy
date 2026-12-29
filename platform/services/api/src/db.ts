@@ -58,8 +58,14 @@ export function pgDb(connectionString: string): ClosableDb {
  * The Worker does not come through here: Hyperdrive makes its own TLS connection to the database.
  */
 export function dbFromUrl(url: string): ClosableDb {
-  const u = new URL(url);
-  if (u.hostname.endsWith('.neon.tech')) return neonDb(url);
+  // Both parsers put the whole address, password included, into their error. Never let that one out.
+  let u: URL;
+  try {
+    u = new URL(url);
+    if (u.hostname.endsWith('.neon.tech')) return neonDb(url);
+  } catch {
+    throw new Error('The database address is not a valid URL');
+  }
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) && !u.searchParams.has('host');
   const modes = u.searchParams.getAll('sslmode');
   if (!local && (modes.length !== 1 || modes[0] !== 'verify-full' || u.searchParams.has('ssl'))) {

@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import { Client } from 'pg';
 import { describe, expect, it } from 'vitest';
 import { dbFromUrl } from '../src/db';
@@ -12,6 +13,12 @@ describe('dbFromUrl', () => {
     for (const u of [`${remote}?sslmode=verify-full`, 'postgres://u:p@127.0.0.1:5432/x', 'postgres://u:p@[::1]/x', 'postgres://u:p@ep-x.eu.neon.tech/x']) {
       expect(() => dbFromUrl(u)).not.toThrow();
     }
+  });
+  it.each(['postgres://u:tajna@host:port/x', 'tajna', 'postgres://ep-tajna.eu.neon.tech'])('a bad address never shows up in the error: %s', (u) => {
+    let e: unknown;
+    try { dbFromUrl(u); } catch (x) { e = x; }
+    expect(e).toBeInstanceOf(Error);
+    expect(inspect(e, { depth: 5 })).not.toContain('tajna');
   });
   it('verify-full really checks the certificate in pg', () => {
     const { ssl } = new Client({ connectionString: `${remote}?sslmode=verify-full` }) as unknown as { ssl: false | { rejectUnauthorized?: boolean } };
