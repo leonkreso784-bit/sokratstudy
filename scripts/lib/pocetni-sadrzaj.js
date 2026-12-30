@@ -87,4 +87,12 @@ function provjeri(m, predmeti) {
   return g;
 }
 
-module.exports = { MAPA, ucitaj, provjeri, predmetiPilota };
+/** Redoslijed objave: prvo po jedan materijal za svaki predmet, pa ostali; `dnevno` je granica iz `m2-objave.sql`. */
+function poDanima(popis, dnevno = 5) {
+  const vidjen = new Set(); const prvi = []; const ostali = [];
+  for (const x of popis) { (vidjen.has(x.m.predmet) ? ostali : prvi).push(x); vidjen.add(x.m.predmet); }
+  const red = prvi.concat(ostali);
+  return Array.from({ length: Math.ceil(red.length / dnevno) }, (_, i) => red.slice(i * dnevno, (i + 1) * dnevno));
+}
+
+module.exports = { MAPA, ucitaj, provjeri, predmetiPilota, poDanima };

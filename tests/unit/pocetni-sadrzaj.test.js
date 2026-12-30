@@ -2,7 +2,7 @@
 // a stavljanje na policu ne duplira i ne dira ono što je autor već doradio.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { ucitaj, provjeri, predmetiPilota } = require('../../scripts/lib/pocetni-sadrzaj');
+const { ucitaj, provjeri, predmetiPilota, poDanima } = require('../../scripts/lib/pocetni-sadrzaj');
 const { naPolicu, POLICA } = require('../../scripts/pocetni-sadrzaj');
 const { SokratCatalog } = require('../../data/catalog.js');
 
@@ -88,4 +88,14 @@ test('polica: drugo pokretanje ne duplira, dorađeno se ne dira, nedovršeno se 
   assert.equal(cvorovi.length, 3);
   assert.deepEqual(sadrzaj.c2.payload, { moje: 'dorada' });
   assert.deepEqual(pozivi, ['c2', 'c3', 'c3']);
+});
+
+test('raspored objave: najviše 5 dnevno, svaki predmet dobije prvi materijal prije nego ijedan dobije drugi', () => {
+  const popis = ucitaj(); const dani = poDanima(popis); const red = dani.flat();
+  assert.equal(red.length, popis.length);
+  assert.equal(new Set(red.map((x) => x.datoteka)).size, popis.length);
+  assert.ok(dani.every((d) => d.length <= 5));
+  const predmeta = new Set(popis.map((x) => x.m.predmet)).size;
+  assert.ok(predmeta > 5 && predmeta < popis.length);                 // inače tvrdnja ispod ništa ne mjeri
+  assert.equal(new Set(red.slice(0, predmeta).map((x) => x.m.predmet)).size, predmeta);
 });

@@ -131,7 +131,7 @@ Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 | 1 | ✅ **Za prijavu sadržaja nitko ne sazna** | mail administratoru, najviše jedan na sat (M7c, na STAGINGU) |
 | 2 | ✅ **Kopija pokriva sve i obnova je isprobana** (29.12.) | od 30.12. sama jednom dnevno, samo na Leonovu računalu (`npm run backup:raspored`) |
 | 3 | ✅ **Nema prekidača** | radi · samo čitanje · zatvoreno, u administraciji (M8) |
-| 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor ih stavi na svoju policu (`npm run pocetni -- --na-policu`), pregleda i objavi prije poziva, najviše 5 dnevno; tko je autor = Leonova odluka |
+| 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor je **Leon** (30.12.): stavi ih na policu (`npm run pocetni -- --na-policu`), pregleda i objavi u 3 dana prije poziva (`-- --raspored`) |
 | 5 | ✅ **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (M9, na STAGINGU) |
 | 6 | ✅ **Povratak poslije prijave** pamtio se samo kod praćenja | adresa se pamti pri odlasku na Google ili u mail (`js/auth.js`), pa vrijedi za svaki ulaz u prijavu |
 

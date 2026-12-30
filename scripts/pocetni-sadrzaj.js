@@ -4,6 +4,7 @@
 //
 //   npm run pocetni                                     provjeri sve (bez mreže)
 //   npm run pocetni -- --samo=<dio imena>               provjeri samo te datoteke
+//   npm run pocetni -- --raspored                       što objaviti kojeg dana, s opisom za kopiranje
 //   npm run pocetni -- --na-policu [--samo=…]           stavi ih na policu osobe koja se prijavi (STAGING)
 //   npm run pocetni -- --na-policu --produkcija         isto na produkciji (uz Leonov OK)
 //
@@ -17,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
-const { ucitaj, provjeri, predmetiPilota } = require('./lib/pocetni-sadrzaj');
+const { ucitaj, provjeri, predmetiPilota, poDanima } = require('./lib/pocetni-sadrzaj');
 try { require('dotenv').config({ path: path.join(__dirname, '..', '.env') }); } catch (e) { /* dotenv optional */ }
 
 const REF = { produkcija: 'naxjubnedhrbhsuasayu', staging: 'czljmvigkgiajzjxtndq' };
@@ -72,6 +73,13 @@ async function glavno() {
   const pokriveno = new Set(popis.map((x) => x.m.predmet));
   console.log(`Materijala: ${popis.length} · neispravnih: ${losih} · predmeta pokriveno: ${pokriveno.size} od ${predmeti.size}`);
   if (!popis.length || losih) return 1;
+  if (process.argv.includes('--raspored')) {
+    const ime = (id) => (SokratCatalog.getSubject(id) || {}).name || id;
+    poDanima(popis).forEach((dan, i) => {
+      console.log(`\n── ${i + 1}. dan ──`);
+      dan.forEach(({ m }) => console.log(`\n${m.naziv}\n  zajednica: ${ime(m.predmet)}\n  opis: ${m.opis}`));
+    });
+  }
   if (!process.argv.includes('--na-policu')) return 0;
 
   const base = String((PROD ? process.env.SUPABASE_URL : process.env.STAGING_SUPABASE_URL) || '').replace(/\/+$/, '');
