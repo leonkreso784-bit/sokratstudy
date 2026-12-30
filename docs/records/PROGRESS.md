@@ -5,6 +5,20 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Ispravci u gradivu 1. godine prije pilota
+
+- Kviz iz menadžmenta imao je dva jednaka odgovora („Refleksivan"); naslovi Učenja u `traffic-hr` bili su na engleskom; ispravljene su i
+  tvrdnje o infrastrukturi i nesrećama, HNB-u poslije eura, fiksnom trošku, malwareu i WAN-u. Popis i ono što nije dirano: BACKLOG.
+- ⚠️ Ispravci su samo u datotekama. Baza na produkciji ih još nema.
+
+## 2026-12-30 — Pilot mreže pripremljen (M8)
+
+- [PILOT.md](../workflow/PILOT.md): datumi prema kalendaru fakulteta (1. ispitni rok 25.1.), poruke za poziv, dnevna rutina, kada zatvoriti
+  mrežu i pravilo odluke. Datume i poruke je Leon potvrdio isti dan; pravilo odluke (§6) još čeka.
+- Početni materijali idu u dva vala: 9 zimskih prije poziva, 6 ljetnih prije 15.2. Dotadašnji raspored ih je miješao.
+- `npm run mreza:mjera -- --pilot=2027-01-25`: tjedan po tjedan, s novim računima; ispod 10 ljudi povrat se ne presuđuje.
+- ⚠️ Udio učenja iz GA4 traži prilagođenu dimenziju `predmet`, koju GA4 ne popunjava unatrag. Je li već postavljena, odavde se ne vidi.
+
 ## 2026-12-30 — Brzina popisa mreže i osvježene Edge funkcije
 
 - `npm run mreza:brzina`: 17 popisa nad 2000 računa, 3000 objava, 8000 rasprava i 60 000 komentara, trećina u jednom predmetu. Najsporiji je

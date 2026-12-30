@@ -1,7 +1,7 @@
 // Brojanje za `npm run mreza:mjera` (plan/MREZA.md §6): povrat, čekanje odgovora, prijave, izuzeti računi.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { broji, medijan, postotak } = require('../../scripts/lib/mreza-mjera');
+const { broji, medijan, postotak, ponoc, pilot, presudaPovrata } = require('../../scripts/lib/mreza-mjera');
 
 const SAD = Date.parse('2027-01-15T12:00:00Z');
 const prije = (dana, sati = 0) => new Date(SAD - dana * 86400000 - sati * 3600000).toISOString();
@@ -41,4 +41,24 @@ test('bez podataka: „nema iz čega" (null), nikad 0 % ni NaN', () => {
   assert.deepEqual([r.povrat, r.udioOdgovorenih, r.medijanSati, r.prijavaNa100, r.materijalaPoSudioniku], [null, null, null, null, null]);
   assert.equal(postotak(1, 3), 33.3);
   assert.equal(medijan([4, 1, 2, 3]), 2.5);
+});
+
+test('pilot: tjedni počinju u ponoć po Zagrebu, budući se ne ispisuju, a tekući je označen', () => {
+  assert.equal(new Date(ponoc('2027-01-25')).toISOString(), '2027-01-24T23:00:00.000Z');
+  assert.equal(new Date(ponoc('2027-07-05')).toISOString(), '2027-07-04T22:00:00.000Z');
+  assert.throws(() => ponoc('25.1.2027'));
+  const od = ponoc('2027-01-25'), dan = (n) => new Date(od + n * 86400000).toISOString();
+  const t = Object.assign(prazno(), { nadimci: new Set(['a', 'admin']),
+    racuni: [['a', 0], ['b', 6.99], ['c', 7], ['admin', 1], ['prije', -0.01]].map(([id, n]) => ({ id, created_at: dan(n) })) });
+  t.glasovi = [['a', 1], ['b', 2], ['a', 8]].map(([user_id, n]) => ({ user_id, aktivan: true, created_at: dan(n) }));
+  const r = pilot(t, od, 3, od + 9 * 86400000);
+  assert.deepEqual(r.map((x) => [x.tjedan, x.traje, x.novihRacuna, x.sNadimkom, x.sudionika, x.povrat]),
+    [[1, false, 2, 1, 2, null], [2, true, 1, 0, 1, 50]]);
+  assert.deepEqual(pilot(t, od, 3, od - 1), []);
+});
+
+test('povrat se ne presuđuje ispod 10 ljudi', () => {
+  assert.equal(presudaPovrata({ ranije: 9, povrat: 100 }), 'premalo ljudi');
+  assert.equal(presudaPovrata({ ranije: 10, povrat: 30 }), 'cilj ispunjen');
+  assert.equal(presudaPovrata({ ranije: 10, povrat: 29.9 }), 'ispod cilja');
 });

@@ -1131,7 +1131,7 @@ const macroeconomicsHrM2 = {
       "title": "Monetarna politika, središnja banka i stvaranje novca",
       "content":
         '<h3>Ciljevi i vrste monetarne politike</h3>' +
-        '<p>Monetarnu politiku provodi <strong>središnja banka</strong> (u RH — HNB). Cilj (vježba 8): rast BDP-a, stabilnost cijena, borba protiv inflacije. U Hrvatskoj prije 2020. cilj s najvišim prioritetom bio je <strong>stabilnost cijena</strong> (borba protiv inflacije) — uz žrtvovanje ostalih ciljeva (zaposlenost, rast, izvoz, smanjenje vanjskog duga).</p>' +
+        '<p>Monetarnu politiku provodi <strong>središnja banka</strong> (u RH HNB; od uvođenja eura 2023. dio je Eurosustava, a odluke o monetarnoj politici donosi Upravno vijeće ESB-a). Cilj (vježba 8): rast BDP-a, stabilnost cijena, borba protiv inflacije. U Hrvatskoj prije 2020. cilj s najvišim prioritetom bio je <strong>stabilnost cijena</strong> (borba protiv inflacije) — uz žrtvovanje ostalih ciljeva (zaposlenost, rast, izvoz, smanjenje vanjskog duga).</p>' +
         '<p><strong>Instrumenti vođenja monetarne politike</strong> (varijable): <strong>ponuda novca</strong> (količina kovanica i novčanica u bankama i opticaju), <strong>cijena novca</strong> (kamatna stopa), <strong>dostupnost novca</strong> (obveza držanja rezervi likvidnosti).</p>' +
         '<table>' +
         '<tr><th></th><th>Ekspanzivna</th><th>Restriktivna</th></tr>' +

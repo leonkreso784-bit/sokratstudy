@@ -87,12 +87,25 @@ function provjeri(m, predmeti) {
   return g;
 }
 
-/** Redoslijed objave: prvo po jedan materijal za svaki predmet, pa ostali; `dnevno` je granica iz `m2-objave.sql`. */
-function poDanima(popis, dnevno = 5) {
-  const vidjen = new Set(); const prvi = []; const ostali = [];
-  for (const x of popis) { (vidjen.has(x.m.predmet) ? ostali : prvi).push(x); vidjen.add(x.m.predmet); }
-  const red = prvi.concat(ostali);
-  return Array.from({ length: Math.ceil(red.length / dnevno) }, (_, i) => red.slice(i * dnevno, (i + 1) * dnevno));
+/** Predmeti zimskog semestra 1. godine hrvatskih programa FMTU-a: u siječnju studentima trebaju samo oni. */
+function zimskiPredmeti(katalog) {
+  return new Set(katalog.programsOf('fmtu').filter((p) => p.lang === 'hr')
+    .flatMap((p) => katalog.subjectsOf(p.id, 1)).filter((s) => s.semester === 1).map((s) => s.id));
 }
 
-module.exports = { MAPA, ucitaj, provjeri, predmetiPilota, poDanima };
+/**
+ * Redoslijed objave u dva vala (zimski, pa ljetni semestar). U valu prvo po jedan materijal za svaki predmet, pa ostali;
+ * `dnevno` je granica iz `m2-objave.sql`.
+ * @returns {{zimski: any[][], ljetni: any[][]}} dani svakog vala
+ */
+function poDanima(popis, zimski, dnevno = 5) {
+  const dani = (dio) => {
+    const vidjen = new Set(); const prvi = []; const ostali = [];
+    for (const x of dio) { (vidjen.has(x.m.predmet) ? ostali : prvi).push(x); vidjen.add(x.m.predmet); }
+    const red = prvi.concat(ostali);
+    return Array.from({ length: Math.ceil(red.length / dnevno) }, (_, i) => red.slice(i * dnevno, (i + 1) * dnevno));
+  };
+  return { zimski: dani(popis.filter((x) => zimski.has(x.m.predmet))), ljetni: dani(popis.filter((x) => !zimski.has(x.m.predmet))) };
+}
+
+module.exports = { MAPA, ucitaj, provjeri, predmetiPilota, zimskiPredmeti, poDanima };

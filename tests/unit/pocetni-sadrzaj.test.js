@@ -2,7 +2,7 @@
 // a stavljanje na policu ne duplira i ne dira ono što je autor već doradio.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { ucitaj, provjeri, predmetiPilota, poDanima } = require('../../scripts/lib/pocetni-sadrzaj');
+const { ucitaj, provjeri, predmetiPilota, zimskiPredmeti, poDanima } = require('../../scripts/lib/pocetni-sadrzaj');
 const { naPolicu, POLICA } = require('../../scripts/pocetni-sadrzaj');
 const { SokratCatalog } = require('../../data/catalog.js');
 
@@ -90,12 +90,14 @@ test('polica: drugo pokretanje ne duplira, dorađeno se ne dira, nedovršeno se 
   assert.deepEqual(pozivi, ['c2', 'c3', 'c3']);
 });
 
-test('raspored objave: najviše 5 dnevno, svaki predmet dobije prvi materijal prije nego ijedan dobije drugi', () => {
-  const popis = ucitaj(); const dani = poDanima(popis); const red = dani.flat();
-  assert.equal(red.length, popis.length);
-  assert.equal(new Set(red.map((x) => x.datoteka)).size, popis.length);
-  assert.ok(dani.every((d) => d.length <= 5));
-  const predmeta = new Set(popis.map((x) => x.m.predmet)).size;
-  assert.ok(predmeta > 5 && predmeta < popis.length);                 // inače tvrdnja ispod ništa ne mjeri
-  assert.equal(new Set(red.slice(0, predmeta).map((x) => x.m.predmet)).size, predmeta);
+test('raspored objave: prvo zimski semestar, najviše 5 dnevno, svaki predmet prije nego ijedan dobije drugi materijal', () => {
+  const popis = ucitaj(); const zima = zimskiPredmeti(SokratCatalog); const val = poDanima(popis, zima);
+  assert.deepEqual([val.zimski, val.ljetni].flat(2).map((x) => x.datoteka).sort(), popis.map((x) => x.datoteka));
+  assert.ok(zima.has('math-hr') && !zima.has('management-hr'));
+  for (const [ime, dani] of Object.entries(val)) {
+    const red = dani.flat(); const predmeta = new Set(red.map((x) => x.m.predmet)).size;
+    assert.ok(dani.every((d) => d.length <= 5) && predmeta > 1 && predmeta < red.length, ime);
+    assert.ok(red.every((x) => zima.has(x.m.predmet) === (ime === 'zimski')), ime);
+    assert.equal(new Set(red.slice(0, predmeta).map((x) => x.m.predmet)).size, predmeta, ime);
+  }
 });
