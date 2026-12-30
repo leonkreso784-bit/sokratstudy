@@ -82,7 +82,7 @@
 | dobiju li odgovor | `mreza:mjera --pilot`: pitanja, odgovoreno, čekanje | gleda se |
 | koliko moderacije | isto: prijave | gleda se |
 
-- **GA4 prije 18.1. (Leon):** Admin → Custom definitions → Create custom dimension, opseg *Event*, parametar `predmet`. Bez toga se drugi redak
+- **GA4 dimenzija `predmet`:** ✅ dodana (Leon javio 31.12.; opseg *Event*, parametar `predmet`). Bez nje se drugi redak
   ne može izračunati, a GA4 dimenziju ne popunjava unatrag. GA4 vidi samo one koji su dali pristanak.
 - **Račun autora:** administratorove objave se ne broje, pa početni materijali ne napuhuju brojke. S drugog računa bi ih trebalo izuzeti.
 - Ispod **10** sudionika u tjednu postotak se ne tumači; tada odlučuju razgovori.
