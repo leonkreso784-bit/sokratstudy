@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-31 — Početni materijali su na autorovoj polici (produkcija)
+
+- Svih 15 je u mapi „Početni materijali", privatno; sadržaj je jednak datotekama u `data/pocetni/` (usporedba 15/15). Ništa nije objavljeno.
+- Upisani su kroz autorovu prijavu u pregledniku, istim RPC-ovima kao `npm run pocetni -- --na-policu`. Autor ih još treba pregledati.
+- Obrazac za nadimak provjeren je na živoj stranici; autorov račun ima nadimak.
+
 ## 2026-12-30 — Ispravci u gradivu 1. godine prije pilota
 
 - Kviz iz menadžmenta imao je dva jednaka odgovora („Refleksivan"); naslovi Učenja u `traffic-hr` bili su na engleskom; ispravljene su i
