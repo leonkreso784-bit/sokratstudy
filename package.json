@@ -28,6 +28,7 @@
     "mreza:zajednice": "node scripts/mreza-zajednice.js",
     "pocetni": "node scripts/pocetni-sadrzaj.js",
     "mreza:proba": "bash scripts/sql-proba/proba.sh",
+    "mreza:brzina": "node scripts/mreza-brzina.js",
     "mreza:proba:podaci": "node scripts/kopija-proba.js --prije-mreze",
     "test:mreza-objava": "node scripts/mreza-objava-check.js",
     "test:mreza-m3": "node scripts/mreza-m3-check.js",

@@ -155,6 +155,7 @@ redak otvoren **po planu**.
 
 ## 🌐 MREŽA — ostalo iz pregleda 27.12.2026.
 
+- **Popis jednog predmeta uspori oko 10 000 objava u njemu** (`zajednica_popis`, 270–360 ms; uz 1000 objava 30 ms; `npm run mreza:brzina -- --puta=10`). Tada poredak osloniti na indeks umjesto računanja nad svim objavama.
 - [ ] Objaviti na STAGING pa izmjeriti `objava-slike`, `spremi-objavu`, `delete-account` (traži `supabase login`; ide uz zamjenu STAGING ključeva).
 - [x] `js/odobrenje.js` (odobrenje AI-ja) ima istu rezervu za `supabase-js` kao `js/auth.js` (27.12.).
 - [ ] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju, nije mjeren (CPU granica).
