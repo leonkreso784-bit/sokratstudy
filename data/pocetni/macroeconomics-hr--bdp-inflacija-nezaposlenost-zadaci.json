@@ -1,0 +1,1314 @@
+{
+  "predmet": "macroeconomics-hr",
+  "naziv": "BDP, inflacija, nezaposlenost i multiplikator: riješeni zadaci",
+  "opis": "Četiri tipa zadataka iz makroekonomije riješena korak po korak na izmišljenim brojkama: realni BDP i deflator, indeksi i inflacija, stopa nezaposlenosti te multiplikator i BDP jaz. Uz svaki stoji greška koja se najčešće radi.",
+  "izvor": [
+    "data/macroeconomics-hr/midterm-1.js",
+    "data/macroeconomics-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Nominalni i realni BDP, deflator",
+      "icon": "fa-chart-line",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Kako iz nominalnog BDP-a izvući stvarni rast",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Nominalni BDP mijenja se zbog količina "
+              },
+              {
+                "text": "i",
+                "b": true
+              },
+              {
+                "text": " cijena, realni samo zbog količina. Zato je prvo pitanje u svakom zadatku: koje su cijene u računu?"
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Veličina",
+              "Kako se računa",
+              "Što je mijenja"
+            ],
+            "rows": [
+              [
+                "Nominalni BDP",
+                "količine tekuće godine × cijene tekuće godine",
+                "količine i cijene"
+              ],
+              [
+                "Realni BDP",
+                "količine tekuće godine × cijene bazne godine",
+                "samo količine"
+              ],
+              [
+                "Deflator",
+                "nominalni BDP : realni BDP",
+                "cijene"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 1: zadane su količine i cijene"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Dobro (izmišljen primjer)",
+              "1. godina (bazna)",
+              "2. godina"
+            ],
+            "rows": [
+              [
+                "Kruh",
+                "1 000 kom po 2 €",
+                "1 100 kom po 2,50 €"
+              ],
+              [
+                "Bicikli",
+                "10 kom po 300 €",
+                "12 kom po 350 €"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Nominalni BDP 1. godine: "
+                },
+                {
+                  "text": "1000 \\cdot 2 + 10 \\cdot 300 = 5000",
+                  "math": true
+                },
+                {
+                  "text": " €. To je bazna godina, pa je i realni BDP 5 000 €."
+                }
+              ],
+              [
+                {
+                  "text": "Nominalni BDP 2. godine: "
+                },
+                {
+                  "text": "1100 \\cdot 2{,}5 + 12 \\cdot 350 = 2750 + 4200 = 6950",
+                  "math": true
+                },
+                {
+                  "text": " €."
+                }
+              ],
+              [
+                {
+                  "text": "Realni BDP 2. godine, nove količine po starim cijenama: "
+                },
+                {
+                  "text": "1100 \\cdot 2 + 12 \\cdot 300 = 2200 + 3600 = 5800",
+                  "math": true
+                },
+                {
+                  "text": " €."
+                }
+              ],
+              [
+                {
+                  "text": "Nominalni rast: "
+                },
+                {
+                  "text": "\\frac{6950 - 5000}{5000} \\cdot 100 = 39\\%",
+                  "math": true
+                },
+                {
+                  "text": ". Realni rast: "
+                },
+                {
+                  "text": "\\frac{5800 - 5000}{5000} \\cdot 100 = 16\\%",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Deflator: "
+                },
+                {
+                  "text": "\\frac{6950}{5800} = 1{,}1983",
+                  "math": true
+                },
+                {
+                  "text": ", dakle cijene su porasle oko 19,83 %."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 2: zadana je samo promjena cijena"
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": "Izmišljen primjer: nominalni BDP porastao je sa 400 na 460 mlrd EUR, a cijene su u istom razdoblju porasle 20 %. Početna godina je bazna."
+          },
+          {
+            "id": "b8",
+            "type": "formula",
+            "tex": "rBDP = 460 \\cdot \\frac{100}{120} = 383{,}33 \\text{ mlrd EUR}"
+          },
+          {
+            "id": "b9",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Nominalna stopa: "
+                },
+                {
+                  "text": "\\frac{460 - 400}{400} \\cdot 100 = 15\\%",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Realna stopa: "
+                },
+                {
+                  "text": "\\frac{383{,}33 - 400}{400} \\cdot 100 = -4{,}17\\%",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "Komentar: vrijednost u novcu je porasla, a proizvodnja je pala. Sav rast došao je od cijena."
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Česte greške",
+            "text": "Rast cijena od 20 % upisuje se kao CPI 120, ne kao 20 ni 0,20. Pad cijena od 4 % upisuje se kao 96. Oduzimanje (15 − 20 = −5 %) daje samo približan realni rast; točan je −4,17 %."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kako nominalni BDP može rasti dok proizvodnja pada?",
+          "answer": "Ako cijene porastu više nego što padnu količine. Nominalni BDP bilježi oboje, a pad proizvodnje vidi se tek u realnom BDP-u."
+        },
+        {
+          "id": "k2",
+          "question": "Imaš količine i cijene za dvije godine. Što množiš za realni BDP druge godine?",
+          "answer": "Količine druge godine i cijene bazne godine. Nove cijene u taj račun ne ulaze."
+        },
+        {
+          "id": "k3",
+          "question": "Deflator je 1,25. Kako si do njega došao i što znači?",
+          "answer": "Nominalni BDP podijeljen je s realnim. Cijene su 25 % više nego u baznoj godini; o količinama deflator sam ne govori ništa."
+        },
+        {
+          "id": "k4",
+          "question": "Cijene su pale 4 %. Koji CPI upisuješ i kakav ispadne realni BDP?",
+          "answer": "CPI je 96. Dijeliš s brojem manjim od 100, pa je realni BDP veći od nominalnog."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto za baznu godinu ne treba preračunavati BDP?",
+          "answer": "Njezine cijene su ujedno i stalne cijene (CPI = 100), pa su realni i nominalni BDP isti."
+        },
+        {
+          "id": "k6",
+          "question": "Smiješ li realni rast dobiti tako da od nominalnog oduzmeš rast cijena?",
+          "answer": "Samo kao približnu provjeru. Točno: nominalni BDP preračunaj u realni, pa stopu rasta računaj iz realnih iznosa."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Primjer: nominalni BDP porastao je 15 %, a cijene 20 %. Što se dogodilo s proizvodnjom?",
+          "options": [
+            "Porasla je za 15 %",
+            "Porasla je za oko 5 %",
+            "Pala je za oko 4,2 %",
+            "Pala je za točno 5 %"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Primjer: bazne godine prodano je 30 stolaca po 50 €, a ove godine 40 stolaca po 60 €. Koliko stolci vrijede u ovogodišnjem realnom BDP-u?",
+          "options": [
+            "2 000 €",
+            "2 400 €",
+            "1 800 €",
+            "1 500 €"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Primjer: nominalni BDP je 540, a realni 450 mlrd EUR. Što iz toga slijedi?",
+          "options": [
+            "Količine su 20 % veće nego u baznoj godini",
+            "Cijene su oko 17 % niže nego u baznoj godini",
+            "Cijene su 90 % više nego u baznoj godini",
+            "Cijene su 20 % više nego u baznoj godini"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Primjer: nominalni BDP je 300 mlrd EUR, a cijene su od bazne godine pale 4 %. Koliki je realni BDP?",
+          "options": [
+            "288,00 mlrd EUR",
+            "312,50 mlrd EUR",
+            "288,46 mlrd EUR",
+            "296,00 mlrd EUR"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Primjer: nominalni BDP porastao je 21 %, a cijene 10 %. Koliki je točan realni rast?",
+          "options": [
+            "11 %",
+            "31 %",
+            "10 %",
+            "2,1 %"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "U baznoj godini realni BDP jednak je _______ BDP-u.",
+          "answer": "nominalnom",
+          "hint": "Onaj iskazan u tekućim cijenama"
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Realni BDP dobiješ kad količine tekuće godine pomnožiš s cijenama _______ godine.",
+          "answer": "bazne",
+          "hint": "Godina u kojoj je CPI jednak 100"
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "Ako nominalni BDP raste, a realni pada, rast je posljedica viših _______.",
+          "answer": "cijena",
+          "hint": "Druga sastavnica nominalnog BDP-a, uz količine"
+        }
+      ]
+    },
+    "l2": {
+      "name": "Indeksi, stope i inflacija",
+      "icon": "fa-percent",
+      "color": "#10b981",
+      "learn": {
+        "title": "Razina, indeks i stopa nisu isto",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "CPI je "
+              },
+              {
+                "text": "razina",
+                "b": true
+              },
+              {
+                "text": " cijena prema baznoj godini. Inflacija je "
+              },
+              {
+                "text": "stopa promjene",
+                "b": true
+              },
+              {
+                "text": " te razine prema prethodnoj godini. Većina pogrešnih rješenja nastane kad se to dvoje zamijeni."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Pokazatelj",
+              "Uspoređuje s",
+              "Formula"
+            ],
+            "rows": [
+              [
+                "Bazni indeks",
+                "stalnom, baznom godinom",
+                [
+                  {
+                    "text": "\\frac{Y_t}{Y_b} \\cdot 100",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Verižni indeks",
+                "prethodnom godinom",
+                [
+                  {
+                    "text": "\\frac{Y_t}{Y_{t-1} } \\cdot 100",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Stopa promjene",
+                "prethodnom godinom",
+                "verižni indeks − 100"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: jedan niz, dva čitanja"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Godina (izmišljen primjer)",
+              "CPI, bazni",
+              "Verižni indeks",
+              "Stopa inflacije"
+            ],
+            "rows": [
+              [
+                "1.",
+                "100",
+                "ne računa se",
+                "ne računa se"
+              ],
+              [
+                "2.",
+                "104",
+                "104",
+                "4 %"
+              ],
+              [
+                "3.",
+                "109,2",
+                "105",
+                "5 %"
+              ],
+              [
+                "4.",
+                "106",
+                "97,07",
+                "−2,93 %"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Inflacija 3. godine: "
+                },
+                {
+                  "text": "\\frac{109{,}2 - 104}{104} \\cdot 100 = 5\\%",
+                  "math": true
+                },
+                {
+                  "text": ". U nazivniku je prošla godina, ne bazna."
+                }
+              ],
+              [
+                {
+                  "text": "Inflacija 4. godine: "
+                },
+                {
+                  "text": "\\frac{106 - 109{,}2}{109{,}2} \\cdot 100 = -2{,}93\\%",
+                  "math": true
+                },
+                {
+                  "text": ". Cijene su pale prema prošloj godini."
+                }
+              ],
+              "CPI 4. godine je ipak 106: cijene su i nakon pada 6 % više nego u baznoj godini."
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Ukupna promjena i godišnji prosjek"
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Izmišljen primjer: BDP u dvije godine poraste sa 200 na 242 mlrd EUR. Ukupni rast je "
+              },
+              {
+                "text": "\\frac{242 - 200}{200} \\cdot 100 = 21\\%",
+                "math": true
+              },
+              {
+                "text": ". Prosječna godišnja stopa je "
+              },
+              {
+                "text": "(\\sqrt{242/200} - 1) \\cdot 100 = 10\\%",
+                "math": true
+              },
+              {
+                "text": ", a ne 21 : 2 = 10,5 %."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Jedan pad još nije deflacija",
+            "text": "Jedan pad od 2,93 % znači negativnu stopu inflacije te godine. O deflaciji se govori kad je smanjenje razine cijena trajno."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Po čemu se razlikuju bazni i verižni indeks?",
+          "answer": "Bazni svaku godinu uspoređuje s istom, stalnom godinom. Verižni svaku uspoređuje s onom neposredno prije nje."
+        },
+        {
+          "id": "k2",
+          "question": "Verižni indeks je 97. Kolika je stopa promjene?",
+          "answer": "97 − 100 = −3 %. Pojava je 3 % manja nego godinu prije, a ne nego u baznoj godini."
+        },
+        {
+          "id": "k3",
+          "question": "CPI je ove godine 109,2, a lani 104. Zašto inflacija nije 9,2 %?",
+          "answer": "9,2 % je rast od bazne godine. Godišnja inflacija računa se prema lani: (109,2 − 104) / 104 · 100 = 5 %."
+        },
+        {
+          "id": "k4",
+          "question": "CPI je porastao sa 120 na 126. Zašto inflacija nije 6 %?",
+          "answer": "6 je razlika u indeksnim bodovima. Stopa se dobije dijeljenjem s prethodnom razinom: 6 / 120 · 100 = 5 %."
+        },
+        {
+          "id": "k5",
+          "question": "Kada smiješ izravno usporediti CPI dviju zemalja?",
+          "answer": "Kad imaju istu baznu godinu. Tada uspoređuješ rast cijena od te godine, i dalje ne ovogodišnju stopu inflacije."
+        },
+        {
+          "id": "k6",
+          "question": "BDP u nekoliko godina poraste ukupno 21 %. Zašto prosjek nije 21 podijeljeno s brojem godina?",
+          "answer": "Svaki se rast računa na već uvećanu osnovicu. Točan prosjek daje geometrijska sredina i nešto je manji."
+        },
+        {
+          "id": "k7",
+          "question": "Inflacija je pala sa 6 % na 2 %. Jesu li cijene pale?",
+          "answer": "Nisu. I dalje rastu, samo sporije. Cijene padaju tek kad je stopa inflacije negativna."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k3",
+          "question": "Primjer: CPI je prošle godine bio 125, a ove je 130 (bazna godina = 100). Kolika je ovogodišnja inflacija?",
+          "options": [
+            "30 %",
+            "5 %",
+            "3,8 %",
+            "4 %"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "U nizu verižnih indeksa BDP-a za ovu godinu piše 97. Što to znači?",
+          "options": [
+            "BDP je 3 % manji nego prošle godine",
+            "BDP je 3 % manji nego bazne godine",
+            "BDP je 97 % veći nego prošle godine",
+            "BDP je 97 % vrijednosti bazne godine"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Zemlja A ima CPI 118, zemlja B 109, a bazne godine nisu navedene. Što smiješ zaključiti?",
+          "options": [
+            "Inflacija je ove godine viša u zemlji A",
+            "Cijene su u zemlji A 9 % više nego u B",
+            "Ne zna se gdje su cijene više porasle",
+            "Životni standard niži je u zemlji A"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Primjer: promet hotela u dvije godine poraste sa 500 na 720 tisuća eura, ukupno 44 %. Kolika je prosječna godišnja stopa?",
+          "options": [
+            "22 %",
+            "20 %",
+            "44 %",
+            "12 %"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Stopa inflacije spustila se sa 6 % na 2 %. Što se događa s cijenama?",
+          "options": [
+            "Padaju, i to za 4 % godišnje",
+            "Vratile su se na baznu razinu",
+            "Miruju jer je inflacija niska",
+            "Rastu, ali sporije nego prije"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Razlika CPI 126 − 120 iznosi šest indeksnih _______, a to još nije stopa inflacije.",
+          "answer": "bodova",
+          "hint": "Jedinica u kojoj se izražava razlika dvaju indeksa"
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Indeks koji svaku godinu uspoređuje s prethodnom zove se _______ indeks.",
+          "answer": "verižni",
+          "hint": "Vrijednosti se nadovezuju jedna na drugu"
+        },
+        {
+          "id": "f3",
+          "card": "k7",
+          "sentence": "Trajno smanjivanje opće razine cijena zove se _______.",
+          "answer": "deflacija",
+          "hint": "Suprotno od trajnog rasta cijena"
+        }
+      ]
+    },
+    "l3": {
+      "name": "Stopa nezaposlenosti",
+      "icon": "fa-briefcase",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Tko ulazi u račun, a tko ne",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Račun je kratak, a griješi se u nazivniku. Nezaposleni se dijele s "
+              },
+              {
+                "text": "radnom snagom",
+                "b": true
+              },
+              {
+                "text": ", a ne sa zaposlenima ni s ukupnim stanovništvom."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "formula",
+            "tex": "L = E + U \\qquad \\text{stopa nezaposlenosti} = \\frac{U}{L} \\cdot 100"
+          },
+          {
+            "id": "b3",
+            "type": "table",
+            "header": [
+              "Osoba",
+              "Gdje spada"
+            ],
+            "rows": [
+              [
+                "Recepcionar koji radi",
+                "zaposleni (E)"
+              ],
+              [
+                "Kuhar bez posla koji želi raditi, ali posao ne nalazi",
+                "nezaposleni (U)"
+              ],
+              [
+                "Studentica koja se školuje",
+                "izvan radne snage"
+              ],
+              [
+                "Umirovljenik",
+                "izvan radne snage"
+              ],
+              [
+                "Osoba koja ne želi raditi",
+                "izvan radne snage"
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: ista zemlja, tri situacije"
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Izmišljen primjer: 4 000 000 stanovnika, 2 208 000 zaposlenih i 192 000 nezaposlenih. Radna snaga je "
+              },
+              {
+                "text": "2\\,208\\,000 + 192\\,000 = 2\\,400\\,000",
+                "math": true
+              },
+              {
+                "text": ", a stopa nezaposlenosti "
+              },
+              {
+                "text": "\\frac{192\\,000}{2\\,400\\,000} \\cdot 100 = 8\\%",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Što se promijeni",
+              "U",
+              "L",
+              "Stopa"
+            ],
+            "rows": [
+              [
+                "Početno stanje",
+                "192 000",
+                "2 400 000",
+                "8 %"
+              ],
+              [
+                "30 000 nezaposlenih nađe posao",
+                "162 000",
+                "2 400 000",
+                "6,75 %"
+              ],
+              [
+                "30 000 nezaposlenih krene se školovati",
+                "162 000",
+                "2 370 000",
+                "6,84 %"
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": "U trećem retku stopa je pala, a nitko se nije zaposlio. Zato uz stopu uvijek pogledaj i broj zaposlenih."
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Pogrešni nazivnici",
+            "text": [
+              {
+                "text": "192\\,000 / 2\\,208\\,000",
+                "math": true
+              },
+              {
+                "text": " daje 8,70 % (dijeljeno sa zaposlenima), a "
+              },
+              {
+                "text": "192\\,000 / 4\\,000\\,000",
+                "math": true
+              },
+              {
+                "text": " daje 4,8 % (dijeljeno sa stanovništvom). Nijedno nije stopa nezaposlenosti."
+              }
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "heading",
+            "level": 3,
+            "text": "Dvije zakonitosti koje se miješaju"
+          },
+          {
+            "id": "b10",
+            "type": "table",
+            "header": [
+              "Zakonitost",
+              "Povezuje",
+              "Kako je čitaš"
+            ],
+            "rows": [
+              [
+                "Okunov zakon",
+                "proizvodnju i nezaposlenost",
+                "pad proizvoda od 2 % prema potencijalnom povećava nezaposlenost za 1 postotni bod"
+              ],
+              [
+                "Phillipsova krivulja",
+                "inflaciju i nezaposlenost",
+                "niža nezaposlenost ide uz višu inflaciju i obratno"
+              ]
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Čime dijeliš broj nezaposlenih da dobiješ stopu nezaposlenosti?",
+          "answer": "Radnom snagom, to jest zbrojem zaposlenih i nezaposlenih. Dijeljenje samo sa zaposlenima daje previsok postotak."
+        },
+        {
+          "id": "k2",
+          "question": "Umirovljenik ne radi. Zašto ne povećava stopu nezaposlenosti?",
+          "answer": "Nije u radnoj snazi, pa ga nema ni u brojniku ni u nazivniku. Isto vrijedi za one koji se školuju ili ne žele raditi."
+        },
+        {
+          "id": "k3",
+          "question": "Kako stopa nezaposlenosti može pasti bez ijednog novog zaposlenog?",
+          "answer": "Ako dio nezaposlenih izađe iz radne snage, npr. krene se školovati. Smanje se i U i L, a stopa padne."
+        },
+        {
+          "id": "k4",
+          "question": "Kako Okunov zakon koristiš u zadatku?",
+          "answer": "Postotak za koji proizvod zaostaje za potencijalnim podijeliš s 2. Zaostatak od 3 % znači nezaposlenost višu za 1,5 postotnih bodova."
+        },
+        {
+          "id": "k5",
+          "question": "Što Phillipsova krivulja kaže o izboru ekonomske politike?",
+          "answer": "Nezaposlenost i inflacija kreću se suprotno, pa se bira: niža nezaposlenost uz višu inflaciju ili obratno."
+        },
+        {
+          "id": "k6",
+          "question": "Stopa nezaposlenosti naraste s 5 % na 7 %. Je li to rast od 2 %?",
+          "answer": "To su 2 postotna boda. U postocima je rast 2 / 5 · 100 = 40 %."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Primjer: zemlja ima 1 140 000 zaposlenih i 60 000 nezaposlenih. Kolika je stopa nezaposlenosti?",
+          "options": [
+            "5,3 %",
+            "5 %",
+            "6 %",
+            "95 %"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Tko se od navedenih ubraja u nezaposlene?",
+          "options": [
+            "Umirovljeni konobar koji više ne radi",
+            "Student koji ne radi dok studira",
+            "Osoba koja nema posao niti ga želi",
+            "Kuharica koja želi posao, ali ga ne nalazi"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "20 000 nezaposlenih krene se školovati, a broj zaposlenih ostane isti. Što je sa stopom nezaposlenosti?",
+          "options": [
+            "Pada, iako nema novih zaposlenih",
+            "Raste jer je radna snaga manja",
+            "Ostaje ista jer nitko nije zaposlen",
+            "Pada jer je zaposlenih sada više"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Primjer: proizvod je 5 % ispod potencijalnog. Koliko je prema Okunovu zakonu viša nezaposlenost?",
+          "options": [
+            "10 postotnih bodova",
+            "5 postotnih bodova",
+            "2,5 postotnih bodova",
+            "0,5 postotnih bodova"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Nezaposlenost se spusti na vrlo nisku razinu. Što prema Phillipsovoj krivulji treba očekivati?",
+          "options": [
+            "Sporiji rast plaća i cijena",
+            "Brži rast plaća i cijena",
+            "Pad proizvodnje za 2 %",
+            "Trajan pad razine cijena"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Porast stope nezaposlenosti s 5 % na 7 % iznosi dva postotna _______.",
+          "answer": "boda",
+          "hint": "Jedinica za razliku između dviju stopa"
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Stopu nezaposlenosti dobiješ kad broj nezaposlenih podijeliš s radnom _______.",
+          "answer": "snagom",
+          "hint": "Zaposleni i nezaposleni zajedno"
+        },
+        {
+          "id": "f3",
+          "card": "k4",
+          "sentence": "Ekonomist čiji zakon povezuje proizvodnju i nezaposlenost prezivao se _______.",
+          "answer": "Okun",
+          "hint": "Omjer u njegovu pravilu je 2 prema 1"
+        }
+      ]
+    },
+    "l4": {
+      "name": "Multiplikator i BDP jaz",
+      "icon": "fa-arrows-spin",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Od funkcije potrošnje do potrebne mjere",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Multiplikator kaže koliko se promijeni BDP kad se autonomno trošenje promijeni za 1. U nazivniku je ono što iz svakog kruga potrošnje „iscuri”: štednja, a u modelu s državom i porez."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Model",
+              "Multiplikator",
+              [
+                {
+                  "text": "Uz "
+                },
+                {
+                  "text": "\\beta = 0{,}8",
+                  "math": true
+                },
+                {
+                  "text": " i "
+                },
+                {
+                  "text": "t = 0{,}25",
+                  "math": true
+                }
+              ]
+            ],
+            "rows": [
+              [
+                "Y = C + I, investicije",
+                [
+                  {
+                    "text": "\\frac{1}{1 - \\beta}",
+                    "math": true
+                  }
+                ],
+                "5"
+              ],
+              [
+                "Y = C + I + G, investicije ili javna potrošnja",
+                [
+                  {
+                    "text": "\\frac{1}{1 - \\beta(1 - t)}",
+                    "math": true
+                  }
+                ],
+                "2,5"
+              ],
+              [
+                "Y = C + I + G, transferi",
+                [
+                  {
+                    "text": "\\frac{\\beta}{1 - \\beta(1 - t)}",
+                    "math": true
+                  }
+                ],
+                "2"
+              ],
+              [
+                "Y = C + I + G, autonomni porezi",
+                [
+                  {
+                    "text": "\\frac{-\\beta}{1 - \\beta(1 - t)}",
+                    "math": true
+                  }
+                ],
+                "−2"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: ravnoteža, jaz i mjera"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": "Izmišljen primjer za model Y = C + I: C = 80 + 0,6Y, I = 120, potencijalni BDP je 600."
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Ravnoteža: "
+                },
+                {
+                  "text": "Y = 80 + 0{,}6Y + 120",
+                  "math": true
+                },
+                {
+                  "text": ", pa je "
+                },
+                {
+                  "text": "0{,}4Y = 200",
+                  "math": true
+                },
+                {
+                  "text": " i "
+                },
+                {
+                  "text": "Y = 500",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Provjera: "
+                },
+                {
+                  "text": "C = 80 + 0{,}6 \\cdot 500 = 380",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "S = 500 - 380 = 120",
+                  "math": true
+                },
+                {
+                  "text": ". Vrijedi S = I, dakle račun je dobar."
+                }
+              ],
+              [
+                {
+                  "text": "Multiplikator: "
+                },
+                {
+                  "text": "\\frac{1}{1 - 0{,}6} = 2{,}5",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Jaz: "
+                },
+                {
+                  "text": "600 - 500 = 100",
+                  "math": true
+                },
+                {
+                  "text": ". Stvarni BDP manji je od potencijalnog, dakle recesijski jaz i ekspanzivna mjera."
+                }
+              ],
+              [
+                {
+                  "text": "Potrebna promjena investicija: "
+                },
+                {
+                  "text": "\\Delta I = \\frac{100}{2{,}5} = 40",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Kontrola: uz I = 160 je "
+                },
+                {
+                  "text": "Y = \\frac{80 + 160}{0{,}4} = 600",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": "Kako se od 40 dođe do 100? Prvi krug donosi 40, drugi 24, treći 14,40, četvrti 8,64 i tako dalje, svaki put 60 % prethodnog."
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Isti jaz, različit instrument"
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              [
+                {
+                  "text": "Jaz 100, "
+                },
+                {
+                  "text": "\\beta = 0{,}8",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "t = 0{,}25",
+                  "math": true
+                }
+              ],
+              "Račun",
+              "Mjera"
+            ],
+            "rows": [
+              [
+                "Javna potrošnja G",
+                "100 : 2,5",
+                "povećati za 40"
+              ],
+              [
+                "Transferi TR",
+                "100 : 2",
+                "povećati za 50"
+              ],
+              [
+                "Autonomni porezi Ta",
+                "100 : (−2)",
+                "smanjiti za 50"
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tri tipične greške",
+            "text": [
+              {
+                "text": "U nazivnik upisati "
+              },
+              {
+                "text": "\\beta",
+                "math": true
+              },
+              {
+                "text": " umjesto "
+              },
+              {
+                "text": "1 - \\beta",
+                "math": true
+              },
+              {
+                "text": ". Jaz pomnožiti s multiplikatorom umjesto podijeliti. Za transfere uzeti multiplikator javne potrošnje."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Granična sklonost potrošnji je 0,6. Koji broj ide u nazivnik multiplikatora i zašto?",
+          "answer": "0,4, to jest granična sklonost štednji (model Y = C + I). Multiplikator je 1 / 0,4 = 2,5, a ne 1 / 0,6."
+        },
+        {
+          "id": "k2",
+          "question": "Znaš BDP jaz i multiplikator. Kako dobiješ potrebnu promjenu investicija?",
+          "answer": "Jaz podijeliš s multiplikatorom. Kod recesijskog jaza investicije povećavaš, kod inflacijskog smanjuješ."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto 1 euro transfera diže BDP manje nego 1 euro javne potrošnje?",
+          "answer": "Javna potrošnja cijela ulazi u agregatnu potražnju. Transfer je najprije dohodak, pa se potroši samo dio β, a ostatak se uštedi."
+        },
+        {
+          "id": "k4",
+          "question": "Što porezna stopa radi multiplikatoru?",
+          "answer": "Smanjuje ga. U svakom krugu dio dohotka ode na porez, pa je granična sklonost potrošnji \\( \\beta(1-t) \\) umjesto \\( \\beta \\)."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto multiplikator autonomnih poreza ima minus?",
+          "answer": "Veći porezi smanjuju raspoloživi dohodak i potrošnju, pa BDP pada. Za rast BDP-a autonomne poreze treba smanjiti."
+        },
+        {
+          "id": "k6",
+          "question": "Vrijedi li multiplikator i kad trošenje pada?",
+          "answer": "Da. Pad investicija od 30 uz multiplikator 2,5 smanji BDP za 75."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Od svakih dodatnih 100 € dohotka kućanstva uštede 20 €. Koliki je multiplikator u modelu Y = C + I?",
+          "options": [
+            "1,25",
+            "4",
+            "5",
+            "20"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Primjer: BDP je 900, potencijalni 1 000, a investicijski multiplikator 4. Što treba učiniti s investicijama?",
+          "options": [
+            "Povećati ih za 25",
+            "Smanjiti ih za 25",
+            "Povećati ih za 100",
+            "Povećati ih za 400"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Primjer: β = 0,8 i t = 0,25. Država može potrošiti 60. Koliko više poraste BDP ako taj iznos ode u javnu potrošnju umjesto u transfere?",
+          "options": [
+            "Za 12",
+            "Za 60",
+            "Nema razlike",
+            "Za 30"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Primjer: β = 0,8. Uvede se porezna stopa od 25 %. Što se dogodi s multiplikatorom investicija?",
+          "options": [
+            "Padne s 5 na 3,75",
+            "Padne s 5 na 2,5",
+            "Poraste s 5 na 6,25",
+            "Ostane jednak 5"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Primjer: multiplikator je 2,5, a investicije padnu za 30. Što je s BDP-om?",
+          "options": [
+            "Padne za 12",
+            "Padne za 30",
+            "Padne za 75",
+            "Poraste za 75"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Rast autonomnih poreza smanjuje BDP, pa njihov multiplikator ima _______ predznak.",
+          "answer": "negativan",
+          "hint": "Suprotan od predznaka kod javne potrošnje"
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Kad je stvarni BDP manji od potencijalnog, gospodarstvo ima _______ jaz.",
+          "answer": "recesijski",
+          "hint": "Zatvara se ekspanzivnim mjerama"
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "U formuli investicijskog multiplikatora granična sklonost štednji stoji u _______.",
+          "answer": "nazivniku",
+          "hint": "Dio razlomka ispod crte"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1163 @@
+{
+  "predmet": "management-hr",
+  "naziv": "Tko je što rekao: teorije i teoretičari menadžmenta",
+  "opis": "Imena i tvrdnje koje se najlakše pomiješaju: Taylor, Fayol i Drucker, TQM i BPR, Maslow i Alderfer, Adams i Vroom, Lewin i mreža vodstva. Usporedne tablice i pitanja u kojima iz situacije prepoznaješ teoriju.",
+  "izvor": [
+    "data/management-hr/midterm-1.js",
+    "data/management-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Konvencionalni pristup: pet škola",
+      "icon": "fa-users-gear",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Tko pripada kojoj školi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Povijesno-kronološki pristup ide redom: prapočeci, konvencionalni, nekonvencionalni, suvremeni. Najviše imena koja se miješaju nalazi se u konvencionalnom, koji ima pet škola."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Pristup",
+              "Imena",
+              "Po čemu ga prepoznaješ"
+            ],
+            "rows": [
+              [
+                "Znanstveni",
+                "Taylor, Gantt, Gilbreth",
+                "znanost umjesto postupanja odoka, maksimalan output"
+              ],
+              [
+                "Administrativno-birokratski",
+                "Fayol, Weber",
+                "14 načela, birokracija"
+              ],
+              [
+                "Bihevioralni",
+                "Mayo, Parker-Follett, McGregor",
+                "ljudi i socijalna dimenzija rada"
+              ],
+              [
+                "Sistemski",
+                "Drucker, Bertalanffy, Luhmann",
+                "poduzeće je otvoren sustav"
+              ],
+              [
+                "Kontingencijski",
+                "Chandler, Woodward, Lawrence, Lorsch",
+                "ne postoji jedan najbolji način"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Tri „oca” koja se miješaju"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Ime",
+              "Otac čega",
+              "Škola"
+            ],
+            "rows": [
+              [
+                "Taylor",
+                "znanstvenog menadžmenta",
+                "znanstvena"
+              ],
+              [
+                "Fayol",
+                "operacijskog menadžmenta",
+                "administrativno-birokratska"
+              ],
+              [
+                "Drucker",
+                "modernog menadžmenta",
+                "sistemska"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Tri popisa koja se miješaju"
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "14 načela",
+                  "b": true
+                },
+                {
+                  "text": " (npr. jedinstvo zapovijedi, linija autoriteta, centralizacija): Fayol."
+                }
+              ],
+              [
+                {
+                  "text": "5 funkcija",
+                  "b": true
+                },
+                {
+                  "text": " (planiranje, organiziranje, kadroviranje, vođenje, kontroliranje): Weihrich i Koontz."
+                }
+              ],
+              [
+                {
+                  "text": "10 uloga",
+                  "b": true
+                },
+                {
+                  "text": " (npr. glasnogovornik, poduzetnik, pregovarač): Mintzberg."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "McGregor: X i Y"
+          },
+          {
+            "id": "b8",
+            "type": "paragraph",
+            "text": "Teorija X polazi od toga da ljudi ne vole rad. Teorija Y polazi od toga da su motivirani i odgovorni. Obje je opisao isti autor, pa „McGregor” sam po sebi još nije odgovor: treba reći koja teorija."
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Sistemski ili kontingencijski?",
+            "text": "Ako opis govori o poduzeću kao cjelini povezanoj s okolinom, riječ je o sistemskom pristupu. Ako govori da rješenje ovisi o čimbenicima situacije, riječ je o kontingencijskom."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Taylor ili Fayol: tko je postavio 14 načela, a tko traži znanost umjesto postupanja odoka?",
+          "answer": "Fayol je autor 14 načela i otac operacijskog menadžmenta. Taylor traži znanost umjesto rada odoka i otac je znanstvenog menadžmenta."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto Drucker nije „otac znanstvenog menadžmenta”?",
+          "answer": "To je Taylor. Drucker je otac modernog menadžmenta i pripada sistemskom pristupu."
+        },
+        {
+          "id": "k3",
+          "question": "Fayol i Weber su u istoj školi. Što se veže uz kojega?",
+          "answer": "Oba su u administrativno-birokratskom pristupu: uz Fayola idu načela i operacijski menadžment, uz Webera birokracija."
+        },
+        {
+          "id": "k4",
+          "question": "Kako iz ponašanja šefa prepoznaješ teoriju X, a kako teoriju Y?",
+          "answer": "X: šef polazi od toga da ljudi ne vole rad. Y: polazi od toga da su motivirani, odgovorni i sposobni za razvoj."
+        },
+        {
+          "id": "k5",
+          "question": "Što razlikuje sistemski pristup od kontingencijskog?",
+          "answer": "Sistemski gleda poduzeće kao kompleksan, dinamičan i otvoren sustav. Kontingencijski tvrdi da nema jednog najboljeg načina."
+        },
+        {
+          "id": "k6",
+          "question": "Kojoj školi pripadaju Mayo i Parker-Follett i što im je u središtu?",
+          "answer": "Bihevioralnoj. U središtu je socijalna dimenzija: ljudi i odnosi među njima, a ne samo zadatak."
+        },
+        {
+          "id": "k7",
+          "question": "14 načela, 5 funkcija, 10 uloga: čiji je koji popis?",
+          "answer": "14 načela: Fayol. 5 funkcija: Weihrich i Koontz. 10 uloga: Mintzberg."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Tko zagovara suradnju umjesto individualizma, maksimalan output i znanost umjesto postupanja odoka?",
+          "options": [
+            "Fayol",
+            "Weber",
+            "Taylor",
+            "Mayo"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Voditeljica smjene dopušta osoblju da samo organizira posao jer vjeruje da su ljudi odgovorni i motivirani. Na čemu to počiva?",
+          "options": [
+            "Na teoriji Y",
+            "Na teoriji X",
+            "Na birokraciji",
+            "Na 14 načela"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "„Struktura koja odgovara jednom hotelu ne mora odgovarati drugom, sve ovisi o čimbenicima.” Koji je to pristup?",
+          "options": [
+            "Znanstveni",
+            "Kontingencijski",
+            "Sistemski",
+            "Administrativno-birokratski"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q4",
+          "card": "k7",
+          "question": "Menadžer se opisuje kao glasnogovornik, rješavatelj poremećaja i pregovarač. Čija je to podjela?",
+          "options": [
+            "Fayolova",
+            "Druckerova",
+            "Weihricha i Koontza",
+            "Mintzbergova"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k2",
+          "question": "Koji je par „ime i škola” točno spojen?",
+          "options": [
+            "Drucker i znanstveni pristup",
+            "Drucker i sistemski pristup",
+            "Drucker i bihevioralni pristup",
+            "Drucker i kontingencijski pristup"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q6",
+          "card": "k6",
+          "question": "Koje ime ne pripada bihevioralnom pristupu?",
+          "options": [
+            "Mayo",
+            "McGregor",
+            "Parker-Follett",
+            "Gantt"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k3",
+          "sentence": "Uz Webera se u administrativnom pristupu veže pojam _______.",
+          "answer": "birokracija",
+          "hint": "Dio je i punog naziva tog pristupa"
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Ocem operacijskog menadžmenta smatra se _______.",
+          "answer": "Fayol",
+          "hint": "Autor 14 načela"
+        },
+        {
+          "id": "f3",
+          "card": "k5",
+          "sentence": "Prema sistemskom pristupu poduzeće nije zatvoreno, nego _______ sustav.",
+          "answer": "otvoren",
+          "hint": "Povezan je s okolinom"
+        }
+      ]
+    },
+    "l2": {
+      "name": "Od 7S do učeće organizacije",
+      "icon": "fa-arrows-rotate",
+      "color": "#10b981",
+      "learn": {
+        "title": "Nekonvencionalni i suvremeni pristupi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Ovdje se miješaju dvije stvari: što je nekonvencionalno, a što suvremeno, te tri pristupa koja govore o kvaliteti ili procesima."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Razdoblje",
+              "Pristup",
+              "Imena"
+            ],
+            "rows": [
+              [
+                "Nekonvencionalni",
+                "Atributi savršenosti, model 7S",
+                "McKinsey, Peters, Waterman, Austin"
+              ],
+              [
+                "Nekonvencionalni",
+                "Model vječno uspješne organizacije",
+                "Crosby"
+              ],
+              [
+                "Suvremeni",
+                "TQM",
+                "Schmidt, Finnigan"
+              ],
+              [
+                "Suvremeni",
+                "BPR",
+                "Hammer, Champy"
+              ],
+              [
+                "Suvremeni",
+                "Učeća organizacija",
+                "Senge, Daft"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "TQM ili BPR"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "",
+              "TQM",
+              "BPR"
+            ],
+            "rows": [
+              [
+                "Kako mijenja",
+                "stalno unapređuje",
+                "temeljito, korjenito i drastično mijenja"
+              ],
+              [
+                "Što mijenja",
+                "kvalitetu i efikasnost svega: proizvoda, usluga, procesa, sustava",
+                "poslovne procese"
+              ],
+              [
+                "Podrijetlo prema gradivu",
+                "japanski pristup",
+                "američki odgovor na TQM"
+              ],
+              [
+                "Ključna riječ",
+                "stalno",
+                "korjenito"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: ista recepcija, dva pristupa"
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Osoblje svaki mjesec pronađe i popravi jednu sitnicu u prijavi gosta: to je logika "
+                },
+                {
+                  "text": "TQM-a",
+                  "b": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Hotel odbaci postojeći način prijave i oblikuje ga iznova uz pomoć informatike: to je logika "
+                },
+                {
+                  "text": "BPR-a",
+                  "b": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Sedam S"
+          },
+          {
+            "id": "b8",
+            "type": "paragraph",
+            "text": "Strategy, structure, systems, style, staff, skills i shared values. Shared values su zajedničke vrijednosti, a staff su zaposleni."
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Kvaliteta nije samo TQM",
+            "text": "Cjelokupnu kvalitetu ističe i Crosby, ali njegov je model vječno uspješne organizacije nekonvencionalni pristup. TQM je suvremeni."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Model 7S: čiji je i u koje razdoblje spada?",
+          "answer": "Veže se uz McKinsey, Petersa i Watermana (atributi savršenosti). To je nekonvencionalni pristup, a ne suvremeni."
+        },
+        {
+          "id": "k2",
+          "question": "Crosby i TQM govore o kvaliteti. Kako ih razlikuješ?",
+          "answer": "Crosby je autor modela vječno uspješne organizacije (nekonvencionalni). TQM je suvremeni sustav stalnog unapređenja kvalitete."
+        },
+        {
+          "id": "k3",
+          "question": "Po čemu iz opisa promjene prepoznaješ TQM, a po čemu BPR?",
+          "answer": "TQM: stalna poboljšanja postojećeg. BPR: procesi se temeljito i korjenito oblikuju iznova."
+        },
+        {
+          "id": "k4",
+          "question": "Što u kratici TQM pokriva slovo T, a što M?",
+          "answer": "T je potpuno: svi zaposleni, strukture i funkcije. M je menadžment, to jest opredijeljenost uprave."
+        },
+        {
+          "id": "k5",
+          "question": "Po čemu prepoznaješ učeću organizaciju i tko je opisuje?",
+          "answer": "Svi zajednički rješavaju probleme, struktura je horizontalna, a zaposleni opunomoćeni. Senge i Daft."
+        },
+        {
+          "id": "k6",
+          "question": "Koja su tri pristupa suvremena?",
+          "answer": "TQM, BPR i učeća organizacija. Model 7S i Crosbyjev model su nekonvencionalni."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k3",
+          "question": "Hotel ne dorađuje postojeću nabavu, nego cijeli proces oblikuje iznova uz potporu informatike. Koji je to pristup?",
+          "options": [
+            "TQM",
+            "BPR",
+            "Model 7S",
+            "Učeća organizacija"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k5",
+          "question": "Koji je par točno spojen?",
+          "options": [
+            "Hammer i Champy: učeća organizacija",
+            "Schmidt i Finnigan: model 7S",
+            "Senge i Daft: učeća organizacija",
+            "Peters i Waterman: učeća organizacija"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q3",
+          "card": "k1",
+          "question": "Koji pojam nije među sedam S?",
+          "options": [
+            "Service",
+            "Staff",
+            "Style",
+            "Skills"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Koji niz sadrži samo suvremene pristupe?",
+          "options": [
+            "TQM, 7S i učeća organizacija",
+            "BPR, TQM i Crosbyjev model",
+            "Model 7S, Crosbyjev model i BPR",
+            "TQM, BPR i učeća organizacija"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k4",
+          "question": "Uprava kvalitetu prepusti jednom odjelu, a ostali nastave po starom. Koje se slovo kratice TQM time najizravnije krši?",
+          "options": [
+            "T, jer nisu uključeni svi",
+            "Q, jer kvaliteta nije mjerena",
+            "Nijedno, odjel je dovoljan",
+            "Q, jer se gleda samo proizvod"
+          ],
+          "correct": 0
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Model vječno uspješne organizacije razvio je _______.",
+          "answer": "Crosby",
+          "hint": "Ime mu je Philip"
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Kad se procesi ne dorađuju, nego oblikuju iznova, riječ je o pristupu s kraticom _______.",
+          "answer": "BPR",
+          "hint": "Američki odgovor na TQM"
+        },
+        {
+          "id": "f3",
+          "card": "k5",
+          "sentence": "Organizacija u kojoj zaposleni zajednički rješavaju probleme i opunomoćeni su zove se _______ organizacija.",
+          "answer": "učeća",
+          "hint": "Pridjev od glagola za stjecanje znanja"
+        }
+      ]
+    },
+    "l3": {
+      "name": "Teorije motivacije",
+      "icon": "fa-fire",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Što motivira, kako biramo i što slijedi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Prvo odredi klasu teorije. Sadržajne pitaju "
+              },
+              {
+                "text": "što",
+                "b": true
+              },
+              {
+                "text": " nas motivira, procesne "
+              },
+              {
+                "text": "kako i zašto",
+                "b": true
+              },
+              {
+                "text": " biramo ponašanje, a potkrepljenje gleda "
+              },
+              {
+                "text": "posljedice",
+                "b": true
+              },
+              {
+                "text": " ponašanja."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Teorija",
+              "Klasa",
+              "Srž"
+            ],
+            "rows": [
+              [
+                "Maslow",
+                "sadržajna",
+                "5 razina: fiziološke, sigurnost, socijalne, poštovanje, samoostvarenje"
+              ],
+              [
+                "Alderfer (ERG)",
+                "sadržajna",
+                "3 skupine: egzistencija, povezanost, rast; više ih može biti aktivno istodobno"
+              ],
+              [
+                "Herzberg",
+                "sadržajna",
+                "higijenski čimbenici i motivatori"
+              ],
+              [
+                "McClelland",
+                "sadržajna",
+                "stečene potrebe: postignuće, moć, pripadnost"
+              ],
+              [
+                "Adams (pravednost)",
+                "procesna",
+                "usporedba vlastitih ulaganja i ishoda s tuđima"
+              ],
+              [
+                "Postavljanje ciljeva",
+                "procesna",
+                "zahtjevni i specifični ciljevi"
+              ],
+              [
+                "Vroom (očekivanje)",
+                "procesna",
+                "očekivanje × instrumentalnost × valencija"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Herzberg: plaća nije motivator"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "",
+              "Higijenski čimbenici",
+              "Motivatori"
+            ],
+            "rows": [
+              [
+                "Primjeri",
+                "plaća, uvjeti rada",
+                "postignuće, priznanje, rast"
+              ],
+              [
+                "Vrsta",
+                "ekstrinzični",
+                "intrinzični"
+              ],
+              [
+                "Učinak",
+                "uklanjaju nezadovoljstvo",
+                "stvaraju zadovoljstvo"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Vroom na primjeru"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": "Recepcionaru je ponuđen dodatni slobodan dan ako mjesec prođe bez pritužbi. Tri pitanja: mogu li to postići (očekivanje), hoću li dan stvarno dobiti (instrumentalnost), je li mi do njega stalo (valencija)? Čimbenici se množe, pa je dovoljno da jedan bude nula i motivacije nema."
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Potkrepljenje: četiri tipa"
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "Tip",
+              "Što se događa",
+              "Primjer"
+            ],
+            "rows": [
+              [
+                "Pozitivno",
+                "daje nagradu",
+                "pohvala za dobro obavljen posao"
+              ],
+              [
+                "Izbjegavanje",
+                "zaposlenik ponašanjem sprječava nešto neugodno",
+                "dolazi na vrijeme da ne dobije ukor"
+              ],
+              [
+                "Kazna",
+                "primjenjuje negativnu posljedicu",
+                "ukor zbog kašnjenja"
+              ],
+              [
+                "Gašenje",
+                "uskraćuje potkrepljenje",
+                "prestane se smijati neumjesnim šalama"
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Kazna ili gašenje?",
+            "text": "Kod kazne se nešto neugodno dogodi. Kod gašenja izostane ono što je ponašanje dotad hranilo."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kako po pitanju na koje odgovara prepoznaješ klasu teorije motivacije?",
+          "answer": "Što motivira: sadržajna. Kako i zašto biramo ponašanje: procesna. Što slijedi nakon ponašanja: potkrepljenje."
+        },
+        {
+          "id": "k2",
+          "question": "Maslow i Alderfer govore o potrebama. Koje su dvije razlike?",
+          "answer": "Maslow ima pet razina, Alderfer tri skupine (ERG). Kod Alderfera više potreba može biti aktivno istodobno."
+        },
+        {
+          "id": "k3",
+          "question": "Hotel povisi plaće. Zašto Herzberg ne bi očekivao veću motivaciju?",
+          "answer": "Plaća je higijenski čimbenik: uklanja nezadovoljstvo. Motiviraju postignuće, priznanje i rast."
+        },
+        {
+          "id": "k4",
+          "question": "Kakav profil potreba McClelland pripisuje menadžerima?",
+          "answer": "Visoku potrebu za postignućem i moći, a nisku za pripadnošću. Te su potrebe stečene."
+        },
+        {
+          "id": "k5",
+          "question": "Adams i Vroom su procesni. Što zaposlenik važe kod kojega?",
+          "answer": "Kod Adamsa svoja ulaganja i ishode prema tuđima. Kod Vrooma izglede da uspije, da dobije nagradu i koliko mu ona vrijedi."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto kod Vrooma jedna nula poništi cijelu motivaciju?",
+          "answer": "Očekivanje, instrumentalnost i valencija se množe. Ako nagrada zaposleniku ne vrijedi ništa, umnožak je nula."
+        },
+        {
+          "id": "k7",
+          "question": "Po čemu razlikuješ kaznu, gašenje i izbjegavanje?",
+          "answer": "Kazna: slijedi nešto neugodno. Gašenje: izostane potkrepljenje. Izbjegavanje: ponašanjem se neugodno sprječava."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k3",
+          "question": "Hotel uredi garderobu i povisi plaće. Koji ishod predviđa Herzberg?",
+          "options": [
+            "Snažnu motivaciju zbog boljih uvjeta",
+            "Manje nezadovoljstva, ali ne i motivaciju",
+            "Veće nezadovoljstvo zbog većih očekivanja",
+            "Potrebu za samoostvarenjem kod svih"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k5",
+          "question": "Konobarica radi jednako kao kolega, ali dobiva manje i zato popušta. Koja teorija to objašnjava?",
+          "options": [
+            "Teorija očekivanja",
+            "Teorija potkrepljenja",
+            "Dvofaktorska teorija",
+            "Teorija pravednosti"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k6",
+          "question": "Kuhar zna da može ispuniti cilj i da će nagradu dobiti, ali mu do nje nije stalo. Što je prema Vroomu nisko?",
+          "options": [
+            "Valencija",
+            "Očekivanje",
+            "Instrumentalnost",
+            "Sposobnost"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k7",
+          "question": "Voditelj prestane reagirati na upadice kojima zaposlenik traži pažnju i one s vremenom prestanu. Što je primijenio?",
+          "options": [
+            "Kaznu",
+            "Izbjegavanje",
+            "Gašenje",
+            "Pozitivno potkrepljenje"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k2",
+          "question": "Zaposlenica istodobno traži sigurnu plaću, dobar odnos s timom i napredovanje. Koja teorija izričito dopušta da su sve te potrebe aktivne odjednom?",
+          "options": [
+            "Maslowljeva",
+            "Alderferova",
+            "Herzbergova",
+            "Adamsova"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q6",
+          "card": "k1",
+          "question": "Koja od ovih teorija pita kako biramo ponašanje, a ne koje potrebe imamo?",
+          "options": [
+            "Teorija stečenih potreba",
+            "Hijerarhija potreba",
+            "Teorija očekivanja",
+            "Teorija ERG"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Prema McClellandu menadžeri imaju visoku potrebu za moći, a nisku za _______.",
+          "answer": "pripadnošću",
+          "hint": "Treća stečena potreba, uz postignuće i moć"
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Alderfer je potrebe svrstao u egzistenciju, povezanost i _______.",
+          "answer": "rast",
+          "hint": "U kratici ERG to je slovo G"
+        },
+        {
+          "id": "f3",
+          "card": "k7",
+          "sentence": "Zaposlenik dolazi na vrijeme samo da ne bi dobio ukor. Taj tip potkrepljenja zove se _______.",
+          "answer": "izbjegavanje",
+          "hint": "Neugodna posljedica time je spriječena"
+        }
+      ]
+    },
+    "l4": {
+      "name": "Stilovi i teorije vodstva",
+      "icon": "fa-compass",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Isti šef, različiti nazivi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Menadžment počiva na moći položaja, vodstvo na utjecaju. Zato netko može biti menadžer bez vodstva i vođa bez titule."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Klasifikacija",
+              "Pitanje koje postavlja"
+            ],
+            "rows": [
+              [
+                "Teorija osobina",
+                "Kakav je vođa? Polazi od toga da se vođe rađaju."
+              ],
+              [
+                "Teorija ponašanja",
+                "Kako se vođa ponaša?"
+              ],
+              [
+                "Situacijska teorija",
+                "Koji stil odgovara ovoj situaciji?"
+              ],
+              [
+                "Suvremene teorije",
+                "Vizionarsko, karizmatsko, transformacijsko, transakcijsko i autentično vodstvo"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Lewin, mreža i kontinuum"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Model",
+              "Što mjeri",
+              "Stilovi"
+            ],
+            "rows": [
+              [
+                "Lewin",
+                "koliko vođa uključuje druge",
+                "3: autokratski (blizak teoriji X), demokratski (blizak teoriji Y), laissez-faire"
+              ],
+              [
+                "Mreža vodstva",
+                "brigu za proizvodnju i brigu za ljude, od 1 do 9",
+                "5 stilova"
+              ],
+              [
+                "Tannenbaum i Schmidt",
+                "vođu, sljedbenike i situaciju",
+                "7, od autokratskog do participativnog"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Kako čitati mrežu vodstva"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Prvi broj je briga za "
+              },
+              {
+                "text": "proizvodnju",
+                "b": true
+              },
+              {
+                "text": ", drugi briga za "
+              },
+              {
+                "text": "ljude",
+                "b": true
+              },
+              {
+                "text": ". Ako ih zamijeniš, dobiješ suprotan stil."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "table",
+            "header": [
+              "Točka",
+              "Stil"
+            ],
+            "rows": [
+              [
+                "(1,1)",
+                "osiromašeni"
+              ],
+              [
+                "(9,1)",
+                "autoritet i poslušnost"
+              ],
+              [
+                "(1,9)",
+                "country club"
+              ],
+              [
+                "(5,5)",
+                "srednji put"
+              ],
+              [
+                "(9,9)",
+                "timski, idealan"
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Suvremeni stilovi po ključnoj riječi"
+          },
+          {
+            "id": "b9",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Transakcijsko:",
+                  "b": true
+                },
+                {
+                  "text": " razmjena. „Obavi posao i nagradit ću te.”"
+                }
+              ],
+              [
+                {
+                  "text": "Transformacijsko:",
+                  "b": true
+                },
+                {
+                  "text": " učenje, inovacije i promjene, nadilaženje vlastitih interesa."
+                }
+              ],
+              [
+                {
+                  "text": "Vizionarsko:",
+                  "b": true
+                },
+                {
+                  "text": " slika budućnosti."
+                }
+              ],
+              [
+                {
+                  "text": "Karizmatsko:",
+                  "b": true
+                },
+                {
+                  "text": " nadahnjuje lojalnost i entuzijazam."
+                }
+              ],
+              [
+                {
+                  "text": "Autentično:",
+                  "b": true
+                },
+                {
+                  "text": " otvoreni i pošteni odnosi, osobni primjer."
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Može li netko biti vođa bez menadžerskog položaja?",
+          "answer": "Može. Vodstvo je sposobnost utjecaja, a menadžment moć položaja. Vrijedi i obratno: menadžer ne mora biti vođa."
+        },
+        {
+          "id": "k2",
+          "question": "Teorija osobina i teorija ponašanja: što svaka promatra?",
+          "answer": "Osobina: kakav je vođa, uz pretpostavku da se vođe rađaju. Ponašanja: što vođa čini i kojim stilom."
+        },
+        {
+          "id": "k3",
+          "question": "Kako se Lewinovi stilovi povezuju s McGregorovim teorijama?",
+          "answer": "Autokratski je blizak teoriji X, demokratski teoriji Y. Laissez-faire znači nemiješanje i nema svoj par."
+        },
+        {
+          "id": "k4",
+          "question": "Na mreži vodstva, čime se razlikuju (9,1) i (1,9)?",
+          "answer": "(9,1): visoka briga za proizvodnju, niska za ljude (autoritet i poslušnost). (1,9): obrnuto, country club."
+        },
+        {
+          "id": "k5",
+          "question": "Transakcijsko ili transformacijsko: koja je razlika?",
+          "answer": "Transakcijsko počiva na razmjeni rada i nagrade te daje stabilnost. Transformacijsko pokreće učenje, inovacije i promjene."
+        },
+        {
+          "id": "k6",
+          "question": "Što model Tannenbauma i Schmidta dodaje Lewinovim stilovima?",
+          "answer": "Kontinuum od 7 stilova i situaciju: izbor ovisi o vođi, sljedbenicima i okolnostima."
+        },
+        {
+          "id": "k7",
+          "question": "Vizionarski i karizmatski vođa: po čemu ih razlikuješ?",
+          "answer": "Vizionarski nudi sliku budućnosti. Karizmatski nadahnjuje lojalnost i entuzijazam sljedbenika."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k4",
+          "question": "Voditelj njeguje dobre odnose i ugađa timu, a rokovi i učinak ga malo brinu. Gdje je na mreži vodstva?",
+          "options": [
+            "(9,1), autoritet i poslušnost",
+            "(1,1), osiromašeni stil",
+            "(1,9), country club",
+            "(9,9), timski stil"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k5",
+          "question": "„Ispuni mjesečni plan i dobivaš bonus.” Kakvo je to vodstvo?",
+          "options": [
+            "Transakcijsko",
+            "Transformacijsko",
+            "Karizmatsko",
+            "Autentično"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Šefica odluke donosi zajedno s timom jer smatra da su ljudi odgovorni. Koji je to Lewinov stil i kojoj je teoriji blizak?",
+          "options": [
+            "Autokratski, teoriji X",
+            "Laissez-faire, teoriji Y",
+            "Demokratski, teoriji X",
+            "Demokratski, teoriji Y"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Voditelj u krizi naređuje, a u mirnom razdoblju pušta tim da odlučuje. Koji model to najbolje opisuje?",
+          "options": [
+            "Teorija osobina",
+            "Kontinuum Tannenbauma i Schmidta",
+            "Mreža vodstva, stil (5,5)",
+            "Lewinov laissez-faire stil vodstva"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k1",
+          "question": "Kolegica bez ikakve titule potakne cijelu smjenu da prihvati novi način rada. Što ona ima?",
+          "options": [
+            "Moć položaja, ali ne i utjecaj",
+            "I moć položaja i utjecaj",
+            "Utjecaj, ali ne i moć položaja",
+            "Ni moć položaja ni utjecaj"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Tvrdnja da se vođe rađaju pripada teoriji _______.",
+          "answer": "osobina",
+          "hint": "Pita kakav je vođa, a ne što radi"
+        },
+        {
+          "id": "f2",
+          "card": "k7",
+          "sentence": "Vođa koji ponajprije nadahnjuje lojalnost i entuzijazam ima _______ stil.",
+          "answer": "karizmatski",
+          "hint": "Počinje slovom k"
+        },
+        {
+          "id": "f3",
+          "card": "k4",
+          "sentence": "Na mreži vodstva prvi broj označava brigu za _______.",
+          "answer": "proizvodnju",
+          "hint": "Drugi broj odnosi se na ljude"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1353 @@
+{
+  "predmet": "microeconomics-hr",
+  "naziv": "Troškovi i tržišne strukture: kako ih razlikovati",
+  "opis": "Koji je trošak fiksan, nepovratan ili oportunitetni i koji ulazi u odluku, zatim tablica AVC, ATC i MC s računom te usporedba četiriju tržišnih struktura s pravilima za količinu i cijenu.",
+  "izvor": [
+    "data/microeconomics-hr/midterm-1.js",
+    "data/microeconomics-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Koji je to trošak?",
+      "icon": "fa-receipt",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Koji je to trošak?",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Dva odvojena pitanja"
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": "Nazivi troškova miješaju se jer odgovaraju na različita pitanja. Fiksni i varijabilni govore mijenja li se trošak s količinom. Oportunitetni i nepovratni govore ulazi li trošak u odluku."
+          },
+          {
+            "id": "b3",
+            "type": "table",
+            "header": [
+              "Trošak",
+              "Pitanje za prepoznavanje",
+              "Ulazi li u odluku?",
+              "Primjer"
+            ],
+            "rows": [
+              [
+                "Fiksni (FC)",
+                "Ostaje li isti i kad proizvodnja padne na nulu?",
+                "ne utječe na izbor količine; nestaje prestankom poslovanja",
+                "mjesečna najamnina"
+              ],
+              [
+                "Varijabilni (VC)",
+                "Raste li s količinom?",
+                "da",
+                "sirovine"
+              ],
+              [
+                "Oportunitetni",
+                "Što bi taj resurs donio u najboljoj drugoj upotrebi?",
+                "da, iako nema računa",
+                "plaća koju vlasnik propušta"
+              ],
+              [
+                "Nepovratni",
+                "Je li već učinjen i ne može se vratiti?",
+                "ne, zanemaruje se",
+                "stroj bez druge namjene"
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 1: računovodstveni i ekonomski profit"
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": "Primjer: obrt ima prihod 6000 € i izdatke 4200 € mjesečno. Vlasnik radi u svom prostoru, koji bi mogao iznajmiti za 500 €, a drugdje bi zaradio plaću 1100 €."
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Računovodstveni profit: 6000 − 4200 = "
+                },
+                {
+                  "text": "1800 €",
+                  "b": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "Oportunitetni trošak: 500 + 1100 = 1600 €.",
+              [
+                {
+                  "text": "Ekonomski profit: 1800 − 1600 = "
+                },
+                {
+                  "text": "200 €",
+                  "b": true
+                },
+                {
+                  "text": ". Posao je bolji od najbolje alternative, ali za 200 €, a ne za 1800 €."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 2: nastaviti ili odustati?"
+          },
+          {
+            "id": "b8",
+            "type": "paragraph",
+            "text": "Primjer: u projekt je uloženo 2000 € koje se ne može vratiti. Dovršetak stoji još 900 €, a donio bi 1200 €. Uspoređuješ samo ono što je pred tobom: 1200 € prema 900 €. Isplati se dovršiti, iako cijeli projekt završava u minusu. Odustajanje bi ostavilo gubitak 2000 €, a dovršetak 1700 €."
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Fiksni nije isto što i nepovratni",
+            "text": "Najamnina je fiksna, ali prestankom poslovanja nestaje. Plaćeni stroj bez druge namjene ostaje izgubljen i tada. Zato „fiksni” govori o količini, a „nepovratni” o tome može li se novac još spasiti."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Fiksni ili nepovratni trošak: koje ih pitanje razdvaja?",
+          "answer": "Može li se još izbjeći? Fiksni nestaje prestankom poslovanja, a nepovratni je učinjen i ne vraća se ni tada."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto oportunitetni trošak nećeš naći među računima?",
+          "answer": "Nije izdatak, nego vrijednost najbolje propuštene alternative. Zato ga broji ekonomist, a ne računovođa."
+        },
+        {
+          "id": "k3",
+          "question": "Kako od računovodstvenog profita dođeš do ekonomskog?",
+          "answer": "Oduzmeš oportunitetne troškove, npr. propuštenu plaću vlasnika i propuštenu najamninu vlastitog prostora."
+        },
+        {
+          "id": "k4",
+          "question": "Kako iz funkcije ukupnog troška \\(C(q)\\) izdvojiti FC i VC?",
+          "answer": "FC je dio bez \\(q\\), dakle trošak koji ostaje i pri \\(q = 0\\). Svi članovi koji sadrže \\(q\\) čine VC."
+        },
+        {
+          "id": "k5",
+          "question": "Što uspoređuješ kad odlučuješ o nastavku već započetog projekta?",
+          "answer": "Samo buduće troškove i buduće koristi. Uloženi nepovratni novac isti je i ako nastaviš i ako staneš."
+        },
+        {
+          "id": "k6",
+          "question": "Računovodstveni profit je pozitivan, a ekonomski negativan. Što to znači?",
+          "answer": "Posao pokriva izdatke, ali bi isti resursi u najboljoj alternativi donijeli više."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Restoran je platio uređaj koji se ne može prodati ni upotrijebiti drugdje. Kad prestane poslovati, taj je trošak:",
+          "options": [
+            "Fiksan, pa nestaje prestankom poslovanja",
+            "Nepovratan, izgubljen i nakon zatvaranja",
+            "Varijabilan, jer proizvodnje više nema",
+            "Oportunitetni, jer je prilika propuštena"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Primjer: prihod je 7000 €, izdaci 5200 €. Vlasnica bi drugdje zaradila 1500 €, a svoj prostor iznajmila za 600 €. Ekonomski profit je:",
+          "options": [
+            "300 €",
+            "1200 €",
+            "1800 €",
+            "−300 €"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k4",
+          "question": "Primjer: \\(C(q) = 90 + 6q + 2q^2\\). Varijabilni trošak pri \\(q = 5\\) je:",
+          "options": [
+            "80",
+            "170",
+            "90",
+            "30"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k5",
+          "question": "U terasu je uloženo 3000 € koje se ne može vratiti. Dovršetak stoji još 1200 €, a donio bi 1800 €. Što učiniti?",
+          "options": [
+            "Odustati, jer 1800 € ne pokriva ukupnih 4200 €",
+            "Dovršiti, jer bi se inače izgubilo uloženih 3000 €",
+            "Dovršiti, jer 1800 € premašuje 1200 €",
+            "Odustati, jer je uloženo više nego što će se zaraditi"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k2",
+          "question": "Koji trošak ulazi u ekonomski, a ne ulazi u računovodstveni trošak?",
+          "options": [
+            "Plaća konobara koja ovisi o prometu",
+            "Amortizacija kupljene opreme",
+            "Plaća koju vlasnik propušta drugdje",
+            "Račun za sirovine plaćen ovaj mjesec"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q6",
+          "card": "k6",
+          "question": "Računovodstveni profit je 900 €, a ekonomski −200 €. Koliki je oportunitetni trošak?",
+          "options": [
+            "1100 €",
+            "700 €",
+            "900 €",
+            "200 €"
+          ],
+          "correct": 0
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Računovodstveni trošak čine stvarni izdaci i _______ opreme.",
+          "answer": "amortizacija",
+          "hint": "Trošenje opreme raspoređeno kroz godine."
+        },
+        {
+          "id": "f2",
+          "card": "k5",
+          "sentence": "Racionalna odluka novac koji se ne može vratiti treba _______.",
+          "answer": "zanemariti",
+          "hint": "Isti je što god odabereš."
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "Fiksni trošak nestaje tek prestankom _______.",
+          "answer": "poslovanja",
+          "hint": "Nije dovoljno samo smanjiti proizvodnju."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Prosječni i granični trošak",
+      "icon": "fa-chart-line",
+      "color": "#10b981",
+      "learn": {
+        "title": "Prosječni i granični trošak",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Koji broj za koje pitanje"
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Pitanje",
+              "Trošak",
+              "Račun"
+            ],
+            "rows": [
+              [
+                "Koliko ukupno stoji ova količina?",
+                "ukupni (TC)",
+                [
+                  {
+                    "text": "TC = FC + VC",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Koliko u prosjeku stoji jedna jedinica?",
+                "prosječni (AC, piše se i ATC)",
+                [
+                  {
+                    "text": "ATC = TC/q = AFC + AVC",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Koliko stoji još jedna jedinica?",
+                "granični (MC)",
+                [
+                  {
+                    "text": "MC = \\Delta TC/\\Delta q = \\Delta VC/\\Delta q",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Riješena tablica"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": "Primjer: FC = 60 €, a varijabilni trošak je zadan. Ostali stupci slijede iz njega."
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "q",
+              "VC",
+              "TC",
+              "MC",
+              "AFC",
+              "AVC",
+              "ATC"
+            ],
+            "rows": [
+              [
+                "1",
+                "40",
+                "100",
+                "40",
+                "60",
+                "40",
+                "100"
+              ],
+              [
+                "2",
+                "70",
+                "130",
+                "30",
+                "30",
+                "35",
+                "65"
+              ],
+              [
+                "3",
+                "90",
+                "150",
+                "20",
+                "20",
+                "30",
+                "50"
+              ],
+              [
+                "4",
+                "120",
+                "180",
+                "30",
+                "15",
+                "30",
+                "45"
+              ],
+              [
+                "5",
+                "165",
+                "225",
+                "45",
+                "12",
+                "33",
+                "45"
+              ],
+              [
+                "6",
+                "228",
+                "288",
+                "63",
+                "10",
+                "38",
+                "48"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Redak "
+                },
+                {
+                  "text": "q = 5",
+                  "math": true
+                },
+                {
+                  "text": ": "
+                },
+                {
+                  "text": "TC = 60 + 165 = 225",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "MC = 225 - 180 = 45",
+                  "math": true
+                },
+                {
+                  "text": ". Isto daje i "
+                },
+                {
+                  "text": "165 - 120",
+                  "math": true
+                },
+                {
+                  "text": ", jer se FC ne mijenja."
+                }
+              ],
+              [
+                {
+                  "text": "AVC = 165/5 = 33",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "AFC = 60/5 = 12",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "ATC = 33 + 12 = 45",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Pogledaj gdje je MC jednak prosjeku: AVC je najniži (30) kad je "
+              },
+              {
+                "text": "MC = 30",
+                "math": true
+              },
+              {
+                "text": ", a ATC je najniži (45) kad je "
+              },
+              {
+                "text": "MC = 45",
+                "math": true
+              },
+              {
+                "text": ". Dok je MC ispod prosjeka, prosjek pada. Kad je iznad, prosjek raste."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Usporedba s ocjenama",
+            "text": "Prosjek ti je 4. Nova ocjena 5 diže ga, nova ocjena 3 spušta ga. Nova ocjena je „granična”, a prosjek je prosjek."
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipične greške",
+            "text": [
+              {
+                "text": "Dijeliti TC s "
+              },
+              {
+                "text": "q",
+                "math": true
+              },
+              {
+                "text": " i to zvati graničnim troškom. Zaboraviti podijeliti s "
+              },
+              {
+                "text": "\\Delta q",
+                "math": true
+              },
+              {
+                "text": " kad količina u tablici skače za više od jedne jedinice. Misliti da poskupljenje najamnine mijenja MC."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Prosječni trošak pada. Gdje je tada granični trošak?",
+          "answer": "Ispod prosječnog. Jedinica jeftinija od prosjeka spušta prosjek, a skuplja ga diže."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto poskupljenje najamnine ne mijenja granični trošak?",
+          "answer": "Najamnina je fiksna, pa se ne mijenja s dodatnom jedinicom: \\(\\Delta TC = \\Delta VC\\)."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto AFC pada pri svakom povećanju količine?",
+          "answer": "Isti fiksni trošak dijeli se na sve više jedinica."
+        },
+        {
+          "id": "k4",
+          "question": "Koliki je razmak između krivulja ATC i AVC?",
+          "answer": "Jednak je AFC. Zato se s rastom količine smanjuje, a iz njega dobiješ i \\(FC = (ATC - AVC)\\cdot q\\)."
+        },
+        {
+          "id": "k5",
+          "question": "Kako iz tablice izračunati MC kad količina skače za više jedinica?",
+          "answer": "Razliku dvaju susjednih TC (ili VC) podijeli s promjenom količine \\(\\Delta q\\)."
+        },
+        {
+          "id": "k6",
+          "question": "MC ili ATC: koji odlučuje isplati li se još jedna jedinica?",
+          "answer": "MC, u usporedbi s graničnim prihodom. ATC govori samo koliko jedinica stoji u prosjeku."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k5",
+          "question": "Ukupni trošak za 8 komada je 410 €, a za 10 komada 470 €. Granični trošak po komadu je:",
+          "options": [
+            "60 €",
+            "47 €",
+            "51,25 €",
+            "30 €"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q2",
+          "card": "k1",
+          "question": "Šest komada stoji u prosjeku 40 €. Sedmi komad stoji 33 €. Prosječni trošak:",
+          "options": [
+            "Pada na 33 €",
+            "Pada na 39 €",
+            "Pada na 36,50 €",
+            "Raste na 41 €"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k2",
+          "question": "Najamnina poraste za 200 €, a varijabilni troškovi ostanu isti. Što se mijenja?",
+          "options": [
+            "ATC raste, a MC je isti",
+            "Rastu i ATC i MC",
+            "MC raste, a ATC je isti",
+            "ATC i AVC rastu, a MC je isti"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Pri 40 komada ATC je 18 €, a AVC 13 €. Fiksni trošak je:",
+          "options": [
+            "5 €",
+            "520 €",
+            "200 €",
+            "720 €"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Tvrtka već proizvodi. Sljedeća jedinica donosi 25 € prihoda i stoji 22 €, a ATC je 28 €. Što s tom jedinicom?",
+          "options": [
+            "Preskočiti je, jer 25 € ne pokriva 28 €",
+            "Proizvesti je, jer 25 € premašuje 22 €",
+            "Preskočiti je, jer je ATC veći od MC",
+            "Proizvesti je, jer 28 € premašuje 22 €"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k3",
+          "sentence": "Kad proizvodnja raste, prosječni fiksni trošak ne raste, nego _______.",
+          "answer": "pada",
+          "hint": "Četiri slova; isti iznos dijeli se na više jedinica."
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Granični trošak siječe krivulju prosječnog troška u njezinu _______.",
+          "answer": "minimumu",
+          "hint": "Ondje prosjek prestaje padati i počinje rasti."
+        },
+        {
+          "id": "f3",
+          "card": "k2",
+          "sentence": "Razlike \\(\\Delta TC\\) i \\(\\Delta VC\\) jednake su jer se _______ trošak ne mijenja s količinom.",
+          "answer": "fiksni",
+          "hint": "Primjer je najamnina."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Četiri tržišne strukture",
+      "icon": "fa-store",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Četiri tržišne strukture",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Kako odrediti strukturu iz opisa"
+          },
+          {
+            "id": "b2",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Koliko je prodavatelja? "
+                },
+                {
+                  "text": "Jedan",
+                  "b": true
+                },
+                {
+                  "text": " znači monopol, "
+                },
+                {
+                  "text": "nekoliko",
+                  "b": true
+                },
+                {
+                  "text": " uz ograničen ulazak znači oligopol."
+                }
+              ],
+              [
+                {
+                  "text": "Ako ih je mnogo i ulazak je slobodan, gledaj proizvod: "
+                },
+                {
+                  "text": "isti",
+                  "b": true
+                },
+                {
+                  "text": " kod svih znači savršenu konkurenciju, a "
+                },
+                {
+                  "text": "vlastite marke",
+                  "b": true
+                },
+                {
+                  "text": " monopolističku konkurenciju."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Usporedba"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Obilježje",
+              "Savršena konkurencija",
+              "Monopolistička konkurencija",
+              "Oligopol",
+              "Monopol"
+            ],
+            "rows": [
+              [
+                "Prodavatelji",
+                "mnogo, svaki premalen da utječe na cijenu",
+                "mnogo, svaki sa svojom markom",
+                "nekoliko",
+                "jedan"
+              ],
+              [
+                "Proizvod",
+                "homogen",
+                "diferenciran",
+                "homogen ili diferenciran",
+                "nudi ga samo jedno poduzeće"
+              ],
+              [
+                "Ulazak",
+                "slobodan",
+                "slobodan",
+                "ograničen",
+                "prepreke za ulazak"
+              ],
+              [
+                "Potražnja poduzeća",
+                "vodoravna",
+                "padajuća",
+                "ovisi i o potezima konkurenata",
+                "padajuća, jednaka tržišnoj"
+              ],
+              [
+                "Cijena i MC",
+                [
+                  {
+                    "text": "P = MC",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "P > MC",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "ovisi o modelu: Bertrand s homogenim proizvodom "
+                  },
+                  {
+                    "text": "P = MC",
+                    "math": true
+                  },
+                  {
+                    "text": ", Cournot "
+                  },
+                  {
+                    "text": "P > MC",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "P > MC",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Dugoročni ekonomski profit",
+                "nula",
+                "nula",
+                "može opstati jer je ulazak ograničen",
+                "može opstati dok postoje prepreke"
+              ],
+              [
+                "Primjeri",
+                "poljoprivredni proizvodi",
+                "restorani, frizeri, hoteli",
+                "automobili, čelik, zrakoplovne tvrtke",
+                "komunalne usluge"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Parovi koji se miješaju"
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "ordered": false,
+            "items": [
+              [
+                {
+                  "text": "Monopol i monopolistička konkurencija.",
+                  "b": true
+                },
+                {
+                  "text": " Oba imaju padajuću potražnju, ali u monopolističkoj konkurenciji novi slobodno ulaze i dugoročno odnesu profit."
+                }
+              ],
+              [
+                {
+                  "text": "Oligopol i monopolistička konkurencija.",
+                  "b": true
+                },
+                {
+                  "text": " Diferenciran proizvod ne razlikuje ih. Razlikuju ih broj poduzeća i ulazak."
+                }
+              ],
+              [
+                {
+                  "text": "Monopol i kartel.",
+                  "b": true
+                },
+                {
+                  "text": " Kartel je dogovor više poduzeća. Zajedno oponašaju monopol, ali svaki član ima poticaj varati."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipična greška",
+            "text": "Zaključiti „proizvodi se razlikuju, dakle monopolistička konkurencija”. Automobili se razlikuju, a tržište je oligopol. Uvijek prvo prebroji prodavatelje."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Što monopolistička konkurencija ima od monopola, a što od savršene konkurencije?",
+          "answer": "Od monopola vlastitu marku i padajuću potražnju, a od savršene konkurencije slobodan ulazak i nulti dugoročni profit."
+        },
+        {
+          "id": "k2",
+          "question": "Koja dva pitanja najbrže otkrivaju tržišnu strukturu?",
+          "answer": "Koliko je prodavatelja i je li proizvod kod svih isti. Drugo pitanje trebaš tek kad ih je mnogo."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto poduzeće u oligopolu ne može odlučivati kao da je samo?",
+          "answer": "Konkurenata je malo i odgovaraju na svaki potez, pa njihovu reakciju mora predvidjeti prije odluke."
+        },
+        {
+          "id": "k4",
+          "question": "Proizvodi su diferencirani. Što razlikuje oligopol od monopolističke konkurencije?",
+          "answer": "Broj poduzeća i ulazak: u oligopolu ih je nekoliko uz ograničen ulazak, u drugoj ih je mnogo i ulazak je slobodan."
+        },
+        {
+          "id": "k5",
+          "question": "Čija je krivulja potražnje vodoravna, a čija padajuća?",
+          "answer": "Vodoravna je kod poduzeća u savršenoj konkurenciji. Monopolist i poduzeće s vlastitom markom imaju padajuću."
+        },
+        {
+          "id": "k6",
+          "question": "Po čemu se kartel razlikuje od monopola?",
+          "answer": "Kartel čini više poduzeća koja dogovaraju cijene i količine, pa se može raspasti kad član vara. Monopol je jedan prodavatelj."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "U gradu radi mnogo frizerskih salona. Svaki ima svoj stil i ime, a novi se lako otvaraju. Koja je to struktura?",
+          "options": [
+            "Savršena konkurencija",
+            "Oligopol",
+            "Monopol",
+            "Monopolistička konkurencija"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Četiri poduzeća prodaju različite modele istog uređaja, a ulazak je ograničen patentima. Koja je to struktura?",
+          "options": [
+            "Monopolistička konkurencija, jer se modeli razlikuju",
+            "Oligopol, jer ih je malo i ulazak je ograničen",
+            "Monopol, jer patenti sprečavaju ulazak novih",
+            "Savršena konkurencija, jer ih je više od jednoga"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Prodavatelj neznatno povisi cijenu i ostane bez svih kupaca. Kakva je njegova krivulja potražnje?",
+          "options": [
+            "Okomita, kao u savršenoj konkurenciji",
+            "Padajuća, kao u monopolističkoj konkurenciji",
+            "Padajuća, kao u monopolu",
+            "Vodoravna, kao u savršenoj konkurenciji"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Tri poduzeća dogovore količine, a jedno potom proda više od dogovorenog. Što primjer pokazuje?",
+          "options": [
+            "Kartel je nestabilan, jer se članu isplati varati",
+            "Monopol je nestabilan, jer nema prepreka za ulazak",
+            "Dogovor je tržište pretvorio u prirodni monopol",
+            "Poduzeće je prešlo u monopolističku konkurenciju"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q5",
+          "card": "k1",
+          "question": "Što je zajedničko savršenoj i monopolističkoj konkurenciji?",
+          "options": [
+            "Homogen proizvod i slobodan ulazak",
+            "Cijena jednaka graničnom trošku",
+            "Slobodan ulazak i nulti dugoročni profit",
+            "Vodoravna potražnja i nulti dugoročni profit"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k3",
+          "sentence": "Prije promjene cijene poduzeće u oligopolu mora predvidjeti kakva će biti _______ konkurenata.",
+          "answer": "reakcija",
+          "hint": "Njihov odgovor na taj potez; posuđenica na slovo r."
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Svaki restoran nudi nešto drugačije iskustvo, pa kažemo da je njihov proizvod _______.",
+          "answer": "diferenciran",
+          "hint": "Suprotno od homogenog."
+        }
+      ]
+    },
+    "l4": {
+      "name": "Koliko proizvesti i po kojoj cijeni",
+      "icon": "fa-calculator",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Koliko proizvesti i po kojoj cijeni",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Isto pravilo, različita cijena"
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Svako poduzeće koje maksimalizira profit bira količinu gdje je "
+              },
+              {
+                "text": "MR = MC",
+                "math": true
+              },
+              {
+                "text": ". U savršenoj konkurenciji je "
+              },
+              {
+                "text": "MR = P",
+                "math": true
+              },
+              {
+                "text": ", pa pravilo glasi "
+              },
+              {
+                "text": "P = MC",
+                "math": true
+              },
+              {
+                "text": ". Monopolist cijenu mora sniziti za sve jedinice, pa je "
+              },
+              {
+                "text": "MR < P",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 1: monopol i konkurencija na istom tržištu"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Primjer: potražnja "
+              },
+              {
+                "text": "P = 90 - Q",
+                "math": true
+              },
+              {
+                "text": ", granični trošak "
+              },
+              {
+                "text": "MC = 10",
+                "math": true
+              },
+              {
+                "text": ", bez fiksnih troškova. Tada je "
+              },
+              {
+                "text": "MR = 90 - 2Q",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              [],
+              "Monopol",
+              "Savršena konkurencija"
+            ],
+            "rows": [
+              [
+                "Uvjet",
+                [
+                  {
+                    "text": "90 - 2Q = 10",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "90 - Q = 10",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Količina",
+                "40",
+                "80"
+              ],
+              [
+                "Cijena",
+                [
+                  {
+                    "text": "90 - 40 = 50",
+                    "math": true
+                  }
+                ],
+                "10"
+              ],
+              [
+                "Profit",
+                [
+                  {
+                    "text": "(50 - 10)\\cdot 40 = 1600",
+                    "math": true
+                  }
+                ],
+                "0"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 2: gubitak, a ipak proizvodi"
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Primjer: konkurentna tvrtka ima "
+              },
+              {
+                "text": "C(q) = 80 + 10q + q^2",
+                "math": true
+              },
+              {
+                "text": ", dakle "
+              },
+              {
+                "text": "MC = 10 + 2q",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "AVC = 10 + q",
+                "math": true
+              },
+              {
+                "text": ". Cijena je 26 €."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "26 = 10 + 2q \\Rightarrow q = 8",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Prihod "
+                },
+                {
+                  "text": "26\\cdot 8 = 208",
+                  "math": true
+                },
+                {
+                  "text": ", trošak "
+                },
+                {
+                  "text": "80 + 80 + 64 = 224",
+                  "math": true
+                },
+                {
+                  "text": ". Gubitak je 16 €."
+                }
+              ],
+              [
+                {
+                  "text": "Zatvori li pogon, gubi cijeli fiksni trošak, 80 €. Budući da je "
+                },
+                {
+                  "text": "AVC = 18 < 26",
+                  "math": true
+                },
+                {
+                  "text": ", bolje je proizvoditi. Zatvoriti pogon u kratkom roku nije isto što i prestati poslovati: fiksni trošak i dalje plaća."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "table",
+            "header": [
+              "Cijena",
+              "Kratki rok",
+              "Dugi rok"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "P \\ge ATC",
+                    "math": true
+                  }
+                ],
+                "proizvodi bez gubitka",
+                "ostaje"
+              ],
+              [
+                [
+                  {
+                    "text": "AVC \\le P < ATC",
+                    "math": true
+                  }
+                ],
+                "proizvodi uz gubitak",
+                "izlazi iz industrije"
+              ],
+              [
+                [
+                  {
+                    "text": "P < AVC",
+                    "math": true
+                  }
+                ],
+                "zatvara pogon",
+                "izlazi iz industrije"
+              ]
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipične greške",
+            "text": [
+              {
+                "text": "Monopolistu upisati cijenu iz "
+              },
+              {
+                "text": "MR = MC",
+                "math": true
+              },
+              {
+                "text": ", ovdje 10, umjesto s krivulje potražnje, ovdje 50. Zatvoriti pogon čim se pojavi gubitak, bez usporedbe cijene s AVC."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Uvjet \\(MR = MC\\) ili \\(P = MC\\): što vrijedi za koga?",
+          "answer": "\\(MR = MC\\) vrijedi za sve. Samo u savršenoj konkurenciji je \\(MR = P\\), pa se pravilo svodi na \\(P = MC\\)."
+        },
+        {
+          "id": "k2",
+          "question": "Gdje monopolist očita cijenu nakon što izračuna količinu?",
+          "answer": "Na krivulji potražnje za tu količinu, a ne u točki gdje se sijeku MR i MC."
+        },
+        {
+          "id": "k3",
+          "question": "Tvrtka u kratkom roku ima gubitak. Kada ipak treba proizvoditi?",
+          "answer": "Kad je \\(P > AVC\\): pokriva i dio fiksnog troška, pa gubi manje nego da stane. Pri \\(P = AVC\\) svejedno je."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto se mjerilo za odlazak razlikuje u kratkom i dugom roku?",
+          "answer": "U kratkom roku fiksni trošak plaća i kad stoji, pa gleda AVC. U dugom ga može izbjeći, pa gleda ATC."
+        },
+        {
+          "id": "k5",
+          "question": "Savršena i monopolistička konkurencija dugoročno imaju nulti profit. U čemu je ipak razlika?",
+          "answer": "Savršena proizvodi u minimumu prosječnog troška uz \\(P = MC\\). Monopolistička ima \\(P > MC\\) i višak kapaciteta."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto monopol proizvodi manje nego konkurentno tržište?",
+          "answer": "Za dodatnu prodaju mora sniziti cijenu svih jedinica. Zato je \\(MR < P\\) i ranije se izjednači s MC."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Primjer: monopolist ima potražnju \\(P = 70 - 2Q\\) i \\(MC = 10\\). Bira:",
+          "options": [
+            "\\(Q = 15,\\ P = 10\\)",
+            "\\(Q = 30,\\ P = 10\\)",
+            "\\(Q = 15,\\ P = 40\\)",
+            "\\(Q = 20,\\ P = 30\\)"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Cijena je 14 €, AVC 11 €, a ATC 17 €. Što konkurentna tvrtka radi u kratkom roku?",
+          "options": [
+            "Proizvodi, jer cijena pokriva AVC",
+            "Proizvodi, jer cijena pokriva ATC",
+            "Zatvara pogon, jer cijena ne pokriva ATC",
+            "Zatvara pogon, jer svaka jedinica nosi gubitak"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k4",
+          "question": "Cijena ostaje 14 €, a AVC 11 € i ATC 17 €. Što tvrtka radi u dugom roku?",
+          "options": [
+            "Ostaje, jer je cijena iznad AVC",
+            "Izlazi, jer je cijena ispod AVC",
+            "Ostaje, jer je fiksni trošak već plaćen",
+            "Izlazi, jer je cijena ispod ATC"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k5",
+          "question": "Restoran u monopolističkoj konkurenciji dugoročno ima nulti ekonomski profit. Što vrijedi?",
+          "options": [
+            "\\(P = AC\\) i \\(P = MC\\)",
+            "\\(P = AC\\) i \\(P > MC\\)",
+            "\\(P > AC\\) i \\(P = MC\\)",
+            "\\(P > AC\\) i \\(P > MC\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Monopolist prodaje 10 komada po 20 €. Da proda jedanaesti, mora sve prodavati po 19 €. Granični prihod je:",
+          "options": [
+            "9 €",
+            "19 €",
+            "20 €",
+            "−1 €"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q6",
+          "card": "k1",
+          "question": "Primjer: konkurentna tvrtka ima \\(MC = 6 + 3q\\), a tržišna cijena je 30 €. Proizvodi:",
+          "options": [
+            "10 jedinica",
+            "12 jedinica",
+            "8 jedinica",
+            "5 jedinica"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k3",
+          "sentence": "Kad je cijena između AVC i ATC, proizvodnjom se pokriva i dio _______ troška.",
+          "answer": "fiksnog",
+          "hint": "Plaća se i kad pogon stoji."
+        },
+        {
+          "id": "f2",
+          "card": "k5",
+          "sentence": "Poduzeće koje proizvodi lijevo od minimuma prosječnog troška ima višak _______.",
+          "answer": "kapaciteta",
+          "hint": "Moglo bi proizvoditi više uz niži prosjek."
+        }
+      ]
+    }
+  }
+}

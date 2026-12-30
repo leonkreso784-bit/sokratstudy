@@ -1,0 +1,1506 @@
+{
+  "predmet": "math-hr",
+  "naziv": "Kamate, rente i zajam: koja formula kada",
+  "opis": "Četiri teme na malim brojevima koje možeš provjeriti kalkulatorom: jednostavne i složene kamate, relativni i konformni kamatnjak, rente i otplatna tablica. Na kraju je tablica za izbor formule.",
+  "izvor": [
+    "data/math-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Jednostavne i složene kamate",
+      "icon": "fa-coins",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Isti ulog, dva načina obračuna",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Svi iznosi u materijalu izmišljeni su primjeri. Obračun je dekurzivan, dakle na kraju razdoblja. Oznake: "
+              },
+              {
+                "text": "C_0",
+                "math": true
+              },
+              {
+                "text": " glavnica, "
+              },
+              {
+                "text": "C_n",
+                "math": true
+              },
+              {
+                "text": " konačna vrijednost, "
+              },
+              {
+                "text": "i=\\frac{p}{100}",
+                "math": true
+              },
+              {
+                "text": ", "
+              },
+              {
+                "text": "r=1+i",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "",
+              "Jednostavni",
+              "Složeni"
+            ],
+            "rows": [
+              [
+                "Na što se računaju kamate",
+                "samo na početnu glavnicu",
+                "na glavnicu uvećanu za dotadašnje kamate"
+              ],
+              [
+                "Kamate po godinama",
+                "jednake",
+                "sve veće"
+              ],
+              [
+                "Konačna vrijednost",
+                [
+                  {
+                    "text": "C_n=C_0(1+n\\cdot i)",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "C_n=C_0\\cdot r^n",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Gdje stoji n",
+                "kao faktor",
+                "u eksponentu"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: 4000 € uz 5 % godišnje"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Nakon godine",
+              "Jednostavni",
+              "Složeni"
+            ],
+            "rows": [
+              [
+                "1",
+                "4200 €",
+                "4200 €"
+              ],
+              [
+                "2",
+                "4400 €",
+                "4410 €"
+              ],
+              [
+                "3",
+                "4600 €",
+                "4630,50 €"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": "Nakon prve godine nema razlike. U drugoj godini složeni račun daje 10 € više: to je 5 % na prvih 200 € kamata."
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Četiri pitanja iz iste formule"
+          },
+          {
+            "id": "b7",
+            "type": "table",
+            "header": [
+              "Traži se",
+              "Formula",
+              "Primjer"
+            ],
+            "rows": [
+              [
+                "konačna vrijednost",
+                [
+                  {
+                    "text": "C_n=C_0r^n",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "4000\\cdot1{,}05^3=4630{,}50",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "današnja vrijednost",
+                [
+                  {
+                    "text": "C_0=\\frac{C_n}{r^n}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "\\frac{4630{,}50}{1{,}05^3}=4000",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "kamatna stopa",
+                [
+                  {
+                    "text": "i=\\sqrt[n]{\\frac{C_n}{C_0}}-1",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "4000 € na 4840 € za 2 godine: "
+                  },
+                  {
+                    "text": "\\sqrt{1{,}21}-1=0{,}1",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "broj razdoblja",
+                [
+                  {
+                    "text": "n=\\frac{\\log\\frac{C_n}{C_0}}{\\log(1+i)}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "4000 € na 6000 € uz 5 %: "
+                  },
+                  {
+                    "text": "\\frac{\\log1{,}5}{\\log1{,}05}\\approx8{,}31",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "info",
+            "title": "Kad n nije cijeli broj",
+            "text": [
+              {
+                "text": "n\\approx8{,}31",
+                "math": true
+              },
+              {
+                "text": " uz godišnji obračun znači da nakon 8 godina još nema 6000 € (ima 5909,82 €), a nakon 9 godina ima ih više (6205,31 €)."
+              }
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Stopa nije prosjek rasta",
+            "text": "Rast od 21 % u 2 godine nije 10,5 % godišnje. Uz složeni obračun stopa je 10 %, jer i kamate iz prve godine donose kamate."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kako razlikuješ formule jednostavnog i složenog računa?",
+          "answer": "Kod jednostavnog n množi stopu: \\(C_0(1+n\\cdot i)\\). Kod složenog je n u eksponentu: \\(C_0(1+i)^n\\)."
+        },
+        {
+          "id": "k2",
+          "question": "Kada jednostavni i složeni račun daju isti iznos?",
+          "answer": "Uz jednaku stopu nakon jednog razdoblja. Tek od drugog razdoblja složeni račun obračunava kamate i na ranije kamate."
+        },
+        {
+          "id": "k3",
+          "question": "Kada množiš s \\(r^n\\), a kada dijeliš s \\(r^n\\)?",
+          "answer": "Množiš kad iznos pomičeš u budućnost (ukamaćivanje), a dijeliš kad budući iznos svodiš na današnji (diskontiranje)."
+        },
+        {
+          "id": "k4",
+          "question": "Kako izračunati samo kamate u složenom računu?",
+          "answer": "Od konačne vrijednosti oduzmi glavnicu: \\(K=C_n-C_0\\). Formula \\(C_0\\cdot n\\cdot i\\) vrijedi samo za jednostavni račun."
+        },
+        {
+          "id": "k5",
+          "question": "Račun daje \\(n\\approx8{,}31\\) godina uz godišnji obračun. Kako to pročitati?",
+          "answer": "Nakon 8 godina cilj još nije dosegnut, a nakon 9 jest. Zato u odgovoru uz broj uvijek napiši i što znači."
+        },
+        {
+          "id": "k6",
+          "question": "Iznos je u 2 godine narastao 21 %. Zašto stopa nije 10,5 %?",
+          "answer": "Rast nije zbroj dviju jednakih kamata. Treba korijen: \\(\\sqrt{1{,}21}-1=0{,}1\\), dakle 10 % godišnje."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Koliko iznosi 6000 € nakon 2 godine uz 4 % godišnje i složeni obračun?",
+          "options": [
+            "6480,00 €",
+            "6240,00 €",
+            "6489,60 €",
+            "6749,18 €"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Ulog od 4000 € uz 5 % i složeni obračun naraste na 4630,50 € za 3 godine. Koliko iznose kamate?",
+          "options": [
+            "600,00 €",
+            "630,50 €",
+            "200,00 €",
+            "4630,50 €"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Za 2 godine treba ti 5408 €. Koliko danas uložiti uz 4 % godišnje, složeno?",
+          "options": [
+            "5000,00 €",
+            "4975,36 €",
+            "5849,29 €",
+            "5200,00 €"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Iznos od 2500 € narastao je za 2 godine na 3025 € uz složeni obračun. Godišnja stopa je:",
+          "options": [
+            "21 %",
+            "10,5 %",
+            "11 %",
+            "10 %"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Račun daje \\(n\\approx8{,}31\\) godina, a kamate se pripisuju samo krajem godine. Kada prvi put imaš barem traženi iznos?",
+          "options": [
+            "Nakon 8 godina",
+            "Nakon 9 godina",
+            "Odmah nakon isteka trećine devete godine",
+            "Nakon 10 godina"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Uz jednaku stopu jednostavni i složeni račun daju isti iznos samo nakon _______ razdoblja.",
+          "answer": "jednog",
+          "hint": "Upiši broj riječju: koliko razdoblja?"
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Budući iznos svodiš na današnji _______ s \\(r^n\\).",
+          "answer": "dijeljenjem",
+          "hint": "Računska operacija obrnuta od ukamaćivanja."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Relativni i konformni kamatnjak",
+      "icon": "fa-calendar-days",
+      "color": "#10b981",
+      "learn": {
+        "title": "Kad se kamate obračunavaju češće od jednom godišnje",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zadana je godišnja stopa "
+              },
+              {
+                "text": "p",
+                "math": true
+              },
+              {
+                "text": ", a obračun je "
+              },
+              {
+                "text": "m",
+                "math": true
+              },
+              {
+                "text": " puta godišnje: polugodišnje "
+              },
+              {
+                "text": "m=2",
+                "math": true
+              },
+              {
+                "text": ", kvartalno "
+              },
+              {
+                "text": "m=4",
+                "math": true
+              },
+              {
+                "text": ", mjesečno "
+              },
+              {
+                "text": "m=12",
+                "math": true
+              },
+              {
+                "text": ". Treba ti stopa za jedno obračunsko razdoblje. Zadatak mora reći koja."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "",
+              "Relativni",
+              "Konformni"
+            ],
+            "rows": [
+              [
+                "Formula",
+                [
+                  {
+                    "text": "p_r=\\frac{p}{m}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "p'=100\\left[\\left(1+\\frac{p}{100}\\right)^{1/m}-1\\right]",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Operacija",
+                "dijeljenje",
+                "korjenovanje"
+              ],
+              [
+                "Učinak nakon godine",
+                "veći od zadane godišnje stope",
+                "jednak zadanoj godišnjoj stopi"
+              ],
+              [
+                [
+                  {
+                    "text": "6 % godišnje, "
+                  },
+                  {
+                    "text": "m=2",
+                    "math": true
+                  }
+                ],
+                "3 %",
+                "2,9563 %"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: 5000 € na 2 godine, 6 % godišnje, polugodišnji obračun"
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Broj obračuna: "
+                },
+                {
+                  "text": "n=2\\cdot2=4",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Relativni: "
+                },
+                {
+                  "text": "p_r=\\frac62=3",
+                  "math": true
+                },
+                {
+                  "text": ", pa je "
+                },
+                {
+                  "text": "C_4=5000\\cdot1{,}03^4\\approx5627{,}54",
+                  "math": true
+                },
+                {
+                  "text": " €."
+                }
+              ],
+              [
+                {
+                  "text": "Konformni: "
+                },
+                {
+                  "text": "p'=100(\\sqrt{1{,}06}-1)\\approx2{,}9563",
+                  "math": true
+                },
+                {
+                  "text": ", pa je "
+                },
+                {
+                  "text": "C_4=5000\\cdot1{,}06^2=5618{,}00",
+                  "math": true
+                },
+                {
+                  "text": " €."
+                }
+              ],
+              "Razlika je 9,54 € u korist relativnog."
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Prečac za konformni",
+            "text": [
+              {
+                "text": "Konformni kamatnjak ne moraš ni računati kad se traži stanje nakon cijelih godina: rezultat je isti kao uz godišnji obračun, "
+              },
+              {
+                "text": "C_0\\left(1+\\frac{p}{100}\\right)^{g}",
+                "math": true
+              },
+              {
+                "text": ", gdje je "
+              },
+              {
+                "text": "g",
+                "math": true
+              },
+              {
+                "text": " broj godina."
+              }
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Dvije greške u istom koraku",
+            "text": [
+              {
+                "text": "Ne miješaj godišnju stopu s brojem polugodišta ("
+              },
+              {
+                "text": "1{,}06^4",
+                "math": true
+              },
+              {
+                "text": ") ni polugodišnju stopu s brojem godina ("
+              },
+              {
+                "text": "1{,}03^2",
+                "math": true
+              },
+              {
+                "text": "). Stopa i "
+              },
+              {
+                "text": "n",
+                "math": true
+              },
+              {
+                "text": " moraju se odnositi na isto razdoblje."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Po čemu se razlikuju računi za relativni i konformni kamatnjak?",
+          "answer": "Relativni godišnju stopu dijeli s m. Konformni iz godišnjeg kamatnog faktora vadi m-ti korijen, oduzima 1 i množi sa 100."
+        },
+        {
+          "id": "k2",
+          "question": "Koliko iznosi ulog nakon 2 godine uz konformni kamatnjak i mjesečni obračun?",
+          "answer": "Isto kao uz godišnji obračun: \\(C_0\\left(1+\\frac{p}{100}\\right)^2\\). Konformni je tako i određen, pa češći obračun ne mijenja rezultat."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto relativni kamatnjak daje više od godišnjeg obračuna?",
+          "answer": "Kamate se pripisuju tijekom godine i odmah donose nove kamate. Uz 3 % polugodišnje godišnji je učinak \\(1{,}03^2-1=6{,}09\\,\\%\\)."
+        },
+        {
+          "id": "k4",
+          "question": "Koliki je n za 2 godine uz polugodišnji obračun?",
+          "answer": "\\(n=2\\cdot2=4\\). Broje se obračunska razdoblja, a ne godine, i uz njih ide polugodišnja stopa."
+        },
+        {
+          "id": "k5",
+          "question": "Kako brzo provjeriti izračunati konformni kamatnjak?",
+          "answer": "Uz češći obračun mora biti malo manji od relativnog. Za 6 % i dva obračuna: 2,9563 % prema 3 %."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Godišnja stopa je 9 %, obračun kvartalni. Konformni kvartalni kamatnjak u postocima računaš kao:",
+          "options": [
+            "\\(\\frac{9}{4}\\)",
+            "\\(100(1{,}09^{4}-1)\\)",
+            "\\(100\\cdot\\frac{1{,}09}{4}\\)",
+            "\\(100(1{,}09^{1/4}-1)\\)"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Ulažeš 8000 € na 2 godine uz 12 % godišnje, kvartalni obračun i relativni kamatnjak. Konačna vrijednost je:",
+          "options": [
+            "\\(8000\\cdot1{,}03^{2}\\)",
+            "\\(8000\\cdot1{,}12^{8}\\)",
+            "\\(8000\\cdot1{,}03^{8}\\)",
+            "\\(8000\\cdot1{,}01^{8}\\)"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q3",
+          "card": "k2",
+          "question": "Ulažeš 3000 € na 2 godine uz 10 % godišnje, mjesečni obračun i konformni kamatnjak. Na kraju imaš:",
+          "options": [
+            "3630,00 €",
+            "3661,17 €",
+            "3600,00 €",
+            "3300,00 €"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k3",
+          "question": "Dvije banke nude istu godišnju stopu uz mjesečni obračun. Banka A koristi relativni, banka B konformni kamatnjak. Gdje ulog naraste više?",
+          "options": [
+            "U banci B",
+            "U banci A",
+            "Jednako u obje",
+            "Ovisi o visini uloga"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Godišnja stopa je 6 %, obračun polugodišnji. Koji broj može biti konformni kamatnjak?",
+          "options": [
+            "3 %",
+            "3,04 %",
+            "2,96 %",
+            "12,36 %"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k1",
+          "sentence": "Kamatnjak koji dobiješ dijeljenjem godišnje stope brojem obračuna zove se _______ kamatnjak.",
+          "answer": "relativni",
+          "hint": "Drugi mu je naziv proporcionalni."
+        },
+        {
+          "id": "f2",
+          "card": "k4",
+          "sentence": "U formuli \\(C_n=C_0r^n\\) slovo \\(n\\) broji obračunska _______, a ne godine.",
+          "answer": "razdoblja",
+          "hint": "Dvije godine uz polugodišnji obračun imaju ih četiri."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Prenumerando i postnumerando renta",
+      "icon": "fa-piggy-bank",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Niz jednakih uplata: dva pitanja, četiri formule",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Prvo pitanje: traži li se iznos na kraju ili danas? Drugo pitanje: plaća li se početkom ili krajem razdoblja? Odgovori zajedno određuju formulu."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "",
+              "Koliko ćemo imati na kraju",
+              "Koliko to vrijedi danas"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "prenumerando",
+                    "b": true
+                  },
+                  {
+                    "text": ", početkom razdoblja"
+                  }
+                ],
+                [
+                  {
+                    "text": "S_n=R\\cdot r\\cdot\\frac{r^n-1}{r-1}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "A_n'=\\frac{R}{r^{n-1}}\\cdot\\frac{r^n-1}{r-1}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "text": "postnumerando",
+                    "b": true
+                  },
+                  {
+                    "text": ", krajem razdoblja"
+                  }
+                ],
+                [
+                  {
+                    "text": "S_n'=R\\cdot\\frac{r^n-1}{r-1}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "A_n=\\frac{R}{r^n}\\cdot\\frac{r^n-1}{r-1}",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Apostrof ne znači isto u oba stupca",
+            "text": [
+              {
+                "text": "Na popisu formula "
+              },
+              {
+                "text": "S_n'",
+                "math": true
+              },
+              {
+                "text": " je postnumerando, a "
+              },
+              {
+                "text": "A_n'",
+                "math": true
+              },
+              {
+                "text": " prenumerando. Ne pamti po apostrofu, nego po tome kad se plaća."
+              }
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: 1500 € godišnje, 4 godine, 5 %"
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": "Na koliko naraste svaka uplata do kraja 4. godine:"
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Uplata",
+              "Početkom godine",
+              "Krajem godine"
+            ],
+            "rows": [
+              [
+                "1.",
+                [
+                  {
+                    "text": "1500\\cdot1{,}05^4\\approx1823{,}26",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "1500\\cdot1{,}05^3\\approx1736{,}44",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "2.",
+                [
+                  {
+                    "text": "1500\\cdot1{,}05^3\\approx1736{,}44",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "1500\\cdot1{,}05^2=1653{,}75",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "3.",
+                [
+                  {
+                    "text": "1500\\cdot1{,}05^2=1653{,}75",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "1500\\cdot1{,}05=1575{,}00",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "4.",
+                [
+                  {
+                    "text": "1500\\cdot1{,}05=1575{,}00",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "1500{,}00",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Zbroj",
+                [
+                  {
+                    "text": "6788,45 €",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "6465,19 €",
+                    "b": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Formula daje isto: "
+              },
+              {
+                "text": "S_4'=1500\\cdot\\frac{1{,}05^4-1}{0{,}05}\\approx6465{,}19",
+                "math": true
+              },
+              {
+                "text": " €, a "
+              },
+              {
+                "text": "S_4=1{,}05\\cdot S_4'\\approx6788{,}45",
+                "math": true
+              },
+              {
+                "text": " €. Današnje vrijednosti su "
+              },
+              {
+                "text": "A_4\\approx5318{,}93",
+                "math": true
+              },
+              {
+                "text": " € (krajem) i "
+              },
+              {
+                "text": "A_4'\\approx5584{,}87",
+                "math": true
+              },
+              {
+                "text": " € (početkom)."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Provjera",
+            "text": [
+              {
+                "text": "Današnja vrijednost ukamaćena na kraj mora dati buduću: "
+              },
+              {
+                "text": "5318{,}93\\cdot1{,}05^4\\approx6465{,}19",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "„Početkom godine uplaćujem, zanima me stanje na kraju.” Koja formula?",
+          "answer": "Buduća vrijednost prenumerando rente: \\(S_n=R\\cdot r\\cdot\\frac{r^n-1}{r-1}\\)."
+        },
+        {
+          "id": "k2",
+          "question": "Što označavaju \\(S_n'\\) i \\(A_n'\\) na popisu formula?",
+          "answer": "\\(S_n'\\) je buduća vrijednost postnumerando rente, a \\(A_n'\\) sadašnja vrijednost prenumerando rente. Apostrof ne znači isto u obje oznake."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto je prenumerando vrijednost r puta veća od postnumerando?",
+          "answer": "Svaka uplata dolazi jedno razdoblje ranije, pa se jedno razdoblje dulje ukamaćuje. To vrijedi i za buduću i za sadašnju vrijednost."
+        },
+        {
+          "id": "k4",
+          "question": "Kako su povezane sadašnja i buduća vrijednost iste rente?",
+          "answer": "Buduća je sadašnja pomnožena s \\(r^n\\). Za postnumerando: \\(S_n'=A_n\\cdot r^n\\)."
+        },
+        {
+          "id": "k5",
+          "question": "Koliko kamata donese zadnja postnumerando uplata do kraja rente?",
+          "answer": "Nimalo, jer se uplaćuje na sam kraj zadnjeg razdoblja. Prva se uplata ukamaćuje \\(n-1\\) razdoblja."
+        },
+        {
+          "id": "k6",
+          "question": "Cilj je skupiti 10 000 € uplatama krajem godine. Kako dobiti R?",
+          "answer": "Iz formule za \\(S_n'\\) izrazi ratu: \\(R=\\frac{S_n'(r-1)}{r^n-1}\\). Dijeljenje cilja brojem godina zanemaruje kamate."
+        },
+        {
+          "id": "k7",
+          "question": "Zašto uplate iz različitih godina ne smiješ samo zbrojiti?",
+          "answer": "Isti iznos ne vrijedi jednako u različitim trenucima. Prvo ih sve ukamati na kraj ili diskontiraj na početak, pa zbroji."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Početkom svake godine uplaćuješ 900 € i zanima te stanje na kraju 6. godine. Koristiš:",
+          "options": [
+            "\\(R\\cdot\\frac{r^n-1}{r-1}\\)",
+            "\\(R\\cdot r\\cdot\\frac{r^n-1}{r-1}\\)",
+            "\\(\\frac{R}{r^n}\\cdot\\frac{r^n-1}{r-1}\\)",
+            "\\(\\frac{R}{r^{n-1}}\\cdot\\frac{r^n-1}{r-1}\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Što na popisu formula označava \\(A_n'\\)?",
+          "options": [
+            "Buduću vrijednost prenumerando rente",
+            "Buduću vrijednost postnumerando rente",
+            "Sadašnju vrijednost postnumerando rente",
+            "Sadašnju vrijednost prenumerando rente"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Uplate krajem godine uz 5 % narastu na 6465,19 €. Na koliko bi narasle iste uplate početkom godine?",
+          "options": [
+            "6788,45 €",
+            "6157,32 €",
+            "6465,19 €",
+            "7965,19 €"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Postnumerando renta uz 5 % na 4 godine danas vrijedi 5318,93 €. Njezina buduća vrijednost je:",
+          "options": [
+            "\\(5318{,}93\\cdot4\\)",
+            "\\(5318{,}93\\cdot1{,}05\\)",
+            "\\(5318{,}93\\cdot1{,}05^4\\)",
+            "\\(5318{,}93:1{,}05^4\\)"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Koliko uplaćivati krajem svake godine da za 5 godina uz 3 % skupiš 10 000 €?",
+          "options": [
+            "2000,00 €",
+            "1883,55 €",
+            "2183,55 €",
+            "1828,69 €"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Zadnja uplata postnumerando rente ne donosi _______ jer stiže na sam kraj razdoblja.",
+          "answer": "kamate",
+          "hint": "Zato je u tablici ostala 1500,00."
+        },
+        {
+          "id": "f2",
+          "card": "k7",
+          "sentence": "Uplate iz različitih godina prije zbrajanja svodiš na isti vremenski _______.",
+          "answer": "trenutak",
+          "hint": "Najčešće početak ili kraj cijelog niza."
+        }
+      ]
+    },
+    "l4": {
+      "name": "Zajam i izbor formule",
+      "icon": "fa-table",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Otplatna tablica i tablica „koja formula kada”",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Anuitet je cijela rata: "
+              },
+              {
+                "text": "a_k=R_k+I_k",
+                "math": true
+              },
+              {
+                "text": ". Dug smanjuje samo otplatna kvota "
+              },
+              {
+                "text": "R_k",
+                "math": true
+              },
+              {
+                "text": ", a kamate "
+              },
+              {
+                "text": "I_k",
+                "math": true
+              },
+              {
+                "text": " računaju se na ostatak duga iz prethodnog retka."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: 12 000 € na 3 godine uz 5 %, jednaki anuiteti"
+          },
+          {
+            "id": "b3",
+            "type": "formula",
+            "tex": "a=C\\cdot\\frac{r^n(r-1)}{r^n-1}=12\\,000\\cdot\\frac{1{,}05^3\\cdot0{,}05}{1{,}05^3-1}\\approx4406{,}50"
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Kamate: "
+                },
+                {
+                  "text": "I_1=\\frac{12\\,000\\cdot5}{100}=600",
+                  "math": true
+                },
+                {
+                  "text": " €."
+                }
+              ],
+              [
+                {
+                  "text": "Kvota: "
+                },
+                {
+                  "text": "R_1=4406{,}50-600=3806{,}50",
+                  "math": true
+                },
+                {
+                  "text": " €."
+                }
+              ],
+              [
+                {
+                  "text": "Ostatak: "
+                },
+                {
+                  "text": "C_1=12\\,000-3806{,}50=8193{,}50",
+                  "math": true
+                },
+                {
+                  "text": " €. S tim brojem počinje sljedeći redak."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "k",
+              "Anuitet",
+              "Kamate",
+              "Kvota",
+              "Ostatak duga"
+            ],
+            "rows": [
+              [
+                "0",
+                "",
+                "",
+                "",
+                "12 000,00"
+              ],
+              [
+                "1",
+                "4406,50",
+                "600,00",
+                "3806,50",
+                "8193,50"
+              ],
+              [
+                "2",
+                "4406,50",
+                "409,68",
+                "3996,82",
+                "4196,68"
+              ],
+              [
+                "3",
+                "4406,51",
+                "209,83",
+                "4196,68",
+                "0,00"
+              ],
+              [
+                "Zbroj",
+                "13 219,51",
+                "1219,51",
+                "12 000,00",
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": "Kontrola: zadnja kvota jednaka je ostatku iz 2. retka, zbroj kvota je 12 000 €, a 12 000 + 1219,51 = 13 219,51. Zadnji anuitet veći je za cent zbog zaokruživanja."
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Isti zajam, jednake otplatne kvote"
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "k",
+              "Anuitet",
+              "Kamate",
+              "Kvota",
+              "Ostatak duga"
+            ],
+            "rows": [
+              [
+                "0",
+                "",
+                "",
+                "",
+                "12 000"
+              ],
+              [
+                "1",
+                "4600",
+                "600",
+                "4000",
+                "8000"
+              ],
+              [
+                "2",
+                "4400",
+                "400",
+                "4000",
+                "4000"
+              ],
+              [
+                "3",
+                "4200",
+                "200",
+                "4000",
+                "0"
+              ],
+              [
+                "Zbroj",
+                "13 200",
+                "1200",
+                "12 000",
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "paragraph",
+            "text": "Kamate su ovdje manje (1200 € prema 1219,51 €), ali je prvi anuitet veći."
+          },
+          {
+            "id": "b10",
+            "type": "heading",
+            "level": 3,
+            "text": "Koja formula kada"
+          },
+          {
+            "id": "b11",
+            "type": "table",
+            "header": [
+              "U zadatku piše",
+              "Traži se",
+              "Formula"
+            ],
+            "rows": [
+              [
+                "jedan iznos, kamate samo na glavnicu",
+                "konačna vrijednost",
+                [
+                  {
+                    "text": "C_0(1+n\\cdot i)",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "jedan iznos, složeni obračun",
+                "konačna vrijednost",
+                [
+                  {
+                    "text": "C_0r^n",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "jedan iznos dospijeva kasnije",
+                "današnja vrijednost",
+                [
+                  {
+                    "text": "\\frac{C_n}{r^n}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "češći obračun, relativni",
+                "stopa razdoblja",
+                [
+                  {
+                    "text": "\\frac{p}{m}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "češći obračun, konformni",
+                "stopa razdoblja",
+                [
+                  {
+                    "text": "100\\left[\\left(1+\\frac{p}{100}\\right)^{1/m}-1\\right]",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "jednake uplate početkom razdoblja",
+                "iznos na kraju",
+                [
+                  {
+                    "text": "R\\cdot r\\cdot\\frac{r^n-1}{r-1}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "jednake uplate krajem razdoblja",
+                "iznos na kraju",
+                [
+                  {
+                    "text": "R\\cdot\\frac{r^n-1}{r-1}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "jednake isplate početkom razdoblja",
+                "koliko uložiti danas",
+                [
+                  {
+                    "text": "\\frac{R}{r^{n-1}}\\cdot\\frac{r^n-1}{r-1}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "jednake isplate krajem razdoblja",
+                "koliko uložiti danas",
+                [
+                  {
+                    "text": "\\frac{R}{r^n}\\cdot\\frac{r^n-1}{r-1}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "zajam, jednaki anuiteti",
+                "anuitet",
+                [
+                  {
+                    "text": "C\\cdot\\frac{r^n(r-1)}{r^n-1}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "zajam, jednake otplatne kvote",
+                "kvota, pa anuitet",
+                [
+                  {
+                    "text": "R=\\frac Cn",
+                    "math": true
+                  },
+                  {
+                    "text": " (ovdje je R otplatna kvota), zatim "
+                  },
+                  {
+                    "text": "a_k=R+I_k",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Koja je razlika između anuiteta i otplatne kvote?",
+          "answer": "Anuitet je cijela rata, a otplatna kvota samo onaj njezin dio koji smanjuje dug. Ostatak anuiteta su kamate."
+        },
+        {
+          "id": "k2",
+          "question": "Kojim redom popunjavaš redak otplatne tablice uz jednake anuitete?",
+          "answer": "Kamate na prethodni ostatak duga, zatim kvota kao anuitet minus kamate, pa novi ostatak duga kao stari minus kvota."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto se zadnji anuitet u tablici može razlikovati za cent?",
+          "answer": "Iznosi u tablici zaokruženi su na cente. U zadnjem retku kvota se izjednači s preostalim dugom, a anuitet je kvota plus kamate."
+        },
+        {
+          "id": "k4",
+          "question": "Što je stalno u svakom od dva modela otplate i kako se mijenja anuitet?",
+          "answer": "Jednaki anuiteti: stalan je anuitet, kvote rastu. Jednake kvote: stalna je kvota, a anuiteti padaju jer padaju kamate."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto formula anuiteta nalikuje formuli iz renti?",
+          "answer": "Zajam je sadašnja vrijednost budućih anuiteta plaćenih krajem razdoblja. Anuitet je zato rata postnumerando rente."
+        },
+        {
+          "id": "k6",
+          "question": "Kako iz otplatne tablice očitati koliko zajam ukupno košta?",
+          "answer": "Zbroj svih anuiteta umanji za iznos zajma. Dobiješ ukupne kamate, isto što i zbroj stupca s kamatama."
+        },
+        {
+          "id": "k7",
+          "question": "Kako provjeriti drugu kvotu uz jednake anuitete?",
+          "answer": "Kvote rastu s faktorom r: \\(R_2=R_1\\cdot r\\). U primjeru je \\(3806{,}50\\cdot1{,}05=3996{,}825\\), što se do na cent slaže s 3996,82 iz tablice."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Zajam od 12 000 € uz 5 % ima jednake godišnje anuitete od 4406,50 €. Ostatak duga nakon prve godine je:",
+          "options": [
+            "7593,50 €",
+            "8193,50 €",
+            "8000,00 €",
+            "11 400,00 €"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Zajam od 12 000 € na 3 godine uz 5 % otplaćuje se jednakim otplatnim kvotama. Koliki je drugi anuitet?",
+          "options": [
+            "4600,00 €",
+            "4000,00 €",
+            "4406,50 €",
+            "4400,00 €"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Dužnik vraća zajam jednakim iznosima krajem svake godine. Čemu je jednak iznos zajma?",
+          "options": [
+            "Sadašnjoj vrijednosti svih anuiteta",
+            "Budućoj vrijednosti svih anuiteta",
+            "Običnom zbroju svih anuiteta",
+            "Zbroju svih kamata i kvota"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Zbroj svih anuiteta je 13 219,51 €, a zajam 12 000 €. Koliko iznose ukupne kamate?",
+          "options": [
+            "600,00 €",
+            "1200,00 €",
+            "1219,51 €",
+            "1800,00 €"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Uz jednake anuitete i stopu od 5 % prva otplatna kvota je 3806,50 €. Druga je približno:",
+          "options": [
+            "3806,50 €",
+            "3625,24 €",
+            "4406,50 €",
+            "3996,82 €"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k1",
+          "sentence": "Dug smanjuje samo otplatna _______, a preostali dio anuiteta su kamate.",
+          "answer": "kvota",
+          "hint": "U tablici je u stupcu između kamata i ostatka duga."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "U zadnjem retku otplatna se kvota izjednačava s preostalim _______, pa anuitet može odstupati za cent.",
+          "answer": "dugom",
+          "hint": "Nakon tog retka on iznosi nula."
+        },
+        {
+          "id": "f3",
+          "card": "k4",
+          "sentence": "Uz jednake otplatne kvote kamate padaju, a s njima pada i _______.",
+          "answer": "anuitet",
+          "hint": "Zbroj kvote i kamata."
+        }
+      ]
+    }
+  }
+}

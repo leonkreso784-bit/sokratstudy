@@ -1,0 +1,1414 @@
+{
+  "predmet": "microeconomics-hr",
+  "naziv": "Ravnoteža i elastičnost: zadaci korak po korak",
+  "opis": "Od dviju jednadžbi do ravnoteže, manjka i viška, pa do elastičnosti i ukupnog prihoda. Svaki postupak ima riješen primjer, tablicu za izbor formule i najčešće greške u računu.",
+  "izvor": [
+    "data/microeconomics-hr/midterm-1.js",
+    "data/microeconomics-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Ravnoteža iz jednadžbi",
+      "icon": "fa-scale-balanced",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Ravnoteža iz jednadžbi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Postupak u četiri koraka"
+          },
+          {
+            "id": "b2",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Prepoznaj krivulje po predznaku uz "
+                },
+                {
+                  "text": "P",
+                  "math": true
+                },
+                {
+                  "text": ": minus je potražnja, plus je ponuda."
+                }
+              ],
+              [
+                {
+                  "text": "Izjednači ih: "
+                },
+                {
+                  "text": "Q_D = Q_S",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Članove s "
+                },
+                {
+                  "text": "P",
+                  "math": true
+                },
+                {
+                  "text": " prebaci na jednu stranu, brojeve na drugu. Pri prelasku se predznak mijenja."
+                }
+              ],
+              [
+                {
+                  "text": "Dobiveni "
+                },
+                {
+                  "text": "P^*",
+                  "math": true
+                },
+                {
+                  "text": " uvrsti u "
+                },
+                {
+                  "text": "obje",
+                  "b": true
+                },
+                {
+                  "text": " jednadžbe. Ako ne daju istu količinu, greška je u računu."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Riješen primjer"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Primjer: "
+              },
+              {
+                "text": "Q_D = 180 - 3P",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "Q_S = 30 + 2P",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "formula",
+            "tex": "180 - 3P = 30 + 2P \\;\\Rightarrow\\; 150 = 5P \\;\\Rightarrow\\; P^* = 30"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Provjera: "
+              },
+              {
+                "text": "Q_D = 180 - 90 = 90",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "Q_S = 30 + 60 = 90",
+                "math": true
+              },
+              {
+                "text": ". Količine su iste, pa je "
+              },
+              {
+                "text": "Q^* = 90",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Što ako poraste dohodak?"
+          },
+          {
+            "id": "b8",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Dobro je normalno, pa se po svakoj cijeni traži više. Neka nova potražnja glasi "
+              },
+              {
+                "text": "Q_D = 210 - 3P",
+                "math": true
+              },
+              {
+                "text": ", a ponuda ostaje ista. Po staroj cijeni 30 traži se 120, a nudi 90: manjak od 30 gura cijenu gore."
+              }
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "formula",
+            "tex": "210 - 3P = 30 + 2P \\;\\Rightarrow\\; 180 = 5P \\;\\Rightarrow\\; P^* = 36,\\quad Q^* = 102"
+          },
+          {
+            "id": "b10",
+            "type": "table",
+            "header": [
+              "U zadatku piše",
+              "Što radiš s jednadžbom"
+            ],
+            "rows": [
+              [
+                "promijenila se cijena tog dobra",
+                "ništa, samo uvrstiš novu cijenu (pomak uzduž krivulje)"
+              ],
+              [
+                "promijenili su se dohodak, ukusi, broj kupaca ili cijena drugog dobra",
+                "mijenja se jednadžba potražnje (pomak cijele krivulje)"
+              ],
+              [
+                "promijenili su se cijene inputa, tehnologija ili porezi",
+                "mijenja se jednadžba ponude (pomak cijele krivulje)"
+              ]
+            ]
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipične greške",
+            "text": [
+              {
+                "text": "Zbrajanje umjesto oduzimanja pri prebacivanju: iz "
+              },
+              {
+                "text": "180 - 3P = 30 + 2P",
+                "math": true
+              },
+              {
+                "text": " ne slijedi "
+              },
+              {
+                "text": "210 = 5P",
+                "math": true
+              },
+              {
+                "text": ". Druga česta greška je stati na cijeni i zaboraviti izračunati količinu."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Po čemu u zadatku prepoznaješ koja je jednadžba potražnja, a koja ponuda?",
+          "answer": "Po predznaku uz \\(P\\): minus znači padajuću krivulju, dakle potražnju, a plus rastuću, dakle ponudu."
+        },
+        {
+          "id": "k2",
+          "question": "Kojim postupkom iz dviju jednadžbi dobiješ ravnotežnu cijenu?",
+          "answer": "Izjednači \\(Q_D = Q_S\\), članove s \\(P\\) prebaci na jednu stranu, brojeve na drugu, pa podijeli."
+        },
+        {
+          "id": "k3",
+          "question": "Kako provjeriti je li izračunata ravnoteža točna?",
+          "answer": "Uvrsti cijenu u obje jednadžbe. Ako ponuda i potražnja ne daju istu količinu, greška je u računu."
+        },
+        {
+          "id": "k4",
+          "question": "Kako se u jednadžbi vidi promjena dohotka, a kako promjena cijene?",
+          "answer": "Dohodak mijenja samu jednadžbu, pa se pomiče cijela krivulja. Nova cijena samo se uvrsti u istu jednadžbu."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto nakon rasta potražnje cijena ne ostaje na staroj razini?",
+          "answer": "Po staroj cijeni sada se traži više nego što se nudi. Taj manjak podiže cijenu do nove ravnoteže."
+        },
+        {
+          "id": "k6",
+          "question": "Istodobno se pomaknu obje krivulje. Što sigurno znaš?",
+          "answer": "Smjer samo jedne veličine, cijene ili količine. Druga ovisi o tome koji je pomak veći."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Primjer: \\(Q_D = 90 - 4P\\) i \\(Q_S = 10 + 4P\\). Ravnoteža je:",
+          "options": [
+            "\\(P = 20,\\ Q = 10\\)",
+            "\\(P = 10,\\ Q = 50\\)",
+            "\\(P = 12{,}5,\\ Q = 40\\)",
+            "\\(P = 50,\\ Q = 10\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k1",
+          "question": "Zadane su krivulje A: \\(Q = 45 + 2P\\) i B: \\(Q = 120 - 3P\\). Što je što?",
+          "options": [
+            "A je potražnja, a B je ponuda",
+            "Obje su ponuda, jer je količina pozitivna",
+            "Ne može se znati bez ravnotežne cijene",
+            "A je ponuda, a B je potražnja"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Uz \\(Q_D = 140 - 2P\\) i \\(Q_S = 20 + 4P\\) student dobije ravnotežnu cijenu 30. Uvrštavanjem izađe \\(Q_D = 80\\) i \\(Q_S = 140\\). Što zaključuješ?",
+          "options": [
+            "Cijena je krivo izračunata",
+            "Cijena je točna, a količina je 80",
+            "Cijena je točna, a količina je prosjek, 110",
+            "Cijena je točna, a na tržištu je višak"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Potražnja za normalnim dobrom glasi \\(Q_D = 70 - 2P\\). Dohodak kupaca poraste. Koja jednadžba može opisati novu potražnju?",
+          "options": [
+            "\\(Q_D = 55 - 2P\\)",
+            "\\(Q_D = 70 + 2P\\)",
+            "\\(Q_D = 85 - 2P\\)",
+            "\\(Q_D = 70 - 3P\\)"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Ravnotežna cijena bila je 10 uz \\(Q_S = 10 + 4P\\). Potražnja zatim poraste na \\(Q_D = 106 - 4P\\). Što se događa pri cijeni 10?",
+          "options": [
+            "Nastaje manjak 16, pa cijena pada",
+            "Nastaje višak 16, pa cijena pada",
+            "Nastaje manjak 16, pa cijena raste",
+            "Nastaje višak 16, pa cijena raste"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q6",
+          "card": "k6",
+          "question": "Istodobno porastu i ponuda i potražnja. Što je sigurno?",
+          "options": [
+            "Količina raste, a cijena ovisi o pomacima",
+            "Cijena raste, a količina ovisi o pomacima",
+            "Cijena pada, a količina ovisi o pomacima",
+            "Rastu i cijena i količina, jer rastu obje krivulje"
+          ],
+          "correct": 0
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k1",
+          "sentence": "Jednadžba \\(Q = 75 - 5P\\) opisuje _______.",
+          "answer": "potražnju",
+          "hint": "Pogledaj predznak uz cijenu."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Kad obje jednadžbe za istu cijenu daju istu količinu, tržište je u _______.",
+          "answer": "ravnoteži",
+          "hint": "Nema ni viška ni manjka."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Manjak i višak",
+      "icon": "fa-arrow-down-up-across-line",
+      "color": "#10b981",
+      "learn": {
+        "title": "Manjak i višak",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Prvo strana, zatim račun"
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": "Usporedi zadanu cijenu s ravnotežnom. Time već znaš što nastaje, a račun daje samo koliko."
+          },
+          {
+            "id": "b3",
+            "type": "table",
+            "header": [
+              "Zadana cijena",
+              "Odnos količina",
+              "Nastaje",
+              "Bez intervencije cijena"
+            ],
+            "rows": [
+              [
+                "ispod ravnotežne (npr. plafonska)",
+                [
+                  {
+                    "text": "Q_D > Q_S",
+                    "math": true
+                  }
+                ],
+                "manjak",
+                "raste"
+              ],
+              [
+                "jednaka ravnotežnoj",
+                [
+                  {
+                    "text": "Q_D = Q_S",
+                    "math": true
+                  }
+                ],
+                "ni manjak ni višak",
+                "miruje"
+              ],
+              [
+                "iznad ravnotežne (npr. minimalna)",
+                [
+                  {
+                    "text": "Q_S > Q_D",
+                    "math": true
+                  }
+                ],
+                "višak",
+                "pada"
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Riješen primjer"
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Primjer: "
+              },
+              {
+                "text": "Q_D = 180 - 3P",
+                "math": true
+              },
+              {
+                "text": ", "
+              },
+              {
+                "text": "Q_S = 30 + 2P",
+                "math": true
+              },
+              {
+                "text": ", ravnoteža "
+              },
+              {
+                "text": "P^* = 30",
+                "math": true
+              },
+              {
+                "text": ", "
+              },
+              {
+                "text": "Q^* = 90",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Plafonska cijena 20.",
+                  "b": true
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "text": "Q_D = 180 - 60 = 120",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "Q_S = 30 + 40 = 70",
+                  "math": true
+                },
+                {
+                  "text": ". Manjak je "
+                },
+                {
+                  "text": "120 - 70 = 50",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Koliko se proda?",
+                  "b": true
+                },
+                {
+                  "text": " Samo 70, jer se više ne nudi. Prije intervencije prodavalo se 90."
+                }
+              ],
+              [
+                {
+                  "text": "Minimalna cijena 36.",
+                  "b": true
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "text": "Q_D = 180 - 108 = 72",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "Q_S = 30 + 72 = 102",
+                  "math": true
+                },
+                {
+                  "text": ". Višak je "
+                },
+                {
+                  "text": "102 - 72 = 30",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": "Manjak ima dva izvora: uz cijenu 20 ponuđeno je 20 jedinica manje nego u ravnoteži (70 umjesto 90), a traženo 30 više (120 umjesto 90). Zajedno je to 50."
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipične greške",
+            "text": [
+              {
+                "text": "Manjak nije razlika prema ravnotežnoj količini, nego razlika između "
+              },
+              {
+                "text": "Q_D",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "Q_S",
+                "math": true
+              },
+              {
+                "text": " pri istoj cijeni. I pazi na nazive: plafonska je najviša dopuštena cijena i drži se ispod ravnoteže, a minimalna iznad nje."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kako bez računa znaš hoće li nastati manjak ili višak?",
+          "answer": "Usporedi zadanu cijenu s ravnotežnom: ispod nje nastaje manjak, iznad nje višak."
+        },
+        {
+          "id": "k2",
+          "question": "Kojim računom dobiješ veličinu manjka ili viška?",
+          "answer": "Zadanu cijenu uvrsti u obje jednadžbe i oduzmi manju količinu od veće."
+        },
+        {
+          "id": "k3",
+          "question": "Koliko se robe stvarno proda kad na tržištu postoji manjak?",
+          "answer": "Samo ponuđena količina, dakle manja od dviju. Dio kupaca ostaje bez dobra."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto plafonska cijena ne pomaže svim kupcima?",
+          "answer": "Niža cijena povećava traženu, ali smanjuje ponuđenu količinu. Tko uspije kupiti plaća manje, ostali ne dobiju ništa."
+        },
+        {
+          "id": "k5",
+          "question": "Kako manjak i višak nestaju ako država ne intervenira?",
+          "answer": "Manjak podiže cijenu, višak je spušta, sve dok se tražena i ponuđena količina ne izjednače."
+        },
+        {
+          "id": "k6",
+          "question": "Od koja se dva dijela sastoji manjak u odnosu na ravnotežu?",
+          "answer": "Od pada ponuđene i rasta tražene količine. Primjer: 20 manje ponuđeno i 30 više traženo daje manjak 50."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Primjer: \\(Q_D = 90 - 4P\\), \\(Q_S = 10 + 4P\\), ravnotežna cijena je 10. Država odredi najvišu cijenu 7. Nastaje:",
+          "options": [
+            "Višak od 24",
+            "Manjak od 12",
+            "Manjak od 62",
+            "Manjak od 24"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Uz \\(Q_D = 90 - 4P\\) i \\(Q_S = 10 + 4P\\) najviša dopuštena cijena je 7. Koliko se jedinica proda?",
+          "options": [
+            "50",
+            "38",
+            "62",
+            "24"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k1",
+          "question": "Ravnotežna cijena je 45 €, a država propiše najnižu cijenu 52 €. Što nastaje?",
+          "options": [
+            "Višak, jer je cijena iznad ravnotežne",
+            "Manjak, jer je cijena iznad ravnotežne",
+            "Višak, jer cijena više potiče kupce nego prodavatelje",
+            "Manjak, jer kupci po višoj cijeni kupuju manje"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Najamnine se ograniče ispod ravnotežne razine. Što se događa s količinama stanova?",
+          "options": [
+            "Tražena pada, a ponuđena raste",
+            "Rastu i tražena i ponuđena",
+            "Tražena raste, a ponuđena pada",
+            "Padaju i tražena i ponuđena"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Na slobodnom tržištu prodavateljima ostaju neprodane zalihe. Što slijedi?",
+          "options": [
+            "Cijena raste dok se zalihe ne prodaju",
+            "Cijena pada prema ravnotežnoj",
+            "Cijena miruje, a potražnja se pomiče udesno",
+            "Cijena pada sve dalje od ravnotežne"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q6",
+          "card": "k6",
+          "question": "U ravnoteži se prodaje 60 jedinica. Uz plafonsku cijenu nudi se 48, a traži 78. Koliki je manjak?",
+          "options": [
+            "18",
+            "12",
+            "6",
+            "30"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Kod manjka je tražena količina _______ od ponuđene.",
+          "answer": "veća",
+          "hint": "Zato dio kupaca ostaje praznih ruku."
+        },
+        {
+          "id": "f2",
+          "card": "k5",
+          "sentence": "Težnja cijene da se mijenja dok se tržište ne uravnoteži zove se tržišni _______.",
+          "answer": "mehanizam",
+          "hint": "Djeluje bez države."
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "Cijena iznad ravnotežne prodavateljima ostavlja neprodane _______.",
+          "answer": "zalihe",
+          "hint": "Roba koja stoji u skladištu."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Računanje elastičnosti",
+      "icon": "fa-percent",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Računanje elastičnosti",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Koju formulu uzeti?"
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Zadano je",
+              "Računaš",
+              "Formula"
+            ],
+            "rows": [
+              [
+                "jednadžba i jedna cijena",
+                "elastičnost u točki",
+                [
+                  {
+                    "text": "E_P = \\frac{P}{Q}\\cdot\\frac{\\Delta Q}{\\Delta P}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "dvije cijene i dvije količine",
+                "lučnu elastičnost",
+                [
+                  {
+                    "text": "E_P = \\frac{\\Delta Q/\\bar Q}{\\Delta P/\\bar P}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "elastičnost i postotak promjene cijene",
+                "postotnu promjenu količine",
+                [
+                  {
+                    "text": "\\%\\Delta Q = E_P\\cdot\\%\\Delta P",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 1: elastičnost u točki"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Primjer: "
+              },
+              {
+                "text": "Q = 180 - 3P",
+                "math": true
+              },
+              {
+                "text": ", cijena 40. Broj uz "
+              },
+              {
+                "text": "P",
+                "math": true
+              },
+              {
+                "text": " je "
+              },
+              {
+                "text": "\\frac{\\Delta Q}{\\Delta P} = -3",
+                "math": true
+              },
+              {
+                "text": ", a količina "
+              },
+              {
+                "text": "Q = 180 - 120 = 60",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "formula",
+            "tex": "E_P = \\frac{40}{60}\\cdot(-3) = -2"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "|E_P| = 2 > 1",
+                "math": true
+              },
+              {
+                "text": ", pa je potražnja u toj točki elastična: na 1 % više cijene količina padne za 2 %."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 2: lučna elastičnost"
+          },
+          {
+            "id": "b8",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Primjer: cijena poraste s 9 na 11 €, a količina padne sa 115 na 85. Prosjeci su "
+              },
+              {
+                "text": "\\bar P = 10",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "\\bar Q = 100",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "formula",
+            "tex": "E_P = \\frac{-30/100}{2/10} = \\frac{-0{,}3}{0{,}2} = -1{,}5"
+          },
+          {
+            "id": "b10",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zašto prosjek? Uz početne vrijednosti kao bazu poskupljenje bi dalo približno "
+              },
+              {
+                "text": "-1{,}17",
+                "math": true
+              },
+              {
+                "text": ", a povratak s 11 na 9 € približno "
+              },
+              {
+                "text": "-1{,}94",
+                "math": true
+              },
+              {
+                "text": ". S prosjekom je rezultat isti u oba smjera."
+              }
+            ]
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipične greške",
+            "text": [
+              {
+                "text": "Uzeti samo broj uz "
+              },
+              {
+                "text": "P",
+                "math": true
+              },
+              {
+                "text": " i proglasiti ga elastičnošću. To je tek jedan faktor, nedostaje omjer "
+              },
+              {
+                "text": "P/Q",
+                "math": true
+              },
+              {
+                "text": ". Druga greška je okrenuti razlomak: postotak količine uvijek je gore, postotak cijene dolje."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zašto nagib krivulje potražnje nije isto što i elastičnost?",
+          "answer": "Nagib je na pravcu svugdje isti, a elastičnost ovisi i o omjeru \\(P/Q\\), koji je u svakoj točki drugačiji."
+        },
+        {
+          "id": "k2",
+          "question": "Odakle u zadatku s jednadžbom uzimaš \\(\\Delta Q/\\Delta P\\)?",
+          "answer": "To je broj uz \\(P\\), zajedno s predznakom. Primjer: za \\(Q = 180 - 3P\\) iznosi \\(-3\\)."
+        },
+        {
+          "id": "k3",
+          "question": "Elastičnost u točki ili lučna: po čemu biraš?",
+          "answer": "U točki kad imaš jednadžbu i jednu cijenu. Lučnu kad imaš dvije cijene i dvije količine."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto se kod lučne elastičnosti dijeli prosjekom?",
+          "answer": "Zato što tada poskupljenje i pojeftinjenje između istih dviju cijena daju isti rezultat."
+        },
+        {
+          "id": "k5",
+          "question": "Kako iz elastičnosti dobiti za koliko će se posto promijeniti količina?",
+          "answer": "Pomnoži: \\(\\%\\Delta Q = E_P\\cdot\\%\\Delta P\\). Minus kaže da količina ide suprotno od cijene."
+        },
+        {
+          "id": "k6",
+          "question": "Kod kojih elastičnosti sam predznak nosi odgovor?",
+          "answer": "Kod dohodovne: plus normalno, minus inferiorno dobro. Kod unakrsne: plus supstituti, minus komplementi."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Primjer: \\(Q = 240 - 6P\\). Elastičnost potražnje pri cijeni 30 iznosi:",
+          "options": [
+            "\\(-6\\)",
+            "\\(-3\\)",
+            "\\(-0{,}5\\)",
+            "\\(-12\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Cijena poraste sa 14 na 16 €, a količina padne s 55 na 45. Lučna elastičnost je:",
+          "options": [
+            "\\(-5\\)",
+            "\\(-0{,}67\\)",
+            "\\(-1{,}27\\)",
+            "\\(-1{,}5\\)"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Cijena padne za 8 %, a \\(E_P = -1{,}5\\). Tražena količina:",
+          "options": [
+            "Poraste za 12 %",
+            "Padne za 12 %",
+            "Poraste za 1,5 %",
+            "Poraste za 5,3 %"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k3",
+          "question": "Znaš samo da se po 20 € prodavalo 300 ulaznica, a po 24 € prodaje 260. Što računaš?",
+          "options": [
+            "Elastičnost u točki, s nagibom iz jednadžbe",
+            "Unakrsnu elastičnost, jer su cijene dvije",
+            "Lučnu elastičnost, s prosjecima",
+            "Dohodovnu elastičnost, jer se mijenja prihod"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k1",
+          "question": "Na istoj linearnoj krivulji potražnje elastičnost je (apsolutno) veća pri visokoj nego pri niskoj cijeni. Zašto?",
+          "options": [
+            "Ondje je krivulja strmija",
+            "Ondje je tražena količina veća",
+            "Ondje je omjer \\(P/Q\\) veći",
+            "Ondje je \\(\\Delta Q/\\Delta P\\) veći"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q6",
+          "card": "k6",
+          "question": "Kad dohodak poraste, dobra X kupuje se manje. Kad poskupi dobro Y, dobra X kupuje se više. Dobro X je:",
+          "options": [
+            "Inferiorno i supstitut dobru Y",
+            "Inferiorno i komplement dobru Y",
+            "Normalno i supstitut dobru Y",
+            "Normalno i komplement dobru Y"
+          ],
+          "correct": 0
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k1",
+          "sentence": "Na linearnoj krivulji potražnje stalan je _______, a elastičnost nije.",
+          "answer": "nagib",
+          "hint": "Kaže koliko se cijena promijeni kad se količina promijeni za jedan."
+        },
+        {
+          "id": "f2",
+          "card": "k4",
+          "sentence": "Kod lučne elastičnosti promjena se dijeli _______ početne i konačne vrijednosti.",
+          "answer": "prosjekom",
+          "hint": "Zbroj podijeljen s dva."
+        },
+        {
+          "id": "f3",
+          "card": "k6",
+          "sentence": "Pozitivna unakrsna elastičnost znači da su dva dobra _______.",
+          "answer": "supstituti",
+          "hint": "Kupci jedno zamjenjuju drugim."
+        }
+      ]
+    },
+    "l4": {
+      "name": "Elastičnost i ukupni prihod",
+      "icon": "fa-coins",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Elastičnost i ukupni prihod",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Dva učinka vuku na suprotne strane"
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Prihod je "
+              },
+              {
+                "text": "R = P\\cdot Q",
+                "math": true
+              },
+              {
+                "text": ". Kad cijena raste, svaka prodana jedinica donosi više, ali proda ih se manje. Tko pobijedi, ovisi o elastičnosti."
+              }
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "table",
+            "header": [
+              "Potražnja",
+              "Cijena raste",
+              "Cijena pada",
+              "Pamti"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "elastična, "
+                  },
+                  {
+                    "text": "|E_P| > 1",
+                    "math": true
+                  }
+                ],
+                "prihod pada",
+                "prihod raste",
+                "cijena i prihod idu suprotno"
+              ],
+              [
+                [
+                  {
+                    "text": "neelastična, "
+                  },
+                  {
+                    "text": "|E_P| < 1",
+                    "math": true
+                  }
+                ],
+                "prihod raste",
+                "prihod pada",
+                "cijena i prihod idu zajedno"
+              ],
+              [
+                [
+                  {
+                    "text": "jedinična, "
+                  },
+                  {
+                    "text": "|E_P| = 1",
+                    "math": true
+                  }
+                ],
+                "prihod se ne mijenja",
+                "prihod se ne mijenja",
+                "učinci se poništavaju"
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 1: ista krivulja, različit savjet"
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Primjer: "
+              },
+              {
+                "text": "Q = 180 - 3P",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              [
+                {
+                  "text": "P",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "Q",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "R",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "E_P",
+                  "math": true
+                }
+              ],
+              "Potražnja"
+            ],
+            "rows": [
+              [
+                "10",
+                "150",
+                "1500",
+                [
+                  {
+                    "text": "-0{,}2",
+                    "math": true
+                  }
+                ],
+                "neelastična"
+              ],
+              [
+                "20",
+                "120",
+                "2400",
+                [
+                  {
+                    "text": "-0{,}5",
+                    "math": true
+                  }
+                ],
+                "neelastična"
+              ],
+              [
+                "30",
+                "90",
+                "2700",
+                [
+                  {
+                    "text": "-1",
+                    "math": true
+                  }
+                ],
+                "jedinična"
+              ],
+              [
+                "40",
+                "60",
+                "2400",
+                [
+                  {
+                    "text": "-2",
+                    "math": true
+                  }
+                ],
+                "elastična"
+              ],
+              [
+                "50",
+                "30",
+                "1500",
+                [
+                  {
+                    "text": "-5",
+                    "math": true
+                  }
+                ],
+                "elastična"
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": "Do cijene 30 poskupljenje diže prihod, a iznad 30 ga spušta. Najveći prihod je u točki jedinične elastičnosti."
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 2: hotel diže cijenu za 10 %"
+          },
+          {
+            "id": "b9",
+            "type": "paragraph",
+            "text": "Primjer: 100 noćenja po 80 € donosi 8000 €. Nova cijena je 88 €."
+          },
+          {
+            "id": "b10",
+            "type": "list",
+            "ordered": false,
+            "items": [
+              [
+                {
+                  "text": "Uz "
+                },
+                {
+                  "text": "E_P = -0{,}6",
+                  "math": true
+                },
+                {
+                  "text": " broj noćenja padne 6 %, na 94. Prihod: "
+                },
+                {
+                  "text": "88\\cdot 94 = 8272",
+                  "math": true
+                },
+                {
+                  "text": " €, više nego prije."
+                }
+              ],
+              [
+                {
+                  "text": "Uz "
+                },
+                {
+                  "text": "E_P = -2",
+                  "math": true
+                },
+                {
+                  "text": " broj noćenja padne 20 %, na 80. Prihod: "
+                },
+                {
+                  "text": "88\\cdot 80 = 7040",
+                  "math": true
+                },
+                {
+                  "text": " €, manje nego prije."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Obrnuti zadatak",
+            "text": "Kad ti zadatak da promjenu cijene i promjenu prihoda, elastičnost ne moraš računati. Isti smjer znači neelastičnu, a suprotan elastičnu potražnju."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Cijena poraste. Kada prihod ipak padne?",
+          "answer": "Kad je potražnja elastična: količina u postocima padne više nego što je cijena porasla."
+        },
+        {
+          "id": "k2",
+          "question": "Gdje je na linearnoj krivulji potražnje prihod najveći?",
+          "answer": "U točki jedinične elastičnosti. Ispod te cijene poskupljenje diže prihod, iznad nje ga spušta."
+        },
+        {
+          "id": "k3",
+          "question": "Kako iz promjene cijene i prihoda prepoznati elastičnost?",
+          "answer": "Idu li cijena i prihod u istom smjeru, potražnja je neelastična. Idu li suprotno, elastična je."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto veći prihod ne znači i veći profit?",
+          "answer": "Profit je prihod umanjen za trošak. Poraste li trošak više od prihoda, profit pada."
+        },
+        {
+          "id": "k5",
+          "question": "Kakvom dobru poskupljenje najlakše povećava prihod?",
+          "answer": "Nužnom dobru s malo bliskih supstituta i malim udjelom u budžetu, jer mu je potražnja neelastična."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto se učinak poskupljenja na prihod s vremenom može okrenuti?",
+          "answer": "Potražnja je za većinu dobara u dugom roku elastičnija, jer kupci imaju vremena prilagoditi se."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Hotel digne cijenu za 10 %, a broj noćenja padne za 15 %. Ukupni prihod:",
+          "options": [
+            "Raste, jer se svako noćenje skuplje naplaćuje",
+            "Raste za 5 %, koliko iznosi razlika postotaka",
+            "Ostaje isti, jer se dva učinka poništavaju",
+            "Pada, jer količina reagira jače od cijene"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Trgovina snizi cijenu, a ukupni prihod joj padne. Potražnja je:",
+          "options": [
+            "Elastična",
+            "Neelastična",
+            "Jedinično elastična",
+            "Savršeno elastična"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k2",
+          "question": "Potražnja je \\(Q = 160 - 2P\\), a trenutačna cijena 30. Kako povećati prihod?",
+          "options": [
+            "Povisiti cijenu, jer je \\(|E_P| = 0{,}6\\)",
+            "Sniziti cijenu, jer je \\(|E_P| = 0{,}6\\)",
+            "Povisiti cijenu, jer je \\(|E_P| = 2\\)",
+            "Sniziti cijenu, jer je \\(|E_P| = 2\\)"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Nakon poskupljenja prihod poraste s 5000 na 5400 €, a trošak s 3000 na 3600 €. Profit:",
+          "options": [
+            "Raste za 400 €",
+            "Raste za 200 €",
+            "Pada za 200 €",
+            "Pada za 600 €"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Kod kojeg je dobra najvjerojatnije da će poskupljenje povećati prihod?",
+          "options": [
+            "Jedna marka sladoleda",
+            "Kuhinjska sol",
+            "Jedna marka margarina",
+            "Majica jedne od mnogih marki"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q6",
+          "card": "k6",
+          "question": "Benzin poskupi. Zašto potrošnja nakon nekoliko godina padne više nego odmah?",
+          "options": [
+            "Potražnja je elastičnija u kratkom roku",
+            "Potražnja u dugom roku postaje savršeno neelastična",
+            "Ponuda je u dugom roku okomita",
+            "Potražnja je elastičnija u dugom roku"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k3",
+          "sentence": "Cijena i ukupni prihod porasli su zajedno, dakle potražnja je _______.",
+          "answer": "neelastična",
+          "hint": "Količina je reagirala slabije od cijene."
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Na linearnoj krivulji potražnje prihod je najveći ondje gdje je elastičnost _______.",
+          "answer": "jedinična",
+          "hint": "Vrijedi \\(|E_P| = 1\\)."
+        }
+      ]
+    }
+  }
+}

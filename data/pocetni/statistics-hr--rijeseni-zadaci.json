@@ -1,0 +1,1449 @@
+{
+  "predmet": "statistics-hr",
+  "naziv": "Riješeni zadaci: sredine, varijanca, V i indeksi",
+  "opis": "Osam zadataka na malim izmišljenim skupovima podataka, riješenih korak po korak: aritmetička sredina, medijan, mod, varijanca, standardna devijacija, koeficijent varijacije, postoci i indeksi. Uz njih stoje tipične greške.",
+  "izvor": [
+    "data/statistics-hr/midterm-1.js",
+    "data/statistics-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Aritmetička sredina, medijan i mod",
+      "icon": "fa-calculator",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Aritmetička sredina, medijan i mod",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zadatak 1 (primjer).",
+                "b": true
+              },
+              {
+                "text": " Osam gostiju ostalo je u hotelu 3, 7, 2, 5, 3, 4, 10 i 6 noći. Odredi aritmetičku sredinu, medijan i mod."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "1. korak:",
+                "b": true
+              },
+              {
+                "text": " zbroji sve vrijednosti i podijeli njihovim brojem."
+              }
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "formula",
+            "tex": "\\bar{x} = \\frac{\\sum x_i}{N} = \\frac{3 + 7 + 2 + 5 + 3 + 4 + 10 + 6}{8} = \\frac{40}{8} = 5"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "2. korak:",
+                "b": true
+              },
+              {
+                "text": " uredi niz po veličini: 2, 3, 3, 4, 5, 6, 7, 10. Broj podataka je paran, "
+              },
+              {
+                "text": "r = N/2 = 4",
+                "math": true
+              },
+              {
+                "text": ", pa uzimaš četvrti i peti član."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "formula",
+            "tex": "M_e = \\frac{x_4 + x_5}{2} = \\frac{4 + 5}{2} = 4{,}5"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "3. korak:",
+                "b": true
+              },
+              {
+                "text": " vrijednost 3 pojavljuje se dvaput, ostale jednom, pa je "
+              },
+              {
+                "text": "M_o = 3",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Tumačenje:",
+                "b": true
+              },
+              {
+                "text": " gosti su prosječno ostali 5 noći, a polovica njih najviše 4,5. Kako je "
+              },
+              {
+                "text": "\\bar{x} > M_e",
+                "math": true
+              },
+              {
+                "text": ", distribucija je pozitivno asimetrična."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Neparan i paran broj podataka"
+          },
+          {
+            "id": "b9",
+            "type": "table",
+            "header": [
+              "N",
+              "Položaj",
+              "Primjer uređenog niza",
+              "Medijan"
+            ],
+            "rows": [
+              [
+                "neparan",
+                [
+                  {
+                    "text": "r = \\frac{N + 1}{2}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "2, 4, 4, 6, 9 ("
+                  },
+                  {
+                    "text": "r = 3",
+                    "math": true
+                  },
+                  {
+                    "text": ")"
+                  }
+                ],
+                "4"
+              ],
+              [
+                "paran",
+                [
+                  {
+                    "text": "r = \\frac{N}{2}",
+                    "math": true
+                  },
+                  {
+                    "text": " i sljedeći"
+                  }
+                ],
+                [
+                  {
+                    "text": "2, 3, 5, 8 ("
+                  },
+                  {
+                    "text": "r = 2",
+                    "math": true
+                  },
+                  {
+                    "text": ")"
+                  }
+                ],
+                [
+                  {
+                    "text": "\\frac{3 + 5}{2} = 4",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Greška: medijan iz neuređenog niza",
+            "text": "U zadatku 1 četvrti i peti upisani podatak su 5 i 3, pa bi izašlo 4. Točno je 4,5, i to tek nakon uređivanja."
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Brza provjera sredine",
+            "text": "Odstupanja od 5 su −2, 2, −3, 0, −2, −1, 5 i 1. Zbroj im je 0, dakle sredina je dobro izračunana."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Što moraš napraviti prije određivanja medijana?",
+          "answer": "Urediti niz po veličini. Sredina popisa onako kako je zadan nije medijan."
+        },
+        {
+          "id": "k2",
+          "question": "Kako provjeriti izračunanu aritmetičku sredinu?",
+          "answer": "Zbroj odstupanja od nje mora biti 0, a sama sredina mora biti između najmanje i najveće vrijednosti."
+        },
+        {
+          "id": "k3",
+          "question": "Uređeni niz ima 8 članova. Koji određuju medijan?",
+          "answer": "Četvrti i peti: \\( r = 8/2 = 4 \\) i sljedeći. Medijan je poluzbroj njihovih vrijednosti."
+        },
+        {
+          "id": "k4",
+          "question": "Uređeni niz ima 15 članova. Koji je medijan?",
+          "answer": "Osmi član, jer je \\( r = \\frac{15 + 1}{2} = 8 \\)."
+        },
+        {
+          "id": "k5",
+          "question": "Vrijednost 3 pojavljuje se dvaput, sve ostale jednom. Koliki je mod?",
+          "answer": "Mod je 3. To je vrijednost obilježja, a 2 je samo njezina frekvencija."
+        },
+        {
+          "id": "k6",
+          "question": "Može li medijan biti broj kojeg nema u nizu?",
+          "answer": "Može, kad je broj podataka paran. Za 2, 3, 5, 8 medijan je 4, iako 4 nije u nizu."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Zadan je niz 9, 4, 6, 2, 4. Koliki je medijan?",
+          "options": [
+            "6",
+            "4",
+            "5",
+            "2"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Uređeni niz je 1, 3, 4, 8, 9, 17. Koliki je medijan?",
+          "options": [
+            "7",
+            "4",
+            "6",
+            "12"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q3",
+          "card": "k2",
+          "question": "Niz ima pet podataka. Četiri odstupanja od aritmetičke sredine su −4, −1, 2 i 5. Koliko je peto?",
+          "options": [
+            "−2",
+            "0",
+            "2",
+            "12"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k5",
+          "question": "Jednu noć ostalo je 6 gostiju, dvije noći 9 gostiju, a tri noći 5 gostiju. Koliki je mod?",
+          "options": [
+            "9 gostiju",
+            "20 gostiju",
+            "3 noći",
+            "2 noći"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k4",
+          "question": "Uređeni niz ima 21 podatak. Čemu je jednak medijan?",
+          "options": [
+            "Desetom članu",
+            "Jedanaestom članu",
+            "Poluzbroju 10. i 11. člana",
+            "Dvadeset prvom članu"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Medijan niza 2, 3, 5, 8 jednak je 4 jer se uzima _______ dvaju središnjih članova.",
+          "answer": "poluzbroj",
+          "hint": "Jedna riječ za zbroj podijeljen s dva."
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Zbroj svih odstupanja od aritmetičke sredine uvijek je _______.",
+          "answer": "nula",
+          "hint": "Upiši riječju. Pozitivna i negativna odstupanja se poništavaju."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Varijanca, standardna devijacija i V",
+      "icon": "fa-square-root-variable",
+      "color": "#10b981",
+      "learn": {
+        "title": "Varijanca, standardna devijacija i V",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zadatak 2 (primjer).",
+                "b": true
+              },
+              {
+                "text": " U osam dana prodano je 2, 4, 4, 4, 5, 5, 7 i 9 izleta. Izračunaj varijancu, standardnu devijaciju i koeficijent varijacije."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "1. korak:",
+                "b": true
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "\\bar{x} = \\frac{40}{8} = 5",
+                "math": true
+              },
+              {
+                "text": ". "
+              },
+              {
+                "text": "2. korak:",
+                "b": true
+              },
+              {
+                "text": " za svaki podatak izračunaj odstupanje i kvadriraj ga."
+              }
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "table",
+            "header": [
+              [
+                {
+                  "text": "x_i",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "x_i - \\bar{x}",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "(x_i - \\bar{x})^2",
+                  "math": true
+                }
+              ]
+            ],
+            "rows": [
+              [
+                "2",
+                "−3",
+                "9"
+              ],
+              [
+                "4",
+                "−1",
+                "1"
+              ],
+              [
+                "4",
+                "−1",
+                "1"
+              ],
+              [
+                "4",
+                "−1",
+                "1"
+              ],
+              [
+                "5",
+                "0",
+                "0"
+              ],
+              [
+                "5",
+                "0",
+                "0"
+              ],
+              [
+                "7",
+                "2",
+                "4"
+              ],
+              [
+                "9",
+                "4",
+                "16"
+              ],
+              [
+                [
+                  {
+                    "text": "Σ = 40",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "0",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "32",
+                    "b": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "3. korak:",
+                "b": true
+              },
+              {
+                "text": " zbroj kvadrata podijeli s N, zatim izvadi korijen."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "formula",
+            "tex": "\\sigma^2 = \\frac{\\sum (x_i - \\bar{x})^2}{N} = \\frac{32}{8} = 4 \\qquad \\sigma = \\sqrt{4} = 2"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "4. korak:",
+                "b": true
+              },
+              {
+                "text": " standardnu devijaciju izrazi kao postotak aritmetičke sredine."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "formula",
+            "tex": "V = \\frac{\\sigma}{\\bar{x}} \\cdot 100 = \\frac{2}{5} \\cdot 100 = 40\\,\\%"
+          },
+          {
+            "id": "b8",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Tumačenje:",
+                "b": true
+              },
+              {
+                "text": " prodaja prosječno odstupa od prosjeka za 2 izleta, što je 40 % prosjeka."
+              }
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "heading",
+            "level": 3,
+            "text": "Zadatak 3: isti prosjek, veća raspršenost"
+          },
+          {
+            "id": "b10",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Uzmi noći iz zadatka 1: "
+              },
+              {
+                "text": "\\bar{x} = 5",
+                "math": true
+              },
+              {
+                "text": ", a kvadrati odstupanja su 4, 4, 9, 0, 4, 1, 25 i 1. Zbroj je 48, pa je "
+              },
+              {
+                "text": "\\sigma^2 = \\frac{48}{8} = 6",
+                "math": true
+              },
+              {
+                "text": ", "
+              },
+              {
+                "text": "\\sigma = 2{,}45",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "V = \\frac{2{,}45}{5} \\cdot 100 = 49\\,\\%",
+                "math": true
+              },
+              {
+                "text": ". Prosjek je isti kao kod izleta, ali su boravci raspršeniji."
+              }
+            ]
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Dijeli se s N, ne s N − 1",
+            "text": [
+              {
+                "text": "U zadatku 2 dijeljenje sa 7 dalo bi 4,57 umjesto 4. Izraz "
+              },
+              {
+                "text": "n - 1",
+                "math": true
+              },
+              {
+                "text": " pripada metodi uzorka, a ne ovoj formuli."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Čime dijeliš zbroj kvadrata odstupanja kad računaš varijancu?",
+          "answer": "Brojem svih podataka N: \\( \\sigma^2 = \\frac{\\sum (x_i - \\bar{x})^2}{N} \\)."
+        },
+        {
+          "id": "k2",
+          "question": "Varijanca broja prodanih izleta je 4. Što ćeš napisati u tumačenju?",
+          "answer": "Da prodaja prosječno odstupa od prosjeka za 2 izleta. Tumači se korijen, a ne sama varijanca."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto se odstupanja kvadriraju prije zbrajanja?",
+          "answer": "Zbroj samih odstupanja od aritmetičke sredine uvijek je 0, pa ne bi pokazao nikakvu raspršenost."
+        },
+        {
+          "id": "k4",
+          "question": "Poznati su V i \\( \\bar{x} \\). Kako dobiti standardnu devijaciju?",
+          "answer": "Preokreni formulu: \\( \\sigma = \\frac{V \\cdot \\bar{x}}{100} \\). Za V = 20 % i \\( \\bar{x} = 50 \\) izlazi \\( \\sigma = 10 \\)."
+        },
+        {
+          "id": "k5",
+          "question": "Dobio si negativnu varijancu. Što to znači?",
+          "answer": "Greška u računu. Zbroj kvadrata ne može biti negativan, a standardna devijacija je pozitivni korijen."
+        },
+        {
+          "id": "k6",
+          "question": "Kolika je standardna devijacija ako su svi podaci jednaki?",
+          "answer": "Nula. Nijedan podatak ne odstupa od aritmetičke sredine, pa je i raspon varijacije nula."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Zbroj kvadrata odstupanja je 90, a podataka je 10. Kolika je standardna devijacija?",
+          "options": [
+            "9",
+            "3",
+            "10",
+            "3,16"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Koeficijent varijacije je 25 %, a aritmetička sredina 12. Kolika je standardna devijacija?",
+          "options": [
+            "3",
+            "48",
+            "2,08",
+            "37"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Što bi se dogodilo da odstupanja od aritmetičke sredine zbrojiš bez kvadriranja?",
+          "options": [
+            "Zbroj bi bio jednak totalu",
+            "Zbroj bi uvijek bio negativan",
+            "Zbroj bi uvijek bio nula",
+            "Zbroj bi bio jednak medijanu"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q4",
+          "card": "k2",
+          "question": "Varijanca je 16, a aritmetička sredina 8. Koliki je koeficijent varijacije?",
+          "options": [
+            "200 %",
+            "2 %",
+            "32 %",
+            "50 %"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Raspon varijacije niza je 0. Što tada sigurno vrijedi?",
+          "options": [
+            "Aritmetička sredina je 0",
+            "Standardna devijacija je 0",
+            "Medijan ne postoji",
+            "Svi su podaci jednaki nuli"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Standardna devijacija je _______ drugi korijen iz varijance, pa ne može biti manja od nule.",
+          "answer": "pozitivni",
+          "hint": "Odnosi se na predznak."
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Varijanca je prosječno _______ odstupanje od aritmetičke sredine, zato se zbroj dijeli s N.",
+          "answer": "kvadratno",
+          "hint": "Svako se odstupanje prije zbrajanja pomnoži samo sa sobom."
+        },
+        {
+          "id": "f3",
+          "card": "k4",
+          "sentence": "Koeficijent varijacije iskazuje standardnu devijaciju kao _______ aritmetičke sredine.",
+          "answer": "postotak",
+          "hint": "Zato se omjer množi sa 100."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Isti račun s frekvencijama i razredima",
+      "icon": "fa-table",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Isti račun s frekvencijama i razredima",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zadatak 4 (primjer).",
+                "b": true
+              },
+              {
+                "text": " Za 16 rezervacija poznat je broj noćenja. Izračunaj sve mjere iz prethodnih lekcija."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              [
+                {
+                  "text": "x_i",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "f_i",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "f_i x_i",
+                  "math": true
+                }
+              ],
+              "kumulativ",
+              [
+                {
+                  "text": "f_i (x_i - \\bar{x})^2",
+                  "math": true
+                }
+              ]
+            ],
+            "rows": [
+              [
+                "1",
+                "3",
+                "3",
+                "3",
+                "12"
+              ],
+              [
+                "2",
+                "4",
+                "8",
+                "7",
+                "4"
+              ],
+              [
+                "3",
+                "3",
+                "9",
+                "10",
+                "0"
+              ],
+              [
+                "4",
+                "3",
+                "12",
+                "13",
+                "3"
+              ],
+              [
+                "5",
+                "2",
+                "10",
+                "15",
+                "8"
+              ],
+              [
+                "6",
+                "1",
+                "6",
+                "16",
+                "9"
+              ],
+              [
+                [
+                  {
+                    "text": "Σ",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "16",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "48",
+                    "b": true
+                  }
+                ],
+                "",
+                [
+                  {
+                    "text": "36",
+                    "b": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "formula",
+            "tex": "\\bar{x} = \\frac{\\sum f_i x_i}{\\sum f_i} = \\frac{48}{16} = 3 \\qquad \\sigma^2 = \\frac{\\sum f_i (x_i - \\bar{x})^2}{\\sum f_i} = \\frac{36}{16} = 2{,}25"
+          },
+          {
+            "id": "b4",
+            "type": "formula",
+            "tex": "\\sigma = \\sqrt{2{,}25} = 1{,}5 \\qquad V = \\frac{1{,}5}{3} \\cdot 100 = 50\\,\\%"
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Medijan:",
+                  "b": true
+                },
+                {
+                  "text": " "
+                },
+                {
+                  "text": "N/2 = 8",
+                  "math": true
+                },
+                {
+                  "text": ". Kumulativ prvi put dosegne 8 kod vrijednosti 3, pa je "
+                },
+                {
+                  "text": "M_e = 3",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Mod:",
+                  "b": true
+                },
+                {
+                  "text": " najveća frekvencija je 4 i pripada vrijednosti 2, pa je "
+                },
+                {
+                  "text": "M_o = 2",
+                  "math": true
+                },
+                {
+                  "text": ", a ne 4."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Greška: zanemarene frekvencije",
+            "text": [
+              {
+                "text": "\\frac{1 + 2 + 3 + 4 + 5 + 6}{6} = 3{,}5",
+                "math": true
+              },
+              {
+                "text": " nije prosjek ovih rezervacija. Svaka vrijednost mora ući onoliko puta koliko se pojavila."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zadatak 5 (primjer).",
+                "b": true
+              },
+              {
+                "text": " Vrijeme čekanja na prijavu za 20 gostiju, u minutama, po razredima:"
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "Razred",
+              [
+                {
+                  "text": "f_i",
+                  "math": true
+                }
+              ],
+              "razredna sredina",
+              [
+                {
+                  "text": "f_i x_i",
+                  "math": true
+                }
+              ],
+              "kumulativ"
+            ],
+            "rows": [
+              [
+                "0–4",
+                "5",
+                "2",
+                "10",
+                "5"
+              ],
+              [
+                "4–8",
+                "10",
+                "6",
+                "60",
+                "15"
+              ],
+              [
+                "8–12",
+                "3",
+                "10",
+                "30",
+                "18"
+              ],
+              [
+                "12–16",
+                "2",
+                "14",
+                "28",
+                "20"
+              ],
+              [
+                [
+                  {
+                    "text": "Σ",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "20",
+                    "b": true
+                  }
+                ],
+                "",
+                [
+                  {
+                    "text": "128",
+                    "b": true
+                  }
+                ],
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "formula",
+            "tex": "\\bar{x} = \\frac{128}{20} = 6{,}4 \\qquad M_e = L_1 + \\frac{N/2 - \\sum f_1}{f_{med}} \\cdot i = 4 + \\frac{10 - 5}{10} \\cdot 4 = 6"
+          },
+          {
+            "id": "b10",
+            "type": "formula",
+            "tex": "M_o = L_1 + \\frac{b - a}{(b - a) + (b - c)} \\cdot i = 4 + \\frac{10 - 5}{(10 - 5) + (10 - 3)} \\cdot 4 = 5{,}67"
+          },
+          {
+            "id": "b11",
+            "type": "paragraph",
+            "text": "Medijalni i modalni razred ovdje su isti, 4–8, ali to ne mora biti tako. Razredi su jednake veličine, pa frekvencije ne treba korigirati."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Koju ulogu imaju frekvencije u vaganoj aritmetičkoj sredini?",
+          "answer": "One su ponderi: svaka vrijednost ulazi u zbroj onoliko puta koliko se pojavila."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto kod grupiranih podataka ne smiješ samo zbrojiti različite vrijednosti i podijeliti ih?",
+          "answer": "Tako bi rijetka i česta vrijednost imale jednaku težinu, pa bi prosjek bio pogrešan."
+        },
+        {
+          "id": "k3",
+          "question": "Kako iz tablice frekvencija bez razreda očitaš medijan?",
+          "answer": "Izračunaj N/2 i u kumulativu „manje od” nađi prvu vrijednost koja ga dosegne. Ako je kumulativ točno N/2, uzmi poluzbroj te i sljedeće vrijednosti."
+        },
+        {
+          "id": "k4",
+          "question": "Što je \\( x_i \\) kad su podaci u razredima?",
+          "answer": "Razredna sredina. Za razred 4–8 to je 6."
+        },
+        {
+          "id": "k5",
+          "question": "Koju kumulativnu frekvenciju uvrštavaš kao \\( \\sum f_1 \\) u formulu medijana?",
+          "answer": "Onu ispred medijalnog razreda, a ne njegovu vlastitu."
+        },
+        {
+          "id": "k6",
+          "question": "Što su a, b i c u formuli moda?",
+          "answer": "b je najveća (korigirana) frekvencija, a je frekvencija razreda ispred nje, c razreda iza nje."
+        },
+        {
+          "id": "k7",
+          "question": "Koliki je N u tablici frekvencija?",
+          "answer": "Jednak je zbroju frekvencija, a ne broju redaka tablice."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Vrijednosti 1, 2 i 3 imaju frekvencije 5, 3 i 2. Kolika je aritmetička sredina?",
+          "options": [
+            "2",
+            "5,67",
+            "1,7",
+            "3,33"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Vrijednosti 0, 1, 2 i 3 imaju kumulativne frekvencije 4, 11, 18 i 20. Koliki je medijan?",
+          "options": [
+            "1",
+            "1,5",
+            "2",
+            "10"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k4",
+          "question": "Razred 10–20 ima frekvenciju 6, a razred 20–30 frekvenciju 4. Kolika je aritmetička sredina?",
+          "options": [
+            "20",
+            "14",
+            "24",
+            "19"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k5",
+          "question": "Razredi 0–10, 10–20 i 20–30 imaju frekvencije 6, 8 i 6. Koliki je medijan?",
+          "options": [
+            "10,5",
+            "15",
+            "5",
+            "14"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Tablica ima pet redaka s frekvencijama 4, 6, 10, 6 i 4. Kojim brojem dijeliš \\( \\sum f_i x_i \\)?",
+          "options": [
+            "30",
+            "5",
+            "10",
+            "6"
+          ],
+          "correct": 0
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Obična sredina vrijednosti 1, 2 i 3 zanemaruje njihove _______, pa je kod grupiranih podataka pogrešna.",
+          "answer": "frekvencije",
+          "hint": "Govore koliko se puta vrijednost pojavila."
+        },
+        {
+          "id": "f2",
+          "card": "k6",
+          "sentence": "U formuli moda a i c su frekvencije razreda ispred i iza _______ razreda.",
+          "answer": "modalnog",
+          "hint": "Tom razredu pripada najveća frekvencija."
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "U vaganoj sredini frekvencije imaju ulogu _______.",
+          "answer": "pondera",
+          "hint": "Po toj se riječi vagana sredina zove i drugim imenom."
+        }
+      ]
+    },
+    "l4": {
+      "name": "Postoci, indeksi i prosječna stopa",
+      "icon": "fa-percent",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Postoci, indeksi i prosječna stopa",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Kod svakog relativnog broja prvo odredi osnovu, odnosno čime dijeliš. Krivo odabrana osnova najčešća je greška u ovim zadacima."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Relativni broj",
+              "Osnova"
+            ],
+            "rows": [
+              [
+                "Postotak",
+                "cjelina o kojoj se govori: svi, jedan red ili jedan stupac"
+              ],
+              [
+                "Bazni indeks",
+                "uvijek isto, bazno razdoblje"
+              ],
+              [
+                "Verižni indeks",
+                "prethodno razdoblje"
+              ],
+              [
+                "Relativni broj koordinacije",
+                "druga veličina s kojom usporedba ima smisla"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zadatak 6 (primjer).",
+                "b": true
+              },
+              {
+                "text": " Gosti prema porijeklu i načinu dolaska. Polje „domaći, u grupi” daje tri različita postotka, ovisno o pitanju."
+              }
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "",
+              "Pojedinačno",
+              "U grupi",
+              "Ukupno"
+            ],
+            "rows": [
+              [
+                "Domaći",
+                "10",
+                "30",
+                "40"
+              ],
+              [
+                "Strani",
+                "110",
+                "50",
+                "160"
+              ],
+              [
+                [
+                  {
+                    "text": "Ukupno",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "120",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "80",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "200",
+                    "b": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "Pitanje",
+              "Osnova",
+              "Račun"
+            ],
+            "rows": [
+              [
+                "Koliko je domaćih grupnih gostiju među svim gostima?",
+                "svi (kutno 100)",
+                [
+                  {
+                    "text": "\\frac{30}{200} \\cdot 100 = 15\\,\\%",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Koliko domaćih gostiju dolazi u grupi?",
+                "red (vodoravno 100)",
+                [
+                  {
+                    "text": "\\frac{30}{40} \\cdot 100 = 75\\,\\%",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Koliko je domaćih među gostima u grupi?",
+                "stupac (okomito 100)",
+                [
+                  {
+                    "text": "\\frac{30}{80} \\cdot 100 = 37{,}5\\,\\%",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zadatak 7 (primjer).",
+                "b": true
+              },
+              {
+                "text": " Noćenja su kroz četiri godine iznosila 500, 600, 540 i 594 (u tisućama). Izračunaj bazne indekse (1. godina = 100), verižne indekse i verižne stope."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "table",
+            "header": [
+              "Godina",
+              "Noćenja",
+              "Bazni indeks",
+              "Verižni indeks",
+              "Stopa prema prethodnoj"
+            ],
+            "rows": [
+              [
+                "1.",
+                "500",
+                "100",
+                "–",
+                "–"
+              ],
+              [
+                "2.",
+                "600",
+                "120",
+                "120",
+                "20 %"
+              ],
+              [
+                "3.",
+                "540",
+                "108",
+                "90",
+                "−10 %"
+              ],
+              [
+                "4.",
+                "594",
+                "118,8",
+                "110",
+                "10 %"
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "formula",
+            "tex": "I_3 = \\frac{540}{500} \\cdot 100 = 108 \\qquad V_3 = \\frac{540}{600} \\cdot 100 = 90 \\qquad s_3 = 90 - 100 = -10\\,\\%"
+          },
+          {
+            "id": "b9",
+            "type": "paragraph",
+            "text": "Treća godina ima bazni indeks iznad 100, a ipak je u njoj zabilježen pad: 8 % više nego u baznoj, ali 10 % manje nego u prethodnoj godini."
+          },
+          {
+            "id": "b10",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zadatak 8.",
+                "b": true
+              },
+              {
+                "text": " Kolika je prosječna godišnja stopa promjene za isti niz? Četiri godine daju tri verižna indeksa, dakle treći korijen."
+              }
+            ]
+          },
+          {
+            "id": "b11",
+            "type": "formula",
+            "tex": "G = \\sqrt[3]{120 \\cdot 90 \\cdot 110} = 105{,}91 \\qquad \\bar{s} = G - 100 = 5{,}91\\,\\%"
+          },
+          {
+            "id": "b12",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Stope se ne zbrajaju",
+            "text": "20 − 10 + 10 daje 20 %, a noćenja su od prve do četvrte godine stvarno porasla za 18,8 %. Svaka se stopa odnosi na drugu osnovu."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Pitanje glasi: „Koliko domaćih gostiju dolazi u grupi?” Što je osnova postotka?",
+          "answer": "Svi domaći gosti, to jest zbroj njihova reda, a ne ukupan broj gostiju."
+        },
+        {
+          "id": "k2",
+          "question": "Bazni indeksi su 120 pa 108. Je li pojava pala ili porasla?",
+          "answer": "Prema prethodnom razdoblju je pala, a prema baznom je i dalje 8 % veća."
+        },
+        {
+          "id": "k3",
+          "question": "Kako iz baznih indeksa dobiti verižni?",
+          "answer": "Podijeli tekući bazni indeks prethodnim i pomnoži sa 100: \\( \\frac{108}{120} \\cdot 100 = 90 \\)."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto prvo razdoblje nema verižni indeks?",
+          "answer": "Verižni indeks dijeli se s prethodnim članom niza, a prvi član ga nema."
+        },
+        {
+          "id": "k5",
+          "question": "Niz ima četiri godine. Koji korijen ide u prosječnu stopu promjene?",
+          "answer": "Treći, jer četiri godine daju tri verižna indeksa: \\( G = \\sqrt[3]{V_2 V_3 V_4} \\), pa \\( \\bar{s} = G - 100 \\)."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto se verižne stope ne smiju samo zbrojiti?",
+          "answer": "Svaka se računa od druge osnove. Rast od 20 % i pad od 10 % zajedno daju rast od 8 %, a ne 10 %."
+        },
+        {
+          "id": "k7",
+          "question": "Po čemu se relativni broj koordinacije razlikuje od postotka?",
+          "answer": "Postotak uspoređuje dio s cjelinom, a koordinacija dvije srodne veličine, primjerice noćenja i turiste."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Hotel ima 60 djelatnika, od toga 24 u kuhinji. U kuhinji je 6 sezonaca. Koliki je postotak sezonaca među kuhinjskim djelatnicima?",
+          "options": [
+            "10 %",
+            "25 %",
+            "40 %",
+            "6 %"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Bazni indeksi za tri godine su 100, 130 i 117. Što se dogodilo u trećoj godini u odnosu na drugu?",
+          "options": [
+            "Pad za 13 %",
+            "Rast za 17 %",
+            "Pad za 10 %",
+            "Pad za 17 %"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Računaš prosječnu stopu promjene za niz od pet godina. Što ide u geometrijsku sredinu?",
+          "options": [
+            "Četiri indeksa, četvrti korijen",
+            "Pet indeksa, peti korijen",
+            "Četiri indeksa, drugi korijen",
+            "Pet indeksa, četvrti korijen"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Broj gostiju poraste za 50 %, a zatim padne za 50 %. Kakav je u odnosu na početni?",
+          "options": [
+            "Isti kao na početku",
+            "Za 50 % manji",
+            "Za 25 % veći",
+            "Za 25 % manji"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Koji je od ovih pokazatelja relativni broj koordinacije?",
+          "options": [
+            "Udio stranih gostiju u svim gostima",
+            "Broj stanovnika po kvadratnom kilometru",
+            "Ovogodišnja noćenja prema prošlogodišnjima",
+            "Udio vozača među djelatnicima, u promilima"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Prvi član niza nema verižni indeks jer nema _______ člana s kojim bi se dijelio.",
+          "answer": "prethodnog",
+          "hint": "Osnova verižnog indeksa."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Kad bazni indeks podijeliš s baznim indeksom prošle godine i pomnožiš sa 100, dobiješ _______ indeks.",
+          "answer": "verižni",
+          "hint": "Osnova mu se mijenja iz razdoblja u razdoblje."
+        },
+        {
+          "id": "f3",
+          "card": "k2",
+          "sentence": "Indeks 92 znači da je pojava za 8 % _______ od osnove.",
+          "answer": "manja",
+          "hint": "Usporedi indeks sa 100."
+        }
+      ]
+    }
+  }
+}

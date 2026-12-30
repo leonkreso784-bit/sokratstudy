@@ -1,0 +1,1175 @@
+{
+  "predmet": "management-hr",
+  "naziv": "Menadžment na primjeru jednog hotela: od plana do kontrole",
+  "opis": "Izmišljeni hotel Bonaca prolazi kroz planiranje, odlučivanje, delegiranje, timski rad i kontrolu. Dobivaš tablice pojmova koji se miješaju, odluku riješenu u šest koraka i izračun odstupanja od standarda.",
+  "izvor": [
+    "data/management-hr/midterm-1.js",
+    "data/management-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Planiranje: strateško i operativno",
+      "icon": "fa-bullseye",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Planiranje: strateško i operativno",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Hotel Bonaca (izmišljen) ima 80 soba i jednu poslovnu liniju. Vodi ga direktorica (vrhovna razina), odjele vode voditelji (srednja razina), a smjene voditelji smjena (prva linija)."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Funkcija",
+              "Što to znači u Bonaci"
+            ],
+            "rows": [
+              [
+                "Planiranje",
+                "Direktorica postavlja cilj: kraće čekanje pri prijavi gostiju."
+              ],
+              [
+                "Organiziranje",
+                "Zadatak i sredstva za njega dobiva voditeljica recepcije."
+              ],
+              [
+                "Kadroviranje",
+                "Za sezonu se traže dva recepcionara."
+              ],
+              [
+                "Vođenje",
+                "Voditeljica utječe na smjenu da prihvati nov način rada."
+              ],
+              [
+                "Kontroliranje",
+                "Trajanje prijave mjeri se i uspoređuje sa standardom."
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "paragraph",
+            "text": "Funkcije nisu linearan slijed: dok kontrolira ovaj tjedan, voditeljica već planira i organizira idući."
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Strateško ili operativno?"
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "Obilježje",
+              "Strateško",
+              "Operativno"
+            ],
+            "rows": [
+              [
+                "Rok",
+                "dugoročno, obično pet godina",
+                "godina dana ili kraće"
+              ],
+              [
+                "Tko",
+                "viša i srednja razina",
+                "niža, funkcionalna razina"
+              ],
+              [
+                "Pitanje",
+                "kamo hotel ide?",
+                "što radimo ove sezone?"
+              ],
+              [
+                "Primjer u Bonaci",
+                "otvoriti wellness i produljiti sezonu",
+                "raspored smjena za srpanj"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": "Bonaca ima samo jednu poslovnu liniju, pa su joj korporativna i poslovna strategija iste. Funkcionalna se odnosi na jedno područje, npr. marketing."
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Od želje do SMART cilja"
+          },
+          {
+            "id": "b8",
+            "type": "list",
+            "items": [
+              "Želja: „Želimo brže prijavljivati goste.”",
+              "SMART: „Prosječno trajanje prijave smanjiti s 9 na 6 minuta do 1. lipnja.”",
+              "Provjera: zna se što se mijenja, koliko i do kada. Je li dostižno i realistično, procjenjuje se prema ljudima i novcu koje hotel ima."
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "heading",
+            "level": 3,
+            "text": "Tri vrste planova"
+          },
+          {
+            "id": "b10",
+            "type": "table",
+            "header": [
+              "Plan",
+              "Kada",
+              "Primjer"
+            ],
+            "rows": [
+              [
+                "Stalni (politike, procedure, pravila)",
+                "za posao koji se ponavlja",
+                "procedura prijave gosta"
+              ],
+              [
+                "Jednokratni (programi, proračuni)",
+                "za ono što se ne ponavlja",
+                "proračun za obnovu recepcije"
+              ],
+              [
+                "Kontingencijski",
+                "za događaje koje hotel ne kontrolira",
+                "što učiniti ako u sezoni nestane struje"
+              ]
+            ]
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "warning",
+            "title": "SWOT: slabost ili prijetnja?",
+            "text": "Pitaj je li uzrok u hotelu ili izvan njega. Zastarjeli program na recepciji je slabost. Novi konkurent u susjedstvu je prijetnja."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Hotel planira wellness za četiri godine, a voditelj restorana jelovnik za idući mjesec. Koji je plan koji?",
+          "answer": "Wellness je strateško planiranje, jer je dugoročan. Jelovnik je operativno, jer je rok kraći od godinu dana."
+        },
+        {
+          "id": "k2",
+          "question": "Što SMART cilj ima, a želja „imati zadovoljnije goste” nema?",
+          "answer": "Jasno kaže što, koliko i do kada, a uz to je dostižan i realističan. Zato se poslije može kontrolirati."
+        },
+        {
+          "id": "k3",
+          "question": "Kako u SWOT analizi razlikovati slabost od prijetnje?",
+          "answer": "Slabost je u samom hotelu, npr. zastarjela oprema. Prijetnja dolazi izvana, npr. novi konkurent."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto su hotelu s jednom poslovnom linijom korporativna i poslovna strategija iste?",
+          "answer": "Korporativna obuhvaća više linija, a poslovna jednu. Kad postoji samo jedna linija, obje govore o istome."
+        },
+        {
+          "id": "k5",
+          "question": "Koji plan hotel treba za rutinu, koji za jedan projekt, a koji za nepredviđeno?",
+          "answer": "Za rutinu stalni (npr. procedura), za projekt jednokratni (npr. proračun), za nepredviđeno kontingencijski."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto pet funkcija menadžmenta nije linearan slijed koraka?",
+          "answer": "Isprepliću se i obavljaju istovremeno: menadžer kontrolira tekući posao dok već planira i organizira idući."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Što je od navedenoga operativno planiranje?",
+          "options": [
+            "Razvijanje misije hotela za idućih pet godina",
+            "Raspored čišćenja soba za idući tjedan",
+            "Odluka o ulasku u kongresni turizam",
+            "Plan otvaranja drugog hotela za četiri godine"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Koji cilj ispunjava uvjete SMART?",
+          "options": [
+            "Postati najbolji hotel na cijeloj obali",
+            "Što prije smanjiti broj pritužbi gostiju",
+            "Do ljeta znatno poboljšati rad recepcije i restorana",
+            "Smanjiti pritužbe s 40 na 25 mjesečno do 1. srpnja"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "U blizini je otvoren novi hotel s nižim cijenama. Kamo taj podatak ide u SWOT analizi?",
+          "options": [
+            "U prijetnje, jer dolazi izvana",
+            "U slabosti, jer hotel gubi goste",
+            "U prilike, jer raste ponuda mjesta",
+            "U snage, jer potiče na bolji rad"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k5",
+          "question": "Hotel je unaprijed odredio što učiniti ako se u punoj sezoni pokvari hlađenje. Koji je to plan?",
+          "options": [
+            "Jednokratni, jer se kvar rijetko događa",
+            "Stalni, jer je zapisan prije sezone",
+            "Kontingencijski, jer je pričuvni plan",
+            "Strateški, jer se odnosi na cijeli hotel"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k4",
+          "question": "Hotel ima samo jednu poslovnu liniju. Što iz toga slijedi?",
+          "options": [
+            "Strateško planiranje mu nije potrebno",
+            "Korporativna i poslovna strategija su iste",
+            "Dovoljna mu je samo funkcionalna strategija",
+            "Svaki odjel dobiva svoju korporativnu strategiju"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Slijed funkcija menadžmenta nije _______, nego se one isprepliću.",
+          "answer": "linearan",
+          "hint": "Pridjev od strane riječi za crtu."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Zastarjela oprema u kuhinji u SWOT analizi pripada među _______.",
+          "answer": "slabosti",
+          "hint": "Uzrok je u samom hotelu i ne ide mu u prilog."
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "Planiranje s rokom od godinu dana ili kraćim naziva se _______ planiranje.",
+          "answer": "operativno",
+          "hint": "Provodi ga niža, funkcionalna razina."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Odluka u šest koraka",
+      "icon": "fa-diagram-project",
+      "color": "#10b981",
+      "learn": {
+        "title": "Odluka u šest koraka",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Problem je jaz između postojećeg i željenog stanja. U Bonaci prijava gosta traje 9 minuta, a cilj je 6. „Treba nam drugi pult” nije problem, nego jedno od mogućih rješenja."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Korak",
+              "Što radi Bonaca"
+            ],
+            "rows": [
+              [
+                "1. Definirati problem",
+                "prijava traje 9 minuta umjesto 6"
+              ],
+              [
+                "2. Postaviti ciljeve i kriterije",
+                "„mora”: najviše 12.000 €; „želi”: brzina, ugoda gosta, lako uvođenje"
+              ],
+              [
+                "3. Generirati alternative",
+                "drugi pult, prijava prije dolaska, automat za prijavu"
+              ],
+              [
+                "4. Analizirati i odabrati",
+                "bodovanje u sljedećoj tablici"
+              ],
+              [
+                "5. Planirati i provesti",
+                "rokovi, zaduženja, obuka"
+              ],
+              [
+                "6. Kontrolirati",
+                "ponovno mjeriti trajanje prijave i po potrebi ispraviti"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Riješen primjer: bodovanje alternativa"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": "Brojke su izmišljene. Ocjene idu od 1 do 5 i množe se ponderom kriterija."
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "Kriterij",
+              "Drugi pult",
+              "Prijava prije dolaska",
+              "Automat"
+            ],
+            "rows": [
+              [
+                "„mora”: do 12.000 €",
+                "9.000 €, prolazi",
+                "6.000 €, prolazi",
+                "15.000 €, otpada"
+              ],
+              [
+                "brzina (ponder 5)",
+                "3 × 5 = 15",
+                "5 × 5 = 25",
+                "5 × 5 = 25"
+              ],
+              [
+                "ugoda gosta (ponder 3)",
+                "5 × 3 = 15",
+                "3 × 3 = 9",
+                "4 × 3 = 12"
+              ],
+              [
+                "lako uvođenje (ponder 2)",
+                "4 × 2 = 8",
+                "3 × 2 = 6",
+                "2 × 2 = 4"
+              ],
+              [
+                [
+                  {
+                    "text": "zbroj",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "38",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "40",
+                    "b": true
+                  }
+                ],
+                "41, ali ne vrijedi"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": "Bira se prijava prije dolaska. Automat ima najviše bodova, ali ne ispunjava nužni kriterij, pa se njegov zbroj ne uzima u obzir."
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Pojmovi koji se miješaju"
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "Par",
+              "Prvi",
+              "Drugi"
+            ],
+            "rows": [
+              [
+                "Refleksivni i reflektivni stil",
+                "brz, s malo informacija",
+                "spor, s mnogo informacija, može propustiti priliku"
+              ],
+              [
+                "Rizik i neizvjesnost",
+                "vjerojatnosti ishoda su poznate",
+                "ishodi su nepredvidivi"
+              ],
+              [
+                "Programirana i neprogramirana odluka",
+                "rutinska, rješava se pravilom",
+                "značajna i nerutinska, traži cijeli model"
+              ],
+              [
+                "Maksimizator i satisficer",
+                "traži najbolju mogućnost",
+                "uzima prvu koja zadovoljava minimum"
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Kako zapamtiti stilove",
+            "text": "Refleksivni je kao refleks: brz. Reflektivni je od refleksije: razmišlja. Najbolji rezultat daje dosljedni, koji zna kada je informacija dovoljno."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Po čemu se refleksivni stil odlučivanja razlikuje od reflektivnog?",
+          "answer": "Refleksivni odlučuje brzo, kao refleks, s malo informacija. Reflektivni dugo skuplja informacije i može propustiti priliku."
+        },
+        {
+          "id": "k2",
+          "question": "Hotel zna da otprilike svaka deseta rezervacija otpadne. Je li to rizik ili neizvjesnost?",
+          "answer": "Rizik, jer je vjerojatnost poznata. Kod neizvjesnosti ishodima ne možeš pridružiti vjerojatnosti."
+        },
+        {
+          "id": "k3",
+          "question": "Što s mogućnošću koja ima najviše bodova, ali ne ispunjava kriterij „mora”?",
+          "answer": "Otpada. Kriteriji „mora” su nužni, a ponderirani bodovi uspoređuju samo mogućnosti koje su ih ispunile."
+        },
+        {
+          "id": "k4",
+          "question": "Kada je razumno odlučivati kao satisficer?",
+          "answer": "Kod rutinskih i sigurnih odluka, gdje je brzina važnija od temeljitosti. Za složene i rizične bolji je maksimizator."
+        },
+        {
+          "id": "k5",
+          "question": "Narudžba ručnika ili gradnja nove zgrade: koja je odluka programirana?",
+          "answer": "Narudžba ručnika, jer se ponavlja i rješava pravilom. Gradnja je nerutinska i dalekosežna, dakle neprogramirana."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto odlučivanje ne završava provedbom?",
+          "answer": "Slijedi kontrola: prati se ishod i poduzimaju korektivne mjere ako cilj nije ostvaren."
+        },
+        {
+          "id": "k7",
+          "question": "Kako opisati problem, a da ne napišeš rješenje?",
+          "answer": "Kao jaz između postojećeg i željenog stanja: „prijava traje 9 minuta, a cilj je 6”."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k7",
+          "question": "Koja rečenica opisuje problem, a ne rješenje?",
+          "options": [
+            "Treba nam još jedan recepcionar u smjeni",
+            "Uvedimo prijavu gostiju preko mobitela",
+            "Gost čeka 20 minuta, a cilj je 10",
+            "Recepciju treba preseliti bliže ulazu"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Primjer: „mora” je trošak do 10.000 €. Opcija A stoji 12.000 € i ima 45 bodova, B 9.000 € i 38 bodova, C 8.000 € i 41 bod. Koju odabrati?",
+          "options": [
+            "C, najviše bodova uz ispunjen uvjet",
+            "A, najviše bodova bez obzira na uvjet",
+            "B, najbliža gornjoj granici troška",
+            "Nijednu, jer A ne ispunjava uvjet"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k1",
+          "question": "Voditelj tjednima traži još podataka i propusti povoljnu ponudu dobavljača. Koji je to stil?",
+          "options": [
+            "Refleksivni",
+            "Dosljedni",
+            "Racionalni",
+            "Reflektivni"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k2",
+          "question": "Hotel iz višegodišnjih podataka zna da 8 % rezervacija otpadne. U kojim uvjetima planira popunjenost?",
+          "options": [
+            "Sigurnosti, jer ima točne podatke",
+            "Rizika, jer zna vjerojatnost ishoda",
+            "Neizvjesnosti, jer ne zna tko će otkazati",
+            "Sigurnosti, jer se situacija ponavlja"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Za koju odluku treba primijeniti cijeli model od šest koraka?",
+          "options": [
+            "Naručivanje kave kad zaliha padne na minimum",
+            "Odobravanje kasne odjave prema cjeniku",
+            "Otvaranje drugog hotela u novom gradu",
+            "Raspored smjena prema ustaljenom pravilu"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Tko bira prvu mogućnost koja zadovoljava minimalne kriterije, zove se _______.",
+          "answer": "satisficer",
+          "hint": "Suprotan mu je tip maksimizator."
+        },
+        {
+          "id": "f2",
+          "card": "k6",
+          "sentence": "Nakon provedbe odluke slijedi šesti i zadnji korak, _______.",
+          "answer": "kontrola",
+          "hint": "Imenica od osam slova. Prati se ishod i po potrebi poduzimaju korektivne mjere."
+        },
+        {
+          "id": "f3",
+          "card": "k2",
+          "sentence": "Kad su vjerojatnosti ishoda poznate, odlučuje se u uvjetima _______.",
+          "answer": "rizika",
+          "hint": "Nalazi se između sigurnosti i neizvjesnosti."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Delegiranje i tim",
+      "icon": "fa-people-group",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Delegiranje i tim",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Direktorica Bonace zadaje voditeljici recepcije da do 1. lipnja uvede prijavu prije dolaska. Je li to delegiranje, ovisi o tome što je uz zadatak dobila."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Pojam",
+              "Što je",
+              "Smjer",
+              "U primjeru"
+            ],
+            "rows": [
+              [
+                "Odgovornost",
+                "obveza ostvariti cilj",
+                "prema dolje",
+                "uvesti prijavu do 1. lipnja"
+              ],
+              [
+                "Autoritet",
+                "pravo na odluke i resurse",
+                "prema dolje",
+                "smije potrošiti 6.000 € i mijenjati smjene"
+              ],
+              [
+                "Uračunljivost",
+                "procjena je li obveza ispunjena",
+                "prema gore",
+                "direktorici izvještava o ishodu"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Zadatak bez autoriteta",
+            "text": "Ako voditeljica za svaki trošak mora tražiti dopuštenje, dobila je odgovornost bez autoriteta. To nije potpuno delegiranje."
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Tko smije naređivati"
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Linijski autoritet:",
+                  "b": true
+                },
+                {
+                  "text": " odluke i nalozi u lancu zapovijedanja, npr. voditelj odjela prema svojim zaposlenicima."
+                }
+              ],
+              [
+                {
+                  "text": "Štabni autoritet:",
+                  "b": true
+                },
+                {
+                  "text": " savjet i podrška, npr. ljudski resursi ili informatika."
+                }
+              ],
+              [
+                {
+                  "text": "Jedinstvo zapovijedanja:",
+                  "b": true
+                },
+                {
+                  "text": " svaki zaposlenik odgovara samo jednom nadređenom. Matrična struktura to krši jer ima dva."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Grupa ili tim"
+          },
+          {
+            "id": "b7",
+            "type": "table",
+            "header": [
+              "Obilježje",
+              "Grupa",
+              "Tim"
+            ],
+            "rows": [
+              [
+                "Vodstvo",
+                "jasan vođa",
+                "podijeljeno"
+              ],
+              [
+                "Poslovi",
+                "neovisni",
+                "međuovisni"
+              ],
+              [
+                "Odgovornost",
+                "individualna",
+                "individualna i skupna"
+              ],
+              [
+                "U Bonaci",
+                "sobarice, svaka na svom katu",
+                "šestero ljudi iz recepcije, prodaje i informatike uvodi novu prijavu"
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Stil vođenja prati fazu tima"
+          },
+          {
+            "id": "b9",
+            "type": "table",
+            "header": [
+              "Faza",
+              "Što se vidi",
+              "Stil"
+            ],
+            "rows": [
+              [
+                "Forming",
+                "orijentacija, ljudi se upoznaju",
+                "autokratski"
+              ],
+              [
+                "Storming",
+                "nezadovoljstvo, neslaganje",
+                "konzultativan"
+              ],
+              [
+                "Norming",
+                "razrješenje, dogovorena pravila",
+                "participativan"
+              ],
+              [
+                "Performing",
+                "tim ostvaruje rezultate",
+                "osnaživanje"
+              ],
+              [
+                "Termination",
+                "raspuštanje",
+                "nema posebnog stila"
+              ]
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "paragraph",
+            "text": "Preporučena je veličina 5–9 članova. U manjoj skupini ima manje ideja, a u prevelikoj posao usporava i javlja se socijalno lijenčarenje."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zaposlenik dobije zadatak, ali ne i pravo da o njemu odlučuje. Što nedostaje?",
+          "answer": "Autoritet. Delegirati znači dodijeliti i odgovornost i autoritet, inače zaposlenik ne može ostvariti cilj."
+        },
+        {
+          "id": "k2",
+          "question": "Što u lancu zapovijedanja teče prema dolje, a što prema gore?",
+          "answer": "Prema dolje teku odgovornost i autoritet. Prema gore teče uračunljivost, tj. procjena je li obveza ispunjena."
+        },
+        {
+          "id": "k3",
+          "question": "Tko ima linijski, a tko štabni autoritet: šef kuhinje ili voditeljica ljudskih resursa?",
+          "answer": "Šef kuhinje ima linijski jer kuharima daje naloge. Ljudski resursi imaju štabni jer savjetuju i podržavaju odjele."
+        },
+        {
+          "id": "k4",
+          "question": "Tri provjere: je li skupina zaposlenika grupa ili tim?",
+          "answer": "Pitaj je li vodstvo podijeljeno, jesu li poslovi međuovisni i odgovaraju li i skupno. Ako jest, to je tim."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto se stil vođenja tima mijenja s vremenom?",
+          "answer": "Prati fazu razvoja: na početku je autokratski, a kad tim ostvaruje rezultate prelazi u osnaživanje."
+        },
+        {
+          "id": "k6",
+          "question": "Konobar prima naloge od šefa sale i voditelja događanja. Koje je načelo narušeno?",
+          "answer": "Jedinstvo zapovijedanja, prema kojem svaki zaposlenik odgovara samo jednom nadređenom."
+        },
+        {
+          "id": "k7",
+          "question": "Zašto tim od petnaest ljudi radi sporije od tima od sedam?",
+          "answer": "Izlazi iz okvira 5–9 članova: komunikacija slabi, a dio članova posao prepušta drugima."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Voditeljica recepcije mora rješavati pritužbe, ali za svaki popust traži dopuštenje direktorice. Što joj nije dodijeljeno?",
+          "options": [
+            "Odgovornost: obveza da riješi pritužbe",
+            "Autoritet: pravo da sama odobri popust",
+            "Uračunljivost: izvještaj o ishodu posla",
+            "Štabna uloga: savjetovanje drugih odjela"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Tko u hotelu ima štabni autoritet?",
+          "options": [
+            "Šef kuhinje prema kuharima",
+            "Voditelj smjene prema recepcionarima",
+            "Direktorica prema voditeljima odjela",
+            "Informatičar koji savjetuje odjele"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Članovi tima se ne slažu i nezadovoljstvo raste (storming). Koji stil vođenja odgovara?",
+          "options": [
+            "Konzultativan",
+            "Autokratski",
+            "Participativan",
+            "Osnaživanje"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Što je tim, a ne samo grupa?",
+          "options": [
+            "Četiri sobarice čiste svaka svoj kat i odgovaraju svaka za sebe",
+            "Prodavači rade svaki sa svojim klijentima za vlastitu nagradu",
+            "Kuhar, konobar i prodavač zajedno odgovaraju za vjenčanje",
+            "Recepcionari istog hotela rade u različitim smjenama"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k2",
+          "question": "Voditelj smjene direktorici objašnjava zašto cilj nije ispunjen. Što se u tome vidi?",
+          "options": [
+            "Autoritet koji teče prema dolje",
+            "Uračunljivost koja teče prema gore",
+            "Odgovornost koja se prenosi na direktoricu",
+            "Štabni autoritet voditelja smjene"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Kad zaposlenik ima dva nadređena, narušeno je _______ zapovijedanja.",
+          "answer": "jedinstvo",
+          "hint": "Svatko dobiva naloge od samo jedne osobe."
+        },
+        {
+          "id": "f2",
+          "card": "k7",
+          "sentence": "Kad član prevelike grupe pusti druge da rade umjesto njega, to je socijalno _______.",
+          "answer": "lijenčarenje",
+          "hint": "Naziva se i slobodno jahanje."
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "Pravo na odluke i resurse koje ide uz zadatak zove se _______.",
+          "answer": "autoritet",
+          "hint": "Razlikuje se od moći, koja je širi pojam i znači sposobnost utjecaja."
+        }
+      ]
+    },
+    "l4": {
+      "name": "Kontrola zatvara krug",
+      "icon": "fa-gauge-high",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Kontrola zatvara krug",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Prijava prije dolaska je uvedena. Kontrola pokazuje je li cilj iz plana ostvaren i što dalje."
+          },
+          {
+            "id": "b2",
+            "type": "heading",
+            "level": 3,
+            "text": "Riješen primjer: četiri koraka"
+          },
+          {
+            "id": "b3",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Standard:",
+                  "b": true
+                },
+                {
+                  "text": " prosječna prijava traje najviše 6 minuta."
+                }
+              ],
+              [
+                {
+                  "text": "Mjerenje:",
+                  "b": true
+                },
+                {
+                  "text": " pet izmišljenih mjerenja iznosi 7, 8, 6, 9 i 10 minuta, ukupno 40. Prosjek je 40 : 5 = 8 minuta."
+                }
+              ],
+              [
+                {
+                  "text": "Usporedba:",
+                  "b": true
+                },
+                {
+                  "text": " 8 − 6 = 2 minute iznad standarda, što je 2 : 6 ≈ 33 % više."
+                }
+              ],
+              [
+                {
+                  "text": "Korekcija:",
+                  "b": true
+                },
+                {
+                  "text": " odstupanje se objašnjava (npr. gosti ne znaju za novu prijavu) i ispravlja. Da je standard ispunjen, slijedilo bi potkrepljivanje."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Vrste kontrole na primjeru doručka"
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "Vrsta",
+              "Kada djeluje",
+              "Primjer"
+            ],
+            "rows": [
+              [
+                "Preliminarna",
+                "prije početka, sprječava problem",
+                "provjera namirnica pri preuzimanju"
+              ],
+              [
+                "Tekuća",
+                "tijekom rada",
+                "provjera temperature jela dok se poslužuje"
+              ],
+              [
+                "Dorada",
+                "kad je rezultat neispravan",
+                "jelo se vraća u kuhinju i ispravlja"
+              ],
+              [
+                "Kontrola štete",
+                "kad je gost već pogođen",
+                "isprika i povrat dijela novca"
+              ],
+              [
+                "Povratna veza",
+                "za iduće poboljšanje",
+                "ocjene gostiju mijenjaju jelovnik"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Potpun standard"
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": "Standard „sobu očistiti za 25 minuta” mjeri samo vrijeme, pa se isplati čistiti površno. Potpun standard obuhvaća pet područja:"
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "Područje",
+              "Primjer za čišćenje soba"
+            ],
+            "rows": [
+              [
+                "Količina",
+                "14 soba po smjeni"
+              ],
+              [
+                "Kvaliteta",
+                "bez primjedbi pri pregledu"
+              ],
+              [
+                "Vrijeme",
+                "do 25 minuta po sobi"
+              ],
+              [
+                "Trošak",
+                "potrošnja sredstava u okviru proračuna"
+              ],
+              [
+                "Ponašanje",
+                "pristojan odnos prema gostima"
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "heading",
+            "level": 3,
+            "text": "Koliko se često kontrolira"
+          },
+          {
+            "id": "b10",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Stalna:",
+                  "b": true
+                },
+                {
+                  "text": " samokontrola, klanska kontrola, stalni planovi."
+                }
+              ],
+              [
+                {
+                  "text": "Periodična:",
+                  "b": true
+                },
+                {
+                  "text": " redoviti sastanci, izvješća, proračuni, revizije."
+                }
+              ],
+              [
+                {
+                  "text": "Povremena:",
+                  "b": true
+                },
+                {
+                  "text": " promatranje, načelo iznimke, posebna izvješća, projektne kontrole."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Kad je problem u ponašanju",
+            "text": "Prvo dolaze coaching ili savjetovanje, a disciplina tek ako se ponašanje ne promijeni."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kako na doručku razlikovati preliminarnu od tekuće kontrole?",
+          "answer": "Pregled namirnica prije pripreme je preliminarna jer sprječava problem. Provjera tijekom posluživanja je tekuća."
+        },
+        {
+          "id": "k2",
+          "question": "Po čemu se dorada razlikuje od kontrole štete?",
+          "answer": "Dorada ispravlja neispravan rezultat. Kontrola štete smanjuje posljedice za gosta, npr. kroz jamstvo."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto „očistiti sobu za 25 minuta” nije potpun standard?",
+          "answer": "Mjeri samo vrijeme. Nedostaju količina, kvaliteta, trošak i ponašanje, pa se može „igrati na rupu”."
+        },
+        {
+          "id": "k4",
+          "question": "Što slijedi kad je učinak u skladu sa standardom?",
+          "answer": "Potkrepljivanje. Četvrti korak kontrole nije samo ispravljanje grešaka, nego i potvrda dobrog rada."
+        },
+        {
+          "id": "k5",
+          "question": "Samokontrola, proračun i načelo iznimke: koliko se često provode?",
+          "answer": "Samokontrola je stalna, proračun je periodična, a načelo iznimke povremena kontrola."
+        },
+        {
+          "id": "k6",
+          "question": "Zaposlenik stalno kasni. Kojim redom menadžer reagira?",
+          "answer": "Prvo coaching ili savjetovanje. Disciplina slijedi tek ako se ponašanje ne promijeni."
+        },
+        {
+          "id": "k7",
+          "question": "Kako iz niza mjerenja doći do odluke?",
+          "answer": "Izračunaj učinak, usporedi ga sa standardom pa značajno odstupanje obrazloži i ispravi."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Šef kuhinje provjerava svježinu ribe pri preuzimanju, prije pripreme. Koja je to kontrola?",
+          "options": [
+            "Tekuća kontrola",
+            "Kontrola štete",
+            "Dorada",
+            "Preliminarna kontrola"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Gost je dobio sobu bez tople vode, pa mu hotel vraća dio novca. Koja je to kontrola?",
+          "options": [
+            "Preliminarna kontrola",
+            "Kontrola štete",
+            "Tekuća kontrola",
+            "Dorada"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k7",
+          "question": "Primjer: standard je prosječna prijava do 6 minuta, a izmjereno je 5, 8, 7, 6 i 9 minuta. Što pokazuje usporedba?",
+          "options": [
+            "Prosjek je 7 minuta, standard nije ispunjen",
+            "Prosjek je 6 minuta, standard je ispunjen",
+            "Prosjek je 9 minuta, standard nije ispunjen",
+            "Prosjek je 5 minuta, standard je ispunjen"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Smjena je cijeli mjesec ispunjavala standard. Što traži četvrti korak kontrole?",
+          "options": [
+            "Prestati mjeriti, jer je cilj već ispunjen",
+            "Uvesti disciplinske mjere kao upozorenje",
+            "Potkrijepiti dobar učinak zaposlenika",
+            "Odmah postaviti stroži standard bez razgovora"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Voditelj se ne miješa u rad smjene dok se ne pojavi problem. Koja je to metoda?",
+          "options": [
+            "Klanska kontrola",
+            "Periodična revizija",
+            "Samokontrola",
+            "Načelo iznimke"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Prije discipline zaposlenik dobiva motivacijsku povratnu informaciju, odnosno _______.",
+          "answer": "coaching",
+          "hint": "Engleski naziv, poznat i iz sporta."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Potpun standard mjeri količinu, kvalitetu, vrijeme, ponašanje i _______.",
+          "answer": "trošak",
+          "hint": "Izražava se u novcu."
+        },
+        {
+          "id": "f3",
+          "card": "k5",
+          "sentence": "Redoviti sastanci, proračuni i revizije pripadaju _______ kontroli.",
+          "answer": "periodičnoj",
+          "hint": "Ponavljaju se u pravilnim razmacima."
+        }
+      ]
+    }
+  }
+}

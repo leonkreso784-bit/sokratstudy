@@ -1,0 +1,1170 @@
+{
+  "predmet": "academic-writing-hr",
+  "naziv": "Citiranje i predaja seminara: od naslovnice do literature",
+  "opis": "Dijelovi seminarskog rada redom, razlika između citata, parafraze i plagijata, bibliografske jedinice po Chicago stilu na izmišljenim izvorima te popis za provjeru prije predaje.",
+  "izvor": [
+    "data/academic-writing-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Dijelovi seminara redom",
+      "icon": "fa-list-ol",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Dijelovi seminara redom",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Što gdje stoji"
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Redom",
+              "Dio",
+              "Što u njemu stoji",
+              "Česta greška"
+            ],
+            "rows": [
+              [
+                "1",
+                "Naslov",
+                "sažeto, bez skraćenica, točno o čemu je rad",
+                "preširok naslov"
+              ],
+              [
+                "2",
+                "Sadržaj",
+                "poglavlja i potpoglavlja s brojevima stranica",
+                "nema stranica"
+              ],
+              [
+                "3",
+                "Popis ilustracija",
+                "slike i tablice, ako ih je više",
+                "stavljen na kraj rada"
+              ],
+              [
+                "4",
+                "Predgovor",
+                "nije obvezan",
+                "zamijenjen za uvod"
+              ],
+              [
+                "5",
+                "Uvod",
+                "tema, svrha, metode i kompozicija rada",
+                "već iznosi rezultate"
+              ],
+              [
+                "6",
+                "Osnovni tekst",
+                "povijest problema, dosadašnje i vlastite spoznaje, prijedlozi mjera",
+                "tvrdnje bez izvora"
+              ],
+              [
+                "7",
+                "Zaključak",
+                "sažetak rezultata, prijedlozi i stavovi koji iz njih slijede, otvorena pitanja",
+                "prepisuje osnovni tekst"
+              ],
+              [
+                "8",
+                "Literatura",
+                "popis korištenih izvora, svaki kao bibliografska jedinica",
+                "izvor iz teksta nije u popisu"
+              ],
+              [
+                "9",
+                "Prilozi",
+                "samo ako postoje",
+                "nabrojeni, a nema ih"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Omotna i unutarnja stranica"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Podatak",
+              "Omotna",
+              "Unutarnja"
+            ],
+            "rows": [
+              [
+                "Sveučilište, fakultet, studij",
+                "da",
+                [
+                  {
+                    "text": "da, uz "
+                  },
+                  {
+                    "text": "smjer",
+                    "b": true
+                  },
+                  {
+                    "text": " studija"
+                  }
+                ]
+              ],
+              [
+                "Naslov i naznaka „Seminarski rad”",
+                "da",
+                "da"
+              ],
+              [
+                "Ime i prezime studenta",
+                "u sredini, iznad naslova",
+                [
+                  {
+                    "text": "dolje desno, uz "
+                  },
+                  {
+                    "text": "matični broj",
+                    "b": true
+                  }
+                ]
+              ],
+              [
+                "Kolegij i mentor",
+                "ne",
+                "dolje lijevo"
+              ],
+              [
+                "Mjesto i vrijeme izrade",
+                "mjesto i godina",
+                [
+                  {
+                    "text": "mjesto, "
+                  },
+                  {
+                    "text": "mjesec",
+                    "b": true
+                  },
+                  {
+                    "text": " i godina"
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Uvod, osnovni tekst ili zaključak?"
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "ordered": false,
+            "items": [
+              [
+                {
+                  "text": "Rečenica kaže "
+                },
+                {
+                  "text": "što ćeš raditi i kako",
+                  "b": true
+                },
+                {
+                  "text": ": uvod."
+                }
+              ],
+              [
+                {
+                  "text": "Rečenica "
+                },
+                {
+                  "text": "dokazuje, objašnjava ili prikazuje",
+                  "b": true
+                },
+                {
+                  "text": " podatke: osnovni tekst."
+                }
+              ],
+              [
+                {
+                  "text": "Rečenica kaže "
+                },
+                {
+                  "text": "što iz svega slijedi",
+                  "b": true
+                },
+                {
+                  "text": ": zaključak."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Prednji i stražnji dio",
+            "text": "Popis ilustracija pripada na početak, odmah iza sadržaja. Literatura i prilozi pripadaju na kraj, iza zaključka."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Svrha rada i prijedlozi iz rezultata: što ide u uvod, a što u zaključak?",
+          "answer": "Svrha ide u uvod, uz temu, metode i kompoziciju. Prijedlozi koji proizlaze iz rezultata idu u zaključak."
+        },
+        {
+          "id": "k2",
+          "question": "Povijest problema i sažetak rezultata: u koji dio ide koje?",
+          "answer": "Povijest problema iznosi se u osnovnom tekstu, a sažetak rezultata u zaključku."
+        },
+        {
+          "id": "k3",
+          "question": "Što stoji između sadržaja i osnovnog teksta?",
+          "answer": "Popis ilustracija, zatim predgovor ako ga ima, pa uvod."
+        },
+        {
+          "id": "k4",
+          "question": "Koje podatke ima unutarnja stranica, a omotna nema?",
+          "answer": "Smjer studija, kolegij, mentora, matični broj i mjesec izrade."
+        },
+        {
+          "id": "k5",
+          "question": "Popis ilustracija i popis literature: na kojem kraju rada stoji koji?",
+          "answer": "Popis ilustracija na početku, iza sadržaja. Literatura na kraju, iza zaključka."
+        },
+        {
+          "id": "k6",
+          "question": "Koji dijelovi rada ovise o tome što rad sadrži?",
+          "answer": "Popis ilustracija (kad je slika ili tablica više) i prilozi (kad postoje)."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Rečenica „Svrha rada je utvrditi kako gosti biraju hotel” pripada u:",
+          "options": [
+            "Osnovni tekst",
+            "Uvod",
+            "Zaključak",
+            "Predgovor"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Student u zaključak prekopira tablicu i tri odlomka iz osnovnog teksta. Što je pogrešno?",
+          "options": [
+            "Zaključak ne smije govoriti o rezultatima",
+            "Zaključak smije sadržavati samo otvorena pitanja",
+            "Zaključak mora stajati ispred osnovnog teksta",
+            "Zaključak ponavlja već izneseno"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Koji je redoslijed ispravan?",
+          "options": [
+            "Sadržaj, popis ilustracija, uvod, osnovni tekst",
+            "Popis ilustracija, sadržaj, uvod, osnovni tekst",
+            "Sadržaj, uvod, popis ilustracija, osnovni tekst",
+            "Uvod, sadržaj, popis ilustracija, osnovni tekst"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Na omotnoj stranici pri dnu piše „Opatija, svibanj 2026.” Što treba popraviti?",
+          "options": [
+            "Dodati ime mentora ispod mjesta i godine",
+            "Izbrisati mjesto i ostaviti mjesec i godinu",
+            "Izbrisati mjesec i ostaviti mjesto i godinu",
+            "Ništa, tako piše i na unutarnjoj stranici"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Rad ima jednu tablicu i nijednu sliku. Koji se dio može izostaviti?",
+          "options": [
+            "Popis literature",
+            "Sadržaj sa stranicama",
+            "Popis ilustracija",
+            "Zaključak"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Literatura se u radu nalazi odmah iza _______.",
+          "answer": "zaključka",
+          "hint": "Završni dio teksta rada."
+        },
+        {
+          "id": "f2",
+          "card": "k4",
+          "sentence": "Naziv kolegija i mentor navode se samo na _______ stranici.",
+          "answer": "unutarnjoj",
+          "hint": "Druga od dviju naslovnih."
+        },
+        {
+          "id": "f3",
+          "card": "k3",
+          "sentence": "Neobvezni dio koji smije stajati ispred uvoda zove se _______.",
+          "answer": "predgovor",
+          "hint": "Autor ga dodaje ako želi."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Citat, parafraza ili plagijat",
+      "icon": "fa-quote-right",
+      "color": "#10b981",
+      "learn": {
+        "title": "Citat, parafraza ili plagijat",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Tri načina da upotrijebiš tuđu misao"
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              [],
+              "Citat",
+              "Parafraza",
+              "Plagijat"
+            ],
+            "rows": [
+              [
+                "Riječi",
+                "doslovno, od riječi do riječi",
+                "tvoje vlastite",
+                "tuđe, predstavljene kao tvoje"
+              ],
+              [
+                "Navodnici",
+                "da",
+                "ne",
+                "nedostaju kod doslovnog teksta"
+              ],
+              [
+                "Autor i izvor",
+                "da",
+                "da",
+                "nedostaju"
+              ],
+              [
+                "Kad ga birati",
+                "kad je važna točna formulacija, npr. definicija",
+                "kad je važna misao, a ne izraz",
+                "nikad"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Ista rečenica na četiri načina"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Izvor je izmišljen, samo za vježbu: Ana Horvat, "
+              },
+              {
+                "text": "Izmišljeni vodič kroz recepciju",
+                "i": true
+              },
+              {
+                "text": ". U njemu piše: Prvi dojam gosta nastaje na recepciji."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "ordered": false,
+            "items": [
+              [
+                {
+                  "text": "Ispravan citat:",
+                  "b": true
+                },
+                {
+                  "text": " Horvat navodi: „Prvi dojam gosta nastaje na recepciji.”¹"
+                }
+              ],
+              [
+                {
+                  "text": "Ispravna parafraza:",
+                  "b": true
+                },
+                {
+                  "text": " Gost sliku o hotelu počinje stvarati već pri prijavi.¹"
+                }
+              ],
+              [
+                {
+                  "text": "Pogrešno:",
+                  "b": true
+                },
+                {
+                  "text": " Prvi dojam gosta nastaje na recepciji.¹ Tekst je doslovan, a navodnika nema."
+                }
+              ],
+              [
+                {
+                  "text": "Pogrešno:",
+                  "b": true
+                },
+                {
+                  "text": " Gost sliku o hotelu počinje stvarati već pri prijavi. Misao je tuđa, a izvora nema."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": "Oznaka ¹ vodi na napomenu s izvorom. Isti izvor zatim stoji i u popisu literature."
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "info",
+            "title": "Zašto uopće navoditi",
+            "text": "Rad stoji na dokumentacijskoj osnovi: pisanim dokazima kojima tvrdnju podupireš tuđim autoritetom ili podacima. Iskazuju se prikazom literature te napomenama i citatima."
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipična greška",
+            "text": "Promijeniti dvije riječi i ostaviti rečenicu bez navodnika. To nije ni citat ni parafraza. Zatvori izvor, napiši misao svojim riječima, pa provjeri značenje i dodaj izvor."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zašto i parafraza treba izvor, kad su riječi tvoje?",
+          "answer": "Misao je i dalje tuđa. Promijenjen je samo izraz, pa čitatelj mora znati od koga potječe."
+        },
+        {
+          "id": "k2",
+          "question": "U tuđoj si rečenici zamijenio dvije riječi. Je li to parafraza?",
+          "answer": "Nije, rečenica je i dalje tuđa. Prenesi je doslovno u navodnicima ili misao napiši svojim riječima, uvijek uz izvor."
+        },
+        {
+          "id": "k3",
+          "question": "Vrijede li pravila citiranja i za tuđu tablicu ili podatak?",
+          "answer": "Da. Osim teksta citiraju se i činjenice, podaci, stavovi i ilustracije, uz točnog autora i izvor."
+        },
+        {
+          "id": "k4",
+          "question": "Čime tvrdnji u radu daješ dokumentacijsku osnovu?",
+          "answer": "Prikazom korištene literature te napomenama i citatima, a ne samim ponavljanjem tvrdnje."
+        },
+        {
+          "id": "k5",
+          "question": "Tekst je u navodnicima, ali izvora nema. Što nedostaje?",
+          "answer": "Autor i bibliografski izvor. Navodnici kažu da je tekst tuđi, ali ne i čiji je. Bez izvora je to plagijat."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "U izmišljenom izvoru piše: Dulji boravak gosta povećava potrošnju u mjestu. Što je ispravna parafraza?",
+          "options": [
+            "Što gost dulje ostane, to više potroši u mjestu (uz oznaku izvora)",
+            "Što gost dulje ostane, to više potroši u mjestu (bez oznake izvora)",
+            "Dulji boravak gosta povećava potrošnju u mjestu (bez navodnika, uz oznaku izvora)",
+            "„Dulji boravak gosta povećava potrošnju u mjestu” (uz oznaku izvora)"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q2",
+          "card": "k5",
+          "question": "Uz rečenicu u navodnicima piše samo „kako kažu stručnjaci”. Što je problem?",
+          "options": [
+            "Nedostaje kurziv, jer se citat njime označava",
+            "Navodnici su suvišni kad citiraš stručnjake",
+            "Nema problema, jer navodnici označavaju citat",
+            "Nedostaju autor i izvor"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k1",
+          "question": "Što vrijedi i za citat i za parafrazu?",
+          "options": [
+            "Moraju stajati u navodnicima",
+            "Moraju imati oznaku izvora",
+            "Moraju prenositi tekst doslovno",
+            "Moraju biti napisani vlastitim riječima"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q4",
+          "card": "k3",
+          "question": "U rad preuzimaš tablicu iz tuđeg članka. Što trebaš učiniti?",
+          "options": [
+            "Navesti izvor, jer se i ilustracije citiraju",
+            "Ništa, jer pravila vrijede samo za rečenice",
+            "Navesti izvor samo ako promijeniš brojeve",
+            "Staviti tablicu u navodnike umjesto izvora"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q5",
+          "card": "k4",
+          "question": "U radu stoji: „Recenzije su gostima najvažnije.” Kako toj tvrdnji dati dokumentacijsku osnovu?",
+          "options": [
+            "Ponoviti je u uvodu i u zaključku",
+            "Podebljati je i izdvojiti u odlomak",
+            "Poduprijeti je izvorom",
+            "Napisati da je to općepoznato"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "U parafrazi tuđu misao prenosiš vlastitim _______.",
+          "answer": "riječima",
+          "hint": "Ne prepisuješ rečenicu."
+        },
+        {
+          "id": "f2",
+          "card": "k5",
+          "sentence": "Doslovno preuzet tekst bez navedenog izvora je _______.",
+          "answer": "plagijat",
+          "hint": "Tuđe predstavljeno kao svoje."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Bibliografski opis po Chicago stilu",
+      "icon": "fa-book",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Bibliografski opis po Chicago stilu",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Svi izvori u ovoj lekciji su "
+              },
+              {
+                "text": "izmišljeni",
+                "b": true
+              },
+              {
+                "text": ". Služe samo da vidiš redoslijed i interpunkciju u bibliografskom sustavu."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "heading",
+            "level": 3,
+            "text": "Predložak i primjer"
+          },
+          {
+            "id": "b3",
+            "type": "table",
+            "header": [
+              "Vrsta izvora",
+              "Kako izgleda jedinica"
+            ],
+            "rows": [
+              [
+                "Knjiga, jedan autor",
+                [
+                  {
+                    "text": "Horvat, Ana. "
+                  },
+                  {
+                    "text": "Izmišljeni vodič kroz recepciju",
+                    "i": true
+                  },
+                  {
+                    "text": ". Opatija: Izmišljena naklada, 2021."
+                  }
+                ]
+              ],
+              [
+                "Knjiga, dva autora, drugo izdanje",
+                [
+                  {
+                    "text": "Horvat, Ana, i Marko Primjerić. "
+                  },
+                  {
+                    "text": "Izmišljeni uvod u turizam",
+                    "i": true
+                  },
+                  {
+                    "text": ". 2. izd. Opatija: Izmišljena naklada, 2022."
+                  }
+                ]
+              ],
+              [
+                "Knjiga s urednikom",
+                [
+                  {
+                    "text": "Primjerić, Marko, ur. "
+                  },
+                  {
+                    "text": "Izmišljeni zbornik o hotelima",
+                    "i": true
+                  },
+                  {
+                    "text": ". Opatija: Izmišljena naklada, 2023."
+                  }
+                ]
+              ],
+              [
+                "Prilog u toj knjizi",
+                [
+                  {
+                    "text": "Horvat, Ana. „Doručak kao prvi dojam.” U "
+                  },
+                  {
+                    "text": "Izmišljeni zbornik o hotelima",
+                    "i": true
+                  },
+                  {
+                    "text": ", uredio Marko Primjerić, 40–52. Opatija: Izmišljena naklada, 2023."
+                  }
+                ]
+              ],
+              [
+                "Članak u časopisu",
+                [
+                  {
+                    "text": "Horvat, Ana. „Gosti koji se vraćaju.” "
+                  },
+                  {
+                    "text": "Izmišljeni časopis za turizam",
+                    "i": true
+                  },
+                  {
+                    "text": " 4, br. 2 (2022): 15–28."
+                  }
+                ]
+              ],
+              [
+                "Online statistički godišnjak",
+                "Izmišljeni zavod za statistiku. Izmišljeni godišnjak. Opatija: Izmišljeni zavod za statistiku, 2025. Internet izvor (pristupljeno 5. ožujka 2026)."
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Popravak korak po korak"
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": "Pogrešno: Ana Horvat: Izmišljeni vodič kroz recepciju, Izmišljena naklada: Opatija 2021"
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              "Prvi autor obrnutim redom i točka iza njega: Horvat, Ana.",
+              [
+                {
+                  "text": "Naslov knjige u kurziv, iza njega točka: "
+                },
+                {
+                  "text": "Izmišljeni vodič kroz recepciju",
+                  "i": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "Prvo mjesto, dvotočka, pa izdavač: Opatija: Izmišljena naklada",
+              "Zarez, godina i točka na kraju: , 2021."
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Ispravno: Horvat, Ana. "
+              },
+              {
+                "text": "Izmišljeni vodič kroz recepciju",
+                "i": true
+              },
+              {
+                "text": ". Opatija: Izmišljena naklada, 2021."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Dio i cjelina",
+            "text": "Dio (članak, prilog) ide u navodnike, a cjelina (časopis, knjiga) u kurziv. Ako jedinica ima navodnike, traži i kurziv iza njih."
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipične greške",
+            "text": "Oba autora obrnutim redom, izostavljen zarez ispred „i”, izdavač ispred mjesta, godina odmah iza autora, točka-zarez umjesto dvotočke, nema točke na kraju."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Po čemu u popisu literature na prvi pogled razlikuješ članak od knjige?",
+          "answer": "Članak ima naslov u navodnicima, časopis, volumen, broj i stranice. Knjiga ima naslov u kurzivu, mjesto i izdavača."
+        },
+        {
+          "id": "k2",
+          "question": "Koja riječ odaje da je riječ o prilogu u knjizi, a ne o članku?",
+          "answer": "Riječ „U” ispred naslova knjige. Kod članka iza naslova odmah slijedi naziv časopisa."
+        },
+        {
+          "id": "k3",
+          "question": "Kada pišeš „ur.”, a kada „uredio”?",
+          "answer": "„ur.” kad navodiš cijelu knjigu, iza imena urednika na početku. „uredio” kad navodiš jedan prilog, iza naslova knjige."
+        },
+        {
+          "id": "k4",
+          "question": "Gdje stoji godina kod knjige, a gdje kod članka?",
+          "answer": "Kod knjige na samom kraju, iza izdavača i zareza. Kod članka u zagradi, ispred raspona stranica."
+        },
+        {
+          "id": "k5",
+          "question": "Koja dva posla u jedinicama obavlja dvotočka?",
+          "answer": "Kod knjige odvaja mjesto od izdavača, a kod članka godinu u zagradi od raspona stranica."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto se samo prvi autor piše obrnutim redom?",
+          "answer": "Zato što se popis slaže abecedno po njegovu prezimenu. Ostali se pišu prirodno, ime pa prezime."
+        },
+        {
+          "id": "k7",
+          "question": "Što znači „2. izd.”, a što „br. 2”?",
+          "answer": "„2. izd.” je drugo izdanje knjige i stoji iza naslova. „br. 2” je broj časopisa i stoji iza volumena."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k6",
+          "question": "Koja je jedinica za knjigu dvoje autora ispravna? (Izvor je izmišljen.)",
+          "options": [
+            "Horvat, Ana, i Primjerić, Marko. Izmišljeni vodič. Opatija: Izmišljena naklada, 2021.",
+            "Horvat, Ana, i Marko Primjerić. Izmišljeni vodič. Opatija: Izmišljena naklada, 2021.",
+            "Horvat, Ana i Marko Primjerić. Izmišljeni vodič. Opatija: Izmišljena naklada, 2021.",
+            "Ana Horvat, i Marko Primjerić. Izmišljeni vodič. Opatija: Izmišljena naklada, 2021."
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k7",
+          "question": "U jedinici stoji: Izmišljeni časopis 12, br. 3 (2024): 5–19. Što znači „br. 3”?",
+          "options": [
+            "Treće izdanje istog članka",
+            "Redni broj izvora u popisu literature",
+            "Stranicu na kojoj članak počinje",
+            "Broj časopisa u volumenu 12"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Navodiš jedan prilog iz zbornika čiji je urednik Marko Primjerić. Kako pišeš urednika?",
+          "options": [
+            "Na početku jedinice: Primjerić, Marko, ur.",
+            "Iza naslova zbornika: uredio Marko Primjerić",
+            "Iza naslova priloga: Primjerić, Marko, ur.",
+            "Na kraju jedinice, iza godine: ur. Marko Primjerić"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Što je pogrešno? Horvat, Ana. 2021. Izmišljeni vodič. Opatija: Izmišljena naklada.",
+          "options": [
+            "Izdavač treba stajati ispred mjesta",
+            "Autorica treba biti napisana kao Ana Horvat",
+            "Naslov knjige treba biti u navodnicima",
+            "Godina treba stajati iza izdavača"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k2",
+          "question": "Koja jedinica opisuje prilog u knjizi? (Izvori su izmišljeni.)",
+          "options": [
+            "Horvat, Ana. „Večera.” U Izmišljeni zbornik, 40–52. Opatija: Izmišljena naklada, 2023.",
+            "Horvat, Ana. „Večera.” Izmišljeni časopis za hrvatsko ugostiteljstvo i turizam 7, br. 1 (2023): 40–52.",
+            "Horvat, Ana. Večera. 2. izd. Opatija: Izmišljena naklada, 2023.",
+            "Horvat, Ana, ur. Izmišljeni zbornik. Opatija: Izmišljena naklada, 2023."
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q6",
+          "card": "k1",
+          "question": "Jedinica ima naslov u navodnicima, a iza njega naziv u kurzivu, dva broja, godinu u zagradi i stranice. Što opisuje?",
+          "options": [
+            "Knjigu s urednikom",
+            "Knjigu u drugom izdanju",
+            "Članak u časopisu",
+            "Izvještaj institucije"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Mjesto od izdavača, kao i godinu u zagradi od stranica, odvaja _______.",
+          "answer": "dvotočka",
+          "hint": "Točka-zarez ondje je greška."
+        },
+        {
+          "id": "f2",
+          "card": "k6",
+          "sentence": "Popis literature slaže se _______ prema prezimenu prvog autora.",
+          "answer": "abecedno",
+          "hint": "Od A do Ž."
+        },
+        {
+          "id": "f3",
+          "card": "k4",
+          "sentence": "U jedinici članka godina se piše u okrugloj _______.",
+          "answer": "zagradi",
+          "hint": "Kod knjige stoji bez nje, iza zareza."
+        }
+      ]
+    },
+    "l4": {
+      "name": "Provjera prije predaje",
+      "icon": "fa-clipboard-check",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Provjera prije predaje",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Popis za provjeru"
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": "Prođi redom i ne predaj rad dok svaka stavka nije potvrđena."
+          },
+          {
+            "id": "b3",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Naslovne stranice:",
+                  "b": true
+                },
+                {
+                  "text": " omotna ima mjesto i godinu, a unutarnja mjesto, mjesec i godinu, smjer, kolegij, mentora i matični broj."
+                }
+              ],
+              [
+                {
+                  "text": "Naslov:",
+                  "b": true
+                },
+                {
+                  "text": " kratak, bez skraćenica, kaže točno o čemu je rad."
+                }
+              ],
+              [
+                {
+                  "text": "Sadržaj:",
+                  "b": true
+                },
+                {
+                  "text": " svako poglavlje i potpoglavlje ima broj stranice."
+                }
+              ],
+              [
+                {
+                  "text": "Ilustracije:",
+                  "b": true
+                },
+                {
+                  "text": " svaka ima naslov, redni broj, legendu i izvor. Ako ih je više, postoji i popis."
+                }
+              ],
+              [
+                {
+                  "text": "Uvod:",
+                  "b": true
+                },
+                {
+                  "text": " navodi temu, svrhu, metode i kompoziciju."
+                }
+              ],
+              [
+                {
+                  "text": "Citati:",
+                  "b": true
+                },
+                {
+                  "text": " svaki je u navodnicima i ima izvor. Parafraze također imaju izvor."
+                }
+              ],
+              [
+                {
+                  "text": "Zaključak:",
+                  "b": true
+                },
+                {
+                  "text": " sažima, ne ponavlja osnovni tekst i nije preopširan."
+                }
+              ],
+              [
+                {
+                  "text": "Literatura:",
+                  "b": true
+                },
+                {
+                  "text": " svaki izvor iz teksta je u popisu, a sve su jedinice u istom stilu."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Greška i popravak"
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "Vidiš u radu",
+              "Zašto je greška",
+              "Popravak"
+            ],
+            "rows": [
+              [
+                "naslov „Hoteli”",
+                "preširok, ne opisuje sadržaj",
+                "suzi ga na ono što rad stvarno obrađuje"
+              ],
+              [
+                "tablica bez izvora",
+                "ne zna se odakle su podaci",
+                "ispod tablice dodaj izvor"
+              ],
+              [
+                "tuđa rečenica bez navodnika",
+                "doslovan tekst mora biti označen",
+                "dodaj navodnike ili je parafraziraj, uz izvor"
+              ],
+              [
+                "dio popisa po Chicagu, dio po APA stilu",
+                "stilovi se u istom radu ne miješaju",
+                "sve jedinice prepiši po Chicagu"
+              ],
+              [
+                "zaključak s istim odlomcima kao u osnovnom tekstu",
+                "zaključak ne smije ponavljati",
+                "svedi ga na rezultate, stavove i otvorena pitanja"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Brza provjera literature",
+            "text": "Idi kroz tekst od početka i za svaku oznaku izvora stavi kvačicu u popisu. Izvor bez jedinice dodaj. Jedinicu bez kvačice provjeri, jer popis sadrži korištene izvore."
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "info",
+            "title": "Što nije obvezno",
+            "text": "Predgovor, napomena uz ilustraciju i prilozi smiju izostati. Uvod, zaključak i literatura ne smiju."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kako provjeriti slažu li se tekst rada i popis literature?",
+          "answer": "Svaki izvor iz teksta mora imati svoju jedinicu u popisu, a u popisu stoje samo izvori koje si koristio."
+        },
+        {
+          "id": "k2",
+          "question": "Što prije predaje provjeriti na svakoj tablici i slici?",
+          "answer": "Ima li naslov, redni broj, legendu i izvor podataka. Napomena se dodaje samo ako treba."
+        },
+        {
+          "id": "k3",
+          "question": "Po čemu prepoznaješ loš naslov seminara?",
+          "answer": "Preširok je ili neprecizan, sadrži skraćenice ili ne kaže točno što rad obrađuje."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto je greška miješati Chicago i drugi stil u istom popisu?",
+          "answer": "Krši se dosljednost. Sve se jedinice u jednom radu pišu po istom stilu i sustavu."
+        },
+        {
+          "id": "k5",
+          "question": "Što prije predaje provjeriti u sadržaju rada?",
+          "answer": "Jesu li navedeni svi dijelovi, vidi li se odnos poglavlja i potpoglavlja i ima li svaki dio broj stranice."
+        },
+        {
+          "id": "k6",
+          "question": "Kako provjeriti je li zaključak dobar?",
+          "answer": "Kratak je, sažima rezultate i stavove, a ne ponavlja odlomke iz osnovnog teksta."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k3",
+          "question": "Koji je naslov seminara najbolji?",
+          "options": [
+            "Utj. RV-a recepcije na zadovoljstvo gostiju u hotelima s 4 zvjezdice u RH",
+            "Hoteli, recepcije i gosti nekad i danas",
+            "Utjecaj radnog vremena recepcije na zadovoljstvo hotelskih gostiju",
+            "Zašto gosti vole kad recepcija radi cijelu noć?"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Tablica ima naslov, redni broj i legendu. Što uz nju još mora stajati?",
+          "options": [
+            "Izvor podataka",
+            "Napomena o podacima",
+            "Opis svih podataka",
+            "Potpis autora rada"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k1",
+          "question": "U tekstu citiraš članak kojeg nema u popisu literature. Što učiniti?",
+          "options": [
+            "Ostaviti tako, jer je izvor već u napomeni",
+            "Izbrisati navodnike i zadržati rečenicu",
+            "Dodati članak u popis ilustracija",
+            "Dodati njegovu jedinicu u popis"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Deset jedinica je po Chicagu, a dvije po APA stilu. Što učiniti?",
+          "options": [
+            "Razdvojiti popis na dva dijela, po stilu",
+            "Te dvije prepisati po Chicagu",
+            "Ostaviti ih, jer su točne u svom stilu",
+            "Izbrisati te dvije jedinice iz popisa"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Sadržaj prikazuje sva poglavlja i potpoglavlja, ali bez brojeva stranica. Što učiniti?",
+          "options": [
+            "Dodati stranice, jer su dio sadržaja",
+            "Ništa, jer su stranice neobvezne",
+            "Izbrisati potpoglavlja iz sadržaja",
+            "Premjestiti sadržaj iza zaključka"
+          ],
+          "correct": 0
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "U zaključku se ne smije _______ ono što je već izneseno u osnovnom tekstu.",
+          "answer": "ponavljati",
+          "hint": "Zaključak sažima, a dvaput isto čitatelju ne treba."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Naslov „Turizam” nije dobar jer je _______.",
+          "answer": "preširok",
+          "hint": "Obuhvaća mnogo više od jednog seminara."
+        },
+        {
+          "id": "f3",
+          "card": "k2",
+          "sentence": "Uz ilustraciju se navode naslov, redni broj, legenda i izvor, a eventualna je samo _______.",
+          "answer": "napomena",
+          "hint": "Dodatno objašnjenje ispod ilustracije."
+        }
+      ]
+    }
+  }
+}

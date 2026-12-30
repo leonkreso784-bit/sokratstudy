@@ -1,0 +1,950 @@
+{
+  "predmet": "statistics-hr",
+  "naziv": "Koja mjera kada: srednja vrijednost i disperzija",
+  "opis": "Tablice odluke za izbor srednje vrijednosti i mjere disperzije: prema vrsti podataka, prema ekstremima i kad uspoređuješ dva skupa. Uz svaki izbor stoji mali izračunani primjer.",
+  "izvor": [
+    "data/statistics-hr/midterm-1.js",
+    "data/statistics-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Vrsta podataka odlučuje prva",
+      "icon": "fa-list-check",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Vrsta podataka odlučuje prva",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Prije računanja odgovori na jedno pitanje: kakvi su podaci? O tome ovisi koje srednje vrijednosti uopće smiješ koristiti."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Niz",
+              "Kako ga prepoznaješ",
+              "Mod",
+              "Medijan",
+              "Aritmetička sredina"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "Nominalni",
+                    "b": true
+                  }
+                ],
+                "nazivi bez poretka: spol, zemlja porijekla",
+                "da",
+                "ne",
+                "ne"
+              ],
+              [
+                [
+                  {
+                    "text": "Redoslijedni",
+                    "b": true
+                  }
+                ],
+                "postoji poredak, ali razlike nisu mjerljive: stupanj zadovoljstva, školska ocjena",
+                "da",
+                "da",
+                "ne"
+              ],
+              [
+                [
+                  {
+                    "text": "Numerički",
+                    "b": true
+                  }
+                ],
+                "nastaje brojanjem ili mjerenjem: broj noćenja, visina, dohodak",
+                "da",
+                "da",
+                "da"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Tri pitanja redom"
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Mogu li se vrijednosti poredati? "
+                },
+                {
+                  "text": "Ne:",
+                  "b": true
+                },
+                {
+                  "text": " niz je nominalni, ostaje samo mod."
+                }
+              ],
+              [
+                {
+                  "text": "Mogu, ali jesu li razlike među njima mjerljive? "
+                },
+                {
+                  "text": "Ne:",
+                  "b": true
+                },
+                {
+                  "text": " niz je redoslijedni, biraš mod ili medijan."
+                }
+              ],
+              "Razlike su mjerljive: niz je numerički. Dopušteno je sve, a izbor rješava sljedeća lekcija."
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: tri pitanja u istoj hotelskoj anketi"
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Pitanje gostu",
+              "Vrsta obilježja",
+              "Što odabrati"
+            ],
+            "rows": [
+              [
+                "Iz koje zemlje dolazite?",
+                "nominalno geografsko",
+                "mod: zemlja s najviše gostiju"
+              ],
+              [
+                "Kako ocjenjujete uslugu: loša, dobra, odlična?",
+                "redoslijedno",
+                "medijan ili mod"
+              ],
+              [
+                "Koliko noći ostajete?",
+                "numeričko prekidno",
+                "bilo koja, ovisno o ekstremima"
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Broj nije uvijek numerički podatak",
+            "text": "Ako zadovoljstvo upišeš kao 1, 2 i 3, to su i dalje oznake ranga. Zapis brojem ne čini obilježje numeričkim."
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Isto vrijedi za disperziju",
+            "text": [
+              {
+                "text": "Varijanca, standardna devijacija i koeficijent varijacije računaju se iz odstupanja od "
+              },
+              {
+                "text": "\\bar{x}",
+                "math": true
+              },
+              {
+                "text": ". Gdje aritmetička sredina nema smisla, nemaju ga ni one."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Koja srednja vrijednost vrijedi za svaku vrstu niza?",
+          "answer": "Mod. Može se odrediti za nominalni, redoslijedni i numerički niz jer traži samo najveću frekvenciju."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto se za zemlju porijekla gosta ne može odrediti medijan?",
+          "answer": "Medijan traži niz uređen po veličini, a nazivi zemalja nemaju poredak. To je nominalno obilježje."
+        },
+        {
+          "id": "k3",
+          "question": "Zadovoljstvo je upisano brojevima od 1 do 5. Zašto aritmetička sredina nije prikladna?",
+          "answer": "Brojevi su ovdje samo rang. Niz je redoslijedni, pa odgovaraju mod i medijan."
+        },
+        {
+          "id": "k4",
+          "question": "Kojim pitanjem odvajaš redoslijedni niz od numeričkog?",
+          "answer": "Jesu li razlike među vrijednostima mjerljive? Ako postoji samo poredak, niz je redoslijedni."
+        },
+        {
+          "id": "k5",
+          "question": "Za koji niz smiješ koristiti sve srednje vrijednosti?",
+          "answer": "Samo za numerički. Tada izbor ovisi o ekstremima i o tome što želiš opisati."
+        },
+        {
+          "id": "k6",
+          "question": "Što pišeš kad se nijedna vrijednost u nizu ne ponavlja?",
+          "answer": "Da mod ne postoji. Ne piše se 0, jer bi to značilo da je 0 najčešća vrijednost."
+        },
+        {
+          "id": "k7",
+          "question": "Zašto nominalno obilježje nema standardnu devijaciju?",
+          "answer": "Ona se računa iz odstupanja od aritmetičke sredine, a nominalni niz aritmetičku sredinu nema."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k3",
+          "question": "Gosti su uslugu ocijenili kao lošu, dobru ili odličnu. Koje srednje vrijednosti dolaze u obzir?",
+          "options": [
+            "Samo mod",
+            "Mod i medijan",
+            "Medijan i aritmetička sredina",
+            "Mod, medijan i aritmetička sredina"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Recepcija bilježi zemlju porijekla svakog gosta. Koja je tvrdnja ispravna?",
+          "options": [
+            "Mod je zemlja s najviše gostiju",
+            "Mod je broj gostiju iz te zemlje",
+            "Medijan je zemlja u sredini popisa",
+            "Medijan je zemlja s najviše gostiju"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k4",
+          "question": "Koje je od ovih obilježja redoslijedno?",
+          "options": [
+            "Broj soba u hotelu",
+            "Zemlja porijekla gosta",
+            "Kvalifikacija djelatnika",
+            "Starost gosta u godinama"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q4",
+          "card": "k7",
+          "question": "Za koje od ovih obilježja ima smisla računati standardnu devijaciju?",
+          "options": [
+            "Sjedište dobavljača",
+            "Stupanj zadovoljstva gosta",
+            "Vrsta smještajnog objekta",
+            "Broj noćenja po gostu"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "U nizu 4, 7, 9, 12 nijedna se vrijednost ne ponavlja. Koliki je mod?",
+          "options": [
+            "0, jer nema najčešće",
+            "Mod ne postoji",
+            "8, sredina niza",
+            "12, najveća vrijednost"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k1",
+          "sentence": "Zemlja iz koje dolazi najviše gostiju je _______ tog niza.",
+          "answer": "mod",
+          "hint": "Jedina srednja vrijednost dopuštena za nominalni niz."
+        },
+        {
+          "id": "f2",
+          "card": "k5",
+          "sentence": "Aritmetička sredina ima smisla samo za _______ niz, onaj koji nastaje brojanjem ili mjerenjem.",
+          "answer": "numerički",
+          "hint": "Treća vrsta niza, uz nominalni i redoslijedni."
+        },
+        {
+          "id": "f3",
+          "card": "k4",
+          "sentence": "Obilježje s poretkom, ali bez mjerljivih razlika, zove se _______ obilježje.",
+          "answer": "redoslijedno",
+          "hint": "Primjer je školska ocjena. Traži se hrvatski naziv."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Numerički niz: sredina, medijan ili nešto treće",
+      "icon": "fa-scale-balanced",
+      "color": "#10b981",
+      "learn": {
+        "title": "Numerički niz: sredina, medijan ili nešto treće",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Što jedan ekstrem napravi prosjeku"
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": "Primjer: šest gostiju potrošilo je 40, 45, 50, 50, 55 i 60 eura. Zatim posljednji gost umjesto 60 potroši 360 eura."
+          },
+          {
+            "id": "b3",
+            "type": "table",
+            "header": [
+              "Mjera",
+              "Posljednji gost 60",
+              "Posljednji gost 360"
+            ],
+            "rows": [
+              [
+                "Aritmetička sredina",
+                [
+                  {
+                    "text": "\\frac{300}{6} = 50",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "\\frac{600}{6} = 100",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Medijan",
+                [
+                  {
+                    "text": "\\frac{50 + 50}{2} = 50",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "\\frac{50 + 50}{2} = 50",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Mod",
+                "50",
+                "50"
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": "Petero od šestero gostiju potrošilo je najviše 55 eura, a prosjek kaže 100. Aritmetička sredina uzima cijeli total, pa je ekstrem povuče. Medijan ovisi samo o položaju u uređenom nizu."
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Tablica odluke"
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Situacija",
+              "Odaberi",
+              "Razlog"
+            ],
+            "rows": [
+              [
+                "Nema izrazitih ekstrema",
+                [
+                  {
+                    "text": "aritmetičku sredinu",
+                    "b": true
+                  }
+                ],
+                "koristi sve podatke i vodi do totala"
+              ],
+              [
+                "Nekoliko izrazito velikih ili malih vrijednosti",
+                [
+                  {
+                    "text": "medijan",
+                    "b": true
+                  }
+                ],
+                "ovisi o položaju, ne o iznosu ekstrema"
+              ],
+              [
+                "Traži se najčešća vrijednost",
+                [
+                  {
+                    "text": "mod",
+                    "b": true
+                  }
+                ],
+                "pokazuje gdje je najveća frekvencija"
+              ],
+              [
+                "Prosječno vrijeme po jedinici, uz jednako radno vrijeme",
+                [
+                  {
+                    "text": "harmonijsku sredinu",
+                    "b": true
+                  }
+                ],
+                "relativni brojevi s istim brojnikom"
+              ],
+              [
+                "Prosječna stopa promjene kroz razdoblja",
+                [
+                  {
+                    "text": "geometrijsku sredinu",
+                    "b": true
+                  }
+                ],
+                "verižni indeksi se množe, ne zbrajaju"
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": "Primjer za harmonijsku: dva kuhara rade po 60 minuta. Prvom treba 10 minuta po porciji, drugom 30."
+          },
+          {
+            "id": "b8",
+            "type": "formula",
+            "tex": "H = \\frac{2}{\\frac{1}{10} + \\frac{1}{30}} = 15 \\text{ min}"
+          },
+          {
+            "id": "b9",
+            "type": "paragraph",
+            "text": "Provjera: naprave 6 + 2 = 8 porcija za 120 minuta, dakle 15 minuta po porciji. Aritmetička sredina dala bi pogrešnih 20."
+          },
+          {
+            "id": "b10",
+            "type": "paragraph",
+            "text": "Primjer za geometrijsku: noćenja porastu s 1 000 na 1 250, pa padnu natrag na 1 000. Verižni indeksi su 125 i 80."
+          },
+          {
+            "id": "b11",
+            "type": "formula",
+            "tex": "G = \\sqrt{125 \\cdot 80} = 100 \\qquad \\bar{s} = 100 - 100 = 0\\,\\%"
+          },
+          {
+            "id": "b12",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Zašto ne obična sredina indeksa",
+            "text": "Prosjek brojeva 125 i 80 je 102,5 i tvrdio bi da noćenja rastu 2,5 % godišnje, a na kraju ih je jednako kao na početku."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zašto ekstrem više pomakne aritmetičku sredinu nego medijan?",
+          "answer": "Aritmetička sredina računa se iz totala, u koji ulazi svaki iznos. Medijan ovisi samo o položaju u uređenom nizu."
+        },
+        {
+          "id": "k2",
+          "question": "Aritmetička sredina je mnogo veća od medijana. Što to govori o nizu?",
+          "answer": "Distribucija je pozitivno asimetrična: nekoliko velikih vrijednosti povuklo je prosjek udesno."
+        },
+        {
+          "id": "k3",
+          "question": "Kada prosječno vrijeme po jedinici računaš harmonijskom sredinom?",
+          "answer": "Kad svi rade jednako dugo, a razlikuje se vrijeme po jedinici. To su relativni brojevi s istim brojnikom."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto za prosječnu stopu promjene ne vrijedi obična sredina indeksa?",
+          "answer": "Promjene se nadovezuju množenjem. Zato se uzima geometrijska sredina verižnih indeksa i oduzme 100."
+        },
+        {
+          "id": "k5",
+          "question": "Kada je aritmetička sredina najbolji izbor?",
+          "answer": "Kad je niz numerički i nema izrazitih ekstrema. Potpuna je mjera: računa se iz svih podataka."
+        },
+        {
+          "id": "k6",
+          "question": "Iz koje srednje vrijednosti možeš dobiti ukupan iznos (total)?",
+          "answer": "Iz aritmetičke sredine: total je \\( \\bar{x} \\cdot N \\). Iz medijana i moda total se ne može izračunati."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Plaće u malom timu (primjer, u eurima): 900, 950, 1 000, 1 050, 4 100. Što najbolje opisuje tipičnu plaću?",
+          "options": [
+            "Medijan, 1 000 eura",
+            "Aritmetička sredina, 1 600 eura",
+            "Raspon varijacije, 3 200 eura",
+            "Mod, 4 100 eura"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Prosječna potrošnja gostiju je 72 eura, a medijan 55 eura. Kakva je distribucija?",
+          "options": [
+            "Simetrična, jer su obje mjere pozitivne",
+            "Negativno asimetrična, jer je medijan manji od prosjeka",
+            "Pozitivno asimetrična, velike vrijednosti vuku prosjek",
+            "Bez moda se o obliku ne može ništa reći"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Dvije sobarice rade jednako dugo. Jednoj treba 20 minuta po sobi, drugoj 30. Koliko je prosječno vrijeme po sobi?",
+          "options": [
+            "25 minuta",
+            "24 minute",
+            "50 minuta",
+            "24,5 minuta"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Verižni indeksi za dvije godine su 150 i 96. Kolika je prosječna godišnja stopa promjene?",
+          "options": [
+            "23 %",
+            "46 %",
+            "120 %",
+            "20 %"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Za 250 gostiju poznato je: aritmetička sredina potrošnje 40, medijan 32 i mod 30 eura. Koliko su potrošili ukupno?",
+          "options": [
+            "7 500 eura",
+            "8 000 eura",
+            "10 000 eura",
+            "Ne može se izračunati"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Kod niza bez ekstrema aritmetička sredina ima prednost jer u izračun ulaze _______ podaci.",
+          "answer": "svi",
+          "hint": "Zato se ubraja u potpune srednje vrijednosti."
+        },
+        {
+          "id": "f2",
+          "card": "k4",
+          "sentence": "Do prosječne godišnje stope promjene dolazi se preko _______ sredine verižnih indeksa.",
+          "answer": "geometrijske",
+          "hint": "Računa se korijenom umnoška."
+        },
+        {
+          "id": "f3",
+          "card": "k2",
+          "sentence": "Nekoliko ekstremno malih vrijednosti povuče aritmetičku sredinu ispod _______.",
+          "answer": "medijana",
+          "hint": "Položajna mjera koja uređeni niz dijeli na dva jednaka dijela."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Disperzija: koliko vjerovati prosjeku",
+      "icon": "fa-arrows-left-right",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Disperzija: koliko vjerovati prosjeku",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Dva niza mogu imati isti prosjek, a potpuno različitu raspršenost. Koju mjeru uzeti ovisi o ekstremima i o tome opisuješ li jedan niz ili uspoređuješ dva."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Što trebaš",
+              "Mjera",
+              "Na što paziti"
+            ],
+            "rows": [
+              [
+                "Brz uvid u širinu niza",
+                [
+                  {
+                    "text": "raspon varijacije "
+                  },
+                  {
+                    "text": "R = x_{max} - x_{min}",
+                    "math": true
+                  }
+                ],
+                "ovisi samo o dvjema vrijednostima"
+              ],
+              [
+                "Raspršenost uz medijan, niz ima ekstreme",
+                [
+                  {
+                    "text": "interkvartil "
+                  },
+                  {
+                    "text": "I_Q = Q_3 - Q_1",
+                    "math": true
+                  }
+                ],
+                "govori o središnjih 50 % članova"
+              ],
+              [
+                "Raspršenost uz aritmetičku sredinu",
+                [
+                  {
+                    "text": "standardna devijacija "
+                  },
+                  {
+                    "text": "\\sigma",
+                    "math": true
+                  }
+                ],
+                "u jedinicama podataka, ali je ekstrem poveća"
+              ],
+              [
+                "Korak do standardne devijacije",
+                [
+                  {
+                    "text": "varijanca "
+                  },
+                  {
+                    "text": "\\sigma^2",
+                    "math": true
+                  }
+                ],
+                "u kvadratnim jedinicama"
+              ],
+              [
+                "Usporedba nizova s različitim jedinicama ili prosjecima",
+                [
+                  {
+                    "text": "koeficijent varijacije "
+                  },
+                  {
+                    "text": "V = \\frac{\\sigma}{\\bar{x}} \\cdot 100",
+                    "math": true
+                  }
+                ],
+                "veći V znači manje reprezentativan prosjek"
+              ],
+              [
+                "Usporedba kad znaš samo kvartile",
+                [
+                  {
+                    "text": "koeficijent kvartilne devijacije "
+                  },
+                  {
+                    "text": "V_Q = \\frac{Q_3 - Q_1}{Q_3 + Q_1}",
+                    "math": true
+                  }
+                ],
+                "vrijednost je od 0 do 1"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Isti ekstrem, različite mjere"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": "Primjer iz prethodne lekcije: 40, 45, 50, 50, 55, 60 eura, pa isti niz s 360 umjesto 60."
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "Mjera",
+              "S vrijednosti 60",
+              "S vrijednosti 360"
+            ],
+            "rows": [
+              [
+                "Raspon varijacije",
+                "20",
+                "320"
+              ],
+              [
+                "Interkvartil",
+                "55 − 45 = 10",
+                "55 − 45 = 10"
+              ],
+              [
+                "Standardna devijacija",
+                "6,45",
+                "116,37"
+              ],
+              [
+                "Koeficijent varijacije",
+                "12,9 %",
+                "116,4 %"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Kvartili: "
+              },
+              {
+                "text": "N/4 = 1{,}5",
+                "math": true
+              },
+              {
+                "text": ", pa je "
+              },
+              {
+                "text": "Q_1",
+                "math": true
+              },
+              {
+                "text": " drugi član (45); "
+              },
+              {
+                "text": "3N/4 = 4{,}5",
+                "math": true
+              },
+              {
+                "text": ", pa je "
+              },
+              {
+                "text": "Q_3",
+                "math": true
+              },
+              {
+                "text": " peti član (55). Ekstrem je šesti i interkvartil ga ne vidi."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Usporedba dvaju nizova"
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "Cijena sobe (primjer)",
+              [
+                {
+                  "text": "\\bar{x}",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "\\sigma",
+                  "math": true
+                }
+              ],
+              "V"
+            ],
+            "rows": [
+              [
+                "Hotel A",
+                "80",
+                "8",
+                "10 %"
+              ],
+              [
+                "Hotel B",
+                "200",
+                "10",
+                "5 %"
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "paragraph",
+            "text": "Hotel B ima veću standardnu devijaciju, ali manju raspršenost u odnosu na svoj prosjek. Njegova aritmetička sredina bolje predstavlja cijene."
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tri česte greške",
+            "text": "Uspoređivanje standardnih devijacija nizova u različitim jedinicama. Tumačenje varijance u eurima. Zaključak da veći koeficijent varijacije znači bolji prosjek; znači suprotno."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zašto je raspon varijacije slab opis niza s ekstremom?",
+          "answer": "Koristi samo najmanju i najveću vrijednost, pa jedan ekstrem sam odredi rezultat."
+        },
+        {
+          "id": "k2",
+          "question": "Koja mjera disperzije prirodno ide uz medijan?",
+          "answer": "Interkvartil. I on se određuje položajem u uređenom nizu, pa ga pojedinačni ekstrem obično ne mijenja."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto se rezultat tumači standardnom devijacijom, a ne varijancom?",
+          "answer": "Varijanca je u kvadratnim jedinicama. Standardna devijacija je u istim jedinicama kao podaci."
+        },
+        {
+          "id": "k4",
+          "question": "Kada nizove uspoređuješ koeficijentom varijacije?",
+          "answer": "Kad imaju različite jedinice ili različite prosjeke. V je neimenovan broj, pa je usporedba poštena."
+        },
+        {
+          "id": "k5",
+          "question": "Dva niza imaju isti prosjek i iste jedinice. Je li V nužan za usporedbu?",
+          "answer": "Nije. Uz jednak prosjek veća standardna devijacija uvijek znači i veći V."
+        },
+        {
+          "id": "k6",
+          "question": "Kada koristiš koeficijent kvartilne devijacije?",
+          "answer": "Kad uspoređuješ nizove, a poznaješ samo kvartile. Vrijednost bliža nuli znači manju raspršenost."
+        },
+        {
+          "id": "k7",
+          "question": "Što znači koeficijent varijacije iznad 100 %?",
+          "answer": "Standardna devijacija veća je od aritmetičke sredine: niz je vrlo heterogen i prosjek ga slabo predstavlja."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k4",
+          "question": "Primjer: broj noćenja ima prosjek 4 i standardnu devijaciju 1, a potrošnja prosjek 120 eura i standardnu devijaciju 18 eura. Što relativno više varira?",
+          "options": [
+            "Potrošnja, jer je 18 veće od 1",
+            "Broj noćenja, 25 % prema 15 %",
+            "Jednako, jer su to isti gosti",
+            "Ne zna se, jedinice su različite"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "U velik uređen niz dodan je jedan gost s izrazito velikom potrošnjom. Koja se mjera najmanje mijenja?",
+          "options": [
+            "Raspon varijacije",
+            "Standardna devijacija",
+            "Varijanca",
+            "Interkvartil"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Varijanca dnevne potrošnje, mjerene u eurima, iznosi 36. Što to znači?",
+          "options": [
+            "Potrošnja prosječno odstupa za 6 eura",
+            "Potrošnja prosječno odstupa za 36 eura",
+            "Potrošnja prosječno odstupa za 6 %",
+            "Prosječna potrošnja iznosi 36 eura"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k7",
+          "question": "U kojem nizu aritmetička sredina najbolje predstavlja podatke?",
+          "options": [
+            "Prosjek 50, standardna devijacija 20",
+            "Prosjek 10, standardna devijacija 5",
+            "Prosjek 200, standardna devijacija 30",
+            "Prosjek 20, standardna devijacija 4"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Niz A ima kvartile 90 i 110, a niz B kvartile 20 i 30. Koji ima veću relativnu raspršenost?",
+          "options": [
+            "Niz B, jer je 0,2 veće od 0,1",
+            "Niz A, jer je 20 veće od 10",
+            "Jednaku, jer su kvartili simetrični",
+            "Ne zna se bez aritmetičke sredine"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q6",
+          "card": "k1",
+          "question": "Najveća vrijednost niza pogrešno je upisana kao deset puta veća. Koja mjera cijelu tu grešku prenosi izravno u rezultat?",
+          "options": [
+            "Interkvartil",
+            "Medijan",
+            "Raspon varijacije",
+            "Mod"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Uz medijan se raspršenost opisuje _______, rasponom središnjih 50 % članova.",
+          "answer": "interkvartilom",
+          "hint": "Razlika gornjeg i donjeg kvartila."
+        },
+        {
+          "id": "f2",
+          "card": "k5",
+          "sentence": "Ako nizovi imaju isti prosjek i iste jedinice, za usporedbu je dovoljna standardna _______.",
+          "answer": "devijacija",
+          "hint": "Pozitivni drugi korijen iz varijance."
+        },
+        {
+          "id": "f3",
+          "card": "k3",
+          "sentence": "Varijanca potrošnje izražena je u _______ jedinicama, pa se ne tumači izravno.",
+          "answer": "kvadratnim",
+          "hint": "Zato se iz nje vadi korijen."
+        }
+      ]
+    }
+  }
+}
