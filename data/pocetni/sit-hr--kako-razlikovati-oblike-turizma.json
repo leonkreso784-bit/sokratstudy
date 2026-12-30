@@ -1,0 +1,854 @@
+{
+  "predmet": "sit-hr",
+  "naziv": "Kako razlikovati oblike turizma: motiv, vrste i granični slučajevi",
+  "opis": "Razlika između vrste i oblika turizma, šest selektivnih oblika u jednoj tablici i postupak kojim iz kratkog opisa putovanja određuješ oblik. Granični slučajevi riješeni su s obrazloženjem.",
+  "izvor": [
+    "data/sit-hr/midterm-1.js",
+    "data/sit-hr/midterm-2.js",
+    "data/traffic-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Vrsta ili oblik?",
+      "icon": "fa-layer-group",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Vrsta ili oblik?",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Vrstu",
+                "b": true
+              },
+              {
+                "text": " dobiješ kad putovanje razvrstaš po statističkom kriteriju: dokle seže, koliko traje, tko ga organizira. "
+              },
+              {
+                "text": "Oblik",
+                "b": true
+              },
+              {
+                "text": " dobiješ kad pitaš zbog čega je osoba krenula, jer oblik određuje dominantni motiv."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Pitanje",
+              "Kriterij",
+              "Mogući odgovori",
+              "Dobiješ"
+            ],
+            "rows": [
+              [
+                "Dokle seže putovanje?",
+                "prostorni obuhvat",
+                "lokalni, regionalni, nacionalni, međunarodni",
+                "vrstu"
+              ],
+              [
+                "Koliko traje?",
+                "trajanje boravka",
+                "boravišni, izletnički, vikend",
+                "vrstu"
+              ],
+              [
+                "Tko ga organizira?",
+                "način organizacije",
+                "individualni, organizirani, mješoviti",
+                "vrstu"
+              ],
+              [
+                "Zašto se putuje?",
+                "dominantni motiv",
+                "zdravstveni, kulturni, sportski, ekoturizam, nautički, poslovni",
+                "oblik"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Riješen primjer"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": "Marta iz Zagreba sama rezervira smještaj i provede vikend u Splitu jer želi vidjeti jednu izložbu."
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Prostor: ostaje u svojoj zemlji, pa je to "
+                },
+                {
+                  "text": "nacionalni",
+                  "b": true
+                },
+                {
+                  "text": " turizam."
+                }
+              ],
+              [
+                {
+                  "text": "Trajanje: "
+                },
+                {
+                  "text": "vikend-turizam",
+                  "b": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Organizacija: sve je složila sama, dakle "
+                },
+                {
+                  "text": "individualni",
+                  "b": true
+                },
+                {
+                  "text": " turizam."
+                }
+              ],
+              [
+                {
+                  "text": "Motiv: izložba, dakle "
+                },
+                {
+                  "text": "kulturni",
+                  "b": true
+                },
+                {
+                  "text": " turizam. Samo je ovo oblik."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Masovni i selektivni turizam"
+          },
+          {
+            "id": "b7",
+            "type": "table",
+            "header": [
+              "Obilježje",
+              "Masovni („hard”)",
+              "Selektivni („soft”)"
+            ],
+            "rows": [
+              [
+                "Mjerilo uspjeha",
+                "kvantitativan",
+                "kvalitativan"
+              ],
+              [
+                "Ponuda",
+                "uniformirana, standardizirana, kruta",
+                "heterogena, autentična, inventivna"
+              ],
+              [
+                "Potrošnja",
+                "pansion i primarne usluge",
+                "jaka izvanpansionska potrošnja"
+              ],
+              [
+                "Prostor",
+                "ekspanzivan",
+                "ekološki i infrastrukturno održiv"
+              ],
+              [
+                "Povod",
+                "godišnji odmor",
+                "poseban motiv"
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipična greška",
+            "text": "„Izletnički turizam” zvuči kao oblik, ali je vrsta: govori samo o trajanju. Isto tako „selektivni turizam” nije jedan oblik uz kulturni ili sportski, nego širi pojam koji ih obuhvaća."
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Turist ili izletnik",
+            "text": "Odlučuje noćenje. Tko u posjećenoj zemlji provede najmanje jednu noć, turist je; tko dođe i ode isti dan, izletnik je (ekskurzist). Motiv im može biti potpuno jednak."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kojim pitanjem provjeravaš govori li se o vrsti ili o obliku turizma?",
+          "answer": "Pitaj što odgovor opisuje. Prostorni obuhvat, trajanje ili organizacija: vrsta. Razlog putovanja: oblik."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto jedno putovanje može pripadati trima vrstama, a samo jednom obliku?",
+          "answer": "Svaki statistički kriterij daje svoju vrstu (prostor, trajanje, organizacija), a oblik određuje samo jedan, dominantni motiv."
+        },
+        {
+          "id": "k3",
+          "question": "Je li izletnički turizam vrsta ili oblik?",
+          "answer": "Vrsta. Kriterij je trajanje boravka, kao i kod boravišnog i vikend-turizma. O motivu ne govori ništa."
+        },
+        {
+          "id": "k4",
+          "question": "Po čemu u opisu ponude prepoznaješ masovni turizam?",
+          "answer": "Svima se nudi isto: standardizirana i kruta ponuda za godišnji odmor, vezana uz pansion i primarne usluge."
+        },
+        {
+          "id": "k5",
+          "question": "U kakvom su odnosu selektivni i kulturni turizam?",
+          "answer": "Selektivni je širi pojam: obuhvaća odgovorni, individualni i turizam posebnih oblika. Kulturni je jedan od tih posebnih oblika."
+        },
+        {
+          "id": "k6",
+          "question": "Dvoje ljudi posjeti isto mjesto iz istog razloga. Kada je samo jedno od njih turist?",
+          "answer": "Kad samo jedno prenoći. Turist ostaje najmanje jednu noć, a izletnik (ekskurzist) dolazi i odlazi isti dan."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Agencija dijeli putnike na one koji su put složili sami i one koji su kupili gotov aranžman. Što je time odredila?",
+          "options": [
+            "Oblik turizma, jer se vidi motiv putnika",
+            "Vrstu turizma prema prostornom obuhvatu",
+            "Vrstu turizma prema načinu organizacije",
+            "Oblik turizma, jer se vidi vrsta ponude"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Obitelj iz Osijeka sama organizira sedam dana u Grčkoj kako bi obišla antičke spomenike. Koji je niz točan?",
+          "options": [
+            "Vrste: međunarodni, boravišni, individualni; oblik: kulturni",
+            "Vrste: kulturni, boravišni, individualni; oblik: međunarodni",
+            "Vrste: međunarodni, vikend, individualni; oblik: kulturni",
+            "Vrste: nacionalni, boravišni, organizirani; oblik: kulturni"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Zašto „izletnički turizam” nije odgovor na pitanje o obliku turizma?",
+          "options": [
+            "Govori o udaljenosti, a ne o motivu",
+            "Pripada isključivo masovnom turizmu",
+            "Uvijek ga organizira putnička agencija",
+            "Govori o trajanju, a ne o motivu"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Koja ponuda najviše odgovara masovnom turizmu?",
+          "options": [
+            "Radionica gradnje suhozida za male skupine",
+            "Jednak ljetni paket s pansionom za sve goste",
+            "Obilazak parka uz edukaciju posjetitelja",
+            "Program po mjeri za ljubitelje opere i baleta"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Ana i Ivan otišli su na isti festival u susjednu zemlju. Ana se vratila iste večeri, a Ivan je ondje prespavao. Što je točno?",
+          "options": [
+            "Oboje su turisti, jer imaju isti motiv putovanja",
+            "Oboje su izletnici, jer je festival kratak",
+            "Motiv im je isti, ali samo je Ivan turist",
+            "Motiv im je različit, jer Ana nije prespavala"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Zdravstveni, kulturni i nautički turizam pripadaju _______ turizmu, koji se naziva i „soft” turizam.",
+          "answer": "selektivnom",
+          "hint": "Suprotnost je masovnom turizmu."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Boravišni, izletnički i vikend-turizam razlikuju se po _______ boravka.",
+          "answer": "trajanju",
+          "hint": "Počinje slovom t. Mjeri se danima i noćenjima."
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "Kad turizam dijelimo prema razlogu putovanja, dobivamo njegove _______.",
+          "answer": "oblike",
+          "hint": "Drugi pojam iz para u kojem su i vrste."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Šest oblika jedan uz drugi",
+      "icon": "fa-table-list",
+      "color": "#10b981",
+      "learn": {
+        "title": "Šest oblika jedan uz drugi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Čitaj tablicu slijeva: prvo motiv, tek onda riječi iz opisa. Zadnji stupac pokazuje s čim se oblik najlakše zamijeni."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Oblik",
+              "Dominantni motiv",
+              "Riječi koje ga odaju",
+              "Lako se zamijeni s"
+            ],
+            "rows": [
+              [
+                "Zdravstveni",
+                "održanje i unapređenje fizičkog, mentalnog i duhovnog zdravlja",
+                "ljekovite vode i blata, klima, fizikalna medicina, wellness",
+                "sportskim"
+              ],
+              [
+                "Kulturni",
+                "upoznavanje baštine, umjetnosti, običaja i identiteta",
+                "spomenik, muzej, festival, svetište",
+                "poslovnim, ako je u programu i razgledavanje"
+              ],
+              [
+                "Sportski",
+                "aktivno ili pasivno sudjelovanje u sportu",
+                "natjecanje, utakmica, golf",
+                "„turističkim sportom”"
+              ],
+              [
+                "Ekoturizam",
+                "odgovoran boravak u prirodnom području",
+                "zaštita okoliša, edukacija, lokalno stanovništvo",
+                "običnim odmorom u prirodi"
+              ],
+              [
+                "Nautički",
+                "plovidba i boravak na plovilu",
+                "jahta, čarter, marina, kruzing",
+                "sportskim"
+              ],
+              [
+                "Poslovni (MICE)",
+                "poslovna aktivnost",
+                "sastanak, poticajno putovanje, konferencija, sajam",
+                "kulturnim"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Sport kao motiv i sport usput"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Pojam",
+              "Šire",
+              "Uže"
+            ],
+            "rows": [
+              [
+                "Sportski turizam (sport je primarni motiv)",
+                "sudjelovanje na događaju, aktivno ili pasivno: sportaš, navijač",
+                "osoba sama aktivno i rekreativno sudjeluje, npr. igra golf"
+              ],
+              [
+                "„Turistički sport” (sport je sekundaran)",
+                "turisti se u sport uključuju usput",
+                "slučajno uključivanje u manji oblik sporta ili rekreacije"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Parovi koji se miješaju"
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Wellness i spa:",
+                  "b": true
+                },
+                {
+                  "text": " wellness su tretmani, spa je termalni izvor ili mjesto s izvorom."
+                }
+              ],
+              [
+                {
+                  "text": "Čarter i kruzing:",
+                  "b": true
+                },
+                {
+                  "text": " u čarteru se iznajmljuje plovilo, a kruzing je kružno putovanje brodom. Čarter menadžment znači iznajmljivanje tuđih plovila."
+                }
+              ],
+              [
+                {
+                  "text": "Kongres i konferencija:",
+                  "b": true
+                },
+                {
+                  "text": " kongres okuplja nekoliko tisuća ljudi i ima zaključke za širu javnost, a konferencija je uža i vezana uz jednu profesionalnu skupinu."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Ista riječ, dvije podjele",
+            "text": "„Izletnički” se pojavljuje dvaput: kao vrsta turizma prema trajanju i kao dio podjele nautičkog turizma prema motivu. Prije odgovora provjeri koja se podjela traži."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Po čemu se ekoturizam razlikuje od običnog odmora u prirodi?",
+          "answer": "Po odgovornosti: čuva okoliš i pridonosi dobrobiti lokalnog stanovništva. To što je smještaj u prirodi nije dovoljno."
+        },
+        {
+          "id": "k2",
+          "question": "Je li navijač na utakmici sportski turist?",
+          "answer": "Jest, ali samo u širem smislu, koji prihvaća i pasivno sudjelovanje. Uži smisao traži da se osoba sama bavi sportom."
+        },
+        {
+          "id": "k3",
+          "question": "Kako razlikovati sportski turizam od „turističkog sporta”?",
+          "answer": "Pitaj bi li osoba putovala i bez sporta. Ne bi: sportski turizam. Bi: „turistički sport”, u kojem je sport sekundaran."
+        },
+        {
+          "id": "k4",
+          "question": "Wellness i spa: što je postupak, a što mjesto?",
+          "answer": "Wellness su tretmani za preventivu i blagostanje. Spa je termalni izvor ili mjesto s takvim izvorom."
+        },
+        {
+          "id": "k5",
+          "question": "Kojem obliku pripada hodočašće?",
+          "answer": "Kulturnom turizmu. Religijski (vjerski) turizam jedan je od njegovih oblika, uz turizam baštine, umjetnički i urbani turizam."
+        },
+        {
+          "id": "k6",
+          "question": "Po čemu se razlikuju čarter, čarter menadžment i kruzing?",
+          "answer": "Čarter: iznajmljuje se plovilo. Čarter menadžment: iznajmljuju se tuđa plovila. Kruzing: kružno putovanje velikim brodom."
+        },
+        {
+          "id": "k7",
+          "question": "Zašto poticajno putovanje zaposlenika pripada poslovnom turizmu?",
+          "answer": "Povod je poslovni, ma kakav bio program. Poticajna putovanja su slovo I u kratici MICE."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Koji opis odgovara definiciji ekoturizma?",
+          "options": [
+            "Vožnja quadom kroz šumu i roštilj na livadi",
+            "Tjedan dana na plaži u hotelu okruženom borovom šumom",
+            "Obilazak zaštićenog područja uz edukaciju i lokalne vodiče",
+            "Kupovina suvenira s motivima zaštićenih biljaka i životinja"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Navijač putuje u Njemačku samo zbog utakmice svoje reprezentacije. Kako ga svrstati?",
+          "options": [
+            "Sportski turist u užem smislu",
+            "Sportski turist u širem smislu",
+            "Sudionik „turističkog sporta”",
+            "Kulturni turist, jer samo gleda"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Gost je došao na more radi odmora, a treći dan slučajno zaigra odbojku na plaži. Što je to?",
+          "options": [
+            "„Turistički sport” u užem smislu",
+            "Sportski turizam u užem smislu",
+            "Sportski turizam u širem smislu",
+            "Sportski i zdravstveni turizam"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Vlasnik jahtu prepusti tvrtki koja je iznajmljuje gostima, a prihod dijele. Kako se to zove?",
+          "options": [
+            "Kružno putovanje",
+            "Čarter sa skipperom",
+            "Privez u suhoj marini",
+            "Čarter menadžment"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Koje putovanje pripada kulturnom turizmu?",
+          "options": [
+            "Boravak u klimatskom lječilištu",
+            "Hodočašće u poznato svetište",
+            "Izlaganje na sajmu strojeva",
+            "Ribolov s iznajmljene brodice"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q6",
+          "card": "k7",
+          "question": "Tvrtka najbolje prodavače nagradi zajedničkim putovanjem. Koje slovo kratice MICE to opisuje?",
+          "options": [
+            "M, jer se zaposlenici sastaju",
+            "C, jer putuje veća skupina",
+            "I, jer je putovanje poticaj",
+            "E, jer tvrtka pokazuje uspjeh"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Termalni izvor ili mjesto s takvim izvorom naziva se _______.",
+          "answer": "spa",
+          "hint": "Tri slova iz latinske izreke koja znači „vodom do zdravlja”."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "U „turističkom sportu” sport nije primarna, nego _______ aktivnost.",
+          "answer": "sekundarna",
+          "hint": "Riječ stranog podrijetla: druga po važnosti."
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "Ekoturizam uz zaštitu prirode traži i dobrobit _______ stanovništva.",
+          "answer": "lokalnog",
+          "hint": "Misli se na ljude koji ondje žive."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Granični slučajevi",
+      "icon": "fa-code-branch",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Granični slučajevi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Većina putovanja ima više sadržaja. Oblik ne određuje ni najduži ni najzanimljiviji sadržaj, nego onaj zbog kojeg je osoba krenula."
+          },
+          {
+            "id": "b2",
+            "type": "heading",
+            "level": 3,
+            "text": "Postupak u četiri koraka"
+          },
+          {
+            "id": "b3",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              "Ispiši sve što osoba na putovanju radi.",
+              [
+                {
+                  "text": "Pitaj: "
+                },
+                {
+                  "text": "bez čega uopće ne bi krenula?",
+                  "b": true
+                },
+                {
+                  "text": " To je dominantni motiv."
+                }
+              ],
+              "Usporedi motiv s definicijom oblika, a ne s mjestom ili opremom.",
+              "Vrste (prostor, trajanje, organizacija) odredi odvojeno i ne miješaj ih u odgovor o obliku."
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Riješen primjer"
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": "Liječnica dolazi u Opatiju na trodnevni kongres. Navečer koristi wellness, a zadnji dan razgleda vile."
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              "Sadržaji: kongres, wellness, razgledavanje.",
+              "Bez kongresa ne bi došla.",
+              [
+                {
+                  "text": "Putovanje radi kongresa je "
+                },
+                {
+                  "text": "poslovni turizam (MICE)",
+                  "b": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "Wellness i vile su prateći sadržaji: ne čine putovanje ni zdravstvenim ni kulturnim turizmom."
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Još šest slučajeva"
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "Opis",
+              "Oblik",
+              "Zašto"
+            ],
+            "rows": [
+              [
+                "Golfer putuje na tjedan dana igranja golfa, a jednu večer provede u kazalištu.",
+                "sportski, u užem smislu",
+                "sam se bavi sportom i zbog toga putuje"
+              ],
+              [
+                "Studenti u zaštićenom području uče o staništima i s mještanima uređuju stazu.",
+                "ekoturizam",
+                "odgovoran boravak, edukacija i korist za lokalne ljude"
+              ],
+              [
+                "Gost u toplicama tjedan dana vježba po programu fizikalne medicine.",
+                "zdravstveni",
+                "fizička aktivnost je programirana radi zdravlja"
+              ],
+              [
+                "Obitelj unajmi jedrilicu sa skipperom i usput razgledava otočna mjesta.",
+                "nautički",
+                "okosnica je plovidba i boravak na plovilu"
+              ],
+              [
+                "Tvrtka izlaže na sajmu, a zaposlenici navečer obiđu muzej.",
+                "poslovni",
+                "povod je izložba, slovo E u kratici MICE"
+              ],
+              [
+                "Posjetitelj dolazi na filmski festival na otoku i ujutro se kupa.",
+                "kulturni",
+                "festival je razlog dolaska, more je usput"
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "info",
+            "title": "Kad opis ne otkriva motiv",
+            "text": "„Marko je proveo tjedan dana u toplicama” nije dovoljno. Ako je došao zbog oporavka, to je zdravstveni turizam; ako je došao na plivački turnir, sportski. Napiši obje mogućnosti i podatak koji nedostaje."
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tri najčešće greške",
+            "text": "Oblik se pogađa prema mjestu (park, dakle ekoturizam), prema opremi (jahta, dakle sport) ili se uz jedan opis nabroji sve što se u njemu spominje."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Koje pitanje otkriva dominantni motiv putovanja s više sadržaja?",
+          "answer": "„Bez čega osoba uopće ne bi krenula?” Taj sadržaj određuje oblik, a ostali su prateći."
+        },
+        {
+          "id": "k2",
+          "question": "Netko dolazi na kongres i svaku večer koristi wellness. Koji je to oblik?",
+          "answer": "Poslovni turizam, jer putuje zbog kongresa. Wellness je prateći sadržaj i ne mijenja oblik."
+        },
+        {
+          "id": "k3",
+          "question": "Gost svaki dan vježba po medicinskom programu. Zašto to nije sportski turizam?",
+          "answer": "Vježba radi zdravlja, a ne radi sporta. Programirane fizičke aktivnosti dio su definicije zdravstvenog turizma."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto je plovidba jedrilicom s razgledavanjem otočnih mjesta nautički turizam?",
+          "answer": "Okosnica putovanja su plovidba i boravak na plovilu. Razgledavanje je usputno."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto mjesto boravka ne određuje oblik turizma?",
+          "answer": "U istom mjestu gosti imaju različite motive. U toplice netko dolazi zbog oporavka, a netko na poslovni sastanak."
+        },
+        {
+          "id": "k6",
+          "question": "Što odgovoriti kad opis putovanja ne otkriva motiv?",
+          "answer": "Navedi moguće oblike i podatak koji bi odlučio, npr. je li gost došao na oporavak ili na natjecanje."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Iva putuje u Beč na maraton za koji je trenirala, a dan poslije posjeti muzej. Koji je to oblik?",
+          "options": [
+            "Kulturni, jer je muzej zadnji sadržaj",
+            "Sportski, jer je utrka razlog putovanja",
+            "„Turistički sport”, jer je trčanje usputno",
+            "Kulturni, jer je Beč grad s mnogo muzeja"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Arhitekt putuje u Dubrovnik na konferenciju svoje struke i jedno popodne obiđe zidine. Što je točno?",
+          "options": [
+            "Kulturni turizam, jer su zidine dio baštine",
+            "Kulturni turizam, jer je arhitekt stručnjak",
+            "Ekoturizam, jer se zidine obilaze pješice",
+            "Poslovni turizam, jer je povod konferencija"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Gost svakodnevno vježba. Što odlučuje je li to sportski ili zdravstveni turizam?",
+          "options": [
+            "Vježba li radi zdravlja ili radi sporta",
+            "Vježba li u dvorani ili na otvorenom",
+            "Vježba li sam ili u skupini s drugim gostima",
+            "Vježba li više od jednog sata na dan"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Prijatelji tjedan dana plove unajmljenom jahtom, na njoj spavaju i svraćaju u mjesta na obali. Koji je to oblik?",
+          "options": [
+            "Sportski, jer je jahta sportska oprema",
+            "Kulturni, jer obilaze mjesta na obali",
+            "Nautički, jer plove i borave na plovilu",
+            "Ekoturizam, jer su cijelo vrijeme u prirodi"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "U istom su topličkom hotelu Ana na fizikalnoj terapiji, Boris na poslovnom sastanku i Cvita na plivačkom turniru. Koliko je tu oblika turizma?",
+          "options": [
+            "Jedan: svi su u toplicama, dakle zdravstveni",
+            "Tri: zdravstveni, poslovni i sportski",
+            "Dva: zdravstveni i sportski, posao se ne broji",
+            "Dva: zdravstveni i poslovni, turnir se ne broji"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q6",
+          "card": "k6",
+          "question": "„Nina je provela tri dana u nacionalnom parku.” Što se iz toga može zaključiti o obliku turizma?",
+          "options": [
+            "To je ekoturizam, jer je park zaštićen",
+            "To je sportski turizam, jer se ondje hoda",
+            "To je masovni turizam, jer park ima mnogo gostiju",
+            "Ništa pouzdano, jer motiv nije naveden"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k1",
+          "sentence": "Kad putovanje ima više sadržaja, oblik određuje dominantni _______.",
+          "answer": "motiv",
+          "hint": "Razlog zbog kojeg je osoba krenula."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Gost koji radi oporavka vježba po medicinskom programu pripada _______ turizmu.",
+          "answer": "zdravstvenom",
+          "hint": "Cilj mu je bolje opće stanje organizma, a ne natjecanje."
+        },
+        {
+          "id": "f3",
+          "card": "k4",
+          "sentence": "Putovanje na kojem se plovi i spava na jahti pripada _______ turizmu.",
+          "answer": "nautičkom",
+          "hint": "Njegove su luke marina, suha marina, privezište i sidrište."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1651 @@
+{
+  "predmet": "math-hr",
+  "naziv": "Derivacije i ekstremi: koje pravilo, koji korak",
+  "opis": "Kako prepoznati pravilo deriviranja, kako složiti tablicu predznaka i kako odrediti ekstrem. Tri funkcije riješene do kraja i popis grešaka uz svaki korak.",
+  "izvor": [
+    "data/math-hr/midterm-1.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Koje pravilo deriviranja",
+      "icon": "fa-code-branch",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Prepoznaj pravilo prije nego što deriviraš",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Zamisli da računaš "
+              },
+              {
+                "text": "y",
+                "math": true
+              },
+              {
+                "text": " za neki konkretan "
+              },
+              {
+                "text": "x",
+                "math": true
+              },
+              {
+                "text": ". Operacija koja se izvodi "
+              },
+              {
+                "text": "zadnja",
+                "b": true
+              },
+              {
+                "text": " određuje pravilo kojim počinješ. Ostala pravila koristiš tek unutar njega."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Zadnja operacija",
+              "Pravilo",
+              "Primjer",
+              "Derivacija"
+            ],
+            "rows": [
+              [
+                "zbrajanje ili oduzimanje",
+                "član po član",
+                [
+                  {
+                    "text": "4x^3-6x^2+9",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "12x^2-12x",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "množenje dviju funkcija",
+                "umnožak",
+                [
+                  {
+                    "text": "(x^2+1)e^x",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "2xe^x+(x^2+1)e^x",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "dijeljenje dviju funkcija",
+                "kvocijent",
+                [
+                  {
+                    "text": "\\frac{2x}{x^2+4}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "\\frac{8-2x^2}{(x^2+4)^2}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "potencija, e, ln ili korijen nečeg složenog",
+                "lančano",
+                [
+                  {
+                    "text": "(x^2-3x)^4",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "4(x^2-3x)^3(2x-3)",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Prvo pojednostavni, pa deriviraj"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": "Neki razlomci ne traže pravilo za kvocijent:"
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Konstanta u brojniku: "
+                },
+                {
+                  "text": "\\frac{6}{x^2}=6x^{-2}",
+                  "math": true
+                },
+                {
+                  "text": ", pa je derivacija "
+                },
+                {
+                  "text": "-12x^{-3}=-\\frac{12}{x^3}",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Dijeljenje s "
+                },
+                {
+                  "text": "x",
+                  "math": true
+                },
+                {
+                  "text": ": "
+                },
+                {
+                  "text": "\\frac{x^3+5x}{x}=x^2+5",
+                  "math": true
+                },
+                {
+                  "text": " za "
+                },
+                {
+                  "text": "x\\neq0",
+                  "math": true
+                },
+                {
+                  "text": ", pa je derivacija "
+                },
+                {
+                  "text": "2x",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: umnožak i lančano pravilo zajedno"
+          },
+          {
+            "id": "b7",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Zadano je "
+                },
+                {
+                  "text": "y=x\\,e^{-2x}",
+                  "math": true
+                },
+                {
+                  "text": ". Zadnja operacija je množenje, pa počinješ umnoškom: "
+                },
+                {
+                  "text": "f=x",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "g=e^{-2x}",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "f'=1",
+                  "math": true
+                },
+                {
+                  "text": ". Za "
+                },
+                {
+                  "text": "g",
+                  "math": true
+                },
+                {
+                  "text": " treba lančano pravilo: "
+                },
+                {
+                  "text": "g'=e^{-2x}\\cdot(-2)=-2e^{-2x}",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "y'=f'g+fg'=e^{-2x}-2x\\,e^{-2x}",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Izluči zajednički faktor: "
+                },
+                {
+                  "text": "y'=e^{-2x}(1-2x)",
+                  "math": true
+                },
+                {
+                  "text": ". Taj oblik treba za traženje ekstrema."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Slične funkcije, različita pravila"
+          },
+          {
+            "id": "b9",
+            "type": "table",
+            "header": [
+              "Funkcija",
+              "Gdje je x",
+              "Derivacija",
+              "Česta greška"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "x^3",
+                    "math": true
+                  }
+                ],
+                "u bazi",
+                [
+                  {
+                    "text": "3x^2",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "x^3\\ln 3",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "text": "3^x",
+                    "math": true
+                  }
+                ],
+                "u eksponentu",
+                [
+                  {
+                    "text": "3^x\\ln 3",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "x\\cdot3^{x-1}",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "text": "e^{3x}",
+                    "math": true
+                  }
+                ],
+                "u eksponentu, uz faktor 3",
+                [
+                  {
+                    "text": "3e^{3x}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "e^{3x}",
+                    "math": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Provjera umnoška",
+            "text": [
+              {
+                "text": "Umnožak derivacija nije derivacija umnoška. Uvjeri se na "
+              },
+              {
+                "text": "x\\cdot x",
+                "math": true
+              },
+              {
+                "text": ": umnožak derivacija je "
+              },
+              {
+                "text": "1\\cdot1=1",
+                "math": true
+              },
+              {
+                "text": ", a "
+              },
+              {
+                "text": "(x^2)'=2x",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kako odlučiti kojim pravilom deriviranja počinješ?",
+          "answer": "Pitaj se koja se operacija izvodi zadnja kad računaš y za konkretan x. Zbroj, umnožak, kvocijent ili vanjska funkcija: to je prvo pravilo."
+        },
+        {
+          "id": "k2",
+          "question": "Po čemu se deriviranje \\(x^3\\) razlikuje od deriviranja \\(3^x\\)?",
+          "answer": "Kad je x u bazi, vrijedi pravilo potencije: \\(3x^2\\). Kad je x u eksponentu, vrijedi \\((a^x)'=a^x\\ln a\\), dakle \\(3^x\\ln 3\\)."
+        },
+        {
+          "id": "k3",
+          "question": "Kada razlomak možeš derivirati bez pravila za kvocijent?",
+          "answer": "Kad je brojnik konstanta (\\(\\frac{6}{x^2}=6x^{-2}\\)) ili kad se dijeljenje može provesti član po član (\\(\\frac{x^3+5x}{x}=x^2+5\\))."
+        },
+        {
+          "id": "k4",
+          "question": "Koja dva pravila traži funkcija \\(y=x\\,e^{-2x}\\) i kojim redom?",
+          "answer": "Prvo pravilo umnoška, a unutar njega lančano za \\(e^{-2x}\\). Rezultat: \\(y'=e^{-2x}(1-2x)\\)."
+        },
+        {
+          "id": "k5",
+          "question": "Kojim redom ide brojnik u pravilu za kvocijent?",
+          "answer": "Prvo derivacija gornje funkcije puta donja, zatim minus gornja puta derivacija donje: \\(f'g-fg'\\). Obrnut red mijenja predznak."
+        },
+        {
+          "id": "k6",
+          "question": "Kako na \\(x\\cdot x\\) vidiš da \\((fg)'\\) nije \\(f'g'\\)?",
+          "answer": "Umnožak derivacija daje \\(1\\cdot1=1\\), a \\((x^2)'=2x\\). Točno je \\(f'g+fg'=x+x=2x\\)."
+        },
+        {
+          "id": "k7",
+          "question": "Što se događa s eksponentom kad deriviraš \\(5e^{3x}\\)?",
+          "answer": "Eksponent ostaje isti, a izraz se množi derivacijom unutarnje funkcije: \\(5e^{3x}\\cdot3=15e^{3x}\\)."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Zadana je funkcija \\(y=x^2\\cdot\\ln(x+1)\\). Kojim pravilom počinješ?",
+          "options": [
+            "Lančanim pravilom",
+            "Pravilom potencije",
+            "Pravilom umnoška",
+            "Pravilom kvocijenta"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Derivacija funkcije \\(y=x^3+3^x\\) je:",
+          "options": [
+            "\\(3x^2+3^x\\ln 3\\)",
+            "\\(3x^2+x\\cdot3^{x-1}\\)",
+            "\\(3x^2+3^x\\)",
+            "\\(3x^2+3\\cdot3^x\\)"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Derivacija funkcije \\(y=\\frac{x^3+5x}{x}\\), uz \\(x\\neq0\\), je:",
+          "options": [
+            "\\(3x^2+5\\)",
+            "\\(x^2+5\\)",
+            "\\(2x+5\\)",
+            "\\(2x\\)"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Derivacija funkcije \\(y=x\\,e^{-2x}\\) je:",
+          "options": [
+            "\\(-2e^{-2x}\\)",
+            "\\(e^{-2x}(1-2x)\\)",
+            "\\(e^{-2x}(1+2x)\\)",
+            "\\(e^{-2x}(1+x)\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Derivacija funkcije \\(y=\\frac{2x}{x^2+4}\\) je:",
+          "options": [
+            "\\(\\frac{2x^2-8}{(x^2+4)^2}\\)",
+            "\\(\\frac{8+6x^2}{(x^2+4)^2}\\)",
+            "\\(\\frac{8-2x^2}{(x^2+4)^2}\\)",
+            "\\(\\frac{2}{2x}\\)"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q6",
+          "card": "k7",
+          "question": "Derivacija funkcije \\(y=5e^{3x}\\) je:",
+          "options": [
+            "\\(15x\\,e^{3x-1}\\)",
+            "\\(15e^{3x}\\)",
+            "\\(5e^{3x}\\)",
+            "\\(15e^{2x}\\)"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Na \\(x\\cdot x\\) se vidi da umnožak derivacija ne daje točan rezultat. Ispravno je \\((fg)'\\) računati kao _______ dvaju članova.",
+          "answer": "zbroj",
+          "hint": "Pogledaj koji je znak između \\(f'g\\) i \\(fg'\\)."
+        },
+        {
+          "id": "f2",
+          "card": "k7",
+          "sentence": "Kad deriviraš \\(e^{3x}\\), eksponent ostaje isti, a izraz množiš derivacijom _______ funkcije.",
+          "answer": "unutarnje",
+          "hint": "Ovdje je to funkcija \\(3x\\)."
+        },
+        {
+          "id": "f3",
+          "card": "k5",
+          "sentence": "Prvi član gore u pravilu za kvocijent je \\(f'g\\), što znači da se najprije derivira _______.",
+          "answer": "brojnik",
+          "hint": "Dio razlomka iznad crte."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Rast i pad korak po korak",
+      "icon": "fa-arrow-trend-up",
+      "color": "#10b981",
+      "learn": {
+        "title": "Tablica predznaka bez pogađanja",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "U ovom zadatku radiš s dvjema ili trima funkcijama odjednom: "
+              },
+              {
+                "text": "f",
+                "math": true
+              },
+              {
+                "text": ", "
+              },
+              {
+                "text": "f'",
+                "math": true
+              },
+              {
+                "text": " i katkad "
+              },
+              {
+                "text": "f''",
+                "math": true
+              },
+              {
+                "text": ". Najviše se griješi tako da se broj uvrsti u krivu."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Što želiš saznati",
+              "U što uvrštavaš",
+              "Što gledaš"
+            ],
+            "rows": [
+              [
+                "stacionarne točke",
+                [
+                  {
+                    "text": "rješavaš "
+                  },
+                  {
+                    "text": "f'(x)=0",
+                    "math": true
+                  }
+                ],
+                "rješenja koja su u domeni"
+              ],
+              [
+                "raste li funkcija na intervalu",
+                [
+                  {
+                    "text": "probnu točku u "
+                  },
+                  {
+                    "text": "f'",
+                    "math": true
+                  }
+                ],
+                "samo predznak, ne i veličinu broja"
+              ],
+              [
+                "koordinatu y ekstrema",
+                [
+                  {
+                    "text": "stacionarnu točku u "
+                  },
+                  {
+                    "text": "f",
+                    "math": true
+                  }
+                ],
+                "dobiveni broj"
+              ],
+              [
+                "vrstu ekstrema bez tablice",
+                [
+                  {
+                    "text": "stacionarnu točku u "
+                  },
+                  {
+                    "text": "f''",
+                    "math": true
+                  }
+                ],
+                "predznak"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": [
+              {
+                "text": "Primjer 1: "
+              },
+              {
+                "text": "f(x)=x^3-3x^2-9x+5",
+                "math": true
+              }
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Domena: "
+                },
+                {
+                  "text": "D_f=\\mathbb{R}",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Derivacija i faktorizacija: "
+                },
+                {
+                  "text": "f'(x)=3x^2-6x-9=3(x-3)(x+1)",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Stacionarne točke: "
+                },
+                {
+                  "text": "x_1=-1",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "x_2=3",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Probne točke: "
+                },
+                {
+                  "text": "f'(-2)=15",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "f'(0)=-9",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "f'(4)=15",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "",
+              [
+                {
+                  "text": "\\langle-\\infty,-1\\rangle",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "\\langle-1,3\\rangle",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "\\langle3,+\\infty\\rangle",
+                  "math": true
+                }
+              ]
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "f'(x)",
+                    "math": true
+                  }
+                ],
+                "+",
+                "−",
+                "+"
+              ],
+              [
+                [
+                  {
+                    "text": "f(x)",
+                    "math": true
+                  }
+                ],
+                "raste",
+                "pada",
+                "raste"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": [
+              {
+                "text": "Primjer 2: "
+              },
+              {
+                "text": "f(x)=\\frac{x^2+4}{x}",
+                "math": true
+              },
+              {
+                "text": ", s točkom izvan domene"
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Domena je "
+              },
+              {
+                "text": "\\mathbb{R}\\setminus\\{0\\}",
+                "math": true
+              },
+              {
+                "text": ". Zapiši "
+              },
+              {
+                "text": "f(x)=x+\\frac4x",
+                "math": true
+              },
+              {
+                "text": ", pa je "
+              },
+              {
+                "text": "f'(x)=1-\\frac{4}{x^2}=\\frac{x^2-4}{x^2}",
+                "math": true
+              },
+              {
+                "text": ". Stacionarne točke su "
+              },
+              {
+                "text": "-2",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "2",
+                "math": true
+              },
+              {
+                "text": ", ali pravac dijeliš i u nuli."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "",
+              [
+                {
+                  "text": "\\langle-\\infty,-2\\rangle",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "\\langle-2,0\\rangle",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "\\langle0,2\\rangle",
+                  "math": true
+                }
+              ],
+              [
+                {
+                  "text": "\\langle2,+\\infty\\rangle",
+                  "math": true
+                }
+              ]
+            ],
+            "rows": [
+              [
+                "probna točka",
+                [
+                  {
+                    "text": "-4",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "-1",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "1",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "4",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "text": "f'(x)",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "0{,}75",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "-3",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "-3",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "0{,}75",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "text": "f(x)",
+                    "math": true
+                  }
+                ],
+                "raste",
+                "pada",
+                "pada",
+                "raste"
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Ne spajaj intervale preko rupe u domeni",
+            "text": [
+              {
+                "text": "Funkcija pada na "
+              },
+              {
+                "text": "\\langle-2,0\\rangle\\cup\\langle0,2\\rangle",
+                "math": true
+              },
+              {
+                "text": ". Zapis "
+              },
+              {
+                "text": "\\langle-2,2\\rangle",
+                "math": true
+              },
+              {
+                "text": " nije točan jer u nuli funkcija ne postoji."
+              }
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Brži predznak",
+            "text": [
+              {
+                "text": "Kad je "
+              },
+              {
+                "text": "f'",
+                "math": true
+              },
+              {
+                "text": " rastavljena na faktore, ne moraš računati cijeli broj. Za "
+              },
+              {
+                "text": "3(x-3)(x+1)",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "x=0",
+                "math": true
+              },
+              {
+                "text": " predznaci su "
+              },
+              {
+                "text": "+\\cdot-\\cdot+",
+                "math": true
+              },
+              {
+                "text": ", dakle minus."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "U koju funkciju uvrštavaš probnu točku, a u koju stacionarnu kad tražiš y?",
+          "answer": "Probnu točku uvrštavaš u \\(f'\\) i gledaš predznak. Stacionarnu točku uvrštavaš u početnu funkciju \\(f\\) i dobivaš koordinatu y."
+        },
+        {
+          "id": "k2",
+          "question": "Koje točke dijele brojevni pravac u tablici predznaka?",
+          "answer": "Stacionarne točke i točke izvan domene. Kod \\(\\frac{x^2+4}{x}\\) to su \\(-2\\), \\(0\\) i \\(2\\)."
+        },
+        {
+          "id": "k3",
+          "question": "Kako biraš probnu točku?",
+          "answer": "Bilo koji broj unutar intervala, najbolje onaj s kojim je lako računati. Granice intervala ne smiješ uzeti."
+        },
+        {
+          "id": "k4",
+          "question": "Smiješ li \\(\\langle-2,0\\rangle\\cup\\langle0,2\\rangle\\) napisati kao \\(\\langle-2,2\\rangle\\)?",
+          "answer": "Ne ako 0 nije u domeni. Funkcija ondje ne postoji, pa ne može ni padati kroz tu točku."
+        },
+        {
+          "id": "k5",
+          "question": "Kako iz \\(f'(x)=3(x-3)(x+1)\\) odrediti predznak bez punog računa?",
+          "answer": "Odredi predznak svakog faktora u probnoj točki i pomnoži predznake. Paran broj minusa daje plus, neparan daje minus."
+        },
+        {
+          "id": "k6",
+          "question": "Funkcija je na intervalu pozitivna, a \\(f'\\) negativna. Raste li ili pada?",
+          "answer": "Pada. O rastu i padu odlučuje predznak od \\(f'\\), a predznak od \\(f\\) govori samo je li graf iznad ili ispod osi x."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Za \\(f(x)=x^3-3x^2-9x+5\\) ispituješ interval \\(\\langle-1,3\\rangle\\) točkom \\(x=0\\). Koji podatak odlučuje o rastu ili padu?",
+          "options": [
+            "\\(f(0)=5\\)",
+            "\\(f'(0)=-9\\)",
+            "\\(f''(0)=-6\\)",
+            "\\(f(3)=-22\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Za \\(f(x)=\\frac{x^2+4}{x}\\) je \\(f'(x)=\\frac{x^2-4}{x^2}\\). Kojim točkama dijeliš brojevni pravac?",
+          "options": [
+            "samo −2 i 2",
+            "samo nulom",
+            "−4, 0 i 4",
+            "−2, 0 i 2"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k4",
+          "question": "Funkcija \\(f(x)=\\frac{x^2+4}{x}\\) pada na:",
+          "options": [
+            "\\(\\langle-2,0\\rangle\\cup\\langle0,2\\rangle\\)",
+            "\\(\\langle-2,2\\rangle\\)",
+            "\\(\\langle-\\infty,-2\\rangle\\cup\\langle2,+\\infty\\rangle\\)",
+            "\\(\\langle0,+\\infty\\rangle\\)"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Na nekom intervalu vrijedi \\(f(x)>0\\) i \\(f'(x)<0\\). Što je točno?",
+          "options": [
+            "Funkcija raste jer su joj vrijednosti pozitivne",
+            "Funkcija je konstantna jer se predznaci poništavaju",
+            "Funkcija pada, a graf je iznad osi x",
+            "Funkcija pada, a graf je ispod osi x"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k5",
+          "question": "Ako je \\(f'(x)=(x-1)(x-5)\\), funkcija \\(f\\) pada na intervalu:",
+          "options": [
+            "\\(\\langle-\\infty,1\\rangle\\)",
+            "\\(\\langle1,5\\rangle\\)",
+            "\\(\\langle5,+\\infty\\rangle\\)",
+            "\\(\\langle-5,-1\\rangle\\)"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k3",
+          "sentence": "Probna točka mora ležati _______ intervala, nikad na njegovu rubu.",
+          "answer": "unutar",
+          "hint": "Na rubu je \\(f'(x)=0\\) ili funkcija nije definirana."
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Točka izvan domene u tablici je samo _______ intervala i u njoj ne može biti ekstrem.",
+          "answer": "granica",
+          "hint": "Ondje jedan interval završava, a drugi počinje."
+        },
+        {
+          "id": "f3",
+          "card": "k5",
+          "sentence": "Ako je \\(f'\\) umnožak dvaju faktora, a u probnoj točki jedan je pozitivan i drugi negativan, funkcija \\(f\\) na tom intervalu _______.",
+          "answer": "pada",
+          "hint": "Odredi predznak umnoška, pa ga pročitaj kao smjer grafa."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Ekstremi i tipične greške",
+      "icon": "fa-mountain",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Od stacionarne točke do gotovog odgovora",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Stacionarna točka je samo kandidat. Ekstrem je tek kad pokažeš da "
+              },
+              {
+                "text": "f'",
+                "math": true
+              },
+              {
+                "text": " u njoj mijenja predznak ili da je "
+              },
+              {
+                "text": "f''",
+                "math": true
+              },
+              {
+                "text": " različita od nule."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Situacija",
+              "Što koristiti",
+              "Zašto"
+            ],
+            "rows": [
+              [
+                "traže se i intervali i ekstremi",
+                "tablica predznaka",
+                "jedan postupak daje oboje"
+              ],
+              [
+                [
+                  {
+                    "text": "traži se samo ekstrem, a "
+                  },
+                  {
+                    "text": "f''",
+                    "math": true
+                  },
+                  {
+                    "text": " se lako računa"
+                  }
+                ],
+                "druga derivacija",
+                "dovoljno je uvrstiti jednu točku"
+              ],
+              [
+                [
+                  {
+                    "text": "f''(x_0)=0",
+                    "math": true
+                  }
+                ],
+                "tablica predznaka",
+                "druga derivacija tada ne odlučuje"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 1: druga derivacija odlučuje"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Za "
+              },
+              {
+                "text": "f(x)=x^3-3x^2-9x+5",
+                "math": true
+              },
+              {
+                "text": " stacionarne su točke "
+              },
+              {
+                "text": "-1",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "3",
+                "math": true
+              },
+              {
+                "text": ", a "
+              },
+              {
+                "text": "f''(x)=6x-6",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "f''(-1)=-12<0",
+                  "math": true
+                },
+                {
+                  "text": ": maksimum. "
+                },
+                {
+                  "text": "f(-1)=-1-3+9+5=10",
+                  "math": true
+                },
+                {
+                  "text": ", dakle "
+                },
+                {
+                  "text": "M(-1,10)",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "f''(3)=12>0",
+                  "math": true
+                },
+                {
+                  "text": ": minimum. "
+                },
+                {
+                  "text": "f(3)=27-27-27+5=-22",
+                  "math": true
+                },
+                {
+                  "text": ", dakle "
+                },
+                {
+                  "text": "m(3,-22)",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 2: druga derivacija ne odlučuje"
+          },
+          {
+            "id": "b7",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "f(x)=x^4-4x^3",
+                  "math": true
+                },
+                {
+                  "text": ", pa je "
+                },
+                {
+                  "text": "f'(x)=4x^3-12x^2=4x^2(x-3)",
+                  "math": true
+                },
+                {
+                  "text": ". Stacionarne točke su "
+                },
+                {
+                  "text": "0",
+                  "math": true
+                },
+                {
+                  "text": " i "
+                },
+                {
+                  "text": "3",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "f''(x)=12x^2-24x",
+                  "math": true
+                },
+                {
+                  "text": ". U nuli je "
+                },
+                {
+                  "text": "f''(0)=0",
+                  "math": true
+                },
+                {
+                  "text": ", pa prelaziš na tablicu."
+                }
+              ],
+              [
+                {
+                  "text": "f'(-1)=-16",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "f'(1)=-8",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "f'(4)=64",
+                  "math": true
+                },
+                {
+                  "text": ". Predznaci su minus, minus, plus."
+                }
+              ],
+              [
+                {
+                  "text": "U "
+                },
+                {
+                  "text": "x=0",
+                  "math": true
+                },
+                {
+                  "text": " nema promjene predznaka, pa nema ni ekstrema. U "
+                },
+                {
+                  "text": "x=3",
+                  "math": true
+                },
+                {
+                  "text": " je minimum "
+                },
+                {
+                  "text": "m(3,-27)",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 3: derivacija s eksponencijalnom funkcijom"
+          },
+          {
+            "id": "b9",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "y=(x^2+1)e^x",
+                "math": true
+              },
+              {
+                "text": " ima "
+              },
+              {
+                "text": "y'=e^x(x+1)^2",
+                "math": true
+              },
+              {
+                "text": ". Faktor "
+              },
+              {
+                "text": "e^x",
+                "math": true
+              },
+              {
+                "text": " nikad nije nula, pa je jedina stacionarna točka "
+              },
+              {
+                "text": "x=-1",
+                "math": true
+              },
+              {
+                "text": ". Kvadrat ne mijenja predznak, zato ondje nema ekstrema. Nasuprot tome, "
+              },
+              {
+                "text": "y=x\\,e^{-2x}",
+                "math": true
+              },
+              {
+                "text": " ima "
+              },
+              {
+                "text": "y'=e^{-2x}(1-2x)",
+                "math": true
+              },
+              {
+                "text": ", koja u "
+              },
+              {
+                "text": "x=\\frac12",
+                "math": true
+              },
+              {
+                "text": " prelazi iz plusa u minus: maksimum "
+              },
+              {
+                "text": "M\\left(\\frac12,\\frac{1}{2e}\\right)",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "table",
+            "header": [
+              "Tipična greška",
+              "Ispravno"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "ekstrem zapisan kao "
+                  },
+                  {
+                    "text": "(x_0,f'(x_0))",
+                    "math": true
+                  },
+                  {
+                    "text": ", pa y uvijek ispadne 0"
+                  }
+                ],
+                [
+                  {
+                    "text": "y se računa u početnoj funkciji: "
+                  },
+                  {
+                    "text": "(x_0,f(x_0))",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "text": "iz "
+                  },
+                  {
+                    "text": "f''(x_0)=0",
+                    "math": true
+                  },
+                  {
+                    "text": " zaključeno da nema ekstrema"
+                  }
+                ],
+                "test ne odlučuje, provjeri tablicom"
+              ],
+              [
+                [
+                  {
+                    "text": "f''(x_0)<0",
+                    "math": true
+                  },
+                  {
+                    "text": " pročitano kao minimum, jer je „manje”"
+                  }
+                ],
+                "negativna druga derivacija znači oblik ∩, dakle vrh"
+              ],
+              [
+                "maksimum i minimum zamijenjeni jer maksimum ima manji y",
+                "ekstremi su lokalni, pa se to smije dogoditi"
+              ]
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Što radiš kad je \\(f'(x_0)=0\\) i \\(f''(x_0)=0\\)?",
+          "answer": "Druga derivacija ne odlučuje, pa provjeravaš mijenja li \\(f'\\) predznak oko \\(x_0\\). Ekstrem postoji samo ako ga mijenja."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto \\(f''(x_0)<0\\) u stacionarnoj točki znači maksimum?",
+          "answer": "Graf je ondje konkavan (oblik ∩), a tangenta vodoravna, pa je točka na vrhu."
+        },
+        {
+          "id": "k3",
+          "question": "Može li lokalni maksimum imati manji y od lokalnog minimuma?",
+          "answer": "Može. Funkcija \\(x+\\frac4x\\) ima maksimum \\((-2,-4)\\) i minimum \\((2,4)\\). Ekstremi vrijede samo za okolinu točke."
+        },
+        {
+          "id": "k4",
+          "question": "Kako iz stacionarne točke \\(x_0\\) dobiti obje koordinate ekstrema?",
+          "answer": "Prva je \\(x_0\\), a druga \\(f(x_0)\\) iz početne funkcije. Uvrštavanje u \\(f'\\) uvijek daje nulu."
+        },
+        {
+          "id": "k5",
+          "question": "Kako riješiti \\(e^{-2x}(1-2x)=0\\)?",
+          "answer": "Eksponencijalna funkcija nikad nije nula, pa ostaje \\(1-2x=0\\), to jest \\(x=\\frac12\\)."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto \\(f'(x)=e^x(x+1)^2\\) ne daje ekstrem u \\(x=-1\\)?",
+          "answer": "Oba su faktora pozitivna s obje strane točke. Kvadrat ne mijenja predznak, pa funkcija prije i poslije raste."
+        },
+        {
+          "id": "k7",
+          "question": "Tablica ili druga derivacija?",
+          "answer": "Tablica kad trebaju i intervali rasta i pada ili kad je \\(f''(x_0)=0\\). Druga derivacija kad se traži samo vrsta ekstrema."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Za \\(f(x)=x^4-4x^3\\) vrijedi \\(f'(0)=0\\) i \\(f''(0)=0\\). Što je u točki \\(x=0\\)?",
+          "options": [
+            "Minimum, jer je \\(f''(0)=0\\), a nije negativna",
+            "Nema ekstrema, jer \\(f'\\) ne mijenja predznak",
+            "Nema ekstrema, jer čim je \\(f''(0)=0\\) ekstrem ne postoji",
+            "Maksimum, jer je \\(f(0)=0\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Lokalni maksimum funkcije \\(f(x)=x^3-3x^2-9x+5\\) je točka:",
+          "options": [
+            "\\(M(-1,0)\\)",
+            "\\(M(3,-22)\\)",
+            "\\(M(-1,-12)\\)",
+            "\\(M(-1,10)\\)"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Stacionarne točke funkcije \\(y=x\\,e^{-2x}\\), za koju je \\(y'=e^{-2x}(1-2x)\\), su:",
+          "options": [
+            "samo \\(x=\\frac12\\)",
+            "\\(x=0\\) i \\(x=\\frac12\\)",
+            "samo \\(x=0\\)",
+            "nema ih, jer je \\(e^{-2x}>0\\)"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Koja od ovih derivacija daje ekstrem u točki \\(x=2\\)?",
+          "options": [
+            "\\(f'(x)=(x-2)^2\\)",
+            "\\(f'(x)=-3(x-2)^2\\)",
+            "\\(f'(x)=x^2(x-2)\\)",
+            "\\(f'(x)=e^x(x-2)^2\\)"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Zadatak traži intervale rasta i pada te sve ekstreme. Koji jedan postupak daje sve traženo?",
+          "options": [
+            "Druga derivacija u svim stacionarnim točkama",
+            "Tablica predznaka prve derivacije",
+            "Nultočke početne funkcije",
+            "Vrijednosti funkcije u stacionarnim točkama"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q6",
+          "card": "k3",
+          "question": "Funkcija \\(x+\\frac4x\\) ima \\(M(-2,-4)\\) i \\(m(2,4)\\). Što je točno?",
+          "options": [
+            "Oznake su zamijenjene, jer maksimum mora imati veći y",
+            "Nijedna točka nije ekstrem, jer 0 nije u domeni",
+            "Samo je druga točka ekstrem, jer je y pozitivan",
+            "Oba su ekstrema lokalna, pa je zapis ispravan"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Ako je \\(f''(x_0)<0\\), graf je oko te točke oblika ∩, odnosno _______.",
+          "answer": "konkavan",
+          "hint": "Suprotno od konveksan."
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Kad druga derivacija u stacionarnoj točki ispadne nula, predznake prve derivacije po intervalima upisuješ u _______.",
+          "answer": "tablicu",
+          "hint": "Isti alat kojim se očitava rast i pad."
+        }
+      ]
+    }
+  }
+}

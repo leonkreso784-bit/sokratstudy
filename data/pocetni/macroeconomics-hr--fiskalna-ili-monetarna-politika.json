@@ -1,0 +1,1193 @@
+{
+  "predmet": "macroeconomics-hr",
+  "naziv": "Fiskalna ili monetarna politika: tko, čime i s kojim učinkom",
+  "opis": "Kako prepoznati čija je mjera, je li ekspanzivna i što napravi s BDP-om, cijenama i kamatnom stopom. Tablice usporedbe, jedan IS–LM primjer proveden kroz obje politike i kratki slučajevi „što se događa ako”.",
+  "izvor": [
+    "data/macroeconomics-hr/midterm-1.js",
+    "data/macroeconomics-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Tko provodi i kojim instrumentom",
+      "icon": "fa-landmark",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Prvo pitanje: čija je mjera?",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Fiskalna politika radi s "
+              },
+              {
+                "text": "javnim prihodima i rashodima",
+                "b": true
+              },
+              {
+                "text": ", monetarna s "
+              },
+              {
+                "text": "novcem",
+                "b": true
+              },
+              {
+                "text": ". Ako mjera prolazi kroz proračun, fiskalna je. Ako mijenja količinu, cijenu ili dostupnost novca, monetarna je."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "",
+              "Fiskalna",
+              "Monetarna"
+            ],
+            "rows": [
+              [
+                "Tko provodi",
+                "država (vlada)",
+                "središnja banka"
+              ],
+              [
+                "Instrumenti",
+                "javna potrošnja G, transferi TR, autonomni porezi Ta, porezna stopa t",
+                "operacije na otvorenom tržištu, diskontna stopa, obvezne rezerve"
+              ],
+              [
+                "Djeluje najprije na",
+                "potrošnju države ili raspoloživi dohodak",
+                "kamatnu stopu i kredite"
+              ],
+              [
+                "Krivulja u IS–LM modelu",
+                "IS",
+                "LM"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Kako rade tri instrumenta središnje banke"
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Otvoreno tržište:",
+                  "b": true
+                },
+                {
+                  "text": " kad kupuje obveznice, plaća ih novim novcem. Potražnja za obveznicama raste, cijena im raste, a kamatna stopa pada. Kad prodaje, sve ide obrnuto."
+                }
+              ],
+              [
+                {
+                  "text": "Diskontna stopa:",
+                  "b": true
+                },
+                {
+                  "text": " kamatna stopa po kojoj kreditira poslovne banke. Niža stopa olakšava kreditne uvjete."
+                }
+              ],
+              [
+                {
+                  "text": "Obvezne rezerve:",
+                  "b": true
+                },
+                {
+                  "text": " dio depozita koji banka ne smije plasirati. Manja stopa ostavlja više novca za kredite."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: koliko mijenja obvezna rezerva"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Novčani multiplikator je "
+              },
+              {
+                "text": "1/\\varphi",
+                "math": true
+              },
+              {
+                "text": ". Uz stopu rezerve 10 % iznosi "
+              },
+              {
+                "text": "1/0{,}10 = 10",
+                "math": true
+              },
+              {
+                "text": ", a uz 12,5 % iznosi "
+              },
+              {
+                "text": "1/0{,}125 = 8",
+                "math": true
+              },
+              {
+                "text": ". Povećanje stope rezerve zato je restriktivno."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Dvije zamke",
+            "text": "Javna potrošnja i transferi nisu isto: G je kupnja roba i usluga, a transfer je pomoć koja kućanstvu poveća dohodak. Porezna stopa i diskontna stopa obje su „stope”, ali jednu određuje država, a drugu središnja banka."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Po čemu najbrže razlikuješ fiskalnu mjeru od monetarne?",
+          "answer": "Fiskalna mijenja javne prihode ili rashode. Monetarna mijenja količinu, cijenu ili dostupnost novca, a provodi je središnja banka."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto povećanje stope obvezne rezerve koči kreditiranje?",
+          "answer": "Banka mora zadržati veći dio depozita, pa manje plasira. Novčani multiplikator \\( 1/\\varphi \\) se smanji."
+        },
+        {
+          "id": "k3",
+          "question": "Javna potrošnja ili transfer: po čemu ih razlikuješ?",
+          "answer": "Kod javne potrošnje država kupuje robe i usluge. Kod transfera daje pomoć, a kućanstvo odlučuje koliko će potrošiti."
+        },
+        {
+          "id": "k4",
+          "question": "Središnja banka želi više novca u opticaju. Kupuje li obveznice ili ih prodaje?",
+          "answer": "Kupuje ih i plaća novim novcem. Prodajom bi novac povukla iz opticaja."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto kamatna stopa pada kad cijena obveznica raste?",
+          "answer": "Cijena obveznice i njezin prinos idu u suprotnom smjeru: tko obveznicu plati više, na njoj zaradi manji postotak."
+        },
+        {
+          "id": "k6",
+          "question": "Porezna i diskontna stopa: tko mijenja koju?",
+          "answer": "Poreznu mijenja država i time djeluje na raspoloživi dohodak. Diskontnu mijenja središnja banka i time djeluje na uvjete kredita."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Koja je od ovih mjera monetarna?",
+          "options": [
+            "Povećanje trošarine na duhan",
+            "Smanjenje poreza na dobit",
+            "Veća pomoć najugroženijima",
+            "Prodaja obveznica bankama"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q2",
+          "card": "k5",
+          "question": "Središnja banka kupuje velike količine obveznica. Što se događa s njihovom cijenom i kamatnom stopom?",
+          "options": [
+            "Cijena raste, kamatna stopa pada",
+            "Cijena raste, kamatna stopa raste",
+            "Cijena pada, kamatna stopa raste",
+            "Cijena pada, kamatna stopa pada"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k2",
+          "question": "Primjer: stopa obvezne rezerve poveća se s 20 % na 25 %. Što je s novčanim multiplikatorom?",
+          "options": [
+            "Poraste s 4 na 5",
+            "Poraste s 20 na 25",
+            "Padne s 5 na 4",
+            "Padne s 25 na 20"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q4",
+          "card": "k3",
+          "question": "Država poveća novčanu pomoć obiteljima s niskim primanjima. Koji je to instrument?",
+          "options": [
+            "Javna potrošnja, jer trošak snosi država",
+            "Transferi, jer raste dohodak kućanstava",
+            "Autonomni porezi, jer ne ovise o dohotku",
+            "Otvoreno tržište, jer raste količina novca"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Inflacija je visoka i središnja banka želi pooštriti kreditne uvjete. Koji potez joj pripada?",
+          "options": [
+            "Povisiti poreznu stopu",
+            "Sniziti diskontnu stopu",
+            "Smanjiti transfere",
+            "Povisiti diskontnu stopu"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Želi li povećati količinu novca, središnja banka na otvorenom tržištu _______ obveznice.",
+          "answer": "kupuje",
+          "hint": "Za njih daje novac"
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Fiskalna politika upravlja javnim prihodima i javnim _______.",
+          "answer": "rashodima",
+          "hint": "Ovamo spadaju javna potrošnja i transferi"
+        },
+        {
+          "id": "f3",
+          "card": "k6",
+          "sentence": "Stopa po kojoj središnja banka kreditira poslovne banke zove se _______ stopa.",
+          "answer": "diskontna",
+          "hint": "Počinje slovom d; drugi joj je naziv eskontna"
+        }
+      ]
+    },
+    "l2": {
+      "name": "Ekspanzivno ili restriktivno: AD–AS",
+      "icon": "fa-arrow-right-arrow-left",
+      "color": "#10b981",
+      "learn": {
+        "title": "Smjer mjere i ishod na grafu",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Najprije usporedi stvarni i potencijalni BDP. Tek tada znaš treba li AD gurati udesno ili ulijevo."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Stanje",
+              "Odnos",
+              "Politika",
+              "Fiskalno",
+              "Monetarno",
+              "AD"
+            ],
+            "rows": [
+              [
+                "Recesijski jaz",
+                "stvarni BDP manji od potencijalnog",
+                "ekspanzivna",
+                "više G i TR, niži porezi",
+                "više novca, niža kamatna stopa",
+                "udesno"
+              ],
+              [
+                "Inflacijski jaz",
+                "stvarni BDP veći od potencijalnog",
+                "restriktivna",
+                "manje G i TR, viši porezi",
+                "manje novca, viša kamatna stopa",
+                "ulijevo"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Put od mjere do BDP-a"
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Porezi:",
+                  "b": true
+                },
+                {
+                  "text": " niži porez → veći raspoloživi dohodak → veća osobna potrošnja C → AD udesno."
+                }
+              ],
+              [
+                {
+                  "text": "Kamatnjak:",
+                  "b": true
+                },
+                {
+                  "text": " niža kamatna stopa → veće investicije I → AD udesno."
+                }
+              ],
+              [
+                {
+                  "text": "Javna potrošnja:",
+                  "b": true
+                },
+                {
+                  "text": " G je sama dio AD, pa djeluje izravno."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Isti pomak AD, tri različita ishoda"
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Dio krivulje AS",
+              "Ekspanzivna mjera",
+              "Restriktivna mjera"
+            ],
+            "rows": [
+              [
+                "Keynesov (vodoravan)",
+                "BDP raste, cijene iste",
+                "BDP pada, cijene iste"
+              ],
+              [
+                "Neoklasični (rastući)",
+                "rastu i BDP i cijene",
+                "padaju i BDP i cijene"
+              ],
+              [
+                "Klasični (okomit)",
+                "rastu samo cijene",
+                "padaju samo cijene"
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": "Zato odgovor „ekspanzivna politika povećava BDP” nije potpun. U klasičnom dijelu svi su proizvodni faktori zaposleni i dodatna potražnja diže samo cijene."
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Kretanje i pomak",
+            "text": "Promjena opće razine cijena ne pomiče AD, nego znači kretanje duž nje. AD pomiču G, porezi, kamatnjak i realna novčana masa. Rast troškova proizvodnje pomiče AS, a ne AD."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "BDP je ispod potencijalnog. Koji smjer politike biraš i što očekuješ na grafu?",
+          "answer": "Recesijski je jaz, pa ekspanzivnu politiku: veći G i TR, niži porezi ili niža kamatna stopa. AD se pomiče udesno."
+        },
+        {
+          "id": "k2",
+          "question": "BDP je iznad potencijalnog. Što rade država i središnja banka?",
+          "answer": "Inflacijski je jaz, pa obje djeluju restriktivno: država smanji G ili povisi poreze, središnja banka povisi kamatnu stopu."
+        },
+        {
+          "id": "k3",
+          "question": "Rast cijena i rast poreza oboje smanjuju potražnju. Zašto se na grafu crtaju različito?",
+          "answer": "Rast cijena je kretanje duž iste krivulje AD. Rast poreza djeluje pri istim cijenama, pa cijelu AD pomiče ulijevo."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto ekspanzija u klasičnom dijelu AS ne povećava BDP?",
+          "answer": "Svi su proizvodni faktori već zaposleni i AS je okomita. Veća potražnja može podići samo cijene."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto restriktivna mjera u Keynesovu dijelu AS nije dobar lijek za cijene?",
+          "answer": "Ondje je AS vodoravna: cijene ostanu iste, a padne samo BDP."
+        },
+        {
+          "id": "k6",
+          "question": "Preko koje komponente potražnje djeluju porezi, a preko koje kamatna stopa?",
+          "answer": "Porezi preko raspoloživog dohotka djeluju na osobnu potrošnju C. Kamatna stopa djeluje prije svega na investicije I."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Primjer: BDP je 900, a potencijalni 1 000 mlrd EUR. Koji par mjera odgovara tom stanju?",
+          "options": [
+            "Viši porezi i niža kamatna stopa",
+            "Niži porezi i niža kamatna stopa",
+            "Niži porezi i viša kamatna stopa",
+            "Viši porezi i viša kamatna stopa"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k4",
+          "question": "Gospodarstvo je na okomitom dijelu krivulje AS, a država poveća javnu potrošnju. Što se događa?",
+          "options": [
+            "Raste BDP, cijene ostaju iste",
+            "Rastu i BDP i razina cijena",
+            "Ne mijenjaju se BDP ni cijene",
+            "Rastu cijene, BDP ostaje isti"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Gospodarstvo je na vodoravnom dijelu krivulje AS, a središnja banka povisi kamatnu stopu. Što se događa?",
+          "options": [
+            "BDP pada, cijene ostaju iste",
+            "Cijene padaju, BDP ostaje isti",
+            "Padaju i BDP i razina cijena",
+            "BDP raste, a cijene padaju"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k3",
+          "question": "Porasla je opća razina cijena, a sve ostalo je isto. Kako to prikazuješ?",
+          "options": [
+            "Pomakom krivulje AD ulijevo",
+            "Pomakom krivulje AD udesno",
+            "Kretanjem duž AD prema manjem BDP-u",
+            "Kretanjem duž AD prema većem BDP-u"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Središnja banka snizi kamatnu stopu. Koja komponenta potražnje reagira prije svega?",
+          "options": [
+            "Javna potrošnja",
+            "Investicije",
+            "Transferi",
+            "Porezni prihodi"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Kod inflacijskog jaza primjerena je _______ politika.",
+          "answer": "restriktivna",
+          "hint": "Ona smanjuje agregatnu potražnju"
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "Smanjenje poreza pomiče krivulju AD _______.",
+          "answer": "udesno",
+          "hint": "Smjer na grafu, prema većem BDP-u"
+        },
+        {
+          "id": "f3",
+          "card": "k4",
+          "sentence": "Dio krivulje AS na kojem ekspanzivna mjera podiže samo cijene zove se _______ dio.",
+          "answer": "klasični",
+          "hint": "Ondje je zaposlenost puna, a krivulja okomita"
+        }
+      ]
+    },
+    "l3": {
+      "name": "IS–LM: što se događa s kamatnom stopom",
+      "icon": "fa-chart-area",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Obje dižu BDP, razlikuje ih kamatna stopa",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Ekspanzivna fiskalna i ekspanzivna monetarna politika povećavaju BDP. Razlikuju se po kamatnoj stopi, a time i po tome što se dogodi s investicijama."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Mjera",
+              "Krivulja",
+              "BDP",
+              "Kamatna stopa"
+            ],
+            "rows": [
+              [
+                "Povećanje G ili TR, smanjenje poreza",
+                "IS udesno",
+                "raste",
+                "raste"
+              ],
+              [
+                "Smanjenje G ili TR, povećanje poreza",
+                "IS ulijevo",
+                "pada",
+                "pada"
+              ],
+              [
+                "Povećanje ponude novca",
+                "LM udesno",
+                "raste",
+                "pada"
+              ],
+              [
+                "Smanjenje ponude novca",
+                "LM ulijevo",
+                "pada",
+                "raste"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer proveden kroz obje politike"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Izmišljen primjer: IS je "
+              },
+              {
+                "text": "Y = 900 - 50r",
+                "math": true
+              },
+              {
+                "text": ", LM je "
+              },
+              {
+                "text": "Y = 100 + 50r",
+                "math": true
+              },
+              {
+                "text": ". Izjednači ih: "
+              },
+              {
+                "text": "900 - 50r = 100 + 50r",
+                "math": true
+              },
+              {
+                "text": ", pa je "
+              },
+              {
+                "text": "100r = 800",
+                "math": true
+              },
+              {
+                "text": ", "
+              },
+              {
+                "text": "r = 8\\%",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "Y = 500",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "Mjera",
+              "Nova krivulja",
+              "r",
+              "Y"
+            ],
+            "rows": [
+              [
+                "Fiskalna ekspanzija",
+                [
+                  {
+                    "text": "IS: "
+                  },
+                  {
+                    "text": "Y = 1000 - 50r",
+                    "math": true
+                  }
+                ],
+                "9 %",
+                "550"
+              ],
+              [
+                "Monetarna ekspanzija",
+                [
+                  {
+                    "text": "LM: "
+                  },
+                  {
+                    "text": "Y = 200 + 50r",
+                    "math": true
+                  }
+                ],
+                "7 %",
+                "550"
+              ],
+              [
+                "Obje zajedno",
+                "obje nove krivulje",
+                "8 %",
+                "600"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": "Uz fiskalnu mjeru IS se pomaknula za 100, a BDP je porastao samo za 50. Viša kamatna stopa smanjila je investicije i pojela ostatak. Kad obje politike rade zajedno, kamatna stopa ostaje 8 % i BDP poraste za punih 100."
+          },
+          {
+            "id": "b7",
+            "type": "heading",
+            "level": 3,
+            "text": "Kada je koja politika jača"
+          },
+          {
+            "id": "b8",
+            "type": "table",
+            "header": [
+              "Dio krivulje LM",
+              "Fiskalna ekspanzija",
+              "Monetarna ekspanzija"
+            ],
+            "rows": [
+              [
+                "Vodoravan (niska zaposlenost, niska kamatna stopa)",
+                "efikasna: Y raste, r ostaje isti",
+                "slaba: novac odlazi u špekulativnu potražnju (zamka likvidnosti)"
+              ],
+              [
+                "Okomit (visoka zaposlenost, visoka kamatna stopa)",
+                "neefikasna: raste samo r",
+                "efikasnija: Y raste, r pada"
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Predznak kao provjera",
+            "text": "IS mora imati minus uz r, a LM plus. Ako ti LM ispadne s minusom, negdje si izgubio predznak pri dijeljenju."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Koju krivulju pomiče fiskalna, a koju monetarna politika?",
+          "answer": "Fiskalna pomiče IS (robno tržište), monetarna LM (novčano tržište). Druga krivulja pritom ostaje na mjestu."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto kod fiskalne ekspanzije raste i kamatna stopa?",
+          "answer": "Veći BDP povećava transakcijsku potražnju za novcem. Uz istu ponudu novca to podiže kamatnu stopu."
+        },
+        {
+          "id": "k3",
+          "question": "BDP je porastao, a kamatna stopa pala. O kojoj je politici riječ?",
+          "answer": "O monetarnoj ekspanziji: LM ide udesno. Kod fiskalne ekspanzije kamatna stopa bi porasla."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto BDP nakon povećanja javne potrošnje poraste manje nego što se pomaknula IS?",
+          "answer": "Kamatna stopa poraste i smanji investicije. Dio učinka javne potrošnje tako se izgubi."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto je monetarna politika slaba u zamci likvidnosti?",
+          "answer": "Kamatna stopa je već niska i LM je vodoravna. Dodatni novac odlazi u špekulativnu potražnju, a ne u transakcije."
+        },
+        {
+          "id": "k6",
+          "question": "Što napravi fiskalna ekspanzija na okomitom dijelu krivulje LM?",
+          "answer": "Podigne samo kamatnu stopu, a BDP ostane isti. Pri visokoj zaposlenosti efikasnija je monetarna politika."
+        },
+        {
+          "id": "k7",
+          "question": "Kako računaš ravnotežu kad su zadane IS i LM?",
+          "answer": "Izjednačiš desne strane, izračunaš r, pa ga uvrstiš u obje krivulje. Ako obje daju isti Y, račun je točan."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k3",
+          "question": "Nakon jedne mjere BDP je porastao, a kamatna stopa pala. Koja je to mjera?",
+          "options": [
+            "Povećanje javne potrošnje",
+            "Smanjenje poreza",
+            "Povećanje ponude novca",
+            "Povećanje transfera"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k5",
+          "question": "Kamatna stopa je vrlo niska, zaposlenost niska, a LM vodoravna. Koja mjera najviše povećava BDP?",
+          "options": [
+            "Povećanje javne potrošnje",
+            "Povećanje ponude novca",
+            "Povećanje poreznih stopa",
+            "Prodaja obveznica bankama"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k4",
+          "question": "Javna potrošnja poraste, a dio očekivanog rasta BDP-a izostane. Kako to objašnjava IS–LM?",
+          "options": [
+            "Veća javna potrošnja povuče novac iz opticaja",
+            "Viša kamatna stopa smanji investicije",
+            "Niža kamatna stopa smanji štednju",
+            "Krivulja LM pomakne se ulijevo"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "LM je okomita, a država poveća javnu potrošnju. Što se mijenja?",
+          "options": [
+            "Raste samo BDP",
+            "Rastu i BDP i kamatna stopa",
+            "Ne mijenja se ništa",
+            "Raste samo kamatna stopa"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Primjer: IS je Y = 800 − 40r, a LM je Y = 200 + 60r. Koja je ravnoteža?",
+          "options": [
+            "r = 6 %, Y = 560",
+            "r = 10 %, Y = 400",
+            "r = 6 %, Y = 440",
+            "r = 10 %, Y = 800"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q6",
+          "card": "k2",
+          "question": "Zašto smanjenje poreza u IS–LM modelu podiže kamatnu stopu?",
+          "options": [
+            "Jer središnja banka tada proda obveznice",
+            "Jer niži porezi smanje ponudu novca",
+            "Jer uz veći BDP treba više novca za transakcije",
+            "Jer kućanstva tada manje troše i više štede"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k1",
+          "sentence": "Promjena javne potrošnje pomiče krivulju _______.",
+          "answer": "IS",
+          "hint": "Ona prikazuje ravnotežu robnog tržišta"
+        },
+        {
+          "id": "f2",
+          "card": "k5",
+          "sentence": "U zamci likvidnosti dodatni novac odlazi u _______ potražnju.",
+          "answer": "špekulativnu",
+          "hint": "Druga vrsta potražnje za novcem, uz transakcijsku"
+        }
+      ]
+    },
+    "l4": {
+      "name": "Slučajevi: što se događa ako",
+      "icon": "fa-shuffle",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Jedna mjera, pa dvije odjednom",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Svaki slučaj rješavaj istim redom, pa nećeš preskočiti korak."
+          },
+          {
+            "id": "b2",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              "Čija je mjera: države ili središnje banke?",
+              "Je li ekspanzivna ili restriktivna?",
+              "Koja se krivulja pomiče i kamo: IS ili LM?",
+              "Što je s BDP-om i kamatnom stopom?",
+              "Odgovara li to stanju, to jest recesijskom ili inflacijskom jazu?"
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Jedna mjera"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Što se događa ako…",
+              "Krivulja",
+              "BDP",
+              "Kamatna stopa",
+              "Dobro kod"
+            ],
+            "rows": [
+              [
+                "država poveća transfere",
+                "IS udesno",
+                "raste",
+                "raste",
+                "recesijskog jaza"
+              ],
+              [
+                "država povisi poreze",
+                "IS ulijevo",
+                "pada",
+                "pada",
+                "inflacijskog jaza"
+              ],
+              [
+                "središnja banka kupi obveznice",
+                "LM udesno",
+                "raste",
+                "pada",
+                "recesijskog jaza"
+              ],
+              [
+                "središnja banka povisi stopu obvezne rezerve",
+                "LM ulijevo",
+                "pada",
+                "raste",
+                "inflacijskog jaza"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Dvije mjere odjednom"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Početno stanje je isto kao u prošloj lekciji: IS "
+              },
+              {
+                "text": "Y = 900 - 50r",
+                "math": true
+              },
+              {
+                "text": ", LM "
+              },
+              {
+                "text": "Y = 100 + 50r",
+                "math": true
+              },
+              {
+                "text": ", "
+              },
+              {
+                "text": "r = 8\\%",
+                "math": true
+              },
+              {
+                "text": ", "
+              },
+              {
+                "text": "Y = 500",
+                "math": true
+              },
+              {
+                "text": ". Brojke su izmišljene."
+              }
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "table",
+            "header": [
+              "Kombinacija",
+              "IS",
+              "LM",
+              "r",
+              "Y"
+            ],
+            "rows": [
+              [
+                "Obje ekspanzivne",
+                [
+                  {
+                    "text": "1000 - 50r",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "200 + 50r",
+                    "math": true
+                  }
+                ],
+                "8 %",
+                "600"
+              ],
+              [
+                "Fiskalna restriktivna, monetarna ekspanzivna",
+                [
+                  {
+                    "text": "800 - 50r",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "200 + 50r",
+                    "math": true
+                  }
+                ],
+                "6 %",
+                "500"
+              ],
+              [
+                "Fiskalna ekspanzivna, monetarna restriktivna",
+                [
+                  {
+                    "text": "1000 - 50r",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "50 + 50r",
+                    "math": true
+                  }
+                ],
+                "9,5 %",
+                "525"
+              ],
+              [
+                "Obje restriktivne",
+                [
+                  {
+                    "text": "800 - 50r",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "50r",
+                    "math": true
+                  }
+                ],
+                "8 %",
+                "400"
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Kad obje politike idu u "
+                },
+                {
+                  "text": "istom",
+                  "b": true
+                },
+                {
+                  "text": " smjeru, siguran je smjer BDP-a. Kamatna stopa ovisi o tome koja je mjera jača."
+                }
+              ],
+              [
+                {
+                  "text": "Kad idu u "
+                },
+                {
+                  "text": "suprotnom",
+                  "b": true
+                },
+                {
+                  "text": " smjeru, siguran je smjer kamatne stope. BDP ovisi o tome koja je mjera jača."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "heading",
+            "level": 3,
+            "text": "Tri primjera iz gradiva"
+          },
+          {
+            "id": "b10",
+            "type": "table",
+            "header": [
+              "Primjer",
+              "Kombinacija",
+              "Ishod"
+            ],
+            "rows": [
+              [
+                "COVID kriza",
+                "fiskalna i monetarna ekspanzija",
+                "BDP raste, kamatna stopa ista"
+              ],
+              [
+                "SAD 1992., smanjenje deficita",
+                "fiskalna kontrakcija i monetarna ekspanzija",
+                "BDP isti, kamatna stopa pada"
+              ],
+              [
+                "Njemačka nakon ujedinjenja",
+                "fiskalna ekspanzija i monetarna kontrakcija",
+                "BDP malo raste, kamatna stopa znatno raste"
+              ]
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zašto se uz fiskalnu ekspanziju često provodi i monetarna?",
+          "answer": "Fiskalna sama podiže kamatnu stopu i koči investicije. Uz više novca BDP raste, a kamatna stopa ostaje pod kontrolom."
+        },
+        {
+          "id": "k2",
+          "question": "Država smanjuje deficit, a ne želi pad BDP-a. Što može učiniti središnja banka?",
+          "answer": "Povećati ponudu novca. IS ide ulijevo, LM udesno: BDP može ostati isti, a kamatna stopa padne."
+        },
+        {
+          "id": "k3",
+          "question": "Fiskalna ekspanzija uz monetarnu kontrakciju: što je sigurno, a što nije?",
+          "answer": "Kamatna stopa sigurno raste jer je obje mjere podižu. Smjer BDP-a ovisi o tome koja je mjera jača."
+        },
+        {
+          "id": "k4",
+          "question": "Obje politike su restriktivne. Što znaš o BDP-u, a što o kamatnoj stopi?",
+          "answer": "BDP pada. Kamatna stopa može pasti, porasti ili ostati ista: fiskalna je mjera spušta, a monetarna podiže."
+        },
+        {
+          "id": "k5",
+          "question": "Država povisi poreze, a središnja banka ne radi ništa. Što je s kamatnom stopom?",
+          "answer": "Pada. IS ide ulijevo, BDP je manji, treba manje novca za transakcije, pa padne i kamatna stopa."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Država smanji javnu potrošnju, a središnja banka istodobno poveća ponudu novca. Što se sigurno događa?",
+          "options": [
+            "Raste BDP",
+            "Pada kamatna stopa",
+            "Pada BDP",
+            "Raste kamatna stopa"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Država poveća javnu potrošnju, a središnja banka prodaje obveznice. Što iz toga ne možeš zaključiti?",
+          "options": [
+            "Kamo ide kamatna stopa",
+            "Kamo se pomiče krivulja IS",
+            "Kamo se pomiče krivulja LM",
+            "Hoće li BDP rasti ili pasti"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Država povisi poreze, a monetarna politika se ne mijenja. Koji je ishod u IS–LM modelu?",
+          "options": [
+            "Padaju i BDP i kamatna stopa",
+            "BDP pada, kamatna stopa raste",
+            "BDP raste, kamatna stopa pada",
+            "Rastu i BDP i kamatna stopa"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k1",
+          "question": "Vlada želi veći BDP, ali uz nepromijenjenu kamatnu stopu. Koja joj kombinacija odgovara?",
+          "options": [
+            "Veći G i prodaja obveznica",
+            "Manji G i kupnja obveznica",
+            "Veći G i kupnja obveznica",
+            "Manji G i prodaja obveznica"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Kad su i fiskalna i monetarna politika restriktivne, sa sigurnošću znaš da _______ pada.",
+          "answer": "BDP",
+          "hint": "Kratica za ukupnu proizvodnju zemlje"
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Kad fiskalna ekspanzija ide uz monetarnu kontrakciju, kamatna stopa sigurno _______.",
+          "answer": "raste",
+          "hint": "Obje je mjere guraju u istom smjeru"
+        }
+      ]
+    }
+  }
+}

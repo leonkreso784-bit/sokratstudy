@@ -1,0 +1,1185 @@
+{
+  "predmet": "math-hr",
+  "naziv": "Trošak, prihod, dobit i elastičnost na jednom primjeru",
+  "opis": "Jedan zadatak riješen od početka do kraja: iz potražnje i troškova do najnižeg prosječnog troška, najvećeg prihoda, najveće dobiti i elastičnosti. Uz svaki broj piše što znači.",
+  "izvor": [
+    "data/math-hr/midterm-1.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Postavi funkcije",
+      "icon": "fa-pen-ruler",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Od teksta zadatka do funkcija koje deriviraš",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "heading",
+            "level": 3,
+            "text": "Zadatak (izmišljeni primjer)"
+          },
+          {
+            "id": "b2",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Organizator izleta brodom prodaje "
+              },
+              {
+                "text": "Q",
+                "math": true
+              },
+              {
+                "text": " mjesta dnevno po cijeni "
+              },
+              {
+                "text": "p",
+                "math": true
+              },
+              {
+                "text": " eura. Potražnja je "
+              },
+              {
+                "text": "q=120-2p",
+                "math": true
+              },
+              {
+                "text": ", a ukupni troškovi "
+              },
+              {
+                "text": "T(Q)=0{,}5Q^2+10Q+200",
+                "math": true
+              },
+              {
+                "text": ". Prodana količina jednaka je potražnji, dakle "
+              },
+              {
+                "text": "Q=q",
+                "math": true
+              },
+              {
+                "text": ". Isti primjer koristimo u sve tri lekcije."
+              }
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Korak 1: cijena kao funkcija količine"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Troškovi ovise o "
+              },
+              {
+                "text": "Q",
+                "math": true
+              },
+              {
+                "text": ", pa i prihod mora ovisiti o "
+              },
+              {
+                "text": "Q",
+                "math": true
+              },
+              {
+                "text": ". Iz "
+              },
+              {
+                "text": "Q=120-2p",
+                "math": true
+              },
+              {
+                "text": " slijedi "
+              },
+              {
+                "text": "p=60-0{,}5Q",
+                "math": true
+              },
+              {
+                "text": ". Prihod po jedinici je cijena, zato je to ujedno prosječni prihod "
+              },
+              {
+                "text": "\\bar P(Q)",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "formula",
+            "tex": "P(Q)=\\bar P(Q)\\cdot Q=(60-0{,}5Q)\\cdot Q=60Q-0{,}5Q^2"
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Korak 2: dobit"
+          },
+          {
+            "id": "b7",
+            "type": "formula",
+            "tex": "D(Q)=60Q-0{,}5Q^2-(0{,}5Q^2+10Q+200)=-Q^2+50Q-200"
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Zagrada oko troškova",
+            "text": [
+              {
+                "text": "Minus ispred zagrade mijenja predznak "
+              },
+              {
+                "text": "svakom",
+                "b": true
+              },
+              {
+                "text": " članu. Bez zagrade se obično promijeni samo prvi, pa ispadne "
+              },
+              {
+                "text": "-Q^2+70Q+200",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b9",
+            "type": "heading",
+            "level": 3,
+            "text": "Ukupno, prosječno i marginalno"
+          },
+          {
+            "id": "b10",
+            "type": "table",
+            "header": [
+              "",
+              "Ukupno",
+              "Prosječno (podijeli s Q)",
+              "Marginalno (deriviraj)"
+            ],
+            "rows": [
+              [
+                "Trošak",
+                [
+                  {
+                    "text": "0{,}5Q^2+10Q+200",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "0{,}5Q+10+\\frac{200}{Q}",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "Q+10",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                "Prihod",
+                [
+                  {
+                    "text": "60Q-0{,}5Q^2",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "60-0{,}5Q",
+                    "math": true
+                  }
+                ],
+                [
+                  {
+                    "text": "60-Q",
+                    "math": true
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "text": "Trošak pri "
+                  },
+                  {
+                    "text": "Q=10",
+                    "math": true
+                  }
+                ],
+                "350 €",
+                "35 € po mjestu",
+                "oko 20 € za još jedno mjesto"
+              ],
+              [
+                [
+                  {
+                    "text": "Prihod pri "
+                  },
+                  {
+                    "text": "Q=10",
+                    "math": true
+                  }
+                ],
+                "550 €",
+                "55 € po mjestu",
+                "oko 50 € od još jednog mjesta"
+              ]
+            ]
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "info",
+            "title": "Domena",
+            "text": [
+              {
+                "text": "Količina i cijena ne smiju biti negativne: "
+              },
+              {
+                "text": "Q\\geq0",
+                "math": true
+              },
+              {
+                "text": ", a iz "
+              },
+              {
+                "text": "60-0{,}5Q\\geq0",
+                "math": true
+              },
+              {
+                "text": " slijedi "
+              },
+              {
+                "text": "Q\\leq120",
+                "math": true
+              },
+              {
+                "text": ". Za prosječne troškove mora biti "
+              },
+              {
+                "text": "Q>0",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zadana je potražnja \\(q=120-2p\\). Kako dobiti prihod kao funkciju količine?",
+          "answer": "Izrazi cijenu, \\(p=60-0{,}5Q\\), i pomnoži je s količinom: \\(P(Q)=60Q-0{,}5Q^2\\)."
+        },
+        {
+          "id": "k2",
+          "question": "Što mjeri prosječni, a što marginalni trošak?",
+          "answer": "Prosječni dijeli cijeli trošak na sve jedinice. Marginalni je približan trošak još jedne jedinice. Pri \\(Q=10\\) u primjeru: 35 € i 20 €."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto konstanta 200 iz \\(T(Q)\\) utječe na prosječni, ali ne i na marginalni trošak?",
+          "answer": "Dijeljenjem s Q od nje ostaje \\(\\frac{200}{Q}\\), a deriviranjem nestaje jer je derivacija konstante nula."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto u \\(D=P-T\\) troškove pišeš u zagradi?",
+          "answer": "Oduzima se cijela funkcija troškova, pa se predznak mijenja svakom članu, i linearnom i konstanti."
+        },
+        {
+          "id": "k5",
+          "question": "Koja je domena u primjeru s cijenom \\(60-0{,}5Q\\)?",
+          "answer": "Za ukupne veličine \\(0\\leq Q\\leq120\\), jer ni cijena ne smije biti negativna. Za prosječne troškove još i \\(Q>0\\)."
+        },
+        {
+          "id": "k6",
+          "question": "Kako iz prosječnog prihoda pročitati cijenu?",
+          "answer": "Prosječni prihod je cijena po jedinici. Kad količinu uvrstiš u \\(\\bar P(Q)\\), dobiješ cijenu pri kojoj se ta količina proda."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Potražnja je \\(q=80-4p\\). Ukupni prihod kao funkcija količine je:",
+          "options": [
+            "\\(80Q-4Q^2\\)",
+            "\\(20Q-0{,}25Q^2\\)",
+            "\\(20-0{,}25Q\\)",
+            "\\(20Q-4Q^2\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Za \\(T(Q)=0{,}5Q^2+10Q+200\\), koliki je trošak po jedinici pri \\(Q=10\\)?",
+          "options": [
+            "350 €",
+            "20 €",
+            "15 €",
+            "35 €"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k4",
+          "question": "Ako je \\(P=60Q-0{,}5Q^2\\) i \\(T=0{,}5Q^2+10Q+200\\), dobit je:",
+          "options": [
+            "\\(-Q^2+50Q-200\\)",
+            "\\(-Q^2+70Q+200\\)",
+            "\\(-Q^2+50Q+200\\)",
+            "\\(50Q-200\\)"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k3",
+          "question": "Konstanta u funkciji troškova poraste s 200 na 300. Što se mijenja pri istoj količini?",
+          "options": [
+            "Marginalni trošak raste, prosječni ne",
+            "Rastu i prosječni i marginalni trošak",
+            "Prosječni trošak raste, marginalni ne",
+            "Ne mijenja se nijedan od njih"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Prosječni prihod je \\(\\bar P(Q)=60-0{,}5Q\\). Po kojoj se cijeni proda 30 jedinica?",
+          "options": [
+            "1350 €",
+            "45 €",
+            "30 €",
+            "60 €"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k2",
+          "sentence": "Približan iznos koji poduzeće potroši na još jednu jedinicu zove se _______ trošak.",
+          "answer": "marginalni",
+          "hint": "Računa se derivacijom ukupnih troškova."
+        },
+        {
+          "id": "f2",
+          "card": "k5",
+          "sentence": "Prosječni trošak nije definiran za \\(Q=0\\) jer se količinom _______.",
+          "answer": "dijeli",
+          "hint": "Pogledaj član \\(\\frac{200}{Q}\\)."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Tri optimuma",
+      "icon": "fa-bullseye",
+      "color": "#10b981",
+      "learn": {
+        "title": "Najmanji prosječni trošak, najveći prihod i najveća dobit",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Isto poduzeće ima tri različite „najbolje” količine, ovisno o tome što zadatak traži. Postupak je svaki put isti, mijenja se samo funkcija koju deriviraš."
+          },
+          {
+            "id": "b2",
+            "type": "heading",
+            "level": 3,
+            "text": "A. Najmanji prosječni trošak"
+          },
+          {
+            "id": "b3",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "\\bar T(Q)=0{,}5Q+10+\\frac{200}{Q}",
+                  "math": true
+                },
+                {
+                  "text": ", uz "
+                },
+                {
+                  "text": "Q>0",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "\\bar T'(Q)=0{,}5-\\frac{200}{Q^2}=0",
+                  "math": true
+                },
+                {
+                  "text": ", pa je "
+                },
+                {
+                  "text": "Q^2=400",
+                  "math": true
+                },
+                {
+                  "text": " i "
+                },
+                {
+                  "text": "Q=20",
+                  "math": true
+                },
+                {
+                  "text": ". Rješenje "
+                },
+                {
+                  "text": "-20",
+                  "math": true
+                },
+                {
+                  "text": " nije u domeni."
+                }
+              ],
+              [
+                {
+                  "text": "\\bar T''(Q)=\\frac{400}{Q^3}",
+                  "math": true
+                },
+                {
+                  "text": ", "
+                },
+                {
+                  "text": "\\bar T''(20)=0{,}05>0",
+                  "math": true
+                },
+                {
+                  "text": ": minimum."
+                }
+              ],
+              [
+                {
+                  "text": "\\bar T(20)=10+10+10=30",
+                  "math": true
+                },
+                {
+                  "text": ". Provjera: i marginalni trošak je "
+                },
+                {
+                  "text": "T'(20)=20+10=30",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "B. Najveći prihod"
+          },
+          {
+            "id": "b5",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "P'(Q)=60-Q=0",
+                "math": true
+              },
+              {
+                "text": " daje "
+              },
+              {
+                "text": "Q=60",
+                "math": true
+              },
+              {
+                "text": ". "
+              },
+              {
+                "text": "P''=-1<0",
+                "math": true
+              },
+              {
+                "text": ", dakle maksimum: "
+              },
+              {
+                "text": "P(60)=3600-1800=1800",
+                "math": true
+              },
+              {
+                "text": " €."
+              }
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "C. Najveća dobit"
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "D'(Q)=-2Q+50=0",
+                "math": true
+              },
+              {
+                "text": " daje "
+              },
+              {
+                "text": "Q=25",
+                "math": true
+              },
+              {
+                "text": ". "
+              },
+              {
+                "text": "D''=-2<0",
+                "math": true
+              },
+              {
+                "text": ", dakle maksimum: "
+              },
+              {
+                "text": "D(25)=-625+1250-200=425",
+                "math": true
+              },
+              {
+                "text": " €. Provjera: "
+              },
+              {
+                "text": "P'(25)=35",
+                "math": true
+              },
+              {
+                "text": " i "
+              },
+              {
+                "text": "T'(25)=35",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Usporedba"
+          },
+          {
+            "id": "b9",
+            "type": "table",
+            "header": [
+              "Cilj",
+              "Q",
+              "Cijena",
+              "Prihod",
+              "Trošak",
+              "Dobit"
+            ],
+            "rows": [
+              [
+                "najmanji prosječni trošak",
+                "20",
+                "50 €",
+                "1000 €",
+                "600 €",
+                "400 €"
+              ],
+              [
+                "najveća dobit",
+                "25",
+                "47,50 €",
+                "1187,50 €",
+                "762,50 €",
+                [
+                  {
+                    "text": "425 €",
+                    "b": true
+                  }
+                ]
+              ],
+              [
+                "najveći prihod",
+                "60",
+                "30 €",
+                "1800 €",
+                "2600 €",
+                [
+                  {
+                    "text": "−800 €",
+                    "b": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "info",
+            "title": "Što tablica govori",
+            "text": "Najveći prihod ovdje znači gubitak od 800 €, jer troškovi pri 60 mjesta premašuju prihod. Ni najniži trošak po mjestu nije isto što i najveća dobit."
+          },
+          {
+            "id": "b11",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Pročitaj što se traži",
+            "text": [
+              {
+                "text": "„Pri kojoj količini” traži "
+              },
+              {
+                "text": "Q_0",
+                "math": true
+              },
+              {
+                "text": ". „Kolika je najveća dobit” traži "
+              },
+              {
+                "text": "D(Q_0)",
+                "math": true
+              },
+              {
+                "text": ". „Po kojoj cijeni” traži "
+              },
+              {
+                "text": "\\bar P(Q_0)",
+                "math": true
+              },
+              {
+                "text": "."
+              }
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Koju funkciju deriviraš za najmanji trošak po jedinici, koju za najveći prihod, a koju za najveću dobit?",
+          "answer": "Redom \\(\\bar T(Q)\\), \\(P(Q)\\) i \\(D(Q)\\). Izjednačavanje \\(T'(Q)\\) s nulom ne daje nijedan od ta tri odgovora."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto količina s najvećim prihodom ne mora dati najveću dobit?",
+          "answer": "Prihod ne uzima u obzir troškove. U primjeru je pri \\(Q=60\\) prihod 1800 €, a trošak 2600 €."
+        },
+        {
+          "id": "k3",
+          "question": "Kako iz \\(P'\\) i \\(T'\\) zaključiti isplati li se još jedna jedinica?",
+          "answer": "Isplati se dok je \\(P'(Q)>T'(Q)\\), jer dodatna jedinica donosi više nego što košta. Kad se izjednače, dobit je najveća."
+        },
+        {
+          "id": "k4",
+          "question": "Kako provjeriti minimum prosječnih troškova bez druge derivacije?",
+          "answer": "Izračunaj marginalni trošak u istoj točki. U minimumu su jednaki: \\(\\bar T(20)=T'(20)=30\\)."
+        },
+        {
+          "id": "k5",
+          "question": "Što znači \\(\\bar T''(20)=0{,}05\\)?",
+          "answer": "Važan je samo predznak: pozitivan je, pa je u \\(Q=20\\) minimum. Broj 0,05 nije ni trošak ni postotak."
+        },
+        {
+          "id": "k6",
+          "question": "Razlika između „pri kojoj količini” i „kolika je najveća dobit”?",
+          "answer": "Prvo pitanje traži \\(Q_0\\), drugo \\(D(Q_0)\\). U primjeru su to 25 mjesta i 425 €."
+        },
+        {
+          "id": "k7",
+          "question": "Kako odrediti cijenu pri kojoj je dobit najveća?",
+          "answer": "Optimalnu količinu uvrsti u prosječni prihod: \\(\\bar P(25)=60-12{,}5=47{,}5\\) €."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Traži se količina uz najmanji trošak po jedinici. Što izjednačavaš s nulom?",
+          "options": [
+            "\\(T'(Q)\\)",
+            "\\(D'(Q)\\)",
+            "\\(\\bar T'(Q)\\)",
+            "\\(\\bar T(Q)\\)"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Pri \\(Q=60\\) prihod je najveći i iznosi 1800 €, a trošak je 2600 €. Koji je zaključak ispravan?",
+          "options": [
+            "Dobit je najveća i iznosi 1800 €",
+            "Dobit je najveća i iznosi 800 €",
+            "Prihod je najveći, a dobit je nula",
+            "Prihod je najveći, a gubitak je 800 €"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Vrijedi \\(P'(Q)=60-Q\\) i \\(T'(Q)=Q+10\\). Isplati li se pri \\(Q=15\\) prodati još jedno mjesto?",
+          "options": [
+            "Da, donosi oko 45 €, a košta oko 25 €",
+            "Ne, jer marginalni trošak nije nula",
+            "Da, jer je pri toj količini prihod najveći",
+            "Ne, donosi oko 25 €, a košta oko 45 €"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k5",
+          "question": "Za \\(Q=20\\) dobiješ \\(\\bar T'(20)=0\\) i \\(\\bar T''(20)=0{,}05\\). Što to znači?",
+          "options": [
+            "Prosječni trošak iznosi 0,05 €",
+            "Prosječni trošak je ondje najmanji",
+            "Prosječni trošak je ondje najveći",
+            "Prosječni trošak raste za 5 %"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Dobit je \\(D(Q)=-Q^2+50Q-200\\). Kolika je najveća dobit?",
+          "options": [
+            "25 €",
+            "625 €",
+            "425 €",
+            "1187,50 €"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q6",
+          "card": "k7",
+          "question": "Dobit je najveća pri \\(Q=25\\), a prosječni prihod je \\(\\bar P(Q)=60-0{,}5Q\\). Koju cijenu treba postaviti?",
+          "options": [
+            "47,50 €",
+            "35 €",
+            "25 €",
+            "12,50 €"
+          ],
+          "correct": 0
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Pri \\(Q=20\\) i prosječni i marginalni trošak iznose 30 €. To potvrđuje da je ondje prosječni trošak _______.",
+          "answer": "najmanji",
+          "hint": "Riječ počinje na „naj”. Usporedi s prosječnim troškom pri nekoj drugoj količini."
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Količina s najvećim prihodom može donijeti i _______ ako su ondje troškovi veći od prihoda.",
+          "answer": "gubitak",
+          "hint": "Tako se zove dobit manja od nule."
+        },
+        {
+          "id": "f3",
+          "card": "k3",
+          "sentence": "Dok je marginalni prihod _______ od marginalnog troška, proizvodnju se isplati povećavati.",
+          "answer": "veći",
+          "hint": "Dodatna jedinica tada povećava dobit."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Elastičnost i tumačenje",
+      "icon": "fa-percent",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Što se događa kad promijenimo cijenu",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Nastavljamo s potražnjom "
+              },
+              {
+                "text": "q=120-2p",
+                "math": true
+              },
+              {
+                "text": ". Derivacija "
+              },
+              {
+                "text": "\\frac{dq}{dp}=-2",
+                "math": true
+              },
+              {
+                "text": " kaže da poskupljenje od 1 € odnosi 2 mjesta. Elastičnost isto pretvara u postotke, pa ovisi o tome odakle krećemo."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "formula",
+            "tex": "E_{q,p}=\\frac{p}{q}\\cdot\\frac{dq}{dp}=\\frac{-2p}{120-2p}"
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": [
+              {
+                "text": "Elastičnost pri cijeni najveće dobiti, "
+              },
+              {
+                "text": "p=47{,}5",
+                "math": true
+              }
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Potražnja pri toj cijeni: "
+                },
+                {
+                  "text": "q=120-95=25",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Uvrsti: "
+                },
+                {
+                  "text": "E=\\frac{47{,}5}{25}\\cdot(-2)=-3{,}8",
+                  "math": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              [
+                {
+                  "text": "Vrsta: "
+                },
+                {
+                  "text": "|E|=3{,}8>1",
+                  "math": true
+                },
+                {
+                  "text": ", potražnja je elastična."
+                }
+              ],
+              "Rečenica: ako cijena poraste za 1 %, potražnja padne za približno 3,8 %."
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Ista potražnja, četiri cijene"
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Cijena",
+              "q",
+              "E",
+              "Vrsta",
+              "Prihod"
+            ],
+            "rows": [
+              [
+                "20 €",
+                "80",
+                "−0,5",
+                "neelastična",
+                "1600 €"
+              ],
+              [
+                "30 €",
+                "60",
+                "−1",
+                "jedinična",
+                "1800 €"
+              ],
+              [
+                "47,50 €",
+                "25",
+                "−3,8",
+                "elastična",
+                "1187,50 €"
+              ],
+              [
+                "50 €",
+                "20",
+                "−5",
+                "elastična",
+                "1000 €"
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Granica je "
+              },
+              {
+                "text": "|E|=1",
+                "math": true
+              },
+              {
+                "text": ": "
+              },
+              {
+                "text": "2p=120-2p",
+                "math": true
+              },
+              {
+                "text": ", dakle "
+              },
+              {
+                "text": "p=30",
+                "math": true
+              },
+              {
+                "text": ". Potražnja je neelastična na "
+              },
+              {
+                "text": "\\langle0,30\\rangle",
+                "math": true
+              },
+              {
+                "text": ", a elastična na "
+              },
+              {
+                "text": "\\langle30,60\\rangle",
+                "math": true
+              },
+              {
+                "text": ". Upravo pri "
+              },
+              {
+                "text": "p=30",
+                "math": true
+              },
+              {
+                "text": " prihod je najveći, isto što smo dobili deriviranjem u prethodnoj lekciji."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Kako rezultat pretvoriti u odluku"
+          },
+          {
+            "id": "b9",
+            "type": "table",
+            "header": [
+              "Rezultat",
+              "Ako poskupiš, prihod",
+              "Ako pojeftiniš, prihod"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "|E|>1",
+                    "math": true
+                  },
+                  {
+                    "text": ", elastična"
+                  }
+                ],
+                "pada",
+                "raste"
+              ],
+              [
+                [
+                  {
+                    "text": "|E|<1",
+                    "math": true
+                  },
+                  {
+                    "text": ", neelastična"
+                  }
+                ],
+                "raste",
+                "pada"
+              ]
+            ]
+          },
+          {
+            "id": "b10",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Veći prihod nije isto što i veća dobit",
+            "text": "Pri 47,50 € potražnja je elastična, pa pojeftinjenje na 45 € diže prihod s 1187,50 € na 1350 €. Ali prodaje se 30 mjesta umjesto 25 i trošak raste sa 762,50 € na 950 €. Dobit pada sa 425 € na 400 €."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Znaš da je dobit najveća pri \\(Q=25\\). Kako doći do elastičnosti pri toj količini?",
+          "answer": "Iz potražnje \\(q=120-2p\\) nađi cijenu 47,5 €, pa uvrsti: \\(E=\\frac{47{,}5}{25}\\cdot(-2)=-3{,}8\\)."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto \\(\\frac{dq}{dp}=-2\\) još nije elastičnost?",
+          "answer": "To je promjena u jedinicama po euru. Elastičnost dobiješ tek množenjem s \\(\\frac pq\\), pa mjeri promjenu u postocima."
+        },
+        {
+          "id": "k3",
+          "question": "Što mora sadržavati rečenica u kojoj tumačiš \\(E\\)?",
+          "answer": "Smjer promjene cijene, smjer promjene potražnje, postotak i vrstu elastičnosti. Npr. cijena +1 %, potražnja oko −3,8 %, elastična."
+        },
+        {
+          "id": "k4",
+          "question": "Želiš veći prihod, a potražnja je neelastična. Što radiš s cijenom?",
+          "answer": "Povećavaš je. Potražnja se postotno smanji manje nego što cijena poraste, pa umnožak cijene i količine raste."
+        },
+        {
+          "id": "k5",
+          "question": "Kolika je elastičnost pri cijeni s najvećim prihodom?",
+          "answer": "\\(E=-1\\), jedinična. Za \\(q=120-2p\\) to je pri \\(p=30\\), gdje je prihod 1800 €."
+        },
+        {
+          "id": "k6",
+          "question": "Potražnja je elastična i pojeftinjenje povećava prihod. Raste li sigurno i dobit?",
+          "answer": "Ne. Veća količina povećava i troškove. U primjeru pojeftinjenje s 47,50 € na 45 € smanjuje dobit za 25 €."
+        },
+        {
+          "id": "k7",
+          "question": "Na kojem je intervalu potražnja \\(q=120-2p\\) elastična?",
+          "answer": "Na \\(\\langle30,60\\rangle\\). Pri 30 € je \\(|E|=1\\), a iznad 60 € potražnja bi bila negativna."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Potražnja je \\(q=120-2p\\). Koliki je koeficijent elastičnosti pri \\(p=45\\)?",
+          "options": [
+            "\\(-2\\)",
+            "\\(-3\\)",
+            "\\(-1{,}33\\)",
+            "\\(-90\\)"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Koeficijent elastičnosti je \\(E=-0{,}5\\). Cijena poraste za 4 %. Potražnja približno:",
+          "options": [
+            "padne za 8 %",
+            "poraste za 2 %",
+            "padne za 0,5 %",
+            "padne za 2 %"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k4",
+          "question": "Pri cijeni od 20 € vrijedi \\(E=-0{,}5\\). Kako povećati prihod?",
+          "options": [
+            "Povisiti cijenu",
+            "Sniziti cijenu",
+            "Zadržati cijenu, jer je prihod već najveći",
+            "Nikako, jer je koeficijent negativan"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Nakon pojeftinjenja prihod poraste s 1187,50 € na 1350 €, a trošak sa 762,50 € na 950 €. Dobit:",
+          "options": [
+            "poraste za 162,50 €",
+            "poraste za 187,50 €",
+            "padne za 25 €",
+            "ostane jednaka"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Potražnja \\(q=90-3p\\) elastična je na intervalu:",
+          "options": [
+            "\\(\\langle0,15\\rangle\\)",
+            "\\(\\langle0,30\\rangle\\)",
+            "\\(\\langle15,30\\rangle\\)",
+            "\\(\\langle30,90\\rangle\\)"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Pri cijeni uz koju je prihod najveći potražnja je _______ elastična.",
+          "answer": "jedinično",
+          "hint": "Ondje je \\(|E|=1\\)."
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Derivacija \\(\\frac{dq}{dp}\\) mjeri promjenu u komadima, a koeficijent elastičnosti istu promjenu izražava u _______.",
+          "answer": "postocima",
+          "hint": "Zato se mogu uspoređivati posve različiti proizvodi."
+        }
+      ]
+    }
+  }
+}

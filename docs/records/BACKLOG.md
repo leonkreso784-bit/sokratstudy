@@ -38,6 +38,18 @@
 > Njihovi zapisi ostaju **ovdje i nedirnuti** jer nose obrazloženje i mjerenja; spec nosi **redoslijed
 > i dokaz**. Kad cigla padne, ovdje se stavlja ✅ s brojkom — ne briše se.
 
+### 📌 2026-12-30 — nedosljednosti u gradivu 1. godine (nađene pri pisanju početnih materijala, neispravljene)
+
+Našli su ih agenti čitajući izvor. Prije ispravka provjeriti svaku na izvornom materijalu; poslije nje `export:json` i re-sync baze.
+
+- `management-hr` M1, stilovi odlučivanja: opcije „Refleksivan" i „Refleksivan (impulzivan)", pa **dva odgovora izgledaju točno** (prva je vjerojatno „Reflektivan").
+- `traffic-hr` M2: infrastruktura kao uzrok nesreća ~1 % na kartici, ~35 % u Učenju. M1 i M2 se razilaze oko toga je li zračni promet među najmanje sigurnima.
+  Naslovi Učenja su na engleskom, uz tipfeler „ŽELJEZNIČKII".
+- `macroeconomics-hr`: monetarnu politiku u RH „provodi HNB" (zastarjelo od eura); pomiče li promjena domaćih cijena AD; dva raspona optimalne inflacije.
+- `microeconomics-hr`: M1 kaže da se fiksni trošak izbjegava „zatvaranjem", M2 da se pri zatvaranju u kratkom roku i dalje plaća.
+- `business-informatics-hr`: DoS i phishing navedeni pod malware; primjer za WAN je grad, što je MAN.
+- `management-hr`: „kontigencijski" umjesto „kontingencijski", „stožerna" i „štabna" za isto. `math-hr` M2: apostrof u oznakama renti nema isto značenje.
+
 ### 📌 2026-12-28 — nađeno pri usklađivanju zapisa
 
 - **Edge funkcije na STAGINGU su starije od koda** (`objava-slike`, `spremi-objavu`, `delete-account`; usporedba 28.12., bez tuđih izmjena).

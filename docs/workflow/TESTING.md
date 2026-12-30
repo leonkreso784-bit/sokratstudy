@@ -59,6 +59,7 @@
 - [ ] `npm run test:mreza-objava` → baza objava, slike i brane kroz PostgREST + Storage + JWT. **WRITE → TVRDO odbija sve osim STAGING-a.** `-- --raspored` je zaseban, spor prolaz koji mjeri `pg_cron` → Edge čišćenje bez ijednog našeg `pocisti`.
 - [ ] `npm run test:mreza-m3` (korisnost, polica, javni profil) i `npm run test:mreza-rasprava` (rasprava, komentari, prijava teksta) → isto za M3 i M4. **WRITE → samo STAGING**, pod bravom (`USPOREDNO.md`).
 - [ ] `npm run test:mreza-prekidac` → što se smije u kojem stanju mreže, na privremenoj lokalnoj bazi (treba PostgreSQL ≥ 16). Živih baza ne dira.
+- [ ] `npm run pocetni` → početni materijali mreže (`data/pocetni/`): oblik kao u bazi, svaka kartica ima pitanje, odgovor se ne vidi u dopuni. Isto vrti `test:unit`.
 - [ ] `npm run test:mreza-prijava-mail` → mail o prijavi od baze do Resenda (preusmjeren). Ne vrti ga dok CI vrti „Authed": tuđa otvorena prijava ga zaustavi.
 - [ ] `npm run test:pocetna` (`pocetna_popis`: tok objava i rasprava kroz sve predmete) → oblik, prikazi, filtar, rang, straničenje, nestajanje povučenog, nijedan tuđi UUID. **WRITE → samo STAGING**, pod bravom.
 - [ ] `npm run test:naslovnica` (naslovnica materijala: `postavi_naslovnicu`, javna kopija uz objavu, nova verzija, povlačenje, uklanjanje, spremljena kopija) → PostgREST + Storage + Edge + JWT. **WRITE → samo STAGING**, pod bravom.

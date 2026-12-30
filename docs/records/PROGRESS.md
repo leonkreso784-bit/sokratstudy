@@ -5,6 +5,19 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Početni materijali za pilot (MREZA.md §8, red 4)
+
+- `data/pocetni/`: 15 materijala za svih 9 predmeta 1. godine Menadžmenta u hotelijerstvu. Donose ono čega u katalogu nema: razlikovanje
+  pojmova i zadatke korak po korak. Činjenice su samo iz gradiva. Smjer održivog razvoja ima svoje zajednice i **nije pokriven**.
+- `npm run pocetni` provjerava oblik i kvalitetu; `-- --na-policu` ih stavi na policu osobe koja se prijavi. Skripta ne objavljuje: to radi autor,
+  pod svojim nadimkom, a dnevna granica objava vrijedi i ovdje.
+- **Slijepa provjera:** drugi agenti odgovorili su na sva pitanja bez uvida u rješenja: kviz 290/290 jednako. Od 148 dopuna petnaestak je
+  priznavalo samo jedan od više dobrih odgovora, pa su rečenice ili pomoći prepravljene; ispravljeno je i desetak netočnosti u tekstu.
+- **Kvar koji ni provjera ni prva proba nisu vidjele:** aplikacija prazninu prepoznaje samo po točno sedam podvlaka, a pisale su se tri. Provjera
+  sada traži istu oznaku kao `js/fill-blanks.js`, a test čuva da se ne raziđu.
+- **STAGING:** baza je primila svih 15, drugo pokretanje ne duplira, tri probne objave otvorio je gost na širini telefona. Probni računi obrisani.
+- Usput nađene nedosljednosti u gradivu: `BACKLOG.md`.
+
 ## 2026-12-30 — Prekidač mreže (MREZA.md §8, red 3)
 
 - `supabase/m8-prekidac.sql`: tri stanja. Upise zaustavljaju okidači na tablicama, pa vrijedi i za buduće funkcije; čitanje čuva jedan redak

@@ -131,7 +131,7 @@ Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 | 1 | ✅ **Za prijavu sadržaja nitko ne sazna** | mail administratoru, najviše jedan na sat (M7c, na STAGINGU) |
 | 2 | 🟡 **Kopija pokriva sve i obnova je isprobana** (29.12.), ali se pokreće ručno | dnevno pokretanje (Leonova odluka) |
 | 3 | ✅ **Nema prekidača** | radi · samo čitanje · zatvoreno, u administraciji (M8) |
-| 4 | **Prazne zajednice prvog dana:** alat za početni sadržaj radi samo na STAGINGU; granica objava vrijedi i za administratora | 10–20 pravih materijala za pilot-godinu, objavljenih prije poziva |
+| 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor ih stavi na svoju policu (`npm run pocetni -- --na-policu`), pregleda i objavi prije poziva, najviše 5 dnevno; tko je autor = Leonova odluka |
 | 5 | **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (prije pilota) |
 | 6 | **Povratak poslije prijave** pamti se samo kod praćenja, ne kod komentara, oznake i spremanja | isto spremanje rute za sve radnje (prije pilota) |
 
