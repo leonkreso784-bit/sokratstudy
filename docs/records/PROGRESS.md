@@ -10,7 +10,8 @@ testirano, što slijedi.
 - `npm run mreza:brzina`: 17 popisa nad 2000 računa, 3000 objava, 8000 rasprava i 60 000 komentara, trećina u jednom predmetu. Najsporiji je
   33 ms. Uz deset puta više Početna ostaje ispod 50 ms, a popis jednog predmeta s 10 000 objava traje 270–360 ms (granica je u BACKLOG-u).
 - Edge `objava-slike` v6, `spremi-objavu` v5 i `delete-account` v20 na STAGINGU su iz današnjeg koda; dotad su bile starije od popravaka 26.–27.12.
-  (`objava-slike` je još čitala stare ključeve).
+  (`objava-slike` je još čitala stare ključeve). Uživo: objave 370/370, M3 318/318, privatnost slika 90/90, brisanje računa prošlo.
+- Najveća dopuštena objava (40 slika po 5 MB) prolazi: priprema 30 s, spremanje na policu 30 s; aplikacija na pripremu čeka 90 s.
 
 ## 2026-12-30 — Proba dana objave nad kopijom produkcije (MREZA.md §8)
 

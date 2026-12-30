@@ -156,9 +156,9 @@ redak otvoren **po planu**.
 ## 🌐 MREŽA — ostalo iz pregleda 27.12.2026.
 
 - **Popis jednog predmeta uspori oko 10 000 objava u njemu** (`zajednica_popis`, 270–360 ms; uz 1000 objava 30 ms; `npm run mreza:brzina -- --puta=10`). Tada poredak osloniti na indeks umjesto računanja nad svim objavama.
-- [ ] Objaviti na STAGING pa izmjeriti `objava-slike`, `spremi-objavu`, `delete-account` (traži `supabase login`; ide uz zamjenu STAGING ključeva).
+- [x] `objava-slike`, `spremi-objavu` i `delete-account` objavljene na STAGINGU i izmjerene (30.12.).
 - [x] `js/odobrenje.js` (odobrenje AI-ja) ima istu rezervu za `supabase-js` kao `js/auth.js` (27.12.).
-- [ ] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju, nije mjeren (CPU granica).
+- [x] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju: objava 30 s, spremanje na policu 30 s (30.12.; `npm run test:slike-privatnost -- --najvece`).
 - [x] Javni profil: ime i opis se mogu prijaviti, a administrator ih može ukloniti (Leon, 27.12.; `supabase/m7b-prijava-profila.sql`).
 - [x] Vlastiti komentar ispod objave koje više nema autor sada povlači sam: „Moje" → „Moji komentari" (`moji_komentari`, 27.12.).
 

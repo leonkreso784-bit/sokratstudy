@@ -2,6 +2,8 @@
 // ===== BUG-062 — javna kopija slike ne smije nositi EXIF/GPS, kroz pravi put (Storage + Edge + JWT) =====
 // Pokreni: `npm run test:slike-privatnost`   (Edge `objava-slike` s `_shared/slika-cisti.ts` na stagingu)
 //
+// Najveći dopušten slučaj (40 × 5 MB), zaseban prolaz: `npm run test:slike-privatnost -- --najvece`
+//
 // Korisnikov put: prenesi sliku u privatni `node-images` → u gradivo ili kao naslovnicu → `pripremi` →
 // `objavi_materijal` → gost dohvaća javnu kopiju iz `post-images`. Sve tvrdnje čitaju BAJTOVE te kopije.
 // Unit test (`tests/unit/slika-cisti.test.js`) mjeri čistač; ovo mjeri da ga funkcija na stagingu stvarno zove.
@@ -130,6 +132,7 @@ const PREDMET = 'zz-test-' + hex(5);
 const stanje = { korisnici: [], nadimci: [], kljucevi: [] };
 const BUCKET = 'node-images';
 const OBJ = 'post-images';
+const DUGO = 160000;                                      // Edge funkcija smije trajati do 150 s; zadani rok od 20 s bi je prekinuo
 const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 
 async function mora(k, ime, args) {
@@ -153,7 +156,7 @@ const cvor = (k, ime) => mora(k, 'create_node', { p_parent: null, p_kind: 'study
 /** Prijenos kao iz preglednika: vrstu određuje IME (nastavak), bucket sadržaj ne gleda. */
 async function slika(k, node, bajtovi, ext, ime = crypto.randomUUID()) {
   const put = k.id + '/' + node + '/' + ime + '.' + ext;
-  const r = await so.http('/storage/v1/object/' + BUCKET + '/' + put, { method: 'POST', headers: zaglavlja(k.jwt, { 'Content-Type': MIME[ext] }), body: bajtovi });
+  const r = await so.http('/storage/v1/object/' + BUCKET + '/' + put, { method: 'POST', headers: zaglavlja(k.jwt, { 'Content-Type': MIME[ext] }), body: bajtovi, signal: AbortSignal.timeout(DUGO) });
   if (r.status !== 200) throw new Error('upload ' + ext + ' ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return put;
 }
@@ -163,7 +166,7 @@ async function uGradivo(k, node, putevi) {
   await mora(k, 'publish_node', { p_node_id: node, p_base_version: v.json[0].version, p_payload: { prva: { name: 'Prva', flashcards: [{ id: 'k1', question: 'P', answer: 'O' }], learn: { title: 'T', blocks } } } });
 }
 async function pripremi(k, node) {
-  const r = await zahtjev('/functions/v1/objava-slike', { method: 'POST', headers: zaglavlja(k.jwt), body: JSON.stringify({ akcija: 'pripremi', node }) });
+  const r = await zahtjev('/functions/v1/objava-slike', { method: 'POST', headers: zaglavlja(k.jwt), body: JSON.stringify({ akcija: 'pripremi', node }), signal: AbortSignal.timeout(DUGO) });
   if (r.json && r.json.kljuc) stanje.kljucevi.push(r.json.kljuc);
   return r;
 }
@@ -340,6 +343,39 @@ async function sveSlike(uid) {
   }
   return van;
 }
+/** Najveći dopušten slučaj: 40 slika po 5 MB kroz jedan poziv (`-- --najvece`, zaseban prolaz; piše ~600 MB pa ih briše). */
+async function najvece() {
+  nova('najveći slučaj: 40 × 5 MB');
+  // Šum u pikselima (uz umetnute nule iza FF) tjera čistač da prođe svaki bajt, kao kod prave fotografije.
+  const sum = crypto.randomBytes(5242880 - IZVORNI_JPEG.length - 1200);
+  for (let i = 0; i < sum.length; i++) if (sum[i] === 0xff) { if (i + 1 < sum.length) sum[++i] = 0; else sum[i] = 0; }
+  const prljav = prljavJpeg(1);
+  const velika = B(prljav.subarray(0, prljav.length - 2), sum, [0xff, 0xd9]);
+  record('ulaz je do 5 MB i nosi GPS', velika.length <= 5242880 && velika.length > 5000000 && velika.includes(Buffer.from(TAJNE[0], 'latin1')), velika.length);
+  const k = await novi('najvece'), node = await cvor(k, 'Najveći');
+  const prva = await slika(k, node, velika, 'jpg');
+  const putevi = [prva];
+  while (putevi.length < 40) {                            // kopira poslužitelj, da mjera ne ovisi o ovoj vezi
+    const novih = Array.from({ length: Math.min(8, 40 - putevi.length) }, () => k.id + '/' + node + '/' + crypto.randomUUID() + '.jpg');
+    const r = await Promise.all(novih.map((n) => zahtjev('/storage/v1/object/copy', { method: 'POST', headers: zaglavlja(k.jwt), body: JSON.stringify({ bucketId: BUCKET, sourceKey: prva, destinationKey: n }) })));
+    const los = r.find((x) => !uspjeh(x));
+    if (los) throw new Error('kopija ' + opis(los));
+    putevi.push(...novih);
+  }
+  await uGradivo(k, node, putevi);
+  const mjeri = async (f) => { const t = Date.now(); const r = await f(); return { r, s: ((Date.now() - t) / 1000).toFixed(1) + ' s' }; };
+  const p = await mjeri(() => pripremi(k, node));
+  const mapa = (p.r.json || {}).slike || {};
+  if (!record('pripremi: 200 i svih 40 kopija (' + p.s + ')', uspjeh(p.r) && Object.keys(mapa).length === 40, opis(p.r))) return;
+  const o = await rpc(k.jwt, 'objavi_materijal', { p_node: node, p_subject: PREDMET, p_kljuc: p.r.json.kljuc, p_slike: mapa });
+  if (!record('objava prolazi', uspjeh(o), opis(o))) return;
+  const zadnja = await javno(mapa[putevi[39]]);
+  record('zadnja javna kopija je čista i cijela', zadnja.status === 200 && zadnja.b.length > 5000000 && !zadnja.b.includes(Buffer.from(TAJNE[0], 'latin1')), zadnja.status + ' ' + zadnja.b.length);
+  const c = await novi('sprema'), polica = await mora(c, 'create_node', { p_parent: null, p_kind: 'folder', p_name: 'Polica' });
+  const sp = await mjeri(() => zahtjev('/functions/v1/spremi-objavu', { method: 'POST', headers: zaglavlja(c.jwt), body: JSON.stringify({ objava: o.json.id, polica }), signal: AbortSignal.timeout(DUGO) }));
+  record('spremi na policu: 200 (' + sp.s + ')', uspjeh(sp.r), opis(sp.r));
+  if (uspjeh(sp.r)) record('na polici je svih 40 slika', (await svcList(BUCKET, c.id + '/' + sp.r.json.node)).length === 40);
+}
 async function pometenost() {
   nova('9 pometenost');
   await pometi();
@@ -372,7 +408,7 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
     const s = await svc('/rest/v1/community_subjects', { method: 'POST', body: JSON.stringify({ subject_id: PREDMET }) });
     if (!uspjeh(s)) throw new Error('upis predmeta: ' + opis(s));
     // svaka grupa za sebe: pad jedne ne smije sakriti ostale
-    for (const g of [exifGps, orijentacija, ostaleVrste, krivaVrsta, odrezane, izaKraja]) {
+    for (const g of process.argv.includes('--najvece') ? [najvece] : [exifGps, orijentacija, ostaleVrste, krivaVrsta, odrezane, izaKraja]) {
       try { await g(); } catch (e) { record('grupa prekinuta: ' + e.message, false); }
     }
   } catch (e) { pao = e; console.error('❌ prekinuto:', e.message); }
