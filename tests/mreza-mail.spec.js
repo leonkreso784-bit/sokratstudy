@@ -9,6 +9,8 @@ test.beforeEach(({}, testInfo) => {
 
 const O = '#obavijesti-page', Z = '#zajednica-page';
 const PREKIDAC = ' .mreza-mail [role="switch"]';
+/** Visina uz ponavljanje: stranica se iznova nacrta kad stignu podaci, pa mjereni čvor zna nestati usred mjere. */
+const visina = (l) => expect.poll(async () => ((await l.boundingBox()) || { height: 0 }).height);
 const zapor = () => { let pusti; const ceka = new Promise((ok) => { pusti = ok; }); return { ceka, pusti }; };
 const stanje = (ukljuceno) => () => ({ tijelo: { ukljuceno } });
 const postavi = (a) => ({ tijelo: { ukljuceno: a.p_ukljuceno } });
@@ -32,7 +34,7 @@ test('obavijesti: isključeno po zadanom; klik šalje točne argumente, toast, i
   await expect(s).toBeEnabled();
   await expect(page.getByRole('switch', { name: 'Mail kad ti netko odgovori Isključeno' })).toHaveCount(1);
   await expect(page.locator(O + ' .mreza-mail__opis')).toHaveText('Najviše jednom dnevno, i samo ako obavijest još nisi vidio/la. Bez reklama.');
-  expect((await s.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await visina(s).toBeGreaterThanOrEqual(44);
   await s.click();
   await expect(s).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#toast.show')).toContainText('uključeni');
@@ -218,11 +220,11 @@ test('320 px: prekidač stane i visok je 44 px; profil ima poveznicu na obavijes
   await idi(page, '#/obavijesti');
   await expect(page.locator(O + PREKIDAC)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  expect((await page.locator(O + PREKIDAC).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await visina(page.locator(O + PREKIDAC)).toBeGreaterThanOrEqual(44);
   await page.evaluate(() => navigateTo('profile'));
   const a = page.locator('#profile-page .profile-mail-zajednica');
   await expect(a).toHaveText('Mailove o odgovorima u zajednici uključuješ u Obavijestima.');
-  expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await visina(a).toBeGreaterThanOrEqual(44);
   await a.click();
   await expect(page).toHaveURL(/#\/obavijesti$/);
   expect(st.errors).toEqual([]);
