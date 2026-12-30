@@ -8,7 +8,7 @@ testirano, što slijedi.
 ## 2026-12-30 — Pilot mreže pripremljen (M8)
 
 - [PILOT.md](../workflow/PILOT.md): datumi prema kalendaru fakulteta (1. ispitni rok 25.1.), poruke za poziv, dnevna rutina, kada zatvoriti
-  mrežu i pravilo odluke. Prijedlozi čekaju Leona.
+  mrežu i pravilo odluke. Datume i poruke je Leon potvrdio isti dan; pravilo odluke (§6) još čeka.
 - Početni materijali idu u dva vala: 9 zimskih prije poziva, 6 ljetnih prije 15.2. Dotadašnji raspored ih je miješao.
 - `npm run mreza:mjera -- --pilot=2027-01-25`: tjedan po tjedan, s novim računima; ispod 10 ljudi povrat se ne presuđuje.
 - ⚠️ Udio učenja iz GA4 traži prilagođenu dimenziju `predmet`, koju GA4 ne popunjava unatrag. Je li već postavljena, odavde se ne vidi.

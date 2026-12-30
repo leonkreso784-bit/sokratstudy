@@ -12,7 +12,7 @@
 - Materijali ljetnih predmeta čekaju 12. i 13.2. Tko u siječnju otvori menadžment, vidi praznu zajednicu; to je u redu.
 - ⚠️ U rokovima se uči više nego inače. Povrat iz pilota je zato **gornja** granica, pa se mjeri i 4. i 5. tjedan.
 
-## 2 · Raspored (prijedlog)
+## 2 · Raspored (Leon potvrdio 30.12.)
 
 | dan | što | tko |
 |---|---|---|
@@ -30,7 +30,7 @@
 Što se kojeg dana objavljuje, s opisom za kopiranje: `npm run pocetni -- --raspored`.
 **Uvjet za poruku B:** barem 3 osobe iz prvog kruga same su došle do učenja iz tuđeg materijala, a nijedan kvar koji to sprječava nije otvoren.
 
-## 3 · Poruke i pitanja
+## 3 · Poruke i pitanja (poruke A i B Leon potvrdio 30.12.)
 
 **A · prvi krug** (osobno, svakome zasebno):
 
