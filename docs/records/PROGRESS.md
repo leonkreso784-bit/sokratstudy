@@ -11,6 +11,8 @@ testirano, što slijedi.
   na početku osam javnih funkcija. Sučelje pokaže da je mreža zatvorena, a ne „provjeri vezu".
 - `npm run test:mreza-prekidac` (privremena lokalna baza): 121 tvrdnja; osam namjernih kvarova, svaki uhvaćen. Sučelje: `tests/mreza-prekidac.spec.js`.
 - Ne zatvara javne slike objava ni gradivo već spremljeno na police.
+- Na STAGINGU od 30.12.; tijela svih 11 funkcija jednaka su repozitoriju. Isprobano uživo: zatvoreno odbija gosta, administrator čita.
+  `mcp:brava` 135/135 (AI-token ne može ni do prekidača ni do maila o prijavi).
 
 ## 2026-12-30 — Sigurnosna kopija koja pokriva sve (MREZA.md §8, red 2)
 
