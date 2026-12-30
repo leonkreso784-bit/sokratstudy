@@ -48,6 +48,10 @@ export async function copyAll(from: Db, to: ClosableDb): Promise<TableSum[]> {
   if (full.length) throw new Error(`the target is not empty: ${full.join(', ')}`);
   await to.query('BEGIN');
   try {
+    // Over HTTP (Neon) every query stands alone, so BEGIN and ROLLBACK would do nothing. Find out before the first row.
+    await to.query(`SELECT set_config('sokrat.copy', 'on', true)`);
+    const [tx] = await to.query<{ v: string | null }>(`SELECT current_setting('sokrat.copy', true) AS v`);
+    if (tx?.v !== 'on') throw new Error('the target cannot hold a transaction (Neon over HTTP); copy into Postgres directly');
     for (const table of TABLES) {
       const a = await columns(from, table);
       const b = await columns(to, table);

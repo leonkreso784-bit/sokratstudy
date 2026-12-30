@@ -44,4 +44,12 @@ describe('copyAll', () => {
     await expect(copyAll(a.db, b.db)).rejects.toThrow();
     expect((await sums(b.db)).every((t) => t.rows === 0)).toBe(true);
   });
+
+  it('refuses a target where each query stands alone (Neon over HTTP), before writing a row', async () => {
+    const a = await fresh(); const b = await fresh();
+    await a.pg.exec(SEED);
+    const http: ClosableDb = { ...b.db, query: async <T>(q: string, p?: unknown[]) => (/^(BEGIN|COMMIT|ROLLBACK)$/.test(q) ? [] : b.db.query<T>(q, p)) };
+    await expect(copyAll(a.db, http)).rejects.toThrow('cannot hold a transaction');
+    expect((await sums(b.db)).every((t) => t.rows === 0)).toBe(true);
+  });
 });
