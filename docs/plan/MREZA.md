@@ -132,7 +132,7 @@ Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 | 2 | 🟡 **Kopija pokriva sve i obnova je isprobana** (29.12.), ali se pokreće ručno | dnevno pokretanje (Leonova odluka) |
 | 3 | ✅ **Nema prekidača** | radi · samo čitanje · zatvoreno, u administraciji (M8) |
 | 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor ih stavi na svoju policu (`npm run pocetni -- --na-policu`), pregleda i objavi prije poziva, najviše 5 dnevno; tko je autor = Leonova odluka |
-| 5 | **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (prije pilota) |
+| 5 | 🟡 **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (M9, na STAGINGU); tekst u `privacy.html` je Leon odobrio 30.12. |
 | 6 | **Povratak poslije prijave** pamti se samo kod praćenja, ne kod komentara, oznake i spremanja | isto spremanje rute za sve radnje (prije pilota) |
 
 Uz to: koraci iz [BACKEND.md](../architecture/BACKEND.md) §M2, Edge funkcije prvo na STAGING, pravnik (preporuka).

@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="Privacy Policy — Sokrat Study">
     <meta name="twitter:description" content="Privacy Policy for Sokrat Study — what data we collect, how we use it, and your rights (GDPR).">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261230010443">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261230212416">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261230010443">
-    <link rel="stylesheet" href="css/legal.css?v=20261230010443">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20261230212416">
+    <link rel="stylesheet" href="css/legal.css?v=20261230212416">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261230010443">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261230010443">
+    <link rel="stylesheet" href="css/consent.css?v=20261230212416">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20261230212416">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261230010443" defer></script>
-    <script src="js/consent.js?v=20261230010443" defer></script>
+    <script src="js/i18n.js?v=20261230212416" defer></script>
+    <script src="js/consent.js?v=20261230212416" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261230010443" defer></script>
+    <script src="js/no-zoom.js?v=20261230212416" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261230010443"></script>
+<script src="js/boot.js?v=20261230212416"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261230010443" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261230212416" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -329,9 +329,15 @@
                     within two days.</li>
                 <li><strong>Notifications:</strong> we store that someone commented on your publication or discussion, replied to you or
                     accepted your answer, who it was, when, and whether you have seen it. When someone saves your material, you
-                    see only how many people did, not who. Notifications appear only in the app and only to you; we do not send
-                    them by email. They are shown for 90 days; older ones are deleted when you next open a list that has
-                    something new.</li>
+                    see only how many people did, not who. Notifications appear in the app and only to you. They are shown for 90 days; older ones are deleted when
+                    you next open a list that has something new.</li>
+                <li><strong>Emails about replies &mdash; only if you turn them on.</strong> At most once a day we email you about
+                    replies, and about your answer being accepted, if you have not seen them in the app yet. The email contains how many there are, the title of your own publication or
+                    discussion and a link; it does not contain other people&rsquo;s names or comments. This choice is separate from
+                    email updates and is off unless you switch it on. We store your choice, when and where you made it,
+                    the language of the emails and when we last wrote to you. You can switch it off at any time in
+                    <em>Notifications</em> or with the one-click link in every email. The legal basis is your consent
+                    (Art. 6(1)(a) GDPR). The emails are delivered by Resend.</li>
                 <li><strong>Reports:</strong> when you report a publication, discussion, comment or the name and description on a profile, we store who reported it, the reason, your
                     note and the time; for a profile also the name and description as they were at that moment. Administrators see the reason and the note; the author is not told who
                     reported. When an administrator removes a name and description, both are deleted from the profile and from the reports, and we store the reason, which only the
@@ -655,9 +661,15 @@
                     Čuvamo ga da ograničimo zloupotrebu tih mogućnosti i brišemo ga u roku od dva dana.</li>
                 <li><strong>Obavijesti:</strong> spremamo da je netko komentirao tvoju objavu ili raspravu, odgovorio ti
                     ili prihvatio tvoj odgovor, tko je to bio, kada i je li obavijest viđena. Kad netko spremi tvoj
-                    materijal, vidiš samo koliko je ljudi to učinilo, a ne i tko. Obavijesti su samo u aplikaciji i vidiš
-                    ih samo ti; ne šaljemo ih mailom. Prikazuju se 90 dana; starije se brišu kad sljedeći put otvoriš
-                    popis na kojem ima nešto novo.</li>
+                    materijal, vidiš samo koliko je ljudi to učinilo, a ne i tko. Obavijesti su u aplikaciji i vidiš
+                    ih samo ti. Prikazuju se 90 dana; starije se brišu kad sljedeći put otvoriš popis na kojem ima
+                    nešto novo.</li>
+                <li><strong>Mailovi o odgovorima — samo ako ih uključiš.</strong> Najviše jednom dnevno javimo ti mailom za
+                    odgovore i za prihvaćen tvoj odgovor, ako ih u aplikaciji još nisi vidio/la. U mailu piše koliko ih je, naslov tvoje objave ili rasprave
+                    i poveznica; tuđih imena i komentara u njemu nema. Taj je izbor odvojen od obavijesti mailom i isključen je
+                    dok ga ne uključiš. Spremamo tvoj izbor, kada i gdje je dan, jezik mailova i kada smo ti zadnji put pisali.
+                    Možeš ga isključiti u bilo kojem trenutku u <em>Obavijestima</em> ili poveznicom u svakom mailu, jednim
+                    klikom. Pravna osnova je tvoja privola (čl. 6. st. 1. t. (a) GDPR-a). Mailove dostavlja Resend.</li>
                 <li><strong>Prijave:</strong> kad prijaviš objavu, raspravu, komentar ili ime i opis na profilu, spremamo tko je prijavio, razlog, napomenu i
                     vrijeme, a kod profila i ime i opis kakvi su tada bili. Administratori vide razlog i napomenu; autoru se ne govori tko ga je prijavio. Kad administrator ukloni ime i
                     opis, oboje se briše s profila i iz prijava, a spremamo razlog, koji vidi samo vlasnik profila, i dan od kojeg se mogu upisati novi (30 dana).</li>

@@ -72,27 +72,31 @@ function b64url(bytes: Uint8Array): string {
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+/** Što poveznica smije ugasiti. Svrha je u potpisu, pa token jedne ne vrijedi za drugu. */
+export type Svrha = 'obavijesti' | 'zajednica';
+const PREFIKS: Record<Svrha, string> = { obavijesti: 'unsub:', zajednica: 'unsub-zajednica:' };   // prvi je u već poslanim mailovima
+
 async function hmac(tajna: string, poruka: string): Promise<string> {
   const enc = new TextEncoder();
   const kljuc = await crypto.subtle.importKey('raw', enc.encode(tajna), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', kljuc, enc.encode('unsub:' + poruka))));
+  return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', kljuc, enc.encode(poruka))));
 }
 
 /** `<id>.<potpis>` — stabilan (ne istječe) i vrijedi SAMO za odjavu. Bez tajne se ne izdaje. */
-export async function tokenOdjave(tajna: string, uid: string): Promise<string> {
+export async function tokenOdjave(tajna: string, uid: string, svrha: Svrha = 'obavijesti'): Promise<string> {
   if (!tajna || tajna.length < TAJNA_MIN) throw new Error('mail_no_secret');
   if (!uid) throw new Error('mail_no_user');
-  return uid + '.' + await hmac(tajna, uid);
+  return uid + '.' + await hmac(tajna, PREFIKS[svrha] + uid);
 }
 
 /** Id iz tokena ako je potpis naš, inače `null`. Usporedba u stalnom vremenu. */
-export async function provjeriToken(tajna: string, token: unknown): Promise<string | null> {
+export async function provjeriToken(tajna: string, token: unknown, svrha: Svrha = 'obavijesti'): Promise<string | null> {
   if (!tajna || tajna.length < TAJNA_MIN || typeof token !== 'string') return null;
   const i = token.lastIndexOf('.');
   if (i <= 0 || i === token.length - 1) return null;
   const uid = token.slice(0, i);
   const sig = token.slice(i + 1);
-  const ocekivano = await hmac(tajna, uid);
+  const ocekivano = await hmac(tajna, PREFIKS[svrha] + uid);
   if (sig.length !== ocekivano.length) return null;
   let r = 0;
   for (let j = 0; j < sig.length; j++) r |= sig.charCodeAt(j) ^ ocekivano.charCodeAt(j);

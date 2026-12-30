@@ -100,7 +100,7 @@ uređivanje sadržaja kroz sučelje, **direktno preglednik→Supabase pod admin-
 - **Frontend:** `js/admin.js` (`SokratAdmin.isAdmin()` = `client.rpc('is_admin')`) + `#admin-page` viewer. **Write (U3→U4): draft→objavi kroz `publish_document` RPC** — editori pišu opove u radnu kopiju (`js/draft-store.js`, `SokratDraft`), a „Objavi" (U4, 2026-07-13) šalje working + svježe sibling-payloade s istim opovima u **jedan RPC poziv**: SECURITY DEFINER fn = is_admin + `base_version` optimistic concurrency (konflikt = ništa upisano + toast) + validacija + svi redovi u 1 transakciji; `subject_content.version` bumpa touch-trigger na svaki update (SQL: `supabase/u4-publish-rpc.sql`; na PROD ide PRIJE klijenta). **⚠️ `SokratAuth`/`SokratCatalog` su top-level `const` (leksički globali, NE `window` props) → referenciraj golo** ([[live-login-verifies-crud]]).
 - **Datoteke ostaju izvor istine dok F4.6 ne flipne autoritet** (predmet-po-predmet, nakon dry-run diffa). `rls-check.js` čuva 4 invarijante (anon ne vidi progress/profiles/content_versions).
 
-**🆕 OSOBNI UGC-GRADITELJ = ZASEBAN OTOK (ADR-024; `CREATE_BACKEND_SPEC.md`) — na STAGINGU, PROD tek u F5:**
+**🆕 OSOBNI UGC-GRADITELJ = ZASEBAN OTOK (ADR-024; `CREATE_BACKEND_SPEC.md`):**
 Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gradivo **istim editorom i istim rendererom**.
 **Javni katalog, studentski vrući put i `publish_document` = NEDIRNUTI.**
 - **`public.nodes`** — self-referencijalno stablo (`folder` | `study`), `owner_id → auth.users`, `position`, soft-delete.
@@ -134,7 +134,7 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 
 **PRODUKCIJA, redom** (od 18.1.2027.; stanje: `npm run mreza:spremnost`, proba SQL-a: `npm run mreza:proba`):
 ① SQL redom iz `REDOM` u `scripts/mreza-spremnost.js` → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za
-svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-account`, `prijava-mail` → ④ Vault → ⑤ datum
+svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-account`, `prijava-mail`, `mail-sazetak`, `mail-unsubscribe` → ④ Vault → ⑤ datum
 „Zadnja izmjena" u `terms.html`, `privacy.html`, `pravila-zajednice.html` → ⑥ klijent.
 
 ## MREŽA M3 — korisnost i polica (`supabase/m3-korisnost.sql`, model u zaglavlju; samo STAGING)
@@ -166,7 +166,7 @@ svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-acco
 
 - Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
 - RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.
-- **M7b** prijava profila · **M7c** mail o prijavi (Edge `prijava-mail`) · **M8** prekidač mreže: `m8-prekidac.sql`.
+- **M7b** prijava · **M7c** mail o prijavi (`prijava-mail`) · **M8** prekidač: `m8-prekidac.sql` · **M9** mail-sažetak: `m9-mail-sazetak.sql`.
 
 ## Put do baze
 

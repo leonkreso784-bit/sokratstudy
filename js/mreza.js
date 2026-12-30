@@ -524,6 +524,7 @@
     // Opis ide ISPOD ulaza: na 320 px dug naslov inače gurne sve ulaze ispod ruba (phone ④).
     if (o.opis) main.appendChild(el('p', 'mreza-tekst mreza-opis', o.opis));
     pozovi('objava', main, o, v);
+    if (o.moja && window.SokratMrezaMail) main.appendChild(window.SokratMrezaMail.prekidac('objava'));
     if (!o.moja) {
       var w = el('div', 'mreza-gumbi');
       w.appendChild(gumb('secondary mreza-prijavi', t('mreza.prijava.button'), function () {

@@ -443,6 +443,14 @@
     cursor: pointer;
 }
 
+.profile-mail-zajednica {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: underline;
+}
+
 .mail-switch:disabled { cursor: progress; opacity: 0.7; }
 
 .mail-switch-track {

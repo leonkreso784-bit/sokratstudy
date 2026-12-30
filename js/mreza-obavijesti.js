@@ -147,6 +147,7 @@
     h.appendChild(el('p', 'pocetna-nad', t('mreza.title')));
     h.appendChild(el('h1', null, t('obav.title')));
     main.appendChild(h);
+    if (!stanje.gost && korisnik() && window.SokratMrezaMail) main.appendChild(window.SokratMrezaMail.prekidac('obavijesti'));
     root.appendChild(main);
     sadrzaj(main, stanje);
     if (fokus) {

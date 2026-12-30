@@ -5,6 +5,17 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Mail-sažetak obavijesti, uz pristanak (MREZA.md §8, red 5)
+
+- **Model** (zaglavlje `supabase/m9-mail-sazetak.sql`): zaseban pristanak, isključen po zadanom; prvi mail 15 minuta poslije odgovora ako nije viđen,
+  zatim najviše jedan u 24 sata. U mailu su samo broj odgovora, naslov vlastite objave ili rasprave i poveznica.
+- **Pregled koda našao je dva važna propusta prije prvog slanja:** skupno slanje bi zbog jedne odbijene adrese palo svima, pa svatko dobiva svoj
+  poziv i svoju potvrdu; a mail bi stigao i za odgovor pročitan u samoj raspravi. Zato prikazan komentar sada gasi svoju obavijest
+  (`obavijesti_procitane`), pa je i zvono točnije.
+- **Odjava:** potpis nosi svrhu. Poveznica iz sažetka gasi samo sažetak, a poveznice iz već poslanih mailova rade kao prije.
+- **Provjere:** pravila na lokalnoj bazi (`npm run test:mreza-mail-sazetak`), tekst maila u unit testu, sučelje u `tests/mreza-mail.spec.js`,
+  slanje i odjava na STAGINGU (`npm run test:mreza-mail-sazetak:uzivo`).
+
 ## 2026-12-30 — Početni materijali za pilot (MREZA.md §8, red 4)
 
 - `data/pocetni/`: 15 materijala za svih 9 predmeta 1. godine Menadžmenta u hotelijerstvu. Donose ono čega u katalogu nema: razlikovanje

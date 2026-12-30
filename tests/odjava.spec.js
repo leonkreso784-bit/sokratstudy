@@ -59,3 +59,23 @@ test('④ poveznica bez tokena → gumb ugašen i objašnjenje', async ({ page }
   await expect(page.locator('#unsubBtn')).toBeDisabled();
   await expect(page.locator('#unsubStatus')).toContainText('nije potpuna');
 });
+
+test('⑤ `s=zajednica`: naslov, opis i poruka govore samo o mailovima iz zajednice', async ({ page }) => {
+  await page.route(FN, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
+  await otvori(page, '?s=zajednica&t=abc.def');
+  await expect(page.locator('h1')).toHaveText('Odjava od mailova iz zajednice');
+  await expect(page.locator('h1 + p')).toContainText('Ostale obavijesti ostaju kako jesu');
+  await page.evaluate(() => window.setUiLang('en', false));
+  await expect(page.locator('h1')).toHaveText('Unsubscribe from community emails');
+  await page.evaluate(() => window.setUiLang('hr', false));
+  await page.click('#unsubBtn');
+  await expect(page.locator('#unsubStatus')).toContainText('u Obavijestima');
+  await expect(page.locator('#unsubStatus')).not.toContainText('profilu');
+});
+
+test('⑤b `s=zajednica` s neispravnim potpisom upućuje u Obavijesti', async ({ page }) => {
+  await page.route(FN, (route) => route.fulfill({ status: 400, contentType: 'application/json', body: '{"error":"bad_token"}' }));
+  await otvori(page, '?s=zajednica&t=abc.krivo');
+  await page.click('#unsubBtn');
+  await expect(page.locator('#unsubStatus')).toContainText('isključiti u Obavijestima');
+});
