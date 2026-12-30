@@ -65,3 +65,9 @@
 .rokovi-upozorenje { color: var(--color-warn-ink); }
 .rokovi-greska { margin: 0; font-size: 14px; color: var(--color-danger-ink); }
 .rokovi-greska[hidden] { display: none; }
+
+@media (max-height: 450px) and (orientation: landscape) {
+  .rokovi-okvir { padding: 12px 20px 24px; gap: 10px; }
+  .rokovi-naslov-stranice { font-size: 22px; }
+  .rokovi-kartica { padding: 12px; gap: 8px; }
+}
