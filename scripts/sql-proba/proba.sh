@@ -33,3 +33,5 @@ primijeni() { # $1 = naziv kruga, ostalo = datoteke; svaka u jednoj transakciji
 primijeni 'osnova (produkcija)' $OSNOVA
 primijeni 'mreža, redom' $REDOM
 primijeni 'mreža, ponovno' $REDOM
+# Nastavak nad istom privremenom bazom (npr. scripts/kopija-proba.js), dok je još živa.
+if [ $# -gt 0 ]; then PGHOST="$D" PGPORT=5499 PGUSER=postgres PGDATABASE=proba "$@"; fi

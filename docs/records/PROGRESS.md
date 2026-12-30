@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Sigurnosna kopija koja pokriva sve (MREZA.md §8, red 2)
+
+- `scripts/backup-db.js` više nema popis tablica: snima sve što baza i Storage prijave, šifrirano, s rokom od 8 tjedana. Isti sadržaj se sprema jednom.
+- `scripts/kopija-proba.js` obnovi kopiju u privremenu lokalnu bazu i provjeri svaki red i svaki strani ključ.
+- Prva kopija produkcije: 22 tablice, 1.665 redova, 1.244 datoteke; provjera i obnova prošle. Produkcija je samo čitana.
+- Ostaje Leonu: dnevno pokretanje i rečenica o kopijama u politici privatnosti.
+
 ## 2026-12-29 — Mail administratoru o prijavljenom sadržaju (MREZA.md §8, red 1)
 
 - `supabase/m7c-prijava-mail.sql` (raspored svakih 5 min, najviše jedan mail na sat) i Edge `prijava-mail`; oboje samo na STAGINGU.
