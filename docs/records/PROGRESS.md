@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Dnevna kopija baze (MREZA.md §8, red 2)
+
+- `npm run backup:raspored` postavi raspored u macOS-u (launchd): budi se svaka 3 sata i pri prijavi, a snima ako je zadnja kopija starija od
+  20 sati. Svaka se odmah otključa i provjeri; bez kopije dulje od 48 sati stiže obavijest na ekran.
+- Uključeno na Leonovu računalu; prva vrtnja iz rasporeda je prošla. Kopija koju je napravio i dalje postoji samo na tom računalu.
+- ⚠️ Poslije zamjene servisnog ključa postavljanje treba ponoviti (raspored ima svoju kopiju tri vrijednosti iz `.env`).
+
 ## 2026-12-30 — Povratak poslije prijave (MREZA.md §8, red 6)
 
 - Adresa se dosad pamtila po gumbu, i to samo kod praćenja. Sada je pamti `js/auth.js` u trenutku **odlaska** na Google ili u mail, pa vrijedi za
