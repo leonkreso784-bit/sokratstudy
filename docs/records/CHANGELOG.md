@@ -29,6 +29,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **📮 Mail kad netko prijavi sadržaj (na grani mreže, baza samo STAGING)** — administrator dobije broj prijava i razloge s poveznicom na red
   prijava, najviše jednom na sat. Prijavljeni tekst i imena ne idu u mail.
 
+- **🔌 Prekidač mreže (na grani mreže)** — administrator jednim izborom prebaci zajednice na „samo čitanje" ili ih zatvori, bez nove objave
+  aplikacije. Prijave, povlačenje svojih objava i moderacija rade i tada.
+
 - **💾 Sigurnosna kopija svega (na grani mreže)** — `npm run backup` snima sve tablice, račune i slike, šifrirano i s rokom od 8 tjedana, a
   `npm run backup:proba` dokaže da se iz kopije može obnoviti baza.
 

@@ -84,6 +84,8 @@
     komentar_tekst: 'mreza.komentari.errTekst',
     komentar_nema: 'mreza.komentari.errNema',
     komentar_nedostupan: 'mreza.prati.komentar',
+    mreza_samo_citanje: 'mreza.errPauza',
+    mreza_zatvorena: 'mreza.closed',
     objava_nadimak: 'mreza.objavi.errNadimak',
     objava_zabrana: 'mreza.objavi.errZabrana',
     objava_nema: 'mreza.noPost',

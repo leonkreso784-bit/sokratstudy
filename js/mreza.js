@@ -100,6 +100,7 @@
     if (kod === '53400') return 'limit';
     if (kod === 'P0002' || poruka.indexOf('objava_nema') === 0) return 'nemaObjave';
     if (poruka.indexOf('objava_predmet') === 0) return 'nemaPredmeta';
+    if (poruka.indexOf('mreza_zatvorena') === 0) return 'zatvoreno';   // prekidač (supabase/m8-prekidac.sql)
     return 'mreza';
   }
   function datum(iso) {
@@ -376,6 +377,7 @@
   function porukaGreske(vrsta, ponovi) {
     if (vrsta === 'nemaPredmeta') return poruka(t('mreza.noSubject'), '', [natrag()]);
     if (vrsta === 'nemaObjave') return poruka(t('mreza.noPost'), '', [natrag()]);
+    if (vrsta === 'zatvoreno') return poruka(t('mreza.closed'), t('mreza.closedSub'), [natrag()]);
     return poruka(t(vrsta === 'limit' ? 'mreza.errLimit' : 'mreza.errLoad'), '',
       [gumb('primary', t('mreza.retry'), ponovi), natrag()]);
   }

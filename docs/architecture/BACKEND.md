@@ -166,8 +166,7 @@ svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-acco
 
 - Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
 - RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.
-- **M7b:** prijava imena i opisa na profilu, `m7b-prijava-profila.sql`.
-- **M7c:** mail o prijavi: `m7c-prijava-mail.sql` → Edge `prijava-mail`.
+- **M7b** prijava profila · **M7c** mail o prijavi (Edge `prijava-mail`) · **M8** prekidač mreže: `m8-prekidac.sql`.
 
 ## Put do baze
 

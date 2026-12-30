@@ -126,7 +126,7 @@ test('zakašnjeli popisi starog računa ne crtaju se', async ({ context, page })
   const st = await otvori(context, page);
   st.drzi = true;
   await page.evaluate(() => window.SokratMrezaAdmin.nacrtaj(document.getElementById('adminPrijave')));
-  const POPISI = ['admin_prijave', 'admin_prijave_profila', 'admin_prijave_teksta'];
+  const POPISI = ['admin_mreza_prekidac', 'admin_prijave', 'admin_prijave_profila', 'admin_prijave_teksta'];
   await expect.poll(() => st.red.map((z) => z.ime).sort()).toEqual(POPISI);
   await prijavaKao(page, st, DRUGI);
   await pusti(page, st, 'is_admin');

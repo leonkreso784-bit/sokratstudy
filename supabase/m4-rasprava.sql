@@ -299,6 +299,7 @@ as $$
 declare v_uid uuid := auth.uid(); v_od integer := greatest(coalesce(p_offset, 0), 0); r jsonb;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if v_od > 10000 then raise exception 'neispravno' using errcode = '22023'; end if;
   if p_vrsta is not null and p_vrsta not in ('pitanje', 'savjet', 'rok', 'rezultat') then raise exception 'rasprava_vrsta' using errcode = '22023'; end if;
   if not exists (select 1 from public.community_subjects s where s.subject_id = p_subject) then
@@ -335,6 +336,7 @@ as $$
 declare v_uid uuid := auth.uid(); r public.community_threads; v_handle text; v_prihv uuid;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   select * into r from public.community_threads where id = p_id;
   if not found or (r.stanje <> 'ziva' and (v_uid is null or r.author_id <> v_uid)) then
     raise exception 'rasprava_nema' using errcode = 'P0002';
@@ -429,6 +431,7 @@ as $$
 declare v_uid uuid := auth.uid();
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if not exists (select 1 from public.community_posts p where p.id = p_objava and p.stanje = 'ziva') then
     raise exception 'objava_nema' using errcode = 'P0002';
   end if;

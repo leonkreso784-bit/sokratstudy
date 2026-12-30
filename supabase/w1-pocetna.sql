@@ -56,6 +56,7 @@ declare
   r      jsonb;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if v_od > 2000 or v_pr not in ('za_tebe', 'novo', 'pitanja', 'pratim') then raise exception 'neispravno' using errcode = '22023'; end if;
   if v_pr = 'pratim' and v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
   if v_pred is not null then
