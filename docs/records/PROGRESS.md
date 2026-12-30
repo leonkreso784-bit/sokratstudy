@@ -5,6 +5,29 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Brzina popisa mreže i osvježene Edge funkcije
+
+- `npm run mreza:brzina`: 17 popisa nad 2000 računa, 3000 objava, 8000 rasprava i 60 000 komentara, trećina u jednom predmetu. Najsporiji je
+  33 ms. Uz deset puta više Početna ostaje ispod 50 ms, a popis jednog predmeta s 10 000 objava traje 270–360 ms (granica je u BACKLOG-u).
+- Edge `objava-slike` v6, `spremi-objavu` v5 i `delete-account` v20 na STAGINGU su iz današnjeg koda; dotad su bile starije od popravaka 26.–27.12.
+  (`objava-slike` je još čitala stare ključeve). Uživo: objave 370/370, M3 318/318, privatnost slika 90/90, brisanje računa prošlo.
+- Najveća dopuštena objava (40 slika po 5 MB) prolazi: priprema 30 s, spremanje na policu 30 s; aplikacija na pripremu čeka 90 s.
+
+## 2026-12-30 — Proba dana objave nad kopijom produkcije (MREZA.md §8)
+
+- `npm run mreza:proba:podaci`: redovi iz zadnje kopije uđu u lokalnu bazu kakva je produkcija danas, preko njih ide sav SQL mreže dvaput,
+  a zatim se svaki stari red uspoređuje. 1810 redova u 22 tablice ostalo je isto. Tri podmetnuta kvara (izgubljen red, promijenjen
+  podatak, ograničenje koje stari redovi krše) obore probu. ⚠️ Ne mjeri Edge funkcije, Vault ni slike.
+- `mreza:spremnost` sad ispisuje i korake koje je popis propuštao: kopiju prije početka, zatvaranje mreže dok traje objava, tajne za mail i
+  sve poslove iz rasporeda (čita ih iz SQL-a, pa novi posao ne može izostati).
+
+## 2026-12-30 — Dnevna kopija baze (MREZA.md §8, red 2)
+
+- `npm run backup:raspored` postavi raspored u macOS-u (launchd): budi se svaka 3 sata i pri prijavi, a snima ako je zadnja kopija starija od
+  20 sati. Svaka se odmah otključa i provjeri; bez kopije dulje od 48 sati stiže obavijest na ekran.
+- Uključeno na Leonovu računalu; prva vrtnja iz rasporeda je prošla. Kopija koju je napravio i dalje postoji samo na tom računalu.
+- ⚠️ Poslije zamjene servisnog ključa postavljanje treba ponoviti (raspored ima svoju kopiju tri vrijednosti iz `.env`).
+
 ## 2026-12-30 — Povratak poslije prijave (MREZA.md §8, red 6)
 
 - Adresa se dosad pamtila po gumbu, i to samo kod praćenja. Sada je pamti `js/auth.js` u trenutku **odlaska** na Google ili u mail, pa vrijedi za

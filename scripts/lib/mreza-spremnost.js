@@ -16,6 +16,11 @@ function stvara(sql) {
   };
 }
 
+/** @returns {string[]} imena poslova koje datoteka stavlja u pg_cron */
+function raspored(sql) {
+  return [...sql.replace(/--[^\n]*/g, '').matchAll(/cron\.schedule\(\s*'([^']+)'/gi)].map((m) => m[1]);
+}
+
 /** `fali` = ima uzor, nema cilj · `nevidljivo` = funkcija koje nema u opisu ni jedne baze · `niUzor` = tablica/stupac bez kojeg je i uzor */
 function usporedi(s, cilj, uzor) {
   const stupac = (b, x) => { const [t, c] = x.split('.'); return !!b.tablice[t] && b.tablice[t].includes(c); };
@@ -30,4 +35,4 @@ function usporedi(s, cilj, uzor) {
   return r;
 }
 
-module.exports = { stvara, usporedi };
+module.exports = { stvara, usporedi, raspored };

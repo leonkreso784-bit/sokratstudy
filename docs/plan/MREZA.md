@@ -96,7 +96,7 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   jer brojke crta sučelje iz podataka baze); liga dobiva grupu (zatvorena
   zajednica s kodom, mehanika liga) **tek poslije pilota M8** (Leon, 27.12.; lige su skrivene); MCP alat „predloži objavu" samo ako M1 pokaže potrebu — AI i dalje ne objavljuje.
 - **M7:** obavijesti u aplikaciji: zvono u gornjoj traci i `#/obavijesti`. Model i odluke: zaglavlje `supabase/m7-obavijesti.sql`.
-  Mail-sažetak tek ako mjerenje pokaže potrebu.
+  Mail-sažetak uz pristanak: §8/5.
 - **Prijava imena i opisa na profilu** (Leon, 27.12.): model u zaglavlju `supabase/m7b-prijava-profila.sql`.
 - **M8:** jedna godina jednog fakulteta; početni sadržaj objavljuju autori gradiva **pod svojim imenom**.
 
@@ -129,10 +129,10 @@ Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 | # | što nedostaje | najmanji popravak |
 |---|---|---|
 | 1 | ✅ **Za prijavu sadržaja nitko ne sazna** | mail administratoru, najviše jedan na sat (M7c, na STAGINGU) |
-| 2 | 🟡 **Kopija pokriva sve i obnova je isprobana** (29.12.), ali se pokreće ručno | dnevno pokretanje (Leonova odluka) |
+| 2 | ✅ **Kopija pokriva sve i obnova je isprobana** (29.12.) | od 30.12. sama jednom dnevno, na Leonovu računalu (`npm run backup:raspored`) |
 | 3 | ✅ **Nema prekidača** | radi · samo čitanje · zatvoreno, u administraciji (M8) |
-| 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor ih stavi na svoju policu (`npm run pocetni -- --na-policu`), pregleda i objavi prije poziva, najviše 5 dnevno; tko je autor = Leonova odluka |
-| 5 | 🟡 **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (M9, na STAGINGU); tekst u `privacy.html` je Leon odobrio 30.12. |
+| 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor je **Leon** (30.12.): stavi ih na policu (`npm run pocetni -- --na-policu`), pregleda i objavi u 3 dana prije poziva (`-- --raspored`); održivi razvoj čeka drugi krug |
+| 5 | ✅ **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (M9, na STAGINGU) |
 | 6 | ✅ **Povratak poslije prijave** pamtio se samo kod praćenja | adresa se pamti pri odlasku na Google ili u mail (`js/auth.js`), pa vrijedi za svaki ulaz u prijavu |
 
-Uz to: koraci iz [BACKEND.md](../architecture/BACKEND.md) §M2, Edge funkcije prvo na STAGING, pravnik (preporuka).
+Uz to: koraci iz [BACKEND.md](../architecture/BACKEND.md) §M2 (SQL je 30.12. prošao nad kopijom produkcije), pravnik (preporuka).

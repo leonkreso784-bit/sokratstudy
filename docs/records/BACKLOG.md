@@ -155,9 +155,10 @@ redak otvoren **po planu**.
 
 ## 🌐 MREŽA — ostalo iz pregleda 27.12.2026.
 
-- [ ] Objaviti na STAGING pa izmjeriti `objava-slike`, `spremi-objavu`, `delete-account` (traži `supabase login`; ide uz zamjenu STAGING ključeva).
+- **Popis jednog predmeta uspori oko 10 000 objava u njemu** (`zajednica_popis`, 270–360 ms; uz 1000 objava 30 ms; `npm run mreza:brzina -- --puta=10`). Tada poredak osloniti na indeks umjesto računanja nad svim objavama.
+- [x] `objava-slike`, `spremi-objavu` i `delete-account` objavljene na STAGINGU i izmjerene (30.12.).
 - [x] `js/odobrenje.js` (odobrenje AI-ja) ima istu rezervu za `supabase-js` kao `js/auth.js` (27.12.).
-- [ ] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju, nije mjeren (CPU granica).
+- [x] Najveći slučaj, 40 slika po 5 MB kroz jednu Edge funkciju: objava 30 s, spremanje na policu 30 s (30.12.; `npm run test:slike-privatnost -- --najvece`).
 - [x] Javni profil: ime i opis se mogu prijaviti, a administrator ih može ukloniti (Leon, 27.12.; `supabase/m7b-prijava-profila.sql`).
 - [x] Vlastiti komentar ispod objave koje više nema autor sada povlači sam: „Moje" → „Moji komentari" (`moji_komentari`, 27.12.).
 
@@ -274,7 +275,7 @@ GDPR-brisanje čisti sve osobne buckete · i18n na oba jezika · telefon i a11y 
 5. **Siročad u Storageu**: upload prođe, RPC padne (mreža) → datoteka bez reda. Klijent čisti „najbolji pokušaj";
    treba i **mjerač** (`npm run check:orphans`, read-only: objekti bez putanje u `profile_identity`) pa tek onda
    metla (Edge Function na rasporedu; SQL-brisanje ostavlja S3-siroče, v. `f2-profile-images.sql`).
-6. ✅ **Backup Storagea** (29.12.): `npm run backup` snima i slike; ostaje dnevno pokretanje (`MREZA.md` §8/2).
+6. ✅ **Backup Storagea** (29.12.): `npm run backup` snima i slike; dnevno pokretanje od 30.12. Ostaje kopija izvan Leonova računala.
 7. **Rate-limit uploada i prijave** (Supabase Auth rate-limit već u §4 RASPORED-a; Storage nema — kvota iz A3 je prvi zid).
 8. **Minijature**: Supabase image transformations (Pro) — `getPublicUrl(path, {transform:{width:96}})` za traku i
    popise; bez toga svaka lista vuče 512 px avatar.

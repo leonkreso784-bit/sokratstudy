@@ -258,7 +258,7 @@ Jednokratni korisnik, poslije obrisan i provjereno nula redaka u svim tablicama.
 - **Popravak:** ②/0b (1 MB na objavi) · ④/5 `pg_cron`: trajno brisanje meko obrisanog nakon 30 dana. Zadržavanje
   verzija **ostaje bez roka** (Leon, anketa 29.09.: nije odabrano) — granica je veličina objave.
 
-### N14 · backup ne pokriva osobno gradivo; nešifriran i bez roka — 🟡 ostaje dnevno pokretanje
+### N14 · backup ne pokriva osobno gradivo; nešifriran i bez roka — ✅ dnevno od 30.12.
 
 - **Gdje:** `scripts/backup-db.js` redak 37: `profiles`, `progress`, `content_versions`, `subject_content`.
   **Nema** `nodes`, `node_content`, `node_content_versions`, `profile_identity`, `node_drafts`, `mail_log`,
@@ -269,7 +269,7 @@ Jednokratni korisnik, poslije obrisan i provjereno nula redaka u svim tablicama.
   Supabase Pro drži dnevne snimke baze 7 dana.
 - **Popravak (Leon, anketa 29.09.):** dodati `nodes`, `node_content`, `node_content_versions`, `profile_identity`
   (nacrti NE — privremeni su) · šifrirati (AES-GCM, ključ u `.env`) · rok 8 tjedana — plan ④/6.
-- **Stanje (29.12.):** riješeno osim dnevnog pokretanja. `scripts/backup-db.js` snima **sve** tablice koje baza prijavi (nacrti
+- **Stanje (30.12.):** riješeno; pokreće se jednom dnevno (`scripts/kopija-raspored.js`). `scripts/backup-db.js` snima **sve** tablice koje baza prijavi (nacrti
   su imenovan izuzetak), račune i sve buckete, AES-256-GCM, rok 8 tjedana. Produkcija je snimljena i obnovljena u
   lokalnu bazu (`backup:proba`). Lozinke se ne snimaju. Stare nešifrirane snimke obrisane su 15.10.
 
