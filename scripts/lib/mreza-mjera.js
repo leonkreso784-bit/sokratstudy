@@ -73,4 +73,33 @@ function broji(t, sad, dana) {
   };
 }
 
-module.exports = { broji, medijan, postotak };
+/** Ponoć tog dana u Zagrebu, u ms (pilot se dijeli na dane koje studenti žive, ne na UTC). */
+function ponoc(dan) {
+  const utc = Date.parse(dan + 'T00:00:00Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dan) || Number.isNaN(utc)) throw new Error('datum mora biti GGGG-MM-DD');
+  const sat = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zagreb', hour: '2-digit', hourCycle: 'h23' }).format(utc));
+  return utc - sat * 3600000;
+}
+
+/**
+ * Pilot tjedan po tjedan. Tjedan koji još traje broji se do `sad` i nosi `traje`, a onaj koji nije počeo se ne vraća.
+ * `racuni` = [{id, created_at}], `nadimci` = Set id-eva s nadimkom (bez nadimka se ne može ništa objaviti).
+ */
+function pilot(t, pocetak, tjedana, sad) {
+  const van = [];
+  for (let i = 0; i < tjedana; i++) {
+    const od = pocetak + i * 7 * DAN, kraj = od + 7 * DAN;
+    if (od >= sad) break;
+    // prozor se uvijek računa do punog kraja tjedna; budućih redaka nema, pa ga to ne mijenja
+    const novi = t.racuni.filter((r) => !t.van.has(r.id) && Date.parse(r.created_at) >= od && Date.parse(r.created_at) < kraj);
+    van.push(Object.assign(broji(t, kraj, 7), { tjedan: i + 1, od, traje: kraj > sad,
+      novihRacuna: novi.length, sNadimkom: novi.filter((r) => t.nadimci.has(r.id)).length }));
+  }
+  return van;
+}
+
+/** Ispod ovoliko ljudi postotak govori o pojedincu, ne o zajednici. */
+const NAJMANJE = 10;
+const presudaPovrata = (r) => (r.ranije < NAJMANJE ? 'premalo ljudi' : r.povrat >= 30 ? 'cilj ispunjen' : 'ispod cilja');
+
+module.exports = { broji, medijan, postotak, ponoc, pilot, presudaPovrata, NAJMANJE };

@@ -47,7 +47,7 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | 🟦 na grani, baza na STAGINGU |
 | M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | 🟦 „Pitaj o ovome" i rezultat igre na grani; grupa uz ligu poslije pilota (Leon, 27.12.) |
 | M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | 🟦 na grani, baza na STAGINGU |
-| M8 | **PILOT I MJERENJE** | — jedna godina jednog fakulteta, 3 tjedna; odluka po brojkama (§6) prije širenja | ⏳ |
+| M8 | **PILOT I MJERENJE** | — jedna godina jednog fakulteta, 3 tjedna; odluka po brojkama (§6) prije širenja | ⏳ [PILOT.md](../workflow/PILOT.md) |
 
 ## 3 · M1 — SPOJI AI (prvo, jer bez materijala nema što objaviti)
 
@@ -131,7 +131,7 @@ Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 | 1 | ✅ **Za prijavu sadržaja nitko ne sazna** | mail administratoru, najviše jedan na sat (M7c, na STAGINGU) |
 | 2 | ✅ **Kopija pokriva sve i obnova je isprobana** (29.12.) | od 30.12. sama jednom dnevno, na Leonovu računalu (`npm run backup:raspored`) |
 | 3 | ✅ **Nema prekidača** | radi · samo čitanje · zatvoreno, u administraciji (M8) |
-| 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor je **Leon** (30.12.): stavi ih na policu (`npm run pocetni -- --na-policu`), pregleda i objavi u 3 dana prije poziva (`-- --raspored`); održivi razvoj čeka drugi krug |
+| 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor je **Leon** (30.12.): stavi ih na policu (`npm run pocetni -- --na-policu`), pregleda i objavi u dva vala (`-- --raspored`); održivi razvoj čeka drugi krug |
 | 5 | ✅ **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (M9, na STAGINGU) |
 | 6 | ✅ **Povratak poslije prijave** pamtio se samo kod praćenja | adresa se pamti pri odlasku na Google ili u mail (`js/auth.js`), pa vrijedi za svaki ulaz u prijavu |
 

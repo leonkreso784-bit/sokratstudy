@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
-const { ucitaj, provjeri, predmetiPilota, poDanima } = require('./lib/pocetni-sadrzaj');
+const { ucitaj, provjeri, predmetiPilota, zimskiPredmeti, poDanima } = require('./lib/pocetni-sadrzaj');
 try { require('dotenv').config({ path: path.join(__dirname, '..', '.env') }); } catch (e) { /* dotenv optional */ }
 
 const REF = { produkcija: 'naxjubnedhrbhsuasayu', staging: 'czljmvigkgiajzjxtndq' };
@@ -75,8 +75,9 @@ async function glavno() {
   if (!popis.length || losih) return 1;
   if (process.argv.includes('--raspored')) {
     const ime = (id) => (SokratCatalog.getSubject(id) || {}).name || id;
-    poDanima(popis).forEach((dan, i) => {
-      console.log(`\n── ${i + 1}. dan ──`);
+    const val = poDanima(popis, zimskiPredmeti(SokratCatalog));
+    for (const [kad, dani] of [['PRIJE POZIVA (zimski semestar)', val.zimski], ['PRIJE LJETNOG SEMESTRA', val.ljetni]]) dani.forEach((dan, i) => {
+      console.log(`\n── ${kad}, ${i + 1}. dan ──`);
       dan.forEach(({ m }) => console.log(`\n${m.naziv}\n  zajednica: ${ime(m.predmet)}\n  opis: ${m.opis}`));
     });
   }

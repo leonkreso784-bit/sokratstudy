@@ -5,6 +5,7 @@
 // Pokreni: npm run mreza:mjera                        → STAGING, zadnjih 7 dana
 //          npm run mreza:mjera -- --produkcija        → produkcija, isključivo GET
 //          … --dana=30                                → drugi prozor (povrat uspoređuje s prethodnim istim)
+//          … --pilot=2027-01-25 [--tjedana=3]       → pilot tjedan po tjedan (docs/workflow/PILOT.md)
 //          … --s-pokaznima                            → broji i ispitne/pokazne račune (na STAGINGU su to svi)
 //
 // READ-ONLY: samo GET, servisni ključ iz .env. Ispis su SAMO brojevi i šifre predmeta, bez imena, mailova i id-eva.
@@ -17,17 +18,19 @@
 'use strict';
 
 const path = require('path');
-const { broji } = require('./lib/mreza-mjera');
+const { broji, ponoc, pilot, presudaPovrata } = require('./lib/mreza-mjera');
 const { projekt, sve } = require('./lib/rest-citaj');
 try { require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true }); } catch (e) { /* dotenv optional */ }
 
 const PROD = process.argv.includes('--produkcija');
 const S_POKAZNIMA = process.argv.includes('--s-pokaznima');
 const DANA = Number((process.argv.find((a) => a.startsWith('--dana=')) || '--dana=7').slice(7));
+const PILOT = (process.argv.find((a) => a.startsWith('--pilot=')) || '').slice(8);
+const TJEDANA = Number((process.argv.find((a) => a.startsWith('--tjedana=')) || '--tjedana=3').slice(10));
 const p = projekt(PROD);
 
-/** Id-evi ispitnih računa; mail se čita samo da se prepozna nastavak i nigdje se ne ispisuje. */
-async function ispitni() {
+/** Svi računi (id, dan otvaranja, je li ispitni); mail se čita samo da se prepozna nastavak i nigdje se ne ispisuje. */
+async function sviRacuni() {
   const van = [];
   for (let s = 1; ; s++) {
     const r = await fetch(`${p.baza}/auth/v1/admin/users?per_page=1000&page=${s}`, {
@@ -35,17 +38,37 @@ async function ispitni() {
     });
     if (!r.ok) throw new Error('računi: HTTP ' + r.status);
     const u = (await r.json()).users || [];
-    van.push(...u.filter((x) => /@sokrat-test\.invalid$/i.test(x.email || '')).map((x) => x.id));
+    van.push(...u.map((x) => ({ id: x.id, created_at: x.created_at, ispitni: /@sokrat-test\.invalid$/i.test(x.email || '') })));
     if (u.length < 1000) return van;
   }
+}
+
+function ispisiPilot(tj) {
+  console.log(`\n=== Pilot od ${PILOT} — ${PROD ? 'PRODUKCIJA' : 'staging'} (samo čitanje) ===\n`);
+  if (!tj.length) { console.log('Pilot još nije počeo.\n'); return; }
+  const red = (ime, f) => console.log(ime.padEnd(30) + tj.map((r) => String(f(r) ?? '—').padStart(14)).join(''));
+  red('', (r) => r.tjedan + '. tjedan' + (r.traje ? '*' : ''));
+  red('Novih računa', (r) => r.novihRacuna);
+  red('  od toga s nadimkom', (r) => r.sNadimkom);
+  red('Sudionika', (r) => r.sudionika);
+  red('Vratilo se iz prošlog', (r) => (r.povrat === null ? null : `${r.vratiloSe} (${r.povrat} %)`));
+  red('  cilj ≥ 30 %', (r) => (r.traje ? 'još traje' : presudaPovrata(r)));
+  red('Materijala / autora', (r) => r.materijala + ' / ' + r.autora);
+  red('Spremanja · „korisno"', (r) => r.spremanja + ' · ' + r.glasova);
+  red('Pitanja / odgovoreno', (r) => r.pitanja + ' / ' + r.odgovoreno);
+  red('Čekanje na odgovor (h)', (r) => (r.medijanSati === null ? null : r.medijanSati.toFixed(1)));
+  red('Prijava sadržaja', (r) => r.prijava);
+  console.log('\n* tjedan još traje. Udio posjeta koji završe učenjem (cilj ≥ 20 %) čita se u GA4; administratorove objave se ovdje ne broje.\n');
 }
 
 (async () => {
   if (p.greska) { console.error(p.greska); process.exit(2); }
   if (!Number.isInteger(DANA) || DANA < 1 || DANA > 365) { console.error('--dana= mora biti cijeli broj 1–365.'); process.exit(2); }
+  if (PILOT && (!Number.isInteger(TJEDANA) || TJEDANA < 1 || TJEDANA > 12)) { console.error('--tjedana= mora biti cijeli broj 1–12.'); process.exit(2); }
+  const pocetak = PILOT ? ponoc(PILOT) : 0;
   const cit = (t, s, r) => sve(p, t, s, r);
-  const [profili, seed, pokazni, objave, rasprave, komentari, glasovi, spremanja, prateP, prateO, prijave, prijaveTeksta] = await Promise.all([
-    cit('profiles', 'user_id,role', 'user_id'), cit('game_seed_users', 'user_id', 'user_id'), ispitni(),
+  const [profili, identiteti, seed, racuni, objave, rasprave, komentari, glasovi, spremanja, prateP, prateO, prijave, prijaveTeksta] = await Promise.all([
+    cit('profiles', 'user_id,role', 'user_id'), cit('profile_identity', 'user_id,handle', 'user_id'), cit('game_seed_users', 'user_id', 'user_id'), sviRacuni(),
     cit('community_posts', 'author_id,subject_id,stanje,created_at', 'id'),
     cit('community_threads', 'id,author_id,subject_id,vrsta,stanje,prihvacen,created_at', 'id'),
     cit('community_comments', 'author_id,thread_id,stanje,created_at', 'id'),
@@ -58,8 +81,11 @@ async function ispitni() {
     if (/community_\w+: HTTP 404/.test(e.message)) { console.error('Na ovom projektu mreže još nema (' + e.message + ').'); process.exit(2); }
     throw e;
   });
-  const van = new Set([...profili.filter((x) => x.role === 'admin').map((x) => x.user_id), ...seed.map((x) => x.user_id), ...(S_POKAZNIMA ? [] : pokazni)]);
-  const r = broji({ van, objave, rasprave, komentari, glasovi, spremanja, prateP, prateO, prijave, prijaveTeksta }, Date.now(), DANA);
+  const van = new Set([...profili.filter((x) => x.role === 'admin').map((x) => x.user_id), ...seed.map((x) => x.user_id), ...(S_POKAZNIMA ? [] : racuni.filter((x) => x.ispitni).map((x) => x.id))]);
+  const t = { van, objave, rasprave, komentari, glasovi, spremanja, prateP, prateO, prijave, prijaveTeksta,
+    racuni, nadimci: new Set(identiteti.filter((x) => x.handle).map((x) => x.user_id)) };
+  if (PILOT) return ispisiPilot(pilot(t, pocetak, TJEDANA, Date.now()));
+  const r = broji(t, Date.now(), DANA);
 
   const posto = (x) => (x === null ? 'nema iz čega' : x + ' %');
   console.log(`\n=== Mreža — ${PROD ? 'PRODUKCIJA' : 'staging'}, zadnjih ${DANA} dana (samo čitanje) ===\n`);
