@@ -122,7 +122,7 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
   `SokratAdmin.studioBridge` (`setNode`/`nodeCtx`). **Draft-stroj je generičan po ključu** → čvor koristi sintetički
   **`node:<uuid>` / `content`**, pa draft/opovi/autosave/blok-editor rade bez izmjene.
 
-## MREŽA M2 — zajednice (ADR-052; `supabase/m2-objave.sql`, obrazloženja u zaglavlju; STAGING, PROD čeka OK)
+## MREŽA M2 — zajednice (ADR-052; `supabase/m2-objave.sql`, model svake datoteke je u zaglavlju; samo STAGING)
 
 - Objava je **snimka** `node_content.payload`. Tablice `community_subjects` · `community_posts` · `community_reports` · `community_bans` ·
   `community_post_keys` (RLS bez politika); upis i čitanje samo `SECURITY DEFINER` RPC-om, AI-token odbijen.
@@ -132,17 +132,17 @@ Korisnik slaže **vlastito** ugniježđeno stablo i u study-čvorovima gradi gra
 - Ključ slika: `pripremljen` → `u_objavi` → `smece` → `obrisan` (red ostaje 24 h radi dnevne granice priprema).
 - Čišćenje: `pg_cron` → `pg_net` → Edge; adresa i javni ključ iz **Vaulta** (`mreza_edge_url`, `mreza_edge_key`).
 
-**PRODUKCIJA, redom** (od 18.1.2027.; stanje: `npm run mreza:spremnost`, proba SQL-a: `npm run mreza:proba`):
-① SQL redom iz `REDOM` u `scripts/mreza-spremnost.js` → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za
+**PRODUKCIJA, redom** (od 18.1.2027.; stanje i ručni koraci: `npm run mreza:spremnost`):
+⓪ `npm run backup` i `npm run mreza:proba:podaci` → ① SQL redom iz `REDOM` u `scripts/mreza-spremnost.js`, pa mrežu zatvori (M8) → ② `npm run mreza:zajednice -- --produkcija` (**ponoviti za
 svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-account`, `prijava-mail`, `mail-sazetak`, `mail-unsubscribe` → ④ Vault → ⑤ datum
-„Zadnja izmjena" u `terms.html`, `privacy.html`, `pravila-zajednice.html` → ⑥ klijent.
+„Zadnja izmjena" u `terms.html`, `privacy.html`, `pravila-zajednice.html` → ⑥ klijent, pa otvori mrežu.
 
-## MREŽA M3 — korisnost i polica (`supabase/m3-korisnost.sql`, model u zaglavlju; samo STAGING)
+## MREŽA M3 — korisnost i polica (`supabase/m3-korisnost.sql`; samo STAGING)
 
 - Tablice `community_votes` · `community_saves` (RLS bez politika); izvor kopije je na čvoru (`nodes.source_post_id`, `source_saved_at`).
 - RPC-ovi i prava: kraj datoteke. Slike kopira Edge `spremi-objavu`.
 
-## MREŽA M4 — rasprava (`supabase/m4-rasprava.sql`, model u zaglavlju; samo STAGING)
+## MREŽA M4 — rasprava (`supabase/m4-rasprava.sql`; samo STAGING)
 
 - Tablice `community_threads` · `community_comments` · `community_text_reports` (RLS bez politika), kao M2 samo kroz RPC.
 - RPC-ovi i prava: zaglavlje datoteke.
@@ -150,19 +150,19 @@ svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-acco
 - Naslov rasprave mora imati slovo ili brojku (`[[:alnum:]]`), a to **ovisi o ctype baze**: STAGING i produkcija su `en_US.UTF-8` i
   prepoznaju č, ć, ž, š, đ (izmjereno 24.12.); uz „C" bi naslov od samih naših slova bio odbijen.
 
-## MREŽA M5 — praćenje i blokiranje (`supabase/m5-pracenje.sql`, model u zaglavlju; samo STAGING)
+## MREŽA M5 — praćenje i blokiranje (`supabase/m5-pracenje.sql`; samo STAGING)
 
 - Tablice `community_follows_subjects` · `community_follows_people` · `community_blocks` (RLS bez politika). `community_blocks` i provjera
   `_mreza_skriven` stoje u `m2-objave.sql`, jer ih čita svaki popis mreže.
 - RPC (samo prijavljen): `prati_predmet` · `prati_osobu` · `blokiraj` · `moje_pracenje` · `profil_odnos`. Završene odnose briše
   `mreza_odnosi_pocisti` (pg_cron, dnevno).
 
-## MREŽA M6 — rezultat igre kao objava (`supabase/m6-rezultat.sql`, model u zaglavlju; samo STAGING)
+## MREŽA M6 — rezultat igre kao objava (`supabase/m6-rezultat.sql`; samo STAGING)
 
 - Rezultat je rasprava vrste `rezultat`: stupci `community_threads.rezultat` (brojke) i `run_id` (igra). Nove tablice nema.
 - RPC (samo prijavljen): `rezultat_objavi(p_run, p_tekst)`. Brojke čita iz `game_runs`; klijent ih ne šalje.
 
-## MREŽA M7 — obavijesti (`supabase/m7-obavijesti.sql`, model u zaglavlju; samo STAGING)
+## MREŽA M7 — obavijesti (`supabase/m7-obavijesti.sql`; samo STAGING)
 
 - Tablica `community_notifications` (RLS bez politika); pišu je samo okidači na `community_comments`, `community_threads`, `community_saves`.
 - RPC (samo prijavljen): `obavijesti_broj` · `obavijesti_popis` · `obavijesti_vidjene`.

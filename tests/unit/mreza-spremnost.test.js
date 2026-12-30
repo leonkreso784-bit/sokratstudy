@@ -1,7 +1,7 @@
 // Čitanje SQL-a i usporedba baza za `npm run mreza:spremnost`.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { stvara, usporedi } = require('../../scripts/lib/mreza-spremnost');
+const { stvara, usporedi, raspored } = require('../../scripts/lib/mreza-spremnost');
 
 const SQL = `-- create function public.iz_komentara()
 create table if not exists public.a (id int);
@@ -17,4 +17,9 @@ test('fali samo ono što uzor ima; nevidljiva funkcija nije nedostatak, a tablic
   const uzor = { rpc: { f: [] }, tablice: { nodes: ['x', 'y'] } };
   const cilj = { rpc: {}, tablice: { nodes: ['x'] } };
   assert.deepEqual(usporedi(stvara(SQL), cilj, uzor), { ima: 1, fali: ['nodes.y', 'f()'], nevidljivo: 1, niUzor: ['a'] });
+});
+
+test('popis poslova u rasporedu čita se iz SQL-a, bez komentara i gašenja', () => {
+  const sql = "-- select cron.schedule('stari', '* * * * *', 'x');\nselect cron.unschedule('a');\nselect cron.schedule('a', '*/5 * * * *', 'select 1');";
+  assert.deepEqual(raspored(sql), ['a']);
 });

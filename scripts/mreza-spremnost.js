@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { projekt } = require('./lib/rest-citaj');
-const { stvara, usporedi } = require('./lib/mreza-spremnost');
+const { stvara, usporedi, raspored } = require('./lib/mreza-spremnost');
 const { idZajednica } = require('./lib/mreza-zajednice');
 try { require('dotenv').config({ path: path.join(__dirname, '..', '.env'), quiet: true }); } catch (e) { /* dotenv optional */ }
 
@@ -94,10 +94,14 @@ async function zajednice(p) {
   }
   console.log('\nRazlike u potpisu onoga što obje baze imaju: ' + (razlike.length || 'nema'));
   razlike.forEach((x) => console.log('  • ' + x));
+  const poslovi = REDOM.flatMap((f) => raspored(fs.readFileSync(path.join(KORIJEN, 'supabase', f + '.sql'), 'utf8')));
   console.log(`
 Ručno (odavde se ne vidi):
+  • PRIJE svega: npm run backup, pa npm run mreza:proba:podaci (isti SQL nad tom kopijom, na tvom računalu)
+  • odmah poslije m8-prekidac.sql mrežu ZATVORI (update u zaglavlju te datoteke); otvori je tek uz klijenta
   • Vault: mreza_edge_url i mreza_edge_key — bez njih raspored tiho ne čisti slike i ne javlja prijave
-  • pg_cron: mreza-slike-pocisti, mreza-odnosi-pocisti, mreza-prijave-mail · bucket post-images je javan
+  • tajne Edge funkcija: RESEND_API_KEY i MAIL_UNSUB_SECRET postoje, a MAIL_REDIRECT_TO NE (inače svi mailovi idu na tu adresu)
+  • pg_cron: ${poslovi.join(', ')} · bucket post-images je javan
   • „Zadnja izmjena" u terms.html, privacy.html i pravila-zajednice.html = dan objave
   • klijent ide ZADNJI (tek kad je gore sve ✅), a poslije: npm run check:functions`);
   console.log(nedostaje ? `\n⬜ Nedostaje stavki: ${nedostaje}\n` : '\n✅ Ništa vidljivo ne nedostaje.\n');

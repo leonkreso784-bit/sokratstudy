@@ -135,4 +135,4 @@ Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 | 5 | ✅ **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (M9, na STAGINGU) |
 | 6 | ✅ **Povratak poslije prijave** pamtio se samo kod praćenja | adresa se pamti pri odlasku na Google ili u mail (`js/auth.js`), pa vrijedi za svaki ulaz u prijavu |
 
-Uz to: koraci iz [BACKEND.md](../architecture/BACKEND.md) §M2, Edge funkcije prvo na STAGING, pravnik (preporuka).
+Uz to: koraci iz [BACKEND.md](../architecture/BACKEND.md) §M2 (SQL je 30.12. prošao nad kopijom produkcije), pravnik (preporuka).

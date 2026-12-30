@@ -5,6 +5,14 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Proba dana objave nad kopijom produkcije (MREZA.md §8)
+
+- `npm run mreza:proba:podaci`: redovi iz zadnje kopije uđu u lokalnu bazu kakva je produkcija danas, preko njih ide sav SQL mreže dvaput,
+  a zatim se svaki stari red uspoređuje. 1810 redova u 22 tablice ostalo je isto. Tri podmetnuta kvara (izgubljen red, promijenjen
+  podatak, ograničenje koje stari redovi krše) obore probu. ⚠️ Ne mjeri Edge funkcije, Vault ni slike.
+- `mreza:spremnost` sad ispisuje i korake koje je popis propuštao: kopiju prije početka, zatvaranje mreže dok traje objava, tajne za mail i
+  sve poslove iz rasporeda (čita ih iz SQL-a, pa novi posao ne može izostati).
+
 ## 2026-12-30 — Dnevna kopija baze (MREZA.md §8, red 2)
 
 - `npm run backup:raspored` postavi raspored u macOS-u (launchd): budi se svaka 3 sata i pri prijavi, a snima ako je zadnja kopija starija od

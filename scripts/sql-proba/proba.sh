@@ -6,7 +6,7 @@
 # Digne PRIVREMENU bazu (samo utičnica, bez mreže), primijeni datoteke koje produkcija već ima (OSNOVA), pa REDOM iz
 # scripts/mreza-spremnost.js, pa REDOM još jednom (ponovljivost). Stane na prvoj grešci. Živih baza ne dira.
 # ZAŠTO: na STAGING su datoteke ulazile postupno, pa redoslijed od nule nikad nije bio izmjeren.
-# NE VIDI: podatke (baza je prazna), prava proširenja (zamjene su u supabase-zamjena.sql), Edge, Vault i bucket.
+# NE VIDI: podatke (baza je prazna; nad pravima ide `npm run mreza:proba:podaci`), prava proširenja (zamjene su u supabase-zamjena.sql), Edge, Vault i bucket.
 # Poslije promjene na produkciji dopuni OSNOVU, inače proba mjeri krivu polaznu bazu.
 set -u
 OVDJE="$(cd "$(dirname "$0")" && pwd)"; KORIJEN="$(cd "$OVDJE/../.." && pwd)"
@@ -31,7 +31,10 @@ primijeni() { # $1 = naziv kruga, ostalo = datoteke; svaka u jednoj transakciji
   echo "✅ $krug: $n datoteka"
 }
 primijeni 'osnova (produkcija)' $OSNOVA
+u_bazi() { PGHOST="$D" PGPORT=5499 PGUSER=postgres PGDATABASE=proba "$@"; }
+# `kopija-proba.js --prije-mreze`: podaci iz kopije uđu PRIJE mreže, pa se poslije nje usporede.
+if [ -n "${PROBA_PRIJE:-}" ]; then u_bazi "$@" --upisi || exit 1; fi
 primijeni 'mreža, redom' $REDOM
 primijeni 'mreža, ponovno' $REDOM
 # Nastavak nad istom privremenom bazom (npr. scripts/kopija-proba.js), dok je još živa.
-if [ $# -gt 0 ]; then PGHOST="$D" PGPORT=5499 PGUSER=postgres PGDATABASE=proba "$@"; fi
+if [ -n "${PROBA_PRIJE:-}" ]; then u_bazi "$@" --usporedi; elif [ $# -gt 0 ]; then u_bazi "$@"; fi
