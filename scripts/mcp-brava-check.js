@@ -222,6 +222,7 @@ const imeIzPotpisa = (p) => p.replace(/\(.*$/, '');
  */
 const EDGE_BEZ_STRAZE = {
   'mail-unsubscribe': 'autorizira HMAC-potpisan token iz linka, ne JWT-identitet (`verify_jwt = false`)',
+  'prijava-mail': 'nema ulaza ni identiteta: najviše pošalje mail administratoru koji je ionako na redu, a odgovor je uvijek isti (M7c)',
   mcp: 'TO JE konektor — radi pod korisnikovim RLS-om (`withSupabase({ auth: "user" })`), ništa privilegirano'
 };
 
@@ -335,6 +336,8 @@ const SERVISNI_RPC = {
   mreza_slike_pripremi: [{ p_user: NULA, p_node: NULA, p_kljuc: NULA }, /node_denied/],
   mreza_slike_smece: [{}, /^200 \[/],
   mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
+  mreza_prijave_mail_uzmi: [{}, /^200 (null|\{)/],   // M7c: najviše zauzme red na 2 minute, ništa ne šalje
+  mreza_prijave_mail_poslano: [{ p_objava: [], p_teksta: [] }, /^204 |neispravno/],
   mreza_odnosi_pocisti: [{}, /^200 \d/],   // M5: čisti završene odnose; inače ga zove pg_cron
   mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA, p_polica: NULA, p_node: NULA }, /node_denied/],
   // MREŽA 1/2 (`m1-ai-lijevak.sql`): samo brojevi o pristancima iz sheme `auth`; EXECUTE ima SAMO service_role.
@@ -406,6 +409,7 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
   '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
   '_mreza_blokiran_ne_pise',   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)
+  '_mreza_prijave_nejavljene', '_mreza_prijave_mail_poziv',   // M7c: mail o prijavi; zove ih samo pg_cron i `mreza_prijave_mail_uzmi`
   '_mreza_prijave_s_profilom',   // m7b: okidač, prijava nestaje s profilom
   '_mreza_prijave_s_tekstom',   // M4: okidač, prijava nestaje s tekstom
   '_mreza_obavijesti'];   // M7: jedini izvor za broj i popis; revoke od svih
