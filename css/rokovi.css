@@ -67,7 +67,7 @@
 .rokovi-greska[hidden] { display: none; }
 
 @media (max-height: 450px) and (orientation: landscape) {
-  .rokovi-okvir { padding: 12px 20px 24px; gap: 10px; }
+  .rokovi-okvir { padding-top: 8px; gap: 8px; }
   .rokovi-naslov-stranice { font-size: 22px; }
-  .rokovi-kartica { padding: 12px; gap: 8px; }
+  .rokovi-kartica { gap: 8px; padding: 12px 16px; }
 }
