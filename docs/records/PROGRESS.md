@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Ispravci u gradivu 1. godine prije pilota
+
+- Kviz iz menadžmenta imao je dva jednaka odgovora („Refleksivan"); naslovi Učenja u `traffic-hr` bili su na engleskom; ispravljene su i
+  tvrdnje o infrastrukturi i nesrećama, HNB-u poslije eura, fiksnom trošku, malwareu i WAN-u. Popis i ono što nije dirano: BACKLOG.
+- ⚠️ Ispravci su samo u datotekama. Baza na produkciji ih još nema.
+
 ## 2026-12-30 — Pilot mreže pripremljen (M8)
 
 - [PILOT.md](../workflow/PILOT.md): datumi prema kalendaru fakulteta (1. ispitni rok 25.1.), poruke za poziv, dnevna rutina, kada zatvoriti

@@ -626,7 +626,7 @@
       {
         "id": "9gin74",
         "question": "Što je WAN, a što je GAN?",
-        "answer": "WAN (Wide Area Network) pokriva veliko geografsko područje (npr. cijeli grad/regiju), često koristeći infrastrukturu mobilnih operatera.\nGAN (Global Area Network) pokriva cijelu državu ili cijeli svijet — „mreža mreža\" (satelitska/bežična).",
+        "answer": "WAN (Wide Area Network) pokriva veliko geografsko područje (npr. više gradova ili regiju), često koristeći infrastrukturu mobilnih operatera.\nGAN (Global Area Network) pokriva cijelu državu ili cijeli svijet — „mreža mreža\" (satelitska/bežična).",
         "explanation": "WAN = široko područje; GAN = globalno područje."
       },
       {
@@ -733,7 +733,7 @@
     ],
     "learn": {
       "id": "qi4tae",
-      "content": "\n        <h3>Računalne mreže</h3>\n        <p>A <strong>računalna mreža</strong> je skup dvaju ili više međusobno povezanih računala koja mogu dijeliti\n        podatke, resurse i aplikacije.</p>\n        <h4>Vrste prema veličini</h4>\n        <ul>\n          <li><strong>LAN</strong> — lokalna mreža (ured/stan).</li>\n          <li><strong>PAN</strong> — osobna mreža (~10–30 m, osobni uređaji).</li>\n          <li><strong>MAN</strong> — gradska mreža (grad; povezuje LAN-ove).</li>\n          <li><strong>WAN</strong> — mreža širokog područja (regija/grad, mobilna infrastruktura).</li>\n          <li><strong>GAN</strong> — globalna mreža (država/svijet; mreža mreža).</li>\n        </ul>\n        <h4>Mrežni uređaji (čvorovi)</h4>\n        <p><strong>NIC</strong> (s jedinstvenom <strong>MAC</strong> adresom), ponavljač (Repeater), koncentrator (Hub), premosnik (Bridge),\n        preklopnik (Switch), usmjernik (Router), pristupnik (Gateway), vatrozid (Firewall). Inteligencija raste od pasivnog <em>koncentratora</em> →\n        <em>preklopnika</em> (šalje podatke samo tamo gdje je potrebno) → <em>usmjernika</em> (povezuje LAN-ove putem WAN-a).</p>\n      ",
+      "content": "\n        <h3>Računalne mreže</h3>\n        <p>A <strong>računalna mreža</strong> je skup dvaju ili više međusobno povezanih računala koja mogu dijeliti\n        podatke, resurse i aplikacije.</p>\n        <h4>Vrste prema veličini</h4>\n        <ul>\n          <li><strong>LAN</strong> — lokalna mreža (ured/stan).</li>\n          <li><strong>PAN</strong> — osobna mreža (~10–30 m, osobni uređaji).</li>\n          <li><strong>MAN</strong> — gradska mreža (grad; povezuje LAN-ove).</li>\n          <li><strong>WAN</strong> — mreža širokog područja (više gradova, regija; mobilna infrastruktura).</li>\n          <li><strong>GAN</strong> — globalna mreža (država/svijet; mreža mreža).</li>\n        </ul>\n        <h4>Mrežni uređaji (čvorovi)</h4>\n        <p><strong>NIC</strong> (s jedinstvenom <strong>MAC</strong> adresom), ponavljač (Repeater), koncentrator (Hub), premosnik (Bridge),\n        preklopnik (Switch), usmjernik (Router), pristupnik (Gateway), vatrozid (Firewall). Inteligencija raste od pasivnog <em>koncentratora</em> →\n        <em>preklopnika</em> (šalje podatke samo tamo gdje je potrebno) → <em>usmjernika</em> (povezuje LAN-ove putem WAN-a).</p>\n      ",
       "image": null
     }
   },

@@ -509,6 +509,7 @@ const mathHrM2 = {
         '<tr><td>prenumerando</td><td>\\(S_n=R\\cdot r\\cdot\\frac{r^n-1}{r-1}\\)</td><td>\\(A_n\'=\\frac{R}{r^{n-1}}\\cdot\\frac{r^n-1}{r-1}\\)</td></tr>' +
         '<tr><td>postnumerando</td><td>\\(S_n\'=R\\cdot\\frac{r^n-1}{r-1}\\)</td><td>\\(A_n=\\frac{R}{r^n}\\cdot\\frac{r^n-1}{r-1}\\)</td></tr>' +
         '</tbody></table>' +
+        '<div class="warning-box"><strong>Pazi na oznake:</strong> crtica ne znači isto u oba stupca. Kod buduće vrijednosti \\(S_n\'\\) je postnumerando, a kod sadašnje \\(A_n\'\\) je prenumerando.</div>' +
         '<p>Izražavanjem R dobivaju se formule za ratu, npr. \\(R=\\frac{S_n\'(r-1)}{r^n-1}\\) i \\(R=\\frac{A_n\\,r^n(r-1)}{r^n-1}\\), a logaritmiranjem broj razdoblja \\(n=\\frac{\\log\\left[\\frac{S_n\'(r-1)}{R}+1\\right]}{\\log r}\\).</p>' +
 
         '<h3>Riješeni primjeri</h3>' +

@@ -1644,7 +1644,7 @@ const microeconomicsHrM1 = {
         '<div class="formula-box">\\[ SC = \\frac{C(q_1) + C(q_2) - C(q_1, q_2)}{C(q_1, q_2)} = \\frac{60 + 50 - 90}{90} \\approx 0{,}22 \\]</div>' +
         '<p>Zajednička proizvodnja štedi oko 22 % troška (npr. hotel koji uz smještaj nudi i wellness koristi iste zaposlenike i prostor). <strong>Krivulja učenja</strong>: trošak po jedinici pada s kumulativnom proizvodnjom zbog iskustva.</p>' +
         '<div class="tip-box"><h4>Zamke</h4><ul>' +
-        '<li>Fiksni ≠ nepovratni: fiksni se može izbjeći zatvaranjem, nepovratni nikako.</li>' +
+        '<li>Fiksni ≠ nepovratni: fiksni se može izbjeći tek potpunim izlaskom iz posla (u kratkom roku plaća se i kad pogon stoji), nepovratni nikako.</li>' +
         '<li>Granični trošak je trošak dodatne jedinice ISTOG dobra, ne „drugog dobra”.</li>' +
         '<li>Ekonomije obujma (jedan proizvod, veći output) ≠ ekonomije obuhvata (više proizvoda).</li>' +
         '</ul></div>',
