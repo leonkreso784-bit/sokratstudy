@@ -1,7 +1,7 @@
 # PILOT MREŽE — 1. godina FMTU-a, 3 tjedna
 
 > Kako se pilot vodi, dan po dan. Zašto baš ta skupina i koji su ciljevi: [MREZA.md](../plan/MREZA.md) §2 (M8) i §6.
-> Retci označeni **(prijedlog)** nisu odluka dok ih Leon ne potvrdi. Imena pozvanih se ovdje ne pišu: repozitorij je javan.
+> Raspored, poruke i pravilo odluke potvrdio je Leon. Imena pozvanih se ovdje ne pišu: repozitorij je javan.
 
 ## 1 · Zašto baš ti datumi
 
@@ -87,7 +87,7 @@
 - **Račun autora:** administratorove objave se ne broje, pa početni materijali ne napuhuju brojke. S drugog računa bi ih trebalo izuzeti.
 - Ispod **10** sudionika u tjednu postotak se ne tumači; tada odlučuju razgovori.
 
-## 6 · Odluka 15.2. (prijedlog)
+## 6 · Odluka 15.2. (pravilo Leon potvrdio 31.12.)
 
 | brojke i razgovori | odluka |
 |---|---|

@@ -5,6 +5,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **📚 Ispravci gradiva 1. godine u bazi na produkciji (31.12., bez objave koda)** — šest predmeta u oba hrvatska smjera; među ostalim kviz iz menadžmenta s dva ista odgovora
+  i engleski naslovi u Prometu. Popis: PR #123.
+
 - **🚀 Spajanje AI-ja radi i kad jsDelivr zakaže (PR #108, na produkciji 28.12., token `20261227235159`)** — stranica odobrenja ima istu rezervu za `supabase-js` kao prijava
   (PR #105). Preneseno iz mreže (PR #102), samo rezerva.
 

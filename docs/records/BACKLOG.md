@@ -38,10 +38,10 @@
 > Njihovi zapisi ostaju **ovdje i nedirnuti** jer nose obrazloženje i mjerenja; spec nosi **redoslijed
 > i dokaz**. Kad cigla padne, ovdje se stavlja ✅ s brojkom — ne briše se.
 
-### 📌 2026-12-30 — nedosljednosti u gradivu 1. godine: ispravljene u datotekama, **baza čeka re-sync**
+### ✅ 2026-12-31 — nedosljednosti u gradivu 1. godine ispravljene, i u bazi na produkciji
 
-Aplikacija čita ove predmete iz baze, pa ispravak studenti vide tek poslije `migrate-content.js` (produkcija, traži Leonov OK; do tada
-`diff:db` pokazuje razliku). Predmeti: `management-hr`, `traffic-hr`, `macroeconomics-hr`, `microeconomics-hr`, `business-informatics-hr`, `math-hr`, i njihovih šest inačica `-mor`, koje dijele isto gradivo.
+Upisano `migrate-content.js` uz Leonov OK, poslije provjerene kopije; `diff:db` = 0 razlika za svih 12 predmeta (šest `-hr` i šest `-mor`).
+⚠️ Na `main`-u su do objave mreže još **stare datoteke**: `migrate-content.js` pokrenut odande vratio bi greške u bazu.
 Izvornih PDF-ova za njih nema na disku. Presuđeno je prema engleskoj inačici istih predavanja, prema samom gradivu i prema općim činjenicama.
 
 - **Nije dirano, traži izvor:** `traffic-hr` M1 kaže da je cesta manje sigurna od zrakoplova, a M2 zračni promet svrstava među najmanje sigurne.
