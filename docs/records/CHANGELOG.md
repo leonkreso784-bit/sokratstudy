@@ -26,6 +26,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
   smjerovi, predmeti, godine i „Natrag" reagiraju na miš i imaju vidljiv fokus. Natpis YouTube videa u gradivu preveden je na hrvatski. Naš dodatak:
   Alt/Ctrl/Cmd + strelica ostaje pregledniku.
 
+- **↩️ Poslije prijave natrag gdje si bio (na grani mreže)** — tko krene na prijavu Googleom, registraciju ili novu lozinku mailom, vrati se na
+  stranicu s koje je otišao, a ne na naslovnicu.
+
 - **✉️ Mail kad ti netko odgovori (na grani mreže)** — tko želi, uključi ga u Obavijestima ili uz svoju raspravu ili objavu. Stiže najviše jednom
   dnevno i samo za ono što još nije viđeno; bez tuđeg teksta i imena, s odjavom jednim klikom. Isključeno je dok ga ne uključiš.
 

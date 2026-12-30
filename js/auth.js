@@ -71,6 +71,8 @@ const SokratAuth = (function () {
     let recoveryMode = false; // true nakon PASSWORD_RECOVERY (link iz reset emaila)
     let questMode = false;    // true = pokazujemo upitnik nakon prve OAuth-prijave (R1)
     const changeListeners = [];
+    // Dolazak s Googlea ili iz maila: tokeni su u fragmentu samo dok ih SDK (ili `init`) ne makne, pa se gleda odmah.
+    let dolazak = /[#&](id_token|access_token)=/.test(window.location.hash || '');
 
     // ---------- Supabase client ----------
 
@@ -154,8 +156,7 @@ const SokratAuth = (function () {
             } catch (e) { /* bez nonca GoTrue odbija ako ga token nosi — poruka niže */ }
             client.auth.signInWithIdToken({ provider: 'google', token: _gIdToken, nonce: _gNonce || undefined })
                 .then(function (r) {
-                    if (r.error) { openModal(); setStatus(authError(r.error), true); try { sessionStorage.removeItem('sokrat-povratak'); } catch (e) { /* privatni način */ } }
-                    else vratiGdjeJeBio();
+                    if (r.error) { dolazak = false; vratiGdjeJeBio(); openModal(); setStatus(authError(r.error), true); }
                     // Uspjeh: SIGNED_IN event vodi dalje (upitnik/toast) — isti put kao dosad.
                 });
         }
@@ -172,6 +173,7 @@ const SokratAuth = (function () {
             setStatus(authError({ message: _oauthErr }), true);
             // Očisti URL — greška ne smije preživjeti refresh/bookmark.
             history.replaceState(null, '', window.location.pathname);
+            vratiGdjeJeBio();
         }
 
         // Postojeća sesija + redirecti iz emaila (potvrda registracije, reset
@@ -181,6 +183,7 @@ const SokratAuth = (function () {
             currentUser = session ? session.user : null;
             if (!currentUser) { recoveryMode = false; questMode = false; }
             if (event === 'PASSWORD_RECOVERY') recoveryMode = true;
+            if (dolazak && (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY')) { dolazak = false; vratiGdjeJeBio(); }
             updateNavButton();
             renderModalState();
             // Sinkronizacija napretka treba SAMO prijavljenom korisniku — pa i stiže tek s
@@ -789,21 +792,33 @@ const SokratAuth = (function () {
             nonce: nonce,
             prompt: 'select_account'
         });
+        zapamtiAdresu();
         window.location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p.toString());
     }
 
-    /** Gost je krenuo na prijavu s neke stranice (`sokrat-povratak`, MREŽA M5): Google gubi adresu, pa je vrati. */
+    /* ---------- POVRATAK POSLIJE PRIJAVE (MREZA.md §8/6) ----------
+       Prijava lozinkom ne napušta stranicu. Google i mail (potvrda računa, nova lozinka) vraćaju na korijen, pa se
+       adresa pamti u trenutku ODLASKA: vrijedi za svaki ulaz u prijavu, a tko samo zatvori prozor ne ostavlja trag.
+       `localStorage`, jer se poveznica iz maila otvara u novoj kartici. Rok je sat vremena. */
+    const POVRATAK = 'sokrat-povratak';
+    const POVRATAK_ROK = 3600000;
+    function zapamtiAdresu() {
+        try { localStorage.setItem(POVRATAK, JSON.stringify({ h: window.location.hash, t: Date.now() })); } catch (e) { /* privatni način */ }
+    }
     function vratiGdjeJeBio() {
         try {
-            const z = JSON.parse(sessionStorage.getItem('sokrat-povratak') || 'null');
-            sessionStorage.removeItem('sokrat-povratak');
-            if (z && Date.now() - z.t < 600000 && String(z.h).indexOf('#/') === 0) window.location.hash = z.h;
+            const z = JSON.parse(localStorage.getItem(POVRATAK) || 'null');
+            localStorage.removeItem(POVRATAK);
+            // Tko je dok se prijava rješavala već otišao na neku stranicu, ostaje ondje.
+            if ((window.location.hash || '').indexOf('#/') === 0) return;
+            if (z && Date.now() - z.t < POVRATAK_ROK && String(z.h).indexOf('#/') === 0) window.location.hash = z.h;
         } catch (e) { /* privatni način */ }
     }
 
     async function handleOAuth(provider) {
         if (!client) return;
         setStatus(at('auth.st.redirect', 'Opening secure sign-in…'));
+        zapamtiAdresu();
         // Puni redirect: preglednik ODLAZI na provider i vraća se na istu stranicu,
         // gdje detectSessionInUrl (default) razmijeni kod → SIGNED_IN event.
         const { error } = await client.auth.signInWithOAuth({
@@ -818,6 +833,7 @@ const SokratAuth = (function () {
     function oznaciCekaMail() {
         const m = document.getElementById('authModal');
         if (m) m.setAttribute('data-ceka-mail', '1');
+        zapamtiAdresu();
     }
 
     async function handleSignIn(e) {

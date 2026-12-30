@@ -5,6 +5,15 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-30 — Povratak poslije prijave (MREZA.md §8, red 6)
+
+- Adresa se dosad pamtila po gumbu, i to samo kod praćenja. Sada je pamti `js/auth.js` u trenutku **odlaska** na Google ili u mail, pa vrijedi za
+  svaki ulaz u prijavu (komentar, korisno, spremanje, obavijesti, igra, traka), a posebna logika kod praćenja je obrisana.
+- Zapis je u `localStorage` i vrijedi sat vremena, jer se poveznica iz maila otvara u novoj kartici. Tko odustane kod Googlea, vraća se na istu
+  stranicu s porukom; tko je već otišao dalje, ostaje gdje je.
+- Vraća se **stranica, ne radnja**: komentar ili spremanje osoba poslije prijave pritisne sama.
+- `tests/povratak-prijave.spec.js`; šest podmetnutih kvarova, svaki obori test.
+
 ## 2026-12-30 — Mail-sažetak obavijesti, uz pristanak (MREZA.md §8, red 5)
 
 - **Model** (zaglavlje `supabase/m9-mail-sazetak.sql`): zaseban pristanak, isključen po zadanom; prvi mail 15 minuta poslije odgovora ako nije viđen,
