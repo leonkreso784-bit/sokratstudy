@@ -132,6 +132,7 @@ jednako('brisanje računa u zatvorenoj mreži', (vlasnik("update public.communit
 const BEZ_OKIDACA = {
   community_subjects: 'popis zajednica, piše ga samo skripta', community_bans: 'moderacija', community_blocks: 'zaštita korisnika',
   community_reports: 'prijava mora raditi', community_text_reports: 'prijava mora raditi', community_report_mail: 'oznaka slanja maila',
+  community_mail_sazetak: 'isključiti mail mora raditi u svakom stanju',
   community_notifications: 'nastaje samo iz radnje koja je već zaustavljena', community_switch: 'sam prekidač'
 };
 const tablice = vlasnik(`select c.relname || '|' || exists (select 1 from pg_trigger g where g.tgrelid = c.oid and g.tgname = c.relname || '_prekidac' and g.tgenabled = 'O')

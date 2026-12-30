@@ -524,6 +524,7 @@
     clanak.appendChild(radnje);
     if (T.poruka) clanak.appendChild(status(T.poruka, true));
     main.appendChild(clanak);
+    if (r.moja && window.SokratMrezaMail) main.appendChild(window.SokratMrezaMail.prekidac('rasprava'));
     K.nacrtaj(main, {
       cilj: 'rasprava', id: T.id, pogled: v, autor: r.autor,
       komentari: Array.isArray(r.komentari) ? r.komentari : [],

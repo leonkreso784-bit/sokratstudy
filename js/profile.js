@@ -472,6 +472,7 @@ function mailCardHtml(user) {
         ' aria-labelledby="profileMailTitle profileMailState">' +
         '<span class="mail-switch-track" aria-hidden="true"><span class="mail-switch-thumb"></span></span>' +
         '<span class="mail-switch-label" id="profileMailState">' + (on ? pt('profile.mailOn', 'On') : pt('profile.mailOff', 'Off')) + '</span></button>' +
+        '    <p class="profile-meta"><a class="profile-mail-zajednica" href="#/obavijesti">' + pt('profile.mailCommunity', 'Turn on emails about community replies in Notifications.') + '</a></p>' +
         '  </div>';
 }
 

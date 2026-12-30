@@ -135,3 +135,20 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .mreza-plocica > .lesson-info { flex: 0 0 auto; }
 .mreza-plocica > .mreza-naslovnica { order: -1; height: 90px; margin-bottom: 10px; }
 @media (max-height: 500px) { .mreza-naslovnica { height: 88px; } }
+
+/* „Mail kad netko odgovori" (`js/mreza-mail.js`); sam prekidač je `.mail-switch` iz profila. */
+.mreza-mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0;
+    text-align: left;
+}
+.mreza-mail[hidden] { display: none; }
+.mreza-mail__tekst { flex: 1 1 14rem; min-width: 0; }
+.mreza-mail__naslov { margin: 0; font-weight: 600; color: var(--color-ink-0); }
+.mreza-mail__opis { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--color-ink-2); }
+/* dok se stanje ne zna, palac ne tvrdi ni jedno */
+.mreza-mail .mail-switch:not([aria-checked]) .mail-switch-thumb { opacity: 0; }

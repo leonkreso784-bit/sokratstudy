@@ -90,7 +90,8 @@ const ULOGA = 'mcp_klijent';
 // 128 → 131 (27.12., prijava profila): +`prijavi_profil`, `admin_prijave_profila`, `admin_rijesi_profil`, sve s kontrolom.
 // 131 → 132 (27.12.): +`moji_komentari` (M4), s kontrolom.
 // 132 → 135 (30.12.): +servisni `mreza_prijave_mail_uzmi` i `mreza_prijave_mail_poslano` (M7c), +`admin_mreza_prekidac` (M8), sve s kontrolom.
-const OCEKIVANO_PROVJERA = 135;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 135 → 141 (30.12.): mail-sažetak (M9): +`obavijesti_procitane`, `mail_sazetak_stanje`, `mail_sazetak_postavi` i servisni `mail_sazetak_uzmi`, `mail_sazetak_poslano`, `mail_sazetak_odjavi`, sve s kontrolom.
+const OCEKIVANO_PROVJERA = 141;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -223,6 +224,7 @@ const imeIzPotpisa = (p) => p.replace(/\(.*$/, '');
  */
 const EDGE_BEZ_STRAZE = {
   'mail-unsubscribe': 'autorizira HMAC-potpisan token iz linka, ne JWT-identitet (`verify_jwt = false`)',
+  'mail-sazetak': 'nema ulaza ni identiteta: najviše pošalje sažetak onome tko je ionako na redu, a odgovor je uvijek isti (M9)',
   'prijava-mail': 'nema ulaza ni identiteta: najviše pošalje mail administratoru koji je ionako na redu, a odgovor je uvijek isti (M7c)',
   mcp: 'TO JE konektor — radi pod korisnikovim RLS-om (`withSupabase({ auth: "user" })`), ništa privilegirano'
 };
@@ -327,6 +329,10 @@ const ZABRANJENI_RPC = {
   obavijesti_broj: {},
   obavijesti_popis: { p_offset: 0 },
   obavijesti_vidjene: { p_do: '2000-01-01T00:00:00Z' },
+  // MREŽA M9 (`m9-mail-sazetak.sql`): pristanak na mail daje čovjek, nikad njegov AI.
+  obavijesti_procitane: { p_komentari: [] },
+  mail_sazetak_stanje: {},
+  mail_sazetak_postavi: { p_ukljuceno: false, p_izvor: 'brava' },
 };
 
 /**
@@ -340,6 +346,9 @@ const SERVISNI_RPC = {
   mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
   mreza_prijave_mail_uzmi: [{}, /^200 (null|\{)/],   // M7c: najviše zauzme red na 2 minute, ništa ne šalje
   mreza_prijave_mail_poslano: [{ p_objava: [], p_teksta: [] }, /^204 |neispravno/],
+  mail_sazetak_uzmi: [{}, /^200 (null|\[)/],   // M9: najviše odgodi sažetke za 20 minuta, ništa ne šalje
+  mail_sazetak_poslano: [{ p_poslano: [] }, /^204 /],
+  mail_sazetak_odjavi: [{ p_user: NULA }, /^204 /],
   mreza_odnosi_pocisti: [{}, /^200 \d/],   // M5: čisti završene odnose; inače ga zove pg_cron
   mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA, p_polica: NULA, p_node: NULA }, /node_denied/],
   // MREŽA 1/2 (`m1-ai-lijevak.sql`): samo brojevi o pristancima iz sheme `auth`; EXECUTE ima SAMO service_role.
@@ -414,6 +423,7 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_prijave_nejavljene', '_mreza_prijave_mail_poziv',   // M7c: mail o prijavi; zove ih samo pg_cron i `mreza_prijave_mail_uzmi`
   '_mreza_prijave_s_profilom',   // m7b: okidač, prijava nestaje s profilom
   '_mreza_prijave_s_tekstom',   // M4: okidač, prijava nestaje s tekstom
+  '_mreza_mail_stavke', '_mreza_mail_na_redu', '_mreza_mail_poziv',   // M9: mail-sažetak; revoke od svih
   '_mreza_citanje', '_mreza_upis',   // M8: prekidač; revoke od svih
   '_mreza_obavijesti'];   // M7: jedini izvor za broj i popis; revoke od svih
 
@@ -501,6 +511,9 @@ const KONTROLA_RPC = {
   obavijesti_broj: OK,
   obavijesti_popis: OK,
   obavijesti_vidjene: OK,
+  obavijesti_procitane: OK,
+  mail_sazetak_stanje: OK,
+  mail_sazetak_postavi: /neispravno/,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -543,7 +556,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 101;   // 98 + 3 (M7c, M8): 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`) + 1 (`rezultat_objavi`, M6) + 3 (prijava profila, m7b) + 1 (`moji_komentari`), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 107;   // 98 + 3 (M7c, M8) + 6 (M9): 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`) + 1 (`rezultat_objavi`, M6) + 3 (prijava profila, m7b) + 1 (`moji_komentari`), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)

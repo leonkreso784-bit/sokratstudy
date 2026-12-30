@@ -9180,6 +9180,13 @@ sokrat-modal.auth-modal > * {
   border: 0;
   cursor: pointer;
 }
+.profile-mail-zajednica {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+}
 .mail-switch:disabled {
   cursor: progress;
   opacity: 0.7;
@@ -12932,6 +12939,35 @@ a.mreza-izvor {
   .mreza-naslovnica {
     height: 88px;
   }
+}
+.mreza-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  text-align: left;
+}
+.mreza-mail[hidden] {
+  display: none;
+}
+.mreza-mail__tekst {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.mreza-mail__naslov {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-ink-0);
+}
+.mreza-mail__opis {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-ink-2);
+}
+.mreza-mail .mail-switch:not([aria-checked]) .mail-switch-thumb {
+  opacity: 0;
 }
 #zajednicaRoot .mat-glava {
   position: relative;

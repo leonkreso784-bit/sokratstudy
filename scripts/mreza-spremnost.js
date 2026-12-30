@@ -26,8 +26,8 @@ const KORIJEN = path.join(__dirname, '..');
 // Redoslijed primjene; obrazloženje je u zaglavljima datoteka, a mjeri ga `npm run mreza:proba`.
 // w1 zove `_mreza_pratim` iz m5, a m7b traži g5c.
 // Prva dva su PREDUVJETI izvan mreže: m6 čita dnevni izazov (g3), a nadimak bez g5c nema moderaciju.
-const REDOM = ['g3-igra-izazov', 'g5c-moderacija-nadimka', 'm1-ai-lijevak', 'm2-objave', 'm3-korisnost', 'm4-rasprava', 'm5-pracenje', 'm6-rezultat', 'm7-obavijesti', 'm7b-prijava-profila', 'm7c-prijava-mail', 'w1-pocetna', 'w2-naslovnica', 'm8-prekidac'];
-const EDGE = ['objava-slike', 'spremi-objavu', 'delete-account', 'prijava-mail'];
+const REDOM = ['g3-igra-izazov', 'g5c-moderacija-nadimka', 'm1-ai-lijevak', 'm2-objave', 'm3-korisnost', 'm4-rasprava', 'm5-pracenje', 'm6-rezultat', 'm7-obavijesti', 'm7b-prijava-profila', 'm7c-prijava-mail', 'w1-pocetna', 'w2-naslovnica', 'm8-prekidac', 'm9-mail-sazetak'];
+const EDGE = ['objava-slike', 'spremi-objavu', 'delete-account', 'prijava-mail', 'mail-sazetak', 'mail-unsubscribe'];
 
 async function opisBaze(p) {
   const r = await fetch(p.baza + '/rest/v1/', { headers: { apikey: p.kljuc, Authorization: 'Bearer ' + p.kljuc, Accept: 'application/openapi+json' }, signal: AbortSignal.timeout(60000) });
