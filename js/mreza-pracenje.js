@@ -41,6 +41,7 @@
     var poruka = String((e && e.message) || '');
     if (poruka.indexOf('pracenje_nedostupno') === 0) return 'mreza.prati.nedostupno';
     if (poruka.indexOf('odnos_prebrzo') === 0) return 'mreza.prati.cekaj';
+    if (poruka.indexOf('mreza_samo_citanje') === 0) return 'mreza.errPauza';
     if (e && e.code === '53400') return 'mreza.prati.limit';
     return e && e.code === '42501' ? 'mreza.objavi.errPrijava' : 'materials.errGeneric';
   }

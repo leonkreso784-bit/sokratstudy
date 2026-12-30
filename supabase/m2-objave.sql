@@ -619,6 +619,7 @@ as $$
 declare v_uid uuid := auth.uid(); v_od integer := greatest(coalesce(p_offset, 0), 0); r jsonb;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if v_od > 10000 then raise exception 'neispravno' using errcode = '22023'; end if;
   if not exists (select 1 from public.community_subjects s where s.subject_id = p_subject) then
     raise exception 'objava_predmet: nepoznat predmet' using errcode = '22023';
@@ -647,6 +648,7 @@ as $$
 declare v_uid uuid := auth.uid(); p public.community_posts; v_handle text;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   select * into p from public.community_posts where id = p_id;
   if not found or (p.stanje <> 'ziva' and (v_uid is null or p.author_id <> v_uid)) then
     raise exception 'objava_nema' using errcode = 'P0002';     -- tuđa uklonjena izgleda kao nepostojeća

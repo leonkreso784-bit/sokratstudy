@@ -39,6 +39,7 @@
     ai_token_forbidden: 'mreza.objavi.errAi',
     mreza_zabranjeno: 'mreza.objavi.errAi',
     objava_nema: 'mreza.objavi.errNema',
+    mreza_samo_citanje: 'mreza.errPauza',
     mreza: 'mreza.objavi.errMreza'
   };
 

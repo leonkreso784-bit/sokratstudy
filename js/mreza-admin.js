@@ -479,6 +479,37 @@
     });
   }
 
+  // Prekidač cijele mreže (`supabase/m8-prekidac.sql`). Stoji zadnji: rijetko treba, a red prijava stalno.
+  var STANJA = { radi: 'mreza.admin.sw.on', citanje: 'mreza.admin.sw.read', zatvoreno: 'mreza.admin.sw.closed' };
+  function prekidac(okvir) {
+    var naslov = el('h3', 'admin-card-q', t('mreza.admin.sw.title'));
+    okvir.textContent = '';
+    okvir.appendChild(naslov);
+    rpc('admin_mreza_prekidac', {}).then(function (d) {
+      var sada = d && d.stanje;
+      var izbor = el('select');
+      Object.keys(STANJA).forEach(function (k) {
+        var o = el('option', null, t(STANJA[k]));
+        o.value = k;
+        izbor.appendChild(o);
+      });
+      izbor.value = sada;
+      var red = el('div', 'admin-pickers');
+      red.appendChild(polje(t('mreza.admin.sw.label'), izbor));
+      red.appendChild(gumb('secondary mreza-prekidac-primijeni', t('mreza.admin.banApply'), function () {
+        var novo = izbor.value;
+        if (novo === sada) return;
+        radnja(red, {
+          message: uvrsti('mreza.admin.sw.confirm', { s: t(STANJA[novo]) }), confirmText: t('mreza.admin.banApply'), danger: novo !== 'radi'
+        }, 'admin_mreza_prekidac', { p_stanje: novo }, function () { javi(t('mreza.admin.sw.saved')); }, function () { prekidac(okvir); });
+      }));
+      okvir.appendChild(red);
+    }, function (e) {
+      okvir.appendChild(el('p', 'profile-meta', t(kljucGreske(e))));
+      okvir.appendChild(gumb('secondary', t('mreza.admin.retry'), function () { prekidac(okvir); }));
+    });
+  }
+
   function nacrtaj(element) {
     if (!element) return;
     host = element;
@@ -492,10 +523,13 @@
     k.appendChild(TEKST.okvir);
     k.appendChild(PROFILI.okvir);
     k.appendChild(zabranaPoNadimku());
+    var sklopka = el('div', 'mreza-prekidac');
+    k.appendChild(sklopka);
     host.appendChild(k);
     ucitajObjave();
     ucitajTekst();
     ucitajProfile();
+    prekidac(sklopka);
   }
 
   window.SokratMrezaAdmin = { nacrtaj: nacrtaj };

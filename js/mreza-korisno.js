@@ -29,7 +29,8 @@
     spremi_limit: 'mreza.spremi.errLimit',
     spremi_promijenjena: 'mreza.spremi.errPromijenjena',
     objava_nema: 'mreza.noPost',
-    node_kvota: 'mreza.spremi.errKvota'
+    node_kvota: 'mreza.spremi.errKvota',
+    mreza_samo_citanje: 'mreza.errPauza'
   };
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
@@ -85,7 +86,7 @@
       s.glasano = true;
     }, function (e) {
       s.glasPoruka = (e && e.code === '53400') ? 'mreza.korisno.pricekaj'
-        : kod(e) === 'objava_nema' ? 'mreza.noPost' : 'materials.errGeneric';
+        : kod(e) === 'objava_nema' ? 'mreza.noPost' : kod(e) === 'mreza_samo_citanje' ? 'mreza.errPauza' : 'materials.errGeneric';
     }).then(function () { s.glasZauzet = false; nacrtaj(s); });
   }
 
