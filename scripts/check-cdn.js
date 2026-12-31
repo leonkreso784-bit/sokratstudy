@@ -55,7 +55,8 @@ const DYNAMIC = [
   { file: 'js/loader.js', urlConst: 'KATEX_CSS_SRC', sriConst: 'KATEX_CSS_SRI', sto: 'KaTeX CSS' },
   { file: 'js/loader.js', urlConst: 'KATEX_SRC', sriConst: 'KATEX_SRI', sto: 'KaTeX' },
   { file: 'js/loader.js', urlConst: 'KATEX_AUTORENDER_SRC', sriConst: 'KATEX_AUTORENDER_SRI', sto: 'KaTeX auto-render' },
-  { file: 'js/loader.js', urlConst: 'DOMPURIFY_SRC', sriConst: 'DOMPURIFY_SRI', sto: 'DOMPurify' },
+  { file: 'js/loader.js', urlConst: 'DOMPURIFY_SRC', sriConst: 'DOMPURIFY_SRI', sto: 'DOMPurify',
+    izvor: 'https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js' },
 ];
 
 /**
@@ -168,6 +169,7 @@ function checkNepopisani() {
 
 // ── 4: hash u repozitoriju vs hash koji IZDAVAČ objavljuje (samo --verify) ──────────────────────
 async function fetchBytes(url) {
+  if (!/^https?:/.test(url)) return fs.readFileSync(path.join(ROOT, url));      // vlastita kopija u `vendor/`
   const res = await fetch(url, { redirect: 'follow' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return Buffer.from(await res.arrayBuffer());
@@ -212,7 +214,7 @@ async function checkLive() {
     const src = rd(d.file);
     const url = (src.match(new RegExp(d.urlConst + "\\s*[:=]\\s*'([^']+)'")) || [])[1];
     const sri = (src.match(new RegExp(d.sriConst + "\\s*[:=]\\s*'(sha\\d{3}-[^']+)'")) || [])[1];
-    if (url && sri) meta.push({ url, sri, gdje: d.file });
+    if (url && sri) meta.push({ url, sri, gdje: d.file, izvor: d.izvor });
   }
 
   const seen = new Set();
@@ -234,8 +236,11 @@ async function checkLive() {
       continue;
     }
     // (b) je li to IZDAVAČEVA datoteka ili artefakt CDN-ovog build-koraka?
+    // Vlastita kopija se uspoređuje s datotekom iz koje je preuzeta (`izvor` u DYNAMIC).
+    const objava = r.izvor || r.url;
+    if (!/^https?:/.test(objava)) { lose.push(kratko + ' — vlastita kopija bez `izvor` u DYNAMIC, ne zna se s čim je usporediti'); continue; }
     let pub = null;
-    try { pub = (await jsdelivrHash(r.url)) || (await cdnjsHash(r.url)); } catch (e) { pub = null; }
+    try { pub = (await jsdelivrHash(objava)) || (await cdnjsHash(objava)); } catch (e) { pub = null; }
     if (pub && pub.objavljena === false) {
       izvedene.push(kratko + ' — CDN je servira, ali je NEMA u objavljenom paketu (generirana na zahtjev)');
     } else if (pub && pub.hash) {

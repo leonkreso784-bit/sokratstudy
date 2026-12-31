@@ -367,6 +367,9 @@ function goBack(rezervni) {
     navigateTo(r.page, r.data);
 }
 
+/** Redni broj zadnje zatražene rute: starija koja je dotad čekala mrežu odustaje. */
+let zadnjaRuta = 0;
+
 /**
  * Primjenjuje adresu na aplikaciju. `async` jer subjekt iz URL-a treba provjeriti.
  *
@@ -379,7 +382,13 @@ async function applyRoute(route) {
     if (!route) return false;
     const d = route.data || {};
 
-    if (d.subject && !(await isSubjectOpenable(d.subject))) {
+    // Provjera osobnog materijala čeka mrežu. Tko u međuvremenu ode drugamo (dodirom ili novim „natrag"), ne vraća se:
+    // vrijedi zadnja zatražena ruta, i samo ako korisnik nije sam navigirao (BUG-070, ista klasa kao BUG-060 i BUG-064).
+    const ova = ++zadnjaRuta;
+    const pocetak = brojNavigacija;
+    const otvoriv = !d.subject || await isSubjectOpenable(d.subject);
+    if (ova !== zadnjaRuta || pocetak !== brojNavigacija) return true;
+    if (!otvoriv) {
         // Nepoznat subjekt: ostani gdje jesi i očisti adresu, umjesto prazne stranice
         // koja izgleda kao da je gradivo nestalo (BUG-023).
         if (history && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
