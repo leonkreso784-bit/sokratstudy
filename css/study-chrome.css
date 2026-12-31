@@ -254,6 +254,8 @@
 @media (max-width: 900px) and (orientation: landscape) {
     .study-mobile-nav {
         padding-bottom: calc(0.25rem + var(--safe-bottom));
+        padding-left: var(--safe-left);
+        padding-right: var(--safe-right);
     }
 
     .study-mobile-nav .mobile-nav-btn {

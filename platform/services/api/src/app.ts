@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { formatRecoveryKey, newRecoveryKey, newToken, normalizeRecoveryKey, sha256Hex } from './auth';
-import type { Db } from './db';
+import { isForeignKeyError, type Db } from './db';
 import { normalizeInviteCode } from './invite';
 import {
   claimAttempt, claimSyncLock, consumePassport, deleteLinks, issuePassport, loadData, loadLinks, politeFetch, storeLink,
@@ -76,7 +76,8 @@ export function createApp(deps: Deps) {
       return c.json({ error: 'merlin_unavailable' }, 503);
     }
     // Never echo the error: it may hold SQL with parameters.
-    console.error('unhandled', e instanceof Error ? e.name : 'error');
+    // A database error's SQLSTATE code is safe and is the only useful clue.
+    console.error('unhandled', e instanceof Error ? e.name : 'error', (e as { code?: unknown }).code ?? '');
     return c.json({ error: 'server' }, 500);
   });
 
@@ -116,7 +117,13 @@ export function createApp(deps: Deps) {
       row = (await find())[0];
       if (!row) {
         // A Sokrat Study user needs no invite. A racing first request is absorbed by the unique column.
-        await db.query('INSERT INTO account (study_user_id) VALUES ($1) ON CONFLICT (study_user_id) DO NOTHING', [sub]);
+        // On Supabase the row must point at a real user: a token can outlive its deleted user by up to an hour, and
+        // then no account is made (row stays empty, so the answer is 401).
+        try {
+          await db.query('INSERT INTO account (study_user_id) VALUES ($1) ON CONFLICT (study_user_id) DO NOTHING', [sub]);
+        } catch (e) {
+          if (!isForeignKeyError(e)) throw e;
+        }
         row = (await find())[0];
       }
     } else {
@@ -242,7 +249,8 @@ export function createApp(deps: Deps) {
     if (taken[0]) return c.json({ error: 'already_linked' }, 409);
     try {
       await db.query('UPDATE account SET study_user_id = $2 WHERE id = $1 AND study_user_id IS NULL', [id, sub]);
-    } catch {
+    } catch (e) {
+      if (isForeignKeyError(e)) return c.json({ error: 'study_token_invalid' }, 401);
       // The unique column refused it: another account took this Study user between the check and the update.
       return c.json({ error: 'already_linked' }, 409);
     }

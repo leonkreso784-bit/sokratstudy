@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-31 — `main` s 568×320 uvučen u granu mreže
+
+- Donja traka i novi izgled ondje su ostavljali četiri mjesta bez dohvatljivog gumba: naslovnicu, Zajednicu, „Moje materijale" i
+  profil korisnika. Zbijena su samo do 360 px visine.
+- ⚠️ „Moje materijale" javna brana ne vidi: gumb je iza prijave, pa ga hvata samo `phone.authed.spec.js`. Isti je propust prije toga srušio CI na #115.
+- Test „Uči" u traci (`ai-prvi-materijal`) povremeno je padao jer mu je materijal bio prazan, a prazan namjerno ide u uređivač. Sad ima sadržaj.
+
 ## 2026-12-31 — Sitni nalazi iz pregleda (PR #127, na produkciji)
 
 - BUG-064 prenesen iz grane mreže, BUG-070 nov: poslije čekanja mreže navigacija provjerava je li korisnik još na istom mjestu. Bez popravka padaju svi novi testovi osim kontrole.

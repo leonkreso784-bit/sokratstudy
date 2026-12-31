@@ -160,3 +160,31 @@
     .cookie-banner__actions { width: 100%; }
     .cookie-btn { flex: 1 1 0; text-align: center; }
 }
+
+/* On short landscape phones (e.g. 568x320), keep text and actions on one compact row. */
+@media (max-height: 450px) and (orientation: landscape) {
+    .cookie-banner {
+        padding-top: 6px;
+        padding-bottom: max(6px, calc(var(--safe-bottom) - var(--bottom-furniture-h)));
+        padding-left: max(8px, var(--safe-left));
+        padding-right: max(8px, var(--safe-right));
+    }
+    .cookie-banner__inner {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+    .cookie-banner__text {
+        flex: 1 1 auto;
+        font-size: 0.72rem;
+        line-height: 1.25;
+    }
+    .cookie-banner__actions {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+    .cookie-btn {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+        min-height: 36px;
+    }
+}
