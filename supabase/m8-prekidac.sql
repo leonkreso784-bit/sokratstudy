@@ -6,14 +6,17 @@
 --
 -- ── MODEL ───────────────────────────────────────────────────────────────────────────────
 --   radi       sve radi
---   citanje    čita se sve; ne može se ništa novo: objava, nova verzija, slike, rasprava, komentar, „korisno", spremanje, praćenje
---   zatvoreno  uz to nitko osim administratora ne čita objave, rasprave, komentare, profile ni Početnu
+--   citanje    čita se sve; ne može se ništa novo: objava, nova verzija, slike, rasprava, komentar, „korisno", spremanje, praćenje,
+--              prihvaćanje odgovora
+--   zatvoreno  uz to nitko osim administratora ne čita objave, rasprave, komentare, profile, Početnu ni popis obavijesti
 --   • U SVAKOM stanju rade: prijava sadržaja, blokiranje, povlačenje svoga, prestanak praćenja, moderacija, brisanje računa.
 --     Gašenje je za nevolju, a tada to mora raditi.
 --   • UPISE čuvaju okidači na tablicama, ne funkcije: i RPC napisan poslije ovoga staje na istom mjestu.
 --     Nova tablica u koju korisnik piše mora na popis dolje (`npm run test:mreza-prekidac` pada dok se ne razvrsta).
 --   • ČITANJE čuva `_mreza_citanje()` na početku svake javne funkcije. Bez ove datoteke ona ne postoji, pa čitanje pada
 --     s greškom: krivi redoslijed primjene zatvara mrežu, ne otvara je.
+--     Nova funkcija koja čita tablice mreže mora je zvati ili biti imenovan izuzetak (isti test).
+--   • Nadimak, ime i opis profila NISU pod prekidačem: trebaju i igri, a u zatvorenoj mreži ih `profil_javni` ne pokazuje.
 --   • Nema li retka sa stanjem, mreža je zatvorena.
 --   • Svaka promjena ostaje u `mod_actions`.
 -- NE ZATVARA: slike objava (javni bucket: tko ima točnu adresu i dalje je otvori) ni gradivo već spremljeno na police.
@@ -63,6 +66,10 @@ end $$;
 drop trigger if exists community_posts_prekidac_opet on public.community_posts;
 create trigger community_posts_prekidac_opet before update on public.community_posts
   for each row when (new.verzija > old.verzija) execute function public._mreza_upis();
+-- prihvaćen odgovor stvara obavijest; povlačenje i uklanjanje polje samo prazne, pa prolaze
+drop trigger if exists community_threads_prekidac_prihvat on public.community_threads;
+create trigger community_threads_prekidac_prihvat before update of prihvacen on public.community_threads
+  for each row when (new.prihvacen is not null and new.prihvacen is distinct from old.prihvacen) execute function public._mreza_upis();
 
 -- Bez argumenta samo vraća stanje.
 create or replace function public.admin_mreza_prekidac(p_stanje text default null)

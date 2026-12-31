@@ -13,6 +13,7 @@
   var GRESKE = {
     rezultat_nema: 'mreza.rezultat.errNema', rezultat_neispravno: 'mreza.rezultat.errNema',
     rezultat_star: 'mreza.rezultat.errStar', rezultat_uklonjen: 'mreza.rasprava.removed',
+    rezultat_prijavljen: 'mreza.rezultat.errPrijavljen',
     handle_invalid: 'profile.handleErrInvalid', handle_reserved: 'profile.handleErrReserved',
     handle_taken: 'profile.handleErrTaken', handle_cooldown: 'profile.handleErrCooldown'
   };

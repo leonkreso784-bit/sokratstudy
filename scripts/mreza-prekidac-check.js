@@ -59,6 +59,8 @@ jednako('radi · pitanje', kao(A, "select public.rasprava_objavi('p1', 'pitanje'
 const RAS = vlasnik('select id from public.community_threads');
 jednako('radi · komentar', kao(B, `select public.komentiraj('objava', '${OBJ}', 'Prvi komentar')`), '');
 const KOM = vlasnik('select id from public.community_comments');
+jednako('radi · odgovor na pitanje', kao(B, `select public.komentiraj('rasprava', '${RAS}', 'Moguć odgovor')`), '');
+const ODG = vlasnik(`select id from public.community_comments where thread_id = '${RAS}'`);
 jednako('radi · korisno', kao(B, `select public.oznaci_korisno('${OBJ}', true)`), '');
 jednako('radi · prati predmet', kao(B, "select public.prati_predmet('p1', true)"), '');
 jednako('radi · prati osobu', kao(B, "select public.prati_osobu('autor_a', true)"), '');
@@ -67,7 +69,8 @@ const odmakni = () => vlasnik("update public.community_posts set created_at = no
 
 const CITANJE = {
   zajednica_popis: "'p1', 0, 'novo', null", objava_citaj: `'${OBJ}'`, profil_javni: "'autor_a'", rasprava_popis: "'p1'",
-  rasprava_citaj: `'${RAS}'`, komentari_citaj: `'${OBJ}'`, pocetna_popis: "'novo'"
+  rasprava_citaj: `'${RAS}'`, komentari_citaj: `'${OBJ}'`, pocetna_popis: "'novo'",
+  objava_korisnost: `'${OBJ}'`
 };
 const citaj = (uid, ime, treba) => {
   for (const [f, a] of Object.entries(CITANJE)) jednako(`${ime} · ${f}`, kao(uid, `select public.${f}(${a})`), treba);
@@ -78,6 +81,7 @@ const NOVO = {
   'pitanje': [A, "select public.rasprava_objavi('p1', 'savjet', 'Drugo', 'Tekst')"],
   'komentar na objavu': [B, `select public.komentiraj('objava', '${OBJ}', 'Drugi')`],
   'komentar na raspravu': [B, `select public.komentiraj('rasprava', '${RAS}', 'Treći')`],
+  'prihvaćanje odgovora': [A, `select public.prihvati_odgovor('${RAS}', '${ODG}')`],
   'korisno (opet)': [B, `select public.oznaci_korisno('${OBJ}', true)`],
   'korisno (prvi put)': [ADM, `select public.oznaci_korisno('${OBJ}', true)`],
   'spremanje na policu': [B, `select public.spremi_objavu('${OBJ}', '${MAPA}')`],
@@ -100,6 +104,9 @@ for (const s of ['citanje', 'zatvoreno']) {
   citaj(null, s + ' · gost', s === 'citanje' ? '' : 'mreza_zatvorena');
   citaj(B, s + ' · prijavljen', s === 'citanje' ? '' : 'mreza_zatvorena');
   citaj(ADM, s + ' · administrator', '');
+  jednako(s + ' · popis obavijesti', kao(A, 'select public.obavijesti_popis()'), s === 'citanje' ? '' : 'mreza_zatvorena');
+  jednako(s + ' · popis obavijesti, administrator', kao(ADM, 'select public.obavijesti_popis()'), '');
+  jednako(s + ' · broj obavijesti', kao(A, 'select public.obavijesti_broj()'), '');
 }
 
 // ── u zatvorenoj mreži i dalje radi ono zbog čega se gasi ─────────────────────────────────
@@ -139,5 +146,17 @@ const tablice = vlasnik(`select c.relname || '|' || exists (select 1 from pg_tri
   from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname like 'community%' order by 1`).split('\n').map((x) => x.split('|'));
 for (const [t, ima] of tablice) jednako('razvrstana tablica ' + t, ima === 'true' ? 'okidač' : BEZ_OKIDACA[t] ? 'izuzetak' : 'ništa', BEZ_OKIDACA[t] ? 'izuzetak' : 'okidač');
 
-console.log(`${pali.length ? '❌' : '✅'} prekidač mreže: ${ok} tvrdnji prošlo, ${tablice.length} tablica razvrstano${pali.length ? ', PALO ' + pali.length : ''}`);
+// ── svako čitanje mreže zove prekidač ili je imenovan izuzetak ─────────────────────────────
+const BEZ_CITANJA = {
+  moje_objave: 'vlastito, da ga autor može povući', moje_rasprave: 'vlastito', moji_komentari: 'vlastito, uz naslov onoga pod čim stoji',
+  moji_uklonjeni_komentari: 'vlastito, s razlogom uklanjanja', moje_pracenje: 'vlastiti popis, da se praćenje može prekinuti',
+  profil_odnos: 'gumbi za prestanak praćenja i blokadu', obavijesti_broj: 'samo broj', mail_sazetak_stanje: 'vlastita postavka',
+  materijal_izvor: 'podrijetlo kopija na vlastitoj polici', admin_prijave: 'moderacija', admin_prijave_teksta: 'moderacija', admin_prijave_profila: 'moderacija'
+};
+const citanja = vlasnik(`select p.proname || '|' || (p.prosrc like '%_mreza_citanje()%') from pg_proc p
+  where p.pronamespace = 'public'::regnamespace and p.provolatile = 's' and p.prosrc ~ '(community_|_mreza_(?!ai_zabrana))'
+    and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')) order by 1`).split('\n').map((x) => x.split('|'));
+for (const [f, zove] of citanja) jednako('razvrstano čitanje ' + f, zove === 'true' ? 'prekidač' : BEZ_CITANJA[f] ? 'izuzetak' : 'ništa', BEZ_CITANJA[f] ? 'izuzetak' : 'prekidač');
+
+console.log(`${pali.length ? '❌' : '✅'} prekidač mreže: ${ok} tvrdnji prošlo, ${tablice.length} tablica i ${citanja.length} čitanja razvrstano${pali.length ? ', PALO ' + pali.length : ''}`);
 process.exit(pali.length ? 1 : 0);

@@ -160,7 +160,7 @@ svaki novi predmet**) → ③ Edge `objava-slike`, `spremi-objavu`, `delete-acco
 ## MREŽA M6 — rezultat igre kao objava (`supabase/m6-rezultat.sql`; samo STAGING)
 
 - Rezultat je rasprava vrste `rezultat`: stupci `community_threads.rezultat` (brojke) i `run_id` (igra). Nove tablice nema.
-- RPC (samo prijavljen): `rezultat_objavi(p_run, p_tekst)`. Brojke čita iz `game_runs`; klijent ih ne šalje.
+- RPC (samo prijavljen): `rezultat_objavi(p_run, p_tekst)`. Brojke čita iz `game_runs`; klijent ih ne šalje. Prijavljen → BUG-069.
 
 ## MREŽA M7 — obavijesti (`supabase/m7-obavijesti.sql`; samo STAGING)
 

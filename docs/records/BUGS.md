@@ -17,6 +17,15 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-069 — Povlačenjem prijavljenog rezultata igre autor je izbjegao moderaciju
+- Status: ✅ **riješen u grani mreže, baza na STAGINGU; na produkciji ga nikad nije bilo** · Težina: **visok** (moderacija)
+
+**Simptom:** prijavljen pa povučen rezultat administrator nije mogao ukloniti (baza odbije), a autor je istu igru s istim tekstom smio odmah objaviti opet, bez prijave.
+**Uzrok:** `community_threads_rezultat_chk` dopuštao je prazan `rezultat` samo stanju `povucena`, a `rezultat_objavi` nije gledao otvorene prijave.
+**Popravak:** `m4-rasprava.sql` (uvjet samo za živu objavu) i `m6-rezultat.sql` (`rezultat_prijavljen`; indeks samo nad živima). Brana: `test:mreza-rasprava`, grupa 18.
+Uz to prekidač nije zatvarao `obavijesti_popis` i `objava_korisnost` ni prihvaćanje odgovora; `test:mreza-prekidac` sada traži da je svako čitanje mreže razvrstano.
+**Lekcija:** kad jedna radnja briše podatak, provjeri sva stanja u koja red poslije nje još smije prijeći.
+
 ### BUG-067 — Odgovor „ne postoji" za .js i .css preglednik je pamtio godinu dana
 - Status: ✅ **riješen, na produkciji 27.12.2026. (PR #106)** · Težina: **nizak** (samo tko otvori stranicu u sekundama objave)
 

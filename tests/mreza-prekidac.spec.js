@@ -56,6 +56,13 @@ test('zatvorena mreža: jasna poruka umjesto „provjeri vezu", bez ponavljanja;
   expect(st.errors).toEqual([]);
 });
 
+test('zatvorena mreža: popis obavijesti kaže isto', async ({ page }) => {
+  const st = await otvori(page, '/#/obavijesti', true, (ime) => (ime === 'obavijesti_popis' ? ZATVORENO : ime === 'obavijesti_broj' ? { tijelo: { novih: 2 } } : null));
+  await expect(page.locator('#obavijestiRoot .mreza-poruka h2')).toHaveText('Zajednice su privremeno zatvorene');
+  expect(zvano(st, 'obavijesti_vidjene')).toEqual([]);
+  expect(st.errors).toEqual([]);
+});
+
 test('samo čitanje: komentar i „korisno" kažu da je objavljivanje isključeno, a upisani tekst ostaje', async ({ page }) => {
   let sid = null;
   const st = await otvori(page, '/', true, (ime) => {
