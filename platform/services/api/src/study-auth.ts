@@ -5,7 +5,10 @@
  * Tokens are never logged.
  */
 
-export const STUDY_ISSUER = 'https://naxjubnedhrbhsuasayu.supabase.co/auth/v1';
+/** Set at build time by wrangler.staging.jsonc only. Not a Worker var, so no setting can change whom production trusts. */
+declare const __STAGING_STUDY_ISSUER__: string | undefined;
+export const STUDY_ISSUER = typeof __STAGING_STUDY_ISSUER__ === 'string'
+  ? __STAGING_STUDY_ISSUER__ : 'https://naxjubnedhrbhsuasayu.supabase.co/auth/v1';
 export const STUDY_CLIENT_ID = '9725c1f0-745e-466b-8521-b462dd13b70d';
 /** Our OAuth clients on Leon's Supabase: the web app and the phone app ("Sokrat (mobilna aplikacija)", 16 Dec 2026). */
 export const STUDY_CLIENT_IDS: readonly string[] = [STUDY_CLIENT_ID, 'fe49bcb1-0026-4aba-a0e5-baced50ea738'];
