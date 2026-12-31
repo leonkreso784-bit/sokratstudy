@@ -45,7 +45,7 @@ describe('supabase edge function', () => {
   it('answers under its own name, with and without the prefix', async () => {
     expect(await (await call('GET', '/v1/status')).json()).toEqual({ ok: true });
     expect((await handler(new Request('http://edge/v1/status'))).status).toBe(200);
-    expect((await handler(new Request('http://edge/sokrat-api'))).status).toBe(404);
+    expect((await handler(new Request('http://edge/sokrat-api'))).status).toBe(400);
     expect((await handler(new Request('http://edge/sokrat-apix/v1/status'))).status).toBe(404);
   });
 

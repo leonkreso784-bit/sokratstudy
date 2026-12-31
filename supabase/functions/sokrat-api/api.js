@@ -4078,6 +4078,7 @@ function createSupabaseHandler({ env: env2, db: db2, waitUntil, fetch: fetchFn =
     if (url.pathname === `/${FUNCTION_NAME}` || url.pathname.startsWith(`/${FUNCTION_NAME}/`)) {
       url.pathname = url.pathname.slice(FUNCTION_NAME.length + 1) || "/";
     }
+    if (url.pathname === "/") return Response.json({ error: "no_route" }, { status: 400 });
     if (req.method === "POST" && url.pathname === "/internal/cron") return cron(req);
     if (req.method === "GET" && /^\/v1\/(catalogue|courses\/[\w-]+)\.json$/.test(url.pathname)) {
       return new Response(null, { status: 302, headers: { location: `${files}${url.pathname}`, "cache-control": "public, max-age=300" } });

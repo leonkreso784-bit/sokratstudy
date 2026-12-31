@@ -53,7 +53,9 @@ const MUST_BE_GONE = [
  * u repozitoriju) pada kao i svaki drugi popis pisan rukom.
  */
 // K/10 (17.11.): `mcp` je izašao s popisa — brava, nacrt i token-guard su na produkciji.
-const JOS_NE_NA_PRODUKCIJI = {};
+const JOS_NE_NA_PRODUKCIJI = {
+  'sokrat-api': { why: 'na produkciji API još radi na Cloudflareu; selidba traži Leonov izričit OK' },
+};
 
 /**
  * Funkcije koje NAMJERNO rade bez prijave, i što njihov odgovor bez ključa mora biti.
@@ -72,6 +74,15 @@ const PUBLIC_FNS = {
       if (get.status !== 302 || !String(get.location || '').startsWith(cilj + '?')) {
         return `GET: očekivan 302 na ${cilj}, dobiven ${get.status} ${get.location || ''}`.trim();
       }
+      return null;
+    },
+  },
+  'sokrat-api': {
+    why: 'API sam provjerava prijavu: uz Supabaseov token prima i svoje kratke tokene i kod za oporavak',
+    check(post) {
+      // Javan je samo ulaz. Goli POST ne pogađa nijednu rutu, pa odgovara sam API (`no_route`), ne gateway (401).
+      if (post.status === 401) return 'traži JWT (401) — vlastiti tokeni API-ja tada ne prolaze; deploy s --no-verify-jwt';
+      if (post.status !== 400 || post.error !== 'no_route') return `POST bez rute: očekivan 400 no_route, dobiven ${post.status} ${post.error || ''}`.trim();
       return null;
     },
   },

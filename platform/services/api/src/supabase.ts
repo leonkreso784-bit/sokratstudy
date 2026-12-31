@@ -94,6 +94,8 @@ export function createSupabaseHandler({ env, db, waitUntil, fetch: fetchFn = (u,
     if (url.pathname === `/${FUNCTION_NAME}` || url.pathname.startsWith(`/${FUNCTION_NAME}/`)) {
       url.pathname = url.pathname.slice(FUNCTION_NAME.length + 1) || '/';
     }
+    // Not a 404: that is how Supabase answers when the function does not exist (scripts/check-edge-functions.js).
+    if (url.pathname === '/') return Response.json({ error: 'no_route' }, { status: 400 });
     if (req.method === 'POST' && url.pathname === '/internal/cron') return cron(req);
     // Public files, 31 MB together: straight from Storage. The phone app follows the redirect by itself.
     if (req.method === 'GET' && /^\/v1\/(catalogue|courses\/[\w-]+)\.json$/.test(url.pathname)) {

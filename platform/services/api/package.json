@@ -12,7 +12,8 @@
     "copy-data": "tsx scripts/copy-data.ts",
     "dev": "wrangler dev",
     "deploy": "pnpm catalogue && wrangler deploy",
-    "build:supabase": "node scripts/build-supabase.mjs"
+    "build:supabase": "node scripts/build-supabase.mjs",
+    "e2e:supabase": "node scripts/e2e-supabase.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.1",
