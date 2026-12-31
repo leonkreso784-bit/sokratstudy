@@ -5,6 +5,29 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-31 — Sitni nalazi iz pregleda (PR #127, na produkciji)
+
+- BUG-064 prenesen iz grane mreže, BUG-070 nov: poslije čekanja mreže navigacija provjerava je li korisnik još na istom mjestu. Bez popravka padaju svi novi testovi osim kontrole.
+- Pravila privatnosti: rok sigurnosnih kopija (8 tjedana). `check:cdn:live` više ne pada na `vendor/dompurify`, uspoređuje ga s izdavačevim hashem.
+- BUG-063 također prenesen: mobilne brojke učenja u GA-u prije i poslije ove objave nisu usporedive.
+
+## 2026-12-31 — `main` uvučen u granu mreže
+
+- Ušli su popravak prijave i lokalnog poslužitelja (PR #124). Od 87 sukoba 82 su bile samo oznake verzije; poslužitelj i njegov test su s `main`-a.
+
+## 2026-12-31 — Rupa u moderaciji rezultata i prekidač koji nije zatvarao sve (BUG-069)
+
+- Prijavljen pa povučen rezultat igre administrator sada može ukloniti; dok prijava čeka, ista igra se ne objavljuje opet.
+- „Zatvoreno" zatvara i popis obavijesti i brojku „korisno"; „samo čitanje" zaustavlja i prihvaćanje odgovora.
+- Izmjereno: `test:mreza-prekidac` 159 tvrdnji (nad starim SQL-om pada 7). SQL je na STAGINGU, na produkciji ništa.
+- Svjesno ostaje: nadimak, ime i opis profila nisu pod prekidačem (trebaju i igri); „Moji komentari" i u zatvorenoj mreži nose naslov onoga pod čim stoje.
+
+## 2026-12-31 — Prijava koja se gubila i lokalni poslužitelj (PR #124, na produkciji)
+
+- Pregled cijelog projekta našao je BUG-068: obnova zadnje lekcije pojela je token prijave. Ponovljeno na kodu `main`-a, popravljeno u `js/navigation.js`.
+- `scripts/static-server.js`: ništa što počinje točkom ne izlazi, a neispravan `%` u adresi vraća 400 umjesto da sruši poslužitelj.
+- Nije pokriveno: tko u prvoj sekundi poslije povratka, dok SDK još stiže, sam otvori drugu stranicu, i dalje može izgubiti prijavu.
+
 ## 2026-12-31 — Početni materijali su na autorovoj polici (produkcija)
 
 - Svih 15 je u mapi „Početni materijali", privatno; sadržaj je jednak datotekama u `data/pocetni/` (usporedba 15/15). Ništa nije objavljeno.

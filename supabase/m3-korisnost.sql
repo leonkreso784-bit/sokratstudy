@@ -256,6 +256,7 @@ as $$
 declare v_uid uuid := auth.uid(); v_node uuid;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if not exists (select 1 from public.community_posts where id = p_id and stanje = 'ziva') then
     raise exception 'objava_nema' using errcode = 'P0002';
   end if;

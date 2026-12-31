@@ -1511,6 +1511,7 @@
     'mreza.rezultat.pogledaj': { en: 'View post', hr: 'Pogledaj objavu' },
     'mreza.rezultat.igraj': { en: 'Play this subject', hr: 'Igraj ovaj predmet' },
     'mreza.rezultat.errStar': { en: 'Only today’s and yesterday’s challenge can be posted.', hr: 'Objaviti se mogu samo današnji i jučerašnji izazov.' },
+    'mreza.rezultat.errPrijavljen': { en: 'Your earlier post of this result was reported. You can post it again after the review.', hr: 'Ranija objava ovog rezultata je prijavljena. Možeš je ponovno objaviti nakon pregleda.' },
     'mreza.rezultat.errNema': { en: 'This game cannot be posted.', hr: 'Ova se igra ne može objaviti.' },
     'mreza.rasprava.new': { en: 'New topic', hr: 'Nova rasprava' },
     'mreza.rasprava.kind': { en: 'Type', hr: 'Vrsta' },

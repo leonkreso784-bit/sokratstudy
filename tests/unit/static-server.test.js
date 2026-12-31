@@ -17,7 +17,7 @@ const status = (put) => new Promise((ok, ne) => http.get({ port: PORT, path: put
 let palo = 0;
 srv.stdout.once('data', async () => {
   try {
-    for (const [put, zeli] of [['/', 200], ['/a.b.js', 200], ['/.env', 404], ['/%2eenv', 404], ['/tests/.auth/admin.json', 404], ['/tests/../.env', 404], ['/../', 404]]) {
+    for (const [put, zeli] of [['/', 200], ['/a.b.js', 200], ['/.env', 404], ['/%2eenv', 404], ['/tests/.auth/admin.json', 404], ['/tests/../.env', 404], ['/../', 404], ['/%', 400], ['/index.html', 200]]) {
       const s = await status(put);
       if (s !== zeli) palo++;
       console.log((s === zeli ? '  ✓ ' : '  ✗ ') + put + ' → ' + s + (s === zeli ? '' : ' (treba ' + zeli + ')'));

@@ -18,11 +18,13 @@ const MIME = {
 };
 
 http.createServer((req, res) => {
-  let urlPath = decodeURIComponent(req.url.split('?')[0]);
+  let urlPath;
+  // Neispravan `%` u adresi inače ruši cijeli poslužitelj, a s njim i sve testove koji ga dijele.
+  try { urlPath = decodeURIComponent(req.url.split('?')[0]); } catch (e) { res.writeHead(400); return res.end('bad request'); }
   if (urlPath === '/') urlPath = '/index.html';
   const filePath = path.join(ROOT, urlPath);
-  // Sluša na SVIM sučeljima (pregled na telefonu), a u radnom stablu stoje `.env`, `.git`, `tests/.auth` i popis imena:
-  // 26.12.2026. je `/.env` s produkcijskim ključem bio čitljiv cijeloj mreži. Ništa što počinje točkom ne izlazi.
+  // Sluša na SVIM sučeljima (pregled na telefonu), a u radnom stablu stoje `.env`, `.git` i `tests/.auth`:
+  // ništa što počinje točkom ne izlazi.
   if (path.relative(ROOT, filePath).split(path.sep).some((d) => d.startsWith('.'))) { res.writeHead(404); return res.end('not found'); }
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); return res.end('forbidden'); }
   fs.readFile(filePath, (err, data) => {
