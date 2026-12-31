@@ -5,6 +5,12 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-31 — Prijava koja se gubila i lokalni poslužitelj (`fix/prijava-povratak`)
+
+- Pregled cijelog projekta našao je BUG-068: obnova zadnje lekcije pojela je token prijave. Ponovljeno na kodu `main`-a, popravljeno u `js/navigation.js`.
+- `scripts/static-server.js`: ništa što počinje točkom ne izlazi, a neispravan `%` u adresi vraća 400 umjesto da sruši poslužitelj.
+- Nije pokriveno: tko u prvoj sekundi poslije povratka, dok SDK još stiže, sam otvori drugu stranicu, i dalje može izgubiti prijavu.
+
 ## 2026-12-27 — Rezerva za spajanje AI-ja prenesena na `main`
 
 - Iz PR-a #102 uzet je samo commit `9d8a309a`. Nove poruke za istekao zahtjev i opis pristupa (MREŽA 1/1 i 1/3) ostaju u mreži, pa test ⑬ na `main`-u
