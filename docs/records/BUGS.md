@@ -24,6 +24,14 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 **Uzrok:** `applyRoute` čeka `isSubjectOpenable` i poslije čekanja nije gledao je li korisnik još ondje.
 **Popravak:** vrijedi samo zadnja zatražena ruta, i samo ako korisnik nije sam navigirao. Brana: `tests/navigacija-ruta.spec.js`.
 
+### BUG-065 — Formula je širila cijelu stranicu na telefonu
+- Status: ✅ **riješen u `fix/sitni-nalazi` (preneseno iz grane mreže), nije na produkciji** · Težina: **srednji** (HR predmeti s formulama, način Učenje)
+
+**Simptom:** lekcija s formulama dala se pomicati vodoravno, iako formula ima vlastiti okvir s `overflow-x: auto`.
+**Uzrok:** KaTeX-ova skrivena kopija za čitače ekrana (`.katex-mathml`) je apsolutna, a `.katex` nije bio njezin okvir, pa je ispadala van.
+**Popravak:** `position: relative` na `.katex` (`css/math.css`).
+**Zašto ga brana nije vidjela:** `responsive.spec.js` mjerio je kartice prethodnog predmeta. Otkrio ga je tek popravak BUG-064 u CI-ju.
+
 ### BUG-064 — Zakašnjelo učitavanje lekcije pregazilo je ono što je korisnik u međuvremenu odabrao
 - Status: ✅ **riješen u `fix/sitni-nalazi` (preneseno iz grane mreže), nije na produkciji** · Težina: **visok** (krivo gradivo; samo na sporoj mreži)
 
