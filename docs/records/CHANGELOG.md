@@ -8,6 +8,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **🛡️ Mreža: povlačenje više nije izlaz iz moderacije (BUG-069, grana `fix/mreza-moderacija`)** — prijavljen rezultat igre može se ukloniti i kad ga je autor
   povukao, a dok prijava čeka ne može se objaviti opet. Prekidač zatvara i popis obavijesti. Baza samo na STAGINGU.
 
+- **🚀 Prijava se više ne gubi kad je zadnja stranica bila lekcija (BUG-068, PR #124, na produkciji 31.12., token `20261231005550`)** — povratak s Googlea i poveznica iz maila
+  prijave korisnika bez obzira na to gdje je zadnje bio, a greška s Googlea se vidi.
+
+- **🧰 Lokalni poslužitelj za testove ne daje datoteke koje počinju točkom** i ne ruši se na neispravnoj adresi. Brana: `tests/unit/static-server.test.js`.
+
 - **🚀 Spajanje AI-ja radi i kad jsDelivr zakaže (PR #108, na produkciji 28.12., token `20261227235159`)** — stranica odobrenja ima istu rezervu za `supabase-js` kao prijava
   (PR #105). Preneseno iz mreže (PR #102), samo rezerva.
 

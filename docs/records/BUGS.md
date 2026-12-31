@@ -26,6 +26,16 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 Uz to prekidač nije zatvarao `obavijesti_popis` i `objava_korisnost` ni prihvaćanje odgovora; `test:mreza-prekidac` sada traži da je svako čitanje mreže razvrstano.
 **Lekcija:** kad jedna radnja briše podatak, provjeri sva stanja u koja red poslije nje još smije prijeći.
 
+### BUG-068 — Prijava Googleom ili iz maila tiho je propala ako je zadnja stranica bila predmet ili lekcija
+- Status: ✅ **riješen, na produkciji 31.12.2026. (PR #124)** · Težina: **visok** (prijava; bez poruke)
+
+**Simptom:** tko u zadnja 24 h otvori predmet ili lekciju pa se prijavi Googleom (ili klikne poveznicu za potvrdu maila), vrati se na lekciju neprijavljen.
+Greška s Googlea također se nije vidjela. S naslovnice je prijava radila, pa se kvar lako previdio.
+**Uzrok:** `restoreLastPosition` (`js/navigation.js`) otvori zadnju lekciju i prepiše adresu, a token iz nje `SokratAuth.init` čita tek kad stigne SDK.
+**Popravak:** dok je u adresi odgovor prijave (`jePovratakPrijave`), zadnja pozicija se ne obnavlja; poslije prijave korisnik je na naslovnici.
+Brana: `tests/prijava-povratak.spec.js` (pet slučajeva pada na starom kodu, uz kontrolu da se lekcija bez tokena i dalje obnovi).
+**Lekcija:** adresa je ulaz koji čitaju dvoje. Tko je prepisuje pri pokretanju, mora prvo provjeriti čeka li je još netko.
+
 ### BUG-067 — Odgovor „ne postoji" za .js i .css preglednik je pamtio godinu dana
 - Status: ✅ **riješen, na produkciji 27.12.2026. (PR #106)** · Težina: **nizak** (samo tko otvori stranicu u sekundama objave)
 
