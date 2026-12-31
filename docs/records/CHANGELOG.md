@@ -5,6 +5,16 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🧭 Na sporoj mreži više se ne pokaže krivo gradivo (BUG-064, BUG-070, grana `fix/sitni-nalazi`)** — lekcija koja zakasni ne pregazi ono što je
+  korisnik u međuvremenu otvorio ili dodirnuo, a poveznica na osobni materijal ne vraća onoga tko je otišao drugamo.
+
+- **📐 Formula više ne širi stranicu na telefonu (BUG-065)** — hrvatski predmeti s formulama (matematika, makroekonomija) više se ne pomiču vodoravno.
+
+- **📊 Dodir donjeg taba broji se jednom (BUG-063)** — dotad je svaka otvorena lekcija dodala još jedno brojanje, pa mobilne brojke učenja u GA-u poslije
+  objave padaju. To je ispravak, ne pad korištenja.
+
+- **📄 Pravila privatnosti kažu koliko čuvamo sigurnosne kopije** (najviše 8 tjedana, šifrirano). `check:cdn:live` zna provjeriti i vlastitu kopiju DOMPurifyja.
+
 - **🛡️ Mreža: povlačenje više nije izlaz iz moderacije (BUG-069, grana `fix/mreza-moderacija`)** — prijavljen rezultat igre može se ukloniti i kad ga je autor
   povukao, a dok prijava čeka ne može se objaviti opet. Prekidač zatvara i popis obavijesti. Baza samo na STAGINGU.
 

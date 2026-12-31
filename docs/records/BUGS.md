@@ -17,6 +17,13 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-070 — Adresa osobnog materijala vratila je korisnika koji je već otišao drugamo
+- Status: ✅ **riješen, na produkciji 31.12.2026. (PR #127)** · Težina: **nizak** (samo osobni materijal na sporoj mreži)
+
+**Simptom:** tko otvori poveznicu na svoj materijal i ode na drugu stranicu prije nego odgovor stigne, bio bi vraćen na materijal ili bi mu nestala adresa.
+**Uzrok:** `applyRoute` čeka `isSubjectOpenable` i poslije čekanja nije gledao je li korisnik još ondje.
+**Popravak:** vrijedi samo zadnja zatražena ruta, i samo ako korisnik nije sam navigirao. Brana: `tests/navigacija-ruta.spec.js`.
+
 ### BUG-069 — Povlačenjem prijavljenog rezultata igre autor je izbjegao moderaciju
 - Status: ✅ **riješen u grani mreže, baza na STAGINGU; na produkciji ga nikad nije bilo** · Težina: **visok** (moderacija)
 
@@ -56,7 +63,7 @@ imati preko 1 MB). Zakašnjeli odgovor ne upisuje ništa. Brana: `tests/spora-ba
 **Lekcija:** rezerva koja čeka grešku ne pomaže protiv sporosti. Svaki mrežni dohvat koji ima rezervu mora imati i rok.
 
 ### BUG-065 — Formula je širila cijelu stranicu na telefonu
-- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **srednji** (HR predmeti s formulama, način Učenje)
+- Status: ✅ **riješen, na produkciji 31.12.2026. (PR #127)** · Težina: **srednji** (HR predmeti s formulama, način Učenje)
 
 **Simptom:** lekcija s formulama dala se pomicati vodoravno, iako formula ima vlastiti okvir s `overflow-x: auto`.
 **Uzrok:** KaTeX-ova skrivena kopija za čitače ekrana (`.katex-mathml`) je apsolutna, a `.katex` nije bio njezin okvir, pa je ispadala van.
@@ -65,7 +72,7 @@ imati preko 1 MB). Zakašnjeli odgovor ne upisuje ništa. Brana: `tests/spora-ba
 predmet; uz to je mjerio usred ulazne animacije, koja višak reže. Sada čeka baš tu lekciju i kraj animacije.
 
 ### BUG-064 — Zakašnjelo učitavanje lekcije pregazilo je ono što je korisnik u međuvremenu odabrao
-- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **visok** (krivo gradivo; samo na sporoj mreži)
+- Status: ✅ **riješen, na produkciji 31.12.2026. (PR #127)** · Težina: **visok** (krivo gradivo; samo na sporoj mreži)
 
 **Simptomi, svi izmjereni:** ① tab dodirnut tijekom učitavanja vratio se na početnu · ② otvori lekciju A, pa odmah B: kad A stigne, pod
 adresom B stoje sadržaj i naslov lekcije A · ③ tko ode prije kraja učitavanja, svejedno pošalje GA događaj `ucenje`.
@@ -76,7 +83,7 @@ napuni i izbroji jednom, na kraju. Brana: četiri testa u `tests/navigacija.spec
 **Lekcija:** ista klasa kao BUG-060. Poslije svakog `await` u navigaciji prvo provjeri je li korisnik još na istom mjestu.
 
 ### BUG-063 — Jedan dodir donjeg taba prebacivao je mod više puta
-- Status: ✅ **riješen lokalno (`feat/navigacija-razbijanje`), nije na produkciji** · Težina: **srednji** (krive brojke, suvišan rad)
+- Status: ✅ **riješen, na produkciji 31.12.2026. (PR #127)** · Težina: **srednji** (krive brojke, suvišan rad)
 
 **Simptom:** nakon prve otvorene lekcije dodir taba na telefonu zvao je `switchSection` 2 puta, nakon treće 4 puta (izmjereno). Uz
 privolu je toliko puta išao i GA događaj `ucenje`, pa su **mobilne brojke aktivacije dosad napuhane**; gornja traka nije bila pogođena.
