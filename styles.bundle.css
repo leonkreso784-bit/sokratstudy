@@ -10669,6 +10669,26 @@ body.mm-dragging {
     animation: none;
   }
 }
+@media (max-height: 450px) and (orientation: landscape) {
+  .materials-page .profile-header {
+    padding-top: calc(0.4rem + var(--safe-top));
+    padding-bottom: 0.4rem;
+  }
+  .materials-page .profile-content {
+    padding-top: 0.5rem;
+    gap: 0.5rem;
+  }
+  .materials-page .profile-card {
+    padding: 0.7rem 1rem;
+  }
+  .materials-page .profile-card-title {
+    margin-bottom: 0.4rem;
+  }
+  .materials-page .profile-meta {
+    font-size: 0.8rem;
+    margin-bottom: 0.4rem;
+  }
+}
 .cai .cai__card {
   width: min(94vw, 480px);
   max-height: min(88vh, 720px);
