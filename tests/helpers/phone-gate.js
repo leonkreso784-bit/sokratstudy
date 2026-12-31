@@ -70,6 +70,7 @@ const EKRANI = [
     { w: 320, h: 568, ime: 'iPhone SE', rub: RUB_PORTRET },
     { w: 393, h: 852, ime: 'iPhone 16', rub: RUB_PORTRET },
     { w: 430, h: 932, ime: 'iPhone 16 Pro Max', rub: RUB_PORTRET },
+    { w: 568, h: 320, ime: 'iPhone SE landscape', rub: RUB_LANDSCAPE },
     { w: 852, h: 393, ime: 'iPhone 16 polegnut', rub: RUB_LANDSCAPE }
 ];
 
