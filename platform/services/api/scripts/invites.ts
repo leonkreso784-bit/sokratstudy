@@ -8,14 +8,14 @@
  * Labels are pseudonymous tags like "veleri-01", never a person's name.
  */
 import { sha256Hex } from '../src/auth';
-import { neonDb } from '../src/db';
+import { dbFromUrl } from '../src/db';
 import { newInviteCode } from '../src/invite';
 import { setMerlinEnabled } from '../src/merlin-cloud';
 
 const [cmd, ...args] = process.argv.slice(2);
 const url = process.env.DATABASE_URL;
 if (!url) fail('DATABASE_URL is not set');
-const db = neonDb(url!);
+const db = dbFromUrl(url!);
 
 function fail(msg: string): never {
   console.error(msg);
@@ -72,4 +72,8 @@ const commands: Record<string, () => Promise<void>> = {
 };
 const run = commands[cmd ?? ''];
 if (!run) fail('usage: invites create <label> [--uses N] [--count K] | list | revoke <label> | merlin-enable <label> | merlin-disable <label>');
-await run!();
+try {
+  await run!();
+} finally {
+  await db.close();
+}

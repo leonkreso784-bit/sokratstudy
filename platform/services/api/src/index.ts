@@ -1,11 +1,14 @@
 import type { Context } from 'hono';
 import { createApp, type RateLimiter } from './app';
-import { neonDb, type Db } from './db';
+import { neonDb, pgDb, type ClosableDb } from './db';
 import { cronLimitsFromEnv, syncAllMerlin } from './merlin-cloud';
 import { RETENTION_SQL } from './retention';
 
 export interface Env {
-  DATABASE_URL: string;
+  /** Neon. Used only when there is no HYPERDRIVE binding. */
+  DATABASE_URL?: string;
+  /** Supabase through Hyperdrive (query caching must be off). With this binding the Worker never touches Neon. */
+  HYPERDRIVE?: Hyperdrive;
   ASSETS: Fetcher;
   RL_IP?: RateLimiter;
   RL_ACCOUNT?: RateLimiter;
@@ -28,14 +31,22 @@ export interface Env {
   MERLIN_CRON_MAX_SUBREQUESTS?: string;
 }
 
-let dbCache: { url: string; db: Db } | undefined;
+/** The one place that picks the database. Removing the HYPERDRIVE binding switches back to Neon. */
+function openDb(env: Env): ClosableDb {
+  if (env.HYPERDRIVE) return pgDb(env.HYPERDRIVE.connectionString);
+  if (env.DATABASE_URL) return neonDb(env.DATABASE_URL);
+  throw new Error('no database configured');
+}
+
+/** One Db per request, keyed by its ExecutionContext and closed when the response is ready. */
+const requestDbs = new WeakMap<object, ClosableDb>();
 let idsCache: { at: number; ids: Set<string> } | undefined;
 
 const app = createApp({
   db: (c: Context) => {
-    const url = (c.env as Env).DATABASE_URL;
-    if (dbCache?.url !== url) dbCache = { url, db: neonDb(url) };
-    return dbCache.db;
+    let db = requestDbs.get(c.executionCtx);
+    if (!db) requestDbs.set(c.executionCtx, (db = openDb(c.env as Env)));
+    return db;
   },
   // Catalogue course ids from the static catalogue, refreshed every 10 minutes per isolate.
   courseIds: async (c: Context) => {
@@ -57,18 +68,29 @@ const app = createApp({
 
 
 export default {
-  fetch: app.fetch,
-  async scheduled(e: ScheduledController, env: Env) {
-    const db = neonDb(env.DATABASE_URL);
-    // Retention once a day; the Merlin sync on every run. The 15-minute trigger spreads the daily per-student sync
-    // (at most once per 20 hours each) over many small runs, so the free plan's per-run subrequest limit covers more
-    // students.
-    if (e.cron !== '*/15 * * * *') await db.query(RETENTION_SQL);
-    // After retention, and never able to break it: a Merlin or key problem only ends this step.
+  async fetch(req: Request, env: Env, ctx: ExecutionContext) {
     try {
-      await syncAllMerlin(env, db, (url, init) => fetch(url, init), cronLimitsFromEnv(env));
-    } catch (e) {
-      console.error('merlin cron failed', e instanceof Error ? e.name : 'error');
+      return await app.fetch(req, env, ctx);
+    } finally {
+      const db = requestDbs.get(ctx);
+      if (db) ctx.waitUntil(db.close());
+    }
+  },
+  async scheduled(e: ScheduledController, env: Env) {
+    const db = openDb(env);
+    try {
+      // Retention once a day; the Merlin sync on every run. The 15-minute trigger spreads the daily per-student sync
+      // (at most once per 20 hours each) over many small runs, so the free plan's per-run subrequest limit covers more
+      // students.
+      if (e.cron !== '*/15 * * * *') await db.query(RETENTION_SQL);
+      // After retention, and never able to break it: a Merlin or key problem only ends this step.
+      try {
+        await syncAllMerlin(env, db, (url, init) => fetch(url, init), cronLimitsFromEnv(env));
+      } catch (e) {
+        console.error('merlin cron failed', e instanceof Error ? e.name : 'error');
+      }
+    } finally {
+      await db.close();
     }
   },
 } satisfies ExportedHandler<Env>;

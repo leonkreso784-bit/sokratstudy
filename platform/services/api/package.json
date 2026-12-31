@@ -8,12 +8,15 @@
     "typecheck": "tsc --noEmit",
     "catalogue": "tsx scripts/build-catalogue.ts",
     "invites": "tsx scripts/invites.ts",
+    "supabase-sql": "tsx scripts/supabase-sql.ts",
+    "copy-data": "tsx scripts/copy-data.ts",
     "dev": "wrangler dev",
     "deploy": "pnpm catalogue && wrangler deploy"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.1",
-    "hono": "4.13.19"
+    "hono": "4.13.19",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261118.1",
@@ -21,6 +24,7 @@
     "@sokrat/connectors": "workspace:*",
     "@sokrat/study": "workspace:*",
     "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "3.2.7",

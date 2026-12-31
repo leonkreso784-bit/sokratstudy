@@ -17,6 +17,49 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-070 — Adresa osobnog materijala vratila je korisnika koji je već otišao drugamo
+- Status: ✅ **riješen u `fix/sitni-nalazi`, nije na produkciji** · Težina: **nizak** (samo osobni materijal na sporoj mreži)
+
+**Simptom:** tko otvori poveznicu na svoj materijal i ode na drugu stranicu prije nego odgovor stigne, bio bi vraćen na materijal ili bi mu nestala adresa.
+**Uzrok:** `applyRoute` čeka `isSubjectOpenable` i poslije čekanja nije gledao je li korisnik još ondje.
+**Popravak:** vrijedi samo zadnja zatražena ruta, i samo ako korisnik nije sam navigirao. Brana: `tests/navigacija-ruta.spec.js`.
+
+### BUG-065 — Formula je širila cijelu stranicu na telefonu
+- Status: ✅ **riješen u `fix/sitni-nalazi` (preneseno iz grane mreže), nije na produkciji** · Težina: **srednji** (HR predmeti s formulama, način Učenje)
+
+**Simptom:** lekcija s formulama dala se pomicati vodoravno, iako formula ima vlastiti okvir s `overflow-x: auto`.
+**Uzrok:** KaTeX-ova skrivena kopija za čitače ekrana (`.katex-mathml`) je apsolutna, a `.katex` nije bio njezin okvir, pa je ispadala van.
+**Popravak:** `position: relative` na `.katex` (`css/math.css`).
+**Zašto ga brana nije vidjela:** `responsive.spec.js` mjerio je kartice prethodnog predmeta. Otkrio ga je tek popravak BUG-064 u CI-ju.
+
+### BUG-064 — Zakašnjelo učitavanje lekcije pregazilo je ono što je korisnik u međuvremenu odabrao
+- Status: ✅ **riješen u `fix/sitni-nalazi` (preneseno iz grane mreže), nije na produkciji** · Težina: **visok** (krivo gradivo; samo na sporoj mreži)
+
+**Simptomi:** ① tab dodirnut tijekom učitavanja vratio se na početnu · ② lekcija A pa odmah B: kad A stigne, pod adresom B stoji gradivo lekcije A ·
+③ tko ode prije kraja učitavanja, svejedno se izbroji kao da uči.
+**Uzrok:** `initStudyPage` poslije čekanja nije provjeravao je li korisnik još ondje ni što je odabrao.
+**Popravak:** provjera `brojNavigacija` odmah nakon čekanja, prije ijednog upisa. Brana: četiri testa u `tests/navigacija.spec.js`.
+**Lekcija:** poslije svakog `await` u navigaciji prvo provjeri je li korisnik još na istom mjestu.
+
+### BUG-063 — Jedan dodir donjeg taba prebacivao je mod više puta
+- Status: ✅ **riješen u `fix/sitni-nalazi` (preneseno iz grane mreže), nije na produkciji** · Težina: **srednji** (krive brojke, suvišan rad)
+
+**Simptom:** nakon prve otvorene lekcije dodir taba na telefonu zvao je `switchSection` 2 puta, nakon treće 4 puta. Uz privolu je toliko puta išao i
+GA događaj `ucenje`, pa su **mobilne brojke učenja prije ovog popravka napuhane**; gornja traka nije bila pogođena.
+**Uzrok:** `js/init.js` veže tabove jednom, a `initNavigation()` ih je vezala ponovno pri svakom otvaranju lekcije.
+**Popravak:** `initNavigation` i `syncMobileNav` su obrisane; oznake obiju traka upisuje `switchSection`. Brana: `tests/navigacija.spec.js`.
+**Lekcija:** što se zove pri svakom otvaranju stranice ne smije vezati slušače na trajne elemente.
+
+### BUG-068 — Prijava Googleom ili iz maila tiho je propala ako je zadnja stranica bila predmet ili lekcija
+- Status: ✅ **riješen lokalno (`fix/prijava-povratak`), nije na produkciji** · Težina: **visok** (prijava; bez poruke)
+
+**Simptom:** tko u zadnja 24 h otvori predmet ili lekciju pa se prijavi Googleom (ili klikne poveznicu za potvrdu maila), vrati se na lekciju neprijavljen.
+Greška s Googlea također se nije vidjela. S naslovnice je prijava radila, pa se kvar lako previdio.
+**Uzrok:** `restoreLastPosition` (`js/navigation.js`) otvori zadnju lekciju i prepiše adresu, a token iz nje `SokratAuth.init` čita tek kad stigne SDK.
+**Popravak:** dok je u adresi odgovor prijave (`jePovratakPrijave`), zadnja pozicija se ne obnavlja; poslije prijave korisnik je na naslovnici.
+Brana: `tests/prijava-povratak.spec.js` (pet slučajeva pada na starom kodu, uz kontrolu da se lekcija bez tokena i dalje obnovi).
+**Lekcija:** adresa je ulaz koji čitaju dvoje. Tko je prepisuje pri pokretanju, mora prvo provjeriti čeka li je još netko.
+
 ### BUG-067 — Odgovor „ne postoji" za .js i .css preglednik je pamtio godinu dana
 - Status: ✅ **riješen, na produkciji 27.12.2026. (PR #106)** · Težina: **nizak** (samo tko otvori stranicu u sekundama objave)
 

@@ -7,7 +7,10 @@
    instead of pushing the layout.
    ===================================================== */
 
+/* `position: relative` drži KaTeX-ovu skrivenu kopiju za čitače ekrana (`.katex-mathml`, apsolutna) uz njezinu formulu.
+   Bez njega ona ispadne iz `overflow-x: auto` okvira i raširi cijelu stranicu (BUG-065). */
 .katex {
+    position: relative;
     font-size: 1.05em;
 }
 

@@ -5,6 +5,18 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-31 — Sitni nalazi iz pregleda (`fix/sitni-nalazi`)
+
+- BUG-064 prenesen iz grane mreže, BUG-070 nov: poslije čekanja mreže navigacija provjerava je li korisnik još na istom mjestu. Bez popravka padaju svi novi testovi osim kontrole.
+- Pravila privatnosti: rok sigurnosnih kopija (8 tjedana). `check:cdn:live` više ne pada na `vendor/dompurify`, uspoređuje ga s izdavačevim hashem.
+- BUG-063 također prenesen: mobilne brojke učenja u GA-u prije i poslije ove objave nisu usporedive.
+
+## 2026-12-31 — Prijava koja se gubila i lokalni poslužitelj (`fix/prijava-povratak`)
+
+- Pregled cijelog projekta našao je BUG-068: obnova zadnje lekcije pojela je token prijave. Ponovljeno na kodu `main`-a, popravljeno u `js/navigation.js`.
+- `scripts/static-server.js`: ništa što počinje točkom ne izlazi, a neispravan `%` u adresi vraća 400 umjesto da sruši poslužitelj.
+- Nije pokriveno: tko u prvoj sekundi poslije povratka, dok SDK još stiže, sam otvori drugu stranicu, i dalje može izgubiti prijavu.
+
 ## 2026-12-27 — Rezerva za spajanje AI-ja prenesena na `main`
 
 - Iz PR-a #102 uzet je samo commit `9d8a309a`. Nove poruke za istekao zahtjev i opis pristupa (MREŽA 1/1 i 1/3) ostaju u mreži, pa test ⑬ na `main`-u
