@@ -5,7 +5,7 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
-- **🧭 Na sporoj mreži više se ne pokaže krivo gradivo (BUG-064, BUG-070, grana `fix/sitni-nalazi`)** — lekcija koja zakasni ne pregazi ono što je
+- **🧭 Na sporoj mreži više se ne pokaže krivo gradivo (BUG-064, BUG-070, PR #127, na produkciji 31.12., token `20261231115018`)** — lekcija koja zakasni ne pregazi ono što je
   korisnik u međuvremenu otvorio ili dodirnuo, a poveznica na osobni materijal ne vraća onoga tko je otišao drugamo.
 
 - **📐 Formula više ne širi stranicu na telefonu (BUG-065)** — hrvatski predmeti s formulama (matematika, makroekonomija) više se ne pomiču vodoravno.
