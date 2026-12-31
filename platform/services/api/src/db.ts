@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless';
-import { Client } from 'pg';
+import { Client, Pool, type PoolConfig } from 'pg';
 
 /** The only database surface the routes use: one parameterised statement per call. Tests back it with PGlite. */
 export interface Db {
@@ -49,6 +49,20 @@ export function pgDb(connectionString: string): ClosableDb {
       client = undefined;
       await c?.end().catch(() => {});
     },
+  };
+}
+
+/**
+ * Postgres over TCP for a runtime that keeps living between requests (the Supabase Edge Function): a few connections,
+ * shared by all requests of one instance and dropped when idle. Never use it in a Worker (see pgDb).
+ */
+export function poolDb(config: PoolConfig): ClosableDb {
+  const pool = new Pool({ max: 3, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 10_000, ...config });
+  // Without a listener a dropped idle connection is an uncaught error. The pool replaces it by itself.
+  pool.on('error', () => {});
+  return {
+    query: async <T>(q: string, p: unknown[] = []) => (await pool.query(q, p)).rows as T[],
+    close: () => pool.end(),
   };
 }
 

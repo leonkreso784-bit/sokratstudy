@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run && node scripts/build-supabase.mjs --check",
     "typecheck": "tsc --noEmit",
     "catalogue": "tsx scripts/build-catalogue.ts",
     "invites": "tsx scripts/invites.ts",
     "supabase-sql": "tsx scripts/supabase-sql.ts",
     "copy-data": "tsx scripts/copy-data.ts",
     "dev": "wrangler dev",
-    "deploy": "pnpm catalogue && wrangler deploy"
+    "deploy": "pnpm catalogue && wrangler deploy",
+    "build:supabase": "node scripts/build-supabase.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.1",
@@ -25,6 +26,7 @@
     "@sokrat/study": "workspace:*",
     "@types/node": "22.20.5",
     "@types/pg": "8.23.1",
+    "esbuild": "0.28.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "3.2.7",
