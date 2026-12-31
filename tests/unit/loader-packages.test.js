@@ -137,7 +137,7 @@ test('vanjski podresursi u paketu imaju SRI i pinanu verziju', function () {
 // IMENOVANO ovdje, s razlogom — i popis se provjerava u oba smjera, pa zastarjeli unos pada
 // jednako kao nova referenca.
 const DOZVOLJENO = {
-  // Sve niže se zove iz `initStudyPage` / `switchSection` / `initNavigation`, dakle TEK NAKON
+  // Sve niže se zove iz `initStudyPage` / `switchSection`, dakle TEK NAKON
   // `await SokratLoad.paket(...)`. Ovdje `typeof` guard ne bi bio oprez nego skrivanje: ako
   // paket ne stigne, lekcija JEST razlomljena i to se mora vidjeti kao greška, a ne kao
   // stranica na kojoj tiho ne radi pola gumba.

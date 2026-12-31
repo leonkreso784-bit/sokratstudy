@@ -313,6 +313,9 @@ test.describe('POLICA · P3 (pravilo u SW-u) + P4 (napredak bez mreže)', () => 
         const el = document.getElementById('flashcards');
         return !!el && el.classList.contains('active') && el.getBoundingClientRect().height > 0;
       }, null, { timeout: 20000 });
+      // ⚠️ Panel je vidljiv i dok se lekcija UČITAVA. Do BUG-064 je test ovdje kliknuo nad špilom od 0 kartica, a tvrdnja
+      // ispod je prolazila jer se spremio PRAZAN napredak. Zato se čeka špil i traži naučena kartica.
+      await page.waitForFunction(() => ucitanaLekcija !== null && AppState.cards.deck.length > 0, null, { timeout: 25000 });
 
       // Jedna kartica oznacena kao naucena — najmanja radnja koja proizvodi napredak.
       //
@@ -330,6 +333,7 @@ test.describe('POLICA · P3 (pravilo u SW-u) + P4 (napredak bez mreže)', () => 
       const poslije = await page.evaluate((k) => window.localStorage.getItem(k), kljuc);
       expect(poslije, 'bez mreze se napredak MORA zapisati na uredjaj').toBeTruthy();
       expect(poslije).not.toBe(prije);
+      expect(JSON.parse(poslije).flashcardsLearned.length, 'zapis postoji, ali u njemu nema naučene kartice').toBeGreaterThan(0);
     } finally {
       await context.setOffline(false);
     }

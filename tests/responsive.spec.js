@@ -63,6 +63,10 @@ async function measureOverflow(page, deviceWidth) {
 }
 
 test('Learn section has no horizontal overflow on iPhone widths', async ({ page }, testInfo) => {
+  // Mjeri se RASPORED, ne mreža: prazan odgovor baze šalje loader odmah na datoteke (isto gradivo). Bez toga jedan spor
+  // odgovor Supabasea obori obilazak svih predmeta.
+  await page.route('**/rest/v1/subject_content*', (r) => r.fulfill({
+    status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }));
   await page.goto('/');
   await page.waitForFunction(() => window.SOKRAT_CATALOG && window.SokratCatalog && window.navigateTo);
 
@@ -76,42 +80,33 @@ test('Learn section has no horizontal overflow on iPhone widths', async ({ page 
   const report = [];
 
   for (const s of subjects) {
-    // initStudyPage is async (lazy-loads subject content). Navigate first, then wait for
-    // the Learn content to be RENDERED (cards attached even while Home is active), and only
-    // THEN switch to Learn — otherwise we'd race the async init / its trailing switch to Home.
+    // `initStudyPage` je asinkron. Čeka se da stigne OVA lekcija, ne „neka kartica": kartice prethodnog predmeta
+    // ostaju u DOM-u dok se nova učitava, pa je dotadašnji uvjet bio ispunjen odmah i mjerio se pogrešan predmet —
+    // tako je BUG-065 prolazio zeleno.
     await page.evaluate(({ subjectId, lessonId }) => {
       window.navigateTo('study', { subject: subjectId, lesson: lessonId });
     }, s);
 
-    await page.waitForSelector('#learn .learn-card', { state: 'attached', timeout: 15000 }).catch(() => {});
+    await page.waitForFunction((k) => ucitanaLekcija === k, `${s.subjectId}|${s.lessonId}`, { timeout: 15000 });
     await page.evaluate(() => window.switchSection('learn'));
-    await page.waitForSelector('#learn .learn-card', { state: 'visible', timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(250);
+    await page.waitForSelector('#learn .learn-card', { state: 'visible', timeout: 10000 });
+    // Dok traje ulazna animacija ekrana, animirani okvir reže ono što viri: preljev se pojavi tek kad ona završi (BUG-065).
+    await page.waitForTimeout(100);   // da animacija stigne početi
+    await page.waitForFunction(() => {
+      const learn = document.getElementById('learn');
+      return !document.getAnimations().some((a) => a.playState === 'running' && a.effect
+        && a.effect.getComputedTiming().endTime !== Infinity && a.effect.target && a.effect.target.contains(learn));
+    }, null, { timeout: 5000 });
 
     const m = await measureOverflow(page, deviceWidth);
     const tag = `${testInfo.project.name} · ${s.subjectId}`;
     report.push({ tag, vw: m.vw, innerWidth: m.innerWidth, docScrollW: m.docScrollW, pageOverflow: m.pageOverflow, self: m.selfOverflow, beyond: m.beyond });
 
-    // Snimka je PRILOG za otklanjanje grešaka, ne tvrdnja. Learn najvećih predmeta (PFRI, 2026-11-17)
-    // zna biti previsok za fullPage capture u CI Chromiumu ("Unable to capture screenshot") — tada
-    // snimamo samo vidljivi dio; mjera prelijevanja iznad se time ne mijenja.
-    const shot = path.join(SHOT_DIR, `${testInfo.project.name}__${s.subjectId}.png`);
-    try {
-      await page.screenshot({ path: shot, fullPage: true });
-    } catch (e) {
-      console.log(`  (fullPage snimka nije uspjela za ${tag} — snimam vidljivi dio: ${String(e.message).split('\n')[0]})`);
-      // ⚠️ I OVO može pasti, i palo je (CI, 27.11.: `Protocol error (Page.captureScreenshot)`
-      // na `responsive.spec.js:65`, uz 365 prolaza i nijednu palu tvrdnju). Kad je renderer
-      // iscrpljen Learnom najvećih PFRI predmeta, ne uspije ni snimka vidljivog dijela, pa je
-      // dotadašnji fallback samo pomaknuo pad za jedan red. Snimka je PRILOG, ne tvrdnja —
-      // ono što se mjeri (`measureOverflow`) već je izmjereno gore i ne ovisi o njoj. Zato
-      // neuspjeh priloga smije samo zabilježiti, nikad oboriti branu: inače gate crveni zbog
-      // pomoćnog sredstva, a pravi nalaz (`expect.soft` dolje) ostane neispričan.
-      try {
-        await page.screenshot({ path: shot });
-      } catch (e2) {
-        console.log(`  (ni snimka vidljivog dijela nije uspjela za ${tag}: ${String(e2.message).split('\n')[0]})`);
-      }
+    // Snimka je PRILOG za otklanjanje grešaka, ne tvrdnja: uzima se samo kad ima preljeva, i njezin neuspjeh ne ruši
+    // branu (renderer zna odbiti snimku najduljih Learna). Snimanje svih predmeta probilo je rok u landscapeu (CI, 25.12.).
+    if (m.pageOverflow) {
+      await page.screenshot({ path: path.join(SHOT_DIR, `${testInfo.project.name}__${s.subjectId}.png`) })
+        .catch((e) => console.log(`  (snimka nije uspjela za ${tag}: ${String(e.message).split('\n')[0]})`));
     }
   }
 
