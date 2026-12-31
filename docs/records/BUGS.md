@@ -17,6 +17,22 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 
 ## Aktivni
 
+### BUG-070 — Adresa osobnog materijala vratila je korisnika koji je već otišao drugamo
+- Status: ✅ **riješen u `fix/sitni-nalazi`, nije na produkciji** · Težina: **nizak** (samo osobni materijal na sporoj mreži)
+
+**Simptom:** tko otvori poveznicu na svoj materijal i ode na drugu stranicu prije nego odgovor stigne, bio bi vraćen na materijal ili bi mu nestala adresa.
+**Uzrok:** `applyRoute` čeka `isSubjectOpenable` i poslije čekanja nije gledao je li korisnik još ondje.
+**Popravak:** vrijedi samo zadnja zatražena ruta, i samo ako korisnik nije sam navigirao. Brana: `tests/navigacija-ruta.spec.js`.
+
+### BUG-064 — Zakašnjelo učitavanje lekcije pregazilo je ono što je korisnik u međuvremenu odabrao
+- Status: ✅ **riješen u `fix/sitni-nalazi` (preneseno iz grane mreže), nije na produkciji** · Težina: **visok** (krivo gradivo; samo na sporoj mreži)
+
+**Simptomi:** ① tab dodirnut tijekom učitavanja vratio se na početnu · ② lekcija A pa odmah B: kad A stigne, pod adresom B stoji gradivo lekcije A ·
+③ tko ode prije kraja učitavanja, svejedno se izbroji kao da uči.
+**Uzrok:** `initStudyPage` poslije čekanja nije provjeravao je li korisnik još ondje ni što je odabrao.
+**Popravak:** provjera `brojNavigacija` odmah nakon čekanja, prije ijednog upisa. Brana: četiri testa u `tests/navigacija.spec.js`.
+**Lekcija:** poslije svakog `await` u navigaciji prvo provjeri je li korisnik još na istom mjestu.
+
 ### BUG-068 — Prijava Googleom ili iz maila tiho je propala ako je zadnja stranica bila predmet ili lekcija
 - Status: ✅ **riješen lokalno (`fix/prijava-povratak`), nije na produkciji** · Težina: **visok** (prijava; bez poruke)
 
