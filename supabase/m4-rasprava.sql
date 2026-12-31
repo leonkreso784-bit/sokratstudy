@@ -67,14 +67,15 @@ do $$ begin
   end if;
 end $$;
 -- `rezultat` = {km, tocnih, pitanja, dan}: brojke prepisuje BAZA iz `game_runs` (m6), klijent ih nikad ne šalje.
--- Povlačenje ga briše kao i ostale riječi autora, pa je obavezan samo živoj objavi rezultata.
+-- Povlačenje ga briše kao i ostale riječi autora, pa je obavezan samo ŽIVOJ objavi: povučena bez brojki mora moći postati i
+-- uklonjena, inače administrator ne može presuditi o prijavljenom rezultatu koji je autor u međuvremenu povukao.
 alter table public.community_threads add column if not exists rezultat jsonb;
 alter table public.community_threads drop constraint if exists community_threads_vrsta_check;
 alter table public.community_threads add constraint community_threads_vrsta_check
   check (vrsta in ('pitanje', 'savjet', 'rok', 'rezultat'));
 alter table public.community_threads drop constraint if exists community_threads_rezultat_chk;
 alter table public.community_threads add constraint community_threads_rezultat_chk
-  check (case when vrsta = 'rezultat' then rezultat is not null or stanje = 'povucena' else rezultat is null end);
+  check (case when vrsta = 'rezultat' then rezultat is not null or stanje <> 'ziva' else rezultat is null end);
 alter table public.community_threads enable row level security;
 revoke all on public.community_threads from public, anon, authenticated;
 create index if not exists community_threads_popis_idx  on public.community_threads (subject_id, created_at desc) where stanje = 'ziva';

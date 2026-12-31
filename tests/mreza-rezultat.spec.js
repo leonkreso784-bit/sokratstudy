@@ -85,10 +85,10 @@ for (const [sto, o] of [['gost', { gost: true }], ['vježba', { run: { izazov: f
 }
 
 test('greška baze je rečenica, a gumb se smije stisnuti opet', async ({ page }) => {
-  const odg = [greska('22023', 'rezultat_star: igra je prestara'), greska('42501', 'rezultat_uklonjen'), greska('53400', 'rasprava_limit: previše'), greska('P0002', 'rezultat_nema')];
+  const odg = [greska('22023', 'rezultat_star: igra je prestara'), greska('42501', 'rezultat_uklonjen'), greska('42501', 'rezultat_prijavljen: prijava ranije objave još čeka odluku'), greska('53400', 'rasprava_limit: previše'), greska('P0002', 'rezultat_nema')];
   await kraj(page, { rpc: { rezultat_objavi: () => odg.shift() } });
   await okvir(page).locator('button').click();
-  for (const tekst of ['Objaviti se mogu samo današnji i jučerašnji izazov.', 'Ova rasprava je uklonjena.', 'Dosegnut je broj rasprava u 24 sata.', 'Ova se igra ne može objaviti.']) {
+  for (const tekst of ['Objaviti se mogu samo današnji i jučerašnji izazov.', 'Ova rasprava je uklonjena.', 'Ranija objava ovog rezultata je prijavljena. Možeš je ponovno objaviti nakon pregleda.', 'Dosegnut je broj rasprava u 24 sata.', 'Ova se igra ne može objaviti.']) {
     await forma(page).locator('button[type="submit"]').click();
     await expect(forma(page).locator('[role="alert"]')).toHaveText(tekst);
   }

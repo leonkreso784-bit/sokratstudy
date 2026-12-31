@@ -5,6 +5,13 @@ testirano, što slijedi.
 
 ---
 
+## 2026-12-31 — Rupa u moderaciji rezultata i prekidač koji nije zatvarao sve (BUG-069)
+
+- Prijavljen pa povučen rezultat igre administrator sada može ukloniti; dok prijava čeka, ista igra se ne objavljuje opet.
+- „Zatvoreno" zatvara i popis obavijesti i brojku „korisno"; „samo čitanje" zaustavlja i prihvaćanje odgovora.
+- Izmjereno: `test:mreza-prekidac` 159 tvrdnji (nad starim SQL-om pada 7). SQL je na STAGINGU, na produkciji ništa.
+- Svjesno ostaje: nadimak, ime i opis profila nisu pod prekidačem (trebaju i igri); „Moji komentari" i u zatvorenoj mreži nose naslov onoga pod čim stoje.
+
 ## 2026-12-30 — Ispravci u gradivu 1. godine prije pilota
 
 - Kviz iz menadžmenta imao je dva jednaka odgovora („Refleksivan"); naslovi Učenja u `traffic-hr` bili su na engleskom; ispravljene su i

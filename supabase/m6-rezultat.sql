@@ -11,7 +11,9 @@
 --   • Samo DNEVNI IZAZOV, i to vlastiti, završen, najviše dan star. Vježba i odgovor na dvoboj ne idu: vježba
 --     se smije ponavljati, a dvoboj krije km dok oba ne završe. (Izazov iz kojeg je dvoboj nastao smije: njegovi
 --     km su ionako javni na ljestvici.)
---   • JEDNA IGRA = JEDNA OBJAVA. Ponovni klik vraća postojeću; povučena se smije objaviti opet, uklonjena ne.
+--   • JEDNA IGRA = JEDNA ŽIVA OBJAVA. Ponovni klik vraća postojeću; povučena se smije objaviti opet, uklonjena ne.
+--   • Povučena s OTVORENOM prijavom čeka odluku administratora: inače bi autor prijavljeni tekst povukao i odmah objavio
+--     istu igru opet, bez prijave na njoj. Odluka „ostavi" oslobađa igru, „ukloni" je zatvara trajno.
 --   • NASLOV je bez jezika (`1240 km · 12/15`); riječi oko njega crta klijent na jeziku gledatelja.
 --   • Troši istu dnevnu granicu kao rasprave (10, nov račun 3).
 --
@@ -21,8 +23,10 @@
 
 alter table public.community_threads add column if not exists run_id uuid
   references public.game_runs(id) on delete set null;
-create unique index if not exists community_threads_run_uidx on public.community_threads (run_id)
-  where run_id is not null and stanje <> 'povucena';
+-- Samo `ziva`: uz širi uvjet uklanjanje povučene objave pada na indeksu ako ista igra već ima novu.
+drop index if exists public.community_threads_run_uidx;
+create unique index community_threads_run_uidx on public.community_threads (run_id)
+  where run_id is not null and stanje = 'ziva';
 
 create or replace function public.rezultat_objavi(p_run uuid, p_tekst text default null)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
@@ -38,10 +42,15 @@ begin
 
   -- brava prije traženja postojeće: dva istodobna klika ne smiju stvoriti dvije objave ni pasti na indeksu
   perform pg_advisory_xact_lock(hashtextextended('mreza_rasprava:' || v_uid::text, 0));
-  select * into t from public.community_threads where run_id = p_run and stanje <> 'povucena';
+  select * into t from public.community_threads where run_id = p_run and stanje <> 'povucena' order by (stanje = 'uklonjena') desc limit 1;
   if found then
     if t.stanje = 'uklonjena' then raise exception 'rezultat_uklonjen' using errcode = '42501'; end if;
     return jsonb_build_object('ok', true, 'id', t.id, 'predmet', t.subject_id, 'nova', false);
+  end if;
+
+  if exists (select 1 from public.community_threads x join public.community_text_reports r on r.vrsta = 'rasprava' and r.target_id = x.id
+              where x.run_id = p_run and r.stanje = 'otvorena') then
+    raise exception 'rezultat_prijavljen: prijava ranije objave još čeka odluku' using errcode = '42501';
   end if;
 
   if g.dan < public._igra_dan() - 1 then raise exception 'rezultat_star: igra je prestara' using errcode = '22023'; end if;

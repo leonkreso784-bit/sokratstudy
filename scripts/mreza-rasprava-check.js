@@ -1210,6 +1210,21 @@ async function rezultatIgre(admin) {
     const rj = await rpc(admin, 'admin_rijesi_tekst', { p_vrsta: 'rasprava', p_id: opet.json.id, p_odluka: 'ukloni', p_razlog: 'probno obrazloženje' });
     tvrdi(uspjeh(uk) && uspjeh(rj), 'administrator uklanja rezultat', opis(rj));
     odbija(await R(A.jwt, run), '42501', 'rezultat_uklonjen', 'uklonjen se ne objavljuje opet');
+
+    // Povlačenje nije izlaz iz moderacije: prijavljen pa povučen rezultat čeka odluku, i tek „ostavi" oslobađa igru.
+    for (const odluka of ['ukloni', 'ostavi']) {
+      const P = await novi(odluka === 'ukloni' ? 'ri5' : 'ri6');
+      const igraP = await igra(P), prva = (await R(P.jwt, igraP, { p_tekst: 'ružan komentar' })).json.id;
+      tvrdi(uspjeh(await rpc(B.jwt, 'prijavi_tekst', { p_vrsta: 'rasprava', p_id: prva, p_razlog: 'uvredljivo' }))
+        && uspjeh(await rpc(P.jwt, 'povuci_raspravu', { p_id: prva })), odluka + ': prijavljen, pa povučen');
+      odbija(await R(P.jwt, igraP, { p_tekst: 'ružan komentar' }), '42501', 'rezultat_prijavljen', odluka + ': dok prijava čeka, ista igra se ne objavljuje opet');
+      const sud = await rpc(admin, 'admin_rijesi_tekst', { p_vrsta: 'rasprava', p_id: prva, p_odluka: odluka, p_razlog: 'probno obrazloženje' });
+      tvrdi(uspjeh(sud) && sud.json.prijava === 1 && (await jedan('community_threads?id=eq.' + prva + '&select=stanje')).stanje === (odluka === 'ukloni' ? 'uklonjena' : 'povucena'),
+        odluka + ': odluka o povučenom rezultatu prolazi', opis(sud));
+      const poslije = await R(P.jwt, igraP);
+      if (odluka === 'ukloni') odbija(poslije, '42501', 'rezultat_uklonjen', 'poslije uklanjanja igra je zatvorena');
+      else tvrdi(uspjeh(poslije) && poslije.json.nova === true, 'poslije „ostavi" smije se objaviti opet', opis(poslije));
+    }
   } else preskoci('uklanjanje', 'nema admin računa');
 
   const G = await novi('ri4');
