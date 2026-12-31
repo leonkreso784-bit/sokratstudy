@@ -1783,7 +1783,6 @@ async function initStudyPage(subjectId, lessonId, targetSection) {
     loadProgress();
     loadAnalytics();
 
-    initNavigation();
     updateCategoryButtons();
     updateLearnFilters();
 
@@ -1844,38 +1843,8 @@ document.addEventListener('click', function (e) {
     if (arg !== null) fn(arg); else fn();
 });
 
-function initNavigation() {
-    const navBtns = document.querySelectorAll('.nav-btn');
-    navBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const section = btn.dataset.section;
-            switchSection(section);
-            navBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            syncMobileNav(section);
-        });
-    });
-
-    const mobileNavBtns = document.querySelectorAll('.mobile-nav-btn');
-    mobileNavBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const section = btn.dataset.section;
-            switchSection(section);
-            mobileNavBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            navBtns.forEach(b => {
-                b.classList.toggle('active', b.dataset.section === section);
-            });
-        });
-    });
-}
-
-function syncMobileNav(section) {
-    document.querySelectorAll('.mobile-nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.section === section);
-    });
-}
-
+/* Klik na tabove obiju traka veže JEDNOM `js/init.js`; oznake `active` upisuje `switchSection` ispod.
+   Do 31.12.2026. ih je pri svakom otvaranju lekcije ponovno vezao i `initNavigation()` odavde (BUG-063). */
 function switchSection(section) {
     if (!AppState.nav.subject) {
         showSubjectSelector();

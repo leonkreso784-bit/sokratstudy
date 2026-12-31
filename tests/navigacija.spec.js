@@ -1,4 +1,4 @@
-// NAVIGACIJA — BUG-064: što korisnik odabere DOK se lekcija učitava. Grana mreže ima ovu datoteku širu; pri spajanju vrijedi njezina.
+// NAVIGACIJA — BUG-063 (jedan dodir, jedno prebacivanje) i BUG-064 (što korisnik odabere DOK se lekcija učitava). Grana mreže ima ovu datoteku širu; pri spajanju vrijedi njezina.
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(({}, testInfo) => {
@@ -18,6 +18,21 @@ async function otvoriLekciju(page, predmet) {
   // `switchSection('home')` iz `initStudyPage`, pa bi test pod opterećenjem padao iz utrke.
   await page.waitForFunction(() => ucitanaLekcija !== null, null, { timeout: 20000 });
 }
+
+test('BUG-063: jedan dodir donjeg taba = jedno prebacivanje, i nakon više otvorenih lekcija', async ({ page }) => {
+  await naslovnica(page);
+  for (const predmet of ['geography', 'accounting', 'geography']) {
+    await page.evaluate(() => window.navigateTo('landing'));
+    await otvoriLekciju(page, predmet);
+  }
+  await page.evaluate(() => {
+    window.__ucenje = [];
+    window.SokratMetrika = { dogadaj: (ime, p) => { if (ime === 'ucenje') window.__ucenje.push(p.nacin); } };
+  });
+  await page.locator('.study-mobile-nav .mobile-nav-btn[data-section="learn"]').click();
+  await page.locator('.study-mobile-nav .mobile-nav-btn[data-section="quiz"]').click();
+  expect(await page.evaluate(() => window.__ucenje)).toEqual(['learn', 'quiz']);
+});
 
 // ── BUG-064: dodir taba DOK se lekcija učitava ──────────────────────────────────────────────────
 // Kašnjenje zadnje skripte paketa `study` drži `initStudyPage` u čekanju dovoljno dugo da dodir stigne prije kraja.

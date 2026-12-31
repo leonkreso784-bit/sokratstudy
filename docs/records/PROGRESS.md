@@ -9,7 +9,7 @@ testirano, što slijedi.
 
 - BUG-064 prenesen iz grane mreže, BUG-070 nov: poslije čekanja mreže navigacija provjerava je li korisnik još na istom mjestu. Bez popravka padaju svi novi testovi osim kontrole.
 - Pravila privatnosti: rok sigurnosnih kopija (8 tjedana). `check:cdn:live` više ne pada na `vendor/dompurify`, uspoređuje ga s izdavačevim hashem.
-- Ostaje samo u grani mreže: BUG-063 (dodir donjeg taba broji se više puta, pa su mobilne brojke učenja previsoke).
+- BUG-063 također prenesen: mobilne brojke učenja u GA-u prije i poslije ove objave nisu usporedive.
 
 ## 2026-12-31 — Prijava koja se gubila i lokalni poslužitelj (`fix/prijava-povratak`)
 

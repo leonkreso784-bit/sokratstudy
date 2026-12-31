@@ -8,6 +8,9 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **🧭 Na sporoj mreži više se ne pokaže krivo gradivo (BUG-064, BUG-070, grana `fix/sitni-nalazi`)** — lekcija koja zakasni ne pregazi ono što je
   korisnik u međuvremenu otvorio ili dodirnuo, a poveznica na osobni materijal ne vraća onoga tko je otišao drugamo.
 
+- **📊 Dodir donjeg taba broji se jednom (BUG-063)** — dotad je svaka otvorena lekcija dodala još jedno brojanje, pa mobilne brojke učenja u GA-u poslije
+  objave padaju. To je ispravak, ne pad korištenja.
+
 - **📄 Pravila privatnosti kažu koliko čuvamo sigurnosne kopije** (najviše 8 tjedana, šifrirano). `check:cdn:live` zna provjeriti i vlastitu kopiju DOMPurifyja.
 
 - **🔑 Prijava se više ne gubi kad je zadnja stranica bila lekcija (BUG-068, grana `fix/prijava-povratak`)** — povratak s Googlea i poveznica iz maila

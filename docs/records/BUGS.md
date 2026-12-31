@@ -33,6 +33,15 @@ Pratimo greške i učimo iz njih. Aktivne bugove gore, riješene + lekcije dolje
 **Popravak:** provjera `brojNavigacija` odmah nakon čekanja, prije ijednog upisa. Brana: četiri testa u `tests/navigacija.spec.js`.
 **Lekcija:** poslije svakog `await` u navigaciji prvo provjeri je li korisnik još na istom mjestu.
 
+### BUG-063 — Jedan dodir donjeg taba prebacivao je mod više puta
+- Status: ✅ **riješen u `fix/sitni-nalazi` (preneseno iz grane mreže), nije na produkciji** · Težina: **srednji** (krive brojke, suvišan rad)
+
+**Simptom:** nakon prve otvorene lekcije dodir taba na telefonu zvao je `switchSection` 2 puta, nakon treće 4 puta. Uz privolu je toliko puta išao i
+GA događaj `ucenje`, pa su **mobilne brojke učenja prije ovog popravka napuhane**; gornja traka nije bila pogođena.
+**Uzrok:** `js/init.js` veže tabove jednom, a `initNavigation()` ih je vezala ponovno pri svakom otvaranju lekcije.
+**Popravak:** `initNavigation` i `syncMobileNav` su obrisane; oznake obiju traka upisuje `switchSection`. Brana: `tests/navigacija.spec.js`.
+**Lekcija:** što se zove pri svakom otvaranju stranice ne smije vezati slušače na trajne elemente.
+
 ### BUG-068 — Prijava Googleom ili iz maila tiho je propala ako je zadnja stranica bila predmet ili lekcija
 - Status: ✅ **riješen lokalno (`fix/prijava-povratak`), nije na produkciji** · Težina: **visok** (prijava; bez poruke)
 
