@@ -5,13 +5,15 @@ export const TABLES = [
   'invite', 'account', 'session', 'card_state', 'review_log', 'exam', 'report', 'pro_interest', 'merlin_link',
   'merlin_deadline', 'merlin_studies', 'merlin_sync_lock', 'merlin_attempt', 'merlin_passport', 'merlin_sitting',
 ] as const;
+/** Only on Supabase, holds nothing worth copying: request counters of the last minutes. */
+const EPHEMERAL = ['rate_limit'];
 const SEQUENCES = ['sync_seq', 'report_id_seq'] as const;
 
 export interface TableSum { table: string; rows: number; hash: string }
 
 async function tablesOf(db: Db): Promise<void> {
   const found = (await db.query<{ t: string }>(
-    `SELECT table_name AS t FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'`)).map((r) => r.t);
+    `SELECT table_name AS t FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'`)).map((r) => r.t).filter((t) => !EPHEMERAL.includes(t));
   const odd = [...found.filter((t) => !(TABLES as readonly string[]).includes(t)), ...TABLES.filter((t) => !found.includes(t))];
   if (odd.length) throw new Error(`tables do not match the list in copy-data.ts: ${odd.sort().join(', ')}`);
 }

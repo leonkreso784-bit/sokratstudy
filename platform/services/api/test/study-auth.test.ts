@@ -101,6 +101,15 @@ describe('study token verification', () => {
 });
 
 describe('JWKS fetching is bounded even when Supabase fails', () => {
+  it('logins that arrive together after a cold start all pass, with a bounded number of fetches', async () => {
+    const k = await makeKey('k1'), tok = await sign(k, goodClaims()), f = fakeJwks(() => [k]);
+    const v = createStudyVerifier({ fetch: async (u) => { await new Promise((r) => setTimeout(r, 20)); return f.fetch(u); } });
+    expect(await Promise.all(Array.from({ length: 5 }, () => v.verify(tok)))).toEqual(Array(5).fill('user-1'));
+    let calls = 0;
+    const down = createStudyVerifier({ fetch: async () => { calls++; await new Promise((r) => setTimeout(r, 20)); return new Response('', { status: 503 }); } });
+    await Promise.all(Array.from({ length: 200 }, () => down.verify(tok)));
+    expect(calls).toBeLessThanOrEqual(20);
+  });
   it('a failing JWKS endpoint is asked at most once per gap, and old keys survive a failed refresh', async () => {
     let calls = 0;
     let t = 1_000_000;

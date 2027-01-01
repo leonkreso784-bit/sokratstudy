@@ -79,11 +79,11 @@ export default {
   async scheduled(e: ScheduledController, env: Env) {
     const db = openDb(env);
     try {
-      // Retention once a day; the Merlin sync on every run. The 15-minute trigger spreads the daily per-student sync
+      // Retention once a day, and only that: the 15-minute trigger fires at the same minute, and two syncs at once would
+      // ask Merlin twice for the same student. The 15-minute trigger spreads the daily per-student sync
       // (at most once per 20 hours each) over many small runs, so the free plan's per-run subrequest limit covers more
       // students.
-      if (e.cron !== '*/15 * * * *') await db.query(RETENTION_SQL);
-      // After retention, and never able to break it: a Merlin or key problem only ends this step.
+      if (e.cron !== '*/15 * * * *') return void (await db.query(RETENTION_SQL));
       try {
         await syncAllMerlin(env, db, (url, init) => fetch(url, init), cronLimitsFromEnv(env));
       } catch (e) {

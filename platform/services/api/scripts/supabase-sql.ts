@@ -27,6 +27,10 @@ DO $$ BEGIN
 END $$;
 CREATE INDEX IF NOT EXISTS account_study_user_uuid ON account(study_user_uuid);
 
+-- Request counters for the Edge Function (Cloudflare counted these itself). Keys are keyed hashes, never an IP address;
+-- old rows go with the scheduled run. UNLOGGED: not written to the log and not in replicas.
+CREATE UNLOGGED TABLE IF NOT EXISTS rate_limit (key text PRIMARY KEY, win timestamptz NOT NULL, hits int NOT NULL);
+
 -- The API's own role: rows in this schema and nothing else.
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'sokrat_api') THEN CREATE ROLE sokrat_api NOLOGIN; END IF;

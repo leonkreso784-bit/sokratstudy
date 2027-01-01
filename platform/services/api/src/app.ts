@@ -271,11 +271,11 @@ export function createApp(deps: Deps) {
     if (row.revoked) return c.json({ error: 'invite_revoked' }, 403);
     // The phone's previous anonymous account (sent as the bearer) would be left with no token and no key, so nobody
     // could ever erase it. Its progress is pushed into the restored account by the phone, so delete it, unless it has
-    // a recovery key of its own (another phone may still use it).
+    // a recovery key of its own (another phone may still use it) or a Sokrat Study login (the student signs in with that).
     const h = c.req.header('authorization') ?? '';
     if (h.startsWith('Bearer ')) {
       await db.query(
-        `DELETE FROM account a USING session s WHERE s.token_hash = $1 AND a.id = s.account_id AND a.id <> $2 AND a.recovery_hash IS NULL`,
+        `DELETE FROM account a USING session s WHERE s.token_hash = $1 AND a.id = s.account_id AND a.id <> $2 AND a.recovery_hash IS NULL AND a.study_user_id IS NULL`,
         [await sha256Hex(h.slice(7)), row.id],
       );
     }
