@@ -69,7 +69,7 @@
     ],
     "extra": {
       "contactEmail": "simon@seifert.hr",
-      "apiUrl": "https://sokrat-api.sokrat-api.workers.dev"
+      "apiUrl": "https://naxjubnedhrbhsuasayu.supabase.co/functions/v1/sokrat-api"
     },
     "experiments": {
       "typedRoutes": true,

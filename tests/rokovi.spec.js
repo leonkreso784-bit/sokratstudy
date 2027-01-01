@@ -11,7 +11,7 @@ const G = require('./helpers/phone-gate');
 const R = require('../js/rokovi-jezgra.js');
 
 const SUPA = 'https://rokovitest.supabase.co';
-const API = 'https://sokrat-api.sokrat-api.workers.dev';
+const API = 'https://naxjubnedhrbhsuasayu.supabase.co/functions/v1/sokrat-api';
 const TOKEN = 'e30.e30.e30';
 
 test.beforeEach(({}, testInfo) => {
@@ -64,7 +64,7 @@ async function otvori(browser, opts, stanje) {
   await page.route(SUPA + '/**', (route) => route.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
   await page.route(API + '/**', async (route) => {
     const r = route.request();
-    const u = new URL(r.url());
+    const u = new URL(r.url().slice(API.length), 'https://api.test'); // API živi pod /functions/v1/sokrat-api
     stanje.pozivi.push({ metoda: r.method(), put: u.pathname + u.search, auth: r.headers()['authorization'], tijelo: r.postData() });
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });

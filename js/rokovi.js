@@ -13,7 +13,7 @@
   'use strict';
 
   var R = window.SokratRokovi;
-  var API = 'https://sokrat-api.sokrat-api.workers.dev';
+  var API = 'https://naxjubnedhrbhsuasayu.supabase.co/functions/v1/sokrat-api';
   var TABOVI = ['rokovi', 'studij', 'merlin'];
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };

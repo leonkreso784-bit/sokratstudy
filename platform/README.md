@@ -4,6 +4,7 @@ The native side of Sokrat Study, in one pnpm workspace:
 
 - `apps/app`: the Sokrat Study phone app (Expo, React Native).
 - `services/api`: the Merlin API, a Cloudflare Worker with a Neon (Postgres) database. It reads a student's deadlines and courses from Merlin and serves the course catalogue. It can also run on Supabase through a `HYPERDRIVE` binding (not switched on); `pnpm supabase-sql` prints the setup SQL, and `TEST_DATABASE_URL` runs the API tests on a real, throwaway Postgres.
+  The same API also builds as the Supabase Edge Function `sokrat-api` (`pnpm --filter @sokrat/api build:supabase` writes the committed `supabase/functions/sokrat-api/api.js`; `pnpm test` fails when it is out of date; `pnpm e2e:supabase` runs it in Deno against a throwaway Postgres). It is for staging until Leon approves production; `scripts/supabase-cron.sql` holds its schedule.
 - `services/pdf-reader`: the PDF reader used by the API.
 - `packages/*`: shared code (`core`, `study`, `connectors`, `practice`). `practice` is the primary-school practice engine; `pnpm --filter @sokrat/practice build` bundles it into the site's `js/vendor/practice-engine.js` (a generated, committed file; drift is gated by `npm run check:practice` at the repo root).
 

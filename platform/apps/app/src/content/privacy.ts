@@ -127,7 +127,7 @@ const HR: Policy = {
       h: 'Sokrat Study račun i katalog predmeta',
       blocks: [
         {
-          p: 'Katalog javnih predmeta i datoteke predmeta aplikacija preuzima sa poslužitelja Sokrat Studyja (sokrat-api, na Cloudflareu) kad otvoriš katalog ili dodaš predmet, i jednom pri pokretanju provjerava ima li novih verzija preuzetih predmeta. Poslužitelj pritom vidi IP adresu tvoje mreže, vrijeme i oznaku aplikacije; u bazu ih ne spremamo.',
+          p: 'Katalog javnih predmeta i datoteke predmeta aplikacija preuzima sa poslužitelja Sokrat Studyja (sokrat-api, na Supabaseu) kad otvoriš katalog ili dodaš predmet, i jednom pri pokretanju provjerava ima li novih verzija preuzetih predmeta. Poslužitelj pritom vidi IP adresu tvoje mreže, vrijeme i oznaku aplikacije; u bazu ih ne spremamo. Iznimka su otvaranje i povezivanje računa, provjera pozivnice i neuspjela prijava: tada najviše pola sata čuvamo nečitljiv otisak adrese, da zaustavimo previše pokušaja.',
         },
         {
           ul: [
@@ -173,7 +173,7 @@ const HR: Policy = {
       h: 'Kome dajemo podatke',
       blocks: [
         {
-          p: 'Javni izvori gore primaju samo zahtjeve tvog telefona. Podatke poslužitelja Sokrat Studyja i preuzimanja iz kataloga obrađuju za nas dva pružatelja usluga: Cloudflare, Inc. (poslužitelj i mreža preko koje zahtjevi stižu) i Neon (baza podataka u Frankfurtu, Njemačka). Obje su tvrtke iz SAD-a; ako podaci pritom napuste Europski gospodarski prostor, prijenos je pokriven standardnim ugovornim klauzulama Europske komisije u njihovim ugovorima o obradi podataka. Popis grupa iz Merlina čita naša mala usluga kod Railway Corp. (SAD, poslužitelj u Nizozemskoj, EU): prima datoteku šifriranom vezom, čita je u memoriji, vraća samo tvoju grupu, vrijeme i dvoranu te ništa ne sprema ni ne bilježi. Nikome drugome podatke ne dajemo. Prijavu i podatke Sokrat Study računa vodi Leon Kreso na Supabaseu (EU), kao zaseban voditelj obrade; za to vrijede pravila Sokrat Studyja.',
+          p: 'Javni izvori gore primaju samo zahtjeve tvog telefona. Podatke poslužitelja Sokrat Studyja i preuzimanja iz kataloga obrađuje za nas Supabase, Inc. (poslužitelj i baza podataka; baza je u Frankfurtu, Njemačka, u zatvorenom dijelu koji web-stranica ne može čitati). Do [DATUM_BRISANJA_HR] starija kopija ostaje i kod Neona (Frankfurt), naše prijašnje baze, a zatim se briše. Ako podaci pritom napuste Europski gospodarski prostor, prijenos je pokriven standardnim ugovornim klauzulama Europske komisije u njihovim ugovorima o obradi podataka. Popis grupa iz Merlina čita naša mala usluga kod Railway Corp. (SAD, poslužitelj u Nizozemskoj, EU): prima datoteku šifriranom vezom, čita je u memoriji, vraća samo tvoju grupu, vrijeme i dvoranu te ništa ne sprema ni ne bilježi. Nikome drugome podatke ne dajemo. Prijavu i podatke Sokrat Study računa vodi Leon Kreso na Supabaseu (EU), kao zaseban voditelj obrade; za to vrijede pravila Sokrat Studyja.',
         },
       ],
     },
@@ -353,7 +353,7 @@ const EN: Policy = {
       h: 'Sokrat Study account and course catalogue',
       blocks: [
         {
-          p: 'The app downloads the catalogue of public courses and course files from the Sokrat Study server (sokrat-api, on Cloudflare) when you open the catalogue or add a course, and checks once per launch for new versions of downloaded courses. The server sees your network’s IP address, the time and the app’s label; we do not store them in the database.',
+          p: 'The app downloads the catalogue of public courses and course files from the Sokrat Study server (sokrat-api, on Supabase) when you open the catalogue or add a course, and checks once per launch for new versions of downloaded courses. The server sees your network’s IP address, the time and the app’s label; we do not store them in the database. The exceptions are opening or linking an account, checking an invite and a failed sign-in: then we keep an unreadable fingerprint of the address for at most half an hour, to stop too many attempts.',
         },
         {
           ul: [
@@ -399,7 +399,7 @@ const EN: Policy = {
       h: 'Who receives data',
       blocks: [
         {
-          p: 'The public sources above receive only your phone’s requests. Data on the Sokrat Study server and catalogue downloads are processed for us by two service providers: Cloudflare, Inc. (the server and the network requests travel through) and Neon (the database in Frankfurt, Germany). Both are US companies; where data leaves the European Economic Area in the process, the transfer is covered by the European Commission’s standard contractual clauses in their data processing agreements. Exam group lists from Merlin are read by a small service of ours at Railway Corp. (US, server in the Netherlands, EU): it receives the file over an encrypted connection, reads it in memory, returns only your group, time and room, and keeps and logs nothing. We give data to nobody else. The sign-in and the data of the Sokrat Study account are run by Leon Kreso on Supabase (EU), as a separate controller; Sokrat Study’s own rules apply to them.',
+          p: 'The public sources above receive only your phone’s requests. Data on the Sokrat Study server and catalogue downloads are processed for us by Supabase, Inc. (the server and the database; the database is in Frankfurt, Germany, in a closed part that the website cannot read). Until [DATUM_BRISANJA_EN] an older copy also stays with Neon (Frankfurt), our previous database, and is then deleted. Where data leaves the European Economic Area in the process, the transfer is covered by the European Commission’s standard contractual clauses in their data processing agreements. Exam group lists from Merlin are read by a small service of ours at Railway Corp. (US, server in the Netherlands, EU): it receives the file over an encrypted connection, reads it in memory, returns only your group, time and room, and keeps and logs nothing. We give data to nobody else. The sign-in and the data of the Sokrat Study account are run by Leon Kreso on Supabase (EU), as a separate controller; Sokrat Study’s own rules apply to them.',
         },
       ],
     },
