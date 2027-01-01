@@ -16,8 +16,7 @@ const { test, expect } = require('@playwright/test');
 
 const CSP = (() => {
   const v = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
-  const h = v.headers.flatMap((x) => x.headers).find((x) => x.key === 'Content-Security-Policy');
-  return h.value;
+  return v.routes.find((r) => r.headers && r.headers['Content-Security-Policy']).headers['Content-Security-Policy'];
 })();
 const NAPAD = 'https://cdn.jsdelivr.net/gh/napadac/alat@1.0.0/citaj-sesiju.js';
 const DOPUSTENO = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js';

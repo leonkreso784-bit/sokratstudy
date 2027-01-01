@@ -31,6 +31,7 @@ import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2.1
 import { biljegTokena } from '../_shared/token-guard.ts';
 import { BUCKET_OBJAVA, obrisiKljuc, pocistiSmece } from '../_shared/slike-objava.ts';
 import { ocistiSliku } from '../_shared/slika-cisti.ts';
+import { javniKljuc, tajniKljuc } from '../_shared/kljucevi.ts';
 
 const IZVOR = 'node-images';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -51,7 +52,7 @@ function json(status: number, body: unknown): Response {
 /** Poslovna greška iz baze → kod za klijenta (dio poruke prije dvotočke) i HTTP status po SQLSTATE-u. */
 function izBaze(e: { code?: string; message?: string }): Response {
   const kod = String(e.message ?? 'greska').split(':')[0].trim().slice(0, 40);
-  const status = e.code === '42501' ? 403 : e.code === '53400' ? 429 : e.code === '22023' ? 400 : 500;
+  const status = e.code === '42501' ? 403 : e.code === '53400' ? 429 : e.code === '22023' || e.code === '54000' ? 400 : 500;
   return json(status, { error: status === 500 ? 'priprema_pala' : kod });
 }
 
@@ -107,8 +108,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = Deno.env.get('SUPABASE_URL');
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const anonKey = javniKljuc();
+  const serviceKey = tajniKljuc();
   if (!url || !anonKey || !serviceKey) return json(500, { error: 'missing_env' });
 
   let tijelo: { akcija?: unknown; node?: unknown } = {};

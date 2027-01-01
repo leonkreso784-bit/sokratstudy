@@ -12,9 +12,9 @@
 
 | | stanje |
 |---|---|
-| `sitemap.xml` | **69 URL-ova**, generiran iz stanja na disku (`node scripts/check-seo.js --write`) |
+| `sitemap.xml` | broj ispisuje `npm run check:seo`; generiran iz stanja na disku (`node scripts/check-seo.js --write`) |
 | `robots.txt` | `Allow: /` + `Sitemap: https://www.sokratstudy.com/sitemap.xml` |
-| stranice | 59 predmeta · 4 programa · 1 čvor · 5 zatečenih (`predmeti.html` je ulaz za obilazak) |
+| stranice | predmeti i programi iz kataloga (`npm run build:seo`), čvor i zatečene (`predmeti.html` je ulaz za obilazak) |
 | shema | `Course` + `BreadcrumbList` po predmetu · `WebSite` + `EducationalOrganization` na naslovnici |
 
 ## Koraci

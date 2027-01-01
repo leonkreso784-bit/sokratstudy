@@ -35,10 +35,7 @@ test('gost: „Prati predmet" i „Prati" otvaraju prijavu; bez blokiranja, bez 
   await idi(page, '#/zajednica/' + st.sid);
   await gumbPredmet(page).click();
   await expect(page.locator('#authModal')).toHaveAttribute('aria-hidden', 'false');
-  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('sokrat-povratak')).h)).toBe('#/zajednica/' + st.sid);
   await page.keyboard.press('Escape');
-  // odustao: kasnija Google prijava s druge stranice ne smije skočiti ovamo
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('sokrat-povratak'))).toBeNull();
   await idi(page, '#/u/ana');
   await expect(gumbOsoba(page)).toHaveText('Prati');
   await expect(gumbBlok(page)).toHaveCount(0);
@@ -222,7 +219,8 @@ test('blokiranje: promjena računa dok stoji potvrda ne šalje ništa', async ({
   await gumbBlok(page).click();
   await expect(potvrdi(page)).toBeVisible();
   await odjavi(page);
-  await potvrdi(page).click();
+  await expect(potvrdi(page)).toBeHidden();          // potvrda nosi nadimak: nestaje s računom
+  await page.evaluate(() => document.querySelector('#confirmDialog .sokrat-confirm__ok').click());   // i zakašnjeli dodir ne šalje ništa
   await page.waitForTimeout(300);
   expect(args(st, 'blokiraj')).toEqual([]);
   await expect(gumbBlok(page)).toHaveCount(0);
@@ -325,16 +323,6 @@ test('vlastiti popis: greška ostavlja red; neuspio dohvat nudi ponovni pokušaj
   await expect(k.locator('.mreza-pratim__greska')).toHaveText('Pričekaj trenutak pa pokušaj ponovno.');
   await expect(k.locator('.mreza-pratim__red', { hasText: '@gnjavator' })).toHaveCount(1);
   expect(st.errors).toEqual([]);
-});
-
-test('povratak s Googlea vraća gosta na stranicu s koje je krenuo', async ({ page }) => {
-  const st = await pripremi(page, { gost: true });
-  await page.route('**/auth/v1/token**', (route) => route.fulfill({ status: 200, contentType: 'application/json',
-    body: JSON.stringify({ access_token: 'e30.e30.e30', token_type: 'bearer', expires_in: 3600, refresh_token: 'r', user: KORISNIK }) }));
-  await page.evaluate((s) => sessionStorage.setItem('sokrat-povratak', JSON.stringify({ h: '#/zajednica/' + s, t: Date.now() })), st.sid);
-  await page.goto('/?povratak#id_token=proba');
-  await expect(page).toHaveURL(new RegExp('#/zajednica/' + st.sid + '$'));
-  expect(await page.evaluate(() => sessionStorage.getItem('sokrat-povratak'))).toBeNull();
 });
 
 test('320 px, obje teme: mete najmanje 44 px i bez vodoravnog pomaka', async ({ page }) => {

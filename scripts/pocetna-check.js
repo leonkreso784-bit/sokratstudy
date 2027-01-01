@@ -153,7 +153,7 @@ const skup = (a) => a.slice().sort();
 
 const KLJUCEVI_OBJAVE = ['tip', 'id', 'predmet', 'naslov', 'opis', 'autor', 'brojke', 'ima_poveznice', 'verzija',
   'objavljeno', 'izmijenjeno', 'naslovnica', 'moja', 'korisno', 'moj_glas', 'komentara', 'kartica'];
-const KLJUCEVI_RASPRAVE = ['tip', 'id', 'predmet', 'vrsta', 'naslov', 'autor', 'rok', 'objavljeno', 'odgovora',
+const KLJUCEVI_RASPRAVE = ['tip', 'id', 'predmet', 'vrsta', 'naslov', 'autor', 'rok', 'rezultat', 'objavljeno', 'odgovora',
   'rijeseno', 'moja', 'pocetak'];
 
 // ---- svijet ---------------------------------------------------------------------------------------

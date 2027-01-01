@@ -45,13 +45,13 @@ korisnik može spojit na MCP, to je najbitnije"*) · **Zašto:** [ADR-052](../re
 | M3 | **KORISNOST I POLICA** | …označiti materijal korisnim, spremiti kopiju na svoju policu, vidjeti zajednicu po Najbolje / Najnovije i otvoriti javni profil autora | 🟦 spojeno s M4 lokalno + STAGING; otvoreno u §5 |
 | M4 | **PITANJA I ODGOVORI** | …postaviti pitanje ili savjet u zajednici, komentirati materijal i objavu (2 razine), kao autor pitanja prihvatiti odgovor | 🟦 spojeno s M3 lokalno + STAGING; otvoreno u §5 |
 | M5 | **PRAĆENJE I TOK** | …pratiti predmete i ljude, vidjeti tok „Za tebe" i „Najnovije", blokirati nekoga | 🟦 na grani, baza na STAGINGU |
-| M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | 🟦 „Pitaj o ovome" na grani |
+| M6 | **VEZA S GRADIVOM I IGROM** | …iz lekcije pitati o tom pojmu, iz objave otići u kviz, objaviti rezultat igre, dobiti grupu uz ligu | 🟦 „Pitaj o ovome" i rezultat igre na grani; grupa uz ligu poslije pilota (Leon, 27.12.) |
 | M7 | **OBAVIJESTI** | …vidjeti u aplikaciji da mu je netko odgovorio, prihvatio odgovor ili spremio materijal | 🟦 na grani, baza na STAGINGU |
-| M8 | **PILOT I MJERENJE** | — jedna godina jednog fakulteta, 3 tjedna; odluka po brojkama (§6) prije širenja | ⏳ |
+| M8 | **PILOT I MJERENJE** | — jedna godina jednog fakulteta, 3 tjedna; odluka po brojkama (§6) prije širenja | ⏳ [PILOT.md](../workflow/PILOT.md) |
 
 ## 3 · M1 — SPOJI AI (prvo, jer bez materijala nema što objaviti)
 
-**Izmjereno 06.12. (ADR-045):** MCP na produkciji koristi samo administrator; svih 7 materijala ostalih korisnika je prazno.
+**Izmjereno 06.12. (ADR-045), ponovljeno 28.12. (§6):** MCP na produkciji nije koristio nitko osim administratora, a nijedan materijal ostalih korisnika nema sadržaja.
 
 **Gotovo, na produkciji još ne** (opis i mjerenja: [PROGRESS](../records/PROGRESS.md), unosi „MREŽA 1/…"): 1/1 javne upute `ai.html` i
 istina na naslovnici · 1/2 lijevak (`npm run ai:lijevak` + GA4) · 1/3 prijava prije uputa · 1/4 gumb „Dodaj u Claude" ·
@@ -89,33 +89,50 @@ kopije na tuđim policama ostaju · video blok se u objavi ne crta, umjesto njeg
   24.12. na `feat/mreza-m2-sve`**, lokalno, s bazom na STAGINGU. Model i odluke: zaglavlja `supabase/m3-korisnost.sql` i `supabase/m4-rasprava.sql`;
   cigle, mjere i što nije pokriveno: `PROGRESS.md`, 24.12. Izlaze zajedno, u jednom PR-u.
 
-  **Otvoreno prije nego se faza zatvori:**
-  - Poznato i nepopravljeno: fokus tipkovnice kod spremanja (`BACKLOG.md`).
-  - Gost koji se prijavi prije nego se sesija učita ostaje na ekranu za gosta: riješiti ako stane u malu izmjenu, inače Leonu kao poznato.
-
 - **M5:** praćenje predmeta i osobe, blokiranje i prikaz `pratim` na Početnoj. Model i odluke: zaglavlje `supabase/m5-pracenje.sql`.
   Kad mreža naraste: filtar blokade i praćenja se zove po retku, pa ga ondje treba uklopiti u upit (`not exists`).
   Odobrenja praćenja nema: privatan profil se ne može pratiti.
-- **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (kartica 4/5); liga dobiva grupu (zatvorena
-  zajednica s kodom, mehanika liga); MCP alat „predloži objavu" samo ako M1 pokaže potrebu — AI i dalje ne objavljuje.
+- **M6:** „pitaj o ovome" iz lekcije i s kraja igre; rezultat igre kao objava (napravljeno, model: zaglavlje `supabase/m6-rezultat.sql`; bez slike-kartice iz 4/5,
+  jer brojke crta sučelje iz podataka baze); liga dobiva grupu (zatvorena
+  zajednica s kodom, mehanika liga) **tek poslije pilota M8** (Leon, 27.12.; lige su skrivene); MCP alat „predloži objavu" samo ako M1 pokaže potrebu — AI i dalje ne objavljuje.
 - **M7:** obavijesti u aplikaciji: zvono u gornjoj traci i `#/obavijesti`. Model i odluke: zaglavlje `supabase/m7-obavijesti.sql`.
-  Mail-sažetak tek ako mjerenje pokaže potrebu.
+  Mail-sažetak uz pristanak: §8/5.
+- **Prijava imena i opisa na profilu** (Leon, 27.12.): model u zaglavlju `supabase/m7b-prijava-profila.sql`.
 - **M8:** jedna godina jednog fakulteta; početni sadržaj objavljuju autori gradiva **pod svojim imenom**.
 
-## 6 · Mjerenje (prijedlog, Leon potvrđuje prije M8)
+## 6 · Mjerenje (ciljeve potvrdio Leon 27.12.2026.)
 
 Lijevak M1: udio prijavljenih koji spoje AI i udio spojenih koji dobiju materijal · objavljenih materijala po
 aktivnom korisniku · udio posjeta zajednici koji završe učenjem iz objave ≥ 20 % · povrat sljedeći tjedan ≥ 30 % ·
 prijava po 100 objava (opterećenje moderacije). Mjeri baza (bez početnih igrača i administratora) + GA4 uz pristanak.
+Dio iz baze ispisuju `npm run mreza:mjera` i `npm run ai:lijevak` (samo čitanje; što ne vide, piše im u zaglavlju).
+
+**Polazište, produkcija 28.12.** (bez administratora i 20 početnih igrača): 32 računa (10 u studenom, 11 u prosincu) · aktivno u zadnjih
+14 dana: 10 · tjedno iz gradiva uči do 8 prijavljenih (donja granica) · materijala sa sadržajem: 0 · AI-jem gradili: 0 · odigranih izazova prijavljenih: 0.
+Goste baza ne vidi (njihova se igra briše), to zna samo GA4.
 
 ## 7 · Otvoreno (ne blokira M1 ni početak M2)
 
 - **Materijal izvan kataloga** (drugi fakultet, škola): zajednica fakulteta/smjera, „slobodne teme", ili prijedlog
   novog predmeta administratoru?
-- **Pravni tekst — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` i `privacy.html` opisuju M3 (`1aadff75`). Ostaje: najava **prije**
-  stupanja na snagu (`terms.html` §12), datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
+- **Pravni tekst — uvjet za PRODUKCIJU M3 (Leon):** `terms.html` i `privacy.html` opisuju M3 (`1aadff75`). Najava je na produkciji (PR #98): **mreža ne ide
+  prije 18. siječnja 2027.** (`npm run mreza:spremnost` to provjerava). Ostaje: datum „Zadnja izmjena" i spremljene kopije u `pravila-zajednice.html` (tekst napisan).
 - **Pravni tekst — uvjet za PRODUKCIJU M4, M5 i M7:** `privacy.html`, `terms.html` i `pravila-zajednice.html` opisuju rasprave, komentare,
-  praćenje, blokiranje i obavijesti. Čeka Leonov pregled; „Zadnja izmjena“ na dan objave.
+  praćenje, blokiranje i obavijesti. Leon ih je pregledao 27.12.; najava je na produkciji; „Zadnja izmjena“ na dan objave.
+- **Dva jezika, dvije zajednice** (Leon, 27.12.): hrvatska i engleska verzija predmeta ostaju odvojene i vode jedna na drugu (`verzijaOd`).
 - **Vanjske poveznice** u objavi crtaju se kao tekst dok ne postoji popis dopuštenih domena.
 - **DSA i dob (16+):** uvjeti i pravila zajednice su napisani, ali ih pravnik nije pregledao.
 - Studenti-moderatori po predmetu · značka potvrđenog fakultetskog maila · video kao vrsta objave (kad se VIDEO vrati).
+
+## 8 · Prije produkcije (neovisan pregled koda, 28.12.)
+
+| # | što nedostaje | najmanji popravak |
+|---|---|---|
+| 1 | ✅ **Za prijavu sadržaja nitko ne sazna** | mail administratoru, najviše jedan na sat (M7c, na STAGINGU) |
+| 2 | ✅ **Kopija pokriva sve i obnova je isprobana** (29.12.) | od 30.12. sama jednom dnevno, na Leonovu računalu (`npm run backup:raspored`) |
+| 3 | ✅ **Nema prekidača** | radi · samo čitanje · zatvoreno, u administraciji (M8) |
+| 4 | 🟡 **Prazne zajednice prvog dana:** 15 materijala za svih 9 predmeta 1. godine HM-a je napisano i provjereno (`data/pocetni/`) | autor je **Leon** (30.12.): stavi ih na policu (`npm run pocetni -- --na-policu`), pregleda i objavi u dva vala (`-- --raspored`); održivi razvoj čeka drugi krug |
+| 5 | ✅ **Obavijest samo u aplikaciji:** tko pita pa ode, ne sazna za odgovor | mail-sažetak uz pristanak (M9, na STAGINGU) |
+| 6 | ✅ **Povratak poslije prijave** pamtio se samo kod praćenja | adresa se pamti pri odlasku na Google ili u mail (`js/auth.js`), pa vrijedi za svaki ulaz u prijavu |
+
+Uz to: koraci iz [BACKEND.md](../architecture/BACKEND.md) §M2 (SQL je 30.12. prošao nad kopijom produkcije), pravnik (preporuka).

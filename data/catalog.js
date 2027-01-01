@@ -25,10 +25,11 @@ const SOKRAT_CATALOG = {
       // kartica fakulteta i dalje pokazuje pravo ime.
       shortName: 'FMTU',
       programs: [
-        { id: 'hospitality-management', name: 'Hospitality Management' },
+        { id: 'hospitality-management', name: 'Hospitality Management', lang: 'en' },
         // HRVATSKI paralelni program (klon, Opcija A — vidi docs/archive/HRV_PLAN.md). Isti predmeti,
         // hrvatski sadržaj (data/<subj>-hr/*.js), vlastiti storageKey. Dostupan kroz Browse.
-        // `lang` = jezik SUČELJA koji se predlaže kad korisnik otvori predmet tog programa (js/i18n.js).
+        // `lang` = jezik GRADIVA programa, OBAVEZAN: piše na karticama i u zajednici (`jezikGradiva`, js/i18n.js), a `hr` uz to
+        // predlaže hrvatsko sučelje. `npm run verify` pada bez njega.
         { id: 'hospitality-management-hr', name: 'Menadžment u Hotelijerstvu', lang: 'hr' },
         // MOR (Leon, 2026-11-14): 1. god dijeli 8 kolegija s MUH-om (kopije `-mor`), 2. god ima vlastite.
         { id: 'sustainable-development-management-hr', name: 'Menadžment održivog razvoja', lang: 'hr' }
@@ -635,6 +636,7 @@ const SOKRAT_CATALOG = {
     // Window varovi = <camelId>Hr{M1,M2,Final}; data u data/<id>-hr/. PILOT: Business Informatics.
     {
       id: 'business-informatics-hr',
+      verzijaOd: 'business-informatics',
       programId: 'hospitality-management-hr',
       year: 1, semester: 1,
       name: 'Poslovna informatika',
@@ -666,6 +668,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'statistics-hr',
+      verzijaOd: 'statistics',
       programId: 'hospitality-management-hr',
       year: 1, semester: 1,
       name: 'Statistika',
@@ -702,6 +705,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'microeconomics-hr',
+      verzijaOd: 'microeconomics',
       programId: 'hospitality-management-hr',
       year: 1, semester: 1,
       name: 'Mikroekonomija',
@@ -735,6 +739,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'academic-writing-hr',
+      verzijaOd: 'academic-writing',
       programId: 'hospitality-management-hr',
       year: 1, semester: 1,
       name: 'Osnove izrade pisanog djela',
@@ -768,6 +773,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'math-hr',
+      verzijaOd: 'math',
       programId: 'hospitality-management-hr',
       year: 1, semester: 1,
       name: 'Matematika',
@@ -806,6 +812,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'macroeconomics-hr',
+      verzijaOd: 'macroeconomics',
       programId: 'hospitality-management-hr',
       year: 1, semester: 2,
       name: 'Makroekonomija',
@@ -842,6 +849,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'management-hr',
+      verzijaOd: 'management',
       programId: 'hospitality-management-hr',
       year: 1, semester: 2,
       name: 'Menadžment',
@@ -873,6 +881,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'sit-hr',
+      verzijaOd: 'sit',
       programId: 'hospitality-management-hr',
       year: 1, semester: 2,
       name: 'Specifični oblici turizma',
@@ -904,6 +913,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'traffic-hr',
+      verzijaOd: 'traffic',
       programId: 'hospitality-management-hr',
       year: 1, semester: 2,
       name: 'Promet u turizmu',
@@ -936,6 +946,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'te2-hr',
+      verzijaOd: 'te2',
       programId: 'hospitality-management-hr',
       year: 2, semester: 1,
       name: 'Ekonomika turizma',
@@ -968,6 +979,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'entrepreneurship-hr',
+      verzijaOd: 'entrepreneurship',
       programId: 'hospitality-management-hr',
       year: 2, semester: 1,
       name: 'Poduzetnički menadžment i inovacije',
@@ -1000,6 +1012,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'ebusiness-hr',
+      verzijaOd: 'ebusiness',
       programId: 'hospitality-management-hr',
       year: 2, semester: 1,
       name: 'E-poslovanje',
@@ -1032,6 +1045,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'food-nutrition-hr',
+      verzijaOd: 'food-nutrition',
       programId: 'hospitality-management-hr',
       year: 2, semester: 2,
       name: 'Hrana i prehrana',
@@ -1065,6 +1079,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'geography-hr',
+      verzijaOd: 'geography',
       programId: 'hospitality-management-hr',
       year: 2, semester: 2,
       name: 'Turistička geografija',
@@ -1098,6 +1113,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'econ-hospitality-hr',
+      verzijaOd: 'econ-hospitality',
       programId: 'hospitality-management-hr',
       year: 2, semester: 2,
       name: 'Ekonomika ugostiteljstva',
@@ -1131,6 +1147,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'marketing-hr',
+      verzijaOd: 'marketing',
       programId: 'hospitality-management-hr',
       year: 2, semester: 2,
       name: 'Marketing',
@@ -1164,6 +1181,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'accounting-hr',
+      verzijaOd: 'accounting',
       programId: 'hospitality-management-hr',
       year: 2, semester: 1,
       name: 'Računovodstvo',
@@ -1206,6 +1224,7 @@ const SOKRAT_CATALOG = {
     // odbačen jer bi preimenovao 9 živih id-eva. ⚠️ Izmjena MUH gradiva → ponovi `export:json`.
     {
       id: 'microeconomics-mor',
+      verzijaOd: 'microeconomics',
       programId: 'sustainable-development-management-hr',
       year: 1, semester: 1,
       name: 'Mikroekonomija',
@@ -1239,6 +1258,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'math-mor',
+      verzijaOd: 'math',
       programId: 'sustainable-development-management-hr',
       year: 1, semester: 1,
       name: 'Matematika',
@@ -1277,6 +1297,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'statistics-mor',
+      verzijaOd: 'statistics',
       programId: 'sustainable-development-management-hr',
       year: 1, semester: 1,
       name: 'Statistika',
@@ -1313,6 +1334,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'business-informatics-mor',
+      verzijaOd: 'business-informatics',
       programId: 'sustainable-development-management-hr',
       year: 1, semester: 1,
       name: 'Poslovna informatika',
@@ -1344,6 +1366,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'academic-writing-mor',
+      verzijaOd: 'academic-writing',
       programId: 'sustainable-development-management-hr',
       year: 1, semester: 1,
       name: 'Osnove izrade pisanog djela',
@@ -1377,6 +1400,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'macroeconomics-mor',
+      verzijaOd: 'macroeconomics',
       programId: 'sustainable-development-management-hr',
       year: 1, semester: 2,
       name: 'Makroekonomija',
@@ -1413,6 +1437,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'management-mor',
+      verzijaOd: 'management',
       programId: 'sustainable-development-management-hr',
       year: 1, semester: 2,
       name: 'Menadžment',
@@ -1444,6 +1469,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'traffic-mor',
+      verzijaOd: 'traffic',
       programId: 'sustainable-development-management-hr',
       year: 1, semester: 2,
       name: 'Promet u turizmu',
@@ -1476,6 +1502,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'accounting-mor',
+      verzijaOd: 'accounting',
       programId: 'sustainable-development-management-hr',
       year: 2, semester: 1,
       name: 'Računovodstvo',
@@ -1535,6 +1562,7 @@ const SOKRAT_CATALOG = {
     },
     {
       id: 'quality-management-mor',
+      verzijaOd: 'quality-management',
       programId: 'sustainable-development-management-hr',
       year: 2, semester: 1,
       name: 'Menadžment kvalitete',
@@ -2156,13 +2184,20 @@ const SokratCatalog = {
     return null;
   },
 
-  // Jezik sučelja koji predmet predlaže: `lang` prvog programa u kojem stoji, inače null.
+  // Jezik gradiva predmeta: `lang` prvog programa u kojem stoji, inače null.
   uiLangOf(s) {
     for (const pl of this.placementsOf(s)) {
       const p = this.getProgram(pl.program);
       if (p && p.lang) return p.lang;
     }
     return null;
+  },
+  // Isti predmet na DRUGOM jeziku gradiva (`verzijaOd` = id engleske verzije). Zajednice su odvojene po jeziku i vode
+  // jedna na drugu (Leon, 27.12.2026.). Hrvatskih verzija smije biti više: svaki smjer ima svoju.
+  verzijeNaDrugomJeziku(s) {
+    if (!s) return [];
+    const grupa = s.verzijaOd || s.id, jezik = this.uiLangOf(s);
+    return this.all().filter((x) => (x.verzijaOd || x.id) === grupa && this.uiLangOf(x) !== jezik);
   },
   // Vrati ime globalne varijable koja drži podatke za (subject, lesson)
   resolveDataVar(subjectId, lessonId) {

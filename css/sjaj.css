@@ -75,6 +75,8 @@ a.browse-card:not([style]), .browse-card:not([style]):nth-of-type(4n), .igra-fak
     .lessons-intro p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 }
 .lessons-intro .igra-ulaz { text-align: center; }
+.lessons-intro #predmetVerzije { display: flex; flex-direction: column; }
+.lessons-intro .mreza-verzija { color: inherit; }
 .lessons-intro #offlineControl { margin-top: 14px; }
 .lessons-intro .offline-row { justify-content: flex-start; margin-inline: 0; color: inherit; }
 .lessons-intro .offline-row > :not(button) { color: inherit; }

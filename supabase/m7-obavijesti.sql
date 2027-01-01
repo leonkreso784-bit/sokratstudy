@@ -169,6 +169,7 @@ begin
   perform public._mreza_ai_zabrana();
   if v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
   if v_od > 10000 then raise exception 'neispravno' using errcode = '22023'; end if;
+  perform public._mreza_citanje();      -- popis nosi isječke tuđih komentara (prekidač, m8)
   select coalesce(jsonb_agg(jsonb_build_object(
            'id', o.id, 'vrsta', o.vrsta, 'kad', o.created_at, 'novo', not o.vidjeno,
            'autor', i.handle, 'broj', o.broj,

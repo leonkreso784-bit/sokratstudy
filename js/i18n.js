@@ -76,6 +76,8 @@
     // a11y imena skrolabilnih regija (MREŽA B3c) — čita ih čitač ekrana, ne ekran
     'a11y.formula': { en: 'Mathematical formula', hr: 'Matematička formula' },
     'a11y.table': { en: 'Table', hr: 'Tablica' },
+    'a11y.videoPlay': { en: 'Load and play YouTube video', hr: 'Učitaj i pokreni YouTube video' },
+    'a11y.video': { en: 'YouTube video', hr: 'YouTube video' },
 
     // Admin (F4 CRUD) — vidljivo samo adminu
     'admin.title': { en: 'Admin', hr: 'Admin' },
@@ -546,6 +548,8 @@
     'unit.subject.n': { en: 'subjects', hr: 'predmeta' },
     'unit.lesson.1': { en: 'lesson', hr: 'lekcija' },
     'unit.lesson.n': { en: 'lessons', hr: 'lekcije' },
+    'gradivo.hr': { en: 'In Croatian', hr: 'Na hrvatskom' },
+    'gradivo.en': { en: 'In English', hr: 'Na engleskom' },
 
     // ===== Poruke (toast/confirm/status — dinamički iz JS-a) =====
     // Progress / analytics (analytics.js)
@@ -667,6 +671,7 @@
     'profile.mailTitle': { en: 'Email updates', hr: 'Obavijesti mailom' },
     'profile.mailDesc': { en: 'Now and then we let you know about a new subject or an important change. No ads — every email has a one-click unsubscribe.', hr: 'Povremeno ti javimo novi predmet ili važnu promjenu. Bez reklama — u svakom mailu je odjava jednim klikom.' },
     'profile.mailOn': { en: 'On', hr: 'Uključeno' },
+    'profile.mailCommunity': { en: 'Turn on emails about community replies in Notifications.', hr: 'Mailove o odgovorima u zajednici uključuješ u Obavijestima.' },
     'profile.mailOff': { en: 'Off', hr: 'Isključeno' },
     'profile.mailOnToast': { en: 'You will get email updates.', hr: 'Primat ćeš obavijesti mailom.' },
     'profile.mailOffToast': { en: 'Email updates are off.', hr: 'Obavijesti mailom su isključene.' },
@@ -719,6 +724,10 @@
     'unsub.missing': { en: 'The link is incomplete — open it again from the email.', hr: 'Poveznica nije potpuna — otvori je ponovno iz maila.' },
     'unsub.error': { en: 'That did not work — please try again.', hr: 'Nije uspjelo — pokušaj ponovno.' },
     'unsub.back': { en: 'Back to Sokrat Study', hr: 'Natrag na Sokrat Study' },
+    'unsub.zaj.title': { en: 'Unsubscribe from community emails', hr: 'Odjava od mailova iz zajednice' },
+    'unsub.zaj.desc': { en: 'After this we will not email you when someone replies in the community. Other updates stay as they are.', hr: 'Nakon ovoga ti nećemo slati mail kad ti netko odgovori u zajednici. Ostale obavijesti ostaju kako jesu.' },
+    'unsub.zaj.done': { en: 'Done — no more community emails. You can turn them back on in Notifications.', hr: 'Gotovo — mailove iz zajednice više ti ne šaljemo. Ponovno ih uključuješ u Obavijestima.' },
+    'unsub.zaj.bad': { en: 'This link is not valid. Turn off community emails in Notifications instead.', hr: 'Ova poveznica nije valjana. Mailove iz zajednice možeš isključiti u Obavijestima.' },
     // F6 ①/1 — odobrenje.html (korisnikov AI traži pristup, ADR-038)
     'oauth.pageTitle': { en: 'Connect your AI — Sokrat Study', hr: 'Poveži svoj AI — Sokrat Study' },
     'oauth.title': { en: 'Connect your AI to Sokrat Study', hr: 'Poveži svoj AI sa Sokrat Studyjem' },
@@ -751,6 +760,8 @@
     'legal.title.faq': { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' },
     'legal.title.privacy': { en: 'Privacy Policy — Sokrat Study', hr: 'Pravila privatnosti — Sokrat Study' },
     'legal.title.terms': { en: 'Terms of Use — Sokrat Study', hr: 'Uvjeti korištenja — Sokrat Study' },
+    'legal.title.najava': { en: 'Changes to our terms — Sokrat Study', hr: 'Izmjene uvjeta — Sokrat Study' },
+    'najava.uvjeti': { en: 'New terms apply from 18 January 2027. See what changes', hr: 'Od 18. siječnja 2027. vrijede novi uvjeti. Pogledaj što se mijenja' },
     'profile.editNamePh': { en: 'Your name', hr: 'Tvoje ime' },
     'profile.editBioPh': { en: 'A short description — what you study, what you are building.', hr: 'Kratak opis — što učiš i što gradiš.' },
     // Temelj mreže (A1) — korisničko ime (`set_profile_handle`, supabase/f2-temelj-mreze.sql)
@@ -761,6 +772,8 @@
     'profile.handleErrReserved': { en: 'That username is reserved. Please pick another one.', hr: 'To ime je rezervirano. Odaberi drugo.' },
     'profile.handleErrTaken': { en: 'That username is already taken.', hr: 'To korisničko ime je već zauzeto.' },
     'profile.handleErrCooldown': { en: 'You can change your username once every 30 days.', hr: 'Korisničko ime smiješ mijenjati jednom u 30 dana.' },
+    'profile.identityRemoved': { en: 'An administrator removed your name and description. You can enter new ones from {d}.', hr: 'Administrator je uklonio tvoje ime i opis. Nove možeš upisati od {d}' },
+    'profile.identityReason': { en: 'Reason:', hr: 'Razlog:' },
     'profile.handleErrClear': { en: 'A username can be changed, but not removed.', hr: 'Korisničko ime se može promijeniti, ali ne i obrisati.' },
     'profile.editSave': { en: 'Save', hr: 'Spremi' },
     'profile.editCancel': { en: 'Cancel', hr: 'Odustani' },
@@ -797,6 +810,10 @@
     'traka.profile': { en: 'Profile', hr: 'Profil' },
     // MREŽA M7: zvono i popis obavijesti.
     'obav.title': { en: 'Notifications', hr: 'Obavijesti' },
+    'mreza.mail.title': { en: 'Email me when someone replies', hr: 'Mail kad ti netko odgovori' },
+    'mreza.mail.desc': { en: 'Once a day at most, and only if you have not seen the notification yet. No ads.', hr: 'Najviše jednom dnevno, i samo ako obavijest još nisi vidio/la. Bez reklama.' },
+    'mreza.mail.on': { en: 'Reply emails are on.', hr: 'Mailovi o odgovorima su uključeni.' },
+    'mreza.mail.off': { en: 'Reply emails are off.', hr: 'Mailovi o odgovorima su isključeni.' },
     'obav.new.one': { en: '{n} new', hr: '{n} nova' },
     'obav.new.few': { en: '{n} new', hr: '{n} nove' },
     'obav.new.other': { en: '{n} new', hr: '{n} novih' },
@@ -1306,6 +1323,7 @@
     'mreza.prijava.razlog.netocno': { en: 'Inaccurate', hr: 'Netočno' },
     'mreza.prijava.razlog.spam': { en: 'Spam', hr: 'Spam' },
     'mreza.prijava.razlog.uvredljivo': { en: 'Offensive', hr: 'Uvredljivo' },
+    'mreza.prijava.razlog.lazno': { en: 'Impersonation', hr: 'Lažno predstavljanje' },
     'mreza.prijava.razlog.ostalo': { en: 'Other', hr: 'Ostalo' },
     'mreza.prijava.note': { en: 'Note (optional, up to 300 characters)', hr: 'Napomena (neobavezno, do 300 znakova)' },
     'mreza.prijava.send': { en: 'Send report', hr: 'Pošalji prijavu' },
@@ -1317,6 +1335,10 @@
     'mreza.prijava.errVlastita': { en: 'You cannot report your own material. You can withdraw it instead.', hr: 'Svoj materijal ne možeš prijaviti. Možeš ga povući.' },
     'mreza.prijava.errLimit': { en: 'You have reached 20 reports in 24 hours. Try again tomorrow.', hr: 'Dosegnuo si 20 prijava u 24 sata. Pokušaj sutra.' },
     'mreza.prijava.errPrijava': { en: 'Sign in to report this material.', hr: 'Prijavi se u aplikaciju da bi prijavio materijal.' },
+    'mreza.prijava.profil.button': { en: 'Report name or description', hr: 'Prijavi ime ili opis' },
+    'mreza.prijava.profil.title': { en: 'Report name or description', hr: 'Prijavi ime ili opis' },
+    'mreza.prijava.profil.errVlastita': { en: 'You can change your own name and description on your profile.', hr: 'Svoje ime i opis promijeni na svom profilu.' },
+    'mreza.prijava.profil.errNema': { en: 'This profile no longer has a public name or description.', hr: 'Ovaj profil više nema javno ime ni opis.' },
     'mreza.prijava.errOpce': { en: 'The report was not sent. Try again.', hr: 'Prijava nije poslana. Pokušaj ponovno.' },
     'mreza.admin.withdrawn': { en: 'The author withdrew it', hr: 'Autor ju je povukao' },
     'mreza.admin.confirmRemoveWithdrawn': { en: 'Remove the withdrawn post “{t}”? Its material can then no longer be published, and the author will see your explanation.', hr: 'Ukloniti povučenu objavu „{t}"? Njezin se materijal tada više neće moći objaviti, a autor će vidjeti tvoje obrazloženje.' },
@@ -1357,6 +1379,13 @@
     'mreza.admin.errObjava': { en: 'This post no longer exists.', hr: 'Ova objava više ne postoji.' },
     'mreza.admin.errKorisnik': { en: 'There is no user with that nickname.', hr: 'Nema korisnika s tim nadimkom.' },
     'mreza.admin.errOpce': { en: 'The action did not succeed. Try again.', hr: 'Radnja nije uspjela. Pokušaj ponovno.' },
+    'mreza.admin.sw.title': { en: 'Network switch', hr: 'Prekidač mreže' },
+    'mreza.admin.sw.label': { en: 'State', hr: 'Stanje' },
+    'mreza.admin.sw.on': { en: 'On', hr: 'Radi' },
+    'mreza.admin.sw.read': { en: 'Read only', hr: 'Samo čitanje' },
+    'mreza.admin.sw.closed': { en: 'Closed', hr: 'Zatvoreno' },
+    'mreza.admin.sw.confirm': { en: 'Switch the network for everyone to “{s}”?', hr: 'Prebaciti mrežu za sve na „{s}"?' },
+    'mreza.admin.sw.saved': { en: 'Network state saved.', hr: 'Stanje mreže je spremljeno.' },
     'mreza.sort.label': { en: 'Sort', hr: 'Poredak' },
     'mreza.sort.new': { en: 'Newest', hr: 'Najnovije' },
     'mreza.sort.best': { en: 'Best', hr: 'Najbolje' },
@@ -1397,6 +1426,20 @@
     'mreza.vis.view': { en: 'View your public profile', hr: 'Pogledaj svoj javni profil' },
     'mreza.vis.noHandle': { en: 'To get a profile address, first choose a username in “Edit profile”.', hr: 'Za adresu profila prvo odaberi nadimak u „Uredi profil".' },
     'mreza.vis.error': { en: 'The setting was not saved. Try again.', hr: 'Postavka nije spremljena. Pokušaj ponovno.' },
+    'mreza.admin.profil.title': { en: 'Reported names and descriptions', hr: 'Prijavljena imena i opisi' },
+    'mreza.admin.profil.loadFail': { en: 'Could not load the reported profiles.', hr: 'Prijavljeni profili se nisu učitali.' },
+    'mreza.admin.profil.meta': { en: 'reports: {n} · first: {d}', hr: 'prijava: {n} · prva: {d}' },
+    'mreza.admin.profil.reported': { en: 'Reported', hr: 'Prijavljeno' },
+    'mreza.admin.profil.now': { en: 'On the profile now', hr: 'Sada na profilu' },
+    'mreza.admin.profil.name': { en: 'Name: {x}', hr: 'Ime: {x}' },
+    'mreza.admin.profil.bio': { en: 'Description: {x}', hr: 'Opis: {x}' },
+    'mreza.admin.profil.none': { en: '(empty)', hr: '(prazno)' },
+    'mreza.admin.profil.open': { en: 'Open the profile', hr: 'Otvori profil' },
+    'mreza.admin.profil.gone': { en: 'The profile is not public right now.', hr: 'Profil trenutačno nije javan.' },
+    'mreza.admin.profil.confirmRemove': { en: 'Remove the name and description of {a}? They cannot enter new ones for 30 days and will see your explanation.', hr: 'Ukloniti ime i opis korisnika {a}? Nove ne može upisati 30 dana i vidjet će tvoje obrazloženje.' },
+    'mreza.admin.profil.confirmKeep': { en: 'Keep the name and description of {a} and close the reports?', hr: 'Ostaviti ime i opis korisnika {a} i zatvoriti prijave?' },
+    'mreza.admin.profil.errGone': { en: 'This report is no longer open.', hr: 'Ova prijava više nije otvorena.' },
+    'mreza.admin.profil.errChanged': { en: 'The name or bio has changed in the meantime. Check it again.', hr: 'Ime ili opis su se u međuvremenu promijenili. Pregledaj ponovno.' },
     'mreza.admin.tekst.title': { en: 'Reported text', hr: 'Prijavljeni tekst' },
     'mreza.admin.tekst.empty': { en: 'No reported text.', hr: 'Nema prijavljenog teksta.' },
     'mreza.admin.tekst.loadFail': { en: 'Could not load the reported text.', hr: 'Prijavljeni tekst se nije učitao.' },
@@ -1458,6 +1501,18 @@
     'pitaj.gumb': { en: 'Ask about this', hr: 'Pitaj o ovome' },
     'pitaj.izvor': { en: 'From the lesson “{l}” · {n}', hr: 'Iz lekcije „{l}“ · {n}' },
     'pitaj.kratki': { en: 'Question about: {x}', hr: 'Pitanje o: {x}' },
+    'mreza.rezultat.vrsta': { en: 'Game result', hr: 'Rezultat igre' },
+    'mreza.rezultat.vise': { en: 'Game results', hr: 'Rezultati igre' },
+    'mreza.rezultat.tocnih': { en: 'Correct: {n} of {m} · daily challenge, {d}', hr: 'Točnih: {n} od {m} · dnevni izazov, {d}' },
+    'mreza.rezultat.objavi': { en: 'Post to the community', hr: 'Objavi u zajednici' },
+    'mreza.rezultat.komentar': { en: 'Comment (optional)', hr: 'Komentar (neobavezno)' },
+    'mreza.rezultat.opis': { en: 'Everyone can see your username, your km and your correct answers.', hr: 'Svi vide tvoj nadimak, kilometre i broj točnih.' },
+    'mreza.rezultat.gotovo': { en: 'Your result is in the community.', hr: 'Rezultat je u zajednici.' },
+    'mreza.rezultat.pogledaj': { en: 'View post', hr: 'Pogledaj objavu' },
+    'mreza.rezultat.igraj': { en: 'Play this subject', hr: 'Igraj ovaj predmet' },
+    'mreza.rezultat.errStar': { en: 'Only today’s and yesterday’s challenge can be posted.', hr: 'Objaviti se mogu samo današnji i jučerašnji izazov.' },
+    'mreza.rezultat.errPrijavljen': { en: 'Your earlier post of this result was reported. You can post it again after the review.', hr: 'Ranija objava ovog rezultata je prijavljena. Možeš je ponovno objaviti nakon pregleda.' },
+    'mreza.rezultat.errNema': { en: 'This game cannot be posted.', hr: 'Ova se igra ne može objaviti.' },
     'mreza.rasprava.new': { en: 'New topic', hr: 'Nova rasprava' },
     'mreza.rasprava.kind': { en: 'Type', hr: 'Vrsta' },
     'mreza.rasprava.title': { en: 'Title', hr: 'Naslov' },
@@ -1482,6 +1537,10 @@
     'mreza.rasprava.stateRemoved': { en: 'Removed', hr: 'Uklonjena' },
     'mreza.rasprava.stateWithdrawn': { en: 'Withdrawn', hr: 'Povučena' },
     'mreza.rasprava.noTitle': { en: '(withdrawn topic)', hr: '(povučena rasprava)' },
+    'mreza.rasprava.mineAll': { en: 'Mine', hr: 'Moje' },
+    'mreza.rasprava.myComments': { en: 'My comments', hr: 'Moji komentari' },
+    'mreza.rasprava.commentHidden': { en: 'What you commented on no longer exists, so others cannot see this comment.', hr: 'Onoga ispod čega si pisao više nema, pa drugi ovaj komentar ne vide.' },
+    'mreza.rasprava.commentWithdrawn': { en: 'Comment withdrawn.', hr: 'Komentar je povučen.' },
     'mreza.rasprava.removedComments': { en: 'Removed comments', hr: 'Uklonjeni komentari' },
     'mreza.rasprava.gone': { en: 'The discussion is no longer available.', hr: 'Rasprava više nije dostupna.' },
     'mreza.title': { en: 'Community', hr: 'Zajednica' },
@@ -1492,6 +1551,9 @@
     'mreza.more': { en: 'Load more', hr: 'Učitaj još' },
     'mreza.errLoad': { en: 'Could not load this. Check your connection and try again.', hr: 'Učitavanje nije uspjelo. Provjeri vezu i pokušaj ponovno.' },
     'mreza.errLimit': { en: 'Too many requests right now. Wait a minute and try again.', hr: 'Previše zahtjeva u kratkom vremenu. Pričekaj minutu pa pokušaj ponovno.' },
+    'mreza.errPauza': { en: 'Posting is turned off for now. Try again later.', hr: 'Objavljivanje je privremeno isključeno. Pokušaj kasnije.' },
+    'mreza.closed': { en: 'Communities are closed for now', hr: 'Zajednice su privremeno zatvorene' },
+    'mreza.closedSub': { en: 'Subjects, the game and your materials work as usual.', hr: 'Gradivo, igra i tvoji materijali rade kao i inače.' },
     'mreza.retry': { en: 'Try again', hr: 'Pokušaj ponovno' },
     'mreza.back': { en: 'Back', hr: 'Natrag' },
     'mreza.noSubject': { en: 'This subject has no community.', hr: 'Ovaj predmet nema zajednicu.' },
@@ -2148,6 +2210,13 @@
     }
   }
 
+  // Jezik GRADIVA kao tekst („Na hrvatskom"). Isti program postoji na dva jezika, a prekidač mijenja samo sučelje.
+  // Nepoznat jezik = prazno, nikad pogađanje.
+  /** @param {string|null|undefined} lang */
+  function jezikGradiva(lang) {
+    return lang === 'hr' ? t('gradivo.hr') : lang === 'en' ? t('gradivo.en') : '';
+  }
+
   // Primijeni spremljeni jezik na prvo bojanje (da persistirani HR odmah uhvati sve [data-i18n]).
   //
   // ⚠️ IDE KROZ `setUiLang`, NE KROZ GOLI `applyTranslations` (2026-08-24). Do danas je
@@ -2191,6 +2260,7 @@
   window.setUiLang = setUiLang;
   window.toggleUiLang = toggleUiLang;
   window.suggestLangForSubject = suggestLangForSubject;
+  window.jezikGradiva = jezikGradiva;
   // natrag-kompatibilnost: stari poziv setUiLangForSubject sad samo „predloži"
   window.setUiLangForSubject = suggestLangForSubject;
   window.getUiLang = function () { return uiLang; };

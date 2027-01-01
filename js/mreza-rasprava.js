@@ -21,14 +21,27 @@
   /** Stoji li korisnik još na ovoj adresi (zakašnjeli upis ne smije preotimati stranicu). */
   function naAdresi(predmet, rasprava) { return location.hash === routeFor('zajednica', { predmet: predmet, rasprava: rasprava }); }
 
+  /** Jednom po otvaranju stranice, i samo ako je korisnik još na njoj; filtri i „Učitaj još" ne broje ponovno. */
+  function brojiPosjet(v, sto) {
+    if (v.brojano || !naAdresi(v.predmet, v.id || true)) return;
+    v.brojano = true;
+    A.metrika('mreza_rasprava', { predmet: v.predmet, sto: sto, prijavljen: A.prijavljen() });
+  }
+
   var VRSTE = [
     ['pitanje', 'mreza.rasprava.question', 'mreza.rasprava.questions', 'fa-circle-question'],
     ['savjet', 'mreza.rasprava.tip', 'mreza.rasprava.tips', 'fa-lightbulb'],
-    ['rok', 'mreza.rasprava.deadline', 'mreza.rasprava.deadlines', 'fa-calendar-day']
+    ['rok', 'mreza.rasprava.deadline', 'mreza.rasprava.deadlines', 'fa-calendar-day'],
+    ['rezultat', 'mreza.rezultat.vrsta', 'mreza.rezultat.vise', 'fa-route']   // samo s kraja igre (`mreza-rezultat.js`), ne iz obrasca
   ];
   function vrsta(v) { return VRSTE.filter(function (x) { return x[0] === v; })[0] || VRSTE[0]; }
   /** Datum bez sata: podne, da ga zapadne zone ne pomaknu na dan prije. */
   function dan(d) { return A.datum(d + 'T12:00:00'); }
+  /** „Točnih: 12 od 15 · dnevni izazov 25. pro 2026." — brojke je upisala baza. */
+  function rezultat(z) {
+    var v = { n: Number(z.tocnih) || 0, m: Number(z.pitanja) || 0, d: dan(z.dan) };
+    return t('mreza.rezultat.tocnih').replace(/\{([nmd])\}/g, function (_, k) { return String(v[k]); });
+  }
   function autor(o) { return o.autor || t('igra.player'); }
 
   /** „Materijali | Rasprava": poveznice, ne gumbi. */
@@ -82,6 +95,7 @@
         if (r && !P.stavke.some(function (x) { return x.id === r.id; })) P.stavke.push(r);
       });
       P.ima = novi.length > 0 && P.od < (Number(d && d.ukupno) || 0);
+      brojiPosjet(v, 'popis');
     }, function (e) {
       if (g === P.gen) P.greska = K.greska(e);
     }).then(function () {
@@ -140,7 +154,7 @@
     VRSTE.forEach(function (x) { filtar(x[0], x[2], !P.moje && P.vrsta === x[0], function () { P.vrsta = x[0]; }); });
     filtar('bez', 'mreza.rasprava.unanswered', !P.moje && P.bez, function (izMojih) { P.bez = izMojih || !P.bez; });   // iz „Mojih" je gumb isključen → klik uključuje
     if (K.korisnik()) {
-      var m = gumb(P.moje ? 'primary' : 'secondary', t('mreza.rasprava.mine'), function () {
+      var m = gumb(P.moje ? 'primary' : 'secondary', t('mreza.rasprava.mineAll'), function () {
         P.moje = !P.moje;
         if (P.moje) moje = praznoMoje();   // svako otvaranje čita iznova
         osvjezi();
@@ -169,6 +183,7 @@
     if (r.rijeseno) prvi.appendChild(el('span', 'mreza-oznaka', t('mreza.rasprava.solved')));
     info.appendChild(prvi);
     info.appendChild(el('p', null, [autor(r), A.datum(r.objavljeno), t('mreza.rasprava.replies').replace('{n}', Number(r.odgovora) || 0)].join(' · ')));
+    if (r.rezultat) info.appendChild(el('p', 'mreza-rezultat', rezultat(r.rezultat)));
     if (r.pocetak) info.appendChild(el('p', 'mreza-pocetak', r.pocetak));
     a.appendChild(info);
     a.appendChild(A.ikona('fas fa-chevron-right lesson-arrow'));
@@ -178,15 +193,35 @@
 
   // ── moje ────────────────────────────────────────────────────────────────────────────────────
   // Jedino mjesto na kojem autor nađe uklonjeno (javni popis ga nema), pa i obrazloženje.
-  function praznoMoje() { return { v: null, rasprave: dio(), komentari: dio() }; }
-  function dio() { return { gen: 0, podaci: null, greska: null, ucitava: false }; }
-  /** Svaki od dva RPC-a ima svoje stanje: pad jednog ne skriva drugi. */
+  function praznoMoje() { return { v: null, rasprave: dio(), zivi: dio(), komentari: dio() }; }
+  function dio() { return { gen: 0, podaci: null, greska: null, ucitava: false, od: 0, ima: false, poruka: null }; }
+  /** Svaki RPC ima svoje stanje: pad jednog ne skriva drugi. */
   function ucitajDio(D, ime) {
     var g = ++D.gen;
     D.ucitava = true;
     D.greska = null;
     M.rpc(ime).then(function (d) {
       if (g === D.gen) D.podaci = Array.isArray(d) ? d : [];
+    }, function (e) {
+      if (g === D.gen) D.greska = K.greska(e);
+    }).then(function () {
+      if (g !== D.gen) return;
+      D.ucitava = false;
+      osvjezi();
+    });
+  }
+  /** Moji živi komentari, po 20. `od` broji dohvaćene i smanjuje se povlačenjem, da „Učitaj još" ništa ne preskoči. */
+  function ucitajZive(D) {
+    var g = ++D.gen, od = D.od;
+    D.ucitava = true;
+    D.greska = null;
+    M.rpc('moji_komentari', { p_offset: od }).then(function (d) {
+      if (g !== D.gen) return;
+      var novi = (d && Array.isArray(d.komentari)) ? d.komentari : [];
+      D.podaci = D.podaci || [];
+      novi.forEach(function (c) { if (c && !D.podaci.some(function (x) { return x.id === c.id; })) D.podaci.push(c); });
+      D.od += novi.length;   // ne `od + …`: komentar povučen dok je odgovor putovao već je odbijen
+      D.ima = novi.length > 0 && D.od < (Number(d && d.ukupno) || 0);
     }, function (e) {
       if (g === D.gen) D.greska = K.greska(e);
     }).then(function () {
@@ -208,6 +243,7 @@
     if (moje.v !== v) {
       moje.v = v;
       ucitajDio(moje.rasprave, 'moje_rasprave');
+      ucitajZive(moje.zivi);
       ucitajDio(moje.komentari, 'moji_uklonjeni_komentari');
     }
     var R = moje.rasprave, C = moje.komentari;
@@ -219,6 +255,7 @@
       R.podaci.forEach(function (r) { popis.appendChild(moja(r)); });
       main.appendChild(popis);
     }
+    mojiKomentari(main, moje.zivi);
     if (C.greska) greskaDijela(main, C, 'moji_uklonjeni_komentari', 'mreza.rasprava.removedComments');
     else if (C.podaci && C.podaci.length) uklonjeniKomentari(main, C.podaci);
   }
@@ -234,6 +271,77 @@
     return k;
   }
 
+  /** Poveznica na ono pod čim komentar stoji; null kad toga više nema. */
+  function ciljKomentara(c) {
+    var put = c.rasprava ? { predmet: c.predmet, rasprava: c.rasprava } : c.objava ? { predmet: c.predmet, objava: c.objava } : null;
+    if (!put) return null;
+    var a = el('a', 'cta-button secondary mreza-cilj', c.naslov || t('mreza.rasprava.thread'));
+    a.href = routeFor('zajednica', put);
+    a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('zajednica', put); });
+    return a;
+  }
+
+  /** Jedino mjesto na kojem autor nađe i povuče komentar ispod objave ili rasprave koje više nema. */
+  function mojiKomentari(main, D) {
+    if (!D.podaci && !D.greska) return;   // učitavanje već javlja popis rasprava
+    if (D.podaci && !D.podaci.length && !D.greska && !D.poruka) return;
+    var s = el('section', 'mreza-kom mreza-moji-kom');
+    var h = el('h2', 'mreza-kom__naslov', t('mreza.rasprava.myComments'));
+    h.tabIndex = -1;
+    s.appendChild(h);
+    var ul = el('ul', 'mreza-kom__popis');
+    (D.podaci || []).forEach(function (c) {
+      var li = el('li', 'mreza-kom__stavka');
+      li.appendChild(el('p', 'mreza-kom__autor', [imePredmeta(c.predmet), A.datum(c.objavljeno)].filter(Boolean).join(' · ')));
+      li.appendChild(el('p', 'mreza-kom__tekst', c.tekst));
+      var cilj = ciljKomentara(c);
+      if (!cilj) li.appendChild(el('p', 'mreza-status', t('mreza.rasprava.commentHidden')));
+      var radnje = el('div', 'mreza-radnje');
+      if (cilj) radnje.appendChild(cilj);
+      var b = gumb('secondary mreza-povuci', t('mreza.moje.povuci'), function () { povuciSvoj(D, c, b); });
+      b.setAttribute('data-fokus', 'moj-komentar:' + c.id);
+      b.disabled = !!c.salje;
+      radnje.appendChild(b);
+      li.appendChild(radnje);
+      ul.appendChild(li);
+    });
+    if (ul.firstChild) s.appendChild(ul);
+    if (D.poruka) s.appendChild(status(D.poruka, D.poruka !== 'mreza.rasprava.commentWithdrawn'));
+    if (D.greska) s.appendChild(status(D.greska, true));
+    if (D.greska || D.ima) {
+      var jos = gumb('secondary mreza-jos', t(D.ucitava ? 'mreza.loading' : D.greska ? 'mreza.retry' : 'mreza.more'), function () { ucitajZive(D); osvjezi(); });
+      jos.disabled = D.ucitava;
+      var w = el('div', 'mreza-gumbi');
+      w.appendChild(jos);
+      s.appendChild(w);
+    }
+    main.appendChild(s);
+  }
+
+  function povuciSvoj(D, c, b) {
+    window.askConfirm({ title: t('mreza.komentari.confirmTitle'), message: t('mreza.komentari.confirmMsg'), confirmText: t('mreza.moje.povuci'), danger: true }).then(function (da) {
+      if (!da || c.salje || moje.zivi !== D) return;      // račun se promijenio dok je potvrda stajala
+      c.salje = true;
+      b.disabled = true;
+      D.poruka = null;
+      M.rpc('povuci_komentar', { p_id: c.id }).then(function () { return 'mreza.rasprava.commentWithdrawn'; }, function (e) {
+        c.salje = false;
+        // P0002: već povučen ili uklonjen (druga kartica, administrator) → iz popisa ide i tada
+        return K.greska(e);
+      }).then(function (poruka) {
+        if (moje.zivi !== D) return;
+        D.poruka = poruka;
+        if (poruka === 'mreza.rasprava.commentWithdrawn' || poruka === 'mreza.komentari.errNema') {
+          var i = D.podaci.indexOf(c);
+          if (i !== -1) { D.podaci.splice(i, 1); D.od = Math.max(0, D.od - 1); }
+        }
+        osvjezi();
+        var h = document.querySelector('#zajednicaRoot .mreza-moji-kom h2');
+        if (h && document.activeElement === document.body) h.focus({ preventScroll: true });
+      });
+    });
+  }
+
   function uklonjeniKomentari(main, niz) {
     var s = el('section', 'mreza-kom mreza-uklonjeni');
     s.appendChild(el('h2', 'mreza-kom__naslov', t('mreza.rasprava.removedComments')));
@@ -242,13 +350,7 @@
       var li = el('li', 'mreza-kom__stavka');
       li.appendChild(el('p', 'mreza-kom__autor', A.datum(c.uklonjeno)));
       if (c.razlog) li.appendChild(razlog(c.razlog));
-      var put = c.rasprava ? { predmet: c.predmet, rasprava: c.rasprava } : c.objava ? { predmet: c.predmet, objava: c.objava } : null;
-      if (put) {
-        var a = el('a', 'cta-button secondary mreza-cilj', c.naslov || t('mreza.rasprava.thread'));
-        a.href = routeFor('zajednica', put);
-        a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('zajednica', put); });
-        li.appendChild(a);
-      } else li.appendChild(el('p', 'mreza-status', t('mreza.rasprava.gone')));
+      li.appendChild(ciljKomentara(c) || el('p', 'mreza-status', t('mreza.rasprava.gone')));
       ul.appendChild(li);
     });
     s.appendChild(ul);
@@ -290,6 +392,7 @@
     forma.noValidate = true;
     var izbor = el('select');
     VRSTE.forEach(function (x) {
+      if (x[0] === 'rezultat') return;
       var op = el('option', null, t(x[1]));
       op.value = x[0];
       izbor.appendChild(op);
@@ -336,6 +439,13 @@
     return forma;
   }
 
+  function igraj(predmet) {
+    var a = el('a', 'cta-button primary mreza-igraj mreza-cilj', t('mreza.rezultat.igraj'));
+    a.href = routeFor('igra', { subject: predmet });
+    a.addEventListener('click', function (e) { e.preventDefault(); navigateTo('igra', { subject: predmet }); });
+    return a;
+  }
+
   // ── jedna rasprava ──────────────────────────────────────────────────────────────────────────
   function ucitajTemu(T) {
     var g = ++T.gen, v = T.v;
@@ -345,7 +455,7 @@
     return M.rpc('rasprava_citaj', { p_id: T.id }).then(function (d) {
       if (g !== T.gen) return;
       if (!d || !d.id || d.predmet !== T.predmet) { T.podaci = null; T.greska = 'mreza.rasprava.errNema'; }
-      else T.podaci = d;
+      else { T.podaci = d; brojiPosjet(v, 'jedna'); }
     }, function (e) {
       if (g !== T.gen) return;
       T.podaci = null;
@@ -388,8 +498,10 @@
     potpisRed.appendChild(M.ui.avatar(autor(r)));
     potpisRed.appendChild(el('p', 'mreza-kom__autor', [autor(r), A.datum(r.objavljeno)].join(' · ')));
     clanak.appendChild(potpisRed);
+    if (r.rezultat) clanak.appendChild(el('p', 'mreza-rezultat', rezultat(r.rezultat)));
     if (r.tekst) clanak.appendChild(el('p', 'mreza-kom__tekst', r.tekst));
     var radnje = el('div', 'mreza-radnje');
+    if (r.rezultat) radnje.appendChild(igraj(r.predmet));
     if (r.moja) {
       var pov = gumb('secondary mreza-povuci-raspravu', t('mreza.rasprava.withdraw'), function () {
         window.askConfirm({ title: t('mreza.rasprava.withdrawTitle'), message: t('mreza.rasprava.withdrawMsg'), confirmText: t('mreza.moje.povuci'), danger: true })
@@ -412,6 +524,7 @@
     clanak.appendChild(radnje);
     if (T.poruka) clanak.appendChild(status(T.poruka, true));
     main.appendChild(clanak);
+    if (r.moja && window.SokratMrezaMail) main.appendChild(window.SokratMrezaMail.prekidac('rasprava'));
     K.nacrtaj(main, {
       cilj: 'rasprava', id: T.id, pogled: v, autor: r.autor,
       komentari: Array.isArray(r.komentari) ? r.komentari : [],
@@ -474,5 +587,5 @@
     O.upisano = { naslov: pocetak.naslov, tekst: pocetak.tekst };
   }
 
-  window.SokratMrezaRasprava = { crtaj: crtaj, otvoriObrazac: otvoriObrazac };
+  window.SokratMrezaRasprava = { crtaj: crtaj, otvoriObrazac: otvoriObrazac, rezultat: rezultat };
 })();

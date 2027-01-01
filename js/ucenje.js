@@ -199,7 +199,8 @@ function switchSection(section) {
     // mjesto gdje se mjeri razlika izmedu „dosao na stranicu" i „poceo uciti". Tiho bez
     // pristanka na kolacice; sto se salje i zasto stoji u `js/consent.js` (SokratMetrika).
     if (window.SokratMetrika && !cekaLekciju) {
-        SokratMetrika.dogadaj('ucenje', { nacin: section, predmet: AppState.nav.subject });
+        // `objava:<id>` i `node:<id>` → samo vrsta: id tuđe objave ni vlastitog materijala ne ide u analitiku.
+        SokratMetrika.dogadaj('ucenje', { nacin: section, predmet: String(AppState.nav.subject || '').split(':')[0] });
     }
 
     document.querySelectorAll('.study-nav-btn').forEach(btn => {

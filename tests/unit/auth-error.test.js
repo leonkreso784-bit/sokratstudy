@@ -32,7 +32,7 @@ const authCode = fs.readFileSync(path.join(ROOT, 'js', 'auth.js'), 'utf8');
  * @param {((k:string)=>string)=} t i18n stub; bez njega `at()` vraća fallback.
  */
 function load(t) {
-  const win = {};
+  const win = { location: { hash: '' } };
   if (t) win.t = t;
   const doc = { addEventListener: function () {} };
   // `t` ide i kao parametar: `at()` zove GOLI `t(key)` nakon što provjeri `window.t`.

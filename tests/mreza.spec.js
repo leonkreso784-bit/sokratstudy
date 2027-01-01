@@ -246,7 +246,10 @@ test.describe('objava i učenje iz snimke', () => {
     expect(st.node_content).toBe(0);
     await nisuIzvrsili(page);
     expect(st.errors).toEqual([]);
-    const ev = await page.evaluate(() => window.__ev.filter((e) => e[0].indexOf('mreza_') === 0));
+    const sve = await page.evaluate(() => window.__ev);
+    const ev = sve.filter((e) => e[0].indexOf('mreza_') === 0);
+    expect(sve).toContainEqual(['ucenje', { nacin: 'flashcards', predmet: 'objava' }]);
+    expect(JSON.stringify(sve), 'id objave nikad ne ide u analitiku').not.toContain(ID);
     expect(ev).toContainEqual(['mreza_objava', { predmet: st.sid, prijavljen: 0 }]);
     expect(ev).toContainEqual(['mreza_uci', { predmet: st.sid, mod: 'flashcards' }]);
     expect(ev.filter((e) => e[0] === 'mreza_uci').map((e) => e[1].mod)).toEqual(['flashcards', 'quiz', 'fill', 'learn']);
@@ -624,7 +627,7 @@ test.describe('šav za proširenja', () => {
     }, st.sid);
     expect(r.greske).toEqual(['TypeError', 'TypeError', 'TypeError', 'TypeError']);
     expect(r.ukupno).toBe(1);
-    expect(r.alati).toEqual(['el', 'gumb', 'ikona', 'datum', 'potpis', 'prijavljen', 'porukaGreske', 'vrstaGreske']);
+    expect(r.alati).toEqual(['el', 'gumb', 'ikona', 'datum', 'potpis', 'prijavljen', 'porukaGreske', 'vrstaGreske', 'metrika']);
   });
 });
 

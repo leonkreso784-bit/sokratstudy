@@ -847,3 +847,17 @@
     .door,
     .landing-subject-card { transition: none; }
 }
+
+/* Mali telefon položen vodoravno (568×320): banner privole (do 71 px) ostavlja oko 185 px, a „Kreni učiti" je počinjao tek
+   ispod njega (`phone.spec.js` ④). Naslov i podnaslov su po jedan redak, a dvoja vrata stoje jedna uz druga. */
+@media (max-height: 360px) and (orientation: landscape) {
+    .landing-main { padding-block-start: 0.5rem; }
+    .hero-kicker { display: none; }
+    .hero-title { font-size: 1.3rem; }
+    .hero-sub { margin-top: 0.2rem; font-size: 0.82rem; line-height: 1.35; }
+    .doors { grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.5rem; }
+    .door { padding: 0.7rem 0.85rem; }
+    .door-t { font-size: 1.05rem; }
+    .door-d { margin-top: 0.2rem; font-size: 0.8rem; line-height: 1.35; }
+    .door-m { margin-top: 0.5rem; padding-top: 0.4rem; }
+}

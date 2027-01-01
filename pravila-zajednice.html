@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="Community Rules — Sokrat Study">
     <meta name="twitter:description" content="Rules for publishing study material in Sokrat Study subject communities: what may be published, reporting, removal and withdrawal.">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261225234032">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20270101185201">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261225234032">
-    <link rel="stylesheet" href="css/legal.css?v=20261225234032">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20270101185201">
+    <link rel="stylesheet" href="css/legal.css?v=20270101185201">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261225234032">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261225234032">
+    <link rel="stylesheet" href="css/consent.css?v=20270101185201">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20270101185201">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261225234032" defer></script>
-    <script src="js/consent.js?v=20261225234032" defer></script>
+    <script src="js/i18n.js?v=20270101185201" defer></script>
+    <script src="js/consent.js?v=20270101185201" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261225234032" defer></script>
+    <script src="js/no-zoom.js?v=20270101185201" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261225234032"></script>
+<script src="js/boot.js?v=20270101185201"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261225234032" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20270101185201" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -61,7 +61,7 @@
              promjena ondje traži promjenu ovdje. -->
         <div class="jezik" lang="en">
             <h1>Community Rules</h1>
-            <p class="legal-updated">Last updated: 25 December 2026 (discussions, comments and blocking added)</p>
+            <p class="legal-updated">Last updated: 27 December 2026 (discussions, comments and blocking added)</p>
 
             <p>Sokrat Study has a community for each subject in the catalogue, where people publish study material so
             that others can learn from it, ask questions and help each other. These rules are part of our
@@ -123,7 +123,7 @@
             account the limits are 3 and 10. Discussions and comments are plain text, so links in them are not clickable.</p>
 
             <h2>6. Reporting</h2>
-            <p>If you are signed in, you can report a publication, discussion or comment in the app: choose a reason and, if you like, add a
+            <p>If you are signed in, you can report a publication, discussion, comment or the name and description on a public profile in the app: choose a reason and, if you like, add a
             short note. Administrators review reports and either remove what was reported or keep it. The author is not
             told who reported it. You can also write to <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</p>
 
@@ -136,6 +136,8 @@
                 <li>Material whose publication was removed cannot be published again.</li>
                 <li>A removed discussion or comment is no longer visible to others. We keep its text as a record of the decision,
                     until the author’s account is deleted.</li>
+                <li>An administrator can remove the name and description from a public profile. Both are deleted, the owner sees the reason and
+                    can enter new ones after 30 days.</li>
                 <li>An administrator can temporarily stop an account from publishing, starting discussions and commenting.</li>
                 <li>If you think a decision is wrong, write to <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</li>
             </ul>
@@ -148,7 +150,8 @@
                 <li><strong>Deleting the material from your own shelves does not withdraw the publication.</strong>
                     Withdraw it separately.</li>
                 <li>You can also withdraw your discussion or comment at any time. Its text is deleted and others can no longer read
-                    it. The replies below a withdrawn comment stay; a withdrawn discussion can no longer be opened by others.</li>
+                    it. The replies below a withdrawn comment stay; a withdrawn discussion can no longer be opened by others.
+                    If a comment of yours is under a publication or discussion that no longer exists, others cannot see it; you can still withdraw it under “Mine” in the discussion of any subject.</li>
                 <li>Deleting your account removes your publications together with their images, and your discussions and
                     comments together with everything others wrote below them.</li>
                 <li>Copies that others saved to their shelves earlier stay with them, without your username.</li>
@@ -162,7 +165,7 @@
 
         <div class="jezik" lang="hr">
             <h1>Pravila zajednice</h1>
-            <p class="legal-updated">Zadnja izmjena: 25. prosinca 2026. (dodane rasprave, komentari i blokiranje)</p>
+            <p class="legal-updated">Zadnja izmjena: 27. prosinca 2026. (dodane rasprave, komentari i blokiranje)</p>
 
             <p>Sokrat Study ima zajednicu za svaki predmet iz kataloga, u kojoj ljudi objavljuju materijale za
             učenje, postavljaju pitanja i pomažu jedni drugima. Ova pravila dio su
@@ -224,7 +227,7 @@
             3 i 10. Rasprave i komentari su običan tekst, pa poveznice u njima nisu klikabilne.</p>
 
             <h2>6. Prijava</h2>
-            <p>Ako si prijavljen, objavu, raspravu ili komentar možeš prijaviti u aplikaciji: izaberi razlog i po želji dodaj kratku napomenu.
+            <p>Ako si prijavljen, objavu, raspravu, komentar ili ime i opis na javnom profilu možeš prijaviti u aplikaciji: izaberi razlog i po želji dodaj kratku napomenu.
             Administratori pregledaju prijave te prijavljeno uklone ili ostave. Autoru se ne govori tko ga je prijavio.
             Možeš i pisati na <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</p>
 
@@ -236,6 +239,8 @@
                 <li>Materijal čija je objava uklonjena ne može se objaviti ponovno.</li>
                 <li>Uklonjenu raspravu ili komentar drugi više ne vide. Tekst čuvamo kao zapis o odluci, dok se autorov račun
                     ne obriše.</li>
+                <li>Administrator može ukloniti ime i opis s javnog profila. Oboje se briše, vlasnik vidi obrazloženje i nove može
+                    upisati nakon 30 dana.</li>
                 <li>Administrator računu može privremeno onemogućiti objavljivanje, otvaranje rasprava i komentiranje.</li>
                 <li>Ako smatraš da je odluka pogrešna, piši na <a href="mailto:sokrat@sokratstudy.com">sokrat@sokratstudy.com</a>.</li>
             </ul>
@@ -247,7 +252,8 @@
                     predmet, datumi i stanje.</li>
                 <li><strong>Brisanje materijala s tvoje police ne povlači objavu.</strong> Povuci je zasebno.</li>
                 <li>I svoju raspravu ili komentar možeš povući u bilo kojem trenutku. Tekst se briše i drugi ga više ne mogu
-                    čitati. Odgovori ispod povučenog komentara ostaju, a povučenu raspravu drugi više ne mogu otvoriti.</li>
+                    čitati. Odgovori ispod povučenog komentara ostaju, a povučenu raspravu drugi više ne mogu otvoriti.
+                    Ako je tvoj komentar ispod objave ili rasprave koje više nema, drugi ga ne vide; i dalje ga možeš povući pod „Moje“ u raspravi bilo kojeg predmeta.</li>
                 <li>Brisanjem računa nestaju tvoje objave, zajedno sa slikama, te tvoje rasprave i komentari, zajedno sa
                     svime što su drugi napisali ispod njih.</li>
                 <li>Kopije koje su drugi ranije spremili na svoju policu ostaju kod njih, bez tvojeg nadimka.</li>

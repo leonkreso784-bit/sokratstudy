@@ -42,6 +42,8 @@
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2.117.0';
 import { biljegTokena } from '../_shared/token-guard.ts';
 import { pocistiSmece } from '../_shared/slike-objava.ts';
+import { javniKljuc, tajniKljuc } from '../_shared/kljucevi.ts';
+import { obrisiKorisnika } from '../_shared/brisi-korisnika.ts';
 
 const PERSONAL_BUCKETS = ['node-images', 'profile-images'];
 const LIST_PAGE = 100;   // Storage `list` stranica
@@ -94,8 +96,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = Deno.env.get('SUPABASE_URL');
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const anonKey = javniKljuc();
+  const serviceKey = tajniKljuc();
   if (!url || !anonKey || !serviceKey) return json(500, { error: 'missing_env' });
 
   // ── 1) TKO ZOVE — isključivo iz tokena ──
@@ -174,7 +176,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   // ── 4) KORISNIK ── kaskada odnese progress, nodes, node_content(+versions), profiles
-  const { error: delErr } = await admin.auth.admin.deleteUser(uid);
+  const delErr = await obrisiKorisnika(() => admin.auth.admin.deleteUser(uid));
   if (delErr) {
     // Najvjerojatniji uzrok: korisnik je vlasnik objekata IZVAN osobnih bucketa (admin i
     // `lesson-images`) — ili je dodan novi bucket koji nije u `PERSONAL_BUCKETS`.
@@ -188,8 +190,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // sljedeći poziv `objava-slike {akcija:'pocisti'}`; ali se vidi u odgovoru i u logu.
   let postImages = 'ok';
   try {
-    const r = await pocistiSmece(admin);
-    if (r.palo) postImages = 'djelomicno';
+    // baza daje najviše 50 ključeva po pozivu; stariji zaostatak ne smije istisnuti slike OVOG korisnika
+    for (let krug = 0; krug < 10; krug++) {
+      const r = await pocistiSmece(admin);
+      if (r.palo) { postImages = 'djelomicno'; break; }
+      if (r.kljuceva < 50) break;
+    }
   } catch (e) {
     postImages = 'palo';
     console.warn('delete-account: čišćenje post-images palo:', String((e as Error)?.message ?? e));

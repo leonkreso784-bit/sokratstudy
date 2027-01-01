@@ -129,6 +129,17 @@ function webp() {
     assert.strictEqual(van.length % 2, 0);
   });
 
+  await test('nepoznati blokovi otpadaju u sva tri oblika; boje i prikaz ostaju', () => {
+    const adobe = seg(0xee, B('Adobe', [0, 100, 0, 0, 0, 0, 1])), icc = seg(0xe2, B('ICC_PROFILE\0', [1, 1], 'PROFIL'));
+    const strani = [seg(0xe0, 'JFXX\0SLICICA-TAJNA'), ...[0xe3, 0xe6, 0xeb, 0xef, 0xee, 0xf0].map((m) => seg(m, 'BLOK-TAJNA'))];
+    assert.deepStrictEqual(cisti(B([0xff, 0xd8], JFIF, ...strani, icc, adobe, DQT, PIKSELI), 'jpg'), B([0xff, 0xd8], JFIF, icc, adobe, DQT, PIKSELI));
+    const ihdr = chunk('IHDR', new Array(13).fill(1)), rub = [chunk('tRNS', 'PROZIRNO'), chunk('IDAT', 'P'), chunk('IEND', '')];
+    assert.deepStrictEqual(cisti(B(PNG, ihdr, chunk('caBX', 'C2PA-TAJNA'), chunk('prVt', 'X-TAJNA'), ...rub), 'png'), B(PNG, ihdr, ...rub));
+    const t = B('WEBP', rchunk('VP8 ', 'PIKSELI!'), rchunk('C2PA', 'WEBP-TAJNA'));
+    const w = cisti(B('RIFF', [t.length, 0, 0, 0], t), 'webp');
+    assert.ok(ima(w, 'PIKSELI!') && !ima(w, 'TAJNA'));
+  });
+
   await test('GIF ide netaknut', () => {
     const g = B('GIF89a', [1, 0, 1, 0, 0, 0, 0, 0x3b]);
     assert.deepStrictEqual(cisti(g, 'gif'), g);

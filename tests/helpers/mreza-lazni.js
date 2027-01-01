@@ -40,6 +40,7 @@ async function pripremi(page, o = {}) {
     prijavi_objavu: () => ({ tijelo: { ok: true, nova: true } }),
     rasprava_objavi: () => ({ tijelo: { ok: true, id: TEMA } }),
     moje_rasprave: () => ({ tijelo: [] }),
+    rezultat_objavi: () => ({ tijelo: { ok: true, id: TEMA, predmet: st.sid, nova: true } }),
     // M5 (praćenje i blokiranje)
     moje_pracenje: () => ({ tijelo: { predmeti: [], osobe: [], blokirani: [] } }),
     prati_predmet: (a) => ({ tijelo: { predmet: a.p_subject, pratim: a.p_prati } }),
@@ -48,6 +49,7 @@ async function pripremi(page, o = {}) {
     profil_odnos: (a) => ({ tijelo: { nadimak: a.p_handle, moj: false, pratim: false, blokiran: false, moze_pratiti: true } }),
     profil_javni: (a) => ({ tijelo: { nadimak: a.p_handle, privatan: false, moj: false, vidljivost: 'public', ime: null, opis: null, ukupno: 0, korisno: 0, objave: [] } }),
     moji_uklonjeni_komentari: () => ({ tijelo: [] }),
+    moji_komentari: (a) => ({ tijelo: { od: a.p_offset || 0, ukupno: 0, komentari: [] } }),
     // M7 (obavijesti); oblik je onaj iz `supabase/m7-obavijesti.sql`
     obavijesti_broj: () => ({ tijelo: { novih: 0 } }),
     obavijesti_popis: (a) => ({ tijelo: { od: a.p_offset || 0, ima: false, do: null, stavke: [] } }),
@@ -58,7 +60,7 @@ async function pripremi(page, o = {}) {
     const u = new URL(r.url());
     const json = (status, tijelo) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(tijelo) });
     const ime = u.pathname.startsWith('/rest/v1/rpc/') ? u.pathname.split('/').pop() : null;
-    if (ime && zadano[ime]) {
+    if (ime && (zadano[ime] || (o.rpc && o.rpc[ime]))) {
       const args = r.postDataJSON() || {};
       st.pozivi.push({ ime, args });
       const fn = (o.rpc && o.rpc[ime]) || zadano[ime];

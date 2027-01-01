@@ -86,7 +86,12 @@ const ULOGA = 'mcp_klijent';
 // 118 → 123 (MREŽA M5): +`prati_predmet`, `prati_osobu`, `blokiraj`, `moje_pracenje`, `profil_odnos`, sve s kontrolom.
 // 123 → 126 (MREŽA M7): +`obavijesti_broj`, `obavijesti_popis`, `obavijesti_vidjene`, sve s kontrolom.
 // 126 → 127 (25.12.): +servisni `mreza_odnosi_pocisti` (M5).
-const OCEKIVANO_PROVJERA = 127;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
+// 127 → 128 (MREŽA M6): +`rezultat_objavi`, s kontrolom.
+// 128 → 131 (27.12., prijava profila): +`prijavi_profil`, `admin_prijave_profila`, `admin_rijesi_profil`, sve s kontrolom.
+// 131 → 132 (27.12.): +`moji_komentari` (M4), s kontrolom.
+// 132 → 135 (30.12.): +servisni `mreza_prijave_mail_uzmi` i `mreza_prijave_mail_poslano` (M7c), +`admin_mreza_prekidac` (M8), sve s kontrolom.
+// 135 → 141 (30.12.): mail-sažetak (M9): +`obavijesti_procitane`, `mail_sazetak_stanje`, `mail_sazetak_postavi` i servisni `mail_sazetak_uzmi`, `mail_sazetak_poslano`, `mail_sazetak_odjavi`, sve s kontrolom.
+const OCEKIVANO_PROVJERA = 141;   // 93 + 9 (M3) + 13 (M4: 11 + `moje_rasprave`, `moji_uklonjeni_komentari`) + 1 (servisni `ai_lijevak_pristanci`, M1, dotad nerazvrstan)
 
 /**
  * `PUT /auth/v1/user` — ŠTO POSTAVKA „traži trenutnu lozinku" ZATVARA, A ŠTO NE (①/2b, 21.09.).
@@ -219,6 +224,8 @@ const imeIzPotpisa = (p) => p.replace(/\(.*$/, '');
  */
 const EDGE_BEZ_STRAZE = {
   'mail-unsubscribe': 'autorizira HMAC-potpisan token iz linka, ne JWT-identitet (`verify_jwt = false`)',
+  'mail-sazetak': 'nema ulaza ni identiteta: najviše pošalje sažetak onome tko je ionako na redu, a odgovor je uvijek isti (M9)',
+  'prijava-mail': 'nema ulaza ni identiteta: najviše pošalje mail administratoru koji je ionako na redu, a odgovor je uvijek isti (M7c)',
   mcp: 'TO JE konektor — radi pod korisnikovim RLS-om (`withSupabase({ auth: "user" })`), ništa privilegirano'
 };
 
@@ -291,16 +298,22 @@ const ZABRANJENI_RPC = {
   // MREŽA 4/1 (`m4-rasprava.sql`): rasprava, komentari i prijave teksta — AI-token ne smije ništa.
   rasprava_popis: { p_subject: 'brava-proba' },
   moje_rasprave: {},
+  moji_komentari: { p_offset: 0 },
   moji_uklonjeni_komentari: {},
   rasprava_citaj: { p_id: NULA },
   komentari_citaj: { p_objava: NULA },
   rasprava_objavi: { p_subject: 'brava-proba', p_vrsta: 'pitanje', p_naslov: 'brava-proba' },
   komentiraj: { p_cilj: 'rasprava', p_id: NULA, p_tekst: 'brava' },
+  rezultat_objavi: { p_run: NULA },   // M6 (`m6-rezultat.sql`)
   povuci_raspravu: { p_id: NULA },
   povuci_komentar: { p_id: NULA },
   prihvati_odgovor: { p_rasprava: NULA },
   prijavi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_razlog: 'spam' },
   admin_prijave_teksta: {},
+  prijavi_profil: { p_handle: 'brava_nema_profila', p_razlog: 'spam' },   // `m7b-prijava-profila.sql`
+  admin_prijave_profila: {},
+  admin_rijesi_profil: { p_prijava: 0, p_odluka: 'ostavi', p_vidio: {} },
+  admin_mreza_prekidac: {},   // `m8-prekidac.sql`: bez argumenta samo čita stanje
   admin_rijesi_tekst: { p_vrsta: 'rasprava', p_id: NULA, p_odluka: 'ostavi' },
   // WIDGETI W1 (`w1-pocetna.sql`): tok objava i rasprava kroz sve predmete — AI-token ne smije ništa.
   pocetna_popis: { p_prikaz: 'brava-proba' },
@@ -316,6 +329,10 @@ const ZABRANJENI_RPC = {
   obavijesti_broj: {},
   obavijesti_popis: { p_offset: 0 },
   obavijesti_vidjene: { p_do: '2000-01-01T00:00:00Z' },
+  // MREŽA M9 (`m9-mail-sazetak.sql`): pristanak na mail daje čovjek, nikad njegov AI.
+  obavijesti_procitane: { p_komentari: [] },
+  mail_sazetak_stanje: {},
+  mail_sazetak_postavi: { p_ukljuceno: false, p_izvor: 'brava' },
 };
 
 /**
@@ -327,6 +344,11 @@ const SERVISNI_RPC = {
   mreza_slike_pripremi: [{ p_user: NULA, p_node: NULA, p_kljuc: NULA }, /node_denied/],
   mreza_slike_smece: [{}, /^200 \[/],
   mreza_slike_obrisano: [{ p_kljuc: NULA }, /^204 /],
+  mreza_prijave_mail_uzmi: [{}, /^200 (null|\{)/],   // M7c: najviše zauzme red na 2 minute, ništa ne šalje
+  mreza_prijave_mail_poslano: [{ p_objava: [], p_teksta: [] }, /^204 |neispravno/],
+  mail_sazetak_uzmi: [{}, /^200 (null|\[)/],   // M9: najviše odgodi sažetke za 20 minuta, ništa ne šalje
+  mail_sazetak_poslano: [{ p_poslano: [] }, /^204 /],
+  mail_sazetak_odjavi: [{ p_user: NULA }, /^204 /],
   mreza_odnosi_pocisti: [{}, /^200 \d/],   // M5: čisti završene odnose; inače ga zove pg_cron
   mreza_spremi_pripremi: [{ p_user: NULA, p_post: NULA, p_polica: NULA, p_node: NULA }, /node_denied/],
   // MREŽA 1/2 (`m1-ai-lijevak.sql`): samo brojevi o pristancima iz sheme `auth`; EXECUTE ima SAMO service_role.
@@ -392,12 +414,17 @@ const INTERNE = ['_igra_kljuc', '_igra_pravila', '_igra_dan', '_igra_razina_na',
   '_mreza_glasova', '_mreza_moj_glas', '_mreza_rang', '_mreza_post_slike', '_mreza_objava_van3', '_mreza_bez_videa',   // M3, revoke od svih
   '_mreza_pocisti_poziv',   // zove ga samo pg_cron (kao vlasnik); nema granta nikome
   // MREŽA 4/1: pomoćnici rasprave i zajednički brojač prijava — revoke od svih
-  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_prijava_danas',
+  '_mreza_tekst', '_mreza_pisac', '_mreza_komentar_van', '_mreza_nit', '_mreza_rasprava_van', '_mreza_rasprava_granica', '_mreza_prijava_danas',
   '_mreza_prva_kartica',   // W1: pregled prve kartice, revoke od svih
+  '_mreza_objava_sadrzaj', '_mreza_objava_granice', '_mreza_vidljivo',   // brane objave (m2), revoke od svih
   '_mreza_naslovnica',   // W2: naslovnica koju objava smije ponijeti, revoke od svih
   '_mreza_skriven', '_mreza_pratim', '_mreza_osoba',   // M5: blokada, tok „pratim", nadimak → račun; revoke od svih
   '_mreza_blokiran_ne_pise',   // M5: okidač na community_comments (blokirani ne piše pod blokatorom)
+  '_mreza_prijave_nejavljene', '_mreza_prijave_mail_poziv',   // M7c: mail o prijavi; zove ih samo pg_cron i `mreza_prijave_mail_uzmi`
+  '_mreza_prijave_s_profilom',   // m7b: okidač, prijava nestaje s profilom
   '_mreza_prijave_s_tekstom',   // M4: okidač, prijava nestaje s tekstom
+  '_mreza_mail_stavke', '_mreza_mail_na_redu', '_mreza_mail_poziv',   // M9: mail-sažetak; revoke od svih
+  '_mreza_citanje', '_mreza_upis',   // M8: prekidač; revoke od svih
   '_mreza_obavijesti'];   // M7: jedini izvor za broj i popis; revoke od svih
 
 /**
@@ -457,16 +484,22 @@ const KONTROLA_RPC = {
   materijal_izvor: /^200 \[\]/,
   rasprava_popis: /objava_predmet/,
   moje_rasprave: OK,
+  moji_komentari: OK,
   moji_uklonjeni_komentari: OK,
   rasprava_citaj: /rasprava_nema/,
   komentari_citaj: /objava_nema/,
   rasprava_objavi: /objava_predmet/,
   komentiraj: /rasprava_nema/,
+  rezultat_objavi: /rezultat_nema/,
   povuci_raspravu: /rasprava_nema/,
   povuci_komentar: /komentar_nema/,
   prihvati_odgovor: /rasprava_nema/,
   prijavi_tekst: /prijava_nema/,
   admin_prijave_teksta: /"message":"zabranjeno"/,
+  prijavi_profil: /prijava_nema/,
+  admin_prijave_profila: /"message":"zabranjeno"/,
+  admin_rijesi_profil: /"message":"zabranjeno"/,
+  admin_mreza_prekidac: /"message":"zabranjeno"/,
   admin_rijesi_tekst: /"message":"zabranjeno"/,
   pocetna_popis: /neispravno/,
   postavi_naslovnicu: /node_not_found/,
@@ -478,6 +511,9 @@ const KONTROLA_RPC = {
   obavijesti_broj: OK,
   obavijesti_popis: OK,
   obavijesti_vidjene: OK,
+  obavijesti_procitane: OK,
+  mail_sazetak_stanje: OK,
+  mail_sazetak_postavi: /neispravno/,
   game_record_answer: /igra_nema_pitanja/,
   game_tezina: OK,
   game_start_run: /igra_premalo_pitanja/,
@@ -520,7 +556,7 @@ const KONTROLA_BUCKETA = {
 };
 
 /** Koliko zabrana MORA imati kontrolu, a koliko ih je imenovano kao nerazlikujuće. */
-const OCEKIVANO_S_KONTROLOM = 93;   // 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`), sve s kontrolom
+const OCEKIVANO_S_KONTROLOM = 107;   // 98 + 3 (M7c, M8) + 6 (M9): 59 + 9 (M3) + 13 (M4) + 1 (`ai_lijevak_pristanci`) + 1 (`pocetna_popis`, W1) + 1 (`postavi_naslovnicu`, W2) + 5 (M5) + 3 (M7) + 1 (`mreza_odnosi_pocisti`) + 1 (`rezultat_objavi`, M6) + 3 (prijava profila, m7b) + 1 (`moji_komentari`), sve s kontrolom
 const OCEKIVANO_NERAZLIKUJE = 15;
 
 // Bucket koji dopušta SAMO druge tipove (`video-audio`: audio/mpeg + application/json, v1-video-audio.sql)
@@ -761,6 +797,16 @@ async function provjeriCitanjeTablica(inv, token, obicniToken) {
     zatvorene.propusti.length === 0, zatvorene.kontrola.length === 0,
     [...zatvorene.propusti, ...zatvorene.kontrola].join(' | ')
       || imena.filter((i) => !TABLICE_OBICAN_CITA.includes(i)).join(', '));
+}
+
+// `--samo-popis` (= `npm run check:mcp-popis`, u preflightu): samo razvrstanost funkcija s diska. Bez mreže, bez .env,
+// bez upisa. Puna brava piše u STAGING pa je vrti čovjek — a nerazvrstana funkcija je već jednom prošla (BACKLOG 24.12.).
+if (process.argv.includes('--samo-popis')) {
+  provjeriInventar();
+  provjeriEdgeStraze();
+  console.log(failed ? '\n❌ nerazvrstano: dodaj u popis u scripts/mcp-brava-check.js pa vrti `npm run mcp:brava`'
+    : '\n✅ popis je potpun (' + touched + ' provjere); samu bravu mjeri `npm run mcp:brava`');
+  process.exit(failed ? 1 : 0);
 }
 
 (async () => {

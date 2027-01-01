@@ -26,6 +26,9 @@ pitanje, karta s animacijom, kraj puta)
 
 ## 1 · Faze
 
+**Faze 1–4 su na PRODUKCIJI** (1: PR #51; 2–4: PR #74, 23.12.); „na grani" i „na STAGINGU" niže je stanje iz vremena gradnje. Lige su
+skrivene. Otvoreno: faza 5 (pilot) i nespojena grana `feat/igra-faza-5` (ponoć i izvještaj pilota; SQL već na STAGINGU).
+
 | # | faza | gotovo kad korisnik može… | sesija |
 |---|---|---|---|
 | 0 | **ODLUKE** | — ✅ ime, cilj, pravila igre i generator zatvoreni 15.12.; plan i ADR-048 na `main`-u | ova |

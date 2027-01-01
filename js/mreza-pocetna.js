@@ -12,7 +12,7 @@
   if (!M) return;
   var U = M.ui, el = M.alati.el, gumb = M.alati.gumb;
   var PRIKAZI = [['za_tebe', 'pocetna.forYou'], ['novo', 'pocetna.new'], ['pitanja', 'pocetna.questions'], ['pratim', 'pocetna.following']];
-  var VRSTE = { pitanje: 'mreza.rasprava.question', savjet: 'mreza.rasprava.tip', rok: 'mreza.rasprava.deadline' };
+  var VRSTE = { pitanje: 'mreza.rasprava.question', savjet: 'mreza.rasprava.tip', rok: 'mreza.rasprava.deadline', rezultat: 'mreza.rezultat.vrsta' };
   var NAJVISE_CIPOVA = 10, NAJVISE_PREDMETA = 60, STRANICA = 20;
 
   var t = function (k) { return typeof window.t === 'function' ? window.t(k) : k; };
@@ -125,7 +125,13 @@
     var h = el('h2', 'pocetna-stavka__naslov');
     h.appendChild(veza(null, put, o.naslov));
     c.appendChild(h);
+    if (o.rezultat) c.appendChild(el('p', 'pocetna-stavka__tekst mreza-rezultat', window.SokratMrezaRasprava.rezultat(o.rezultat)));
     if (o.pocetak) c.appendChild(el('p', 'pocetna-stavka__tekst', o.pocetak));
+    if (o.rezultat) {
+      var igraj = veza('pocetna-uci mreza-igraj', { subject: o.predmet }, t('mreza.rezultat.igraj'), 'igra');
+      igraj.appendChild(ikona('fas fa-chevron-right'));
+      c.appendChild(igraj);
+    }
     var f = el('footer', 'pocetna-stavka__radnje');
     f.appendChild(radnja(put, 'far fa-comment', n_('mreza.rasprava.replies', Number(o.odgovora) || 0)));
     if (o.rijeseno) f.appendChild(el('span', 'pocetna-rijeseno', t('mreza.rasprava.solved')));

@@ -100,6 +100,7 @@
     if (kod === '53400') return 'limit';
     if (kod === 'P0002' || poruka.indexOf('objava_nema') === 0) return 'nemaObjave';
     if (poruka.indexOf('objava_predmet') === 0) return 'nemaPredmeta';
+    if (poruka.indexOf('mreza_zatvorena') === 0) return 'zatvoreno';   // prekidač (supabase/m8-prekidac.sql)
     return 'mreza';
   }
   function datum(iso) {
@@ -376,6 +377,7 @@
   function porukaGreske(vrsta, ponovi) {
     if (vrsta === 'nemaPredmeta') return poruka(t('mreza.noSubject'), '', [natrag()]);
     if (vrsta === 'nemaObjave') return poruka(t('mreza.noPost'), '', [natrag()]);
+    if (vrsta === 'zatvoreno') return poruka(t('mreza.closed'), t('mreza.closedSub'), [natrag()]);
     return poruka(t(vrsta === 'limit' ? 'mreza.errLimit' : 'mreza.errLoad'), '',
       [gumb('primary', t('mreza.retry'), ponovi), natrag()]);
   }
@@ -522,6 +524,7 @@
     // Opis ide ISPOD ulaza: na 320 px dug naslov inače gurne sve ulaze ispod ruba (phone ④).
     if (o.opis) main.appendChild(el('p', 'mreza-tekst mreza-opis', o.opis));
     pozovi('objava', main, o, v);
+    if (o.moja && window.SokratMrezaMail) main.appendChild(window.SokratMrezaMail.prekidac('objava'));
     if (!o.moja) {
       var w = el('div', 'mreza-gumbi');
       w.appendChild(gumb('secondary mreza-prijavi', t('mreza.prijava.button'), function () {
@@ -566,7 +569,11 @@
       root.classList.toggle('mat-ulaz', proslo < 1200);
       root.style.setProperty('--mat-proslo', proslo + 'ms');
     } else if (v.tip === 'objava' && o) root.appendChild(glava(o.naslov, potpisCvor(o)));
-    else if (v.sub) root.appendChild(glava(v.sub.name, t('mreza.kicker')));
+    else if (v.sub) {
+      var gl = glava(v.sub.name, [t('mreza.kicker'), jezikGradiva(SokratCatalog.uiLangOf(v.sub))].filter(Boolean).join(' · '));
+      dodajVerzije(gl.firstChild, v.sub, 'zajednica', 'predmet');   // `js/browse.js`
+      root.appendChild(gl);
+    }
     else root.appendChild(glava(t('mreza.title'), v.tip === 'sve' ? t('mreza.pick') : null));
     root.appendChild(main);   // prije punjenja: proširenja dobivaju `main` koji je već u dokumentu
     if (v.tip === 'popis') crtajPopis(main, v);
@@ -709,7 +716,7 @@
     osvjezi: crtaj,
     naRacun: naRacun,
     rpc: rpc,
-    alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske },
+    alati: { el: el, gumb: gumb, ikona: ikona, datum: datum, potpis: potpis, prijavljen: prijavljen, porukaGreske: porukaGreske, vrstaGreske: vrstaGreske, metrika: metrika },
     // zajednički dijelovi za `js/mreza-profil.js` (isti paket, učitava se poslije ove datoteke)
     ui: { el: el, gumb: gumb, avatar: avatar, poruka: poruka, natrag: natrag, glava: glava, ucitavanje: ucitavanje, rpc: rpc, oblikBroja: oblikBroja,
       karticaObjave: karticaObjave, naslovnica: naslovnica, potpisOstalo: potpisOstalo, brojkeTekst: brojkeTekst, vrstaGreske: vrstaGreske,

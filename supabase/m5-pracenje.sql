@@ -268,6 +268,9 @@ begin
   get diagnostics v_n = row_count; v_uk := v_uk + v_n;
   delete from public.community_blocks where not aktivan and updated_at < now() - interval '24 hours';
   get diagnostics v_n = row_count; v_uk := v_uk + v_n;
+  -- povučena oznaka „korisno" (M3): brana od 200 na dan broji `created_at`, a taj nikad nije noviji od `updated_at`
+  delete from public.community_votes where not aktivan and updated_at < now() - interval '24 hours';
+  get diagnostics v_n = row_count; v_uk := v_uk + v_n;
   return v_uk;
 end $$;
 revoke execute on function public.mreza_odnosi_pocisti() from public, anon, authenticated;

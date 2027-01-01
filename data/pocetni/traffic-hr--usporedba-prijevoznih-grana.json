@@ -1,0 +1,846 @@
+{
+  "predmet": "traffic-hr",
+  "naziv": "Usporedba prijevoznih grana: što odabrati i zašto",
+  "opis": "Cestovni, željeznički, zračni i vodni promet u jednoj tablici, razlika između prijevoza kao veze i prijevoza kao turističkog proizvoda te dva računska primjera odabira prijevoza.",
+  "izvor": [
+    "data/traffic-hr/midterm-1.js",
+    "data/traffic-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Četiri grane u jednoj tablici",
+      "icon": "fa-scale-balanced",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Četiri grane u jednoj tablici",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Grane najlakše razlikuješ po jednom pitanju: "
+              },
+              {
+                "text": "prilagođava li se prijevoz putniku ili putnik prijevozu?",
+                "b": true
+              },
+              {
+                "text": " Automobil kreće kad želiš i staje pred vratima. Vlak, zrakoplov i brod vezani su uz pruge i luke te uz linijsku organizaciju, pa kažemo da su neelastični."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Grana",
+              "Glavne prednosti",
+              "Glavni nedostaci",
+              "Najjača kad"
+            ],
+            "rows": [
+              [
+                "Cestovna",
+                "elastična, od vrata do vrata, relativno jeftina i udobna",
+                "gužve, niža sigurnost, onečišćenje, ograničen doseg",
+                "treba stajati putem ili obići više mjesta"
+              ],
+              [
+                "Željeznička",
+                "vrlo velik kapacitet, niski eksploatacijski troškovi, sigurna, ekološki najprihvatljivija od motoriziranih",
+                "neelastična, obično treba transfer",
+                "mnogo ljudi putuje istim pravcem"
+              ],
+              [
+                "Zračna",
+                "najveća brzina i doseg",
+                "neelastična, transfer do luke i od nje, visoki troškovi, osjetljiva na vrijeme",
+                "udaljenost je velika"
+              ],
+              [
+                "Vodna",
+                "velik kapacitet, niski troškovi",
+                "spora, ovisna o vremenu, vezana uz luke",
+                "treba prevesti vozila na otok ili je plovidba sama doživljaj"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Što se mora izgraditi"
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Cesta",
+                  "b": true
+                },
+                {
+                  "text": " se može graditi u dionicama."
+                }
+              ],
+              [
+                {
+                  "text": "Pruga",
+                  "b": true
+                },
+                {
+                  "text": " se gradi kao cjelina, jer kretanje vlakova ovisi o signalno-sigurnosnim uređajima."
+                }
+              ],
+              [
+                {
+                  "text": "Zračni i pomorski promet",
+                  "b": true
+                },
+                {
+                  "text": " ne trebaju izgrađenu trasu, nego luke na krajevima puta."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Parovi unutar iste grane"
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Par",
+              "Prvi",
+              "Drugi"
+            ],
+            "rows": [
+              [
+                "Brzi brod i trajekt",
+                "velika brzina, više polazaka, manji kapacitet",
+                "velik kapacitet, prevozi i vozila, sporiji"
+              ],
+              [
+                "Niskotarifni i charter let",
+                "linijski, objavljuje red letenja, niska osnovna cijena uz doplate",
+                "ugovor prijevoznika i organizatora putovanja, popunjenost 80–90 %"
+              ],
+              [
+                "Karavan i kamper",
+                "nema vlastiti pogon, vuče ga automobil",
+                "samokretno vozilo sa stambenim prostorom"
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Tipična greška",
+            "text": "„Zrakoplov je najbrži” vrijedi za let, a ne uvijek za cijelo putovanje. Zračne su luke udaljene od grada, pa transfer može trajati dulje od kratkog leta."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zašto je cestovni promet elastičan, a ostale grane nisu?",
+          "answer": "Automobil se prilagođava putniku i vozi od vrata do vrata. Vlak, zrakoplov i brod vezani su uz pruge ili luke i linijsku organizaciju."
+        },
+        {
+          "id": "k2",
+          "question": "Što nudi vlak, a što automobil?",
+          "answer": "Vlak: velik kapacitet, sigurnost i manji utjecaj na okoliš. Automobil: prilagodljivost i dolazak bez presjedanja."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto najbrže prijevozno sredstvo ne daje uvijek najkraće putovanje?",
+          "answer": "Zračne su luke daleko od grada, pa transferi na kratkoj relaciji mogu trajati dulje od samog leta."
+        },
+        {
+          "id": "k4",
+          "question": "Što je zajedničko infrastrukturi zračnog i pomorskog prometa?",
+          "answer": "Duž rute ne treba graditi trasu. Ulaže se u luke na krajevima puta."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto se pruga, za razliku od ceste, mora graditi kao cjelina?",
+          "answer": "Kretanje vlakova ovisi o signalno-sigurnosnim uređajima, pa pojedine dionice nisu dovoljne."
+        },
+        {
+          "id": "k6",
+          "question": "Što se dobiva brzim brodom, a što trajektom?",
+          "answer": "Brzi brod daje brzinu i više polazaka uz manji kapacitet. Trajekt je sporiji, ali prima više putnika i prevozi i vozila."
+        },
+        {
+          "id": "k7",
+          "question": "Zašto niskotarifni let nije isto što i charter?",
+          "answer": "Niskotarifni je linijski prijevoz s objavljenim redom letenja. Charter počiva na ugovoru prijevoznika i organizatora putovanja."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Zašto putnik uz vlak, zrakoplov i brod obično treba još jedan prijevoz?",
+          "options": [
+            "Imaju manji kapacitet od osobnog automobila",
+            "Voze samo do kolodvora ili luke, a ne do vrata",
+            "Prometuju samo u turističkoj sezoni i blagdanima",
+            "Prevoze samo putnike koji nemaju prtljage"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Primjer: vožnja do zračne luke traje 60 minuta, let 50, a transfer do hotela 45 minuta. Što to pokazuje?",
+          "options": [
+            "Zračni je promet elastičan jer put ima tri dijela",
+            "Zrakoplov je na svakoj relaciji najbrži izbor",
+            "Uz zračni promet cestovni prijevoz nije potreban",
+            "Transferi zajedno traju dulje od samog leta"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k2",
+          "question": "Destinacija želi primiti velik broj gostiju uz što manje gužvi i emisija. Koju granu treba poticati?",
+          "options": [
+            "Željezničku, zbog kapaciteta i ekologije",
+            "Cestovnu, jer se prilagođava svakom gostu",
+            "Zračnu, jer je najbrža na velikoj udaljenosti",
+            "Cestovnu, jer se gradi brže od pruge"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k6",
+          "question": "Obitelj na otok nosi mnogo opreme i želi ondje imati svoj automobil. Što bira?",
+          "options": [
+            "Katamaran",
+            "Hidrogliser",
+            "Trajekt",
+            "Kruzer"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Prijevoznik objavljuje red letenja, leti u sekundarnu zračnu luku i naplaćuje posebno prtljagu. Što je to?",
+          "options": [
+            "Charter let po ugovoru s agencijom",
+            "Linijski niskotarifni prijevoznik",
+            "Tradicionalni linijski prijevoznik",
+            "Privatni zrakoplov po narudžbi"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Cesta se može otvarati dio po dio, a pruga se ne može graditi u _______.",
+          "answer": "dionicama",
+          "hint": "Tako se nazivaju dijelovi autoceste između dva čvora."
+        },
+        {
+          "id": "f2",
+          "card": "k4",
+          "sentence": "Zračnom prometu infrastruktura ne treba duž rute, nego samo u zračnim _______.",
+          "answer": "lukama",
+          "hint": "Istu riječ koristi i pomorski promet."
+        },
+        {
+          "id": "f3",
+          "card": "k1",
+          "sentence": "Cestovni promet prilagođava se svakom putniku pa kažemo da je _______.",
+          "answer": "elastičan",
+          "hint": "Isti se pridjev u ekonomiji veže uz potražnju."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Veza ili turistički proizvod",
+      "icon": "fa-route",
+      "color": "#10b981",
+      "learn": {
+        "title": "Veza ili turistički proizvod",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Promet u turizmu ima dvije uloge. Kao "
+              },
+              {
+                "text": "veza",
+                "b": true
+              },
+              {
+                "text": " spaja emitivno tržište s destinacijom. Kao "
+              },
+              {
+                "text": "dio turističkog proizvoda",
+                "b": true
+              },
+              {
+                "text": " putovanje je samo po sebi doživljaj."
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Test jednim pitanjem",
+            "text": "Bi li putnik preskočio vožnju da može odmah biti na odredištu? Ako bi, prijevoz je veza. Ako ne bi, kupio je upravo vožnju."
+          },
+          {
+            "id": "b3",
+            "type": "table",
+            "header": [
+              "Grana",
+              "Prijevoz kao veza",
+              "Prijevoz kao proizvod"
+            ],
+            "rows": [
+              [
+                "Cestovna",
+                "automobil, linijski autobus, transfer od zračne luke do hotela",
+                "autobusni izlet, panoramska vožnja, cikloturizam"
+              ],
+              [
+                "Željeznička",
+                "međugradski vlak, vlak između zračne luke i grada",
+                "povijesni i luksuzni vlak, panoramska i planinska željeznica"
+              ],
+              [
+                "Zračna",
+                "linijski i charter let",
+                "panoramski let malim zrakoplovom, svemirski turizam"
+              ],
+              [
+                "Vodna",
+                "trajekt, brzi brod",
+                "kruzer, izlet brodom, nautički turizam"
+              ]
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "heading",
+            "level": 3,
+            "text": "Zašto je razlika važna"
+          },
+          {
+            "id": "b5",
+            "type": "list",
+            "items": [
+              [
+                {
+                  "text": "Kod veze je potražnja "
+                },
+                {
+                  "text": "izvedena",
+                  "b": true
+                },
+                {
+                  "text": ": putuje se radi odmora ili posla, pa prijevoz mora biti pristupačan, točan i jednostavan."
+                }
+              ],
+              "Kod proizvoda se plaća doživljaj, pa dulja vožnja nije nužno mana.",
+              "Isto vozilo može imati obje uloge. Autobus koji goste vozi iz zračne luke je veza, a na kružnom razgledavanju grada je proizvod."
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Što prijevozniku stvara problem"
+          },
+          {
+            "id": "b7",
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Turistička je potražnja "
+              },
+              {
+                "text": "sezonska",
+                "b": true
+              },
+              {
+                "text": " (vrhunac ljeti) i "
+              },
+              {
+                "text": "smjerna",
+                "b": true
+              },
+              {
+                "text": " (puno prema odredištu, prazno natrag). Prazno sjedalo ne može se spremiti za kasnije, a kapacitet se određuje prema vršnom opterećenju."
+              }
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Panoramski autobus nije lokalna linija",
+            "text": "Panoramski autobus kruži radi razgledavanja. Lokalna turistička linija redovito prevozi goste po destinaciji i smanjuje gužve i uporabu automobila."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kojim pitanjem provjeravaš je li prijevoz veza ili dio proizvoda?",
+          "answer": "Bi li putnik preskočio vožnju da može? Ako bi, prijevoz je veza. Ako ne bi, vožnja je doživljaj koji je kupio."
+        },
+        {
+          "id": "k2",
+          "question": "Zašto je potražnja za letom prema moru izvedena?",
+          "answer": "Putnik ne kupuje let radi leta, nego radi odmora na odredištu. Kad padne interes za odmor, padne i interes za let."
+        },
+        {
+          "id": "k3",
+          "question": "Po čemu se panoramski autobus razlikuje od lokalne turističke linije?",
+          "answer": "Panoramski kruži radi razgledavanja. Lokalna linija redovito prevozi goste po destinaciji i smanjuje gužve."
+        },
+        {
+          "id": "k4",
+          "question": "Zašto trajekt i kruzer nemaju istu ulogu u turizmu?",
+          "answer": "Trajekt prevozi putnike i vozila do odredišta. Kod kruzera proizvod čine prijevoz, ponuda na brodu i luke."
+        },
+        {
+          "id": "k5",
+          "question": "Što rent-a-car daje gostu koji je stigao zrakoplovom?",
+          "answer": "Fleksibilnost od vrata do vrata, koju let ne nudi. Naplaćuje se prema kilometraži ili trajanju najma."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto pun ljetni autobus ne znači da je linija isplativa?",
+          "answer": "Potražnja je sezonska i smjerna: natrag se vozi prazno, a izvan sezone kapacitet stoji. Usluga se troši dok nastaje, pa se prazno sjedalo ne može spremiti."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "U kojem je slučaju željeznica sama turistički proizvod?",
+          "options": [
+            "Vožnja vlakom od zračne luke do grada",
+            "Vožnja noćnim vlakom na poslovni sastanak",
+            "Vožnja povijesnim vlakom radi doživljaja",
+            "Vožnja prigradskim vlakom do hotela"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Gosti prestanu birati neku destinaciju jer je smještaj poskupio. Što će biti s potražnjom za letovima onamo?",
+          "options": [
+            "Past će, jer je potražnja za letom izvedena",
+            "Ostat će ista, jer se let kupuje zasebno",
+            "Porast će, jer putnici traže brži prijevoz",
+            "Ostat će ista, jer je zračni promet neelastičan"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Grad uvodi redoviti autobus od hotela do plaže kako bi gosti ostavili automobile. Što je uveo?",
+          "options": [
+            "Panoramski autobusni prijevoz",
+            "Višednevno autobusno putovanje",
+            "Povremeni agencijski prijevoz",
+            "Lokalnu turističku liniju"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "U kojem je paru prvo prijevoz kao veza, a drugo prijevoz kao proizvod?",
+          "options": [
+            "Kruzer, pa trajekt",
+            "Trajekt, pa kruzer",
+            "Trajekt, pa brzi brod",
+            "Kruzer, pa izletnički brod"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Zašto prijevoznik prazna mjesta iz siječnja ne može prodati u srpnju?",
+          "options": [
+            "Usluga se proizvodi i troši istodobno",
+            "Zimske su karte uvijek skuplje od ljetnih",
+            "Potražnja je jednaka tijekom cijele godine",
+            "Ljeti se smanjuje broj sjedala u vozilima"
+          ],
+          "correct": 0
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k5",
+          "sentence": "Rent-a-car gostu vraća fleksibilnost, a naplaćuje se prema kilometraži ili prema _______ najma.",
+          "answer": "trajanju",
+          "hint": "Važno je je li vozilo uzeto na dan ili na tjedan."
+        },
+        {
+          "id": "f2",
+          "card": "k2",
+          "sentence": "Potražnja za prijevozom uglavnom je _______, jer se putuje radi neke druge potrebe.",
+          "answer": "izvedena",
+          "hint": "Nije samostalna, nego proizlazi iz nečega drugog."
+        },
+        {
+          "id": "f3",
+          "card": "k6",
+          "sentence": "Autobusi puni prema moru, a prazni natrag, pokazuju da je potražnja _______.",
+          "answer": "smjerna",
+          "hint": "Pridjev koji kaže da nije jednaka tamo i natrag."
+        }
+      ]
+    },
+    "l3": {
+      "name": "Odabir prijevoza za zadani slučaj",
+      "icon": "fa-list-check",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "Odabir prijevoza za zadani slučaj",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "U zadatku nije dovoljno napisati granu. Treba pokazati što je putniku najvažnije, što izbor donosi i što se njime gubi."
+          },
+          {
+            "id": "b2",
+            "type": "heading",
+            "level": 3,
+            "text": "Postupak"
+          },
+          {
+            "id": "b3",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              "Odredi udaljenost i prepreke (more, planina).",
+              "Zapiši što putnik nosi i koliko ih je.",
+              "Odaberi najvažniji kriterij: vrijeme, cijena, fleksibilnost ili okoliš.",
+              [
+                {
+                  "text": "Usporedi cijeli put "
+                },
+                {
+                  "text": "od vrata do vrata",
+                  "b": true
+                },
+                {
+                  "text": ", a ne samo glavnu vožnju."
+                }
+              ],
+              "Napiši izbor, dopunski prijevoz i jedan nedostatak."
+            ]
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Ako je najvažnije",
+              "Prvi izbor",
+              "Što provjeriti"
+            ],
+            "rows": [
+              [
+                "stići daleko u kratkom vremenu",
+                "zrakoplov",
+                "transfer do luke i od nje, trošak"
+              ],
+              [
+                "stajati i obilaziti po svom planu",
+                "automobil",
+                "gužve, gorivo i cestarine"
+              ],
+              [
+                "prevesti skupinu uz nisku cijenu",
+                "turistički autobus",
+                "trajanje vožnje"
+              ],
+              [
+                "što manji utjecaj na okoliš",
+                "vlak",
+                "pristup kolodvoru i transfer"
+              ],
+              [
+                "doći na otok s vozilom",
+                "trajekt",
+                "plovidbeni red"
+              ],
+              [
+                "doći na otok brzo i bez vozila",
+                "brzi brod",
+                "vrijeme na moru i broj polazaka"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 1: vlak velikih brzina ili zrakoplov?"
+          },
+          {
+            "id": "b6",
+            "type": "paragraph",
+            "text": "Brojke su izmišljene. Uspoređujemo put od kuće do hotela, u minutama."
+          },
+          {
+            "id": "b7",
+            "type": "table",
+            "header": [
+              "Dio puta",
+              "Zrakoplov",
+              "Vlak"
+            ],
+            "rows": [
+              [
+                "do luke ili kolodvora",
+                "50",
+                "15"
+              ],
+              [
+                "čekanje prije polaska",
+                "90",
+                "15"
+              ],
+              [
+                "let ili vožnja",
+                "60",
+                "200"
+              ],
+              [
+                "izlazak i prtljaga",
+                "30",
+                "0"
+              ],
+              [
+                "do hotela",
+                "40",
+                "10"
+              ],
+              [
+                [
+                  {
+                    "text": "ukupno",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "270 (4 h 30 min)",
+                    "b": true
+                  }
+                ],
+                [
+                  {
+                    "text": "240 (4 h)",
+                    "b": true
+                  }
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "paragraph",
+            "text": "Let je 140 minuta kraći od vožnje vlakom, a cijeli je put zrakoplovom ipak 30 minuta dulji. Zato su vlakovi velikih brzina alternativa zrakoplovu na kraćim relacijama."
+          },
+          {
+            "id": "b9",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer 2: automobil ili autobus?"
+          },
+          {
+            "id": "b10",
+            "type": "paragraph",
+            "text": "Gorivo i cestarina za cijeli automobil iznose 120 €, a autobusna karta 38 € po osobi (izmišljene brojke, bez ostalih troškova vozila)."
+          },
+          {
+            "id": "b11",
+            "type": "table",
+            "header": [
+              "Broj putnika",
+              "Automobil po osobi",
+              "Autobus po osobi",
+              "Jeftinije"
+            ],
+            "rows": [
+              [
+                "2",
+                "60 €",
+                "38 €",
+                "autobus"
+              ],
+              [
+                "3",
+                "40 €",
+                "38 €",
+                "autobus"
+              ],
+              [
+                "4",
+                "30 €",
+                "38 €",
+                "automobil"
+              ]
+            ]
+          },
+          {
+            "id": "b12",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Rečenica za kraj odgovora",
+            "text": "„Biram … jer je putniku najvažnije …; nedostatak je …, a rješava se …” Tako odgovor sadrži i izbor i njegovu cijenu."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Koje vrijeme uspoređuješ kad biraš između vlaka i zrakoplova?",
+          "answer": "Cijelo putovanje od vrata do vrata: transfere, čekanje i vožnju, a ne samo trajanje leta."
+        },
+        {
+          "id": "k2",
+          "question": "Kada vlak velikih brzina može zamijeniti zrakoplov?",
+          "answer": "Na kraćim relacijama. Vozi brže od 300 km/h, a ekološki je prihvatljiviji."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto obitelj koja obilazi više mjesta često bira automobil?",
+          "answer": "Prilagođava se njihovu planu i staje gdje žele, bez presjedanja. Nedostaci su gužve i veći utjecaj na okoliš."
+        },
+        {
+          "id": "k4",
+          "question": "Što na interkontinentalnom putu odlučuje u korist zrakoplova?",
+          "answer": "Udaljenost. Ondje brzina i doseg nadmašuju nedostatke kao što su transfer i trošak."
+        },
+        {
+          "id": "k5",
+          "question": "Zašto trošak automobila treba preračunati po osobi?",
+          "answer": "Gorivo i cestarina plaćaju se jednom i dijele na putnike, pa je pun automobil po osobi jeftiniji."
+        },
+        {
+          "id": "k6",
+          "question": "Kada brzi brod nije dobar izbor za otočnu liniju?",
+          "answer": "Kad je potražnja mala, jer tada nije ekonomičan, i kad treba prevoziti vozila. Tada bolje odgovara trajekt."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k1",
+          "question": "Primjer: put zrakoplovom sastoji se od 40 + 90 + 55 + 25 + 35 minuta, a vlakom od 20 + 15 + 190 + 10 minuta. Što je brže od vrata do vrata?",
+          "options": [
+            "Zrakoplov, za 10 minuta",
+            "Zrakoplov, za 135 minuta",
+            "Vlak, za 10 minuta",
+            "Oba puta traju jednako"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k5",
+          "question": "Primjer: gorivo i cestarina iznose ukupno 90 €, a autobusna karta 25 € po osobi. S koliko je najmanje putnika automobil jeftiniji po osobi?",
+          "options": [
+            "S dva putnika",
+            "S tri putnika",
+            "S pet putnika",
+            "S četiri putnika"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Par želi deset dana obilaziti udaljena sela i stajati gdje im se svidi. Koji je izbor najbolje obrazložen?",
+          "options": [
+            "Vlak, jer je ekološki najprihvatljiviji",
+            "Automobil, jer se prilagođava njihovu planu",
+            "Zrakoplov, jer je na odmoru brzina najvažnija",
+            "Linijski autobus, jer staje po želji putnika"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q4",
+          "card": "k2",
+          "question": "Gdje je vlak velikih brzina najozbiljnija zamjena za zrakoplov?",
+          "options": [
+            "Na kraćoj relaciji između dvaju gradova",
+            "Na interkontinentalnoj relaciji preko oceana",
+            "Na liniji od kopna do udaljenog otoka",
+            "Na vožnji od hotela do plaže u istom mjestu"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q5",
+          "card": "k6",
+          "question": "Otočna linija ima malo putnika, ali mnogo vozila. Koje je rješenje razumno?",
+          "options": [
+            "Katamaran, jer razvija veću brzinu",
+            "Hidrogliser, jer ima više polazaka",
+            "Trajekt, jer može prevoziti i vozila",
+            "Kruzer, jer prima nekoliko tisuća putnika"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Na interkontinentalnim putovanjima dominira _______ promet.",
+          "answer": "zračni",
+          "hint": "Najveća mu je prednost brzina na velikim udaljenostima."
+        },
+        {
+          "id": "f2",
+          "card": "k1",
+          "sentence": "U ukupno trajanje puta zrakoplovom ulazi i _______ od zračne luke do smještaja.",
+          "answer": "transfer",
+          "hint": "Riječ stranog podrijetla koju agencije koriste za vožnju gosta do hotela."
+        },
+        {
+          "id": "f3",
+          "card": "k6",
+          "sentence": "Brzi brodovi ekonomični su samo na linijama velike _______.",
+          "answer": "potražnje",
+          "hint": "Na tržištu stoji nasuprot ponudi."
+        }
+      ]
+    }
+  }
+}

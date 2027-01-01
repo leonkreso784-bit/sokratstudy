@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="FAQ — Sokrat Study">
     <meta name="twitter:description" content="Questions about Sokrat Study — studying ready subjects, making your own material, accounts, privacy and contact.">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261225234032">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20270101185201">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261225234032">
-    <link rel="stylesheet" href="css/legal.css?v=20261225234032">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20270101185201">
+    <link rel="stylesheet" href="css/legal.css?v=20270101185201">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261225234032">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261225234032">
+    <link rel="stylesheet" href="css/consent.css?v=20270101185201">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20270101185201">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261225234032" defer></script>
-    <script src="js/consent.js?v=20261225234032" defer></script>
+    <script src="js/i18n.js?v=20270101185201" defer></script>
+    <script src="js/consent.js?v=20270101185201" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261225234032" defer></script>
+    <script src="js/no-zoom.js?v=20270101185201" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261225234032"></script>
+<script src="js/boot.js?v=20270101185201"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261225234032" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20270101185201" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -60,7 +60,7 @@
              Blokovi moraju imati ISTI oblik (naslovi · odlomci · stavke · poveznice) — `npm run check:i18n`. -->
         <div class="jezik" lang="en">
             <h1>Frequently Asked Questions</h1>
-            <p class="legal-updated">Last updated: 23 December 2026</p>
+            <p class="legal-updated">Last updated: 27 December 2026</p>
 
             <div class="legal-card">
                 <h2>What is Sokrat Study?</h2>
@@ -114,8 +114,10 @@
 
             <div class="legal-card">
                 <h2>Who can see my material and my profile?</h2>
-                <p>Only you. Your materials are private, and so is your profile for now. One exception: your profile
-                photo and cover image can be opened by anyone who has the image's direct link — see the
+                <p>Your materials and your profile are private until you decide otherwise. A material becomes visible to
+                everyone, also without an account, only when you publish it in the community, and your profile only
+                when you set it to public. Discussions and comments you write are public and carry your username. One
+                more exception: your profile photo and cover image can be opened by anyone who has the image's direct link — see the
                 <a href="privacy.html">Privacy Policy</a>.</p>
             </div>
 
@@ -127,7 +129,7 @@
 
             <div class="legal-card">
                 <h2>Can I switch the language?</h2>
-                <p>Yes — the language button at the top switches the interface between English and Croatian. Study
+                <p>Yes — the language button at the top switches the interface between English and Croatian; Italian and German are in beta. Study
                 material stays in the language it was written in.</p>
             </div>
 
@@ -143,7 +145,8 @@
                 <h2>How do I delete my data or my account?</h2>
                 <p>In the app, under <em>Profile → Privacy &amp; data</em>. <strong>Delete study history</strong> erases
                 your progress from the cloud and this device and keeps your account. <strong>Delete account</strong>
-                permanently removes everything — progress, profile, photos, materials and their images. Details in
+                permanently removes your progress, profile, photos, materials and their images, publications, discussions
+                and comments. Copies of your publications that others saved earlier stay with them, without your username. Details in
                 the <a href="privacy.html">Privacy Policy</a>.</p>
             </div>
 
@@ -156,7 +159,7 @@
 
         <div class="jezik" lang="hr">
             <h1>Česta pitanja</h1>
-            <p class="legal-updated">Zadnja izmjena: 23. prosinca 2026.</p>
+            <p class="legal-updated">Zadnja izmjena: 27. prosinca 2026.</p>
 
             <div class="legal-card">
                 <h2>Što je Sokrat Study?</h2>
@@ -208,7 +211,9 @@
 
             <div class="legal-card">
                 <h2>Tko vidi moje gradivo i moj profil?</h2>
-                <p>Samo ti. Tvoji materijali su privatni, a zasad i tvoj profil. Jedna iznimka: profilnu i naslovnu
+                <p>Tvoji materijali i profil su privatni dok ti ne odlučiš drukčije. Materijal vide svi, i bez računa,
+                tek kad ga objaviš u zajednici, a profil tek kad ga postaviš kao javan. Rasprave i komentari koje
+                napišeš su javni i nose tvoj nadimak. Još jedna iznimka: profilnu i naslovnu
                 sliku može otvoriti svatko tko ima izravnu poveznicu na tu sliku — vidi
                 <a href="privacy.html">Pravila privatnosti</a>.</p>
             </div>
@@ -221,7 +226,7 @@
 
             <div class="legal-card">
                 <h2>Mogu li promijeniti jezik?</h2>
-                <p>Da — gumb za jezik na vrhu prebacuje sučelje između engleskog i hrvatskog. Gradivo ostaje na jeziku
+                <p>Da — gumb za jezik na vrhu prebacuje sučelje između engleskog i hrvatskog; talijanski i njemački su u probnoj fazi. Gradivo ostaje na jeziku
                 na kojem je napisano.</p>
             </div>
 
@@ -235,8 +240,9 @@
             <div class="legal-card">
                 <h2>Kako obrisati svoje podatke ili račun?</h2>
                 <p>U aplikaciji, pod <em>Profil → Privatnost i podaci</em>. <strong>Obriši povijest učenja</strong> briše
-                napredak iz oblaka i s ovog uređaja, a račun ostaje. <strong>Obriši račun</strong> trajno uklanja sve —
-                napredak, profil, fotografije, materijale i njihove slike. Detalji su u
+                napredak iz oblaka i s ovog uređaja, a račun ostaje. <strong>Obriši račun</strong> trajno uklanja
+                napredak, profil, fotografije, materijale i njihove slike, objave, rasprave i komentare. Kopije tvojih objava
+                koje su drugi ranije spremili ostaju kod njih, bez tvojeg nadimka. Detalji su u
                 <a href="privacy.html">Pravilima privatnosti</a>.</p>
             </div>
 

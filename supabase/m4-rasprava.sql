@@ -4,11 +4,12 @@
 -- Idempotentno: smije se pustiti više puta.
 --
 -- ── ŠTO DONOSI ──────────────────────────────────────────────────────────────────────────
---   `community_threads`     rasprava: `pitanje` · `savjet` · `rok` (rok nosi datum), naslov + čisti tekst
+--   `community_threads`     rasprava: `pitanje` · `savjet` · `rok` (rok nosi datum), naslov + čisti tekst;
+--                           vrstu `rezultat` (rezultat igre) upisuje samo `rezultat_objavi` iz `m6-rezultat.sql`
 --   `community_comments`    komentar uz OBJAVU (materijal) ili uz RASPRAVU; najviše DVIJE razine
 --   `community_text_reports` prijava rasprave ili komentara (objava materijala ima svoju, M2)
 --   RPC (gost čita):        `rasprava_popis` · `rasprava_citaj` · `komentari_citaj`
---   RPC (prijavljen čita):  `moje_rasprave` · `moji_uklonjeni_komentari`
+--   RPC (prijavljen čita):  `moje_rasprave` · `moji_komentari` · `moji_uklonjeni_komentari`
 --   RPC (prijavljen piše):  `rasprava_objavi` · `komentiraj` · `povuci_raspravu` · `povuci_komentar`
 --                           `prihvati_odgovor` · `prijavi_tekst`
 --   RPC (administrator):    `admin_prijave_teksta` · `admin_rijesi_tekst`
@@ -45,7 +46,7 @@ create table if not exists public.community_threads (
     id         uuid primary key default gen_random_uuid(),
     subject_id text not null references public.community_subjects(subject_id),
     author_id  uuid not null references auth.users(id) on delete cascade,
-    vrsta      text not null check (vrsta in ('pitanje', 'savjet', 'rok')),
+    vrsta      text not null,
     naslov     text not null default '' check (char_length(naslov) <= 150),
     tekst      text not null default '' check (char_length(tekst) <= 2000),
     rok_datum  date,
@@ -65,6 +66,16 @@ do $$ begin
       check (char_length(naslov) <= 150 and (stanje <> 'ziva' or char_length(naslov) >= 5));
   end if;
 end $$;
+-- `rezultat` = {km, tocnih, pitanja, dan}: brojke prepisuje BAZA iz `game_runs` (m6), klijent ih nikad ne šalje.
+-- Povlačenje ga briše kao i ostale riječi autora, pa je obavezan samo ŽIVOJ objavi: povučena bez brojki mora moći postati i
+-- uklonjena, inače administrator ne može presuditi o prijavljenom rezultatu koji je autor u međuvremenu povukao.
+alter table public.community_threads add column if not exists rezultat jsonb;
+alter table public.community_threads drop constraint if exists community_threads_vrsta_check;
+alter table public.community_threads add constraint community_threads_vrsta_check
+  check (vrsta in ('pitanje', 'savjet', 'rok', 'rezultat'));
+alter table public.community_threads drop constraint if exists community_threads_rezultat_chk;
+alter table public.community_threads add constraint community_threads_rezultat_chk
+  check (case when vrsta = 'rezultat' then rezultat is not null or stanje <> 'ziva' else rezultat is null end);
 alter table public.community_threads enable row level security;
 revoke all on public.community_threads from public, anon, authenticated;
 create index if not exists community_threads_popis_idx  on public.community_threads (subject_id, created_at desc) where stanje = 'ziva';
@@ -131,7 +142,8 @@ create or replace trigger community_comments_prijave after delete on public.comm
   for each row execute function public._mreza_prijave_s_tekstom('komentar');
 -- siročad od prije okidača
 delete from public.community_text_reports r
- where not exists (select 1 from public.community_threads  t where r.vrsta = 'rasprava' and t.id = r.target_id)
+ where r.vrsta in ('rasprava', 'komentar')   -- `profil` (m7b) ima svoj okidač
+   and not exists (select 1 from public.community_threads  t where r.vrsta = 'rasprava' and t.id = r.target_id)
    and not exists (select 1 from public.community_comments c where r.vrsta = 'komentar' and c.id = r.target_id);
 
 do $$ begin
@@ -228,19 +240,32 @@ returns jsonb language sql stable set search_path = public, pg_temp
 as $$
   select jsonb_build_object(
     'id', r.id, 'predmet', r.subject_id, 'vrsta', r.vrsta, 'naslov', r.naslov, 'autor', p_handle,
-    'rok', r.rok_datum, 'objavljeno', r.created_at,
+    'rok', r.rok_datum, 'rezultat', r.rezultat, 'objavljeno', r.created_at,
     'odgovora', (select count(*) from public.community_comments c where c.thread_id = r.id and c.stanje = 'ziva'),
     'rijeseno', exists (select 1 from public.community_comments c where c.id = r.prihvacen and c.stanje = 'ziva'),
     'moja', (p_uid is not null and r.author_id = p_uid))
 $$;
 revoke execute on function public._mreza_rasprava_van(public.community_threads, text, uuid) from public, anon, authenticated;
 
+-- Najviše 10 rasprava u 24 h (nov račun 3); rezultat igre troši istu granicu. Drži bravu do kraja transakcije.
+create or replace function public._mreza_rasprava_granica(p_uid uuid, p_nov boolean)
+returns void language plpgsql volatile security definer set search_path = public, pg_temp
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended('mreza_rasprava:' || p_uid::text, 0));
+  if (select count(*) from public.community_threads
+       where author_id = p_uid and created_at > now() - interval '24 hours') >= (case when p_nov then 3 else 10 end) then   -- zagrade: bez njih `if` stane na `then` iz `case`
+    raise exception 'rasprava_limit: previše rasprava u 24 sata' using errcode = '53400';
+  end if;
+end $$;
+revoke execute on function public._mreza_rasprava_granica(uuid, boolean) from public, anon, authenticated;
+
 -- ── OBJAVI RASPRAVU ──────────────────────────────────────────────────────────────────────
 create or replace function public.rasprava_objavi(p_subject text, p_vrsta text, p_naslov text,
                                                   p_tekst text default null, p_rok date default null)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
 as $$
-declare v_uid uuid := auth.uid(); v_nov boolean; v_naslov text; v_tekst text; v_danas integer; v_granica integer; v_id uuid;
+declare v_uid uuid := auth.uid(); v_nov boolean; v_naslov text; v_tekst text; v_id uuid;
 begin
   perform public._mreza_ai_zabrana();
   v_nov := public._mreza_pisac(v_uid);
@@ -260,13 +285,7 @@ begin
     raise exception 'rasprava_rok: datum izvan raspona' using errcode = '22023';
   end if;
 
-  perform pg_advisory_xact_lock(hashtextextended('mreza_rasprava:' || v_uid::text, 0));
-  select count(*) into v_danas from public.community_threads
-   where author_id = v_uid and created_at > now() - interval '24 hours';
-  v_granica := 10; if v_nov then v_granica := 3; end if;
-  if v_danas >= v_granica then
-    raise exception 'rasprava_limit: previše rasprava u 24 sata' using errcode = '53400';
-  end if;
+  perform public._mreza_rasprava_granica(v_uid, v_nov);
 
   insert into public.community_threads (subject_id, author_id, vrsta, naslov, tekst, rok_datum)
   values (p_subject, v_uid, p_vrsta, v_naslov, v_tekst, p_rok) returning id into v_id;
@@ -281,8 +300,9 @@ as $$
 declare v_uid uuid := auth.uid(); v_od integer := greatest(coalesce(p_offset, 0), 0); r jsonb;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if v_od > 10000 then raise exception 'neispravno' using errcode = '22023'; end if;
-  if p_vrsta is not null and p_vrsta not in ('pitanje', 'savjet', 'rok') then raise exception 'rasprava_vrsta' using errcode = '22023'; end if;
+  if p_vrsta is not null and p_vrsta not in ('pitanje', 'savjet', 'rok', 'rezultat') then raise exception 'rasprava_vrsta' using errcode = '22023'; end if;
   if not exists (select 1 from public.community_subjects s where s.subject_id = p_subject) then
     raise exception 'objava_predmet: nepoznat predmet' using errcode = '22023';
   end if;
@@ -291,8 +311,8 @@ begin
      where t.subject_id = p_subject and t.stanje = 'ziva'
        and not public._mreza_skriven(v_uid, t.author_id)      -- blokirani (M5)
        and (p_vrsta is null or t.vrsta = p_vrsta)
-       and (not coalesce(p_bez_odgovora, false)
-            or not exists (select 1 from public.community_comments c where c.thread_id = t.id and c.stanje = 'ziva'))
+       and (not coalesce(p_bez_odgovora, false)          -- rezultat igre ne čeka odgovor
+            or t.vrsta <> 'rezultat' and not exists (select 1 from public.community_comments c where c.thread_id = t.id and c.stanje = 'ziva'))
   ), stranica as (
     select * from svi order by created_at desc, id limit 20 offset v_od
   )
@@ -317,6 +337,7 @@ as $$
 declare v_uid uuid := auth.uid(); r public.community_threads; v_handle text; v_prihv uuid;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   select * into r from public.community_threads where id = p_id;
   if not found or (r.stanje <> 'ziva' and (v_uid is null or r.author_id <> v_uid)) then
     raise exception 'rasprava_nema' using errcode = 'P0002';
@@ -353,6 +374,34 @@ end $$;
 
 -- Uklonjeni komentari autora, s razlogom. Kroz nit ih vidi samo dok je cilj živ i samo ako se sam vrati
 -- onamo; povuče li vlasnik raspravu ili objavu, razlog bi mu inače ostao nedostupan. Tekst se NE vraća.
+-- Vlastiti ŽIVI komentari, i kad onoga pod čim stoje više nema (tada `rasprava`, `objava` i `naslov` = null): bez
+-- ovoga ih autor ne bi mogao naći ni povući. Po 20, najnoviji prvi.
+create or replace function public.moji_komentari(p_offset integer default 0)
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
+as $$
+declare v_uid uuid := auth.uid();
+begin
+  perform public._mreza_ai_zabrana();
+  if v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
+  if p_offset is null or p_offset < 0 or p_offset > 10000 then raise exception 'neispravno' using errcode = '22023'; end if;
+  return jsonb_build_object(
+    'od', p_offset,
+    'ukupno', (select count(*) from public.community_comments where author_id = v_uid and stanje = 'ziva'),
+    'komentari', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'id', c.id, 'tekst', c.tekst, 'objavljeno', c.created_at,
+               'predmet', coalesce(t.subject_id, p.subject_id),
+               'rasprava', case when t.stanje = 'ziva' then t.id end,
+               'objava',   case when p.stanje = 'ziva' then p.id end,
+               'naslov',   case when t.stanje = 'ziva' then t.naslov when p.stanje = 'ziva' then p.naslov end)
+               order by c.created_at desc, c.id)
+        from (select * from public.community_comments
+               where author_id = v_uid and stanje = 'ziva'
+               order by created_at desc, id offset p_offset limit 20) c
+        left join public.community_threads t on t.id = c.thread_id
+        left join public.community_posts   p on p.id = c.post_id), '[]'::jsonb));
+end $$;
+
 create or replace function public.moji_uklonjeni_komentari()
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp
 as $$
@@ -383,6 +432,7 @@ as $$
 declare v_uid uuid := auth.uid();
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if not exists (select 1 from public.community_posts p where p.id = p_objava and p.stanje = 'ziva') then
     raise exception 'objava_nema' using errcode = 'P0002';
   end if;
@@ -452,7 +502,7 @@ begin
   perform public._mreza_ai_zabrana();
   if v_uid is null then raise exception 'auth_required' using errcode = '42501'; end if;
   update public.community_threads
-     set stanje = 'povucena', naslov = '', tekst = '', prihvacen = null, updated_at = now()
+     set stanje = 'povucena', naslov = '', tekst = '', rezultat = null, prihvacen = null, updated_at = now()
    where id = p_id and author_id = v_uid and stanje = 'ziva';
   if not found then raise exception 'rasprava_nema' using errcode = 'P0002'; end if;
   return jsonb_build_object('ok', true);
@@ -619,6 +669,8 @@ grant  execute on function public.komentari_citaj(uuid) to anon, authenticated;
 
 revoke execute on function public.moje_rasprave() from public, anon;
 grant  execute on function public.moje_rasprave() to authenticated;
+revoke execute on function public.moji_komentari(integer) from public, anon;
+grant  execute on function public.moji_komentari(integer) to authenticated;
 revoke execute on function public.moji_uklonjeni_komentari() from public, anon;
 grant  execute on function public.moji_uklonjeni_komentari() to authenticated;
 revoke execute on function public.rasprava_objavi(text, text, text, text, date) from public, anon;
@@ -644,7 +696,7 @@ do $$ begin
       public.rasprava_popis(text, text, boolean, integer), public.rasprava_citaj(uuid), public.komentari_citaj(uuid),
       public.rasprava_objavi(text, text, text, text, date), public.komentiraj(text, uuid, text, uuid),
       public.povuci_raspravu(uuid), public.povuci_komentar(uuid), public.prihvati_odgovor(uuid, uuid),
-      public.moje_rasprave(), public.moji_uklonjeni_komentari(), public.prijavi_tekst(text, uuid, text, text), public.admin_prijave_teksta(), public.admin_rijesi_tekst(text, uuid, text, text)
+      public.moje_rasprave(), public.moji_komentari(integer), public.moji_uklonjeni_komentari(), public.prijavi_tekst(text, uuid, text, text), public.admin_prijave_teksta(), public.admin_rijesi_tekst(text, uuid, text, text)
       from mcp_klijent;
   end if;
 end $$;

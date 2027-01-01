@@ -95,6 +95,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | [MCP_TESTING.md](./workflow/MCP_TESTING.md) | Kako se testira MCP: staging računi, brane `mcp:*`, zamke suđenja, scenariji s pravim AI-jem |
 | [CLAUDE_IMENIK.md](./workflow/CLAUDE_IMENIK.md) | Prijava konektora u Claudeov imenik: preduvjeti, odgovori za svaki korak portala, tekstovi listinga |
 | [USPOREDNO.md](./workflow/USPOREDNO.md) | Više sesija na istom repozitoriju: podjela, zajedničke datoteke, brava nad STAGINGOM, tko dokumentira i tko spaja |
+| [PILOT.md](./workflow/PILOT.md) | Pilot mreže: raspored uz ispitne rokove, poruke za poziv, dnevna rutina, mjere i pravilo odluke |
 | [TESTING.md](./workflow/TESTING.md) | QA checklista + automatske provjere (verify, validatori, unit, Playwright, authed, CI) |
 | [SEARCH_CONSOLE.md](./workflow/SEARCH_CONSOLE.md) | Prijava stranice Googleu (Leonov račun): potvrda vlasništva, sitemap, i što se gleda nakon 4–6 tjedana prije odluke o stranicama po lekciji |
 | [CONTENT_GUIDE.md](./workflow/CONTENT_GUIDE.md) | Kako dodati predmet/lekciju (playbook) |
@@ -108,7 +109,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 | [HISTORY.md](./records/HISTORY.md) | Vremenska crta milestone-a (brza orijentacija) |
 | [CHANGELOG.md](./records/CHANGELOG.md) | Verzije i što se mijenjalo — **od zadnjeg 🚀 naviše**; starije u mjesečnim arhivama (dolje) |
 | [PROGRESS.md](./records/PROGRESS.md) | Dnevnik rada po sesijama — **tekući mjesec**; zatvoreni u mjesečnim arhivama (dolje) |
-| [DECISIONS.md](./records/DECISIONS.md) | Arhitektonske odluke (ADR-001…040) i zašto |
+| [DECISIONS.md](./records/DECISIONS.md) | Arhitektonske odluke (ADR) i zašto |
 | [BUGS.md](./records/BUGS.md) | Bugovi + lekcije naučene — **aktivni + riješeni od 2026-08-31** |
 | [BUGS_ARCHIVE.md](./records/BUGS_ARCHIVE.md) | **Arhiva bugova BUG-001…038** (riješeni do 2026-08-30) — cijeli zapisi s lekcijama, referenca |
 | [BACKLOG.md](./records/BACKLOG.md) | Parkiralište ideja |
@@ -120,7 +121,7 @@ Ovo je nastalo jer smo istu ciglu pisali u **četiri** dokumenta, pa ih onda tri
 
 | mjesec | Dnevnik rada (PROGRESS) | Isporuke (CHANGELOG) |
 |---|---|---|
-| 2026-12 | — | [CHANGELOG-2026-12.md](./records/CHANGELOG-2026-12.md) |
+| 2026-12 | [PROGRESS-2026-12.md](./records/PROGRESS-2026-12.md) | [CHANGELOG-2026-12.md](./records/CHANGELOG-2026-12.md) |
 | 2026-11 | [PROGRESS-2026-11.md](./records/PROGRESS-2026-11.md) | [CHANGELOG-2026-11.md](./records/CHANGELOG-2026-11.md) |
 | 2026-10 | [PROGRESS-2026-10.md](./records/PROGRESS-2026-10.md) | — |
 | 2026-09 | [PROGRESS-2026-09.md](./records/PROGRESS-2026-09.md) | [CHANGELOG-2026-09.md](./records/CHANGELOG-2026-09.md) |

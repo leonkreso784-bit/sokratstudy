@@ -36,7 +36,11 @@ const SOKRAT_AUTH_CONFIG = {
     // prijava umre bez poruke i bez ijednog crvenog gatea. Sad pokazujemo na objavljenu datoteku
     // čiji sha256 je provjeren protiv jsDelivrovog file-listinga → hash se mijenja SAMO s verzijom.
     cdnSrc: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.8/dist/umd/supabase.js',
-    cdnIntegrity: 'sha384-M65KxMm/JqBppck6onbmAgPVMBHrmPCf1L17Q+71EcvI9/VVI8j5cqoxQf6lj6h2'
+    cdnIntegrity: 'sha384-M65KxMm/JqBppck6onbmAgPVMBHrmPCf1L17Q+71EcvI9/VVI8j5cqoxQf6lj6h2',
+    // Ista datoteka na našoj adresi (isti SRI): ide samo ako jsDelivr padne ili kasni. Bez nje prijave nema do osvježavanja
+    // (27.12.: 20 CI testova odjednom). Mijenja se zajedno s `cdnSrc`; jednakost drži `tests/unit/sdk-rezerva.test.js`.
+    rezervaSrc: '/vendor/supabase-js/2.110.8/supabase.js',
+    rezervaNakonMs: 4000
 };
 
 // TEST-ONLY seam (U1): dopusti automatiziranim testovima (Playwright) da preusmjere Supabase
@@ -67,25 +71,45 @@ const SokratAuth = (function () {
     let recoveryMode = false; // true nakon PASSWORD_RECOVERY (link iz reset emaila)
     let questMode = false;    // true = pokazujemo upitnik nakon prve OAuth-prijave (R1)
     const changeListeners = [];
+    // Dolazak s Googlea ili iz maila: tokeni su u fragmentu samo dok ih SDK (ili `init`) ne makne, pa se gleda odmah.
+    let dolazak = /[#&](id_token|access_token)=/.test(window.location.hash || '');
 
     // ---------- Supabase client ----------
 
     function loadSdk() {
         return new Promise(function (resolve, reject) {
             if (typeof window.supabase !== 'undefined') { resolve(); return; }
-            const s = document.createElement('script');
-            s.src = SOKRAT_AUTH_CONFIG.cdnSrc;
-            // SRI (#5): integrity + crossOrigin='anonymous' obavezni za enforce na cross-origin
-            // skripti. jsDelivr šalje CORS (ACAO:*) → radi. Kriv/promijenjen bajt → onerror → auth
-            // se tiho ugasi (isti graceful put kao CDN-nedostupan), app nastavlja bez computa.
-            if (SOKRAT_AUTH_CONFIG.cdnIntegrity) {
-                s.integrity = SOKRAT_AUTH_CONFIG.cdnIntegrity;
-                s.crossOrigin = 'anonymous';
-            }
-            s.async = true;
-            s.onload = resolve;
-            s.onerror = function () { reject(new Error('supabase-js CDN load failed')); };
-            document.head.appendChild(s);
+            let ceka = 1, rezerva = false, sat = 0;
+            const gotovo = function () { clearTimeout(sat); resolve(); };
+            const pad = function () {
+                ceka--;
+                pokreniRezervu();
+                if (ceka === 0) reject(new Error('supabase-js load failed'));
+            };
+            const pokreniRezervu = function () {
+                if (rezerva || typeof window.supabase !== 'undefined') return;
+                rezerva = true;
+                ceka++;
+                clearTimeout(sat);
+                dodaj(SOKRAT_AUTH_CONFIG.rezervaSrc);
+            };
+            const dodaj = function (src) {
+                const s = document.createElement('script');
+                s.src = src;
+                // SRI (#5): integrity + crossOrigin='anonymous' obavezni za enforce na cross-origin
+                // skripti. jsDelivr šalje CORS (ACAO:*) → radi. Kriv/promijenjen bajt → onerror → rezerva;
+                // padne li i ona, auth se tiho ugasi i app nastavlja bez computa.
+                if (SOKRAT_AUTH_CONFIG.cdnIntegrity) {
+                    s.integrity = SOKRAT_AUTH_CONFIG.cdnIntegrity;
+                    s.crossOrigin = 'anonymous';
+                }
+                s.async = true;
+                s.onload = gotovo;
+                s.onerror = pad;
+                document.head.appendChild(s);
+            };
+            dodaj(SOKRAT_AUTH_CONFIG.cdnSrc);
+            sat = setTimeout(pokreniRezervu, SOKRAT_AUTH_CONFIG.rezervaNakonMs);
         });
     }
 
@@ -132,8 +156,7 @@ const SokratAuth = (function () {
             } catch (e) { /* bez nonca GoTrue odbija ako ga token nosi — poruka niže */ }
             client.auth.signInWithIdToken({ provider: 'google', token: _gIdToken, nonce: _gNonce || undefined })
                 .then(function (r) {
-                    if (r.error) { openModal(); setStatus(authError(r.error), true); try { sessionStorage.removeItem('sokrat-povratak'); } catch (e) { /* privatni način */ } }
-                    else vratiGdjeJeBio();
+                    if (r.error) { dolazak = false; vratiGdjeJeBio(); openModal(); setStatus(authError(r.error), true); }
                     // Uspjeh: SIGNED_IN event vodi dalje (upitnik/toast) — isti put kao dosad.
                 });
         }
@@ -150,6 +173,7 @@ const SokratAuth = (function () {
             setStatus(authError({ message: _oauthErr }), true);
             // Očisti URL — greška ne smije preživjeti refresh/bookmark.
             history.replaceState(null, '', window.location.pathname);
+            vratiGdjeJeBio();
         }
 
         // Postojeća sesija + redirecti iz emaila (potvrda registracije, reset
@@ -159,6 +183,7 @@ const SokratAuth = (function () {
             currentUser = session ? session.user : null;
             if (!currentUser) { recoveryMode = false; questMode = false; }
             if (event === 'PASSWORD_RECOVERY') recoveryMode = true;
+            if (dolazak && (event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY')) { dolazak = false; vratiGdjeJeBio(); }
             updateNavButton();
             renderModalState();
             // Sinkronizacija napretka treba SAMO prijavljenom korisniku — pa i stiže tek s
@@ -767,21 +792,33 @@ const SokratAuth = (function () {
             nonce: nonce,
             prompt: 'select_account'
         });
+        zapamtiAdresu();
         window.location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p.toString());
     }
 
-    /** Gost je krenuo na prijavu s neke stranice (`sokrat-povratak`, MREŽA M5): Google gubi adresu, pa je vrati. */
+    /* ---------- POVRATAK POSLIJE PRIJAVE (MREZA.md §8/6) ----------
+       Prijava lozinkom ne napušta stranicu. Google i mail (potvrda računa, nova lozinka) vraćaju na korijen, pa se
+       adresa pamti u trenutku ODLASKA: vrijedi za svaki ulaz u prijavu, a tko samo zatvori prozor ne ostavlja trag.
+       `localStorage`, jer se poveznica iz maila otvara u novoj kartici. Rok je sat vremena. */
+    const POVRATAK = 'sokrat-povratak';
+    const POVRATAK_ROK = 3600000;
+    function zapamtiAdresu() {
+        try { localStorage.setItem(POVRATAK, JSON.stringify({ h: window.location.hash, t: Date.now() })); } catch (e) { /* privatni način */ }
+    }
     function vratiGdjeJeBio() {
         try {
-            const z = JSON.parse(sessionStorage.getItem('sokrat-povratak') || 'null');
-            sessionStorage.removeItem('sokrat-povratak');
-            if (z && Date.now() - z.t < 600000 && String(z.h).indexOf('#/') === 0) window.location.hash = z.h;
+            const z = JSON.parse(localStorage.getItem(POVRATAK) || 'null');
+            localStorage.removeItem(POVRATAK);
+            // Tko je dok se prijava rješavala već otišao na neku stranicu, ostaje ondje.
+            if ((window.location.hash || '').indexOf('#/') === 0) return;
+            if (z && Date.now() - z.t < POVRATAK_ROK && String(z.h).indexOf('#/') === 0) window.location.hash = z.h;
         } catch (e) { /* privatni način */ }
     }
 
     async function handleOAuth(provider) {
         if (!client) return;
         setStatus(at('auth.st.redirect', 'Opening secure sign-in…'));
+        zapamtiAdresu();
         // Puni redirect: preglednik ODLAZI na provider i vraća se na istu stranicu,
         // gdje detectSessionInUrl (default) razmijeni kod → SIGNED_IN event.
         const { error } = await client.auth.signInWithOAuth({
@@ -796,6 +833,7 @@ const SokratAuth = (function () {
     function oznaciCekaMail() {
         const m = document.getElementById('authModal');
         if (m) m.setAttribute('data-ceka-mail', '1');
+        zapamtiAdresu();
     }
 
     async function handleSignIn(e) {

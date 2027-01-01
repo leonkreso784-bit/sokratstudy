@@ -5,10 +5,105 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **📱 Mali telefon položen vodoravno (PR #115, na produkciji 31.12., token `20261231170949`)** — banner za kolačiće je nizak, donji gumbi nisu ispod izreza, a „+ Novo" u
+  „Mojim materijalima" dohvatljiv je bez skrola. Zaslon 568×320 sad je u mobilnoj brani. U mreži uz to i naslovnica, Zajednica i profil korisnika.
+
+- **🔌 API može na Supabase, a čitač PDF-ova se više ne zaglavi (PR #113 i #114, u `main`-u 31.12.)** — uživo se ništa ne mijenja: API i dalje koristi Neon, a selidba je zasebna odluka.
+
+- **🧭 Na sporoj mreži više se ne pokaže krivo gradivo (BUG-064, BUG-070, PR #127, na produkciji 31.12., token `20261231115018`)** — lekcija koja zakasni ne pregazi ono što je
+  korisnik u međuvremenu otvorio ili dodirnuo, a poveznica na osobni materijal ne vraća onoga tko je otišao drugamo.
+
+- **📐 Formula više ne širi stranicu na telefonu (BUG-065)** — hrvatski predmeti s formulama (matematika, makroekonomija) više se ne pomiču vodoravno.
+
+- **📊 Dodir donjeg taba broji se jednom (BUG-063)** — dotad je svaka otvorena lekcija dodala još jedno brojanje, pa mobilne brojke učenja u GA-u poslije
+  objave padaju. To je ispravak, ne pad korištenja.
+
+- **📄 Pravila privatnosti kažu koliko čuvamo sigurnosne kopije** (najviše 8 tjedana, šifrirano). `check:cdn:live` zna provjeriti i vlastitu kopiju DOMPurifyja.
+
+- **🛡️ Mreža: povlačenje više nije izlaz iz moderacije (BUG-069, grana `fix/mreza-moderacija`)** — prijavljen rezultat igre može se ukloniti i kad ga je autor
+  povukao, a dok prijava čeka ne može se objaviti opet. Prekidač zatvara i popis obavijesti. Baza samo na STAGINGU.
+
+- **🚀 Prijava se više ne gubi kad je zadnja stranica bila lekcija (BUG-068, PR #124, na produkciji 31.12., token `20261231005550`)** — povratak s Googlea i poveznica iz maila
+  prijave korisnika bez obzira na to gdje je zadnje bio, a greška s Googlea se vidi.
+
+- **🧰 Lokalni poslužitelj za testove ne daje datoteke koje počinju točkom** i ne ruši se na neispravnoj adresi. Brana: `tests/unit/static-server.test.js`.
+
+- **📚 Ispravci gradiva 1. godine u bazi na produkciji (31.12., bez objave koda)** — šest predmeta u oba hrvatska smjera; među ostalim kviz iz menadžmenta s dva ista odgovora
+  i engleski naslovi u Prometu. Popis: PR #123.
+
+- **🚀 Spajanje AI-ja radi i kad jsDelivr zakaže (PR #108, na produkciji 28.12., token `20261227235159`)** — stranica odobrenja ima istu rezervu za `supabase-js` kao prijava
+  (PR #105). Preneseno iz mreže (PR #102), samo rezerva.
+
+- **🚀 404 za `.js` i `.css` više se ne pamti (BUG-067, PR #106, na produkciji 27.12., `main` = `a10e5ae1`)** — godinu dana pamte se samo datoteke koje postoje. Zaglavlja su u
+  `vercel.json` prešla iz `headers` u `routes`; na postojećim adresama ostaju ista.
+
+- **🚀 Prijava radi i kad jsDelivr zakaže (PR #105, na produkciji 27.12., token `20261227215116`)** — ako vanjski `supabase-js` ne stigne ili kasni 4 s, učita se ista datoteka
+  s naše adrese (`vendor/`, isti SRI). Preneseno iz mreže (PR #100), bez jezika gradiva.
+
+- **🚀 Spora baza više ne drži lekciju (BUG-066, PR #103, na produkciji 27.12., `main` = `237f62a0`, token `20261227204543`)** — ako baza ne počne odgovarati za 3 s, lekcija se otvori iz datoteka. Preuzimanje
+  koje je krenulo ne prekida se, pa se na slaboj vezi ništa ne skida dvaput.
+
+- **🚀 2026-12-27 — Najava izmjena uvjeta na PRODUKCIJI** (PR #98, `5af4bdd9`, token `20261227172843`; Leonov izričit OK). Novi uvjeti vrijede od
+  18. siječnja 2027. Provjereno na živoj stranici na oba jezika: početna, uvjeti, privatnost i `izmjene-uvjeta.html`, bez grešaka.
+- **🚀 2026-12-27 — Izbor u igri i Edge funkcije na PRODUKCIJI** (PR #91, `9c7a2666`, token `20261227000723`, i prije njega PR #90; Leonov
+  izričit OK za svaki). Na živoj stranici provjereni miš, strelice i Alt+strelica, bez grešaka.
+
+- **⌨️ Izbor u igri: tipkovnica i miš (PR-ovi #85, #86, #87, autor Shubham-Mohite7)** — godine se mijenjaju strelicama, Home i End, a fakulteti,
+  smjerovi, predmeti, godine i „Natrag" reagiraju na miš i imaju vidljiv fokus. Natpis YouTube videa u gradivu preveden je na hrvatski. Naš dodatak:
+  Alt/Ctrl/Cmd + strelica ostaje pregledniku.
+
+- **↩️ Poslije prijave natrag gdje si bio (na grani mreže)** — tko krene na prijavu Googleom, registraciju ili novu lozinku mailom, vrati se na
+  stranicu s koje je otišao, a ne na naslovnicu.
+
+- **✉️ Mail kad ti netko odgovori (na grani mreže)** — tko želi, uključi ga u Obavijestima ili uz svoju raspravu ili objavu. Stiže najviše jednom
+  dnevno i samo za ono što još nije viđeno; bez tuđeg teksta i imena, s odjavom jednim klikom. Isključeno je dok ga ne uključiš.
+
+- **📚 Početni materijali za pilot (na grani mreže)** — 15 materijala za 1. godinu hotelijerstva, spremnih da ih autori pregledaju i objave pod svojim
+  imenom. Ništa još nije objavljeno.
+
+- **📮 Mail kad netko prijavi sadržaj (na grani mreže, baza samo STAGING)** — administrator dobije broj prijava i razloge s poveznicom na red
+  prijava, najviše jednom na sat. Prijavljeni tekst i imena ne idu u mail.
+
+- **🔌 Prekidač mreže (na grani mreže)** — administrator jednim izborom prebaci zajednice na „samo čitanje" ili ih zatvori, bez nove objave
+  aplikacije. Prijave, povlačenje svojih objava i moderacija rade i tada.
+
+- **💾 Sigurnosna kopija svega (na grani mreže)** — `npm run backup` snima sve tablice, račune i slike, šifrirano i s rokom od 8 tjedana, a
+  `npm run backup:proba` dokaže da se iz kopije može obnoviti baza.
+
+- **🌍 Jezik gradiva (PR-ovi #100, #101, #111, na grani mreže)** — na karticama piše na kojem je jeziku gradivo, a predmet i njegova zajednica
+  vode na isti predmet na drugom jeziku.
+
+- **🧮 Uređivač formula radi i kad jsDelivr zakaže (PR #109, na grani mreže)** — ista rezerva iz `vendor/` kao za prijavu.
+
+- **💬 „Moji komentari" i prijava profila (PR-ovi #95, #96, na grani mreže, baza samo na STAGINGU)** — svoje komentare vidiš na jednom mjestu i
+  možeš ih povući; neprimjereno ime ili opis profila možeš prijaviti.
+
+- **🧹 Brisanje računa se jednom ponovi, a editor prati promjenu računa (PR-ovi #97, #99, na grani mreže)** — ako brisanje slika zapne, pokuša se
+  još jednom; povučena oznaka „korisno" briše se.
+
+- **🧰 Alati za objavu mreže (PR-ovi #93, #102, na grani mreže)** — `npm run mreza:mjera` (brojke pilota), `npm run mreza:proba` (SQL mreže redom
+  na privremenoj lokalnoj bazi), popis funkcija dostupnih AI-ju u preflightu.
+
+- **🔒 Otvoren prozor ne prelazi na drugi račun (grana `feat/mreza-doradi-2`)** — odjaviš li se ili prijaviš drugim računom u drugoj
+  kartici, otvorena potvrda (brisanje, povlačenje, blokiranje) i prozori „Objavi" i „Prijavi" se zatvore.
+
+- **📊 Analitika bez id-eva (grana `feat/mreza-doradi-2`)** — kad učiš iz vlastitog materijala ili iz objave, analitika uz tvoj pristanak
+  dobije samo vrstu, ne i oznaku materijala. Broji se i otvaranje rasprave.
+
+- **⌨️ Spremanje iz zajednice tipkovnicom (grana `feat/mreza-doradi`)** — fokus ide s „Spremi na policu" u izbor police, a poslije
+  spremanja na „Otvori". Prije je padao na vrh stranice.
+
+- **🏁 Rezultat igre u zajednici (MREŽA 6/2, grana `feat/mreza-m6-rezultat`, baza samo na STAGINGU)** — na kraju dnevnog izazova rezultat
+  objaviš u zajednici predmeta, uz komentar ako želiš. Drugi ga komentiraju i jednim dodirom igraju isti predmet.
+
+- **🔑 Edge funkcije na novim Supabase ključevima (PR #90, na produkciji 26.12.)** — `delete-account`, `send-notification` i `mail-unsubscribe`
+  čitaju `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` kroz `_shared/kljucevi.ts`, bez rezerve na legacy `service_role`/`anon`. Preduvjet za gašenje
+  legacy ključeva. Brana: `tests/unit/edge-kljucevi.test.js`. Izmjereno na STAGINGU: `test:mail` i `test:delete-account` bez padova.
+
 - **🤖 Prvi materijal od tvog AI-ja (MREŽA 1/7, grana `feat/mreza-m1-prvi-materijal`)** — kad spojiš AI, Sokrat ti da gotovu poruku koju mu
   pošalješ uz bilješke. Kad AI završi, materijal se sam pojavi na polici, uz gumb „Uči".
 
-- **📄 Pravni tekstovi za zajednice (grana `feat/izgled-widgeti`, čekaju Leonov pregled)** — Privatnost, Uvjeti i Pravila zajednice sada
+- **📄 Pravni tekstovi za zajednice (na grani mreže, Leon pregledao 27.12.)** — Privatnost, Uvjeti i Pravila zajednice sada
   opisuju i rasprave, komentare, praćenje, blokiranje i obavijesti: što spremamo, tko to vidi i što se briše.
 
 - **🧹 Mreža čuva kraće (baza samo na STAGINGU)** — prekinuto praćenje i odblokiranje brišu se u roku od dva dana, a prijava teksta
@@ -29,7 +124,7 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 - **`js/navigation.js` razbijen na osam skripti (grana `feat/navigacija-razbijanje`)** — s 2108 na 396 redaka, čistim premještanjem. Uz to
   popravak: dodir donjeg taba u lekciji više ne prebacuje mod više puta (BUG-063), pa GA `ucenje` na telefonu od sada broji jednom.
 
-- **🟣 Novi logo (grana `feat/izgled-widgeti`)** — sjajni ljubičasti medaljon umjesto ravnog indigo znaka: u aplikaciji, na kartici
+- **🚀 🟣 Novi logo (PR #84, na produkciji 25.12.)** — sjajni ljubičasti medaljon umjesto ravnog indigo znaka: u aplikaciji, na kartici
   preglednika, na početnom ekranu telefona i na slici koja se vidi uz podijeljenu poveznicu. Tko je aplikaciju već dodao na početni
   ekran, staru ikonu može vidjeti dok je ne doda ponovno.
 

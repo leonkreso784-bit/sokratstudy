@@ -30,7 +30,8 @@ const par = [
   ['adresa projekta', izAuth('url'), izOd('PROD_URL')],
   ['javni ključ', izAuth('publishableKey'), izOd('PROD_KEY')],
   ['SDK (točna verzija)', izAuth('cdnSrc'), izOd('SDK_SRC')],
-  ['SRI', izAuth('cdnIntegrity'), izOd('SDK_SRI')]
+  ['SRI', izAuth('cdnIntegrity'), izOd('SDK_SRI')],
+  ['rezerva SDK-a', izAuth('rezervaSrc'), izOd('SDK_REZERVA')]
 ];
 for (const [ime, a, o] of par) {
   tvrdi(!!a && !!o, ime + ': obje vrijednosti pročitane (inače regex promašuje, a ne kopije)', { a, o });

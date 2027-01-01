@@ -443,6 +443,14 @@
     cursor: pointer;
 }
 
+.profile-mail-zajednica {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: underline;
+}
+
 .mail-switch:disabled { cursor: progress; opacity: 0.7; }
 
 .mail-switch-track {
@@ -1110,3 +1118,14 @@
 
 /* WIDGETI 12 — gumb naslovne na punoj boji: ploha teme, inače se ikona utopi (`.cta-button.secondary` je proziran). */
 .cta-button.profile-cover-btn { background: var(--gradient-widget); box-shadow: var(--shadow-widget); }
+
+/* Mali telefon položen vodoravno (568×320): i administracija ima prvo polje bez skrola (`phone.authed.spec.js` ④). */
+@media (max-height: 360px) and (orientation: landscape) {
+    .admin-page .profile-header { padding-block: calc(0.3rem + var(--safe-top)) 0.3rem; }
+    .admin-page .profile-content { padding-top: 0.5rem; }
+    .admin-page .profile-card { padding-block: 0.6rem; }
+    .admin-page .profile-card-title { margin-block: 0.4rem 0.25rem; }
+    .admin-page .profile-meta { margin-bottom: 0.25rem; }
+    .admin-page .admin-pickers { margin-top: 0.4rem; }
+    .admin-page :is(.mreza-zabrana-nadimak, .mreza-prijt, .mreza-prekidac, .mreza-prijp:not(:empty)) { margin-top: 0.4rem; }
+}

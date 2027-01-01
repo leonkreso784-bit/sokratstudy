@@ -5,6 +5,7 @@ const { odaberiJezik } = require('./helpers/jezik');
 const PAGES = [
   { url: '/privacy.html', h1: 'Privacy Policy' },
   { url: '/terms.html', h1: 'Terms of Use' },
+  { url: '/izmjene-uvjeta.html', h1: 'Changes to our terms' },
   { url: '/faq.html', h1: 'Frequently Asked Questions' },
   { url: '/contact.html', h1: 'Contact' },
   { url: '/ai.html', h1: 'Connect your AI to Sokrat' },
@@ -74,6 +75,7 @@ const DVOJEZICNE = [
   { url: '/pravila-zajednice.html', h1: { en: 'Community Rules', hr: 'Pravila zajednice' }, naslov: { en: 'Community Rules — Sokrat Study', hr: 'Pravila zajednice — Sokrat Study' } },
   { url: '/faq.html', h1: { en: 'Frequently Asked Questions', hr: 'Česta pitanja' }, naslov: { en: 'FAQ — Sokrat Study', hr: 'Česta pitanja — Sokrat Study' } },
   { url: '/privacy.html', h1: { en: 'Privacy Policy', hr: 'Pravila privatnosti' }, naslov: { en: 'Privacy Policy — Sokrat Study', hr: 'Pravila privatnosti — Sokrat Study' } },
+  { url: '/izmjene-uvjeta.html', h1: { en: 'Changes to our terms', hr: 'Izmjene uvjeta' }, naslov: { en: 'Changes to our terms — Sokrat Study', hr: 'Izmjene uvjeta — Sokrat Study' } },
   { url: '/terms.html', h1: { en: 'Terms of Use', hr: 'Uvjeti korištenja' }, naslov: { en: 'Terms of Use — Sokrat Study', hr: 'Uvjeti korištenja — Sokrat Study' } },
 ];
 
@@ -164,3 +166,16 @@ test('landing footer links to legal pages', async ({ page }) => {
   await expect(page.locator('.landing-footer a[href="pravila-zajednice.html"]')).toBeAttached();
   await expect(page.locator('.landing-footer a[href="contact.html"]')).toBeAttached();
 });
+
+// Najava izmjena uvjeta (terms.html §12): stoji u uvjetima i privatnosti i vodi na opis izmjena. S početne je maknuta s mrežom.
+for (const url of ['/terms.html', '/privacy.html']) {
+  test(`najava izmjena uvjeta stoji na ${url} i vodi na opis`, async ({ page }) => {
+    await page.goto(url);
+    const n = page.locator('.legal-najava a:visible');
+    await expect(n).toHaveText('New terms apply from 18 January 2027. See what changes');
+    expect((await n.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await n.click();
+    await expect(page).toHaveURL(/izmjene-uvjeta\.html$/);
+    await expect(page.locator('h1:visible')).toHaveText('Changes to our terms');
+  });
+}

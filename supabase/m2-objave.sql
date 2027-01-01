@@ -32,8 +32,8 @@
 --   • Najviše 40 slika po objavi; 10 pripremljenih ključeva po korisniku u 24 h. Red ključa zato NE
 --     nestaje s datotekama: ostaje kao `obrisan` dok mu ne prođu 24 h (prva verzija ga je brisala, pa je
 --     čišćenje vraćalo branu — objavi, povuci, počisti i opet imaš 10; našao `test:mreza-objava`).
---   • Javnu kopiju dobiva samo onaj tko smije objaviti: bez nadimka, pod zabranom ili za materijal čiju
---     je objavu uklonio administrator `mreza_slike_pripremi` odbija PRIJE kopiranja (inače bi priprema bila
+--   • Javnu kopiju dobiva samo onaj tko smije objaviti: `mreza_slike_pripremi` zove ISTE brane kao objava
+--     (nadimak, zabrana, uklonjena objava, kopija, sadržaj, granice) i odbija PRIJE kopiranja (inače bi priprema bila
 --     javni hosting slika bez ijedne objave, i baš za sadržaj koji je moderacija maknula).
 --   • Čišćenje ima TRI okidača: klijent ga zove poslije objave i povlačenja, `delete-account` poslije
 --     brisanja računa, a `pg_cron` svakih 10 min kao mreža ispod njih (`_mreza_pocisti_poziv`, niže) —
@@ -292,9 +292,68 @@ as $$
 $$;
 revoke execute on function public._mreza_naslovnica(public.nodes) from public, anon, authenticated;
 
+-- ── BRANE OBJAVE: jedan izvor za `mreza_slike_pripremi` i `objavi_materijal` ─────────────
+-- Priprema stvara JAVNU kopiju slika, pa mora odbiti sve što bi i objava odbila. Dok su brane bile prepisane, priprema
+-- je imala samo tri: preko dnevne granice ili s neispravnim sadržajem slike su bile javne ~70 min bez objave (27.12.).
+
+-- Sadržaj: ima ga, stane u 1 MB i prolazi isti profil kao upis. Vraća brojke.
+create or replace function public._mreza_objava_sadrzaj(p_payload jsonb)
+returns jsonb language plpgsql stable set search_path = public, pg_temp
+as $$
+declare v jsonb;
+begin
+  -- Praznina PRIJE profila: tek stvoren materijal nosi `{}`, a profil bi ga odbio nerazumljivom porukom.
+  if p_payload is null or jsonb_typeof(p_payload) <> 'object' then
+    raise exception 'objava_prazna: materijal nema sadržaja' using errcode = '22023';
+  end if;
+  if octet_length(p_payload::text) > 1048576 then raise exception 'objava_prevelika: najviše 1 MB' using errcode = '54000'; end if;
+  v := public._mreza_brojke(p_payload);
+  if (v ->> 'kartica')::int + (v ->> 'pitanja')::int + (v ->> 'dopuna')::int + (v ->> 'blokova')::int = 0 then
+    raise exception 'objava_prazna: materijal nema sadržaja' using errcode = '22023';
+  end if;
+  perform public._provjeri_sadrzaj(p_payload);         -- isti profil kao upis; stariji sadržaj mora proći DANAS
+  return v;
+end $$;
+
+-- Učestalost: poveznice na novom računu, minuta između verzija, dnevna granica novih objava.
+create or replace function public._mreza_objava_granice(p_user uuid, p_node uuid, p_veze boolean)
+returns void language plpgsql stable set search_path = public, pg_temp
+as $$
+declare v_starost interval; v_zadnja timestamptz; v_granica integer;
+begin
+  select now() - u.created_at into v_starost from auth.users u where u.id = p_user;
+  if p_veze and v_starost < interval '7 days' then
+    raise exception 'objava_poveznice: novi račun ne objavljuje materijal s vanjskim poveznicama' using errcode = '42501';
+  end if;
+  select updated_at into v_zadnja from public.community_posts where node_id = p_node and stanje = 'ziva';
+  if found then
+    if v_zadnja > now() - interval '60 seconds' then
+      raise exception 'objava_limit: pričekaj minutu prije nove verzije' using errcode = '53400';
+    end if;
+    return;                                            -- nova verzija ne troši dnevnu granicu
+  end if;
+  v_granica := case when v_starost < interval '7 days' then 1 else 5 end;
+  if (select count(*) from public.community_posts where author_id = p_user and created_at > now() - interval '24 hours') >= v_granica then
+    raise exception 'objava_limit: najviše % objava u 24 sata', v_granica using errcode = '53400';
+  end if;
+end $$;
+
+-- Naslov i opis su javni: kontrolni i nevidljivi znakovi (širina nula, okretanje smjera) otpadaju, tabulator je razmak.
+-- Ovdje se BRIŠU, a u raspravi (`_mreza_tekst`) odbijaju: ime materijala je starije od objave i često je zalijepljeno iz PDF-a.
+create or replace function public._mreza_vidljivo(p text)
+returns text language sql immutable set search_path = public, pg_temp
+as $$
+  select nullif(btrim(regexp_replace(translate(coalesce(p, ''), E'\t\u00A0', '  '),
+    E'[\\x01-\\x08\\x0B-\\x1F\\x7F\u0085\u00AD\u200B\u200C\u200E\u200F\u2028-\u202E\u2060-\u206F\uFEFF]', '', 'g'), E' \n'), '')
+$$;
+
+revoke execute on function public._mreza_objava_sadrzaj(jsonb) from public, anon, authenticated;
+revoke execute on function public._mreza_objava_granice(uuid, uuid, boolean) from public, anon, authenticated;
+revoke execute on function public._mreza_vidljivo(text) from public, anon, authenticated;
+
 -- ── ZA EDGE FUNKCIJU `objava-slike` (samo `service_role`) ────────────────────────────────
 -- Izdaj ključ korisniku i vrati putanje slika njegova materijala. Provjere su ovdje, ne u funkciji:
--- vlasništvo materijala, pravo na objavu (nadimak, zabrana, uklonjena objava), samo autorov prefiks,
+-- vlasništvo materijala, pravo na objavu (nadimak, zabrana, uklonjena objava, kopija, sadržaj, granice), samo autorov prefiks,
 -- najviše 40, najviše 10 ključeva u 24 h.
 create or replace function public.mreza_slike_pripremi(p_user uuid, p_node uuid, p_kljuc uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp
@@ -305,7 +364,7 @@ begin
   if not exists (select 1 from public.nodes n where n.id = p_node and n.owner_id = p_user and n.kind = 'study' and n.deleted_at is null) then
     raise exception 'node_denied' using errcode = '42501';
   end if;
-  -- iste tri brane kao u `objavi_materijal`: tko ne smije objaviti, ne dobiva ni javnu kopiju slike
+  -- iste brane kao u `objavi_materijal`: tko ne smije objaviti, ne dobiva ni javnu kopiju slike
   if not exists (select 1 from public.profile_identity i where i.user_id = p_user and i.handle is not null) then
     raise exception 'objava_nadimak: prvo postavi nadimak' using errcode = '42501';
   end if;
@@ -315,7 +374,13 @@ begin
   if exists (select 1 from public.community_posts x where x.node_id = p_node and x.stanje = 'uklonjena') then
     raise exception 'objava_uklonjena: objavu ovog materijala uklonio je administrator' using errcode = '42501';
   end if;
+  -- kopija iz zajednice (M3); stupac dodaje tek m3-korisnost.sql, pa se čita kroz jsonb da m2 radi i bez njega
+  if exists (select 1 from public.nodes n where n.id = p_node and to_jsonb(n) ->> 'source_saved_at' is not null) then
+    raise exception 'objava_kopija: materijal spremljen iz zajednice ne objavljuje se ponovno' using errcode = '42501';
+  end if;
   select payload into v_payload from public.node_content where node_id = p_node;
+  perform public._mreza_objava_sadrzaj(v_payload);
+  perform public._mreza_objava_granice(p_user, p_node, public._mreza_vanjske_poveznice(v_payload));
   select coalesce(array_agg(s order by s), '{}') into v_putanje from public._mreza_slike(v_payload) s;
   v_n := coalesce(array_length(v_putanje, 1), 0);
   if v_n > 40 then raise exception 'objava_slike: najviše 40 slika po objavi' using errcode = '22023'; end if;
@@ -328,7 +393,7 @@ begin
   end if;
   perform pg_advisory_xact_lock(hashtextextended('mreza_kljuc:' || p_user::text, 0));
   if (select count(*) from public.community_post_keys where user_id = p_user and created_at > now() - interval '24 hours') >= 10 then
-    raise exception 'objava_limit: previše priprema slika u 24 sata' using errcode = '53400';
+    raise exception 'objava_limit_priprema: previše priprema slika u 24 sata' using errcode = '53400';
   end if;
   insert into public.community_post_keys (kljuc, user_id) values (p_kljuc, p_user);
   return jsonb_build_object('slike', to_jsonb(v_putanje));
@@ -346,7 +411,7 @@ begin
   update public.community_post_keys set stanje = 'smece'
    where stanje = 'pripremljen' and (user_id is null or created_at < now() - interval '1 hour');
   return (select coalesce(jsonb_agg(k.kljuc), '[]'::jsonb)
-            from (select kljuc from public.community_post_keys where stanje = 'smece' order by created_at limit 50) k);
+            from (select kljuc from public.community_post_keys where stanje = 'smece' order by (user_id is null) desc, created_at limit 50) k);   -- obrisan račun ide prvi
 end $$;
 
 -- Datoteke ključa su obrisane. Red OSTAJE kao `obrisan` dok mu ne prođu 24 h od nastanka — brana
@@ -416,16 +481,14 @@ returns jsonb language plpgsql volatile security definer set search_path = publi
 as $$
 declare
   v_uid     uuid := auth.uid();
-  v_opis    text := nullif(btrim(coalesce(p_opis, '')), '');
+  v_opis    text := public._mreza_vidljivo(p_opis);
+  v_naslov  text;
   v_handle  text;
-  v_starost interval;
   n         public.nodes;
   v_payload jsonb;
   v_brojke  jsonb;
   v_veze    boolean;
   v_post    public.community_posts;
-  v_danas   integer;
-  v_granica integer;
   v_putanje text[];
   v_tekst   text;
   v_nova    text;
@@ -437,6 +500,7 @@ begin
   perform public._mreza_ai_zabrana();
   n := public._node_own(p_node);                       -- auth_required · node_denied · node_deleted
   if n.kind <> 'study' then raise exception 'objava_nije_materijal: objavljuje se samo materijal' using errcode = '22023'; end if;
+  v_naslov := coalesce(public._mreza_vidljivo(n.name), '—');
   if v_opis is not null and char_length(v_opis) > 300 then raise exception 'objava_opis: najviše 300 znakova' using errcode = '22023'; end if;
 
   select handle into v_handle from public.profile_identity where user_id = v_uid;
@@ -453,16 +517,7 @@ begin
   end if;
 
   select payload into v_payload from public.node_content where node_id = p_node;
-  -- Praznina PRIJE profila: tek stvoren materijal nosi `{}`, a profil bi ga odbio nerazumljivom porukom.
-  if v_payload is null or jsonb_typeof(v_payload) <> 'object' then
-    raise exception 'objava_prazna: materijal nema sadržaja' using errcode = '22023';
-  end if;
-  if octet_length(v_payload::text) > 1048576 then raise exception 'objava_prevelika: najviše 1 MB' using errcode = '54000'; end if;
-  v_brojke := public._mreza_brojke(v_payload);
-  if (v_brojke ->> 'kartica')::int + (v_brojke ->> 'pitanja')::int + (v_brojke ->> 'dopuna')::int + (v_brojke ->> 'blokova')::int = 0 then
-    raise exception 'objava_prazna: materijal nema sadržaja' using errcode = '22023';
-  end if;
-  perform public._provjeri_sadrzaj(v_payload);         -- isti profil kao upis; stariji sadržaj mora proći DANAS
+  v_brojke := public._mreza_objava_sadrzaj(v_payload);
   v_veze := public._mreza_vanjske_poveznice(v_payload);
 
   -- SLIKE: svaka `node-img:` mora imati kopiju pod ključem koji je funkcija izdala OVOM korisniku.
@@ -501,13 +556,11 @@ begin
     end if;
   end if;
 
-  select now() - u.created_at into v_starost from auth.users u where u.id = v_uid;
-  if v_veze and v_starost < interval '7 days' then
-    raise exception 'objava_poveznice: novi račun ne objavljuje materijal s vanjskim poveznicama' using errcode = '42501';
-  end if;
-
   -- jedna po jedna objava istog korisnika: brane ispod broje, pa dva usporedna poziva ne smiju oba proći
   perform pg_advisory_xact_lock(hashtextextended('mreza_objava:' || v_uid::text, 0));
+  -- i jedna po jedna odluka o MATERIJALU: administrator koji upravo uklanja POVUČENU objavu nema živi red na kojem bi
+  -- ovaj poziv čekao, pa bi isti sadržaj izašao kao nova objava (27.12.). Isti ključ uzima `admin_rijesi_prijave`.
+  perform pg_advisory_xact_lock(hashtextextended('mreza_cvor:' || p_node::text, 0));
 
   select * into v_post from public.community_posts where node_id = p_node and stanje = 'ziva' for update;
   -- PONOVI provjeru poslije zaključavanja: poziv koji je čekao na red dok ga administrator uklanja
@@ -515,14 +568,12 @@ begin
   if exists (select 1 from public.community_posts x where x.node_id = p_node and x.stanje = 'uklonjena') then
     raise exception 'objava_uklonjena: objavu ovog materijala uklonio je administrator' using errcode = '42501';
   end if;
+  perform public._mreza_objava_granice(v_uid, p_node, v_veze);
   if v_post.id is not null then
     if v_post.author_id <> v_uid then raise exception 'objava_zabranjeno' using errcode = '42501'; end if;
-    if v_post.updated_at > now() - interval '60 seconds' then
-      raise exception 'objava_limit: pričekaj minutu prije nove verzije' using errcode = '53400';
-    end if;
     v_stari := v_post.slike_kljuc;
     update public.community_posts
-       set payload = v_payload, brojke = v_brojke, ima_poveznice = v_veze, naslov = n.name,
+       set payload = v_payload, brojke = v_brojke, ima_poveznice = v_veze, naslov = v_naslov,
            opis = v_opis, subject_id = p_subject, verzija = verzija + 1, updated_at = now(),
            slike_kljuc = p_kljuc, naslovnica = v_nasl_j
      where id = v_post.id
@@ -532,15 +583,8 @@ begin
     return jsonb_build_object('id', v_post.id, 'verzija', v_post.verzija, 'nova', false);
   end if;
 
-  v_granica := case when v_starost < interval '7 days' then 1 else 5 end;
-  select count(*) into v_danas from public.community_posts
-   where author_id = v_uid and created_at > now() - interval '24 hours';
-  if v_danas >= v_granica then
-    raise exception 'objava_limit: najviše % objava u 24 sata', v_granica using errcode = '53400';
-  end if;
-
   insert into public.community_posts (subject_id, author_id, node_id, naslov, opis, payload, brojke, ima_poveznice, slike_kljuc, naslovnica)
-  values (p_subject, v_uid, p_node, n.name, v_opis, v_payload, v_brojke, v_veze, p_kljuc, v_nasl_j)
+  values (p_subject, v_uid, p_node, v_naslov, v_opis, v_payload, v_brojke, v_veze, p_kljuc, v_nasl_j)
   returning * into v_post;
   if p_kljuc is not null then update public.community_post_keys set stanje = 'u_objavi' where kljuc = p_kljuc; end if;
   return jsonb_build_object('id', v_post.id, 'verzija', 1, 'nova', true);
@@ -575,6 +619,7 @@ as $$
 declare v_uid uuid := auth.uid(); v_od integer := greatest(coalesce(p_offset, 0), 0); r jsonb;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if v_od > 10000 then raise exception 'neispravno' using errcode = '22023'; end if;
   if not exists (select 1 from public.community_subjects s where s.subject_id = p_subject) then
     raise exception 'objava_predmet: nepoznat predmet' using errcode = '22023';
@@ -603,6 +648,7 @@ as $$
 declare v_uid uuid := auth.uid(); p public.community_posts; v_handle text;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   select * into p from public.community_posts where id = p_id;
   if not found or (p.stanje <> 'ziva' and (v_uid is null or p.author_id <> v_uid)) then
     raise exception 'objava_nema' using errcode = 'P0002';     -- tuđa uklonjena izgleda kao nepostojeća
@@ -717,6 +763,9 @@ begin
   end if;
   if v_raz is not null and char_length(v_raz) > 500 then raise exception 'neispravno' using errcode = '22023'; end if;
 
+  -- PRIJE zaključavanja retka (isti redoslijed kao `objavi_materijal`, inače zastoj): v. `mreza_cvor` ondje
+  perform pg_advisory_xact_lock(hashtextextended('mreza_cvor:' || x.node_id::text, 0))
+     from public.community_posts x where x.id = p_objava and x.node_id is not null;
   select * into p from public.community_posts where id = p_objava for update;
   if not found then raise exception 'objava_nema' using errcode = 'P0002'; end if;
 

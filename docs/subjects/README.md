@@ -7,7 +7,7 @@
 - Svaki predmet = **3 lekcije**: `first-midterm` / `second-midterm` / `final` (final = `Object.assign(M1, M2, {examPractice})`, učitava se **ZADNJI**).
 - **JSON dual-read**: study sadržaj se čita DB → `data/json/<id>/*.json` → `.js` fallback. Datoteke = izvor istine do F4.6 flipa. ⚠️ **Pokrivenost se ne prepisuje ovamo** — drži ju gate `npm run export:json -- --check` (u preflightu): JSON postoji za **svaki** migrirani predmet ili CI pada. *(Ovdje je do 2026-08-29 stajalo „18/18", a na disku ih je bilo 24.)*
 - **Vježbe = JS moduli** (`data/<id>/exercises.js` + lib), NIKAD u bazu/JSON (BUG-012); učitavaju se preko `content.codeScripts`.
-- Baza `subject_content`: **svi EN predmeti × 3 lekcije**; **HR klon-program NIJE u bazi** (ide s JSON/datoteka dok program ne bude potpun — ADR-012/022).
+- Baza `subject_content`: **svi predmeti kataloga** (izmjereno 2026-12-28: 64 od 64, uključujući HR, MOR, PFRI i 3. godinu).
   ⚠️ **ISPRAVLJENO 2026-08-29:** ovdje je stajalo *„accounting nije u bazi"*. **Neistina** — provjereno upitom, `accounting` ima svoja tri reda kao i svi ostali. Tvrdnja je bila zapisana prije njegove migracije i nikad povučena, a slala je na krivi trag pri svakom debugiranju read-patha. Živu brojku daje `select count(*) from subject_content`, ne ova proza.
 - Kvantitativni predmeti = **KaTeX** (ADR-009; currency-safe delimiteri `\( \)` / `\[ \]` / `$$ $$`, NIKAD jedan `$`).
 
@@ -20,7 +20,7 @@
 
 ⚠️ **Iznimke od invarijanti:** (1) samo **1 lekcija** (`midterm-1`); Midterm 2 i Final dolaze kad profesori objave gradivo.
 (2) Learn je **v2 blokovi** (`learn.blocks`), ne HTML — prvi katalog-predmeti s blokovima; renderira `js/learn.js` → `renderContentBlocks`.
-(3) **Nisu u bazi `subject_content`** (Leon: ne pisati u PROD bazu) → čitaju se iz `data/json/<id>/` (dual-read fallback).
+(3) U bazi `subject_content` su od prosinca, kao i svi ostali predmeti.
 Izvor sadržaja: Sokrat MCP materijali sa stagingu (`node_content` 2026-11-04), pretvoreni skriptom; id-jevi 6-znakovni generirani.
 
 ## 2. godina HM — 8/8 KOMPLETNO i LIVE
@@ -58,7 +58,7 @@ Izvor sadržaja: Sokrat MCP materijali sa stagingu (`node_content` 2026-11-04), 
 > Što već postoji: generator-cjevovod (`pdf-text` → `build-topics` → `generate-subject` → `assemble-subject` → gate) i recenzent
 > `content-review` (`.claude/agents/`). Što fali: **autor-agent** (kalup kroz `agent-builder`), **izvor** po predmetu (HR skripte/PDF u
 > `_materials/` = autoritet, ADR-020 — bez izvora agent izmišlja), **`verify-subject.js`** (dvo-ključni verifier točnosti) i Leonova presuda
-> po predmetu. ✅ **Ispunjeno 27.–29.09.2026 bez autor-bota:** svih 10 HR predmeta iz tablice dolje izgrađeno je kalupom „Opus graditelj-subagent → `content-review` → ispravke istom graditelju" iz HR studentskih materijala (Drive + Merlin); jedino `marketing-hr` je prijevod EN-a (HR izvora nema). Stanje po predmetu = tablica; vježbe: `statistics-hr`, `math-hr` gotove, `macroeconomics-hr` i `accounting-hr` u izradi. *(Povijesni plan:)* Kad dođe na red: prvo `verify-subject.js`, pa autor-agent, pa jedan pilot-predmet iz HR skripte. ⚠️ **Bez API ključa** (Leon isti dan: *„ne da mi se puniti API ključ"*) — korak 3 generatora (Sonnet API) i verifier se rade kao Claude Code subagenti (Fable/Opus u pretplati) koji pišu isti JSON koji `assemble-subject.js` očekuje; validatori i assemble ostaju. **Izvor postoji (Leon, isti dan):** Google Drive mapa s HR materijalima cijele 1. godine (poveznica u Leonovoj memoriji/chatu; lokalno ide u `_materials/`, gitignored) — *„pregledaj kad stigneš, sad nije bitno"*, još nepregledano.
+> po predmetu. ✅ **Ispunjeno 27.–29.09.2026 bez autor-bota:** svih 10 HR predmeta iz tablice dolje izgrađeno je kalupom „Opus graditelj-subagent → `content-review` → ispravke istom graditelju" iz HR studentskih materijala (Drive + Merlin); jedino `marketing-hr` je prijevod EN-a (HR izvora nema). Stanje po predmetu = tablica; vježbe: `statistics-hr`, `math-hr` gotove, `macroeconomics-hr` i `accounting-hr` također (tablica). *(Povijesni plan:)* Kad dođe na red: prvo `verify-subject.js`, pa autor-agent, pa jedan pilot-predmet iz HR skripte. ⚠️ **Bez API ključa** (Leon isti dan: *„ne da mi se puniti API ključ"*) — korak 3 generatora (Sonnet API) i verifier se rade kao Claude Code subagenti (Fable/Opus u pretplati) koji pišu isti JSON koji `assemble-subject.js` očekuje; validatori i assemble ostaju. **Izvor postoji (Leon, isti dan):** Google Drive mapa s HR materijalima cijele 1. godine (poveznica u Leonovoj memoriji/chatu; lokalno ide u `_materials/`, gitignored) — *„pregledaj kad stigneš, sad nije bitno"*, još nepregledano.
 > Content-suradnik je **otkazan** (Leon, 2026-09-04) → ploču od danas vodimo mi, a ne on.
 > Model rada koji je uz njega postojao je povijest: [archive/TEAM.md](../archive/TEAM.md), odluka
 > [ADR-023](../records/DECISIONS.md) (označena otkazanom).
@@ -163,7 +163,7 @@ svih 14 predmeta i u bazi, `migrate-content.js`).
 | Kazneno postupovno pravo | `criminal-procedure-pfri` | 2/2 | 27 / 1516 / 1343 / 399 | najveći predmet (JSON finala 1,9 MB); provjereno prema ZKP-u do NN 13/26; recenzija u tri dijela (A · B1 · B2), ispravci izravno u podacima (generator je jednokratan) |
 | Europsko pravo II | `eu-law-2-pfri` | 3/1 | 22 / 372 / 219 / 252 | europsko privatno pravo; ZZP s izmjenom NN 59/26, ZOO s izmjenom NN 69/26 (odgovornost proizvođača od 9. 12. 2026.) |
 | Opći dio građanskog prava i obvezno pravo | `civil-obligations-pfri` | 2/2 | ✅ **29 / 29 kategorija + examPractice** (04.12.) — 571 kartica · 384 pitanja · 225 dopuna | **Plan: [CIVIL_OBLIGATIONS_PLAN.md](./CIVIL_OBLIGATIONS_PLAN.md)**. ⚠️ **Klarić/Vedriša NEMA** → izvor je **ZOO sa zakon.hr** (NN 69/26) + korekturni primjerci + 90 studentskih kartica; **ZOO ima prednost** — recenzija je našla 5+ mjesta gdje su kartice protivne ZOO-u (npr. nesporazum, čl. 282.: ugovor ne nastaje, nije ništetan). Granica: međuispit = Dio prvi + Glava VIII/Odjeljak 1 (ne „Glava I–VII"). Kategorije gradili agenti po mjerilu „Osnovna načela", svaku pregledao recenzent protiv ZOO-a; `check:kviz` 0/384 najduljih, 0 dopuna koje odaju. |
-| 12 predmeta 2.–5. god | — | — | — | u izradi; **izvan kataloga** dok ne prođu letvicu (ADR-042) |
+| ostatak 2.–5. god (plan 21, izgrađeno 13) | — | — | — | nije izgrađeno; **izvan kataloga** dok ne prođu letvicu (ADR-042) |
 
 **Opseg 1. godine izmjeren 2026-11-27** protiv službenog izvedbenog plana kolegija **2026./2027.**
 (`_materials/pravri/sluzbeno/IPK_2026_pravo.pdf`, 73 kolegija; predmeti su građeni protiv plana 2025./26.):
@@ -174,7 +174,7 @@ svih 14 predmeta i u bazi, `migrate-content.js`).
 4 dopune. Varijanta je imenovana u mjeri. Alat: `_materials/pravri/tools/opseg2.py` — mjera koja ne razlikuje
 predmete je lažno zelena, pa uz nju ide kontrola na tuđem predmetu (vlastiti 0–8 % nepokriveno, tuđi 37–62 %).
 
-**Na produkciji od 2026-11-17**: 1. godina (`0d4c4ce`), Europsko pravo I, Kazneno postupovno i Europsko pravo II (`72c2ebc`); svih 9 predmeta i u bazi (`migrate-content.js`).
+**Na produkciji od 2026-11-17**: 1. godina (`0d4c4ce`), Europsko pravo I, Kazneno postupovno i Europsko pravo II (`72c2ebc`); tada 9 predmeta; danas ih je 13, svi i u bazi (`migrate-content.js`).
 
 ## Pomorski fakultet Rijeka (`pomfri`) — Nautika i tehnologija pomorskog prometa — od 2026-12-03, grana `claude/magical-davinci-ydwcgh`
 

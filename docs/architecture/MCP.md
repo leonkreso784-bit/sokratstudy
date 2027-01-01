@@ -4,8 +4,8 @@
 > Redoslijed rada: [plan/ZAVRSNICA.md](../plan/ZAVRSNICA.md) faza KONEKTOR (povijest: [archive/MCP.md](../archive/MCP.md)) · prijetnje i uvjeti: [MCP_SECURITY.md](./MCP_SECURITY.md) ·
 > odluke: ADR-030 · ADR-031 · [ADR-038](../records/DECISIONS.md#adr-038).
 >
-> **Stanje:** sve ispod živi na **STAGINGU** (`czljmvigkgiajzjxtndq`). Na produkciji MCP ne postoji
-> (`www.sokratstudy.com/mcp` → 404, tvrdi `check:functions`).
+> **Stanje:** na **PRODUKCIJI** od 17.11.2026. (`www.sokratstudy.com/mcp`) i na STAGINGU. ⚠️ Od ADR-039 `mcp_predaj_nacrt`
+> stavlja materijal na policu SAM; „Prihvati" niže u tekstu je raniji oblik, ekrana za pregled nema.
 
 ## 1 · Slika
 
@@ -43,7 +43,7 @@ Postgres: GRANT-ovi (zabrana po defaultu) + RLS (samo vlastito) + SECURITY DEFIN
 - Hook `mcp_access_token_hook`: token s nepraznim `client_id` dobiva ulogu **`mcp_klijent`** (`nologin`, `noinherit`).
   Hook ne čita tablice i na neočekivan ulaz vraća događaj netaknut — **greška u hooku ruši SVAKU prijavu na projektu**.
 - `mcp_klijent` ima samo ono što mu je izričito dano. Danas: `USAGE` na `public`, `SELECT` na `nodes` (RLS = vlastiti),
-  `EXECUTE` na pet `mcp_*` RPC-ova nacrta. Sve ostalo — `publish_node`, 7 RPC-ova čvorova, profil, Storage, katalog —
+  `EXECUTE` na deset `mcp_*` RPC-ova (popis: `supabase/f6-nacrt.sql`). Sve ostalo — `publish_node`, 7 RPC-ova čvorova, profil, Storage, katalog —
   zatvoreno.
 - `is_admin()` više nema PUBLIC EXECUTE (inače bi AI-token admina prošao admin-vrata `send-notification`).
 - **Popis otvorenog nabraja baza sama:** `supabase/f6-mcp-inventar.sql` (`mcp_brava_inventar()`), a

@@ -34,7 +34,7 @@
 | I1 | AI piše **samo u vlastiti nacrt**, nikad u živo gradivo | baza: GRANT samo za `mcp_*` + vlasnik iz tokena | ✅ `mcp:nacrt` 34/0, `mcp:brava` 46/0, mutacije 4/4 |
 | I2 | AI ne čita tuđe gradivo ni javni katalog | baza: GRANT + RLS | ✅ `mcp:brava` (iscrpna REST-proba svake tablice izvan popisa) |
 | I3 | AI-tokenom nema nepovratne radnje (brisanje računa, mail, lozinka, e-mail) | `_shared/token-guard.ts` · postavke Auth API-ja | ✅ `mcp:brava`; od 17.11. GoTrue OAuth-token na `/user` odbija (403) |
-| I4 | objava = **samo obična sesija**, poslije pregleda | baza: Prihvati nije dan `mcp_klijent` | ⏳ plan ②/4 |
+| I4 | AI piše samo na vlasnikovu privatnu policu (ADR-039); **javno objavljuje samo čovjek** | baza: RPC-ovi mreže zatvoreni AI-tokenu | ✅ `mcp:brava` |
 | I5 | sadržaj koji napiše AI **ne izvršava kod** u pregledniku, ni kad sanitizator nije učitan | renderer + CSP | ✅ STAGING/grana 30.09. — N1, N2 zatvoreni (②/0c–e: unit + preglednik-pokusi s kontrolom); ⚠️ N17 |
 | I6 | pravila sadržaja provodi **baza** na svakom putu upisa, ne samo poslužitelj | validator u bazi | ✅ STAGING 30.09. — nacrt i `publish_node` (`ugc:sadrzaj` 813/0); Prihvati dolazi u ②/4 |
 | I7 | ponovljen zahtjev ne duplicira; paralelna izmjena se ne prepisuje | ključ ponavljanja · polazna verzija | 🟡 nacrt ✅ STAGING 30.09. (N7, N8; usporednost i 409 dokazani mutacijom) · Prihvati uz paralelnu izmjenu materijala = ②/4, otvoreno |
@@ -258,7 +258,7 @@ Jednokratni korisnik, poslije obrisan i provjereno nula redaka u svim tablicama.
 - **Popravak:** ②/0b (1 MB na objavi) · ④/5 `pg_cron`: trajno brisanje meko obrisanog nakon 30 dana. Zadržavanje
   verzija **ostaje bez roka** (Leon, anketa 29.09.: nije odabrano) — granica je veličina objave.
 
-### N14 · backup ne pokriva osobno gradivo; nešifriran i bez roka — 🟠 SREDNJI
+### N14 · backup ne pokriva osobno gradivo; nešifriran i bez roka — ✅ dnevno od 30.12.
 
 - **Gdje:** `scripts/backup-db.js` redak 37: `profiles`, `progress`, `content_versions`, `subject_content`.
   **Nema** `nodes`, `node_content`, `node_content_versions`, `profile_identity`, `node_drafts`, `mail_log`,
@@ -269,10 +269,9 @@ Jednokratni korisnik, poslije obrisan i provjereno nula redaka u svim tablicama.
   Supabase Pro drži dnevne snimke baze 7 dana.
 - **Popravak (Leon, anketa 29.09.):** dodati `nodes`, `node_content`, `node_content_versions`, `profile_identity`
   (nacrti NE — privremeni su) · šifrirati (AES-GCM, ključ u `.env`) · rok 8 tjedana — plan ④/6.
-- **Stanje (Leon, 15.10.):** ④/6 je **odgođen, ne otkazan** (ADR-040, 03.10.); do tada vrijede samo Supabase Pro
-  dnevne snimke (7 dana). Cijena: gradivo starije od 7 dana i slike nemaju kopiju. Konektor taj rizik ne uvodi —
-  osobno gradivo već postoji kroz Studio. Dvije stare lokalne snimke (24.07., 01.09.) **obrisane 15.10.** (Leonova
-  odluka: nešifrirane, bez roka, s podacima obrisanih korisnika).
+- **Stanje (30.12.):** riješeno; pokreće se jednom dnevno (`scripts/kopija-raspored.js`). `scripts/backup-db.js` snima **sve** tablice koje baza prijavi (nacrti
+  su imenovan izuzetak), račune i sve buckete, AES-256-GCM, rok 8 tjedana. Produkcija je snimljena i obnovljena u
+  lokalnu bazu (`backup:proba`). Lozinke se ne snimaju. Stare nešifrirane snimke obrisane su 15.10.
 
 ### N15 · nespremljene izmjene materijala ostaju u pregledniku nakon odjave — 🟡 NIZAK
 

@@ -17,6 +17,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2.117.0';
 import { provjeriToken } from '../_shared/mail-core.ts';
+import { tajniKljuc } from '../_shared/kljucevi.ts';
 
 const CORS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -36,12 +37,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   if (req.method === 'GET') {
     const t = u.searchParams.get('t') ?? '';
-    return new Response(null, { status: 302, headers: { ...CORS, Location: site + '/odjava.html?t=' + encodeURIComponent(t) } });
+    return new Response(null, { status: 302, headers: { ...CORS, Location: site + '/odjava.html?' + (await provjeriToken(Deno.env.get('MAIL_UNSUB_SECRET') ?? '', t, 'zajednica') ? 's=zajednica&' : '') + 't=' + encodeURIComponent(t) } });
   }
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
   const url = Deno.env.get('SUPABASE_URL');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const serviceKey = tajniKljuc();
   const tajna = Deno.env.get('MAIL_UNSUB_SECRET') ?? '';
   if (!url || !serviceKey || tajna.length < 32) return json(500, { error: 'mail_not_configured' });
 
@@ -50,10 +51,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!t && (req.headers.get('content-type') ?? '').includes('application/json')) {
     try { const b = await req.json(); t = typeof b?.t === 'string' ? b.t : ''; } catch (_e) { /* prazno */ }
   }
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  // Sažetak iz zajednice (`mail-sazetak`) ima svoj pristanak: njegova poveznica gasi samo njega.
+  const izZajednice = await provjeriToken(tajna, t, 'zajednica');
+  if (izZajednice) {
+    const { error } = await admin.rpc('mail_sazetak_odjavi', { p_user: izZajednice });
+    return error ? json(500, { error: 'update_failed' }) : json(200, { ok: true });
+  }
   const uid = await provjeriToken(tajna, t);
   if (!uid) return json(400, { error: 'bad_token' });
 
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
   const { data, error } = await admin.auth.admin.getUserById(uid);
   if (error || !data?.user) return json(200, { ok: true });            // nema računa → nema što odjaviti
 

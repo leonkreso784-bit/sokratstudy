@@ -48,7 +48,7 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .mreza-dijalog .cta-button:disabled { opacity: 0.5; cursor: not-allowed; }
 .mreza-zabrana-nadimak { margin-top: 24px; }
 /* M4/4: drugi popis (prijavljeni tekst). Prijelom redaka teksta daje `.admin-card-a` (pre-wrap). */
-.mreza-prijt { margin-top: 24px; }
+.mreza-prijt, .mreza-prekidac, .mreza-prijp:not(:empty) { margin-top: 24px; }
 .mreza-prijt-tekst { margin: 6px 0; color: var(--color-ink-0); }
 /* `.cta-button` i kartica imaju vlastiti `display`, koji bi pregazio `[hidden]`. */
 .mreza-dijalog .mreza-nadimak[hidden], .mreza-moje[hidden] { display: none; }
@@ -77,6 +77,8 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .mreza-glava > div { display: flex; flex-direction: column; gap: 4px; }
 .zajednica-page .mreza-glava p.profile-meta:not(.mreza-potpis) { order: -1; color: var(--color-brand-ink); font-size: 0.82rem; font-weight: 700; }
 .mreza-potpis { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+/* Isti predmet na drugom jeziku (zajednica i stranica predmeta; ondje na pločici u boji predmeta, v. `sjaj.css`). */
+.mreza-verzija { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; max-width: 100%; color: var(--color-brand-ink); font-size: 0.9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .korisnik-page .mreza-glava { justify-content: center; text-align: center; }
 .korisnik-page .mreza-glava > div { align-items: center; }
 .korisnik-page .mreza-glava .av { margin-bottom: 8px; }
@@ -133,3 +135,39 @@ a.mreza-izvor { display: inline-flex; align-items: center; min-height: 44px; col
 .mreza-plocica > .lesson-info { flex: 0 0 auto; }
 .mreza-plocica > .mreza-naslovnica { order: -1; height: 90px; margin-bottom: 10px; }
 @media (max-height: 500px) { .mreza-naslovnica { height: 88px; } }
+
+/* „Mail kad netko odgovori" (`js/mreza-mail.js`); sam prekidač je `.mail-switch` iz profila. */
+.mreza-mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0;
+    text-align: left;
+}
+.mreza-mail[hidden] { display: none; }
+.mreza-mail__tekst { flex: 1 1 14rem; min-width: 0; }
+.mreza-mail__naslov { margin: 0; font-weight: 600; color: var(--color-ink-0); }
+.mreza-mail__opis { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--color-ink-2); }
+/* dok se stanje ne zna, palac ne tvrdi ni jedno */
+.mreza-mail .mail-switch:not([aria-checked]) .mail-switch-thumb { opacity: 0; }
+
+/* Mali telefon položen vodoravno (568×320): prvi predmet mora biti dohvatljiv i uz banner privole (`phone.spec.js` ④). */
+@media (max-height: 360px) and (orientation: landscape) {
+    .zajednica-page .mreza-glava { padding-block: 0.4rem 0; }
+    .zajednica-page .mreza-glava h1 { font-size: 1.4rem; }
+    .zajednica-page .profile-content { padding-top: 0.4rem; }
+    .zajednica-page .mreza-smjer { margin-top: 0.4rem; }
+
+    /* Profil: dno drži donja traka, pa nadimak ide u jedan redak, a razmaci se zbijaju. */
+    .korisnik-page .mreza-glava { padding-block: 0.4rem 0; }
+    .korisnik-page .mreza-glava h1 { font-size: 1.4rem; }
+    .korisnik-page .mreza-glava > div { gap: 0; }
+    .korisnik-page .mreza-glava .profile-meta { margin-bottom: 0; font-size: 0.8rem; }
+    .korisnik-page .profile-content { padding-top: 0.4rem; }
+    .korisnik-page .profile-card { padding-block: 0.7rem; }
+    .korisnik-page .mreza-profil-opis { margin-block: 0; font-size: 0.82rem; line-height: 1.35; }
+    .korisnik-page .mreza-profil-zbroj { padding: 2px 6px; margin-block: 4px; }
+    .korisnik-page .mreza-profil-moj { padding-block: 0.4rem; }
+}

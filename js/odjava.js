@@ -42,7 +42,18 @@
     // Od F3/2 to radi `boot.js` za SVAKU stranicu (ovdje je stajala vlastita kopija pravila).
     doc.title = tr('unsub.pageTitle', 'Unsubscribe — Sokrat Study');
 
-    const token = new URLSearchParams(window.location.search).get('t') || '';
+    const upit = new URLSearchParams(window.location.search);
+    const token = upit.get('t') || '';
+    // `s=zajednica` = mail-sažetak iz zajednice: svoj pristanak, pa i svoje riječi.
+    const zaj = upit.get('s') === 'zajednica';
+    if (zaj) {
+      ['title', 'desc'].forEach(function (k) {
+        const n = doc.querySelector('[data-i18n="unsub.' + k + '"]');
+        if (!n) return;
+        n.setAttribute('data-i18n', 'unsub.zaj.' + k);
+        n.textContent = tr('unsub.zaj.' + k, n.textContent);
+      });
+    }
     const gumb = doc.getElementById('unsubBtn');
     if (!gumb) return;
     if (!token) {
@@ -63,11 +74,13 @@
         });
         const j = await r.json().catch(function () { return {}; });
         if (r.ok && j.ok) {
-          status(tr('unsub.done', 'Done — you will not get any more updates. You can turn them back on in your profile.'), 'done');
+          status(zaj ? tr('unsub.zaj.done', 'Done — no more community emails. You can turn them back on in Notifications.')
+            : tr('unsub.done', 'Done — you will not get any more updates. You can turn them back on in your profile.'), 'done');
           return;                                   // gumb ostaje ugašen: posao je gotov
         }
         if (j.error === 'bad_token') {
-          status(tr('unsub.bad', 'This link is not valid. Turn off updates in your profile instead.'), 'error');
+          status(zaj ? tr('unsub.zaj.bad', 'This link is not valid. Turn off community emails in Notifications instead.')
+            : tr('unsub.bad', 'This link is not valid. Turn off updates in your profile instead.'), 'error');
           return;
         }
         throw new Error(j.error || 'failed');

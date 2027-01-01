@@ -91,6 +91,31 @@ Promise.resolve()
     });
   }))
 
+  .then(() => testAsync('⛔ TEMELJ PADNE: ostatak paketa se NE izvršava dok temelj ne stigne, a drugi poziv ga dovrši', function () {
+    const { L, red } = load();
+    const popis = L.PAKETI.mreza;
+    const skripte = () => red.filter((el) => el.src);
+    assert.strictEqual(popis[0], 'js/mreza.js', 'temelj mora biti prvi');
+    const prvi = L.paket('mreza');
+    assert.deepStrictEqual(skripte().map((e) => e.src), ['js/mreza.js'], 'ostale čekaju');
+    assert.strictEqual(red.filter((e) => e.rel === 'preload').length, popis.length - 1, 'a dohvaćaju se unaprijed');
+    skripte()[0].javi('error');
+    return prvi.then(() => { throw new Error('morao je pasti'); }, () => slegni()).then(() => {
+      assert.strictEqual(skripte().length, 1, 'poslije pada temelja ništa se ne smije izvršiti');
+      const drugi = L.paket('mreza');
+      let javljeno = 1;
+      const krug = () => {
+        const nove = skripte().slice(javljeno);
+        javljeno = skripte().length;
+        nove.forEach((e) => e.javi('load'));
+        return nove.length ? slegni().then(krug) : null;
+      };
+      return krug().then(() => drugi).then(() => {
+        assert.deepStrictEqual(skripte().slice(1).map((e) => e.src), popis, 'redoslijed paketa ostaje');
+      });
+    });
+  }))
+
   .then(() => {
     console.log('\nloader-retry: ' + passed + ' prošlo, ' + failed + ' palo\n');
     process.exit(failed ? 1 : 0);

@@ -24,6 +24,35 @@ async function jedna(page, o) {
   return st;
 }
 
+test('mjerenje: popis i rasprava broje se jednom po otvaranju; filtar ne broji, a ni tko ode prije odgovora', async ({ page }) => {
+  let pusti = null;
+  const st = await pripremi(page, { rpc: { rasprava_popis: async (a, s) => {
+    if (pusti) await pusti.ceka;
+    return popisOd([redakTeme(1)])(a, s);
+  } } });
+  await page.evaluate(() => { window.__ev = []; window.SokratMetrika.dogadaj = (i, p) => { window.__ev.push([i, p]); return true; }; });
+  const posjeti = () => page.evaluate(() => window.__ev.filter((e) => e[0] === 'mreza_rasprava').map((e) => e[1]));
+  const popisPosjet = { predmet: st.sid, sto: 'popis', prijavljen: await page.evaluate(() => (SokratAuth.getUser() ? 1 : 0)) };
+  await idi(page, '#/zajednica/' + st.sid + '/rasprava');
+  await expect(retci(page)).toHaveCount(1);
+  await stranica(page).locator('[data-filtar="pitanje"]').click();
+  await expect(retci(page)).toHaveCount(1);
+  expect(await posjeti()).toEqual([popisPosjet]);
+  await idi(page, '#/zajednica/' + st.sid + '/rasprava/' + TEMA);
+  await expect(clanak(page)).toBeVisible();
+  expect(await posjeti()).toEqual([popisPosjet, Object.assign({}, popisPosjet, { sto: 'jedna' })]);
+  // popis zapne, korisnik ode na materijale: zakašnjeli odgovor nije posjet
+  let ok;
+  pusti = { ceka: new Promise((r) => { ok = r; }) };
+  await idi(page, '#/zajednica/' + st.sid + '/rasprava');
+  await idi(page, '#/zajednica/' + st.sid);
+  const stigao = page.waitForResponse((r) => r.url().includes('/rpc/rasprava_popis'));
+  ok();
+  await stigao;
+  await page.waitForTimeout(200);
+  expect(await posjeti()).toHaveLength(2);
+});
+
 test.describe('popis rasprava', () => {
   test('kartice „Materijali | Rasprava" na oba popisa; prazno stanje', async ({ page }) => {
     const st = await pripremi(page);
@@ -151,6 +180,83 @@ test.describe('moje rasprave i uklonjeni komentari', () => {
     await nisuIzvrsili(page);
     await page.setViewportSize({ width: 320, height: 568 });
     await stane(page);
+  });
+
+  const mk = (n, d) => Object.assign({ id: 'k' + n, tekst: 'Moj ' + n, objavljeno: '2026-12-01T10:00:00Z', predmet: null, rasprava: null, objava: null, naslov: null }, d);
+  const mojiKom = (page) => stranica(page).locator('.mreza-moji-kom');
+  const povuci = async (page, li) => { await li.locator('.mreza-povuci').click(); await page.locator('#confirmDialog .sokrat-confirm__ok').click(); };
+
+  test('moji komentari: tekst, poveznica ili objašnjenje; povlačenje ispod nestale objave miče redak', async ({ page }) => {
+    const st = await popis(page, { rpc: { moji_komentari: (a, s) => ({ tijelo: { od: 0, ukupno: 3, komentari: [
+      mk(1, { predmet: s.sid, tekst: 'Nestao cilj ' + XSS }), mk(2, { predmet: s.sid, rasprava: TEMA, naslov: 'Tema ' + XSS }), mk(3, { predmet: s.sid, objava: ID, naslov: 'Objava X' })] } }) } });
+    await expect(stranica(page).locator('[data-filtar="moje"]')).toHaveText('Moje');
+    await otvoriMoje(page);
+    await expect(mojiKom(page).locator('h2')).toHaveText('Moji komentari');
+    const li = mojiKom(page).locator('li');
+    await expect(li).toHaveCount(3);
+    await expect(li.first().locator('.mreza-kom__tekst')).toHaveText('Nestao cilj ' + XSS);
+    await expect(li.first()).toContainText('drugi ovaj komentar ne vide');
+    await expect(li.first().locator('a')).toHaveCount(0);
+    await expect(li.nth(1).locator('a')).toHaveAttribute('href', '#/zajednica/' + st.sid + '/rasprava/' + TEMA);
+    await expect(li.nth(2).locator('a')).toHaveAttribute('href', '#/zajednica/' + st.sid + '/' + ID);
+    await expect(mojiKom(page).locator('.mreza-jos')).toHaveCount(0);
+    await nisuIzvrsili(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await stane(page);
+    await li.first().locator('.mreza-povuci').click();
+    await page.locator('#confirmDialog .sokrat-confirm__cancel').click();
+    expect(args(st, 'povuci_komentar')).toEqual([]);
+    await povuci(page, li.first());
+    await expect(li).toHaveCount(2);
+    await expect(mojiKom(page).locator('.mreza-status[role="status"]')).toHaveText('Komentar je povučen.');
+    await expect(mojiKom(page).locator('h2')).toBeFocused();
+    expect(args(st, 'povuci_komentar')).toEqual([{ p_id: 'k1' }]);
+    expect(st.errors).toEqual([]);
+  });
+
+  test('moji komentari: povlačenje pa „Učitaj još" ništa ne preskoči', async ({ page }) => {
+    const svi = Array.from({ length: 22 }, (_, i) => mk(i));
+    const st = await popis(page, { rpc: {
+      moji_komentari: (a) => ({ tijelo: { od: a.p_offset, ukupno: svi.length, komentari: svi.slice(a.p_offset, a.p_offset + 20) } }),
+      povuci_komentar: (a) => { svi.splice(svi.findIndex((x) => x.id === a.p_id), 1); return { tijelo: { ok: true } }; }
+    } });
+    await otvoriMoje(page);
+    const li = mojiKom(page).locator('li');
+    await expect(li).toHaveCount(20);
+    await povuci(page, li.nth(4));
+    await expect(li).toHaveCount(19);
+    await mojiKom(page).locator('.mreza-jos').click();
+    await expect(li).toHaveCount(21);
+    await expect(mojiKom(page).locator('.mreza-jos')).toHaveCount(0);
+    expect(await li.locator('.mreza-kom__tekst').allTextContents()).toEqual(svi.map((x) => x.tekst));
+    expect(args(st, 'moji_komentari')).toEqual([{ p_offset: 0 }, { p_offset: 19 }]);
+  });
+
+  test('moji komentari: već nestao redak se miče, druga greška ga ostavlja; pad popisa ne skriva ostalo', async ({ page }) => {
+    let g = { code: 'XX000', message: 'puklo' }, pada = false;
+    const st = await popis(page, { rpc: {
+      moje_rasprave: (a, s) => ({ tijelo: moje(s) }),
+      moji_komentari: () => (pada ? { status: 404, tijelo: { code: 'PGRST202', message: 'Could not find the function' } } : { tijelo: { od: 0, ukupno: 1, komentari: [mk(1)] } }),
+      povuci_komentar: () => ({ status: 500, tijelo: g })
+    } });
+    await otvoriMoje(page);
+    const li = mojiKom(page).locator('li');
+    await povuci(page, li.first());
+    await expect(mojiKom(page).locator('.is-error')).toBeVisible();
+    await expect(li.first().locator('.mreza-povuci')).toBeEnabled();
+    g = { code: 'P0002', message: 'komentar_nema' };
+    await povuci(page, li.first());
+    await expect(li).toHaveCount(0);
+    await expect(mojiKom(page).locator('.is-error')).toHaveText('Ovog komentara više nema.');
+    pada = true;
+    await otvoriMoje(page);
+    await otvoriMoje(page);
+    await expect(mojiKom(page).locator('.is-error')).toBeVisible();
+    await expect(stranica(page).locator('.mreza-moja')).toHaveCount(2);
+    pada = false;
+    await mojiKom(page).locator('.mreza-jos').click();
+    await expect(li).toHaveCount(1);
+    expect(st.errors).toEqual([]);
   });
 
   test('„Bez odgovora" iz „Mojih" uključuje filtar, i kad je već bio uključen', async ({ page }) => {

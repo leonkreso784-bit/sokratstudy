@@ -206,6 +206,7 @@ declare
   r        jsonb;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if v_od > 10000 or v_por not in ('novo', 'najbolje') then raise exception 'neispravno' using errcode = '22023'; end if;
   if v_upit is not null and char_length(v_upit) > 80 then raise exception 'upit_dugacak: najviše 80 znakova' using errcode = '22023'; end if;
   if not exists (select 1 from public.community_subjects s where s.subject_id = p_subject) then
@@ -255,6 +256,7 @@ as $$
 declare v_uid uuid := auth.uid(); v_node uuid;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if not exists (select 1 from public.community_posts where id = p_id and stanje = 'ziva') then
     raise exception 'objava_nema' using errcode = 'P0002';
   end if;
@@ -471,6 +473,7 @@ declare
   v_moj boolean;
 begin
   perform public._mreza_ai_zabrana();
+  perform public._mreza_citanje();
   if v_h !~ '^[a-z0-9_]{3,20}$' or v_od > 10000 then raise exception 'profil_nema' using errcode = 'P0002'; end if;
   select * into i from public.profile_identity where handle = v_h;
   if not found then raise exception 'profil_nema' using errcode = 'P0002'; end if;

@@ -158,3 +158,16 @@ test('ruta, naslov dokumenta i hladan dolazak na `#/pocetna`', async ({ page }) 
   await expect(page.locator('#pathbar')).toBeHidden();
   expect(st.errors).toEqual([]);
 });
+
+test('datoteka mreže ne stigne iz prve: poslije povratka mreže Početna se nacrta bez osvježavanja stranice', async ({ page }) => {
+  let pada = true;
+  await page.route(/\/js\/mreza\.js/, (route) => (pada ? route.abort() : route.fallback()));
+  await pripremi(page, { gost: true, rpc: popis(() => [obj()]) });
+  await idi(page, '#/pocetna');
+  await expect(stranica(page)).toHaveClass(/active/);
+  await expect(page.locator('sokrat-toast')).toBeVisible();
+  pada = false;
+  await idi(page, '#/');
+  await idi(page, '#/pocetna');
+  await expect(stavke(page)).toHaveCount(1);
+});

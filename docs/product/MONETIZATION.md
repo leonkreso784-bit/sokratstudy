@@ -5,6 +5,9 @@
 > Definicija proizvoda iz koje sve ovo slijedi: [ADR-035](../records/DECISIONS.md).
 > Povezano: [VISION.md](./VISION.md) · [PRD.md](./PRD.md) · [ROADMAP.md](../plan/ROADMAP.md) · [BACKLOG.md](../records/BACKLOG.md).
 >
+> ❄️ **Prema [ADR-040](../records/DECISIONS.md) tokovi iz ADR-035 i ADR-036 su ZAMRZNUTI:** firme, ustanove, exam modul i
+> prodaja gradiva se ne grade, pa ni raspored iz §10 ne vrijedi. Naplate danas nema ni u jednom aktivnom planu.
+>
 > ⚠️ **Prethodna verzija ovog dokumenta (2026-06-27) pretpostavljala je maturu kao tržište i „donesi
 > svoj ključ" kao prvi korak naplate.** Matura ostaje **hipoteza** (§12), a „tvoj ključ" je nadglašen —
 > korisnikov AI se plaća sam kroz MCP, pa to više nije proizvod nego pretpostavka arhitekture.

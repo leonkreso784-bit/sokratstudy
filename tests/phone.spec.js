@@ -67,6 +67,7 @@ const DOKUMENTI = {
     'privacy.html': { gdje: 'ova suita (①/3c)', ekrani: ['privacy'] },
     'terms.html': { gdje: 'ova suita (①/3c)', ekrani: ['terms'] },
     'pravila-zajednice.html': { gdje: 'ova suita (MREŽA 2/7)', ekrani: ['pravila-zajednice'] },
+    'izmjene-uvjeta.html': { gdje: 'ova suita (najava izmjena uvjeta)', ekrani: ['izmjene-uvjeta'] },
     'faq.html': { gdje: 'ova suita (①/3c)', ekrani: ['faq'] },
     'contact.html': { gdje: 'ova suita (①/3c)', ekrani: ['contact'] },
     'ai.html': { gdje: 'ova suita (MREŽA 1/1)', ekrani: ['ai'] },

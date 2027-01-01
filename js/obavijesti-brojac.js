@@ -2,7 +2,7 @@
 //
 // Čita `obavijesti_broj` (`supabase/m7-obavijesti.sql`): pri prijavi, pri povratku na karticu i pri promjeni
 // rute, najviše jednom u 60 s; blokiranje pita odmah. Bez intervala. Greška = tiho, zadnja brojka ostaje.
-// Popis i „viđeno" crta `js/mreza-obavijesti.js`.
+// Popis i „viđeno" crta `js/mreza-obavijesti.js`; pročitano u niti javlja `js/mreza-komentari.js`.
 
 (function () {
   'use strict';
@@ -29,7 +29,11 @@
     b.title = ime;
   }
 
-  function uzmi(n) { novih = Math.max(0, Math.floor(Number(n)) || 0); nacrtaj(); }
+  function uzmi(n) {
+    novih = Math.max(0, Math.floor(Number(n)) || 0);
+    nacrtaj();
+    document.dispatchEvent(new Event('sokrat:obavijesti-broj'));   // `mreza-komentari.js` čeka da ih ima
+  }
 
   /** Broj iz odgovora `obavijesti_vidjene`; vrijedi samo ako je račun i dalje isti. */
   function postavi(n, za) {
@@ -70,7 +74,10 @@
   /** Popis nema novih, a zvono ima broj → pitaj odmah. */
   function uskladi() { if (novih) provjeri(true); }
 
-  window.SokratObavijesti = { provjeri: provjeri, postavi: postavi, uskladi: uskladi };
+  /** Broj neviđenih tog računa; 0 i dok se ne zna. */
+  function broj(za) { return uid && za === uid ? novih : 0; }
+
+  window.SokratObavijesti = { provjeri: provjeri, postavi: postavi, uskladi: uskladi, broj: broj };
 
   if (typeof SokratAuth !== 'undefined') {
     SokratAuth.onChange(naKorisnika);

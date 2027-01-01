@@ -24,29 +24,29 @@
     <meta name="twitter:title" content="Privacy Policy — Sokrat Study">
     <meta name="twitter:description" content="Privacy Policy for Sokrat Study — what data we collect, how we use it, and your rights (GDPR).">
     <meta name="twitter:image" content="https://www.sokratstudy.com/og-cover.png">
-    <link rel="icon" type="image/png" href="assets/logo.svg?v=20261225234032">
+    <link rel="icon" type="image/png" href="assets/logo.svg?v=20270101185201">
     <!-- paleta: GENERIRAN izvadak tokena iz bundlea; MORA prije legal.css -->
-    <link rel="stylesheet" href="css/tokens.static.css?v=20261225234032">
-    <link rel="stylesheet" href="css/legal.css?v=20261225234032">
+    <link rel="stylesheet" href="css/tokens.static.css?v=20270101185201">
+    <link rel="stylesheet" href="css/legal.css?v=20270101185201">
 
     <!-- Cookie consent + Google Analytics (Consent Mode v2; default=denied zivi u js/consent.js, D1/CSP) -->
-    <link rel="stylesheet" href="css/consent.css?v=20261225234032">
-    <link rel="stylesheet" href="css/lang-picker.css?v=20261225234032">
+    <link rel="stylesheet" href="css/consent.css?v=20270101185201">
+    <link rel="stylesheet" href="css/lang-picker.css?v=20270101185201">
     <!-- F3/1: i18n.js PRIJE consent.js (oba su defer, izvršavaju se redom) — cookie-traka tekst uzima iz `window.t`. -->
-    <script src="js/i18n.js?v=20261225234032" defer></script>
-    <script src="js/consent.js?v=20261225234032" defer></script>
+    <script src="js/i18n.js?v=20270101185201" defer></script>
+    <script src="js/consent.js?v=20270101185201" defer></script>
     <!-- ADR-034: štipanje s dva prsta gasi JS, jer Safari metu ignorira — zašto piše u js/no-zoom.js -->
-    <script src="js/no-zoom.js?v=20261225234032" defer></script>
+    <script src="js/no-zoom.js?v=20270101185201" defer></script>
 </head>
 <body>
 <!-- F1/5 (2026-09-06): tema se odlučuje PRIJE prvog crtanja, isto kao u index.html — boot.js je
      SINKRON (bez defer). `data-theme` u markupu je svijetla zadana samo bez JS-a; s JS-om odlučuje
      spremljeni izbor, inače uređaj (`prefers-color-scheme`). Do ove cigle stranica nije imala ni
      atribut ni skriptu: korisnik na tamnom telefonu dobivao je crn katalog i bijela Pravila. -->
-<script src="js/boot.js?v=20261225234032"></script>
+<script src="js/boot.js?v=20270101185201"></script>
     <header class="legal-nav">
         <!-- `alt=""`: znak stoji uz vidljivo ime u istoj poveznici; opisan alt bi čitač ekrana izgovorio dvaput. -->
-        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20261225234032" alt="">Sokrat Study</a>
+        <a class="legal-logo" href="/"><img src="assets/logo.svg?v=20270101185201" alt="">Sokrat Study</a>
         <div class="legal-nav-actions">
             <button type="button" class="legal-back legal-lang" data-action="toggleUiLang" data-i18n-aria="legal.lang" aria-label="Language / Jezik">
                 <span class="jezik" lang="en">EN</span><span class="jezik" lang="hr">HR</span><span class="jezik" lang="it" data-i18n="topbar.langCode">IT</span><span class="jezik" lang="de" data-i18n="topbar.langCode">DE</span>
@@ -56,11 +56,12 @@
     </header>
 
     <main class="legal">
+        <p class="legal-najava"><a href="izmjene-uvjeta.html" data-i18n="najava.uvjeti">New terms apply from 18 January 2027. See what changes</a></p>
         <!-- F3/1: oba jezika u stranici — vidi se onaj iz `<html data-ui-lang>` (boot.js, prije crtanja).
              Blokovi moraju imati ISTI oblik (naslovi · odlomci · stavke · poveznice) — `npm run check:i18n`. -->
         <div class="jezik" lang="en">
             <h1>Privacy Policy</h1>
-            <p class="legal-updated">Last updated: 25 December 2026 (subject communities: public profile, useful marks, saved copies, discussions, comments, following, blocking and notifications added)</p>
+            <p class="legal-updated">Last updated: 31 December 2026 (subject communities: public profile, useful marks, saved copies, discussions, comments, following, blocking and notifications added; backup copies: how long we keep them)</p>
 
             <p>Sokrat Study ("we", "us") is a free study platform available at
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, operated by
@@ -213,7 +214,9 @@
             (if signed in) your session token. This stays on your device and requires no consent.</p>
             <p><strong>Analytics cookies (optional, consent-based):</strong> with your consent we use
             <strong>Google Analytics (GA4)</strong> to understand how visitors use the site (for example,
-            which pages are viewed and roughly where visitors come from) so we can improve it. These
+            which pages are viewed, roughly where visitors come from, and which features are used: studying, the game,
+            connecting an AI, the community, for which subject and whether you are signed in) so we can improve it. For this we
+            also keep in your browser the first and last day you visited and the number of days. These
             cookies are loaded <strong>only after you click "Accept"</strong> in the cookie banner; if you
             click "Reject" (or do nothing), no analytics cookies are set. We use Google
             <em>Consent Mode</em> and IP-anonymisation, and we do not use this data to identify you
@@ -238,6 +241,9 @@
             from email updates, we keep the note that you said <strong>no</strong> — that is how we make sure you
             are not emailed again. The record of each sending (subject, group, number of recipients) contains no
             personal data about recipients and is kept as a log.</p>
+            <p><strong>Backups:</strong> we keep encrypted backup copies of the database and of uploaded images for up to
+            8 weeks, only to restore the service after a failure. Data you delete is gone from the app at once and from the
+            backups after 8 weeks at the latest.</p>
 
             <h2>7. Your rights</h2>
             <p>Under the GDPR you have the right to access, rectify, export, and erase your personal
@@ -307,10 +313,14 @@
                 <li><strong>Useful marks and saved copies:</strong> when you mark a publication as useful or save it to your
                     shelf, we store which publication it was and when. Others see only the total number of useful marks,
                     not who gave them, and the author is not told who saved a copy. The saved copy is part of your
-                    private materials.</li>
+                    private materials. A useful mark you take back no longer counts; we keep its record only to limit
+                    abuse and delete it within two days.</li>
                 <li><strong>Discussions and comments:</strong> a discussion you start, a comment or reply you write and
                     the answer you accept are public. Anyone, with or without an account, sees the text, your username and
                     the date, even if your profile is private.</li>
+                <li><strong>Game results:</strong> the result of a daily challenge becomes a public discussion only if you
+                    post it yourself. Anyone sees your username, the kilometres, the number of correct answers, the day and
+                    your comment. When you withdraw the post, those numbers and the comment are deleted from it.</li>
                 <li><strong>Following:</strong> when you follow a subject or a person, we store whom or what you follow and
                     since when, to build your &ldquo;Following&rdquo; list. Only you see whom you follow. The person is not told
                     that you follow them, and nobody sees who follows them or how many people do.</li>
@@ -322,12 +332,19 @@
                     within two days.</li>
                 <li><strong>Notifications:</strong> we store that someone commented on your publication or discussion, replied to you or
                     accepted your answer, who it was, when, and whether you have seen it. When someone saves your material, you
-                    see only how many people did, not who. Notifications appear only in the app and only to you; we do not send
-                    them by email. They are shown for 90 days; older ones are deleted when you next open a list that has
-                    something new.</li>
-                <li><strong>Reports:</strong> when you report a publication, discussion or comment we store who reported it, the reason, your
-                    note and the time. Administrators see the reason and the note; the author is not told who
-                    reported.</li>
+                    see only how many people did, not who. Notifications appear in the app and only to you. They are shown for 90 days; older ones are deleted when
+                    you next open a list that has something new.</li>
+                <li><strong>Emails about replies &mdash; only if you turn them on.</strong> At most once a day we email you about
+                    replies, and about your answer being accepted, if you have not seen them in the app yet. The email contains how many there are, the title of your own publication or
+                    discussion and a link; it does not contain other people&rsquo;s names or comments. This choice is separate from
+                    email updates and is off unless you switch it on. We store your choice, when and where you made it,
+                    the language of the emails and when we last wrote to you. You can switch it off at any time in
+                    <em>Notifications</em> or with the one-click link in every email. The legal basis is your consent
+                    (Art. 6(1)(a) GDPR). The emails are delivered by Resend.</li>
+                <li><strong>Reports:</strong> when you report a publication, discussion, comment or the name and description on a profile, we store who reported it, the reason, your
+                    note and the time; for a profile also the name and description as they were at that moment. Administrators see the reason and the note; the author is not told who
+                    reported. When an administrator removes a name and description, both are deleted from the profile and from the reports, and we store the reason, which only the
+                    profile owner sees, and the date from which new ones can be entered (30 days).</li>
                 <li><strong>Moderation record:</strong> we keep a record of each moderation decision (what was done,
                     when, why and to whom) and of any publishing ban.</li>
                 <li><strong>Withdrawal and removal:</strong> withdrawing a publication deletes its content and public
@@ -342,10 +359,10 @@
                     and removed ones), your discussions and comments, everything others wrote below them and below your publications, whom you follow and
                     block and the records of others following or blocking you, your notifications and those that name you, your
                     useful marks and records of saving, the reports you sent, the reports about your
-                    publications, discussions and comments and any publishing ban. Copies that other users saved earlier stay with them, without
+                    publications, discussions, comments and profile, and any publishing ban. Copies that other users saved earlier stay with them, without
                     your username.
-                    The moderation record stays, no longer linked to your account; an entry about a publishing ban still
-                    contains the username it applied to.</li>
+                    The moderation record stays, no longer linked to your account; an entry about a publishing ban or a removed username still
+                    contains the username it applied to, and a removed username stays on the list of names nobody can take.</li>
                 <li><strong>Legal basis:</strong> performance of a contract for publishing, discussions, the public profile, useful marks, saving copies, following, blocking and notifications (Art. 6(1)(b) GDPR); our
                     legitimate interest in keeping the service lawful and safe for reports, moderation and limiting abuse (Art. 6(1)(f)
                     GDPR).</li>
@@ -390,7 +407,7 @@
 
         <div class="jezik" lang="hr">
             <h1>Pravila privatnosti</h1>
-            <p class="legal-updated">Zadnja izmjena: 25. prosinca 2026. (zajednice predmeta: dodani javni profil, oznake „korisno“, spremljene kopije, rasprave, komentari, praćenje, blokiranje i obavijesti)</p>
+            <p class="legal-updated">Zadnja izmjena: 31. prosinca 2026. (zajednice predmeta: dodani javni profil, oznake „korisno“, spremljene kopije, rasprave, komentari, praćenje, blokiranje i obavijesti; sigurnosne kopije: koliko ih čuvamo)</p>
 
             <p>Sokrat Study („mi“) je besplatna platforma za učenje dostupna na
             <a href="https://www.sokratstudy.com">www.sokratstudy.com</a>, kojom upravlja
@@ -465,7 +482,7 @@
                     svakome, prijavljenom ili ne), među prva 3 na naslovnici, u ligama kojima pripadaš i u dvobojima. Bez
                     nadimka pojavljuješ se kao &bdquo;Igrač&ldquo;, bez imena. U igri se nadimak prikazuje i kad tvoj profil
                     nije javan; ništa drugo s tvog profila ni oznaka računa ne prikazuje se.</li>
-                <li><strong>Lige:</strong> možeš osnovati ligu za predmet ili ući u nju šesteroznamenkastim kodom. Članovi
+                <li><strong>Lige:</strong> možeš osnovati ligu za predmet ili ući u nju kodom od šest znakova. Članovi
                     lige vide međusobno nadimke, km i mjesta u toj ligi. Tko je osnovao ligu može izbaciti člana, koji se
                     tada ne može vratiti istim kodom. Liga nema imena ni drugog slobodnog teksta. Ako vlasnik izađe ili
                     obriše račun, liga prelazi na člana koji je u njoj najdulje; kad izađe zadnji član, liga nestaje. Gosti
@@ -535,7 +552,9 @@
             na tvom uređaju i ne traži privolu.</p>
             <p><strong>Analitički kolačići (neobavezni, uz privolu):</strong> uz tvoju privolu koristimo
             <strong>Google Analytics (GA4)</strong> kako bismo razumjeli kako posjetitelji koriste stranicu (na primjer,
-            koje se stranice gledaju i otprilike odakle posjetitelji dolaze) i tako je poboljšali. Ti se kolačići
+            koje se stranice gledaju, otprilike odakle posjetitelji dolaze i koje se mogućnosti koriste: učenje, igra,
+            spajanje AI-ja, zajednica, za koji predmet i je li korisnik prijavljen) i tako je poboljšali. Zato u tvojem pregledniku
+            čuvamo i prvi i zadnji dan posjeta te broj dana. Ti se kolačići
             učitavaju <strong>tek kad klikneš „Prihvaćam“</strong> na traci s kolačićima; ako klikneš „Odbijam“ (ili ne
             učiniš ništa), analitički kolačići se ne postavljaju. Koristimo Googleov <em>Consent Mode</em> i
             anonimizaciju IP adrese, a te podatke ne koristimo da bismo te osobno identificirali. Pravna osnova je tvoja
@@ -560,6 +579,9 @@
             uklanjaju se iz naše baze. Ako se odjaviš s obavijesti mailom, čuvamo zabilješku o tvom
             <strong>ne</strong> — tako osiguravamo da ti ponovno ne pišemo. Zapis o svakom slanju (naslov, skupina, broj
             primatelja) ne sadrži osobne podatke o primateljima i čuva se kao dnevnik.</p>
+            <p><strong>Sigurnosne kopije:</strong> šifrirane kopije baze i učitanih slika čuvamo najviše 8 tjedana, samo da
+            uslugu možemo vratiti poslije kvara. Podaci koje obrišeš odmah nestaju iz aplikacije, a iz sigurnosnih kopija
+            najkasnije za 8 tjedana.</p>
 
             <h2>7. Tvoja prava</h2>
             <p>Prema GDPR-u imaš pravo na pristup svojim osobnim podacima, njihov ispravak, izvoz i brisanje te pravo
@@ -627,10 +649,14 @@
                 <li><strong>Oznake „korisno“ i spremljene kopije:</strong> kad objavu označiš korisnom ili je spremiš na
                     policu, spremamo koja je to objava i kada. Drugi vide samo ukupan broj oznaka, a ne i tko ih je dao, a
                     autoru se ne govori tko je spremio kopiju. Spremljena kopija dio je tvojih privatnih
-                    materijala.</li>
+                    materijala. Oznaka „korisno“ koju povučeš više se ne broji; zapis o njoj čuvamo samo da ograničimo
+                    zloupotrebu i brišemo ga u roku od dva dana.</li>
                 <li><strong>Rasprave i komentari:</strong> rasprava koju otvoriš, komentar ili odgovor koji napišeš i
                     odgovor koji prihvatiš su javni. Svatko, s računom ili bez njega, vidi tekst, tvoj nadimak i datum, i kad
                     ti je profil privatan.</li>
+                <li><strong>Rezultat igre:</strong> rezultat dnevnog izazova postaje javna rasprava samo ako ga sam
+                    objaviš. Svatko vidi tvoj nadimak, kilometre, broj točnih odgovora, dan i tvoj komentar. Kad objavu
+                    povučeš, te se brojke i komentar iz nje brišu.</li>
                 <li><strong>Praćenje:</strong> kad pratiš predmet ili osobu, spremamo koga ili što pratiš i otkad, kako
                     bismo složili tvoj popis „Pratim“. Koga pratiš vidiš samo ti. Osobi ne javljamo da je pratiš i nitko ne
                     vidi tko je prati ni koliko ih je.</li>
@@ -641,11 +667,18 @@
                     Čuvamo ga da ograničimo zloupotrebu tih mogućnosti i brišemo ga u roku od dva dana.</li>
                 <li><strong>Obavijesti:</strong> spremamo da je netko komentirao tvoju objavu ili raspravu, odgovorio ti
                     ili prihvatio tvoj odgovor, tko je to bio, kada i je li obavijest viđena. Kad netko spremi tvoj
-                    materijal, vidiš samo koliko je ljudi to učinilo, a ne i tko. Obavijesti su samo u aplikaciji i vidiš
-                    ih samo ti; ne šaljemo ih mailom. Prikazuju se 90 dana; starije se brišu kad sljedeći put otvoriš
-                    popis na kojem ima nešto novo.</li>
-                <li><strong>Prijave:</strong> kad prijaviš objavu, raspravu ili komentar, spremamo tko je prijavio, razlog, napomenu i
-                    vrijeme. Administratori vide razlog i napomenu; autoru se ne govori tko ga je prijavio.</li>
+                    materijal, vidiš samo koliko je ljudi to učinilo, a ne i tko. Obavijesti su u aplikaciji i vidiš
+                    ih samo ti. Prikazuju se 90 dana; starije se brišu kad sljedeći put otvoriš popis na kojem ima
+                    nešto novo.</li>
+                <li><strong>Mailovi o odgovorima — samo ako ih uključiš.</strong> Najviše jednom dnevno javimo ti mailom za
+                    odgovore i za prihvaćen tvoj odgovor, ako ih u aplikaciji još nisi vidio/la. U mailu piše koliko ih je, naslov tvoje objave ili rasprave
+                    i poveznica; tuđih imena i komentara u njemu nema. Taj je izbor odvojen od obavijesti mailom i isključen je
+                    dok ga ne uključiš. Spremamo tvoj izbor, kada i gdje je dan, jezik mailova i kada smo ti zadnji put pisali.
+                    Možeš ga isključiti u bilo kojem trenutku u <em>Obavijestima</em> ili poveznicom u svakom mailu, jednim
+                    klikom. Pravna osnova je tvoja privola (čl. 6. st. 1. t. (a) GDPR-a). Mailove dostavlja Resend.</li>
+                <li><strong>Prijave:</strong> kad prijaviš objavu, raspravu, komentar ili ime i opis na profilu, spremamo tko je prijavio, razlog, napomenu i
+                    vrijeme, a kod profila i ime i opis kakvi su tada bili. Administratori vide razlog i napomenu; autoru se ne govori tko ga je prijavio. Kad administrator ukloni ime i
+                    opis, oboje se briše s profila i iz prijava, a spremamo razlog, koji vidi samo vlasnik profila, i dan od kojeg se mogu upisati novi (30 dana).</li>
                 <li><strong>Zapis moderacije:</strong> čuvamo zapis o svakoj moderacijskoj odluci (što je učinjeno, kada,
                     zašto i kome) i o zabrani objavljivanja.</li>
                 <li><strong>Povlačenje i uklanjanje:</strong> povlačenjem objave brišu se njezin sadržaj i javne slike;
@@ -660,9 +693,9 @@
                     rasprave i komentare, sve što su drugi napisali ispod njih i ispod tvojih objava, koga pratiš i blokiraš te zapise o tome tko prati ili
                     blokira tebe, tvoje obavijesti i one koje nose tvoje ime, tvoje
                     oznake „korisno“ i zapise o spremanju, prijave koje si poslao, prijave na tvoje objave,
-                    rasprave i komentare i zabranu objavljivanja. Kopije koje su drugi korisnici ranije spremili ostaju kod njih, bez tvojeg nadimka. Zapis moderacije ostaje, ali više
-                    nije povezan s tvojim računom; unos o zabrani objavljivanja i dalje sadrži nadimak na koji se
-                    odnosio.</li>
+                    rasprave, komentare i profil i zabranu objavljivanja. Kopije koje su drugi korisnici ranije spremili ostaju kod njih, bez tvojeg nadimka. Zapis moderacije ostaje, ali više
+                    nije povezan s tvojim računom; unos o zabrani objavljivanja ili o uklonjenom nadimku i dalje sadrži nadimak na koji se
+                    odnosio, a uklonjeni nadimak ostaje na popisu imena koja nitko ne može uzeti.</li>
                 <li><strong>Pravna osnova:</strong> izvršenje ugovora za objavljivanje, rasprave, javni profil, oznake „korisno“, spremanje kopija, praćenje, blokiranje i obavijesti (čl. 6. st. 1. t. (b) GDPR-a); naš
                     legitimni interes da usluga bude zakonita i sigurna za prijave, moderaciju i ograničavanje zloupotrebe (čl. 6. st. 1. t. (f)
                     GDPR-a).</li>

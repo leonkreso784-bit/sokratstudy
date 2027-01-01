@@ -84,6 +84,8 @@
     komentar_tekst: 'mreza.komentari.errTekst',
     komentar_nema: 'mreza.komentari.errNema',
     komentar_nedostupan: 'mreza.prati.komentar',
+    mreza_samo_citanje: 'mreza.errPauza',
+    mreza_zatvorena: 'mreza.closed',
     objava_nadimak: 'mreza.objavi.errNadimak',
     objava_zabrana: 'mreza.objavi.errZabrana',
     objava_nema: 'mreza.noPost',
@@ -159,7 +161,36 @@
       okvir.appendChild(vrata(S.v, function () { crtaj(S); }) || obrazac(S, ''));
     }
     F.vrati();
+    oznaciProcitane(S);
   }
+
+  /** Prikazani odgovor = viđena obavijest (`obavijesti_procitane`): samo kad zvono ima broj i kartica se vidi.
+   *  Isti skup ide jednom po prikazu; greška je tiha (ostaje neviđeno). */
+  function oznaciProcitane(S) {
+    var u = korisnik(), B = window.SokratObavijesti;
+    if (!u || !B || !B.broj || !(B.broj(u.id) > 0) || document.hidden) return;
+    if (!S.komentari || S.greska || !S.okvir || !S.okvir.isConnected) return;
+    if (typeof AppState === 'undefined' || AppState.nav.page !== 'zajednica') return;
+    var ids = S.komentari.filter(function (c) { return c.stanje === 'ziva'; }).map(function (c) { return c.id; });
+    var kljuc = brojNavigacija + '|' + ids.slice().sort().join(',');
+    if (!ids.length || S.procitano === kljuc) return;
+    S.procitano = kljuc;
+    var zadnji = null, lanac = Promise.resolve();
+    function komad(od) {
+      lanac = lanac.then(function () {
+        if ((korisnik() || {}).id !== u.id) return null;
+        return window.SokratMreza.rpc('obavijesti_procitane', { p_komentari: ids.slice(od, od + 200) })
+          .then(function (d) { zadnji = d; });
+      });
+    }
+    for (var i = 0; i < ids.length; i += 200) komad(i);
+    lanac.then(function () {
+      if (zadnji && typeof zadnji.novih === 'number') B.postavi(zadnji.novih, u.id);
+    }).catch(function () { /* tiho */ });
+  }
+  function oznaciSve() { Object.keys(niti).forEach(function (k) { oznaciProcitane(niti[k]); }); }
+  document.addEventListener('sokrat:obavijesti-broj', oznaciSve);   // zvono zna broj tek poslije komentara
+  document.addEventListener('visibilitychange', oznaciSve);
 
   function status(kljuc, jeGreska) {
     var p = el('p', 'mreza-status' + (jeGreska ? ' is-error' : ''), t(kljuc));
@@ -329,6 +360,7 @@
       S.gen++;
       S.komentari = null;
       S.greska = null;
+      S.procitano = null;
       S.zastarjelo = true;
       S.poruke = {};
       if (bio) { S.nacrti = {}; S.otvoreni = {}; S.salje = {}; }   // tuđi nedovršen tekst ne prelazi na drugi račun

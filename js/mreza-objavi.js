@@ -27,7 +27,7 @@
     objava_slike: 'mreza.objavi.errSlike',
     objava_poveznice: 'mreza.objavi.errPoveznice',
     objava_limit: 'mreza.objavi.errLimit',
-    objava_limit_priprema: 'mreza.objavi.errLimitPriprema',   // isti kod iz Edge funkcije (429) = druga granica
+    objava_limit_priprema: 'mreza.objavi.errLimitPriprema',   // 10 priprema slika u 24 h
     objava_nije_materijal: 'mreza.objavi.errNijeMaterijal',
     objava_kopija: 'mreza.objavi.errKopija',
     node_denied: 'mreza.objavi.errTudje',
@@ -39,6 +39,7 @@
     ai_token_forbidden: 'mreza.objavi.errAi',
     mreza_zabranjeno: 'mreza.objavi.errAi',
     objava_nema: 'mreza.objavi.errNema',
+    mreza_samo_citanje: 'mreza.errPauza',
     mreza: 'mreza.objavi.errMreza'
   };
 
@@ -269,6 +270,15 @@
     document.body.appendChild(m);
     return { m: m, k: k };
   }
+  // Prozor nosi materijal prethodnog računa: druga prijava ili odjava ga zatvara (`izborBrisanja` = odustani).
+  var racunProzora = null;
+  function idRacuna() { return (typeof SokratAuth !== 'undefined' && SokratAuth.getUser && (SokratAuth.getUser() || {}).id) || null; }
+  if (typeof SokratAuth !== 'undefined' && SokratAuth.onChange) SokratAuth.onChange(function () {
+    var prije = racunProzora;
+    racunProzora = idRacuna();
+    if (prije && prije !== racunProzora) document.querySelectorAll('sokrat-modal.mreza-dijalog').forEach(function (m) { m.close(); m.remove(); });
+  });
+  racunProzora = idRacuna();
   function polje(natpis, kontrola) {
     var l = el('label', 'admin-edit__field');
     l.appendChild(el('span', null, natpis));
@@ -473,10 +483,7 @@
   function posalji(nodeId, predmet, opis) {
     var zvanaBaza = false;
     function jednom() {
-      return funkcija({ akcija: 'pripremi', node: nodeId }).catch(function (e) {
-        // Edge funkcija s `objava_limit` (429) broji PRIPREME SLIKA, ne objave.
-        throw kodGreske(e) === 'objava_limit' ? new Error('objava_limit_priprema') : e;
-      }).then(function (p) {
+      return funkcija({ akcija: 'pripremi', node: nodeId }).then(function (p) {
         zvanaBaza = true;
         return rpc('objavi_materijal', {
           p_node: nodeId, p_subject: predmet, p_opis: opis || null,

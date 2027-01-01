@@ -70,6 +70,7 @@ const EKRANI = [
     { w: 320, h: 568, ime: 'iPhone SE', rub: RUB_PORTRET },
     { w: 393, h: 852, ime: 'iPhone 16', rub: RUB_PORTRET },
     { w: 430, h: 932, ime: 'iPhone 16 Pro Max', rub: RUB_PORTRET },
+    { w: 568, h: 320, ime: 'iPhone SE landscape', rub: RUB_LANDSCAPE },
     { w: 852, h: 393, ime: 'iPhone 16 polegnut', rub: RUB_LANDSCAPE }
 ];
 
@@ -143,7 +144,7 @@ const BEZ_IZREZA = {};
  * `odjava` se otvara BEZ tokena — tada stranica kaže da poveznica nije potpuna i ništa ne šalje
  * mreži. To je stanje u kojem je pravi posjetitelj najčešće i zatekne (istekao ili prepisan link).
  */
-const SAMOSTALNE = ['privacy', 'terms', 'pravila-zajednice', 'faq', 'contact', 'ai', 'odjava', 'predmeti', prviPredmet()];
+const SAMOSTALNE = ['privacy', 'terms', 'izmjene-uvjeta', 'pravila-zajednice', 'faq', 'contact', 'ai', 'odjava', 'predmeti', prviPredmet()];
 
 /**
  * Jedna GENERIRANA stranica predmeta (ADR-043), izvedena iz kataloga — ne zakucana.
@@ -406,6 +407,9 @@ async function idiNa(page, ime, rub = RUB_PORTRET) {
     } else {
         await page.evaluate((p) => navigateTo(p), ime);
         await page.waitForFunction((p) => AppState.nav.page === p, ime);
+        // Polica dok čeka bazu pokazuje znak učitavanja, a on MIRUJE, pa ga `smiriPrikaz` uzme za gotov prikaz: skrolalo se
+        // prazno, a pločice su stigle poslije i ⑥ ih je našao „ispod ruba" (CI 52406705860). Vrijedi i za prikaz greške.
+        if (ime === 'materials') await page.waitForFunction(() => !document.querySelector('#materials-page .mm-spin'), null, { timeout: 30000 });
     }
     // ⚠️ Smirivanje vrijedi za SVAKI ekran, ne samo za one gdje je treperenje prvo viđeno.
     // Prva verzija je čekala smirivanje samo u načinima učenja — i `admin` je zatim jednom

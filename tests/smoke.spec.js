@@ -68,9 +68,9 @@ test('all sections render for all subjects without errors or overflow', async ({
     if (data.quizOpts < 1) problems.push(`${s.id}: quiz kategorije prazne`);
   }
 
-  // CDN/font/resource greške nisu naša odgovornost — filtriraj ih
+  // CDN/font/resource greške nisu naša odgovornost — filtriraj ih. supabase-js s jsDelivra ima rezervu (`rezervaSrc`, js/auth.js).
   const realErrors = errors.filter(
-    (e) => !/(favicon|fonts\.googleapis|fonts\.gstatic|font-awesome|cdnjs|ERR_|Failed to load resource|status of 4)/i.test(e)
+    (e) => !/(favicon|fonts\.googleapis|fonts\.gstatic|font-awesome|cdnjs|ERR_|Failed to load resource|status of 4|Access to script at 'https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/)/i.test(e)
   );
 
   console.log(`\n[${testInfo.project.name}] subjects=${subjects.length} problems=${problems.length} errors(real)=${realErrors.length} errors(all)=${errors.length}`);

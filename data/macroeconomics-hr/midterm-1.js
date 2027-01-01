@@ -2068,7 +2068,7 @@ const macroeconomicsHrM1 = {
         '<li><strong>Teorija ekonomike ponude</strong> — Keynesovo poticanje potražnje vodilo je u inflaciju; rast proizvodnje treba poticati fiskalnom politikom, <strong>smanjivanjem poreza</strong> → rastu investicije i ponuda, što smanjuje cijene.</li>' +
         '<li><strong>Nova keynesijanska ekonomija</strong> — politika treba podjednako rješavati nezaposlenost i inflaciju.</li>' +
         '</ul>' +
-        '<div class="warning-box"><strong>Česte greške:</strong> (1) promjena domaćih cijena <em>ne</em> pomiče AD — to je kretanje duž krivulje; (2) rast troškova pomiče AS, ne AD; (3) u klasičnom dijelu BDP se nikad ne mijenja; (4) „efikasno” u predavanju znači ekonomski opravdano s obzirom na cilj (rast BDP-a ili suzbijanje inflacije) — rast samo cijena je neefikasan; (5) osi: cijene na okomitoj, BDP na vodoravnoj.</div>'
+        '<div class="warning-box"><strong>Česte greške:</strong> (1) promjena opće razine cijena <em>ne</em> pomiče AD — to je kretanje duž krivulje (pomiče ga promjena domaćih cijena <em>u odnosu na inozemne</em>, jer mijenja izvoz); (2) rast troškova pomiče AS, ne AD; (3) u klasičnom dijelu BDP se nikad ne mijenja; (4) „efikasno” u predavanju znači ekonomski opravdano s obzirom na cilj (rast BDP-a ili suzbijanje inflacije) — rast samo cijena je neefikasan; (5) osi: cijene na okomitoj, BDP na vodoravnoj.</div>'
     }
   },
   "m1ConsumptionSaving": {

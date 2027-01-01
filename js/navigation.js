@@ -57,6 +57,13 @@ let brojNavigacija = 0;
  */
 let ucitanaLekcija = null;
 
+/** Nosi li adresa odgovor prijave: Google (`id_token`), poveznica iz maila (`access_token`) ili grešku? */
+function jePovratakPrijave(hash) {
+    if (!hash || hash.indexOf('#/') === 0) return false;
+    const dio = new URLSearchParams(hash.slice(1));
+    return ['id_token', 'access_token', 'error', 'error_description'].some((k) => dio.has(k));
+}
+
 async function restoreLastPosition() {
     const pocetak = brojNavigacija;
     const preteknuta = () => brojNavigacija !== pocetak;
@@ -68,7 +75,9 @@ async function restoreLastPosition() {
         const route = parseRoute(location.hash);
         if (route) { if (await applyRoute(route)) return; }
 
-        const saved = localStorage.getItem('sokrat-last-position');
+        // BUG-068: povratak s prijave nosi token (ili grešku) u adresi, a čita ga `SokratAuth.init` tek
+        // kad mu stigne SDK. Obnova lekcije bi dotad prepisala adresu i prijava bi nestala bez poruke.
+        const saved = jePovratakPrijave(location.hash) ? null : localStorage.getItem('sokrat-last-position');
         if (saved) {
             const position = JSON.parse(saved);
             const hoursSinceSave = (Date.now() - position.timestamp) / (1000 * 60 * 60);

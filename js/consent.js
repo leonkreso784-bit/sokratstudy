@@ -61,7 +61,7 @@
         window['ga-disable-' + GA_MEASUREMENT_ID] = !dopusti;
         if (typeof window.gtag === 'function' && (uSkoli || pristanak)) {
             var v = dopusti ? 'granted' : 'denied';
-            window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+            window.gtag('consent', 'update', { analytics_storage: v });
         }
         if (window.SokratMonitor) {
             if (dopusti) window.SokratMonitor.enable();
@@ -87,9 +87,8 @@
 
     function applyConsent(granted) {
         window.gtag('consent', 'update', {
-            ad_storage: granted ? 'granted' : 'denied',
-            ad_user_data: granted ? 'granted' : 'denied',
-            ad_personalization: granted ? 'granted' : 'denied',
+            // Samo mjerenje. Oglasne privole (`ad_*`) ostaju odbijene kao u `default`: privacy.html kaže da oglasnih
+            // kolačića nema, a „Prihvaćam" je pristanak na analitiku, ne na oglase.
             analytics_storage: granted ? 'granted' : 'denied'
         });
         pristanak = !!granted;
@@ -183,6 +182,7 @@
      *   igra_dvoboj_otvoren {predmet, uloga: izazivac|protivnik|nesudionik} · igra_dvoboj_prihvacen {predmet} ·
      *   igra_dvoboj_kraj {predmet, ishod: pobjeda|poraz|nerijeseno}.
      *   igra_podijeli {predmet, izazov 1|0} · igra_podijeli_ishod {predmet, nacin: share|odustao|preuzimanje|greska}.
+     *   igra_objavljen_rezultat {predmet} (M6; samo prva objava te igre, NIKAD id objave ni komentar).
      *   Zasto: koliko se igara pokrece/zavrsava, tko ponavlja, tko iz igre ide u gradivo, koliko gostiju klikne prijavu.
      *
      * Spajanje AI-ja (js/connect-ai.js, MREZA 1/2; samo kodovi, nikad tekst/mail/id):
@@ -194,7 +194,10 @@
      *
      * Zajednica predmeta (js/mreza.js, MREZA M2; samo kodovi, nikad naslov/opis/nadimak/id objave):
      *   mreza_zajednica {predmet, prijavljen 1|0} — popis objava otvoren · mreza_objava {predmet, prijavljen} — objava otvorena ·
-     *   mreza_uci {predmet, mod: learn|flashcards|quiz|fill} — ulaz u ucenje iz snimke.
+     *   mreza_uci {predmet, mod: learn|flashcards|quiz|fill} — ulaz u ucenje iz snimke ·
+     *   mreza_rasprava {predmet, sto: popis|jedna, prijavljen} — rasprava otvorena.
+     *   Cilj „posjet zavrsi ucenjem" (plan/MREZA.md §6) = sesije s `ucenje` {predmet: 'objava'} kroz sesije s ijednim od
+     *   mreza_zajednica · mreza_objava · mreza_rasprava.
      *
      * Jedini nas put do GA4 dogadaja. Bez pristanka je TIH — ne salje, ne zapisuje, ne javlja
      * gresku; pozivatelj ne mora znati je li posjetitelj pristao. Vraca je li dogadaj otisao,

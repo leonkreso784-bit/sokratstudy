@@ -1,0 +1,1087 @@
+{
+  "predmet": "business-informatics-hr",
+  "naziv": "Poslovna informatika: pojmovi koji se miješaju",
+  "opis": "Parovi koji se najlakše zamijene, složeni u tablice s pitanjem po kojem ih razlikuješ: podatak i informacija, sistemski i aplikacijski softver, internet i web, e-poslovanje i e-trgovina, DSS i ekspertni sustav, vrste napada.",
+  "izvor": [
+    "data/business-informatics-hr/midterm-1.js",
+    "data/business-informatics-hr/midterm-2.js"
+  ],
+  "sadrzaj": {
+    "schemaVersion": 2,
+    "l1": {
+      "name": "Podatak, informacija i znanje",
+      "icon": "fa-database",
+      "color": "#6366f1",
+      "learn": {
+        "title": "Podatak, informacija i znanje",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Ne gledaj izgleda li nešto kao broj. Gledaj ima li kontekst i pomaže li nekome odlučiti."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Pojam",
+              "Što je",
+              "Pitanje za provjeru",
+              "Primjer"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "Podatak",
+                    "b": true
+                  }
+                ],
+                "sirova činjenica ili brojka, sama po sebi bez značenja",
+                "Moram li pitati „a što to znači”?",
+                "85"
+              ],
+              [
+                [
+                  {
+                    "text": "Informacija",
+                    "b": true
+                  }
+                ],
+                "podatak obrađen u kontekstu",
+                "Razumijem li što je rečeno?",
+                "Popunjenost u srpnju iznosila je 85 %."
+              ],
+              [
+                [
+                  {
+                    "text": "Znanje",
+                    "b": true
+                  }
+                ],
+                "tumačenje informacija i njihova primjena",
+                "Govori li mi što učiniti?",
+                "Ljeti očekujemo veliku potražnju, zato raspoređujemo više osoblja."
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Što se događa između razina"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Prijelaz",
+              "Što treba dodati"
+            ],
+            "rows": [
+              [
+                "podatak u informaciju",
+                "kontekst i obradu, zatim prikaz u korisnom obliku"
+              ],
+              [
+                "informaciju u znanje",
+                "tumačenje i primjenu u odluci ili rješavanju problema"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: isti broj kroz tri razine"
+          },
+          {
+            "id": "b6",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              [
+                {
+                  "text": "Podatak:",
+                  "b": true
+                },
+                {
+                  "text": " 23."
+                }
+              ],
+              [
+                {
+                  "text": "Informacija:",
+                  "b": true
+                },
+                {
+                  "text": " petkom se na prijavu prosječno čeka 23 minute."
+                }
+              ],
+              [
+                {
+                  "text": "Znanje:",
+                  "b": true
+                },
+                {
+                  "text": " petkom treba otvoriti još jedan pult na recepciji."
+                }
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Česta greška",
+            "text": "Podatak ne mora biti broj. I tekst i simbol bez konteksta su podaci, primjerice sama riječ „English”."
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Izvješće još nije znanje",
+            "text": "Tablica popunjenosti po mjesecima je informacija. Znanje počinje kad iz nje netko zaključi što poduzeti."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zašto broj 85 sam po sebi nije informacija?",
+          "answer": "Nema konteksta: ne znaš je li to postotak, cijena ili broj soba. Zato je podatak."
+        },
+        {
+          "id": "k2",
+          "question": "Što od podatka 85 čini informaciju?",
+          "answer": "Kontekst i obrada, na primjer: popunjenost hotela u srpnju iznosila je 85 %."
+        },
+        {
+          "id": "k3",
+          "question": "Dvoje voditelja čita isto izvješće, a samo jedan zna što poduzeti. Što drugome nedostaje?",
+          "answer": "Znanje: sposobnost da informaciju protumači i primijeni u odluci. Informaciju imaju oboje."
+        },
+        {
+          "id": "k4",
+          "question": "Može li podatak biti riječ?",
+          "answer": "Može. Podaci su bilo koji alfanumerički znakovi: tekst, brojevi ili simboli bez konteksta."
+        },
+        {
+          "id": "k5",
+          "question": "Je li izvješće o popunjenosti po mjesecima informacija ili znanje?",
+          "answer": "Informacija: podaci su obrađeni i imaju smisao. Znanje je tek zaključak što zbog toga učiniti."
+        },
+        {
+          "id": "k6",
+          "question": "Što dolazi između podatka i znanja?",
+          "answer": "Informacija. Podatak prvo treba obraditi u kontekstu, a tek onda rezultat tumačiti i primijeniti."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k5",
+          "question": "Voditelj iz izvješća o popunjenosti zaključi da za srpanj treba rasporediti još dvije osobe. Što je taj zaključak?",
+          "options": [
+            "Podatak",
+            "Znanje",
+            "Informacija",
+            "Obrada podataka"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q2",
+          "card": "k2",
+          "question": "Uređaj je zapisao samo „412”. Što nedostaje da to postane informacija?",
+          "options": [
+            "Kontekst i obrada",
+            "Više znamenki",
+            "Odluka voditelja",
+            "Zapis u obliku teksta"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k1",
+          "question": "Koja je od ovih stavki informacija?",
+          "options": [
+            "Niz znakova 15012002",
+            "Riječ „English” bez objašnjenja",
+            "Broj 23 zapisan na papiru",
+            "Najviše gostiju dolazi petkom"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k4",
+          "question": "Koja je tvrdnja o podacima točna?",
+          "options": [
+            "Mogu biti samo brojevi",
+            "Uvijek su već obrađeni",
+            "Mogu biti i tekst i simboli",
+            "Sami po sebi imaju jasno značenje"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Podatak obrađen u kontekstu postaje _______, a tek njezinom primjenom nastaje znanje.",
+          "answer": "informacija",
+          "hint": "Srednja karika niza."
+        },
+        {
+          "id": "f2",
+          "card": "k3",
+          "sentence": "Sposobnost da se informacija protumači i upotrijebi u odluci zove se _______.",
+          "answer": "znanje",
+          "hint": "Posljednja karika niza."
+        }
+      ]
+    },
+    "l2": {
+      "name": "Softver, internet i web",
+      "icon": "fa-globe",
+      "color": "#10b981",
+      "learn": {
+        "title": "Softver, internet i web",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "table",
+            "header": [
+              "Par",
+              "Prvi",
+              "Drugi",
+              "Po čemu ih razlikuješ"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "Softver / sklopovlje",
+                    "b": true
+                  }
+                ],
+                "upute i programi",
+                "fizički uređaji",
+                "Softver se ne troši, sklopovlje se s vremenom troši."
+              ],
+              [
+                [
+                  {
+                    "text": "Sistemski / aplikacijski softver",
+                    "b": true
+                  }
+                ],
+                "upravlja računalom i radi u pozadini",
+                "krajnjem korisniku pomaže obaviti zadatak",
+                "Koristiš li ga izravno za svoj posao? Tada je aplikacijski."
+              ],
+              [
+                [
+                  {
+                    "text": "Internet / WWW",
+                    "b": true
+                  }
+                ],
+                "mreža mreža, infrastruktura",
+                "web-stranice povezane hipervezama",
+                "Web je jedna od usluga interneta."
+              ],
+              [
+                [
+                  {
+                    "text": "Preglednik / tražilica",
+                    "b": true
+                  }
+                ],
+                "aplikacija koja prikazuje stranice",
+                "usluga koja pretražuje sadržaj weba",
+                "Preglednik otvara stranicu, tražilica je pronalazi."
+              ]
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Riječ „program” ne znači aplikacijski",
+            "text": "Upravljački program miša je sistemski softver: upravlja uređajem i radi u pozadini. Baza podataka poput MySQL-a ubraja se u aplikacijski softver."
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: što se sve koristi kad otvoriš jednu stranicu"
+          },
+          {
+            "id": "b4",
+            "type": "list",
+            "ordered": true,
+            "items": [
+              "Operacijski sustav (sistemski softver) već radi i upravlja sklopovljem.",
+              "Pokrećeš preglednik (aplikacijski softver) i upišeš domensko ime.",
+              "DNS ime preslika u IP adresu.",
+              "Poslužitelj ti preko HTTP-a pošalje kopiju stranice. Stranica je dio weba, a putuje internetom."
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Kratice i uređaji koji se zamjenjuju"
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Par",
+              "Razlika"
+            ],
+            "rows": [
+              [
+                "HTTP / FTP",
+                "HTTP prenosi web-stranice, FTP datoteke između računala."
+              ],
+              [
+                "SMTP / POP i IMAP",
+                "SMTP šalje e-poštu, POP i IMAP je primaju."
+              ],
+              [
+                "koncentrator (hub) / preklopnik (switch)",
+                "Koncentrator sve veze tretira jednako, preklopnik šalje podatke samo onamo gdje trebaju."
+              ],
+              [
+                "preklopnik / usmjernik (router)",
+                "Usmjernik se može spojiti i na WAN te povezati udaljene LAN-ove."
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Dokaz da internet nije isto što i web",
+            "text": "E-pošta ima vlastite internetske protokole (SMTP, POP, IMAP), a web svoj, HTTP."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Je li upravljački program miša aplikacijski softver?",
+          "answer": "Nije. Sistemski je: upravlja uređajem i radi u pozadini, a korisnik njime ne obavlja svoj zadatak."
+        },
+        {
+          "id": "k2",
+          "question": "Kojim pitanjem odvajaš sistemski od aplikacijskog softvera?",
+          "answer": "Služi li upravljanju računalom ili zadatku korisnika? Upravljanje je sistemski, zadatak aplikacijski softver."
+        },
+        {
+          "id": "k3",
+          "question": "Zašto je pogrešno reći da su internet i web isto?",
+          "answer": "Internet je mreža koja povezuje uređaje, a web je zbirka stranica koja se njome isporučuje. Postoje i druge usluge."
+        },
+        {
+          "id": "k4",
+          "question": "Radi li preglednik isto što i tražilica?",
+          "answer": "Ne. Preglednik je aplikacija za prikaz web-stranica, a tražilica usluga za pronalaženje sadržaja na webu."
+        },
+        {
+          "id": "k5",
+          "question": "Koji protokol šalje, a koji primaju e-poštu?",
+          "answer": "SMTP šalje. POP i IMAP primaju."
+        },
+        {
+          "id": "k6",
+          "question": "Koncentrator ili preklopnik: tko šalje podatke samo onoj vezi kojoj trebaju?",
+          "answer": "Preklopnik (switch). Koncentrator (hub) pasivno povezuje i sve domaćine promatra kao jednu jedinicu."
+        },
+        {
+          "id": "k7",
+          "question": "Što usmjernik može, a preklopnik ne?",
+          "answer": "Spojiti se na WAN i povezati LAN-ove koji su međusobno jako udaljeni."
+        },
+        {
+          "id": "k8",
+          "question": "Što radi DNS, a što HTTP?",
+          "answer": "DNS domensko ime preslikava u IP adresu. HTTP zatim prenosi samu web-stranicu."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Koji je od navedenih primjera aplikacijski softver?",
+          "options": [
+            "BIOS",
+            "Asembler",
+            "Proračunska tablica",
+            "Operacijski sustav"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k1",
+          "question": "Koji je od navedenih primjera sistemski softver?",
+          "options": [
+            "Uredski paket Microsoft Office",
+            "Upravljački program tipkovnice",
+            "Preglednik Chrome",
+            "Program za e-poštu Outlook"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k3",
+          "question": "Koja je rečenica točna?",
+          "options": [
+            "Internet je jedna od usluga weba",
+            "Internet je zbirka web-stranica",
+            "Web i internet su istoznačnice",
+            "Web je jedna od usluga interneta"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k5",
+          "question": "Program za e-poštu preuzima pristigle poruke. Koji mu protokol za to služi?",
+          "options": [
+            "IMAP",
+            "SMTP",
+            "FTP",
+            "HTTP"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q5",
+          "card": "k7",
+          "question": "Dva hotela u udaljenim gradovima imaju svaki svoj LAN. Koji ih uređaj povezuje preko WAN-a?",
+          "options": [
+            "Koncentrator (hub)",
+            "Preklopnik (switch)",
+            "Mrežna kartica (NIC)",
+            "Usmjernik (router)"
+          ],
+          "correct": 3
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k4",
+          "sentence": "Chrome je web-preglednik, a usluga kojom pretražuješ sadržaj weba zove se _______.",
+          "answer": "tražilica",
+          "hint": "Pronalazi stranice, ali ih ne prikazuje umjesto preglednika."
+        },
+        {
+          "id": "f2",
+          "card": "k6",
+          "sentence": "Mrežni uređaj koji podatke šalje samo onoj vezi kojoj trebaju zove se _______.",
+          "answer": "preklopnik",
+          "hint": "Na engleskom switch."
+        },
+        {
+          "id": "f3",
+          "card": "k8",
+          "sentence": "Prije nego što HTTP prenese stranicu, domensko ime u IP adresu preslikava _______.",
+          "answer": "DNS",
+          "hint": "Kratica od tri slova."
+        }
+      ]
+    },
+    "l3": {
+      "name": "E-poslovanje i informacijski sustavi",
+      "icon": "fa-cart-shopping",
+      "color": "#f59e0b",
+      "learn": {
+        "title": "E-poslovanje i informacijski sustavi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "table",
+            "header": [
+              "Pojam",
+              "Što obuhvaća",
+              "Pitanje za provjeru"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "E-poslovanje",
+                    "b": true
+                  }
+                ],
+                "cjelokupno poslovanje putem interneta: prodaju, nabavu, opskrbni lanac, odnose s kupcima",
+                "Je li riječ o bilo kojoj poslovnoj aktivnosti?"
+              ],
+              [
+                [
+                  {
+                    "text": "E-trgovina",
+                    "b": true
+                  }
+                ],
+                "samo kupnju i prodaju",
+                "Kupuje li se ili prodaje?"
+              ],
+              [
+                [
+                  {
+                    "text": "E-nabava",
+                    "b": true
+                  }
+                ],
+                "elektroničko nabavljanje od dobavljača",
+                "Je li tvrtka u ulozi kupca?"
+              ],
+              [
+                [
+                  {
+                    "text": "Online trgovina",
+                    "b": true
+                  }
+                ],
+                "prodaju vlastitih proizvoda ili usluga",
+                "Je li roba prodavačeva?"
+              ],
+              [
+                [
+                  {
+                    "text": "Online tržište",
+                    "b": true
+                  }
+                ],
+                "spajanje kupaca i dobavljača",
+                "Prikazuje li operater tuđu ponudu?"
+              ]
+            ]
+          },
+          {
+            "id": "b2",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Odnos širine",
+            "text": "E-trgovina je dio e-poslovanja. Svaka je e-trgovina e-poslovanje, ali nije svako e-poslovanje e-trgovina."
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Oznake sudionika"
+          },
+          {
+            "id": "b4",
+            "type": "paragraph",
+            "text": "B je poduzeće, C potrošač, a A uprava. Oznaku čitaj slijeva nadesno: A2B znači uprava prema poduzeću."
+          },
+          {
+            "id": "b5",
+            "type": "table",
+            "header": [
+              "Oznake",
+              "Kamo pripadaju"
+            ],
+            "rows": [
+              [
+                "B2C, B2B",
+                "e-trgovina"
+              ],
+              [
+                "A2B, A2A",
+                "e-uprava"
+              ]
+            ]
+          },
+          {
+            "id": "b6",
+            "type": "heading",
+            "level": 3,
+            "text": "Koji sustav za što"
+          },
+          {
+            "id": "b7",
+            "type": "table",
+            "header": [
+              "Sustav",
+              "Čemu služi",
+              "Ne miješaj s"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "CRM",
+                    "b": true
+                  }
+                ],
+                "upravljanju odnosima s kupcima",
+                "SCM, koji upravlja opskrbnim lancem"
+              ],
+              [
+                [
+                  {
+                    "text": "MSS",
+                    "b": true
+                  }
+                ],
+                "potpori upravljanju; krovni naziv za više vrsta sustava",
+                "DSS, koji je samo jedan od njih"
+              ],
+              [
+                [
+                  {
+                    "text": "DSS",
+                    "b": true
+                  }
+                ],
+                "pregledu mogućih rješenja i izračunu omjera troškova i koristi",
+                "ekspertnim sustavom"
+              ],
+              [
+                [
+                  {
+                    "text": "Ekspertni sustav",
+                    "b": true
+                  }
+                ],
+                "oponašanju odlučivanja ljudskog stručnjaka, iz baze znanja",
+                "DSS-om, koji donositelju odluke pomaže u izboru"
+              ]
+            ]
+          },
+          {
+            "id": "b8",
+            "type": "heading",
+            "level": 3,
+            "text": "Vrste odluka"
+          },
+          {
+            "id": "b9",
+            "type": "table",
+            "header": [
+              "Odluka",
+              "Prepoznaješ je po",
+              "Primjer"
+            ],
+            "rows": [
+              [
+                "Strukturirana",
+                "jasnom postupku koji se može automatizirati",
+                "popust prema utvrđenom pravilu"
+              ],
+              [
+                "Polustrukturirana",
+                "dijelu koji se može podržati analitičkim modelom",
+                "određivanje cijena za sezonu"
+              ],
+              [
+                "Nestrukturirana",
+                "jednokratnosti i oslanjanju na intuiciju",
+                "ulazak u posve novu djelatnost"
+              ]
+            ]
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Zašto upravljanje opskrbnim lancem nije e-trgovina?",
+          "answer": "E-trgovina je samo kupnja i prodaja. Opskrbni lanac pripada širem pojmu, e-poslovanju."
+        },
+        {
+          "id": "k2",
+          "question": "Hotel na svojoj stranici prodaje svoje sobe. Je li to online trgovina ili online tržište?",
+          "answer": "Online trgovina, jer prodaje vlastitu uslugu. Tržište bi prikazivalo ponudu drugih."
+        },
+        {
+          "id": "k3",
+          "question": "Po čemu se A2B razlikuje od B2B?",
+          "answer": "A2B je odnos uprave prema poduzeću i pripada e-upravi. B2B je odnos dvaju poduzeća i pripada e-trgovini."
+        },
+        {
+          "id": "k4",
+          "question": "Je li DSS isto što i MSS?",
+          "answer": "Nije. MSS je krovni naziv za sustave koji podržavaju upravljanje, a DSS je jedna vrsta takvog sustava."
+        },
+        {
+          "id": "k5",
+          "question": "DSS ili ekspertni sustav: koji oponaša stručnjaka?",
+          "answer": "Ekspertni sustav. DSS donositelju odluke pomaže usporediti rješenja, primjerice omjerom troškova i koristi."
+        },
+        {
+          "id": "k6",
+          "question": "Baza znanja ili mehanizam zaključivanja: gdje su činjenice?",
+          "answer": "U bazi znanja. Mehanizam zaključivanja iz nje izvodi zaključke."
+        },
+        {
+          "id": "k7",
+          "question": "Po čemu je odluka strukturirana, a ne polustrukturirana?",
+          "answer": "Cijeli postupak je jasno definiran, pa se može automatizirati. Kod polustrukturirane to vrijedi samo za dio."
+        },
+        {
+          "id": "k8",
+          "question": "CRM ili SCM: koji se bavi gostima hotela?",
+          "answer": "CRM, jer upravlja odnosima s kupcima. SCM upravlja opskrbnim lancem."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Stranica prikazuje ponudu stotinu različitih hotela i omogućuje plaćanje, a sama nema nijednu sobu. Što je to?",
+          "options": [
+            "Online trgovina",
+            "E-nabava",
+            "Online tržište",
+            "Online zajednica"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Ministarstvo poduzeću elektronički izdaje potvrdu. Koja oznaka i područje odgovaraju?",
+          "options": [
+            "B2B, e-trgovina",
+            "A2B, e-uprava",
+            "A2A, e-uprava",
+            "B2C, e-trgovina"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "card": "k5",
+          "question": "Program iz pohranjenih činjenica zaključuje onako kako bi to učinio iskusni stručnjak. Koja je to vrsta sustava?",
+          "options": [
+            "Ekspertni sustav",
+            "Sustav za podršku odlučivanju",
+            "Sustav CRM",
+            "Sustav SCM"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "card": "k7",
+          "question": "Svakom gostu koji ostane pet noći obračunava se isti unaprijed određen popust. Kakva je to odluka?",
+          "options": [
+            "Nestrukturirana",
+            "Polustrukturirana",
+            "Jednokratna",
+            "Strukturirana"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q5",
+          "card": "k1",
+          "question": "Koja aktivnost pripada e-poslovanju, ali nije e-trgovina?",
+          "options": [
+            "Prodaja soba na vlastitoj stranici",
+            "Kupnja ulaznice u aplikaciji",
+            "Upravljanje odnosima s kupcima",
+            "Online prodaja drugom poduzeću"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q6",
+          "card": "k8",
+          "question": "Hotel želi bolje pratiti dobavu namirnica od dobavljača do kuhinje. Koji mu sustav treba?",
+          "options": [
+            "CRM",
+            "SCM",
+            "DSS",
+            "MSS"
+          ],
+          "correct": 1
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Ekspertni sustav činjenice čuva u _______ znanja, a zaključke izvodi drugi dio.",
+          "answer": "bazi",
+          "hint": "Jedna od njegovih dviju glavnih komponenti."
+        },
+        {
+          "id": "f2",
+          "card": "k4",
+          "sentence": "Sustav za podršku odlučivanju samo je jedna vrsta sustava za potporu _______.",
+          "answer": "upravljanju",
+          "hint": "Krovni naziv s kraticom MSS; domaća riječ, ne posuđenica."
+        }
+      ]
+    },
+    "l4": {
+      "name": "Sigurnosni pojmovi",
+      "icon": "fa-shield-halved",
+      "color": "#ef4444",
+      "learn": {
+        "title": "Sigurnosni pojmovi",
+        "blocks": [
+          {
+            "id": "b1",
+            "type": "paragraph",
+            "text": "Pitaj se što napadač radi: podmeće program, zatrpava mrežu ili vara čovjeka."
+          },
+          {
+            "id": "b2",
+            "type": "table",
+            "header": [
+              "Pojam",
+              "Što se događa",
+              "Po čemu ga prepoznaješ"
+            ],
+            "rows": [
+              [
+                [
+                  {
+                    "text": "Malware",
+                    "b": true
+                  }
+                ],
+                "pokreće se zlonamjerni program ili kod",
+                "krovni naziv: virusi, crvi, trojanci, ransomware i drugi"
+              ],
+              [
+                [
+                  {
+                    "text": "Ransomware",
+                    "b": true
+                  }
+                ],
+                "pristup je blokiran ili su datoteke šifrirane",
+                "traži se otkupnina"
+              ],
+              [
+                [
+                  {
+                    "text": "DoS napad",
+                    "b": true
+                  }
+                ],
+                "mreža je preplavljena lažnim zahtjevima",
+                "usluga ne radi, cilj je ometanje, a ne krađa"
+              ],
+              [
+                [
+                  {
+                    "text": "Phishing",
+                    "b": true
+                  }
+                ],
+                "žrtva sama otkrije osjetljive informacije",
+                "lažna e-pošta, SMS ili poziv"
+              ]
+            ]
+          },
+          {
+            "id": "b3",
+            "type": "heading",
+            "level": 3,
+            "text": "Primjer: četiri prijave na recepciji"
+          },
+          {
+            "id": "b4",
+            "type": "table",
+            "header": [
+              "Što se dogodilo",
+              "Kako se zove"
+            ],
+            "rows": [
+              [
+                "Na zaslonu piše da su datoteke šifrirane i da treba platiti.",
+                "ransomware"
+              ],
+              [
+                "Stranica za rezervacije ne odgovara zbog bujice lažnih zahtjeva.",
+                "DoS napad"
+              ],
+              [
+                "Poruka „iz banke” traži lozinku.",
+                "phishing"
+              ],
+              [
+                "Skriveni program bilježi što se tipka.",
+                "keylogger, vrsta malwarea"
+              ]
+            ]
+          },
+          {
+            "id": "b5",
+            "type": "heading",
+            "level": 3,
+            "text": "Što se narušava"
+          },
+          {
+            "id": "b6",
+            "type": "table",
+            "header": [
+              "Svojstvo",
+              "Narušava ga"
+            ],
+            "rows": [
+              [
+                "povjerljivost",
+                "neovlašten pristup informacijama"
+              ],
+              [
+                "integritet",
+                "neovlaštena izmjena informacija"
+              ],
+              [
+                "dostupnost",
+                "uskraćivanje usluge ovlaštenim korisnicima"
+              ]
+            ]
+          },
+          {
+            "id": "b7",
+            "type": "callout",
+            "variant": "warning",
+            "title": "Ransomware i DoS nisu isto",
+            "text": "Oba korisnika ostave bez pristupa. Ransomware zaključa ili šifrira podatke i traži otkupninu, a DoS zatrpa mrežu zahtjevima."
+          },
+          {
+            "id": "b8",
+            "type": "callout",
+            "variant": "tip",
+            "title": "Zaštita prati napad",
+            "text": "Protiv phishinga najviše znači educirano osoblje, jer se vara čovjek. Za ransomware su važne sigurnosne kopije, jer plaćanje ne jamči povrat pristupa."
+          }
+        ]
+      },
+      "flashcards": [
+        {
+          "id": "k1",
+          "question": "Kako se odnose malware i ransomware?",
+          "answer": "Malware je krovni naziv za svaki zlonamjerni softver. Ransomware je njegova vrsta koja traži otkupninu."
+        },
+        {
+          "id": "k2",
+          "question": "I ransomware i DoS onemoguće rad. U čemu je razlika?",
+          "answer": "Ransomware blokira sustav ili šifrira datoteke i traži otkupninu. DoS preplavi mrežu lažnim zahtjevima."
+        },
+        {
+          "id": "k3",
+          "question": "Po čemu je phishing drukčiji od virusa?",
+          "answer": "Virus je zlonamjerni program. Phishing je prijevara kojom se čovjeka navodi da sam otkrije podatke."
+        },
+        {
+          "id": "k4",
+          "question": "Vraća li plaćanje otkupnine sigurno pristup podacima?",
+          "answer": "Ne. Žrtva može ostati bez pristupa i nakon plaćanja, zato su važne sigurnosne kopije."
+        },
+        {
+          "id": "k5",
+          "question": "Povjerljivost ili integritet: što ruši neovlaštena izmjena?",
+          "answer": "Integritet. Povjerljivost ruši neovlašten pristup, kad netko vidi ono što ne smije."
+        },
+        {
+          "id": "k6",
+          "question": "Zašto vatrozid sam ne zaustavlja phishing?",
+          "answer": "Phishing obmanjuje čovjeka, a ne stroj. Zato treba i educirati osoblje."
+        },
+        {
+          "id": "k7",
+          "question": "Koje svojstvo narušava DoS napad?",
+          "answer": "Dostupnost: ovlašteni korisnici ne mogu do usluge, iako podaci nisu ukradeni."
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q1",
+          "card": "k2",
+          "question": "Stranica za rezervacije ne radi jer prima golem broj lažnih zahtjeva. Nitko ne traži novac. O čemu je riječ?",
+          "options": [
+            "Ransomware",
+            "Phishing",
+            "DoS napad",
+            "Keylogger"
+          ],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "card": "k3",
+          "question": "Recepcionar dobije SMS koji se predstavlja kao banka i traži lozinku. Koji je to napad?",
+          "options": [
+            "Phishing",
+            "Ransomware",
+            "DoS napad",
+            "Cryptojacking"
+          ],
+          "correct": 0
+        },
+        {
+          "id": "q3",
+          "card": "k1",
+          "question": "Koja je tvrdnja točna?",
+          "options": [
+            "Svaki je malware ransomware",
+            "Malware i ransomware su istoznačnice",
+            "Ransomware nije zlonamjerni softver",
+            "Svaki je ransomware malware"
+          ],
+          "correct": 3
+        },
+        {
+          "id": "q4",
+          "card": "k5",
+          "question": "Što prije svega ugrožava neovlaštena izmjena cijena u sustavu?",
+          "options": [
+            "Dostupnost",
+            "Integritet",
+            "Povjerljivost",
+            "Brzinu rada"
+          ],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "card": "k4",
+          "question": "Hotel je platio otkupninu nakon napada ransomwarea. Što tada vrijedi?",
+          "options": [
+            "Pristup se vraća čim uplata stigne",
+            "Napad time postaje DoS napad",
+            "Podaci ipak mogu ostati nedostupni",
+            "Sigurnosne kopije više nisu potrebne"
+          ],
+          "correct": 2
+        }
+      ],
+      "fillBlanks": [
+        {
+          "id": "f1",
+          "card": "k6",
+          "sentence": "Lažna poruka banke koja traži lozinku primjer je napada koji se zove _______.",
+          "answer": "phishing",
+          "hint": "Vara čovjeka, a ne stroj. Engleski naziv."
+        },
+        {
+          "id": "f2",
+          "card": "k7",
+          "sentence": "Kad ovlašteni korisnici ne mogu do usluge, narušena je njezina _______.",
+          "answer": "dostupnost",
+          "hint": "Treće svojstvo, uz povjerljivost i integritet."
+        }
+      ]
+    }
+  }
+}

@@ -288,17 +288,39 @@
     var tabovi = el('div', 'igra-godine');
     tabovi.setAttribute('role', 'tablist');
     tabovi.setAttribute('aria-label', t('igra.year'));
-    godine.forEach(function (g) {
+    var panelId = 'igra-predmeti-panel';
+    godine.forEach(function (g, idx) {
+      var aktivna = g === izbor.godina;
       var b = el('button', 'igra-godina', fmt('igra.yearN', { n: g }));
       b.type = 'button';
+      b.id = 'igra-godina-tab-' + g;
       b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(g === izbor.godina));
+      b.setAttribute('aria-selected', String(aktivna));
+      b.setAttribute('tabindex', aktivna ? '0' : '-1');
+      b.setAttribute('aria-controls', panelId);
       b.addEventListener('click', function () { izbor.godina = g; crtajIzbor('godina'); });
+      b.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey) return; // prečaci preglednika (Alt/Cmd + strelica = natrag)
+        var novi = -1;
+        if (e.key === 'ArrowRight') novi = (idx + 1) % godine.length;
+        else if (e.key === 'ArrowLeft') novi = (idx - 1 + godine.length) % godine.length;
+        else if (e.key === 'Home') novi = 0;
+        else if (e.key === 'End') novi = godine.length - 1;
+        if (novi < 0) return;
+        e.preventDefault();
+        izbor.godina = godine[novi];
+        crtajIzbor('godina');
+      });
       tabovi.appendChild(b);
     });
     if (godine.length) w.appendChild(tabovi);
 
     var popis = el('div', 'igra-predmeti');
+    if (godine.length) {
+      popis.id = panelId;
+      popis.setAttribute('role', 'tabpanel');
+      popis.setAttribute('aria-labelledby', 'igra-godina-tab-' + izbor.godina);
+    }
     var pohrana = citaj();
     SokratCatalog.subjectsOf(izbor.program, izbor.godina).forEach(function (s) {
       var a = el('a', 'igra-predmet');
@@ -886,6 +908,7 @@
     // dvoboj: km se ne pokazuju dok oba ne završe (4/4) — kartica bi ih odala protivniku prije njegove igre
     var dijeli = igra.dvoboj ? null : crtajPodijeli(cilj, o, km);
     if (dijeli) pl.appendChild(dijeli);
+    if (igra.server && !igra.dvoboj && !igra.server.gost && igra.server.izazov && s.broj) pl.appendChild(crtajObjavu(igra.server.run, igra.sid));
     var uGradivo = crtajUGradivo(lekcijaKraja());
     if (uGradivo) pl.appendChild(uGradivo);
     if (igra.server && !igra.server.gost) pl.appendChild(napredakVeza());
@@ -924,6 +947,31 @@
     function unaprijed() { if (w.isConnected) K.nacrtaj(podaci).catch(function () { /* greška se pokaže tek na klik */ }); }
     if (typeof requestIdleCallback === 'function') requestIdleCallback(unaprijed, { timeout: 2500 });
     else setTimeout(unaprijed, 1300);
+    return w;
+  }
+
+  /** Kraj izazova (prijavljen): objava u zajednici predmeta. Obrazac i upis su u `js/mreza-rezultat.js`. */
+  function crtajObjavu(run, sid) {
+    var w = el('div', 'igra-podijeli igra-objavi');
+    var b = el('button', 'igra-gumb igra-gumb--drugi igra-objavi-rezultat', t('mreza.rezultat.objavi'));
+    b.type = 'button';
+    var poruka = el('p', 'igra-mjesto-dana-opis');
+    poruka.setAttribute('role', 'status');
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      b.disabled = true;
+      poruka.textContent = '';
+      SokratLoad.paket('mreza').then(function () {
+        if (!w.isConnected) return;
+        window.SokratMrezaRezultat.otvori(w, run, function (nova) { if (nova) metrika('igra_objavljen_rezultat', { predmet: sid }); });
+      }).catch(function (e) {
+        console.warn('[igra] objava rezultata', e);
+        b.disabled = false;
+        poruka.textContent = t('mreza.objavi.errMreza');
+      });
+    });
+    w.appendChild(b);
+    w.appendChild(poruka);
     return w;
   }
 
