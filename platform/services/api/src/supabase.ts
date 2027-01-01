@@ -70,9 +70,19 @@ export function createSupabaseHandler({ env, db, waitUntil, fetch: fetchFn = (u,
     merlin: { kek: () => env.MERLIN_KEK, fetch: () => fetchFn },
   });
 
+  // Public files, 31 MB together: straight from Storage. The phone app follows the redirect by itself. A route of the app,
+  // so the website gets the same CORS headers as everywhere else.
+  for (const path of ['/v1/catalogue.json', '/v1/courses/:file{[\\w-]+\\.json}']) {
+    app.get(path, (c) => {
+      c.header('cache-control', 'public, max-age=300');
+      return c.redirect(`${files}${c.req.path}`, 302);
+    });
+  }
+
   async function runCron(daily: boolean): Promise<void> {
     await db.query(RATE_LIMIT_CLEANUP_SQL);
-    if (daily) await db.query(RETENTION_SQL);
+    // The sync job runs at the same minute, so the daily one only erases: together they would ask Merlin twice.
+    if (daily) return void (await db.query(RETENTION_SQL));
     await syncAllMerlin(env, db, fetchFn, cronLimitsFromEnv(env));
   }
 
@@ -97,10 +107,6 @@ export function createSupabaseHandler({ env, db, waitUntil, fetch: fetchFn = (u,
     // Not a 404: that is how Supabase answers when the function does not exist (scripts/check-edge-functions.js).
     if (url.pathname === '/') return Response.json({ error: 'no_route' }, { status: 400 });
     if (req.method === 'POST' && url.pathname === '/internal/cron') return cron(req);
-    // Public files, 31 MB together: straight from Storage. The phone app follows the redirect by itself.
-    if (req.method === 'GET' && /^\/v1\/(catalogue|courses\/[\w-]+)\.json$/.test(url.pathname)) {
-      return new Response(null, { status: 302, headers: { location: `${files}${url.pathname}`, 'cache-control': 'public, max-age=300' } });
-    }
     return app.fetch(new Request(url, req), env, { waitUntil, passThroughOnException() {} } as never);
   };
 }

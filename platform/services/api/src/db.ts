@@ -21,11 +21,16 @@ export function neonDb(url: string): ClosableDb {
  * Postgres over TCP: Supabase through Hyperdrive in the Worker, or directly from a script. One lazy connection per
  * instance. A Worker must not share a connection between requests, so create one instance per request.
  * Queries run one after another: `pg` deprecates overlapping queries on one client, and routes use Promise.all.
+ * `once`: never reconnect. A script's transaction dies with its connection, and a COMMIT sent over a new one would
+ * succeed without having saved anything.
  */
-export function pgDb(connectionString: string): ClosableDb {
+export function pgDb(connectionString: string, { once = false } = {}): ClosableDb {
   let client: Client | undefined;
+  let opened = false;
   let tail: Promise<unknown> = Promise.resolve();
   const connect = async (): Promise<Client> => {
+    if (once && opened) throw new Error('The database connection was lost');
+    opened = true;
     const c = new Client({ connectionString, connectionTimeoutMillis: 10_000 });
     // Without a listener a dropped connection is an uncaught error. The next query opens a new one.
     c.on('error', () => { if (client === c) client = undefined; });
@@ -85,7 +90,7 @@ export function dbFromUrl(url: string): ClosableDb {
   if (!local && (modes.length !== 1 || modes[0] !== 'verify-full' || u.searchParams.has('ssl'))) {
     throw new Error('A remote database needs sslmode=verify-full in DATABASE_URL (Supabase: also sslrootcert=<CA file>)');
   }
-  return pgDb(url);
+  return pgDb(url, { once: true });
 }
 
 /** Postgres 23503: here only the link to a Sokrat Study user (Supabase) that no longer exists. */

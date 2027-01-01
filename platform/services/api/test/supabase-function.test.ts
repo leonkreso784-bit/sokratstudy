@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '../src/db';
 import { createSupabaseHandler, type SupabaseEnv } from '../src/supabase';
 import { TEST_KEK } from './helpers';
@@ -54,6 +54,8 @@ describe('supabase edge function', () => {
     expect(r.status).toBe(302);
     expect(r.headers.get('location')).toBe(`${BASE}/storage/v1/object/public/sokrat-katalog/v1/courses/fmtu-pi-m1.json`);
     expect((await call('GET', '/v1/catalogue.json')).status).toBe(302);
+    const web = await call('GET', '/v1/catalogue.json', undefined, { origin: 'https://www.sokratstudy.com' });
+    expect(web.headers.get('access-control-allow-origin')).toBe('https://www.sokratstudy.com');
     for (const p of ['/v1/courses/..%2F..%2Fx.json', '/v1/courses/a/b.json', '/v1/account.json']) expect((await call('GET', p)).status).toBe(404);
   });
 
@@ -104,8 +106,13 @@ describe('supabase edge function', () => {
     await Promise.all(background);
     expect(await db.query(`SELECT 1 FROM rate_limit WHERE key = 'old'`)).toHaveLength(0);
     expect(await old()).toHaveLength(1);
+    // The daily job only erases. Without the Merlin key a sync would log an error, so silence means it did not run.
+    handler = make({ MERLIN_KEK: undefined });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect((await cron('daily')).status).toBe(202);
     await Promise.all(background);
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
     expect(await old()).toHaveLength(0);
   });
 });

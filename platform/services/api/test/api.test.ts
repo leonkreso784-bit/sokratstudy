@@ -180,6 +180,20 @@ describe('restore and retention', () => {
     const [m] = await t.db.query<{ n: number }>('SELECT COUNT(*)::int AS n FROM account');
     expect(m!.n).toBe(1);
   });
+  it('restore never deletes an account with a Sokrat Study login, even without a recovery key', async () => {
+    const t = await setup();
+    const main = await t.newAccount();
+    const { json } = await t.call('POST', '/v1/account/recovery-key', undefined, main);
+    const linked = await t.newAccount();
+    await t.call('POST', '/v1/sync', { cursor: 0, states: [state(A, 8)] }, linked);
+    await t.db.query(`UPDATE account SET study_user_id = '22222222-2222-4222-8222-222222222222' WHERE id = (SELECT account_id FROM card_state LIMIT 1)`);
+    const res = await t.app.request('/v1/account/restore', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${linked}` }, body: JSON.stringify({ key: json.key }),
+    });
+    expect(res.status).toBe(200);
+    const [n] = await t.db.query<{ n: number }>('SELECT COUNT(*)::int AS n FROM card_state s JOIN account a ON a.id = s.account_id WHERE a.study_user_id IS NOT NULL');
+    expect(n!.n).toBe(1);
+  });
   it('the retention job erases accounts unused for 12 months', async () => {
     const t = await setup();
     await t.newAccount();
