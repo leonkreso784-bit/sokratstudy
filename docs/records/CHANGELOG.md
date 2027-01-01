@@ -5,6 +5,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **📱 Mali telefon položen vodoravno (PR #115, na produkciji 31.12., token `20261231170949`)** — banner za kolačiće je nizak, donji gumbi nisu ispod izreza, a „+ Novo" u
+  „Mojim materijalima" dohvatljiv je bez skrola. Zaslon 568×320 sad je u mobilnoj brani. U mreži uz to i naslovnica, Zajednica i profil korisnika.
+
+- **🔌 API može na Supabase, a čitač PDF-ova se više ne zaglavi (PR #113 i #114, u `main`-u 31.12.)** — uživo se ništa ne mijenja: API i dalje koristi Neon, a selidba je zasebna odluka.
+
 - **🧭 Na sporoj mreži više se ne pokaže krivo gradivo (BUG-064, BUG-070, PR #127, na produkciji 31.12., token `20261231115018`)** — lekcija koja zakasni ne pregazi ono što je
   korisnik u međuvremenu otvorio ili dodirnuo, a poveznica na osobni materijal ne vraća onoga tko je otišao drugamo.
 

@@ -102,13 +102,19 @@ test('AI preda materijal: polica ga sama pokaže u zatvorenoj mapi, jednom, a im
   expect(b.st.errors).toEqual([]);
 });
 
+// ⚠️ Materijal mora imati SADRŽAJ: prazan namjerno ide u uređivač (`js/ucenje.js`, S/2), pa je test s praznim
+// prolazio samo kad bi uhvatio stranicu za učenje prije preusmjeravanja (CI 31.12.; lokalno 2 pada od 25).
 test('„Uči" u traci otvara taj materijal', async ({ page }) => {
   const b = await polica(page);
+  await page.route(PROJEKT + '/rest/v1/node_content?**', (r) => r.fulfill({
+    json: { payload: { tema: { name: 'Marketinški splet', flashcards: [{ question: 'Što je 4P?', answer: 'Proizvod, cijena, mjesto, promocija' }] } } } }));
   await ceka(page);
   b.predaj(7, 'claude');
   await povratak(page);
   await page.click('[data-stigao-uci]');
   await expect(page.locator('#study-page')).toHaveClass(/active/);
+  await expect(page.locator('#study-page')).toContainText('Marketinški splet');   // sadržaj je stigao, dakle nije otišao u uređivač
+  expect(page.url()).not.toContain('editor.html');
 });
 
 test('ručni upis se ne najavljuje; bez čekanja polica bazu ne pita', async ({ page }) => {

@@ -78,7 +78,7 @@ describe('Tvoj termin: the sitting is stored and returned', () => {
     expect((await w.get()).deadlines.find((d: { title: string }) => d.title === 'Projekt')).not.toHaveProperty('sitting');
 
     // Nothing else from the file reached any table, and nothing was logged with a name.
-    const tables = (await w.db.query<{ table_name: string }>(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`)).map((r) => r.table_name);
+    const tables = (await w.db.query<{ table_name: string }>(`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()`)).map((r) => r.table_name);
     expect(tables).toContain('merlin_sitting');
     for (const t of tables) {
       const dump = JSON.stringify(await w.db.query(`SELECT row_to_json(x) FROM ${t} x`));
