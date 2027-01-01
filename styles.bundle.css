@@ -10241,6 +10241,29 @@ sokrat-modal.auth-modal > * {
   background: var(--gradient-widget);
   box-shadow: var(--shadow-widget);
 }
+@media (max-height: 360px) and (orientation: landscape) {
+  .admin-page .profile-header {
+    padding-block: calc(0.3rem + var(--safe-top)) 0.3rem;
+  }
+  .admin-page .profile-content {
+    padding-top: 0.5rem;
+  }
+  .admin-page .profile-card {
+    padding-block: 0.6rem;
+  }
+  .admin-page .profile-card-title {
+    margin-block: 0.4rem 0.25rem;
+  }
+  .admin-page .profile-meta {
+    margin-bottom: 0.25rem;
+  }
+  .admin-page .admin-pickers {
+    margin-top: 0.4rem;
+  }
+  .admin-page :is(.mreza-zabrana-nadimak, .mreza-prijt, .mreza-prekidac, .mreza-prijp:not(:empty)) {
+    margin-top: 0.4rem;
+  }
+}
 .mm {
   margin-top: 16px;
 }
