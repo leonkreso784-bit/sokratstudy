@@ -16,6 +16,7 @@ export const STUDY_CLIENT_IDS: readonly string[] = [STUDY_CLIENT_ID, 'fe49bcb1-0
 const JWKS_TTL_MS = 3_600_000;
 /** An unknown kid refetches the JWKS, but at most this often, so a forged kid cannot make us hammer Supabase. */
 const REFETCH_GAP_MS = 10_000;
+const MAX_COLD_FETCHES = 20;
 const LEEWAY_S = 60;
 /** Cached keys survive a JWKS outage this long past their TTL, then verification fails closed. */
 const MAX_STALE_MS = 6 * 3_600_000;
@@ -63,11 +64,19 @@ export function createStudyVerifier(opts: StudyVerifierOptions = {}): StudyVerif
   const clientIds = opts.clientIds ?? (opts.clientId ? [opts.clientId] : STUDY_CLIENT_IDS);
   let keys: { at: number; byKid: Map<string, CryptoKey> } | undefined;
   let lastFetch = -Infinity;
+  let inFlight = 0;
 
-  /** Fetches the JWKS at most once per REFETCH_GAP_MS, success or not; a failed refresh keeps the old keys. */
+  /**
+   * Fetches the JWKS at most once per REFETCH_GAP_MS, success or not; a failed refresh keeps the old keys.
+   * Right after a cold start there are no keys yet: requests that arrive during the first fetch make their own (a few
+   * at most), or they would be refused with a valid token. They must not wait for the first one's promise: a Worker
+   * cannot await another request's I/O.
+   */
   async function load(): Promise<void> {
-    if (now() - lastFetch < REFETCH_GAP_MS) return;
+    const coldStart = !keys && inFlight > 0 && inFlight < MAX_COLD_FETCHES;
+    if (now() - lastFetch < REFETCH_GAP_MS && !coldStart) return;
     lastFetch = now();
+    inFlight++;
     try {
       const res = await doFetch(`${issuer}/.well-known/jwks.json`);
       if (!res.ok) return;
@@ -80,6 +89,8 @@ export function createStudyVerifier(opts: StudyVerifierOptions = {}): StudyVerif
       keys = { at: now(), byKid };
     } catch {
       // Unreachable or malformed: keep whatever keys we had.
+    } finally {
+      inFlight--;
     }
   }
 

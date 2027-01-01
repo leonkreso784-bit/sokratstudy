@@ -3580,6 +3580,7 @@ var STUDY_CLIENT_ID = "9725c1f0-745e-466b-8521-b462dd13b70d";
 var STUDY_CLIENT_IDS = [STUDY_CLIENT_ID, "fe49bcb1-0026-4aba-a0e5-baced50ea738"];
 var JWKS_TTL_MS = 36e5;
 var REFETCH_GAP_MS = 1e4;
+var MAX_COLD_FETCHES = 20;
 var LEEWAY_S2 = 60;
 var MAX_STALE_MS = 6 * 36e5;
 var looksLikeJwt = (t) => /^[\w-]+\.[\w-]+\.[\w-]+$/.test(t);
@@ -3602,9 +3603,12 @@ function createStudyVerifier(opts = {}) {
   const clientIds = opts.clientIds ?? (opts.clientId ? [opts.clientId] : STUDY_CLIENT_IDS);
   let keys;
   let lastFetch = -Infinity;
+  let inFlight = 0;
   async function load() {
-    if (now() - lastFetch < REFETCH_GAP_MS) return;
+    const coldStart = !keys && inFlight > 0 && inFlight < MAX_COLD_FETCHES;
+    if (now() - lastFetch < REFETCH_GAP_MS && !coldStart) return;
     lastFetch = now();
+    inFlight++;
     try {
       const res = await doFetch(`${issuer}/.well-known/jwks.json`);
       if (!res.ok) return;
@@ -3616,6 +3620,8 @@ function createStudyVerifier(opts = {}) {
       }
       keys = { at: now(), byKid };
     } catch {
+    } finally {
+      inFlight--;
     }
   }
   async function keyFor(kid) {
@@ -3852,7 +3858,7 @@ function createApp(deps) {
     const h = c.req.header("authorization") ?? "";
     if (h.startsWith("Bearer ")) {
       await db2.query(
-        `DELETE FROM account a USING session s WHERE s.token_hash = $1 AND a.id = s.account_id AND a.id <> $2 AND a.recovery_hash IS NULL`,
+        `DELETE FROM account a USING session s WHERE s.token_hash = $1 AND a.id = s.account_id AND a.id <> $2 AND a.recovery_hash IS NULL AND a.study_user_id IS NULL`,
         [await sha256Hex(h.slice(7)), row.id]
       );
     }
@@ -4059,9 +4065,15 @@ function createSupabaseHandler({ env: env2, db: db2, waitUntil, fetch: fetchFn =
     internalDeleteSecret: () => env2.INTERNAL_DELETE_SECRET,
     merlin: { kek: () => env2.MERLIN_KEK, fetch: () => fetchFn }
   });
+  for (const path of ["/v1/catalogue.json", "/v1/courses/:file{[\\w-]+\\.json}"]) {
+    app.get(path, (c) => {
+      c.header("cache-control", "public, max-age=300");
+      return c.redirect(`${files}${c.req.path}`, 302);
+    });
+  }
   async function runCron(daily) {
     await db2.query(RATE_LIMIT_CLEANUP_SQL);
-    if (daily) await db2.query(RETENTION_SQL);
+    if (daily) return void await db2.query(RETENTION_SQL);
     await syncAllMerlin(env2, db2, fetchFn, cronLimitsFromEnv(env2));
   }
   async function cron(req) {
@@ -4080,9 +4092,6 @@ function createSupabaseHandler({ env: env2, db: db2, waitUntil, fetch: fetchFn =
     }
     if (url.pathname === "/") return Response.json({ error: "no_route" }, { status: 400 });
     if (req.method === "POST" && url.pathname === "/internal/cron") return cron(req);
-    if (req.method === "GET" && /^\/v1\/(catalogue|courses\/[\w-]+)\.json$/.test(url.pathname)) {
-      return new Response(null, { status: 302, headers: { location: `${files}${url.pathname}`, "cache-control": "public, max-age=300" } });
-    }
     return app.fetch(new Request(url, req), env2, { waitUntil, passThroughOnException() {
     } });
   };
