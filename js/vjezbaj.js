@@ -386,12 +386,122 @@
     return d;
   }
 
+  // ── geometrija: kut, krug i trokut ──
+  // Motor računa prema gore (kao u bilježnici), SVG prema dolje, zato svaki y ovdje mijenja predznak.
+  function geoSvg(x, y, w, h, opis) {
+    var s = svgEl('svg', { viewBox: [x, y, w, h].map(Math.round).join(' '), role: 'img' });
+    if (opis) s.setAttribute('aria-label', opis); else s.setAttribute('aria-hidden', 'true');
+    return s;
+  }
+  function geoCrta(s, a, b, klasa) { s.appendChild(svgEl('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'class': klasa || 'vj-geo-crta' })); }
+  function geoSlovo(s, x, y, t, sidro) { s.appendChild(svgEl('text', { x: x, y: y + 6, 'text-anchor': sidro || 'middle', 'class': 'vj-geo-slovo' }, t)); }
+  function geoTocka(s, x, y) { s.appendChild(svgEl('circle', { cx: x, cy: y, r: 5, 'class': 'vj-geo-tocka' })); }
+  function smjer(st, r) { return [r * Math.cos(st * Math.PI / 180), -r * Math.sin(st * Math.PI / 180)]; }
+  /** Luk od smjera `od` za `st` stupnjeva oko (cx, cy); `klin` ga zatvori u isječak. */
+  function geoLuk(s, cx, cy, od, st, r, klasa, klin) {
+    var a = smjer(od, r), b = smjer(od + st, r);
+    s.appendChild(svgEl('path', { 'class': klasa, d: (klin ? 'M' + cx + ' ' + cy + 'L' : 'M') + (cx + a[0]) + ' ' + (cy + a[1]) +
+      'A' + r + ' ' + r + ' 0 ' + (st > 180 ? 1 : 0) + ' 0 ' + (cx + b[0]) + ' ' + (cy + b[1]) + (klin ? 'Z' : '') }));
+  }
+
+  function jedanKut(a, v, opis) {
+    var k1 = smjer(a.rot, a.legs[0]), k2 = smjer(a.rot + a.deg, a.legs[1]);
+    var t = (v.points || []).map(function (p) { return [p.x, -p.y]; });
+    var xs = [0, k1[0], k2[0]].concat(t.map(function (p) { return p[0]; })), ys = [0, k1[1], k2[1]].concat(t.map(function (p) { return p[1]; }));
+    var sx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, sy = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+    // Više kutova: uvijek isto mjerilo, jer se uspoređuju okom. Jedan kut: izreži prazninu oko njega.
+    var w = opis ? Math.max.apply(null, xs) - Math.min.apply(null, xs) + 64 : 208, h = opis ? Math.max.apply(null, ys) - Math.min.apply(null, ys) + 64 : 208;
+    var s = geoSvg(sx - w / 2, sy - h / 2, w, h, opis);
+    geoLuk(s, 0, 0, a.rot, a.deg, 26, 'vj-geo-luk');
+    geoCrta(s, [0, 0], k1); geoCrta(s, [0, 0], k2);
+    geoTocka(s, 0, 0);
+    if (a.right) { var d = smjer(a.rot + a.deg / 2, 14); s.appendChild(svgEl('circle', { cx: d[0], cy: d[1], r: 3, 'class': 'vj-geo-tocka' })); }
+    if (v.names) {
+      var n0 = smjer(a.rot + a.deg / 2 + 180, 20), n1 = smjer(a.rot, a.legs[0] + 14), n2 = smjer(a.rot + a.deg, a.legs[1] + 14);
+      geoSlovo(s, n0[0], n0[1], 'V'); geoSlovo(s, n1[0], n1[1], 'a'); geoSlovo(s, n2[0], n2[1], 'b');
+    }
+    (v.points || []).forEach(function (p) {
+      var r = Math.hypot(p.x, p.y), q = (r + 17) / r;
+      geoTocka(s, p.x, -p.y); geoSlovo(s, p.x * q, -p.y * q, p.label);
+    });
+    return s;
+  }
+  function kutovi(v) {
+    var f = el('div', 'vj-geo' + (v.angles.length > 1 ? ' je-vise' : ''));
+    if (v.angles.length === 1) { f.appendChild(jedanKut(v.angles[0], v, motor.geoText(v))); return f; }
+    f.setAttribute('role', 'img');
+    f.setAttribute('aria-label', motor.geoText(v));
+    v.angles.forEach(function (a, i) {
+      var d = el('div', 'vj-geo-kut');
+      d.appendChild(jedanKut(a, v));
+      d.appendChild(el('span', 'vj-geo-ime', 'Kut ' + (i + 1)));
+      f.appendChild(d);
+    });
+    return f;
+  }
+
+  function krug(v) {
+    var R = 100, polje = v.radius ? R / v.radius : 0, vani = (v.points || []).some(function (p) { return Math.hypot(p.x, p.y) > 1.01; });
+    var rub = v.radius ? R + polje : vani ? 166 : 128, f = el('div', 'vj-geo' + (vani ? ' je-siroko' : '')), s = geoSvg(-rub - 2, -rub - 2, 2 * rub + 4, 2 * rub + 4, motor.geoText(v));
+    if (v.radius) for (var i = -v.radius - 1; i <= v.radius + 1; i++) {
+      geoCrta(s, [i * polje, -rub], [i * polje, rub], 'vj-geo-mreza');
+      geoCrta(s, [-rub, i * polje], [rub, i * polje], 'vj-geo-mreza');
+    }
+    s.appendChild(svgEl('circle', { cx: 0, cy: 0, r: R, 'class': 'vj-geo-crta' + (v.fill ? ' je-puno' : '') }));
+    var t = v.spoke && v.points ? v.points[0] : null;
+    if (t) geoCrta(s, [0, 0], [t.x * R, -t.y * R], 'vj-geo-crta je-istaknuto');
+    if (v.center) { geoTocka(s, 0, 0); geoSlovo(s, t ? -t.x * 18 : -14, t ? t.y * 18 : 14, 'S'); }
+    (v.points || []).forEach(function (p) {
+      var r = Math.hypot(p.x, p.y), q = (r * R + 17) / r;
+      geoTocka(s, p.x * R, -p.y * R); geoSlovo(s, p.x * q, -p.y * q, p.label);
+    });
+    f.appendChild(s);
+    return f;
+  }
+
+  function trokut(v) {
+    var t = v.pts.map(function (p) { return [p[0], -p[1]]; }), SL = ['A', 'B', 'C'], m = v.mark;
+    var sred = [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3];
+    var xs = t.map(function (p) { return p[0]; }), ys = t.map(function (p) { return p[1]; });
+    var siroko = (v.sides || []).some(function (x) { return x.length > 1; }) ? 74 : 36;
+    var x0 = Math.min.apply(null, xs) - siroko, y0 = Math.min.apply(null, ys) - 34;
+    var f = el('div', 'vj-geo'), s = geoSvg(x0, y0, Math.max.apply(null, xs) + siroko - x0, Math.max.apply(null, ys) + 34 - y0, motor.geoText(v));
+    if (m && m.part === 'angle') {
+      var p = t[m.i], q = t[(m.i + 1) % 3], r = t[(m.i + 2) % 3];
+      var od = Math.atan2(p[1] - q[1], q[0] - p[0]) * 180 / Math.PI, d = Math.atan2(p[1] - r[1], r[0] - p[0]) * 180 / Math.PI;
+      geoLuk(s, p[0], p[1], od, (d - od + 360) % 360, 42, 'vj-geo-klin', true);
+    }
+    s.appendChild(svgEl('polygon', { points: t.map(function (x) { return x.join(','); }).join(' '), 'class': 'vj-geo-crta' }));
+    [0, 1, 2].forEach(function (i) {
+      var a = t[(i + 1) % 3], b = t[(i + 2) % 3], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      if (m && m.part === 'side' && m.i === i) geoCrta(s, a, b, 'vj-geo-crta je-istaknuto');
+      if (!v.sides) return;
+      // okomito na stranicu, prema van
+      var nx = b[1] - a[1], ny = a[0] - b[0], n = Math.hypot(nx, ny);
+      if (nx * (mx - sred[0]) + ny * (my - sred[1]) < 0) n = -n;
+      nx /= n; ny /= n;
+      // natpis je pravokutnik: odmakni ga toliko da mu ni najbliži kut ne dodirne kosu stranicu
+      var o = 9 + Math.abs(nx) * v.sides[i].length * 5.6 + Math.abs(ny) * 9;
+      geoSlovo(s, mx + nx * o, my + ny * o, v.sides[i]);
+    });
+    t.forEach(function (x, i) {
+      var dx = x[0] - sred[0], dy = x[1] - sred[1], n = Math.hypot(dx, dy);
+      if (m && m.part === 'vertex' && m.i === i) s.appendChild(svgEl('circle', { cx: x[0], cy: x[1], r: 10, 'class': 'vj-geo-tocka je-istaknuto' }));
+      geoSlovo(s, x[0] + dx / n * 21, x[1] + dy / n * 21, SL[i]);
+    });
+    f.appendChild(s);
+    return f;
+  }
+
   function slika(v) {
     var d;
     switch (v.type) {
       case 'dataTable': return tablicaPodataka(v);
       case 'bars': return grafikon(v);
       case 'bag': return vrecica(v);
+      case 'angles': return kutovi(v);
+      case 'circle': return krug(v);
+      case 'triangle': return trokut(v);
       case 'big':
         d = el('div', 'vj-veliko' + (v.words ? ' je-rijecima' : ''), v.text);
         return d;

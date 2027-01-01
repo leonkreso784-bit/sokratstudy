@@ -5,6 +5,11 @@ Tekuća live verzija je 2.x. Platformska pregradnja (Faza 0+) vodi prema 3.0.0.
 
 ## [Unreleased] — rad u tijeku (cilj: 3.0.0)
 
+- **🏫 ŠKOLA › peta jedinica Matematike „Kut, krug i trokut" (grana `feat/skola-geometrija-1`, 1.1.)** — MAT OŠ C.4.1, C.4.3, C.4.5, četiri teme:
+  `kut` kutovi, `kru` krug i kružnica, `tro` trokut, `ops` opseg trokuta. Tri nove slike: `angles`, `circle`, `triangle` (crtaju se iz brojeva zadatka, trokuti u
+  pravom omjeru). Greške koje lekcija imenuje: kriva vrsta kuta, točka izvan kuta ili kružnice, krug umjesto kružnice, izmjeren cijeli krug umjesto polumjera,
+  kriva stranica, izostavljena stranica u opsegu. `geometrija.test.ts` svaki odgovor računa iznova iz slike. Crtanje šestarom ostaje u bilježnici.
+
 - **🧭 Na sporoj mreži više se ne pokaže krivo gradivo (BUG-064, BUG-070, grana `fix/sitni-nalazi`)** — lekcija koja zakasni ne pregazi ono što je
   korisnik u međuvremenu otvorio ili dodirnuo, a poveznica na osobni materijal ne vraća onoga tko je otišao drugamo.
 

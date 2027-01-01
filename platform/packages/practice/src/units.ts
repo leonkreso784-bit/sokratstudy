@@ -9,6 +9,7 @@ import { poo, pzb, veza } from './topics/pisano';
 import { jed, nej } from './topics/jednakost';
 import { gra, tab } from './topics/podatci';
 import { vje, vrj } from './topics/vjerojatnost';
+import { kru, kut, ops, tro } from './topics/geometrija';
 import { dom, eur, kra, svj } from './topics/proslost';
 
 export type { Generator, Topic } from './topics/common';
@@ -22,4 +23,6 @@ export const UNITS: Unit[] = [
   { id: 'podatci-i-vjerojatnost', grade: 4, title: 'Podatci i vjerojatnost', topics: [tab, gra, vje, vrj] },
   // Priroda i društvo
   { id: 'proslost-moje-domovine', grade: 4, title: 'Prošlost moje domovine', topics: [dom, kra, eur, svj] },
+  // Matematika (added at the end: the tests address units by index)
+  { id: 'kut-krug-trokut', grade: 4, title: 'Kut, krug i trokut', topics: [kut, kru, tro, ops] },
 ];

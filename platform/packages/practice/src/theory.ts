@@ -208,6 +208,42 @@ export const REMINDERS: Reminder[] = [
     tip: 'Vjerojatnije ne znači sigurno: i dalje možeš izvući plavu.',
   },
 
+  {
+    id: 'vrsteKutova', topic: 'kut', title: 'Pravi, šiljasti i tupi kut',
+    rule: '**Pravi kut** je kao ugao lista papira. **Šiljasti kut** je manji od pravog. **Tupi kut** je veći od pravog.',
+    example: 'Prisloni ugao papira uz kut. Krak je unutar papira: **šiljasti**. Krak viri izvan papira: **tupi**.',
+    tip: 'Duljina krakova ne mijenja kut. Gleda se samo koliko su krakovi razmaknuti.',
+  },
+  {
+    id: 'dijeloviKuta', topic: 'kut', title: 'Dijelovi kuta',
+    rule: 'Kut ima jedan **vrh** i dva **kraka**. Točka **pripada kutu** ako je između krakova ili na kraku.',
+    example: 'Kut s vrhom **V** i krakovima **a** i **b**.',
+  },
+  {
+    id: 'krugKruznica', topic: 'kru', title: 'Krug i kružnica',
+    rule: '**Kružnica** je samo zaobljena crta. **Krug** je ta crta zajedno sa svime što je unutar nje.',
+    example: 'Obruč je kao **kružnica**, a novčić je kao **krug**.',
+    tip: 'Točka na kružnici pripada i krugu. Središte pripada krugu, ali ne i kružnici.',
+  },
+  {
+    id: 'polumjer', topic: 'kru', title: 'Središte i polumjer',
+    rule: '**Polumjer** je dužina od **središta** do bilo koje točke kružnice. Svi polumjeri iste kružnice **jednako su dugi**.',
+    example: 'Od središta S do točke T na kružnici je 4 cm. Polumjer je **4 cm**.',
+    tip: 'Mjeri od središta, a ne s jednog kraja kruga na drugi.',
+  },
+  {
+    id: 'dijeloviTrokuta', topic: 'tro', title: 'Vrhovi, stranice i kutovi trokuta',
+    rule: 'Trokut ima **3 vrha** (A, B, C), **3 stranice** (a, b, c) i **3 kuta**. Stranica a je **nasuprot** vrhu A, b nasuprot vrhu B, a c nasuprot vrhu C.',
+    example: 'Stranica **a** spaja vrhove **B i C**, zato ne dodiruje vrh **A**.',
+    tip: 'U imenu stranice i vrhova koje ona spaja pojave se sva tri slova: a, B, C.',
+  },
+  {
+    id: 'opsegTrokuta', topic: 'ops', title: 'Opseg trokuta',
+    rule: '**Opseg** je zbroj duljina svih triju stranica: **a + b + c**. Ako znaš opseg i dvije stranice, treću dobiješ tako da od opsega **oduzmeš obje** poznate.',
+    example: 'a = 5 cm, b = 7 cm, c = 8 cm. Opseg je 5 + 7 + 8 = **20 cm**.',
+    tip: 'Zamisli da hodaš uz rub trokuta jedan cijeli krug i zbrojiš put.',
+  },
+
   // Priroda i društvo: Prošlost moje domovine (one card per big idea of each lesson).
   {
     id: 'pid-doseljenje', topic: 'dom', title: 'Hrvati dolaze u novu domovinu',
@@ -277,6 +313,7 @@ const SKILL_REMINDER: Record<string, string> = {
   'jed:xPlus': 'slovoBroj', 'jed:plusX': 'slovoBroj', 'jed:xMinus': 'slovoBroj', 'jed:minusX': 'slovoBroj', 'jed:pickRoot': 'slovoBroj',
   'jed:fixed-1': 'slovoBroj', 'jed:fixed-2': 'slovoBroj', 'jed:fixed-3': 'slovoBroj', 'jed:bothSides': 'objeStrane',
   'tab:read': 'tablica', 'tab:extreme': 'tablica', 'tab:rank': 'tablica', 'tab:sentence': 'tablica', 'tab:diff': 'tablicaRacun', 'tab:both': 'tablicaRacun', 'tab:missing': 'tablicaRacun',
+  'kut:parts': 'dijeloviKuta', 'kut:inside': 'dijeloviKuta', 'kru:radiusGrid': 'polumjer', 'kru:distance': 'polumjer', 'kru:parts': 'polumjer',
   'nej:cmpExpr': 'usporediIzraze', 'nej:fixed-1': 'usporediIzraze',
   'nej:pickIneq': 'nejednadzba', 'nej:smallest': 'nejednadzba', 'nej:largest': 'nejednadzba', 'nej:howMany': 'nejednadzba', 'nej:fixed-2': 'nejednadzba', 'nej:fixed-3': 'nejednadzba',
 };

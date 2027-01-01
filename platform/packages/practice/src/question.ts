@@ -5,7 +5,9 @@ export type TopicId = 'dek' | 'rijeci' | 'mv' | 'usp' | 'niz' | 'zbr' | 'odu' | 
   /** Priroda i društvo, Prošlost moje domovine: the four lessons. */
   | 'dom' | 'kra' | 'eur' | 'svj'
   /** Podatci i vjerojatnost. */
-  | 'tab' | 'gra' | 'vje' | 'vrj';
+  | 'tab' | 'gra' | 'vje' | 'vrj'
+  /** Kut, krug i trokut. */
+  | 'kut' | 'kru' | 'tro' | 'ops';
 
 /** The calculation behind a word problem: nums[0] op[0] nums[1] op[1] nums[2] … */
 export interface Calc {
@@ -38,7 +40,19 @@ export interface BarsVisual { type: 'bars'; title: string; step: number; steps: 
 export type BallColor = 'crvena' | 'plava' | 'zelena' | 'žuta';
 export interface BagVisual { type: 'bag'; balls: { color: BallColor; count: number }[] }
 
+/** One drawn angle: its opening and the direction of its first leg in degrees (counterclockwise), and how long the legs are drawn. */
+export interface Angle { deg: number; rot: number; legs: [number, number]; right?: boolean }
+/** Points are in the picture's own units, y upwards: for an angle from its vertex, for a circle from its centre with radius 1. */
+export interface Point { label: string; x: number; y: number }
+/** One to three angles; more than one are numbered 1, 2, 3. `names` writes V at the vertex and a, b at the legs. */
+export interface AnglesVisual { type: 'angles'; angles: Angle[]; points?: Point[]; names?: boolean }
+/** `fill`: a disc (krug), else only the line (kružnica). `radius`: its length on a grid of 1 cm squares. `spoke`: the radius S to T is drawn. */
+export interface CircleVisual { type: 'circle'; fill: boolean; radius?: number; spoke?: boolean; center?: boolean; points?: Point[] }
+/** Vertices A, B, C counterclockwise. `sides`: what is written at a, b, c. `mark`: the part to highlight, i = 0 for A or a. */
+export interface TriangleVisual { type: 'triangle'; pts: [number, number][]; sides?: [string, string, string]; mark?: { part: 'vertex' | 'side' | 'angle'; i: number } }
+
 export type Visual =
+  | AnglesVisual | CircleVisual | TriangleVisual
   | TableVisual | BarsVisual | BagVisual
   | { type: 'big'; text: string; words?: boolean }
   | { type: 'placeCards'; values: number[] }
