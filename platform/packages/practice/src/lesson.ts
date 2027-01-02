@@ -9,6 +9,7 @@ import { reminderFor, type Reminder } from './theory';
 import { digitsOf, fmt, parseNum, PLACE_NAMES, PLACE_VAL, PLACES, wordTokens, words } from './numbers';
 import { unitsTerms } from './topics/common';
 import { calcText, calcValue } from './topics/zadatci';
+import { geoSteps } from './geo';
 import { checkText, walk } from './written';
 
 export type LessonVisual =
@@ -107,6 +108,7 @@ export function howSteps(q: Question): LessonStep[] {
     const know: How = {
       title: 'Što znamo, a što se traži?',
       text: `Znamo: ${c.facts.join('; ')}.\nTraži se: ${c.asks}.\nPazi na „${c.keyword}”: ovdje se ${doing}.`,
+      ...(q.visual?.type === 'triangle' ? { visual: q.visual } : {}),
     };
     let calcStep: How;
     if (c.ops.length === 1) {
@@ -140,7 +142,9 @@ export function howSteps(q: Question): LessonStep[] {
     ];
   }
 
-  if (hs) { /* word problem or written calculation, done above */ }
+  hs ??= geoSteps(q);
+
+  if (hs) { /* word problem, written calculation or geometry, done above */ }
   else if (q.visual?.type === 'dataTable' && q.look !== undefined) hs = [
     { title: 'Nađi pravi redak.', text: `Traži se podatak za „${q.visual.rows[q.look].label}”.`, visual: { ...q.visual, mark: q.look } },
     { title: 'Pročitaj broj u tom retku.', text: q.solution.text },

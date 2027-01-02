@@ -13135,6 +13135,80 @@ a.browse-card[data-skola-ulaz] {
   font-size: 17px;
   font-weight: 800;
 }
+.vj-geo {
+  align-self: center;
+  width: 100%;
+  max-width: 270px;
+  margin: 0 auto;
+}
+.vj-geo.je-vise {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  max-width: 460px;
+}
+.vj-geo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 200px;
+}
+.vj-geo-kut {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 0 8px;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-1);
+  text-align: center;
+}
+.vj-geo-ime {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-ink-0);
+}
+.vj-geo-crta {
+  fill: none;
+  stroke: var(--color-ink-0);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.vj-geo-crta.je-puno {
+  fill: var(--color-brand-500);
+  fill-opacity: .28;
+}
+.vj-geo-crta.je-istaknuto {
+  stroke: var(--color-brand-500);
+  stroke-width: 8;
+}
+.vj-geo-mreza {
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+}
+.vj-geo-luk {
+  fill: none;
+  stroke: var(--color-brand-500);
+  stroke-width: 3;
+}
+.vj-geo-klin {
+  fill: var(--color-brand-500);
+  fill-opacity: .55;
+}
+.vj-geo-tocka {
+  fill: var(--color-ink-0);
+}
+.vj-geo-tocka.je-istaknuto {
+  fill: var(--color-brand-500);
+}
+.vj-geo-slovo {
+  fill: var(--color-ink-0);
+  font-size: 19px;
+  font-weight: 800;
+}
+.vj-geo.je-siroko .vj-geo-slovo {
+  font-size: 25px;
+}
 .vj-rastav {
   display: flex;
   flex-direction: column;

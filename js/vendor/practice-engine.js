@@ -1,6 +1,6 @@
 /* GENERATED FILE, DO NOT EDIT BY HAND.
  * Practice engine for Sokrat Study "Vježbaj" (primary-school practice), bundled as one ES module.
- * Source:   platform/packages/practice/src  (source hash a6fec5d81ed3452e)
+ * Source:   platform/packages/practice/src  (source hash c7feffda0e9cd240)
  * Rebuild:  cd platform && pnpm --filter @sokrat/practice build
  * Drift:    cd platform && pnpm --filter @sokrat/practice build:check   (also run by npm run check:practice)
  * Bundler:  esbuild 0.28.2
@@ -244,7 +244,7 @@ function columnComplete(b, r) {
   if (r.digits.length !== w || r.carries.length !== w) return false;
   return r.digits.every((d, p) => p < n ? isDigit(d) : d === "" || isDigit(d));
 }
-var uniqueInRange = (idx, len2) => new Set(idx).size === idx.length && idx.every((i) => Number.isInteger(i) && i >= 0 && i < len2);
+var uniqueInRange = (idx, len3) => new Set(idx).size === idx.length && idx.every((i) => Number.isInteger(i) && i >= 0 && i < len3);
 function isComplete(q, r) {
   const b = q.body;
   if (b.kind !== r.kind) return false;
@@ -2060,6 +2060,441 @@ ${line(b[0], fb)}
   ]
 };
 
+// src/geo.ts
+var kindOf = (deg) => deg === 90 ? "pravi" : deg < 90 ? "\u0161iljasti" : "tupi";
+var KIND_WHY = {
+  \u0161iljasti: "manji je od pravog kuta",
+  pravi: "jednak je uglu lista papira",
+  tupi: "ve\u0107i je od pravog kuta"
+};
+var UPPER = ["A", "B", "C"];
+var LOWER = ["a", "b", "c"];
+var ends = (i) => [0, 1, 2].filter((j) => j !== i).map((j) => UPPER[j]).join(" i ");
+function circlePlace(p) {
+  const d = Math.hypot(p.x, p.y);
+  return Math.abs(d - 1) < 0.01 ? "on" : d < 1 ? "in" : "out";
+}
+var PLACE_TEXT = { in: "unutar kru\u017Enice", on: "na kru\u017Enici", out: "izvan kru\u017Enice" };
+var inAngle = (deg, rot, p) => {
+  const at = (Math.atan2(p.y, p.x) * 180 / Math.PI - rot + 720) % 360;
+  return at <= deg;
+};
+function geoText(v) {
+  if (v.type === "angles") {
+    const one3 = v.angles.length === 1;
+    return [
+      ...v.angles.map((a, i) => `${one3 ? "Kut" : `Kut ${i + 1}`}, otvor ${a.deg} stupnjeva`),
+      ...v.names ? ["vrh je ozna\u010Den slovom V, a krakovi slovima a i b"] : [],
+      ...(v.points ?? []).map((p) => `to\u010Dka ${p.label} je ${inAngle(v.angles[0].deg, v.angles[0].rot, p) ? "izme\u0111u krakova" : "izvan krakova"}`)
+    ].join("; ");
+  }
+  if (v.type === "circle") return [
+    v.fill ? "Zaobljena crta, obojena i iznutra" : "Zaobljena crta, iznutra prazna",
+    ...v.center ? ["sredi\u0161te je ozna\u010Deno slovom S"] : [],
+    ...v.spoke ? ["nacrtana je du\u017Eina od S do T"] : [],
+    ...v.radius ? [`mre\u017Ea kvadrati\u0107a sa stranicom 1 cm, od sredi\u0161ta do kru\u017Enice ${v.radius} kvadrati\u0107a`] : [],
+    ...(v.points ?? []).map((p) => `to\u010Dka ${p.label} je ${PLACE_TEXT[circlePlace(p)]}`)
+  ].join("; ");
+  const part = v.mark && { vertex: `to\u010Dka ${UPPER[v.mark.i]}`, side: `crta izme\u0111u ${ends(v.mark.i)}`, angle: `prostor izme\u0111u dviju crta kod ${UPPER[v.mark.i]}` }[v.mark.part];
+  return [
+    "Trokut ABC",
+    ...v.sides ? v.sides.map((s, i) => s === LOWER[i] ? `${s} je izme\u0111u ${ends(i)}` : `izme\u0111u ${ends(i)}: ${s}`) : [],
+    ...!v.sides && !v.mark ? v.pts.map((_, i) => `kod ${UPPER[i]} ${Math.round(angleAt(v.pts, i))} stupnjeva`) : [],
+    ...part ? [`istaknuto: ${part}`] : []
+  ].join("; ");
+}
+function angleAt(pts, i) {
+  const [p, q, r] = [pts[i], pts[(i + 1) % 3], pts[(i + 2) % 3]];
+  const u = [q[0] - p[0], q[1] - p[1]], w = [r[0] - p[0], r[1] - p[1]];
+  return Math.acos((u[0] * w[0] + u[1] * w[1]) / (Math.hypot(u[0], u[1]) * Math.hypot(w[0], w[1]))) * 180 / Math.PI;
+}
+function geoMistake(q, r) {
+  const b = q.body, v = q.visual, name = q.skill.split(":")[1];
+  const out = (id, title, text) => ({ id, title, text, marks: [] });
+  if (b.kind === "blanks" && r.kind === "blanks") {
+    const k = parseNum(r.values[0] ?? ""), n = b.answers[0];
+    if (k === null || k === n) return null;
+    if (q.topic === "kru" && name === "radiusGrid" && k === 2 * n) return out(
+      "acrossCircle",
+      "Izmjeren je cijeli krug.",
+      `${k}\xA0cm je s jednog kraja kruga na drugi. Polumjer ide samo od **sredi\u0161ta** do kru\u017Enice: **${n}\xA0cm**.`
+    );
+    if (q.topic === "ops" && q.calc) {
+      const [x, y, z] = q.calc.nums;
+      if (q.calc.ops[0] === "+" && [x + y, x + z, y + z].includes(k)) return out(
+        "missingSide",
+        "Jedna stranica nedostaje.",
+        `Tvoj odgovor ${k} zbroj je samo dviju stranica. Opseg je zbroj **svih triju**: ${x} + ${y} + ${z} = **${n}**.`
+      );
+      if (q.calc.ops[0] === "-" && [x - y, x - z].includes(k)) return out(
+        "missingSide",
+        "Oduzeta je samo jedna stranica.",
+        `Od opsega treba oduzeti **obje** poznate stranice: ${x} \u2212 ${y} \u2212 ${z} = **${n}**.`
+      );
+    }
+    return null;
+  }
+  if (b.kind !== "mc" || r.kind !== "mc" || r.choice === null || r.choice === b.correct || !v) return null;
+  if (v.type === "angles" && name === "kind") {
+    const kind = kindOf(v.angles[0].deg);
+    return out("angleKind", "Usporedi s pravim kutom.", `Prisloni ugao papira uz kut. Ovaj kut ${KIND_WHY[kind]}, pa je **${kind}**.`);
+  }
+  if (v.type === "angles" && name === "pick") {
+    const kind = kindOf(v.angles[r.choice].deg), want = kindOf(v.angles[b.correct].deg);
+    return out("angleKind", `Kut ${r.choice + 1} je ${kind}.`, `Kut ${r.choice + 1} ${KIND_WHY[kind]}. Tra\u017Ei se ${want}, a to je kut **${b.correct + 1}**.`);
+  }
+  if (v.type === "angles" && name === "inside") return out(
+    "pointPlace",
+    `To\u010Dka ${b.options[r.choice]} je izvan kuta.`,
+    `Kut je prostor **izme\u0111u krakova**. Izme\u0111u krakova je to\u010Dka **${b.options[b.correct]}**.`
+  );
+  if (v.type === "circle" && name === "pointOn") {
+    const p = circlePlace(v.points[r.choice]);
+    return out("pointPlace", `To\u010Dka ${b.options[r.choice]} nije na kru\u017Enici.`, `Ona je ${PLACE_TEXT[p]}. Na samoj crti je to\u010Dka **${b.options[b.correct]}**.`);
+  }
+  if (v.type === "circle" && name === "discOrLine") return out(
+    "discLine",
+    "Krug ili kru\u017Enica?",
+    v.fill ? "Obojeno je i sve unutar crte, pa je to **krug**. Kru\u017Enica je samo crta." : "Nacrtana je samo crta, pa je to **kru\u017Enica**. Krug ima i sve unutar nje."
+  );
+  if (v.type === "triangle" && (name === "opposite" || name === "joins")) {
+    const i = r.choice, c = b.correct;
+    return out("triangleSide", `Stranica ${LOWER[i]} spaja ${ends(i)}.`, name === "opposite" ? `Zato dodiruje vrh ${UPPER[c]}. Nasuprot vrhu ${UPPER[c]} je stranica koja ga **ne dodiruje**: **${LOWER[c]}**.` : `Vrhove ${ends(c)} spaja stranica **${LOWER[c]}**.`);
+  }
+  return null;
+}
+function geoSteps(q) {
+  const v = q.visual, name = q.skill.split(":")[1], b = q.body;
+  if (v?.type === "angles" && (name === "kind" || name === "pick" || name === "order")) return [
+    { title: "Sjeti se pravog kuta.", text: "Pravi kut je kao ugao lista papira. Ozna\u010Dava se **lukom i to\u010Dkom**.", visual: { type: "angles", angles: [{ deg: 90, rot: 0, legs: [90, 90], right: true }] } },
+    { title: "Usporedi.", text: q.solution.text, visual: v }
+  ];
+  if (v?.type === "circle" && v.radius) return [{ title: "Kreni od sredi\u0161ta.", text: q.solution.text, visual: { ...v, spoke: true, points: [{ label: "T", x: 1, y: 0 }] } }];
+  if (v?.type === "circle" || v?.type === "angles") return [{ title: "Pogledaj sliku.", text: q.solution.text, visual: v }];
+  if (v?.type === "triangle" && !q.calc) {
+    const part = name === "opposite" || name === "joins" ? "side" : name === "oppositeVertex" ? "vertex" : name === "angleAt" ? "angle" : null;
+    return [{
+      title: "Pogledaj sliku.",
+      text: q.solution.text,
+      visual: part && b.kind === "mc" ? { ...v, ...part === "angle" ? {} : { sides: [...LOWER] }, mark: { part, i: b.correct } } : v
+    }];
+  }
+  return null;
+}
+
+// src/topics/geometrija.ts
+var round = (x) => Math.round(x * 100) / 100;
+var polar = (deg, r) => ({ x: round(r * Math.cos(deg * Math.PI / 180)), y: round(r * Math.sin(deg * Math.PI / 180)) });
+var cap3 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+var mc = (options, good, wide = false) => ({ kind: "mc", options, correct: options.indexOf(good), ...wide ? { layout: "wide" } : {} });
+var withUnit = (answer, unit) => ({ kind: "blanks", parts: [null, `\xA0${unit}`], answers: [answer] });
+var verdict = (rng, list) => {
+  const ok = rng() < 0.5, [text, , why] = pick(rng, list.filter((x) => x[1] === ok));
+  return {
+    prompt: "Je li ova re\u010Denica to\u010Dna?",
+    visual: { type: "big", text, words: true },
+    body: { kind: "mc", options: ["To\u010Dno", "Neto\u010Dno"], correct: ok ? 0 : 1 },
+    solution: sol(`**${ok ? "To\u010Dno" : "Neto\u010Dno"}.** ${why}`)
+  };
+};
+var KINDS = ["\u0161iljasti", "pravi", "tupi"];
+var degOf = (rng, k) => k === "pravi" ? 90 : k === "\u0161iljasti" ? rnd(rng, 5, 14) * 5 : rnd(rng, 22, 31) * 5;
+var angle = (rng, deg) => ({ deg, rot: rnd(rng, 0, 23) * 15, legs: [rnd(rng, 60, 100), rnd(rng, 60, 100)] });
+var LEGS_TIP = "Duljina krakova nije va\u017Ena. Gleda se samo koliko su krakovi razmaknuti.";
+var kut = {
+  id: "kut",
+  title: "Kutovi",
+  fixed: [],
+  gens: [
+    gen("kind", (rng) => {
+      const k = pick(rng, KINDS), a = angle(rng, degOf(rng, k));
+      return { prompt: "Koja je ovo vrsta kuta?", visual: { type: "angles", angles: [a] }, body: mc(KINDS.map((x) => `${cap3(x)} kut`), `${cap3(k)} kut`), solution: sol(`Ovaj kut ${KIND_WHY[k]}. To je **${k} kut**.`, void 0, true, LEGS_TIP) };
+    }),
+    gen("pick", (rng) => {
+      const kinds = shuffle(rng, KINDS), i = rnd(rng, 0, 2);
+      return {
+        prompt: `Koji je kut **${kinds[i]}**?`,
+        visual: { type: "angles", angles: kinds.map((k) => angle(rng, degOf(rng, k))) },
+        body: { kind: "mc", options: ["Kut 1", "Kut 2", "Kut 3"], correct: i },
+        solution: sol(kinds.map((k, j) => j === i ? `Kut ${j + 1}: **${k}**.` : `Kut ${j + 1}: ${k}.`).join("\n"), void 0, true, LEGS_TIP)
+      };
+    }),
+    gen("order", (rng) => {
+      const from = rnd(rng, 5, 9), degs = [from, from + rnd(rng, 6, 9), from + rnd(rng, 15, 20)].map((x) => x * 5);
+      const shown = shuffle(rng, degs), names = ["Kut 1", "Kut 2", "Kut 3"];
+      const answer = degs.map((d) => names[shown.indexOf(d)]);
+      return {
+        prompt: "Poredaj kutove od **najmanjeg do najve\u0107eg**.",
+        visual: { type: "angles", angles: shown.map((d) => angle(rng, d)) },
+        body: { kind: "tiles", tiles: names, answer, sep: " \u2192 " },
+        solution: sol(`\u0160to su krakovi vi\u0161e razmaknuti, kut je ve\u0107i: **${answer.join(" \u2192 ")}**.`, void 0, true, LEGS_TIP)
+      };
+    }),
+    gen("inside", (rng) => {
+      const a = angle(rng, rnd(rng, 10, 26) * 5), [x, y, z] = shuffle(rng, [0, 1, 2]);
+      const at = (i, rel) => ({ label: UPPER[i], ...polar(a.rot + rel, rnd(rng, 48, 62)) });
+      const points = [at(x, a.deg * (0.4 + 0.2 * rng())), at(y, -rnd(rng, 35, 60)), at(z, a.deg + rnd(rng, 35, 60))].sort((p, q) => p.label < q.label ? -1 : 1);
+      return {
+        prompt: "Koja to\u010Dka **pripada kutu**?",
+        visual: { type: "angles", angles: [a], points },
+        body: mc([...UPPER], UPPER[x]),
+        solution: sol(`Kut je prostor izme\u0111u krakova. Izme\u0111u krakova je to\u010Dka **${UPPER[x]}**.`)
+      };
+    }),
+    gen("parts", (rng) => {
+      const vertex = rng() < 0.5, leg = pick(rng, ["a", "b"]), good = vertex ? "Vrh kuta" : "Krak kuta";
+      return {
+        prompt: vertex ? "Kako se zove to\u010Dka **V**?" : `Kako se zove dio kuta ozna\u010Den slovom **${leg}**?`,
+        visual: { type: "angles", angles: [angle(rng, rnd(rng, 9, 24) * 5)], names: true },
+        body: mc(shuffle(rng, ["Vrh kuta", "Krak kuta", "Sredi\u0161te", "Polumjer"]), good),
+        solution: sol(vertex ? "To\u010Dka u kojoj se krakovi spajaju zove se **vrh kuta**." : `Kut ima dva kraka, a i b. Zato je ${leg} **krak kuta**.`)
+      };
+    }),
+    gen("verdict", (rng) => verdict(rng, [
+      ["Tupi kut je ve\u0107i od pravog kuta.", true, "Krakovi tupog kuta razmaknuti su vi\u0161e nego krakovi pravog kuta."],
+      ["\u0160iljasti kut je manji od pravog kuta.", true, "Krakovi \u0161iljastog kuta razmaknuti su manje nego krakovi pravog kuta."],
+      ["Svi pravi kutovi jednako su veliki.", true, "Svaki pravi kut odgovara uglu lista papira."],
+      ["Kut ima jedan vrh i dva kraka.", true, "Krakovi izlaze iz vrha."],
+      ["\u0160iljasti kut je ve\u0107i od tupog kuta.", false, "\u0160iljasti je manji od pravog, a tupi ve\u0107i od pravog."],
+      ["Pravi kut je ve\u0107i od tupog kuta.", false, "Tupi kut je ve\u0107i od pravog kuta."],
+      ["Kut s dulje nacrtanim krakovima uvijek je ve\u0107i.", false, "Va\u017Eno je samo koliko su krakovi razmaknuti."],
+      ["Kut ima dva vrha i jedan krak.", false, "Obrnuto je: jedan vrh i dva kraka."]
+    ]))
+  ]
+};
+var spot = (rng, label, where, dir) => {
+  const r = where === "on" ? 1 : where === "in" ? rnd(rng, 45, 65) / 100 : rnd(rng, 130, 140) / 100;
+  const t = dir * Math.PI / 180;
+  return { label, x: r * Math.cos(t), y: r * Math.sin(t) };
+};
+var BELONGS = ["Samo krugu", "I krugu i kru\u017Enici", "Ni krugu ni kru\u017Enici"];
+var kru = {
+  id: "kru",
+  title: "Krug i kru\u017Enica",
+  fixed: [],
+  gens: [
+    gen("discOrLine", (rng) => {
+      const fill = rng() < 0.5;
+      return {
+        prompt: "\u0160to je na slici?",
+        visual: { type: "circle", fill, center: rng() < 0.5 },
+        body: mc(shuffle(rng, ["Krug", "Kru\u017Enica", "Polumjer"]), fill ? "Krug" : "Kru\u017Enica"),
+        solution: sol(fill ? "Obojeno je i sve unutar crte, pa je to **krug**." : "Nacrtana je samo zaobljena crta, pa je to **kru\u017Enica**.")
+      };
+    }),
+    gen("parts", (rng) => {
+      const center = rng() < 0.5;
+      const v = { type: "circle", fill: false, center: true, spoke: true, points: [spot(rng, "T", "on", rnd(rng, 0, 23) * 15)] };
+      return {
+        prompt: center ? "Kako se zove to\u010Dka **S**?" : "Kako se zove du\u017Eina od **S** do **T**?",
+        visual: v,
+        body: mc(shuffle(rng, ["Sredi\u0161te", "Polumjer", "Kru\u017Enica", "Vrh"]), center ? "Sredi\u0161te" : "Polumjer"),
+        solution: sol(center ? "To\u010Dka u sredini kru\u017Enice zove se **sredi\u0161te**." : "Du\u017Eina od sredi\u0161ta do to\u010Dke na kru\u017Enici zove se **polumjer**.")
+      };
+    }),
+    gen("pointOn", (rng) => {
+      const where = shuffle(rng, ["in", "on", "out"]), dir = rnd(rng, 0, 23) * 15, i = where.indexOf("on");
+      return {
+        prompt: "Koja to\u010Dka **pripada kru\u017Enici**?",
+        visual: { type: "circle", fill: false, center: true, points: where.map((w, j) => spot(rng, UPPER[j], w, dir + j * 120)) },
+        body: mc([...UPPER], UPPER[i]),
+        solution: sol(`Kru\u017Enica je samo crta. Na crti je to\u010Dka **${UPPER[i]}**.`)
+      };
+    }),
+    gen("belongs", (rng) => {
+      const i = rnd(rng, 0, 2), where = ["in", "on", "out"][i];
+      const why = ["To\u010Dka T je unutar kru\u017Enice, ali nije na crti.", "To\u010Dka T je na crti, a crta je dio kruga.", "To\u010Dka T je izvan crte."][i];
+      return {
+        prompt: "Kojemu liku pripada to\u010Dka **T**?",
+        visual: { type: "circle", fill: true, center: true, points: [spot(rng, "T", where, rnd(rng, 0, 23) * 15)] },
+        body: { kind: "mc", options: BELONGS, correct: i, layout: "wide" },
+        solution: sol(`${why} Pripada: **${BELONGS[i].charAt(0).toLowerCase()}${BELONGS[i].slice(1)}**.`)
+      };
+    }),
+    gen("radiusGrid", (rng) => {
+      const r = rnd(rng, 2, 6);
+      return {
+        n: r,
+        prompt: "Stranica svakog kvadrati\u0107a duga je 1\xA0cm. Koliko je dug **polumjer**?",
+        visual: { type: "circle", fill: false, center: true, radius: r },
+        body: withUnit(r, "cm"),
+        solution: sol(`Od sredi\u0161ta S ravno do kru\u017Enice ima ${r}\xA0kvadrati\u0107a. Polumjer je **${r}\xA0cm**.`, void 0, true, "Broji od sredi\u0161ta, a ne s jednog kraja na drugi.")
+      };
+    }),
+    gen("distance", (rng) => {
+      const r = rnd(rng, 3, 60), d = rnd(rng, 0, 23) * 15;
+      return {
+        n: r,
+        prompt: `To\u010Dke T i U pripadaju kru\u017Enici sa sredi\u0161tem S. Od S do T je **${r}\xA0cm**. Koliko je od S do U?`,
+        visual: { type: "circle", fill: false, center: true, spoke: true, points: [spot(rng, "T", "on", d), spot(rng, "U", "on", d + rnd(rng, 5, 19) * 15)] },
+        body: withUnit(r, "cm"),
+        solution: sol(`Sve to\u010Dke kru\u017Enice jednako su udaljene od sredi\u0161ta. Zato je i od S do U **${r}\xA0cm**.`)
+      };
+    }),
+    gen("verdict", (rng) => verdict(rng, [
+      ["Sve to\u010Dke kru\u017Enice jednako su udaljene od sredi\u0161ta.", true, "Ta udaljenost je polumjer."],
+      ["Sredi\u0161te pripada krugu.", true, "Krug je kru\u017Enica sa svime unutar nje, pa i sa sredi\u0161tem."],
+      ["Svi polumjeri iste kru\u017Enice jednako su dugi.", true, "Svaki ide od sredi\u0161ta do kru\u017Enice."],
+      ["Krug s duljim polumjerom je ve\u0107i.", true, "\u0160to je polumjer dulji, kru\u017Enica je dalje od sredi\u0161ta."],
+      ["Sredi\u0161te pripada kru\u017Enici.", false, "Kru\u017Enica je samo crta, a sredi\u0161te nije na crti."],
+      ["Krug i kru\u017Enica su isto.", false, "Kru\u017Enica je crta, a krug je crta sa svime unutar nje."],
+      ["Polumjer ide s jednog kraja kruga na drugi.", false, "Polumjer ide od sredi\u0161ta do kru\u017Enice."],
+      ["To\u010Dka izvan kru\u017Enice pripada krugu.", false, "Krugu pripada samo ono \u0161to je unutar kru\u017Enice ili na njoj."]
+    ]))
+  ]
+};
+function triangle(angles, rot) {
+  const [a, , c] = angles;
+  const raw = [rot, rot + 2 * c, rot + 2 * c + 2 * a].map((d) => polar(d, 100));
+  const xs = raw.map((p) => p.x), ys = raw.map((p) => p.y), k = 200 / Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  return raw.map((p) => [round((p.x - Math.min(...xs)) * k), round((p.y - Math.min(...ys)) * k)]);
+}
+var turn = (rng) => rnd(rng, 0, 23) * 15;
+function anyTriangle(rng) {
+  const a = rnd(rng, 7, 16) * 5, b = rnd(rng, 7, 20 - (a > 70 ? 7 : 3)) * 5;
+  return 180 - a - b >= 35 ? triangle([a, b, 180 - a - b], turn(rng)) : anyTriangle(rng);
+}
+var PARTS = [["vertex", "Vrh"], ["side", "Stranica"], ["angle", "Kut"]];
+var tro = {
+  id: "tro",
+  title: "Trokut",
+  fixed: [],
+  gens: [
+    gen("parts", (rng) => {
+      const [part, good] = pick(rng, PARTS), i = rnd(rng, 0, 2);
+      const why = { vertex: `To\u010Dka ${UPPER[i]} je **vrh** trokuta.`, side: `Du\u017Eina koja spaja vrhove ${ends(i)} je **stranica** trokuta.`, angle: `Prostor izme\u0111u dviju stranica kod vrha ${UPPER[i]} je **kut** trokuta.` }[part];
+      return { prompt: "Koji je dio trokuta **istaknut**?", visual: { type: "triangle", pts: anyTriangle(rng), mark: { part, i } }, body: mc(PARTS.map((p) => p[1]), good), solution: sol(why) };
+    }),
+    gen("opposite", (rng) => {
+      const i = rnd(rng, 0, 2);
+      return {
+        prompt: `Kojim slovom ozna\u010Davamo stranicu **nasuprot** vrhu **${UPPER[i]}**?`,
+        visual: { type: "triangle", pts: anyTriangle(rng) },
+        body: { kind: "mc", options: [...LOWER], correct: i },
+        solution: sol(`Nasuprot vrhu ${UPPER[i]} je stranica koja spaja ${ends(i)}. Ima isto slovo, ali malo: **${LOWER[i]}**.`)
+      };
+    }),
+    gen("oppositeVertex", (rng) => {
+      const i = rnd(rng, 0, 2);
+      return {
+        prompt: `Koji je vrh **nasuprot** stranici **${LOWER[i]}**?`,
+        visual: { type: "triangle", pts: anyTriangle(rng), sides: [...LOWER] },
+        body: { kind: "mc", options: [...UPPER], correct: i },
+        solution: sol(`Stranica ${LOWER[i]} spaja ${ends(i)}. Preostali vrh je **${UPPER[i]}**.`)
+      };
+    }),
+    gen("joins", (rng) => {
+      const i = rnd(rng, 0, 2);
+      return {
+        prompt: `Koja stranica spaja vrhove **${ends(i)}**?`,
+        visual: { type: "triangle", pts: anyTriangle(rng), sides: [...LOWER] },
+        body: { kind: "mc", options: [...LOWER], correct: i },
+        solution: sol(`Vrhove ${ends(i)} spaja stranica **${LOWER[i]}**. Ona je nasuprot vrhu ${UPPER[i]}.`)
+      };
+    }),
+    gen("angleAt", (rng) => {
+      const right = rng() < 0.5, big = right ? 90 : rnd(rng, 22, 24) * 5, i = rnd(rng, 0, 2), x = right ? rnd(rng, 7, 11) * 5 : Math.round((180 - big) / 2);
+      const angles = [0, 0, 0];
+      angles[i] = big;
+      angles[(i + 1) % 3] = x;
+      angles[(i + 2) % 3] = 180 - big - x;
+      const k = kindOf(big);
+      return {
+        prompt: `Kod kojeg je vrha **${k} kut**?`,
+        visual: { type: "triangle", pts: triangle(angles, turn(rng)) },
+        body: { kind: "mc", options: [...UPPER], correct: i },
+        solution: sol(`Kut kod vrha ${UPPER[i]} ${KIND_WHY[k]}, pa je ${k}. Druga dva kuta su \u0161iljasta. Odgovor: **${UPPER[i]}**.`)
+      };
+    }),
+    gen("verdict", (rng) => verdict(rng, [
+      ["Trokut ima 3 vrha, 3 stranice i 3 kuta.", true, "Svega ima po tri, zato se i zove trokut."],
+      ["Svaka stranica trokuta spaja dva vrha.", true, "Stranica je du\u017Eina od jednog vrha do drugog."],
+      ["Stranica a nalazi se nasuprot vrhu A.", true, "Stranica i vrh nasuprot nje imaju isto slovo."],
+      ["Stranica b spaja vrhove A i C.", true, "Stranica b je nasuprot vrhu B, pa spaja druga dva vrha."],
+      ["Stranica c spaja vrhove A i C.", false, "Stranica c je nasuprot vrhu C, pa spaja vrhove A i B."],
+      ["Stranica a dodiruje vrh A.", false, "Stranica a je nasuprot vrhu A."],
+      ["Vrhove trokuta ozna\u010Davamo malim slovima.", false, "Vrhovi su A, B i C, a stranice a, b i c."],
+      ["Stranica trokuta spaja tri vrha.", false, "Svaka stranica spaja dva vrha."]
+    ]))
+  ]
+};
+function sides(rng, lo2, hi2) {
+  for (; ; ) {
+    const s = [rnd(rng, lo2, hi2), rnd(rng, lo2, hi2), rnd(rng, lo2, hi2)];
+    const [a, b, c] = s;
+    const at = (x, y, z) => Math.acos((y * y + z * z - x * x) / (2 * y * z)) * 180 / Math.PI;
+    const angles = [at(a, b, c), at(b, a, c), at(c, a, b)];
+    if (new Set(s).size === 3 && angles.every((x) => x >= 32)) return { s, angles };
+  }
+}
+var len2 = (n, unit = "cm") => `${n}\xA0${unit}`;
+function calcQ2(prompt, visual, c, unit) {
+  const v = calcValue(c);
+  return { n: v, prompt, ...visual ? { visual } : {}, body: withUnit(v, unit), calc: c, solution: sol(`${calcText(c)} = **${v}**. ${c.answer}`) };
+}
+var sumCalc = (s, unit, keyword, answer) => ({
+  nums: s,
+  ops: ["+", "+"],
+  keyword,
+  facts: s.map((x, i) => `${LOWER[i]} = ${len2(x, unit)}`),
+  asks: "zbroj duljina svih triju stranica",
+  answer: answer(s[0] + s[1] + s[2])
+});
+var STORIES = [
+  [(a, b, c) => `Vrt ima oblik trokuta. Stranice su mu duge ${a}, ${b} i ${c}. Koliko je metara ograde potrebno za **cijeli rub** vrta?`, "cijeli rub", "m", (v) => `Potrebno je ${len2(v, "m")} ograde.`],
+  [(a, b, c) => `Park ima oblik trokuta sa stranicama ${a}, ${b} i ${c}. Staza vodi **uz cijeli rub** parka. Koliko je metara duga?`, "uz cijeli rub", "m", (v) => `Staza je duga ${len2(v, "m")}.`],
+  [(a, b, c) => `Marama ima oblik trokuta sa stranicama ${a}, ${b} i ${c}. Koliko centimetara trake treba za **cijeli rub**?`, "cijeli rub", "cm", (v) => `Treba ${len2(v)} trake.`],
+  [(a, b, c) => `Od \u017Eice se savija trokut sa stranicama ${a}, ${b} i ${c}. Koliko je centimetara \u017Eice potrebno **ukupno**?`, "ukupno", "cm", (v) => `Potrebno je ${len2(v)} \u017Eice.`]
+];
+var ops = {
+  id: "ops",
+  title: "Opseg trokuta",
+  fixed: [],
+  gens: [
+    gen("sum", (rng) => {
+      const { s, angles } = sides(rng, 3, 30);
+      return calcQ2(
+        "Izra\u010Dunaj **opseg** trokuta.",
+        { type: "triangle", pts: triangle(angles, turn(rng)), sides: s.map((x) => len2(x)) },
+        sumCalc(s, "cm", "opseg", (v) => `Opseg trokuta je ${len2(v)}.`),
+        "cm"
+      );
+    }),
+    gen("missing", (rng) => {
+      const { s, angles } = sides(rng, 3, 30), i = rnd(rng, 0, 2), known = [0, 1, 2].filter((j) => j !== i), p = s[0] + s[1] + s[2];
+      return calcQ2(
+        `Opseg trokuta je **${len2(p)}**. Koliko je duga stranica **${LOWER[i]}**?`,
+        { type: "triangle", pts: triangle(angles, turn(rng)), sides: s.map((x, j) => j === i ? `${LOWER[i]} = ?` : len2(x)) },
+        { nums: [p, s[known[0]], s[known[1]]], ops: ["-", "-"], keyword: "opseg", facts: [`opseg je ${len2(p)}`, ...known.map((j) => `${LOWER[j]} = ${len2(s[j])}`)], asks: `duljina stranice ${LOWER[i]}`, answer: `Stranica ${LOWER[i]} duga je ${len2(s[i])}.` },
+        "cm"
+      );
+    }),
+    gen("equal", (rng) => {
+      const x = rnd(rng, 3, 40);
+      return calcQ2(
+        `Sve tri stranice trokuta duge su po **${len2(x)}**. Koliki je **opseg** trokuta?`,
+        { type: "triangle", pts: triangle([60, 60, 60], turn(rng)), sides: [len2(x), len2(x), len2(x)] },
+        sumCalc([x, x, x], "cm", "opseg", (v) => `Opseg trokuta je ${len2(v)}.`),
+        "cm"
+      );
+    }),
+    gen("story", (rng) => {
+      const [text, keyword, unit, answer] = pick(rng, STORIES), { s } = sides(rng, 20, 95);
+      return calcQ2(text(...s.map((x) => len2(x, unit))), void 0, sumCalc(s, unit, keyword, answer), unit);
+    }),
+    gen("formula", (rng) => {
+      const missing = rng() < 0.5, i = rnd(rng, 0, 2), [x, y] = [0, 1, 2].filter((j) => j !== i).map((j) => LOWER[j]);
+      const good = missing ? `Od opsega oduzmi ${x}, pa oduzmi i ${y}.` : "a + b + c";
+      const options = missing ? [good, `Od opsega oduzmi samo ${x}.`, `Opsegu dodaj ${x} i ${y}.`] : [good, "a + b", "a \xB7 b \xB7 c"];
+      return {
+        prompt: missing ? `Zna\u0161 opseg trokuta i stranice ${x} i ${y}. Kako \u0107e\u0161 dobiti stranicu **${LOWER[i]}**?` : "Stranice trokuta su a, b i c. Kako se ra\u010Duna **opseg**?",
+        body: mc(shuffle(rng, options), good, missing),
+        solution: sol(missing ? `Opseg je zbroj svih triju stranica. Kad se oduzmu obje poznate, ostaje ${LOWER[i]}. **${good}**` : "Opseg je zbroj svih triju stranica: **a + b + c**.")
+      };
+    })
+  ]
+};
+
 // src/topics/facts.ts
 var fact2 = (name, variants) => gen(name, (rng) => {
   const i = rnd(rng, 0, variants.length - 1);
@@ -2303,7 +2738,9 @@ var UNITS = [
   { id: "pisano-zbrajanje-oduzimanje", grade: 4, title: "Pisano zbrajanje i oduzimanje", topics: [pzb, poo, veza, jed, nej] },
   { id: "podatci-i-vjerojatnost", grade: 4, title: "Podatci i vjerojatnost", topics: [tab, gra, vje, vrj] },
   // Priroda i društvo
-  { id: "proslost-moje-domovine", grade: 4, title: "Pro\u0161lost moje domovine", topics: [dom, kra, eur, svj] }
+  { id: "proslost-moje-domovine", grade: 4, title: "Pro\u0161lost moje domovine", topics: [dom, kra, eur, svj] },
+  // Matematika (added at the end: the tests address units by index)
+  { id: "kut-krug-trokut", grade: 4, title: "Kut, krug i trokut", topics: [kut, kru, tro, ops] }
 ];
 
 // src/round.ts
@@ -2489,6 +2926,8 @@ function numberMistake(q, n, k) {
 function diagnose(q, r) {
   const b = q.body;
   if (b.kind === "column") return r.kind === "column" ? columnMistake(q, r) : null;
+  const geo = geoMistake(q, r);
+  if (geo) return geo;
   if (q.calc && b.kind === "blanks" && r.kind === "blanks") {
     const k2 = parseNum(r.values[0] ?? "");
     return k2 === null ? null : calcMistake(q.calc, b.answers[0], k2);
@@ -2571,9 +3010,9 @@ var opWord = (op) => op === "+" ? "zbrojiti" : "oduzeti";
 function calcMistake(c, n, k) {
   if (k === n) return null;
   for (let i = 0; i < c.ops.length; i++) {
-    const ops = c.ops.slice();
-    ops[i] = ops[i] === "+" ? "-" : "+";
-    const alt = { ...c, ops };
+    const ops2 = c.ops.slice();
+    ops2[i] = ops2[i] === "+" ? "-" : "+";
+    const alt = { ...c, ops: ops2 };
     if (calcValue(alt) === k) return {
       id: "wrongOperation",
       title: `Ovdje je trebalo ${opWord(c.ops[i])}.`,
@@ -2975,6 +3414,53 @@ var REMINDERS = [
     example: "U vre\u0107ici: 5 crvenih i 2 plave. **Vjerojatnije** je izvu\u0107i crvenu.",
     tip: "Vjerojatnije ne zna\u010Di sigurno: i dalje mo\u017Ee\u0161 izvu\u0107i plavu."
   },
+  {
+    id: "vrsteKutova",
+    topic: "kut",
+    title: "Pravi, \u0161iljasti i tupi kut",
+    rule: "**Pravi kut** je kao ugao lista papira. **\u0160iljasti kut** je manji od pravog. **Tupi kut** je ve\u0107i od pravog.",
+    example: "Prisloni ugao papira uz kut. Krak je unutar papira: **\u0161iljasti**. Krak viri izvan papira: **tupi**.",
+    tip: "Duljina krakova ne mijenja kut. Gleda se samo koliko su krakovi razmaknuti."
+  },
+  {
+    id: "dijeloviKuta",
+    topic: "kut",
+    title: "Dijelovi kuta",
+    rule: "Kut ima jedan **vrh** i dva **kraka**. To\u010Dka **pripada kutu** ako je izme\u0111u krakova ili na kraku.",
+    example: "Kut s vrhom **V** i krakovima **a** i **b**."
+  },
+  {
+    id: "krugKruznica",
+    topic: "kru",
+    title: "Krug i kru\u017Enica",
+    rule: "**Kru\u017Enica** je samo zaobljena crta. **Krug** je ta crta zajedno sa svime \u0161to je unutar nje.",
+    example: "Obru\u010D je kao **kru\u017Enica**, a nov\u010Di\u0107 je kao **krug**.",
+    tip: "To\u010Dka na kru\u017Enici pripada i krugu. Sredi\u0161te pripada krugu, ali ne i kru\u017Enici."
+  },
+  {
+    id: "polumjer",
+    topic: "kru",
+    title: "Sredi\u0161te i polumjer",
+    rule: "**Polumjer** je du\u017Eina od **sredi\u0161ta** do bilo koje to\u010Dke kru\u017Enice. Svi polumjeri iste kru\u017Enice **jednako su dugi**.",
+    example: "Od sredi\u0161ta S do to\u010Dke T na kru\u017Enici je 4 cm. Polumjer je **4 cm**.",
+    tip: "Mjeri od sredi\u0161ta, a ne s jednog kraja kruga na drugi."
+  },
+  {
+    id: "dijeloviTrokuta",
+    topic: "tro",
+    title: "Vrhovi, stranice i kutovi trokuta",
+    rule: "Trokut ima **3 vrha** (A, B, C), **3 stranice** (a, b, c) i **3 kuta**. Stranica a je **nasuprot** vrhu A, b nasuprot vrhu B, a c nasuprot vrhu C.",
+    example: "Stranica **a** spaja vrhove **B i C**, zato ne dodiruje vrh **A**.",
+    tip: "U imenu stranice i vrhova koje ona spaja pojave se sva tri slova: a, B, C."
+  },
+  {
+    id: "opsegTrokuta",
+    topic: "ops",
+    title: "Opseg trokuta",
+    rule: "**Opseg** je zbroj duljina svih triju stranica: **a + b + c**. Ako zna\u0161 opseg i dvije stranice, tre\u0107u dobije\u0161 tako da od opsega **oduzme\u0161 obje** poznate.",
+    example: "a = 5 cm, b = 7 cm, c = 8 cm. Opseg je 5 + 7 + 8 = **20 cm**.",
+    tip: "Zamisli da hoda\u0161 uz rub trokuta jedan cijeli krug i zbroji\u0161 put."
+  },
   // Priroda i društvo: Prošlost moje domovine (one card per big idea of each lesson).
   {
     id: "pid-doseljenje",
@@ -3113,6 +3599,11 @@ var SKILL_REMINDER = {
   "tab:diff": "tablicaRacun",
   "tab:both": "tablicaRacun",
   "tab:missing": "tablicaRacun",
+  "kut:parts": "dijeloviKuta",
+  "kut:inside": "dijeloviKuta",
+  "kru:radiusGrid": "polumjer",
+  "kru:distance": "polumjer",
+  "kru:parts": "polumjer",
   "nej:cmpExpr": "usporediIzraze",
   "nej:fixed-1": "usporediIzraze",
   "nej:pickIneq": "nejednadzba",
@@ -3198,7 +3689,8 @@ function howSteps(q) {
       title: "\u0160to znamo, a \u0161to se tra\u017Ei?",
       text: `Znamo: ${c.facts.join("; ")}.
 Tra\u017Ei se: ${c.asks}.
-Pazi na \u201E${c.keyword}\u201D: ovdje se ${doing}.`
+Pazi na \u201E${c.keyword}\u201D: ovdje se ${doing}.`,
+      ...q.visual?.type === "triangle" ? { visual: q.visual } : {}
     };
     let calcStep;
     if (c.ops.length === 1) {
@@ -3235,6 +3727,7 @@ Provjera: ${checkText(op, a, bb)}.`,
       }
     ];
   }
+  hs ?? (hs = geoSteps(q));
   if (hs) {
   } else if (q.visual?.type === "dataTable" && q.look !== void 0) hs = [
     { title: "Na\u0111i pravi redak.", text: `Tra\u017Ei se podatak za \u201E${q.visual.rows[q.look].label}\u201D.`, visual: { ...q.visual, mark: q.look } },
@@ -3429,6 +3922,7 @@ export {
   emptyResponse,
   fmt,
   fromDigits,
+  geoText,
   howSteps,
   isComplete,
   kidNumber,
@@ -3453,4 +3947,4 @@ export {
   words,
   zeroy
 };
-/* body hash d7f41843d70cf730 */
+/* body hash 6e8c5b5108f3c0c2 */

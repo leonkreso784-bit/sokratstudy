@@ -5,13 +5,15 @@ import { calcText, calcValue } from './topics/zadatci';
 import type { Calc } from './question';
 import { digitsOf, fmt, parseNum, PLACE_NAMES, PLACE_VAL, PLACES, wordTokens, words } from './numbers';
 import { columnCheck } from './check';
+import { geoMistake } from './geo';
 import { COLN, digitAt, lostCarry, swappedDigits } from './written';
 
 export type MisconceptionId =
   | 'swap' | 'zeroMissing' | 'zeroShift' | 'digitNotValue' | 'valueOffTen' | 'tisuca'
   | 'cmpFromEnd' | 'cmpLength' | 'offByStep' | 'wrongDirection' | 'wrongOperation' | 'carry' | 'columnSlip'
   | 'borrow' | 'zeroBorrow' | 'subSwap' | 'boundary' | 'carryExtra'
-  | 'otherRow' | 'countedGaps' | 'betweenLines';
+  | 'otherRow' | 'countedGaps' | 'betweenLines'
+  | 'angleKind' | 'pointPlace' | 'discLine' | 'acrossCircle' | 'triangleSide' | 'missingSide';
 
 /** `column`: for a task in columns, the column (right to left, 0 = units) where the first wrong digit is. */
 export interface Diagnosis { id: MisconceptionId; title: string; text: string; marks: number[]; column?: number }
@@ -147,6 +149,9 @@ function numberMistake(q: Question, n: number, k: number): Diagnosis | null {
 export function diagnose(q: Question, r: Response): Diagnosis | null {
   const b = q.body;
   if (b.kind === 'column') return r.kind === 'column' ? columnMistake(q, r) : null;
+  const geo = geoMistake(q, r);
+  if (geo) return geo;
+
   if (q.calc && b.kind === 'blanks' && r.kind === 'blanks') {
     const k = parseNum(r.values[0] ?? '');
     return k === null ? null : calcMistake(q.calc, b.answers[0], k);
